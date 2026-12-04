@@ -888,11 +888,13 @@ func _run_production_male_v32_and_variant_02_pc_gate() -> void:
 		var r_tris := int(rig_val.get("visible_triangles", 0))
 		var r_is_male := bool(rig_res.get("is_male", false))
 		var r_lo: int = 16000 if r_is_male else ASSEMBLER_SCRIPT.TARGET_MIN_TRIS  # female = v3.1 set
+		# Tripo bodies measure 38K-41K assembled: above the modular 32K sweet spot, inside the 15K-45K PC budget
+		var r_hi: int = 45000 if ASSEMBLER_SCRIPT.TRIPO_BODIES_ENABLED else 32000
 		_assert(
 			bool(rig_res.get("ok", false))
 			and bool(rig_val.get("ok", false))
-			and r_tris >= r_lo and r_tris <= 32000,
-			"fighter_rig_compat_%s_within_%dk_32k" % [body_id, int(r_lo / 1000.0)],
+			and r_tris >= r_lo and r_tris <= r_hi,
+			"fighter_rig_compat_%s_within_%dk_%dk" % [body_id, int(r_lo / 1000.0), int(r_hi / 1000.0)],
 			"tris=%d" % r_tris
 		)
 

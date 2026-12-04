@@ -718,6 +718,8 @@ func _reparent_single_bone_attach(ba: BoneAttachment3D, target_skel: Skeleton3D,
 	if ba.get_parent() != target_skel:
 		if ba.get_parent() != null:
 			ba.get_parent().remove_child(ba)
+		# an index left over from a skeleton with more bones is out of range on the new one until bone_name is set below
+		ba.bone_idx = mini(ba.bone_idx, target_skel.get_bone_count() - 1)
 		target_skel.add_child(ba)
 	if bn != "":
 		ba.bone_name = bn
