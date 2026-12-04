@@ -915,7 +915,7 @@ func _ensure_hierarchy() -> void:
 	guard_shield.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	guard_shield.mesh = _get_anime_guard_crest_mesh()
 	guard_shield.position = Vector3(0.0, 1.08, 0.34)
-	guard_shield.rotation_degrees = Vector3(-6.0, 10.0, 0.0)
+	guard_shield.rotation_degrees = Vector3(-6.0, 48.0, 0.0)
 	var smat := StandardMaterial3D.new()
 	smat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	smat.vertex_color_use_as_albedo = true
