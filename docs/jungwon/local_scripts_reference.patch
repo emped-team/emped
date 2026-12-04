@@ -1,5 +1,5 @@
 diff --git a/scripts/body_morph_data.gd b/scripts/body_morph_data.gd
-index 2246a35..ceb4087 100644
+index 2246a35..8bbb7ef 100644
 --- a/scripts/body_morph_data.gd
 +++ b/scripts/body_morph_data.gd
 @@ -106,6 +106,19 @@ static func get_body_id_by_slot(slot_idx: int) -> String:
@@ -32,7 +32,18 @@ index 2246a35..ceb4087 100644
  		"self_lift_vy": float(opts.get("self_lift_vy", 0.0)),
  		"fx_color": fx_color,
  		"motion_style": str(opts.get("motion_style", "cross_right")),
-@@ -515,20 +531,23 @@ static func get_charge_move(body_id: String, weapon_id: String = WEAPON_BARE) ->
+@@ -422,6 +438,10 @@ static func _make_move(
+ 	}
+ 	if opts.has("melee_reach"):
+ 		mv["melee_reach"] = float(opts["melee_reach"])
++	if opts.has("melee_width"):
++		mv["melee_width"] = float(opts["melee_width"])
++	if opts.has("dash_lunge_dist"):
++		mv["dash_lunge_dist"] = float(opts["dash_lunge_dist"])
+ 	if opts.has("fighter_hit_reaction"):
+ 		mv["fighter_hit_reaction"] = str(opts["fighter_hit_reaction"])
+ 	if opts.has("hit_zone"):
+@@ -515,41 +535,47 @@ static func get_charge_move(body_id: String, weapon_id: String = WEAPON_BARE) ->
  	match body_id:
  		BODY_AGILE:
  			if w_id == WEAPON_GLOVES:
@@ -59,7 +70,40 @@ index 2246a35..ceb4087 100644
  				"vfx_element": "lightning_haki", "hitstop_bonus": 0.022,
  			})
  		BODY_HEAVY:
-@@ -606,7 +625,7 @@ static func _build_agile() -> Dictionary:
+ 			if w_id == WEAPON_GLOVES:
+-				return _make_move("morph_heavy_charge_slam", "[뚱이·글러브 D꾹] 양손 글러브 대지 분쇄!!", 12.2, 0.165, 0.24, 0.38, 14.6, 6.0, 1.10, 3.65, Color(1.0, 0.42, 0.12), {
++				return _make_move("morph_heavy_charge_slam", "[뚱이·글러브 D꾹] 양손 글러브 대지 분쇄!!", 12.2, 0.165, 0.24, 0.38, 14.6, 6.0, 1.10, 1.05, Color(1.0, 0.42, 0.12), {
+ 					"is_strong_mp": true, "breaks_guard": true, "causes_knockdown": true, "causes_bounce": false,
+-					"hyper_armor": true, "ground_slam_crush": true, "hits_downed": true,
+-					"motion_style": "savage_ground_slam", "emit_socket": "right_hand", "step_in_impulse": 7.4,
++					"hyper_armor": true, "ground_slam_crush": true, "hits_downed": true, "otg_capable": true, "otg_mode": "crush",
++					"melee_reach": 1.85, "melee_width": 0.85,
++					"motion_style": "savage_ground_slam", "emit_socket": "right_hand", "step_in_impulse": 6.2,
+ 					"vfx_element": "magma", "hitstop_bonus": 0.038,
+ 				})
+ 			elif w_id == WEAPON_SWORD:
+-				return _make_move("morph_heavy_charge_slam", "[뚱이·검 D꾹] 세비지 대검 일도양단 땅찍!!", 12.8, 0.170, 0.25, 0.40, 15.2, 6.2, 1.12, 3.90, Color(1.0, 0.46, 0.10), {
++				return _make_move("morph_heavy_charge_slam", "[뚱이·검 D꾹] 세비지 대검 일도양단 땅찍!!", 12.8, 0.170, 0.25, 0.40, 15.2, 6.2, 1.12, 1.05, Color(1.0, 0.46, 0.10), {
+ 					"is_strong_mp": true, "breaks_guard": true, "causes_knockdown": true, "causes_bounce": false,
+-					"hyper_armor": true, "ground_slam_crush": true, "hits_downed": true,
+-					"motion_style": "savage_ground_slam", "emit_socket": "weapon_tip", "step_in_impulse": 7.6,
++					"hyper_armor": true, "ground_slam_crush": true, "hits_downed": true, "otg_capable": true, "otg_mode": "crush",
++					"melee_reach": 1.85, "melee_width": 0.85,
++					"motion_style": "savage_ground_slam", "emit_socket": "weapon_tip", "step_in_impulse": 6.4,
+ 					"vfx_element": "magma", "hitstop_bonus": 0.040,
+ 				})
+-			return _make_move("morph_heavy_charge_slam", "[뚱이·D꾹] 세비지 대지 찍기!!", 11.4, 0.165, 0.24, 0.38, 13.8, 5.8, 1.08, 3.55, Color(1.0, 0.46, 0.10), {
++			return _make_move("morph_heavy_charge_slam", "[뚱이·D꾹] 세비지 대지 찍기!!", 11.4, 0.165, 0.24, 0.38, 13.8, 5.8, 1.08, 1.05, Color(1.0, 0.46, 0.10), {
+ 				"is_strong_mp": true, "breaks_guard": true, "causes_knockdown": true, "causes_bounce": false,
+-				"hyper_armor": true, "ground_slam_crush": true, "hits_downed": true,
+-				"motion_style": "savage_ground_slam", "emit_socket": "right_hand", "step_in_impulse": 7.2,
++				"hyper_armor": true, "ground_slam_crush": true, "hits_downed": true, "otg_capable": true, "otg_mode": "crush",
++				"melee_reach": 1.85, "melee_width": 0.85,
++				"motion_style": "savage_ground_slam", "emit_socket": "right_hand", "step_in_impulse": 6.0,
+ 				"vfx_element": "magma", "hitstop_bonus": 0.036,
+ 			})
+ 		_:
+@@ -606,13 +632,13 @@ static func _build_agile() -> Dictionary:
  		"speed_mult": 1.18,
  		"jump_mult": 1.12,
  		"reach_mult": 0.98,
@@ -68,7 +112,14 @@ index 2246a35..ceb4087 100644
  		"kb_taken_mult": 1.14,
  		"capsule_radius": 0.33,
  		"capsule_height": 1.72,
-@@ -624,46 +643,48 @@ static func _build_agile() -> Dictionary:
+ 		"rig_scale": Vector3(0.66, 1.05, 0.66),
+ 		"stats": {"str": 5, "tec": 9, "spd": 10, "jmp": 10, "def": 4},
+-		"cx_allowed_steps": [1],
++		"cx_allowed_steps": [1, 2],
+ 		"gimmick": "[날렵이] 0MP: C→X→[V]→공중C·C·X(다운) / MP확장: 공중C·C→공중XC(어퍼)→2차[V]! / C·C·C 3타 다운",
+ 		"desc": "고속 기동 공중 콤보 파이터. 지상 C·C·C 3타 하이킥 다운 완결, C→X 서머솔트 띄우기 후 [V]→공중C·C·X(단타 다운) 또는 공중XC→2차[V] 연장!",
+ 		"awk_title": "질풍 공중 각성!!",
+@@ -624,59 +650,63 @@ static func _build_agile() -> Dictionary:
  			"피격 반격(28MP): 공중/바운드 중 [VV] 백덤블링 무적 탈출!",
  		],
  		"c_combo": [
@@ -117,19 +168,38 @@ index 2246a35..ceb4087 100644
  		],
 -		"dash_c": _make_move("d_c", "질풍 슬라이딩 킥 (그로기)", 3.0, 0.076, 0.14, 0.21, 0.22, 0.0, 0.78, 2.16, col_c, {
 -			"kneel_stagger": true, "fighter_hit_reaction": "kneel",
-+		"dash_c": _make_move("d_c", "질풍 슬라이딩 킥 (강경직 · OTG 건지기)", 3.0, 0.076, 0.14, 0.21, 0.22, 0.0, 0.78, 2.16, col_c, {
++		"dash_c": _make_move("d_c", "질풍 슬라이딩 킥 (강경직 · OTG 건지기)", 3.2, 0.076, 0.14, 0.21, 0.24, 0.0, 0.84, 2.16, col_c, {
 +			"kneel_stagger": true, "fighter_hit_reaction": "body_crumple",
 +			"otg_capable": true, "otg_mode": "lift", "otg_lift_vy": 8.4,
++			"dash_lunge_dist": 2.85,
  			"motion_style": "low_sweep_kick", "emit_socket": "right_foot", "step_in_impulse": 13.6,
 -			"hit_zone": "low", "ground_reaction": "kneel", "air_reaction": "air_hit",
 +			"hit_zone": "low", "ground_reaction": "body_crumple", "air_reaction": "air_hit",
  		}),
 -		"dash_x": _make_move("d_x", "질주 수직 올려차기!! (→[V] 추격!)", 4.4, 0.078, 0.19, 0.24, 0.36, 14.2, 1.24, 2.26, col_s, {
-+		"dash_x": _make_move("d_x", "질주 수직 올려차기!! (→[V] 추격!)", 4.4, 0.078, 0.19, 0.24, 0.36, 12.6, 1.24, 2.26, col_s, {
++		"dash_x": _make_move("d_x", "질주 수직 올려차기!! (→[V] 추격!)", 4.6, 0.078, 0.19, 0.24, 0.36, 12.6, 1.24, 2.26, col_s, {
  			"is_strong_mp": true, "opens_chase": true,
++			"dash_lunge_dist": 2.60,
  			"motion_style": "sky_kick_launch", "emit_socket": "right_foot", "step_in_impulse": 14.5,
  			"hit_zone": "launcher", "ground_reaction": "launch", "air_reaction": "launch",
-@@ -762,46 +783,47 @@ static func _build_balanced() -> Dictionary:
+ 			"vfx_element": "lightning_haki", "hitstop_bonus": 0.020,
+ 		}),
+-		"air_c": _make_move("air_c", "공중 허리케인 킥", 2.5, 0.066, 0.12, 0.16, 0.25, 5.8, 0.80, 2.45, col_c, {
++		"air_c": _make_move("air_c", "공중 허리케인 킥", 3.4, 0.060, 0.12, 0.15, 0.22, 5.6, 0.86, 2.55, col_c, {
+ 			"opens_chase": true,
+-			"motion_style": "mixamo_hurricane_kick", "emit_socket": "left_foot", "step_in_impulse": 3.8, "impact_progress": 0.24,
++			"motion_style": "mixamo_hurricane_kick", "emit_socket": "left_foot", "step_in_impulse": 3.8, "impact_progress": 0.22,
+ 			"hit_zone": "body", "ground_reaction": "light", "air_reaction": "air_hit",
+ 			"vfx_element": "lightning_haki", "hitstop_bonus": 0.012,
+ 		}),
+-		"air_x": _make_move("air_x", "공중 바닥 내리꽂기 피니시!", 4.4, 0.070, 0.15, 0.22, 6.8, -9.5, 0.88, 2.65, col_s, {
+-			"is_strong_mp": true, "causes_bounce": false, "extra_air_bound": false, "causes_knockdown": true, "hits": 1, "chain_finisher": true,
++		"air_x": _make_move("air_x", "공중 바닥 내리꽂기 스파이크!", 5.8, 0.066, 0.15, 0.22, 3.0, -9.5, 0.96, 2.75, col_s, {
++			"is_strong_mp": true, "causes_bounce": false, "extra_air_bound": false, "causes_knockdown": false, "hits": 1, "chain_finisher": true,
+ 			"motion_style": "bounce_axe_slam", "emit_socket": "right_foot", "step_in_impulse": 3.8,
+ 			"hit_zone": "slam", "ground_reaction": "knockback", "air_reaction": "knockback",
+ 			"vfx_element": "lightning_haki", "hitstop_bonus": 0.018,
+@@ -762,50 +792,54 @@ static func _build_balanced() -> Dictionary:
  			"피격 반격(28MP): 공중/바운드 중 [VV] 무적 탈출!",
  		],
  		"c_combo": [
@@ -184,13 +254,22 @@ index 2246a35..ceb4087 100644
 +		"dash_c": _make_move("d_c", "로우 킥 건져올리기 (강경직 · OTG!)", 3.8, 0.082, 0.15, 0.24, 0.26, 0.0, 0.88, 2.12, col_g, {
 +			"kneel_stagger": true, "fighter_hit_reaction": "body_crumple",
 +			"otg_capable": true, "otg_mode": "lift", "otg_lift_vy": 8.8,
++			"dash_lunge_dist": 2.65,
  			"motion_style": "low_sweep_kick", "emit_socket": "right_foot", "step_in_impulse": 11.4,
 -			"hit_zone": "low", "ground_reaction": "kneel", "air_reaction": "air_hit",
 +			"hit_zone": "low", "ground_reaction": "body_crumple", "air_reaction": "air_hit",
  		}),
- 		"dash_x": _make_move("d_x", "대시 드롭 킥!", 5.4, 0.100, 0.18, 0.26, 8.4, 4.2, 0.96, 2.24, col_r, {
- 			"is_strong_mp": true, "breaks_guard": true, "causes_bounce": false, "causes_knockdown": true,
-@@ -839,11 +861,11 @@ static func _build_balanced() -> Dictionary:
+-		"dash_x": _make_move("d_x", "대시 드롭 킥!", 5.4, 0.100, 0.18, 0.26, 8.4, 4.2, 0.96, 2.24, col_r, {
+-			"is_strong_mp": true, "breaks_guard": true, "causes_bounce": false, "causes_knockdown": true,
++		"dash_x": _make_move("d_x", "대시 바운드 킥!! (→C/DC/[V] 추격!)", 5.4, 0.100, 0.18, 0.26, 0.72, -6.0, 1.06, 2.24, col_r, {
++			"is_strong_mp": true, "breaks_guard": true, "causes_bounce": true, "bounce_vy": 9.4, "causes_knockdown": false,
++			"opens_chase": true, "combo_ext_type": "ground_bound", "dash_lunge_dist": 2.45,
+ 			"motion_style": "mixamo_drop_kick", "emit_socket": "right_foot", "step_in_impulse": 12.6, "impact_progress": 0.36,
++			"hit_zone": "slam", "ground_reaction": "ground_bounce", "air_reaction": "air_hit",
+ 			"vfx_element": "flame", "hitstop_bonus": 0.022,
+ 		}),
+ 		"air_c": _make_move("air_c", "공중 돌려차기", 2.8, 0.072, 0.14, 0.20, 0.45, 4.5, 0.84, 2.12, col_g, {
+@@ -839,11 +873,11 @@ static func _build_balanced() -> Dictionary:
  				"motion_style": "bounce_axe_slam", "emit_socket": "right_hand", "step_in_impulse": 8.5,
  				"vfx_element": "flame", "hitstop_bonus": 0.024,
  			}),
@@ -205,72 +284,119 @@ index 2246a35..ceb4087 100644
  				"vfx_element": "flame", "hitstop_bonus": 0.028,
  			}),
  			"j_x": _make_move("morph_bal_air_fin", "[평범·공중] 스카이 메테오 찍기!", 6.0, 0.088, 0.42, 0.26, 8.2, -6.4, 1.00, 2.90, col_g, {
-@@ -881,7 +903,7 @@ static func _build_heavy() -> Dictionary:
+@@ -880,8 +914,8 @@ static func _build_heavy() -> Dictionary:
+ 		"jump_velocity": 12.6,
  		"speed_mult": 0.85,
  		"jump_mult": 0.88,
- 		"reach_mult": 1.18,
+-		"reach_mult": 1.18,
 -		"atk_speed_mult": 0.90,
++		"reach_mult": 1.00,
 +		"atk_speed_mult": 0.78,
  		"kb_taken_mult": 0.70,
  		"capsule_radius": 0.54,
  		"capsule_height": 1.88,
-@@ -898,39 +920,40 @@ static func _build_heavy() -> Dictionary:
+@@ -898,61 +932,73 @@ static func _build_heavy() -> Dictionary:
  			"지상 평타: C1 래리어트 → C2 무꿇 해머 → C3 대지 땅찍(3타 다운 완결)",
  			"피격 반격(28MP): 공중/바운드 중 [VV] 무적 탈출!",
  		],
 -		# Faithful Mighty Paladin / Savage Berserker 3-hit chain: C1 swing -> C2 kneel stagger -> C3 hyper-armor ground slam!
-+		# Faithful Mighty Paladin / Savage Berserker 3-hit chain: C1 mutant punch -> C2 kneel hook -> C3 hyper-armor ground slam!
++		# Faithful Heavy 3-hit chain with 1:1 honest hitboxes matching punch/slam motion & VFX!
  		"c_combo": [
 -			_make_move("c1", "브루트 와일드 스윙", 3.8, 0.070, 0.15, 0.288, 1.4, 0.0, 0.46, 2.36, col_a, {
 -				"motion_style": "mixamo_mutant_swiping", "emit_socket": "left_hand", "step_in_impulse": 5.2, "melee_reach": 2.36, "impact_progress": 0.26, "hitstop_bonus": 0.018,
-+			_make_move("c1", "브루트 헤비 펀치", 3.8, 0.195, 0.105, 0.255, 1.4, 0.0, 0.46, 2.36, col_a, {
-+				"motion_style": "mixamo_mutant_punch", "emit_socket": "right_hand", "step_in_impulse": 5.2, "melee_reach": 2.36, "impact_progress": 0.26, "hitstop_bonus": 0.018,
++			_make_move("c1", "브루트 헤비 펀치", 4.0, 0.195, 0.105, 0.255, 1.1, 0.0, 0.50, 0.76, col_a, {
++				"motion_style": "mixamo_mutant_punch", "emit_socket": "right_hand", "step_in_impulse": 4.4, "melee_reach": 1.54, "melee_width": 0.62, "impact_progress": 0.26, "hitstop_bonus": 0.018,
  				"hit_zone": "body", "ground_reaction": "body_crumple", "air_reaction": "air_hit",
  			}),
 -			_make_move("c2", "헤비 무꿇 훅!", 4.8, 0.072, 0.16, 0.292, 0.55, 0.0, 0.86, 2.44, col_f, {
 -				"kneel_stagger": true, "fighter_hit_reaction": "kneel",
-+			_make_move("c2", "헤비 강경직 훅!", 4.8, 0.205, 0.108, 0.265, 0.55, 0.0, 0.86, 2.44, col_f, {
-+				"kneel_stagger": true, "fighter_hit_reaction": "body_crumple",
- 				"motion_style": "mixamo_hook_punch", "emit_socket": "right_hand", "step_in_impulse": 5.8, "melee_reach": 2.44, "impact_progress": 0.28, "hitstop_bonus": 0.022,
+-				"motion_style": "mixamo_hook_punch", "emit_socket": "right_hand", "step_in_impulse": 5.8, "melee_reach": 2.44, "impact_progress": 0.28, "hitstop_bonus": 0.022,
 -				"hit_zone": "body", "ground_reaction": "kneel", "air_reaction": "air_hit",
++			_make_move("c2", "헤비 강경직 훅!", 5.0, 0.205, 0.108, 0.265, 0.55, 0.0, 0.88, 0.78, col_f, {
++				"kneel_stagger": true, "fighter_hit_reaction": "body_crumple",
++				"motion_style": "mixamo_hook_punch", "emit_socket": "right_hand", "step_in_impulse": 4.8, "melee_reach": 1.54, "melee_width": 0.64, "impact_progress": 0.28, "hitstop_bonus": 0.022,
 +				"hit_zone": "body", "ground_reaction": "body_crumple", "air_reaction": "air_hit",
  			}),
 -			_make_move("c3", "세비지 대지 땅찍!!", 7.8, 0.138, 0.20, 0.26, 10.8, 5.4, 0.94, 2.95, col_f, {
-+			_make_move("c3", "세비지 대지 땅찍!!", 7.8, 0.285, 0.135, 0.395, 10.8, 5.4, 0.94, 2.95, col_f, {
++			_make_move("c3", "세비지 대지 땅찍!!", 8.0, 0.285, 0.135, 0.395, 10.8, 5.4, 0.94, 0.84, col_f, {
  				"breaks_guard": true, "causes_knockdown": true, "causes_bounce": false, "chain_finisher": true,
 -				"ground_slam_crush": true, "hyper_armor": true, "hits_downed": true,
+-				"motion_style": "savage_ground_slam", "emit_socket": "right_hand", "step_in_impulse": 6.0,
 +				"ground_slam_crush": true, "hyper_armor": true, "hits_downed": true, "otg_capable": true, "otg_mode": "crush",
- 				"motion_style": "savage_ground_slam", "emit_socket": "right_hand", "step_in_impulse": 6.0,
++				"melee_reach": 1.62, "melee_width": 0.70,
++				"motion_style": "savage_ground_slam", "emit_socket": "right_hand", "step_in_impulse": 5.2,
  				"vfx_element": "magma", "hitstop_bonus": 0.032,
  			}),
  		],
 -		"cx_branch": _make_move("cx_branch", "헤비 숄더 패대기 크러시!", 8.0, 0.125, 0.18, 0.26, 13.0, 5.2, 0.92, 2.65, col_f, {
-+		"cx_branch": _make_move("cx_branch", "헤비 오버헤드 슬램 크러시!", 8.0, 0.275, 0.135, 0.385, 13.0, 5.2, 0.92, 2.65, col_f, {
++		"cx_branch": _make_move("cx_branch", "헤비 오버헤드 슬램 크러시!", 8.2, 0.275, 0.135, 0.385, 13.0, 5.2, 0.92, 0.96, col_f, {
  			"is_strong_mp": true, "breaks_guard": true, "causes_knockdown": true, "chain_finisher": true, "hyper_armor": true, "ground_slam_crush": true,
 -			"motion_style": "mixamo_shoulder_throw", "emit_socket": "right_hand", "step_in_impulse": 8.6, "impact_progress": 0.36,
-+			"otg_capable": true, "otg_mode": "crush",
-+			"motion_style": "mixamo_heavy_slam", "emit_socket": "right_hand", "step_in_impulse": 8.6, "impact_progress": 0.36,
++			"otg_capable": true, "otg_mode": "crush", "melee_reach": 1.75, "melee_width": 0.78,
++			"motion_style": "mixamo_heavy_slam", "emit_socket": "right_hand", "step_in_impulse": 6.4, "impact_progress": 0.36,
  			"vfx_element": "magma", "hitstop_bonus": 0.028,
  		}),
  		"x_combo": [
 -			_make_move("x1", "슈퍼아머 세비지 땅찍 바운딩!!", 7.8, 0.138, 0.20, 0.26, 0.90, -6.0, 1.06, 3.05, col_a, {
 -				"is_strong_mp": true, "breaks_guard": true, "causes_knockdown": false, "causes_bounce": true, "bounce_vy": 6.5,
-+			_make_move("x1", "슈퍼아머 세비지 땅찍 바운딩!!", 7.8, 0.280, 0.138, 0.390, 0.90, -6.0, 1.06, 3.05, col_a, {
-+				"is_strong_mp": true, "breaks_guard": true, "causes_knockdown": false, "causes_bounce": true, "bounce_vy": 9.5,
++			_make_move("x1", "슈퍼아머 세비지 땅찍 바운딩!!", 7.8, 0.280, 0.138, 0.390, 0.85, -6.0, 1.06, 1.02, col_a, {
++				"is_strong_mp": true, "breaks_guard": true, "causes_knockdown": false, "causes_bounce": true, "bounce_vy": 9.4,
  				"opens_chase": true, "combo_ext_type": "ground_bound",
 -				"hyper_armor": true, "ground_slam_crush": true, "hits_downed": true,
 -				"motion_style": "savage_ground_slam", "emit_socket": "right_hand", "step_in_impulse": 5.4,
 +				"hyper_armor": true, "ground_slam_crush": true, "hits_downed": true, "otg_capable": true, "otg_mode": "crush",
-+				"motion_style": "mixamo_heavy_slam", "emit_socket": "right_hand", "step_in_impulse": 5.4,
++				"melee_reach": 1.80, "melee_width": 0.82,
++				"motion_style": "mixamo_heavy_slam", "emit_socket": "right_hand", "step_in_impulse": 4.8,
  				"hit_zone": "slam", "ground_reaction": "ground_bounce", "air_reaction": "air_hit",
  				"vfx_element": "magma", "hitstop_bonus": 0.032,
  			}),
 -			_make_move("x2", "홈런 벽꽝 크래시!", 9.6, 0.142, 0.20, 0.28, 15.8, 6.6, 1.00, 2.90, col_f, {
-+			_make_move("x2", "홈런 벽꽝 크래시!", 9.6, 0.295, 0.140, 0.405, 15.8, 6.6, 1.00, 2.90, col_f, {
++			_make_move("x2", "홈런 벽꽝 크래시!", 9.6, 0.295, 0.140, 0.405, 15.8, 6.6, 1.00, 0.96, col_f, {
  				"is_strong_mp": true, "breaks_guard": true, "causes_knockdown": true, "causes_bounce": false, "chain_finisher": true,
  				"can_wall_splat": true, "combo_ext_type": "wall_splat", "hyper_armor": true,
- 				"motion_style": "mixamo_hook_punch", "emit_socket": "right_hand", "step_in_impulse": 7.8,
-@@ -1036,31 +1059,33 @@ static func _apply_weapon_morph(cfg: Dictionary, body_id: String, weapon_id: Str
+-				"motion_style": "mixamo_hook_punch", "emit_socket": "right_hand", "step_in_impulse": 7.8,
++				"melee_reach": 1.75, "melee_width": 0.78,
++				"motion_style": "mixamo_hook_punch", "emit_socket": "right_hand", "step_in_impulse": 6.2,
+ 				"vfx_element": "magma", "hitstop_bonus": 0.034,
+ 			}),
+ 		],
+-		"dash_c": _make_move("d_c", "헤비 배 박치기!", 5.6, 0.115, 0.18, 0.30, 10.2, 3.8, 0.88, 2.50, col_a, {
+-			"hyper_armor": true, "causes_knockdown": true,
+-			"motion_style": "dash_shoulder_ram", "emit_socket": "chest", "step_in_impulse": 11.4,
++		"dash_c": _make_move("d_c", "헤비 돌진 강펀치!", 5.8, 0.115, 0.16, 0.28, 1.15, 0.0, 0.88, 0.84, col_a, {
++			"hyper_armor": true, "causes_knockdown": false, "kneel_stagger": true, "fighter_hit_reaction": "body_crumple",
++			"dash_lunge_dist": 2.40, "melee_reach": 1.62, "melee_width": 0.70,
++			"motion_style": "mixamo_mutant_punch", "emit_socket": "right_hand", "step_in_impulse": 10.5,
++			"hit_zone": "body", "ground_reaction": "body_crumple", "air_reaction": "air_hit",
+ 			"vfx_element": "magma", "hitstop_bonus": 0.024,
+ 		}),
+-		"dash_x": _make_move("d_x", "버서커 불도저 태클!", 8.6, 0.092, 0.20, 0.35, 14.8, 5.6, 1.00, 2.75, col_f, {
+-			"is_strong_mp": true, "breaks_guard": true, "causes_knockdown": true, "hyper_armor": true, "hits_downed": true,
+-			"motion_style": "dash_shoulder_ram", "emit_socket": "chest", "step_in_impulse": 12.6,
++		"dash_x": _make_move("d_x", "도약 돌진 대지찍기!! (바운드!)", 8.2, 0.115, 0.18, 0.34, 0.85, -6.0, 1.06, 1.02, col_f, {
++			"is_strong_mp": true, "breaks_guard": true, "causes_knockdown": false, "causes_bounce": true, "bounce_vy": 9.4,
++			"opens_chase": true, "combo_ext_type": "ground_bound", "hyper_armor": true, "ground_slam_crush": true,
++			"hits_downed": true, "otg_capable": true, "otg_mode": "crush",
++			"dash_lunge_dist": 2.45, "melee_reach": 1.80, "melee_width": 0.82,
++			"motion_style": "mixamo_heavy_slam", "emit_socket": "right_hand", "step_in_impulse": 11.4,
++			"hit_zone": "slam", "ground_reaction": "ground_bounce", "air_reaction": "air_hit",
+ 			"vfx_element": "magma", "hitstop_bonus": 0.030,
+ 		}),
+-		"air_c": _make_move("air_c", "공중 해머 펀치", 4.8, 0.108, 0.16, 0.26, 7.6, -3.6, 0.84, 2.45, col_a, {
++		"air_c": _make_move("air_c", "공중 해머 펀치", 4.8, 0.108, 0.16, 0.26, 7.6, -3.6, 0.84, 0.86, col_a, {
++			"melee_reach": 1.65, "melee_width": 0.72,
+ 			"motion_style": "savage_ground_slam", "emit_socket": "right_hand", "step_in_impulse": 3.0, "hitstop_bonus": 0.020,
+ 		}),
+-		"air_x": _make_move("air_x", "바디프레스 땅찍!!", 7.8, 0.130, 0.22, 0.34, 12.2, -6.8, 1.00, 3.30, col_f, {
++		"air_x": _make_move("air_x", "바디프레스 땅찍!!", 7.8, 0.130, 0.22, 0.34, 12.2, -6.8, 1.00, 1.04, col_f, {
+ 			"is_strong_mp": true, "breaks_guard": true, "causes_knockdown": true, "causes_bounce": false,
+-			"ground_slam_crush": true, "hits_downed": true,
++			"ground_slam_crush": true, "hits_downed": true, "otg_capable": true, "otg_mode": "crush",
++			"melee_reach": 1.82, "melee_width": 0.84,
+ 			"motion_style": "savage_ground_slam", "emit_socket": "chest", "step_in_impulse": 2.6,
+ 			"vfx_element": "magma", "hitstop_bonus": 0.032,
+ 		}),
+@@ -1036,51 +1082,53 @@ static func _apply_weapon_morph(cfg: Dictionary, body_id: String, weapon_id: Str
  						"vfx_element": "lightning_haki", "hitstop_bonus": 0.016,
  					}),
  				]
@@ -301,55 +427,108 @@ index 2246a35..ceb4087 100644
  				]
 -				cfg["dash_c"] = _make_move("d_c", "질풍 슬라이딩 킥 (그로기)", 3.2, 0.076, 0.13, 0.21, 0.22, 0.0, 0.78, 2.16, col_p, {
 -					"kneel_stagger": true, "fighter_hit_reaction": "kneel",
-+				cfg["dash_c"] = _make_move("d_c", "질풍 슬라이딩 킥 (강경직 · OTG 건지기)", 3.2, 0.076, 0.13, 0.21, 0.22, 0.0, 0.78, 2.16, col_p, {
++				cfg["dash_c"] = _make_move("d_c", "질풍 슬라이딩 킥 (강경직 · OTG 건지기)", 3.4, 0.076, 0.13, 0.21, 0.24, 0.0, 0.84, 2.16, col_p, {
 +					"kneel_stagger": true, "fighter_hit_reaction": "body_crumple",
-+					"otg_capable": true, "otg_mode": "lift", "otg_lift_vy": 8.4,
++					"otg_capable": true, "otg_mode": "lift", "otg_lift_vy": 8.4, "dash_lunge_dist": 2.85,
  					"motion_style": "low_sweep_kick", "emit_socket": "right_foot", "step_in_impulse": 13.4,
 -					"hit_zone": "low", "ground_reaction": "kneel", "air_reaction": "air_hit",
 +					"hit_zone": "low", "ground_reaction": "body_crumple", "air_reaction": "air_hit",
  				})
 -				cfg["dash_x"] = _make_move("d_x", "질풍 대시 올려차기!! (→[V] 추격!)", 4.6, 0.078, 0.19, 0.24, 0.34, 14.2, 1.24, 2.28, col_a, {
-+				cfg["dash_x"] = _make_move("d_x", "질풍 대시 올려차기!! (→[V] 추격!)", 4.6, 0.078, 0.19, 0.24, 0.34, 12.6, 1.24, 2.28, col_a, {
- 					"is_strong_mp": true, "opens_chase": true,
+-					"is_strong_mp": true, "opens_chase": true,
++				cfg["dash_x"] = _make_move("d_x", "질풍 대시 올려차기!! (→[V] 추격!)", 4.8, 0.078, 0.19, 0.24, 0.34, 12.6, 1.24, 2.28, col_a, {
++					"is_strong_mp": true, "opens_chase": true, "dash_lunge_dist": 2.60,
  					"motion_style": "sky_kick_launch", "emit_socket": "right_foot", "step_in_impulse": 14.8,
  					"hit_zone": "launcher", "ground_reaction": "launch", "air_reaction": "launch",
-@@ -1088,27 +1113,27 @@ static func _apply_weapon_morph(cfg: Dictionary, body_id: String, weapon_id: Str
+ 					"vfx_element": "lightning_haki", "hitstop_bonus": 0.020,
+ 				})
+-				cfg["air_c"] = _make_move("air_c", "공중 허리케인 킥", 2.7, 0.066, 0.12, 0.16, 0.25, 5.8, 0.80, 2.45, col_p, {
++				cfg["air_c"] = _make_move("air_c", "공중 허리케인 킥", 3.5, 0.060, 0.12, 0.15, 0.22, 5.6, 0.86, 2.55, col_p, {
+ 					"opens_chase": true,
+-					"motion_style": "mixamo_hurricane_kick", "emit_socket": "left_foot", "step_in_impulse": 3.8, "impact_progress": 0.24,
++					"motion_style": "mixamo_hurricane_kick", "emit_socket": "left_foot", "step_in_impulse": 3.8, "impact_progress": 0.22,
+ 					"hit_zone": "body", "ground_reaction": "light", "air_reaction": "air_hit",
+ 					"vfx_element": "lightning_haki", "hitstop_bonus": 0.012,
+ 				})
+-				cfg["air_x"] = _make_move("air_x", "공중 바닥 내리꽂기 피니시!", 4.5, 0.070, 0.15, 0.22, 6.8, -9.5, 0.88, 2.65, col_a, {
+-					"is_strong_mp": true, "causes_bounce": false, "extra_air_bound": false, "causes_knockdown": true, "hits": 1, "chain_finisher": true,
++				cfg["air_x"] = _make_move("air_x", "공중 바닥 내리꽂기 스파이크!", 5.9, 0.066, 0.15, 0.22, 3.0, -9.5, 0.96, 2.75, col_a, {
++					"is_strong_mp": true, "causes_bounce": false, "extra_air_bound": false, "causes_knockdown": false, "hits": 1, "chain_finisher": true,
+ 					"motion_style": "bounce_axe_slam", "emit_socket": "right_foot", "step_in_impulse": 3.6,
+ 					"hit_zone": "slam", "ground_reaction": "knockback", "air_reaction": "knockback",
+ 					"vfx_element": "lightning_haki", "hitstop_bonus": 0.018,
+ 				})
+ 
+ 			BODY_HEAVY:
+-				cfg["reach_mult"] = 1.22
++				cfg["reach_mult"] = 1.00
+ 				cfg["morph_summary"] = [
+ 					"0 MP 기본: 대시 X(어깨치기 강경직) → X 홀드(제자리 풀차지 넉백, 2타 완결)!",
+ 					"MP 확장(22MP): 대시 X → XC(뚱이 유일 가드무시 패대기 고바운드) → 풀차지 홈런!",
+@@ -1088,41 +1136,45 @@ static func _apply_weapon_morph(cfg: Dictionary, body_id: String, weapon_id: Str
  					"피격 반격(28MP): 공중/바운드 중 [VV] 무적 탈출!",
  				]
  				cfg["c_combo"] = [
 -					_make_move("c1", "헤비급 와일드 스윙", 4.2, 0.112, 0.15, 0.25, 1.3, 0.0, 0.46, 2.36, col_p, {
 -						"motion_style": "mixamo_mutant_swiping", "emit_socket": "left_hand", "step_in_impulse": 5.0, "melee_reach": 2.34, "impact_progress": 0.38, "hitstop_bonus": 0.020,
-+					_make_move("c1", "헤비급 브루트 펀치", 4.2, 0.195, 0.105, 0.255, 1.3, 0.0, 0.46, 2.36, col_p, {
-+						"motion_style": "mixamo_mutant_punch", "emit_socket": "right_hand", "step_in_impulse": 5.0, "melee_reach": 2.34, "impact_progress": 0.34, "hitstop_bonus": 0.020,
++					_make_move("c1", "헤비급 브루트 펀치", 4.2, 0.195, 0.105, 0.255, 1.1, 0.0, 0.50, 0.76, col_p, {
++						"motion_style": "mixamo_mutant_punch", "emit_socket": "right_hand", "step_in_impulse": 4.4, "melee_reach": 1.50, "melee_width": 0.62, "impact_progress": 0.34, "hitstop_bonus": 0.020,
  						"hit_zone": "body", "ground_reaction": "body_crumple", "air_reaction": "air_hit",
  					}),
 -					_make_move("c2", "헤비 무꿇 보디 훅!", 5.2, 0.118, 0.16, 0.25, 0.50, 0.0, 0.86, 2.44, col_a, {
 -						"kneel_stagger": true, "fighter_hit_reaction": "kneel",
-+					_make_move("c2", "헤비 강경직 보디 훅!", 5.2, 0.118, 0.16, 0.25, 0.50, 0.0, 0.86, 2.44, col_a, {
-+						"kneel_stagger": true, "fighter_hit_reaction": "body_crumple",
- 						"motion_style": "mocap_accad_body_hook", "emit_socket": "left_hand", "step_in_impulse": 5.6, "melee_reach": 2.42, "impact_progress": 0.36, "hitstop_bonus": 0.024,
+-						"motion_style": "mocap_accad_body_hook", "emit_socket": "left_hand", "step_in_impulse": 5.6, "melee_reach": 2.42, "impact_progress": 0.36, "hitstop_bonus": 0.024,
 -						"hit_zone": "body", "ground_reaction": "kneel", "air_reaction": "air_hit",
++					_make_move("c2", "헤비 강경직 보디 훅!", 5.2, 0.118, 0.16, 0.25, 0.50, 0.0, 0.88, 0.78, col_a, {
++						"kneel_stagger": true, "fighter_hit_reaction": "body_crumple",
++						"motion_style": "mocap_accad_body_hook", "emit_socket": "left_hand", "step_in_impulse": 4.8, "melee_reach": 1.52, "melee_width": 0.64, "impact_progress": 0.36, "hitstop_bonus": 0.024,
 +						"hit_zone": "body", "ground_reaction": "body_crumple", "air_reaction": "air_hit",
  					}),
- 					_make_move("c3", "양손 글러브 대지 땅찍!!", 8.4, 0.138, 0.20, 0.26, 10.4, 5.2, 0.94, 3.05, col_a, {
+-					_make_move("c3", "양손 글러브 대지 땅찍!!", 8.4, 0.138, 0.20, 0.26, 10.4, 5.2, 0.94, 3.05, col_a, {
++					_make_move("c3", "양손 글러브 대지 땅찍!!", 8.4, 0.138, 0.20, 0.26, 10.4, 5.2, 0.94, 0.84, col_a, {
  						"breaks_guard": true, "causes_knockdown": true, "causes_bounce": false, "chain_finisher": true,
 -						"ground_slam_crush": true, "hyper_armor": true, "hits_downed": true,
+-						"motion_style": "savage_ground_slam", "emit_socket": "right_hand", "step_in_impulse": 6.4,
 +						"ground_slam_crush": true, "hyper_armor": true, "hits_downed": true, "otg_capable": true, "otg_mode": "crush",
- 						"motion_style": "savage_ground_slam", "emit_socket": "right_hand", "step_in_impulse": 6.4,
++						"melee_reach": 1.62, "melee_width": 0.70,
++						"motion_style": "savage_ground_slam", "emit_socket": "right_hand", "step_in_impulse": 5.2,
  						"vfx_element": "magma", "hitstop_bonus": 0.034,
  					}),
  				]
  				cfg["x_combo"] = [
- 					_make_move("x1", "슈아 양손 글러브 바운딩!!", 8.4, 0.138, 0.20, 0.26, 0.90, -6.4, 1.06, 3.12, col_p, {
+-					_make_move("x1", "슈아 양손 글러브 바운딩!!", 8.4, 0.138, 0.20, 0.26, 0.90, -6.4, 1.06, 3.12, col_p, {
 -						"is_strong_mp": true, "breaks_guard": true, "causes_knockdown": false, "causes_bounce": true, "bounce_vy": 6.5,
-+						"is_strong_mp": true, "breaks_guard": true, "causes_knockdown": false, "causes_bounce": true, "bounce_vy": 9.5,
++					_make_move("x1", "슈아 양손 글러브 바운딩!!", 8.4, 0.138, 0.20, 0.26, 0.85, -6.4, 1.06, 1.02, col_p, {
++						"is_strong_mp": true, "breaks_guard": true, "causes_knockdown": false, "causes_bounce": true, "bounce_vy": 9.4,
  						"opens_chase": true, "combo_ext_type": "ground_bound",
 -						"hyper_armor": true, "ground_slam_crush": true, "hits_downed": true,
+-						"motion_style": "savage_ground_slam", "emit_socket": "right_hand", "step_in_impulse": 5.6,
 +						"hyper_armor": true, "ground_slam_crush": true, "hits_downed": true, "otg_capable": true, "otg_mode": "crush",
- 						"motion_style": "savage_ground_slam", "emit_socket": "right_hand", "step_in_impulse": 5.6,
++						"melee_reach": 1.80, "melee_width": 0.82,
++						"motion_style": "savage_ground_slam", "emit_socket": "right_hand", "step_in_impulse": 4.8,
  						"hit_zone": "slam", "ground_reaction": "ground_bounce", "air_reaction": "air_hit",
  						"vfx_element": "magma", "hitstop_bonus": 0.034,
-@@ -1153,20 +1178,20 @@ static func _apply_weapon_morph(cfg: Dictionary, body_id: String, weapon_id: Str
+ 					}),
+-					_make_move("x2", "헤비급 벽꽝 홈런 훅!!", 10.2, 0.142, 0.20, 0.28, 16.8, 6.8, 1.00, 2.95, col_a, {
++					_make_move("x2", "헤비급 벽꽝 홈런 훅!!", 10.2, 0.142, 0.20, 0.28, 16.8, 6.8, 1.00, 0.96, col_a, {
+ 						"is_strong_mp": true, "breaks_guard": true, "causes_knockdown": true, "causes_bounce": false, "chain_finisher": true,
+ 						"can_wall_splat": true, "combo_ext_type": "wall_splat", "hyper_armor": true,
+-						"motion_style": "mixamo_hook_punch", "emit_socket": "right_hand", "step_in_impulse": 8.0, "impact_progress": 0.36,
++						"melee_reach": 1.75, "melee_width": 0.78,
++						"motion_style": "mixamo_hook_punch", "emit_socket": "right_hand", "step_in_impulse": 6.4, "impact_progress": 0.36,
+ 						"vfx_element": "magma", "hitstop_bonus": 0.036,
+ 					}),
+ 				]
+-				cfg["air_x"] = _make_move("air_x", "양손 글러브 메테오 땅찍!!", 8.4, 0.128, 0.20, 0.28, 12.8, -7.2, 0.96, 3.40, col_a, {
++				cfg["air_x"] = _make_move("air_x", "양손 글러브 메테오 땅찍!!", 8.4, 0.128, 0.20, 0.28, 12.8, -7.2, 0.96, 1.04, col_a, {
+ 					"is_strong_mp": true, "breaks_guard": true, "causes_knockdown": true, "causes_bounce": false, "chain_finisher": true,
+-					"ground_slam_crush": true, "hits_downed": true,
++					"ground_slam_crush": true, "hits_downed": true, "otg_capable": true, "otg_mode": "crush",
++					"melee_reach": 1.82, "melee_width": 0.84,
+ 					"motion_style": "savage_ground_slam", "emit_socket": "right_hand", "step_in_impulse": 2.8,
+ 					"vfx_element": "magma", "hitstop_bonus": 0.034,
+ 				})
+@@ -1153,20 +1205,20 @@ static func _apply_weapon_morph(cfg: Dictionary, body_id: String, weapon_id: Str
  					}),
  				]
  				cfg["cx_branch"] = _make_move("cx_branch", "샤파 지라토리아 1차 바운딩! (→대시 C!)", 4.6, 0.048, 0.17, 0.254, 0.62, -6.0, 1.06, 2.28, col_p, {
@@ -375,7 +554,7 @@ index 2246a35..ceb4087 100644
  						"opens_chase": true, "chain_finisher": true, "combo_ext_type": "ground_bound",
  						"motion_style": "mixamo_chapa_giratoria", "emit_socket": "right_foot", "step_in_impulse": 6.2, "impact_progress": 0.36,
  						"hit_zone": "slam", "ground_reaction": "ground_bounce", "air_reaction": "air_hit",
-@@ -1206,31 +1231,33 @@ static func _apply_weapon_morph(cfg: Dictionary, body_id: String, weapon_id: Str
+@@ -1206,44 +1258,46 @@ static func _apply_weapon_morph(cfg: Dictionary, body_id: String, weapon_id: Str
  						"vfx_element": "lightning_haki", "hitstop_bonus": 0.018,
  					}),
  				]
@@ -406,50 +585,121 @@ index 2246a35..ceb4087 100644
  				]
 -				cfg["dash_c"] = _make_move("d_c", "일섬 발도 베기 (그로기)", 3.4, 0.076, 0.14, 0.21, 0.22, 0.0, 0.78, 2.42, col_p, {
 -					"kneel_stagger": true, "fighter_hit_reaction": "kneel",
-+				cfg["dash_c"] = _make_move("d_c", "일섬 발도 베기 (강경직 · OTG 건지기)", 3.4, 0.076, 0.14, 0.21, 0.22, 0.0, 0.78, 2.42, col_p, {
++				cfg["dash_c"] = _make_move("d_c", "일섬 발도 베기 (강경직 · OTG 건지기)", 3.5, 0.076, 0.14, 0.21, 0.24, 0.0, 0.84, 2.42, col_p, {
 +					"kneel_stagger": true, "fighter_hit_reaction": "body_crumple",
-+					"otg_capable": true, "otg_mode": "lift", "otg_lift_vy": 8.4,
++					"otg_capable": true, "otg_mode": "lift", "otg_lift_vy": 8.4, "dash_lunge_dist": 2.85,
  					"motion_style": "iaido_draw_slash", "emit_socket": "weapon_tip", "step_in_impulse": 13.6,
 -					"hit_zone": "body", "ground_reaction": "kneel", "air_reaction": "air_hit",
 +					"hit_zone": "body", "ground_reaction": "body_crumple", "air_reaction": "air_hit",
  				})
 -				cfg["dash_x"] = _make_move("d_x", "질풍 대시 올려차기!! (→[V] 추격!)", 4.8, 0.078, 0.19, 0.24, 0.34, 14.2, 1.24, 2.44, col_a, {
-+				cfg["dash_x"] = _make_move("d_x", "질풍 대시 올려차기!! (→[V] 추격!)", 4.8, 0.078, 0.19, 0.24, 0.34, 12.6, 1.24, 2.44, col_a, {
- 					"is_strong_mp": true, "opens_chase": true,
+-					"is_strong_mp": true, "opens_chase": true,
++				cfg["dash_x"] = _make_move("d_x", "질풍 대시 올려차기!! (→[V] 추격!)", 4.9, 0.078, 0.19, 0.24, 0.34, 12.6, 1.24, 2.44, col_a, {
++					"is_strong_mp": true, "opens_chase": true, "dash_lunge_dist": 2.60,
  					"motion_style": "sky_kick_launch", "emit_socket": "right_foot", "step_in_impulse": 14.8,
  					"hit_zone": "launcher", "ground_reaction": "launch", "air_reaction": "launch",
-@@ -1263,14 +1290,14 @@ static func _apply_weapon_morph(cfg: Dictionary, body_id: String, weapon_id: Str
- 						"motion_style": "sword_slash_right", "emit_socket": "weapon_tip", "step_in_impulse": 4.8, "melee_reach": 2.75, "hitstop_bonus": 0.022,
+ 					"vfx_element": "lightning_haki", "hitstop_bonus": 0.022,
+ 				})
+-				cfg["air_c"] = _make_move("air_c", "공중 쾌속참!", 2.8, 0.066, 0.12, 0.16, 0.25, 5.8, 0.80, 2.55, col_p, {
++				cfg["air_c"] = _make_move("air_c", "공중 쾌속참!", 3.6, 0.060, 0.12, 0.15, 0.22, 5.6, 0.86, 2.60, col_p, {
+ 					"opens_chase": true,
+ 					"motion_style": "sword_slash_right", "emit_socket": "weapon_tip", "step_in_impulse": 4.0,
+ 					"hit_zone": "body", "ground_reaction": "light", "air_reaction": "air_hit",
+ 					"vfx_element": "lightning_haki", "hitstop_bonus": 0.014,
+ 				})
+-				cfg["air_x"] = _make_move("air_x", "공중 투구깨기 내리꽂기!", 4.6, 0.070, 0.15, 0.22, 6.8, -9.5, 0.88, 2.65, col_a, {
+-					"is_strong_mp": true, "causes_bounce": false, "extra_air_bound": false, "causes_knockdown": true, "hits": 1, "chain_finisher": true,
++				cfg["air_x"] = _make_move("air_x", "공중 투구깨기 스파이크!", 6.0, 0.066, 0.15, 0.22, 3.0, -9.5, 0.96, 2.75, col_a, {
++					"is_strong_mp": true, "causes_bounce": false, "extra_air_bound": false, "causes_knockdown": false, "hits": 1, "chain_finisher": true,
+ 					"motion_style": "bounce_axe_slam", "emit_socket": "weapon_tip", "step_in_impulse": 3.8,
+ 					"hit_zone": "slam", "ground_reaction": "knockback", "air_reaction": "knockback",
+ 					"vfx_element": "lightning_haki", "hitstop_bonus": 0.020,
+@@ -1251,7 +1305,7 @@ static func _apply_weapon_morph(cfg: Dictionary, body_id: String, weapon_id: Str
+ 
+ 			BODY_HEAVY:
+ 				cfg["weapon_archetype"] = "heavy"
+-				cfg["reach_mult"] = 1.32
++				cfg["reach_mult"] = 1.05
+ 				cfg["morph_summary"] = [
+ 					"0 MP 기본: 대시 X(어깨치기 강경직) → X 홀드(제자리 풀차지 넉백, 2타 완결)!",
+ 					"MP 확장(22MP): 대시 X → XC(뚱이 유일 가드무시 패대기 고바운드) → 풀차지 홈런!",
+@@ -1259,47 +1313,55 @@ static func _apply_weapon_morph(cfg: Dictionary, body_id: String, weapon_id: Str
+ 					"피격 반격(28MP): 공중/바운드 중 [VV] 무적 탈출!",
+ 				]
+ 				cfg["c_combo"] = [
+-					_make_move("c1", "거구 대검 횡베기", 4.5, 0.114, 0.15, 0.25, 1.8, 0.0, 0.46, 2.75, col_p, {
+-						"motion_style": "sword_slash_right", "emit_socket": "weapon_tip", "step_in_impulse": 4.8, "melee_reach": 2.75, "hitstop_bonus": 0.022,
++					_make_move("c1", "거구 대검 횡베기", 4.5, 0.114, 0.15, 0.25, 1.4, 0.0, 0.50, 0.78, col_p, {
++						"motion_style": "sword_slash_right", "emit_socket": "weapon_tip", "step_in_impulse": 4.4, "melee_reach": 1.54, "melee_width": 0.64, "hitstop_bonus": 0.022,
  						"hit_zone": "body", "ground_reaction": "body_crumple", "air_reaction": "air_hit",
  					}),
 -					_make_move("c2", "세비지 무꿇 역강타!", 5.5, 0.120, 0.16, 0.25, 0.60, 0.0, 0.86, 2.84, col_a, {
 -						"kneel_stagger": true, "fighter_hit_reaction": "kneel",
-+					_make_move("c2", "세비지 강경직 역강타!", 5.5, 0.120, 0.16, 0.25, 0.60, 0.0, 0.86, 2.84, col_a, {
-+						"kneel_stagger": true, "fighter_hit_reaction": "body_crumple",
- 						"motion_style": "sword_slash_left", "emit_socket": "weapon_tip", "step_in_impulse": 5.4, "melee_reach": 2.84, "hitstop_bonus": 0.026,
+-						"motion_style": "sword_slash_left", "emit_socket": "weapon_tip", "step_in_impulse": 5.4, "melee_reach": 2.84, "hitstop_bonus": 0.026,
 -						"hit_zone": "body", "ground_reaction": "kneel", "air_reaction": "air_hit",
++					_make_move("c2", "세비지 강경직 역강타!", 5.5, 0.120, 0.16, 0.25, 0.60, 0.0, 0.88, 0.78, col_a, {
++						"kneel_stagger": true, "fighter_hit_reaction": "body_crumple",
++						"motion_style": "sword_slash_left", "emit_socket": "weapon_tip", "step_in_impulse": 4.8, "melee_reach": 1.55, "melee_width": 0.65, "hitstop_bonus": 0.026,
 +						"hit_zone": "body", "ground_reaction": "body_crumple", "air_reaction": "air_hit",
  					}),
- 					_make_move("c3", "양손 대검 대지 찍기!!", 8.8, 0.140, 0.21, 0.27, 11.2, 5.8, 0.96, 3.35, col_a, {
+-					_make_move("c3", "양손 대검 대지 찍기!!", 8.8, 0.140, 0.21, 0.27, 11.2, 5.8, 0.96, 3.35, col_a, {
++					_make_move("c3", "양손 대검 대지 찍기!!", 8.8, 0.140, 0.21, 0.27, 11.2, 5.8, 0.96, 0.85, col_a, {
  						"breaks_guard": true, "causes_knockdown": true, "causes_bounce": false, "chain_finisher": true,
 -						"ground_slam_crush": true, "hyper_armor": true, "hits_downed": true,
+-						"motion_style": "savage_ground_slam", "emit_socket": "weapon_tip", "step_in_impulse": 6.4,
 +						"ground_slam_crush": true, "hyper_armor": true, "hits_downed": true, "otg_capable": true, "otg_mode": "crush",
- 						"motion_style": "savage_ground_slam", "emit_socket": "weapon_tip", "step_in_impulse": 6.4,
++						"melee_reach": 1.64, "melee_width": 0.72,
++						"motion_style": "savage_ground_slam", "emit_socket": "weapon_tip", "step_in_impulse": 5.4,
  						"hit_zone": "slam", "ground_reaction": "knockback", "air_reaction": "knockback",
  						"vfx_element": "magma", "hitstop_bonus": 0.036,
-@@ -1278,9 +1305,9 @@ static func _apply_weapon_morph(cfg: Dictionary, body_id: String, weapon_id: Str
+ 					}),
  				]
  				cfg["x_combo"] = [
- 					_make_move("x1", "슈아 세비지 대검 바운딩!!", 8.8, 0.140, 0.21, 0.27, 0.90, -6.6, 1.06, 3.40, col_p, {
+-					_make_move("x1", "슈아 세비지 대검 바운딩!!", 8.8, 0.140, 0.21, 0.27, 0.90, -6.6, 1.06, 3.40, col_p, {
 -						"is_strong_mp": true, "breaks_guard": true, "causes_knockdown": false, "causes_bounce": true, "bounce_vy": 6.5,
-+						"is_strong_mp": true, "breaks_guard": true, "causes_knockdown": false, "causes_bounce": true, "bounce_vy": 9.5,
++					_make_move("x1", "슈아 세비지 대검 바운딩!!", 8.8, 0.140, 0.21, 0.27, 0.85, -6.6, 1.06, 1.04, col_p, {
++						"is_strong_mp": true, "breaks_guard": true, "causes_knockdown": false, "causes_bounce": true, "bounce_vy": 9.4,
  						"opens_chase": true, "combo_ext_type": "ground_bound",
 -						"hyper_armor": true, "ground_slam_crush": true, "hits_downed": true,
+-						"motion_style": "savage_ground_slam", "emit_socket": "weapon_tip", "step_in_impulse": 5.8,
 +						"hyper_armor": true, "ground_slam_crush": true, "hits_downed": true, "otg_capable": true, "otg_mode": "crush",
- 						"motion_style": "savage_ground_slam", "emit_socket": "weapon_tip", "step_in_impulse": 5.8,
++						"melee_reach": 1.84, "melee_width": 0.84,
++						"motion_style": "savage_ground_slam", "emit_socket": "weapon_tip", "step_in_impulse": 5.0,
  						"hit_zone": "slam", "ground_reaction": "ground_bounce", "air_reaction": "air_hit",
  						"vfx_element": "magma", "hitstop_bonus": 0.036,
-@@ -1331,20 +1358,20 @@ static func _apply_weapon_morph(cfg: Dictionary, body_id: String, weapon_id: Str
+ 					}),
+-					_make_move("x2", "세비지 벽꽝 대검 횡참!!", 10.6, 0.144, 0.20, 0.28, 17.2, 7.0, 1.02, 3.25, col_a, {
++					_make_move("x2", "세비지 벽꽝 대검 횡참!!", 10.6, 0.144, 0.20, 0.28, 17.2, 7.0, 1.02, 0.98, col_a, {
+ 						"is_strong_mp": true, "breaks_guard": true, "causes_knockdown": true, "causes_bounce": false, "chain_finisher": true,
+ 						"can_wall_splat": true, "combo_ext_type": "wall_splat", "hyper_armor": true,
+-						"motion_style": "sword_slash_right", "emit_socket": "weapon_tip", "step_in_impulse": 8.2,
++						"melee_reach": 1.78, "melee_width": 0.80,
++						"motion_style": "sword_slash_right", "emit_socket": "weapon_tip", "step_in_impulse": 6.4,
+ 						"vfx_element": "magma", "hitstop_bonus": 0.038,
+ 					}),
+ 				]
+-				cfg["dash_x"] = _make_move("d_x", "세비지 대검 불도저 베기!", 9.2, 0.110, 0.20, 0.28, 15.6, 5.8, 0.96, 3.10, col_a, {
+-					"is_strong_mp": true, "breaks_guard": true, "causes_knockdown": true, "hyper_armor": true, "hits_downed": true,
+-					"motion_style": "sword_slash_right", "emit_socket": "weapon_tip", "step_in_impulse": 12.8,
++				cfg["dash_x"] = _make_move("d_x", "세비지 대검 도약 땅찍!! (바운드!)", 9.0, 0.115, 0.18, 0.34, 0.85, -6.0, 1.06, 1.04, col_a, {
++					"is_strong_mp": true, "breaks_guard": true, "causes_knockdown": false, "causes_bounce": true, "bounce_vy": 9.4,
++					"opens_chase": true, "combo_ext_type": "ground_bound", "hyper_armor": true, "ground_slam_crush": true,
++					"hits_downed": true, "otg_capable": true, "otg_mode": "crush",
++					"dash_lunge_dist": 2.45, "melee_reach": 1.84, "melee_width": 0.84,
++					"motion_style": "savage_ground_slam", "emit_socket": "weapon_tip", "step_in_impulse": 11.4,
++					"hit_zone": "slam", "ground_reaction": "ground_bounce", "air_reaction": "air_hit",
+ 					"vfx_element": "magma", "hitstop_bonus": 0.032,
+ 				})
+-				cfg["air_x"] = _make_move("air_x", "공중 대검 대지 일도양단!!", 8.8, 0.130, 0.21, 0.28, 13.4, -7.4, 0.98, 3.60, col_a, {
++				cfg["air_x"] = _make_move("air_x", "공중 대검 대지 일도양단!!", 8.8, 0.130, 0.21, 0.28, 13.4, -7.4, 0.98, 1.05, col_a, {
+ 					"is_strong_mp": true, "breaks_guard": true, "causes_knockdown": true, "causes_bounce": false, "chain_finisher": true,
+-					"ground_slam_crush": true, "hits_downed": true,
++					"ground_slam_crush": true, "hits_downed": true, "otg_capable": true, "otg_mode": "crush",
++					"melee_reach": 1.84, "melee_width": 0.85,
+ 					"motion_style": "savage_ground_slam", "emit_socket": "weapon_tip", "step_in_impulse": 2.8,
+ 					"vfx_element": "magma", "hitstop_bonus": 0.036,
+ 				})
+@@ -1331,29 +1393,31 @@ static func _apply_weapon_morph(cfg: Dictionary, body_id: String, weapon_id: Str
  					}),
  				]
  				cfg["cx_branch"] = _make_move("cx_branch", "투구깨기 1차 바운딩! (→대시 C!)", 4.8, 0.082, 0.17, 0.22, 0.62, -6.0, 1.06, 2.55, col_p, {
@@ -475,8 +725,21 @@ index 2246a35..ceb4087 100644
  						"opens_chase": true, "chain_finisher": true, "combo_ext_type": "ground_bound",
  						"motion_style": "mixamo_chapa_giratoria", "emit_socket": "right_foot", "step_in_impulse": 5.8,
  						"hit_zone": "slam", "ground_reaction": "ground_bounce", "air_reaction": "air_hit",
+ 						"vfx_element": "flame", "hitstop_bonus": 0.024,
+ 					}),
+ 				]
+-				cfg["dash_x"] = _make_move("d_x", "대시 투구깨기 강타!!", 5.6, 0.098, 0.16, 0.26, 8.6, 4.2, 0.88, 2.58, col_p, {
+-					"is_strong_mp": true, "breaks_guard": true, "causes_bounce": false, "causes_knockdown": true,
++				cfg["dash_x"] = _make_move("d_x", "대시 투구깨기 바운드!! (→C/DC/[V] 추격!)", 5.6, 0.098, 0.16, 0.26, 0.72, -6.0, 1.06, 2.58, col_p, {
++					"is_strong_mp": true, "breaks_guard": true, "causes_bounce": true, "bounce_vy": 9.4, "causes_knockdown": false,
++					"opens_chase": true, "combo_ext_type": "ground_bound", "dash_lunge_dist": 2.45,
+ 					"motion_style": "bounce_axe_slam", "emit_socket": "weapon_tip", "step_in_impulse": 12.8,
++					"hit_zone": "slam", "ground_reaction": "ground_bounce", "air_reaction": "air_hit",
+ 					"vfx_element": "flame", "hitstop_bonus": 0.024,
+ 				})
+ 				cfg["air_c"] = _make_move("air_c", "공중 횡베기", 3.1, 0.070, 0.14, 0.20, 0.45, 4.6, 0.78, 2.48, col_a, {
 diff --git a/scripts/fighter_base.gd b/scripts/fighter_base.gd
-index 0744d05..c6a3e7a 100644
+index 0744d05..1d85e2c 100644
 --- a/scripts/fighter_base.gd
 +++ b/scripts/fighter_base.gd
 @@ -8,6 +8,16 @@ signal guard_crushed(fighter: FighterBase)
@@ -496,7 +759,7 @@ index 0744d05..c6a3e7a 100644
  
  enum State {
  	IDLE,
-@@ -37,13 +47,13 @@ const HITSTOP_MAX_CAP := 0.24
+@@ -37,20 +47,22 @@ const HITSTOP_MAX_CAP := 0.24
  const IPS_MAX_HITS := 5
  const IPS_MAX_STUN_ACCUM := 2.1
  const IPS_DAMAGE_PRORATION := [1.0, 0.88, 0.76, 0.65, 0.55, 0.45]
@@ -515,7 +778,17 @@ index 0744d05..c6a3e7a 100644
  const SOFT_LOCK_RADIUS := 5.0
  const MICRO_LOCK_RADIUS := 3.2
  const MICRO_LOCK_COS_LIMIT := 0.642788
-@@ -61,8 +71,8 @@ const WAKEUP_INVINCIBLE_DURATION := 0.75
+ const PASSTHROUGH_LOCK_WINDOW := 0.45
+ const PASSTHROUGH_LOCK_RADIUS := 2.8
+ const THROW_LOCK_RADIUS := 12.0
+-const CHASE_STOP_DIST := 1.2
++const CHASE_STOP_DIST := 0.90
++const INPUT_BUFFER_GENEROUS := 0.30
++const BOUNCE_FOLLOWUP_CANCEL_DELAY := 0.12
+ const ITEM_PICKUP_RADIUS := 1.5
+ const GRAB_RADIUS := 2.15
+ const GRAB_HOLD_TIME := 0.24
+@@ -61,8 +73,8 @@ const WAKEUP_INVINCIBLE_DURATION := 0.75
  const UKEMI_INVINCIBLE_DURATION := 0.65
  const UKEMI_MP_BONUS := 5.0
  const AIRBORNE_CHASE_GRACE := 0.35
@@ -526,7 +799,7 @@ index 0744d05..c6a3e7a 100644
  const MAX_GUARD_HP := 100.0
  const GUARD_DRAIN_PER_SEC := 18.0
  const GUARD_REGEN_PER_SEC := 14.0
-@@ -71,7 +81,7 @@ const GUARD_COUNTER_WINDOW := 0.26
+@@ -71,7 +83,7 @@ const GUARD_COUNTER_WINDOW := 0.26
  const GUARD_COUNTER_MP_COST := 12.0
  const CHARGE_BREAK_TIME := 0.30
  const CHARGE_MAX_TIME := 0.85
@@ -535,7 +808,7 @@ index 0744d05..c6a3e7a 100644
  const UKEMI_WINDOW := 0.42
  const START_MP_RATIO := 0.0
  const PASSIVE_MP_REGEN := 0.0
-@@ -109,7 +119,20 @@ const SCREW_SLIDE_INIT_SPEED := 3.65
+@@ -109,7 +121,20 @@ const SCREW_SLIDE_INIT_SPEED := 3.65
  const SCREW_SLIDE_DECEL := 5.2
  const SCREW_SLIDE_WINDOW_SEC := 0.88
  const WALL_SPLAT_ELIGIBLE_MIN_SPEED := 7.2
@@ -557,7 +830,7 @@ index 0744d05..c6a3e7a 100644
  const JUST_FRAME_WINDOW := 0.085
  const JUST_FRAME_BONUS_DAMAGE := 1.2
  const JUST_FRAME_WINDUP_MULT := 0.80
-@@ -150,6 +173,7 @@ var max_hp: float = 100.0
+@@ -150,6 +175,7 @@ var max_hp: float = 100.0
  const AWAKENING_DURATION := 14.0
  const RIG_DISPATCHER := preload("res://scripts/rig/rig_dispatcher.gd")
  const BLADE_TRAIL_SCRIPT := preload("res://scripts/vfx_blade_trail.gd")
@@ -565,7 +838,7 @@ index 0744d05..c6a3e7a 100644
  const ACC_BASIC_MOVES := preload("res://scripts/rig/accessory_basic_moves.gd")
  const CUSTOM_LAB := preload("res://scripts/custom_fighter_lab.gd")
  const BODY_MORPH := preload("res://scripts/body_morph_data.gd")
-@@ -164,6 +188,8 @@ const CLIFF_MELEE_MAX_DY := 0.65
+@@ -164,6 +190,8 @@ const CLIFF_MELEE_MAX_DY := 0.65
  const GLOBAL_KB_HORIZ_SCALE := 0.78
  const GLOBAL_KB_VERT_SCALE := 0.86
  
@@ -574,7 +847,7 @@ index 0744d05..c6a3e7a 100644
  var custom_lab_active: bool = false
  var custom_lab_config: Dictionary = {}
  var body_morph_id: String = ""
-@@ -353,7 +379,15 @@ var _rig_pose_arg_count: int = -1
+@@ -353,7 +381,15 @@ var _rig_pose_arg_count: int = -1
  var last_awakened_skill_event: Dictionary = {}
  
  # Wave 15A/15B Shared Combat & Elite 6 Gimmick Telemetry
@@ -591,7 +864,17 @@ index 0744d05..c6a3e7a 100644
  var hit_reaction_seq: int = 0
  var attack_phase_name: String = "" # "windup", "active", "recovery", ""
  var attack_phase_progress: float = 0.0
-@@ -863,6 +897,7 @@ func _ready() -> void:
+@@ -377,6 +413,9 @@ var _zed_shadow_vfx_cd: float = 0.0
+ var _hit_combo_count: int = 0
+ var _hit_combo_timer: float = 0.0
+ var _just_frame_hit_elapsed: float = -1.0
++var _bounce_hit_landed_elapsed: float = -1.0
++var _is_manual_v_air_chase: bool = false
++var _bounce_magnet_target: FighterBase = null
+ var _just_frame_armed: bool = false
+ var _just_frame_hit_bonus_consumed: bool = false
+ var _buffered_just_frame: bool = false
+@@ -863,6 +902,7 @@ func _ready() -> void:
  	_ensure_hierarchy()
  	apply_style(style_id, true)
  	equip_accessory(accessory_id)
@@ -599,7 +882,7 @@ index 0744d05..c6a3e7a 100644
  
  func _ensure_hierarchy() -> void:
  	collision_shape = CollisionShape3D.new()
-@@ -2210,7 +2245,8 @@ func _clear_combat_timers() -> void:
+@@ -2210,7 +2250,8 @@ func _clear_combat_timers() -> void:
  	_pending_knockdown = false
  	_pending_ground_bounce = false
  	_ground_bounce_done = false
@@ -609,7 +892,27 @@ index 0744d05..c6a3e7a 100644
  	_last_attacker = null
  	_ukemi_timer = 0.0
  	_down_otg_used = false
-@@ -2797,6 +2833,7 @@ func _force_recover_to_idle(reason: String = "") -> void:
+@@ -2287,6 +2328,9 @@ func _clear_combat_timers() -> void:
+ 	_buffered_just_frame = false
+ 	_queued_extra_c = false
+ 	_just_frame_hit_elapsed = -1.0
++	_bounce_hit_landed_elapsed = -1.0
++	_is_manual_v_air_chase = false
++	_bounce_magnet_target = null
+ 	_just_frame_armed = false
+ 	_just_frame_hit_bonus_consumed = false
+ 	_just_frame_cancel_grace = 0.0
+@@ -2775,6 +2819,9 @@ func _force_recover_to_idle(reason: String = "") -> void:
+ 	_buffered_just_frame = false
+ 	_queued_extra_c = false
+ 	_just_frame_hit_elapsed = -1.0
++	_bounce_hit_landed_elapsed = -1.0
++	_is_manual_v_air_chase = false
++	_bounce_magnet_target = null
+ 	_just_frame_armed = false
+ 	_just_frame_hit_bonus_consumed = false
+ 	_just_frame_cancel_grace = 0.0
+@@ -2797,6 +2844,7 @@ func _force_recover_to_idle(reason: String = "") -> void:
  	_pending_knockdown = false
  	_pending_ground_bounce = false
  	_ground_bounce_done = false
@@ -617,7 +920,19 @@ index 0744d05..c6a3e7a 100644
  	_is_guard_crushed = false
  	_release_grabbed_stun()
  	freeze_timer = 0.0
-@@ -2984,7 +3021,19 @@ func _physics_process(delta: float) -> void:
+@@ -2864,6 +2912,11 @@ func _physics_process(delta: float) -> void:
+ 
+ 	if _just_frame_hit_elapsed >= 0.0:
+ 		_just_frame_hit_elapsed += delta
++	if _bounce_hit_landed_elapsed >= 0.0:
++		if state == State.ATTACK:
++			_bounce_hit_landed_elapsed += delta
++		else:
++			_bounce_hit_landed_elapsed = -1.0
+ 
+ 	# Minefield 3: VV escape tap window & cooldown MUST tick BEFORE hitstop return so VV pierces hitstop!
+ 	if _vv_tap_timer > 0.0:
+@@ -2984,7 +3037,19 @@ func _physics_process(delta: float) -> void:
  		invincible_timer = maxf(0.0, invincible_timer - delta)
  	if wakeup_invincible_timer > 0.0:
  		wakeup_invincible_timer = maxf(0.0, wakeup_invincible_timer - delta)
@@ -638,7 +953,7 @@ index 0744d05..c6a3e7a 100644
  
  	# Decay combat windows
  	if _local_emote_net_grace > 0.0:
-@@ -3173,9 +3222,13 @@ func _physics_process(delta: float) -> void:
+@@ -3173,9 +3238,13 @@ func _physics_process(delta: float) -> void:
  		or (bool(_active_move.get("awakened_skill", false)) and str(_active_move.get("awakened_slot", "")) == "j_x" and (bool(_active_move.get("spawns_projectile", false)) or float(_active_move.get("step_in_impulse", 1.0)) <= 0.5))
  	):
  		velocity.y = maxf(velocity.y - GRAVITY * pve_gravity_mult * 0.2 * delta, -1.5)
@@ -654,7 +969,7 @@ index 0744d05..c6a3e7a 100644
  		else:
  			velocity.y -= GRAVITY * pve_gravity_mult * _get_juggle_gravity_mult() * delta
  	elif not is_on_floor():
-@@ -3262,6 +3315,8 @@ func _physics_process(delta: float) -> void:
+@@ -3262,6 +3331,8 @@ func _physics_process(delta: float) -> void:
  
  	if state in [State.IDLE, State.MOVE, State.GUARD, State.DASH, State.BRAKE, State.AIMING] and hit_reaction_kind != "" and _escape_pose_timer <= 0.0:
  		hit_reaction_kind = ""
@@ -663,7 +978,7 @@ index 0744d05..c6a3e7a 100644
  
  	_update_visual_facing()
  	_update_ground_shadow()
-@@ -3895,6 +3950,164 @@ func _apply_rig_hit_reaction(kind: String, world_hit_dir: Vector3, intensity: fl
+@@ -3895,6 +3966,164 @@ func _apply_rig_hit_reaction(kind: String, world_hit_dir: Vector3, intensity: fl
  	if advance_seq and is_inside_tree():
  		_rig_update_pose(0.016, int(state), is_grounded_for_hit_reaction(), 0.0, "", "", 0.0, get_weapon_archetype(), 0.0)
  
@@ -828,7 +1143,7 @@ index 0744d05..c6a3e7a 100644
  const _RIG_MORPH_FORBIDDEN_IP_TOKENS: PackedStringArray = [
  	"고무고무", "고무", "기어", "니카", "스사노오", "야타", "토츠카", "아마테라스", "츠쿠요미",
  	"만화경", "이타치", "사스케", "치도리", "기린", "나선환", "나선", "구미", "미수옥", "차크라",
-@@ -3976,7 +4189,6 @@ func try_activate_awakening() -> bool:
+@@ -3976,7 +4205,6 @@ func try_activate_awakening() -> bool:
  		VfxHelper.spawn_flame_pillar(vfx_parent, global_position, 5.4, 1.75, s2_col, 0.56)
  		VfxHelper.spawn_shockwave_ring(vfx_parent, global_position + Vector3(0.0, 0.2, 0.0), s2_col, 0.5, 6.8, 0.40)
  		VfxHelper.spawn_haki_lightning(vfx_parent, global_position + Vector3(0.0, 1.1, 0.0), 5.0, 10, 0.52)
@@ -836,7 +1151,7 @@ index 0744d05..c6a3e7a 100644
  		VfxHelper.spawn_floating_text(vfx_parent, global_position + Vector3(0.0, 2.55, 0.0), "⚡ " + s2_title, s2_col, 1.50)
  		SfxHelper.play(vfx_parent, "awakening_stage2", -2.5, 1.0)
  		if camera_rig:
-@@ -4025,7 +4237,6 @@ func try_activate_awakening() -> bool:
+@@ -4025,7 +4253,6 @@ func try_activate_awakening() -> bool:
  	VfxHelper.spawn_flame_pillar(vfx_parent, global_position, 4.6, 1.45, a_col, 0.50)
  	VfxHelper.spawn_shockwave_ring(vfx_parent, global_position + Vector3(0.0, 0.2, 0.0), a_col, 0.5, 5.8, 0.36)
  	VfxHelper.spawn_haki_lightning(vfx_parent, global_position + Vector3(0.0, 1.0, 0.0), 4.2, 8, 0.45)
@@ -844,7 +1159,7 @@ index 0744d05..c6a3e7a 100644
  	var hint_s2 := " ([Q] 2차 변신!)" if (body_morph_id == "" and not has_rig_morph and not RIG_DISPATCHER.get_stage2_awakening_info(int(accessory_id)).is_empty()) else ""
  	VfxHelper.spawn_floating_text(vfx_parent, global_position + Vector3(0.0, 2.35, 0.0), "⚡ " + a_title + hint_s2, a_col, 1.45)
  	SfxHelper.play(vfx_parent, "awakening", -3.0, 1.0)
-@@ -4121,7 +4332,8 @@ func _process_state(delta: float) -> void:
+@@ -4121,7 +4348,8 @@ func _process_state(delta: float) -> void:
  				return
  			var move_speed: float = BASE_SPEED * get_speed_mult() * (_air_dash_momentum if not is_on_floor() else 1.0)
  			if move_vec.length_squared() > 0.01:
@@ -854,7 +1169,7 @@ index 0744d05..c6a3e7a 100644
  				if is_on_floor():
  					var accel_m := float(style_cfg.get("accel_mult", 1.0)) if custom_lab_active else 1.0
  					velocity.x = move_toward(velocity.x, desired_flat.x + knockback_vel.x, GROUND_TURN_ACCEL * accel_m * delta)
-@@ -4156,12 +4368,13 @@ func _process_state(delta: float) -> void:
+@@ -4156,12 +4384,13 @@ func _process_state(delta: float) -> void:
  			if _is_dash_held() and is_on_floor() and not _is_aiming() and move_vec.length_squared() > 0.01:
  				start_dash()
  				return
@@ -871,7 +1186,7 @@ index 0744d05..c6a3e7a 100644
  				move_and_slide()
  				return
  			_state_timer -= delta
-@@ -4245,15 +4458,35 @@ func _process_state(delta: float) -> void:
+@@ -4245,15 +4474,35 @@ func _process_state(delta: float) -> void:
  					var peel_spd := 4.6 if _wall_splat_entry_spd >= 30.0 else 2.6
  					knockback_vel = peel_d * peel_spd
  					velocity.y = 5.4
@@ -907,7 +1222,7 @@ index 0744d05..c6a3e7a 100644
  			_check_wall_bounce(pre_kb)
  			if _wall_splat_stick_timer > 0.0:
  				return
-@@ -4303,52 +4536,31 @@ func _process_state(delta: float) -> void:
+@@ -4303,52 +4552,31 @@ func _process_state(delta: float) -> void:
  			if _screw_slide_timer > 0.0:
  				_screw_slide_timer = maxf(0.0, _screw_slide_timer - delta)
  				if _screw_slide_timer <= 0.0:
@@ -972,7 +1287,7 @@ index 0744d05..c6a3e7a 100644
  				return
  
  			if _hitstun_timer <= 0.0 and (is_on_floor() or not _pending_knockdown):
-@@ -4368,12 +4580,19 @@ func _process_state(delta: float) -> void:
+@@ -4368,12 +4596,19 @@ func _process_state(delta: float) -> void:
  					_victim_ips_kd_forced = false
  					wakeup_invincible_timer = maxf(wakeup_invincible_timer, 0.75)
  				hit_reaction_kind = ""
@@ -992,7 +1307,7 @@ index 0744d05..c6a3e7a 100644
  			velocity.x = knockback_vel.x
  			velocity.z = knockback_vel.z
  			move_and_slide()
-@@ -4436,9 +4655,7 @@ func _trigger_ground_bounce_fx() -> void:
+@@ -4436,9 +4671,7 @@ func _trigger_ground_bounce_fx() -> void:
  	# Reset state watchdog on genuine ground bounce so combo bounce NEVER falsely fires instant wakeup invulnerability!
  	_state_stuck_timer = 0.0
  	_apply_rig_hit_reaction("ground_bounce", Vector3.DOWN, 1.25)
@@ -1003,7 +1318,35 @@ index 0744d05..c6a3e7a 100644
  	VfxHelper.spawn_damage_popup(vfx_parent, global_position, "BOUNCE!", Color(1.0, 0.82, 0.25))
  	SfxHelper.play(vfx_parent, "ground_bounce", -5.0, randf_range(0.95, 1.06))
  	apply_hitstop(0.048, 0.055, Vector3.UP)
-@@ -4842,6 +5059,8 @@ func _reset_victim_combo_state(keep_ips_flag: bool = false) -> void:
+@@ -4811,6 +5044,27 @@ func try_aqua_rising_launch() -> bool:
+ 	_begin_attack_state()
+ 	return true
+ 
++func _find_nearby_bounced_enemy(max_dist: float = 3.8) -> FighterBase:
++	var best: FighterBase = null
++	var best_d := max_dist
++	for node in get_tree().get_nodes_in_group("fighters"):
++		if node == self or not is_instance_valid(node) or is_allied_with(node):
++			continue
++		var tf := node as FighterBase
++		if tf == null or tf.is_dead_or_respawning or tf.state != State.STUNNED:
++			continue
++		if tf.hit_state == HitState.GROUND_BOUNCE or (tf._victim_jw_bounce_count >= 1 and (not tf.is_on_floor() or tf.global_position.y > 0.12)):
++			var d := global_position.distance_to(tf.global_position)
++			if d <= best_d:
++				best_d = d
++				best = tf
++	return best
++
++
++func _can_bounce_followup_cancel_now() -> bool:
++	return state == State.ATTACK and _attack_landed_this_move and _bounce_hit_landed_elapsed >= BOUNCE_FOLLOWUP_CANCEL_DELAY
++
++
+ func _find_nearby_airborne_stunned_enemy(max_dist: float = 6.6) -> FighterBase:
+ 	var best: FighterBase = null
+ 	var best_d := max_dist
+@@ -4842,6 +5096,8 @@ func _reset_victim_combo_state(keep_ips_flag: bool = false) -> void:
  	_victim_cast_mp_gain_accum = 0.0
  	_victim_jw_bounce_count = 0
  	_bound_compress_timer = 0.0
@@ -1012,7 +1355,7 @@ index 0744d05..c6a3e7a 100644
  	_bound_escape_window_timer = 0.0
  	_wall_splat_stick_timer = 0.0
  	_wall_splat_entry_spd = 0.0
-@@ -4876,25 +5095,26 @@ func _consume_combo_extension(ext_kind: String) -> void:
+@@ -4876,25 +5132,26 @@ func _consume_combo_extension(ext_kind: String) -> void:
  func _get_juggle_gravity_mult() -> float:
  	if state != State.STUNNED or (is_on_floor() and global_position.y <= 0.25 and velocity.y <= 0.1):
  		return 1.0
@@ -1022,16 +1365,16 @@ index 0744d05..c6a3e7a 100644
  	if _victim_combo_ext_used:
  		if p <= 0:
 -			return 1.05
-+			return minf(1.05 + otg_bonus, 2.50)
++			return minf(1.00 + otg_bonus, 2.50)
  		elif p == 1:
 -			return 1.28
-+			return minf(1.28 + otg_bonus, 2.50)
++			return minf(1.10 + otg_bonus, 2.50)
  		elif p == 2:
 -			return 1.62
-+			return minf(1.62 + otg_bonus, 2.50)
++			return minf(1.20 + otg_bonus, 2.50)
  		else:
 -			return minf(2.05 + float(p - 3) * 0.22, 2.50)
-+			return minf(2.05 + float(p - 3) * 0.22 + otg_bonus, 2.50)
++			return minf(1.95 + float(p - 3) * 0.25 + otg_bonus, 2.50)
  	if h <= 3:
 -		return 1.00
 +		return minf(1.00 + otg_bonus, 2.50)
@@ -1047,7 +1390,7 @@ index 0744d05..c6a3e7a 100644
  
  
  func _get_juggle_lift_mult() -> float:
-@@ -5042,6 +5262,7 @@ func try_combo_escape() -> bool:
+@@ -5042,6 +5299,7 @@ func try_combo_escape() -> bool:
  	_pending_knockdown = false
  	_pending_ground_bounce = false
  	_ground_bounce_done = false
@@ -1055,7 +1398,7 @@ index 0744d05..c6a3e7a 100644
  	_is_guard_crushed = false
  	_down_otg_used = false
  	_down_hit_recovery = false
-@@ -5173,6 +5394,7 @@ func try_jump() -> void:
+@@ -5173,6 +5431,7 @@ func try_jump() -> void:
  		_pending_knockdown = false
  		_pending_ground_bounce = false
  		_ground_bounce_done = false
@@ -1063,7 +1406,184 @@ index 0744d05..c6a3e7a 100644
  		_is_guard_crushed = false
  		_down_otg_used = false
  		_down_hit_recovery = false
-@@ -5955,17 +6177,34 @@ func _is_cancelable_for_special(is_ultimate_special: bool) -> bool:
+@@ -5221,38 +5480,44 @@ func try_jump() -> void:
+ 			state = State.IDLE
+ 		else:
+ 			_buffered_input = "jump"
+-			_buffer_timer = 0.22
++			_buffer_timer = INPUT_BUFFER_GENEROUS
+ 			_buffered_just_frame = _is_just_frame_window_open()
+ 			return
+ 
+ 	if state in [State.IDLE, State.MOVE, State.AIMING, State.DASH, State.BRAKE, State.GUARD] and is_on_floor():
+ 		set_aim_visual(false)
+ 		_reset_air_combo_tracking()
+-		# Authentic GetAmped Aqua Gear [V] Air-Chase belongs exclusively to Agile (Balanced=Ground Bound, Heavy=Ground Slam!)
+-		var air_foe := _find_nearby_airborne_stunned_enemy(6.6) if body_morph_id == BODY_MORPH.BODY_AGILE else null
++		# Agile [V] Air-Chase on launched/airborne foes; Balanced [V] Chase on GROUND_BOUNCE foes!
++		var air_foe: FighterBase = null
++		if body_morph_id == BODY_MORPH.BODY_AGILE:
++			air_foe = _find_nearby_airborne_stunned_enemy(6.6)
++		elif body_morph_id == BODY_MORPH.BODY_BALANCED:
++			air_foe = _find_nearby_bounced_enemy(5.2)
+ 		_air_dash_momentum = 1.32 if state == State.DASH else 1.0
+-		state = State.MOVE
+ 		var jv := BASE_JUMP * get_jump_mult()
+ 		if is_instance_valid(air_foe):
+-			# Authentic GetAmped Aqua Gear Manual [V] Water-Jet Chase ("파바방!!"): rockets cleanly up beside launched enemy!
++			# Crisp direct snap-chase to opponent's front nose (<=0.90m, clamped y<=2.05m, <=0.24s) — zero ceiling overshoot!
+ 			var to_f := air_foe.global_position - global_position
+ 			to_f.y = 0.0
+-			var fd := to_f.length()
+-			if fd > 0.05:
+-				facing_dir = to_f / fd
++			if to_f.length_squared() > 0.002:
++				facing_dir = to_f.normalized()
+ 				_update_visual_facing()
+-				var chase_vx := clampf((fd - 0.90) * 4.8, 0.0, 14.5)
+-				velocity.x = facing_dir.x * chase_vx
+-				velocity.z = facing_dir.z * chase_vx
+-			velocity.y = clampf(maxf(jv * 1.06, air_foe.velocity.y + 4.4), jv, 17.8)
+-			var jet_col := Color(0.24, 0.94, 1.0)
+-			VfxHelper.spawn_rising_launch_vortex(vfx_parent, global_position, jet_col, 1.08)
+-			VfxHelper.spawn_shockwave_ring(vfx_parent, global_position + Vector3(0.0, 0.22, 0.0), jet_col.lightened(0.24), 0.35, 2.75, 0.24)
+-			VfxHelper.spawn_floating_text(vfx_parent, global_position + Vector3(0.0, 2.35, 0.0), "아쿠아 [V] 공중 추격!!", jet_col, 0.94)
++			state = State.CHASE_DASH
++			_is_manual_v_air_chase = true
++			_chase_target = air_foe
++			_chase_elapsed = 0.0
++			_chase_afterimage_timer = 0.0
++			_chase_window_timer = 0.0
++			var jet_col := HIT_STATE_COLOR_AIRBORNE if body_morph_id == BODY_MORPH.BODY_AGILE else HIT_STATE_COLOR_BOUNCE
++			if is_instance_valid(vfx_parent):
++				VfxHelper.spawn_rising_launch_vortex(vfx_parent, global_position, jet_col, 0.92)
++				VfxHelper.spawn_shockwave_ring(vfx_parent, global_position + Vector3(0.0, 0.22, 0.0), jet_col.lightened(0.24), 0.35, 2.25, 0.20)
++				VfxHelper.spawn_floating_text(vfx_parent, global_position + Vector3(0.0, 2.25, 0.0), "[V] 공중 추격!!", jet_col, 0.90)
++				SfxHelper.play(vfx_parent, "jump", -6.0, 1.28)
+ 			if camera_rig:
+-				camera_rig.add_fov_punch(3.0)
+-			SfxHelper.play(vfx_parent, "jump", -6.0, 1.28)
++				camera_rig.add_fov_punch(2.4)
+ 		else:
++			state = State.MOVE
+ 			velocity.y = jv
+ 			var jcol: Color = accessory_cfg.get("color", Color(0.65, 0.90, 1.0)) as Color
+ 			VfxHelper.spawn_shockwave_ring(vfx_parent, global_position + Vector3(0.0, 0.14, 0.0), jcol.lightened(0.30), 0.28, 1.95, 0.22)
+@@ -5477,18 +5742,29 @@ func try_weak_attack() -> void:
+ 		state = State.IDLE
+ 		_charge_elapsed = 0.0
+ 		_charge_ready_pinged = false
++	if state == State.CHASE_DASH and _is_manual_v_air_chase:
++		_buffered_input = "c"
++		_buffer_timer = INPUT_BUFFER_GENEROUS
++		return
+ 	if state == State.ATTACK:
+-		if bool(_active_move.get("chain_finisher", false)) or _is_chain_finisher_attack:
++		var allow_bounce_cancel := (_bounce_hit_landed_elapsed >= 0.0)
++		if (bool(_active_move.get("chain_finisher", false)) or _is_chain_finisher_attack) and not allow_bounce_cancel:
+ 			_queued_extra_c = false
+ 			return
+-		if _can_chain_cancel_now("c"):
++		if _can_chain_cancel_now("c") or _can_bounce_followup_cancel_now():
+ 			var hit_just := _is_just_frame_window_open()
++			var was_bounce_cancel := _can_bounce_followup_cancel_now()
+ 			_buffered_input = ""
+ 			_buffer_timer = 0.0
+ 			_buffered_just_frame = false
+ 			_queued_extra_c = false
++			_bounce_hit_landed_elapsed = -1.0
+ 			_active_move = {}
+ 			_special_mode = ""
++			if was_bounce_cancel:
++				_combo_kind = ""
++				_combo_step = 0
++				_combo_reset_timer = 0.0
+ 			if hit_just:
+ 				_trigger_just_frame_cancel()
+ 			state = State.IDLE
+@@ -5496,7 +5772,7 @@ func try_weak_attack() -> void:
+ 			if _buffered_input == "c" and body_morph_id != "" and _combo_kind == "c" and _combo_step == 1 and _get_c_combo_chain().size() >= 3:
+ 				_queued_extra_c = true
+ 			_buffered_input = "c"
+-			_buffer_timer = 0.48
++			_buffer_timer = maxf(INPUT_BUFFER_GENEROUS, 0.48)
+ 			_buffered_just_frame = _is_just_frame_window_open()
+ 			return
+ 	if not (state in [State.IDLE, State.MOVE, State.DASH, State.BRAKE, State.GUARD]):
+@@ -5601,7 +5877,7 @@ func try_weak_attack() -> void:
+ 	else:
+ 		_combo_kind = "c"
+ 		_combo_step = step_idx + 1
+-		_combo_reset_timer = 0.78 if body_morph_id != "" else 0.92
++		_combo_reset_timer = 1.08 if body_morph_id != "" else 0.96
+ 		_last_c_step_elapsed = 0.0
+ 		_c_neutral_elapsed = 0.0
+ 	_start_move(move, "ground_c")
+@@ -5619,8 +5895,8 @@ func _can_trigger_cx_branch_now() -> bool:
+ 			return false
+ 		if state == State.ATTACK and str(_active_move.get("id", "")) in ["c1", "c2"]:
+ 			return true
+-		return _c_neutral_elapsed <= 0.16 and _last_c_step_elapsed <= 0.44
+-	return _c_neutral_elapsed <= 0.35
++		return _c_neutral_elapsed <= 0.34 and _last_c_step_elapsed <= 0.72
++	return _c_neutral_elapsed <= 0.38
+ 
+ func try_strong_attack() -> void:
+ 	if active_emote_id != "" and not active_emote_is_victory:
+@@ -5642,28 +5918,39 @@ func try_strong_attack() -> void:
+ 		_charge_elapsed = 0.0
+ 		_charge_ready_pinged = false
+ 		_charge_telegraph_spawned = false
++	if state == State.CHASE_DASH and _is_manual_v_air_chase:
++		_buffered_input = "x"
++		_buffer_timer = INPUT_BUFFER_GENEROUS
++		return
+ 	if state == State.ATTACK:
+ 		if str(_active_move.get("id", "")) == "jw_heavy_cmd_grab":
+ 			return
+-		if bool(_active_move.get("chain_finisher", false)) or _is_chain_finisher_attack:
++		var allow_bounce_cancel_x := (_bounce_hit_landed_elapsed >= 0.0)
++		if (bool(_active_move.get("chain_finisher", false)) or _is_chain_finisher_attack) and not allow_bounce_cancel_x:
+ 			return
+ 		var cur_mv_id := str(_active_move.get("id", ""))
+-		if body_morph_id != "" and not _is_airborne_now() and (cur_mv_id in ["c1", "c2", "c3"] or (_special_mode == "dash_attack" and cur_mv_id == "d_c")):
++		if not allow_bounce_cancel_x and body_morph_id != "" and not _is_airborne_now() and (cur_mv_id in ["c1", "c2", "c3"] or (_special_mode == "dash_attack" and cur_mv_id == "d_c")):
+ 			if not _can_trigger_cx_branch_now():
+ 				return
+-		if _can_chain_cancel_now("x"):
++		if _can_chain_cancel_now("x") or _can_bounce_followup_cancel_now():
+ 			var hit_just := _is_just_frame_window_open()
++			var was_bounce_cancel_x := _can_bounce_followup_cancel_now()
+ 			_buffered_input = ""
+ 			_buffer_timer = 0.0
+ 			_buffered_just_frame = false
++			_bounce_hit_landed_elapsed = -1.0
+ 			_active_move = {}
+ 			_special_mode = ""
++			if was_bounce_cancel_x:
++				_combo_kind = ""
++				_combo_step = 0
++				_combo_reset_timer = 0.0
+ 			if hit_just:
+ 				_trigger_just_frame_cancel()
+ 			state = State.IDLE
+ 		else:
+ 			_buffered_input = "x"
+-			_buffer_timer = 0.44
++			_buffer_timer = maxf(INPUT_BUFFER_GENEROUS, 0.44)
+ 			_buffered_just_frame = _is_just_frame_window_open()
+ 			return
+ 	if not (state in [State.IDLE, State.MOVE, State.DASH, State.BRAKE, State.GUARD]):
+@@ -5745,7 +6032,7 @@ func try_strong_attack() -> void:
+ 	else:
+ 		_combo_kind = "x"
+ 		_combo_step = step_idx + 1
+-		_combo_reset_timer = 0.88
++		_combo_reset_timer = 1.15
+ 	_start_move(move, "ground_x")
+ 
+ static func _has_acc_move_method(method_name: String) -> bool:
+@@ -5955,17 +6242,34 @@ func _is_cancelable_for_special(is_ultimate_special: bool) -> bool:
  
  func _get_attack_timings() -> Vector3:
  	if _active_move.is_empty():
@@ -1107,14 +1627,40 @@ index 0744d05..c6a3e7a 100644
  		)
  	var spd_mult: float = clampf(float(style_cfg.get("atk_speed_mult", 1.0)) * (1.0 + pve_cdr * 0.35), 0.35, 1.05)
  	return Vector3(
-@@ -6025,12 +6264,13 @@ func _can_chain_cancel_now(_next_kind: String) -> bool:
+@@ -5989,6 +6293,8 @@ func _trigger_just_frame_cancel(grace: float = 0.30) -> void:
+ func _can_dash_cancel_now() -> bool:
+ 	if state != State.ATTACK or (not is_on_floor() and _is_airborne_now()) or _active_move.is_empty():
+ 		return false
++	if _can_bounce_followup_cancel_now():
++		return true
+ 	var is_jw_bal := (body_morph_id == BODY_MORPH.BODY_BALANCED and JUNGWON_PROFILE.is_jungwon(self))
+ 	var mv_id := str(_active_move.get("id", ""))
+ 	var max_dc := 3 if (is_jw_bal and mv_id == "jw_bal_dash_xc_hook") else (2 if is_jw_bal else MAX_COMBO_DASH_CANCELS)
+@@ -6010,6 +6316,8 @@ func _can_dash_cancel_now() -> bool:
+ func _can_chain_cancel_now(_next_kind: String) -> bool:
+ 	if state != State.ATTACK or not _is_cancelable_basic_attack() or _active_move.is_empty():
+ 		return false
++	if _can_bounce_followup_cancel_now():
++		return true
+ 	if bool(_active_move.get("chain_finisher", false)) or _is_chain_finisher_attack:
+ 		return false
+ 	var t := _get_attack_timings()
+@@ -6019,18 +6327,21 @@ func _can_chain_cancel_now(_next_kind: String) -> bool:
+ 	var prof := CharacterStyleData.get_combo_tuning_profile(accessory_id)
+ 	var hit_ratio := float(prof.get("hit_cancel_ratio", 0.20))
+ 	var total_hits := maxi(1, int(_active_move.get("hits", 1)))
++	if _special_mode == "agile_air_chain" and _attack_landed_this_move and _attack_hit_done:
++		return _attack_elapsed >= windup + active * 0.55
+ 	if _special_mode == "air_dive" and is_on_floor():
+ 		var ax_ratio := float(prof.get("air_x_cancel_ratio", 0.28))
+ 		return _attack_elapsed >= windup + active + recovery * (ax_ratio if _attack_landed_this_move else 0.40)
  	if _attack_landed_this_move:
  		var hits_finished := (_attack_hit_done if (_special_mode == "" or total_hits <= 1) else (_multi_hit_stage >= total_hits))
  		if body_morph_id != "":
 -			return hits_finished and _attack_elapsed >= windup + active * 0.76
 -		if hits_finished and (_is_just_frame_window_open() or _attack_elapsed >= windup + active * 0.78):
-+			# Mandatory >= 5-8F follow-through exposure (windup + active + recovery * 0.30) before combo chain-cancel!
-+			return hits_finished and _attack_elapsed >= windup + active + maxf(recovery * 0.30, 0.085)
++			# Crisp 4-6F follow-through exposure on ground hit so chains connect smoothly without feeling sluggish!
++			return hits_finished and _attack_elapsed >= windup + active + maxf(recovery * 0.22, 0.065)
 +		if hits_finished and (_is_just_frame_window_open() or _attack_elapsed >= windup + active + recovery * hit_ratio):
  			return true
  		return _attack_elapsed >= windup + active + recovery * hit_ratio
@@ -1124,7 +1670,238 @@ index 0744d05..c6a3e7a 100644
  	return _attack_elapsed >= windup + active + recovery * 0.34
  
  func _can_special_cancel_now(is_ultimate_special: bool) -> bool:
-@@ -9337,7 +9577,7 @@ func _get_move_hitbox_metrics(move: Dictionary, mode_override: String = "") -> D
+@@ -6057,6 +6368,8 @@ func _can_special_cancel_now(is_ultimate_special: bool) -> bool:
+ func _can_jump_cancel_now() -> bool:
+ 	if state != State.ATTACK or not is_on_floor() or _active_move.is_empty():
+ 		return false
++	if _can_bounce_followup_cancel_now():
++		return true
+ 	var t := _get_attack_timings()
+ 	var mv_id := str(_active_move.get("id", ""))
+ 	if _attack_landed_this_move and (
+@@ -6792,7 +7105,19 @@ func _begin_attack_state() -> void:
+ 	_buffered_just_frame = false
+ 	_queued_extra_c = false
+ 	_just_frame_hit_elapsed = -1.0
++	_bounce_hit_landed_elapsed = -1.0
+ 	_just_frame_hit_bonus_consumed = false
++	_bounce_magnet_target = null
++	var mv_id_pre := str(_active_move.get("id", ""))
++	if _started_attack_on_floor and body_morph_id != "" and mv_id_pre in ["c1", "c2", "c3", "x1", "x2", "d_c"]:
++		var b_foe := _find_nearby_bounced_enemy(3.8)
++		if is_instance_valid(b_foe):
++			_bounce_magnet_target = b_foe
++			var to_bf := b_foe.global_position - global_position
++			to_bf.y = 0.0
++			if to_bf.length_squared() > 0.002:
++				facing_dir = to_bf.normalized()
++				_update_visual_facing()
+ 	guard_shield.visible = false
+ 	var jf_empowered := _just_frame_armed
+ 	_just_frame_armed = false
+@@ -7025,9 +7350,22 @@ func _process_chase_dash(delta: float) -> void:
+ 	_chase_elapsed += delta
+ 	_chase_afterimage_timer -= delta
+ 
+-	if not is_instance_valid(_chase_target) or _chase_target.is_dead_or_respawning or _chase_elapsed > 0.45:
++	var max_chase_t := 0.24 if _is_manual_v_air_chase else 0.45
++	if not is_instance_valid(_chase_target) or _chase_target.is_dead_or_respawning or _chase_elapsed > max_chase_t:
++		var was_manual := _is_manual_v_air_chase
++		var last_t := _chase_target
+ 		_chase_target = null
+-		state = State.IDLE
++		_is_manual_v_air_chase = false
++		if was_manual:
++			global_position.y = clampf(global_position.y, 0.75, 2.05)
++			var sync_vy := clampf(last_t.velocity.y + 1.2, 2.2, 4.6) if is_instance_valid(last_t) else 3.0
++			velocity = Vector3(0.0, sync_vy, 0.0)
++			knockback_vel = Vector3.ZERO
++			state = State.MOVE
++			if _buffered_input in ["c", "x"]:
++				_dispatch_buffered_input(false)
++		else:
++			state = State.IDLE
+ 		return
+ 
+ 	var target_pos := _chase_target.global_position
+@@ -7037,25 +7375,50 @@ func _process_chase_dash(delta: float) -> void:
+ 		flat_away = -facing_dir
+ 	flat_away = flat_away.normalized()
+ 
+-	var dest := target_pos + flat_away * CHASE_STOP_DIST
++	var dest_y := clampf(target_pos.y - 0.08, 0.85, 2.05) if _is_manual_v_air_chase else target_pos.y
++	var dest := Vector3(target_pos.x, dest_y, target_pos.z) + flat_away * CHASE_STOP_DIST
+ 	var to_dest := dest - global_position
+ 	var dist_to_dest := to_dest.length()
+-	var chase_spd: float = maxf(10.0, float(style_cfg.get("chase_speed", 24.0)))
++	var chase_spd: float = 30.0 if _is_manual_v_air_chase else maxf(10.0, float(style_cfg.get("chase_speed", 24.0)))
+ 
+ 	var to_enemy := target_pos - global_position
+ 	to_enemy.y = 0.0
+ 	if to_enemy.length_squared() > 0.001:
+ 		facing_dir = to_enemy.normalized()
++		_update_visual_facing()
+ 
+ 	if _chase_afterimage_timer <= 0.0:
+ 		_chase_afterimage_timer = 0.035
+ 		var yaw := atan2(facing_dir.x, facing_dir.z)
+ 		VfxHelper.spawn_afterimage(vfx_parent, global_position + Vector3(0.0, float(style_cfg.get("capsule_height", 1.75)) * 0.5, 0.0), float(style_cfg.get("capsule_radius", 0.4)), float(style_cfg.get("capsule_height", 1.75)), style_cfg.get("color", Color.WHITE), yaw, 0.55)
+ 
+-	if dist_to_dest <= 0.55 or _chase_elapsed >= 0.40:
++	var arrive_eps := 0.42 if _is_manual_v_air_chase else 0.55
++	var arrive_t := 0.22 if _is_manual_v_air_chase else 0.40
++	if dist_to_dest <= arrive_eps or _chase_elapsed >= arrive_t:
++		var arrived_target := _chase_target
++		var was_manual_v := _is_manual_v_air_chase
+ 		_chase_target = null
+-		velocity = Vector3(0.0, 2.2 if not is_on_floor() else 0.0, 0.0)
++		_is_manual_v_air_chase = false
+ 		knockback_vel = Vector3.ZERO
++		if was_manual_v:
++			# Snap cleanly into combat distance in front of target nose & match vertical rhythm (zero overshoot!)
++			if is_instance_valid(arrived_target) and not arrived_target.is_dead_or_respawning:
++				var tp := arrived_target.global_position
++				var flat_off := Vector3(global_position.x - tp.x, 0.0, global_position.z - tp.z)
++				if flat_off.length() > 1.05:
++					var d_off := flat_off.normalized()
++					global_position.x = tp.x + d_off.x * CHASE_STOP_DIST
++					global_position.z = tp.z + d_off.z * CHASE_STOP_DIST
++				global_position.y = clampf(tp.y - 0.06, 0.85, 2.05)
++				var synced_vy := clampf(arrived_target.velocity.y + 1.2, 2.4, 4.8)
++				velocity = Vector3(0.0, synced_vy, 0.0)
++			else:
++				velocity = Vector3(0.0, 2.6, 0.0)
++			state = State.MOVE
++			if _buffered_input in ["c", "x"]:
++				_dispatch_buffered_input(false)
++			return
++		velocity = Vector3(0.0, 2.2 if not is_on_floor() else 0.0, 0.0)
+ 		if _chase_kind == "c":
+ 			var cc: Dictionary = style_cfg.get("c_chase", {})
+ 			if cc.is_empty():
+@@ -7188,18 +7551,28 @@ func _process_attack(delta: float) -> void:
+ 		velocity.x = move_toward(velocity.x, knockback_vel.x, GROUND_STOP_DECEL * 0.35 * delta)
+ 		velocity.z = move_toward(velocity.z, knockback_vel.z, GROUND_STOP_DECEL * 0.35 * delta)
+ 	elif _special_mode == "dash_attack":
+-		if _attack_elapsed < windup + active:
++		var has_lunge_target := _active_move.has("dash_lunge_dist")
++		var lunge_t := maxf(windup + active * 0.72, 0.10) if has_lunge_target else (windup + active)
++		if _attack_elapsed < lunge_t:
+ 			var is_dc := str(_active_move.get("id", "")) == "d_c"
+-			var custom_dash := float(_active_move.get("step_in_impulse", -1.0))
+-			var burst := (custom_dash if custom_dash >= 0.0 else 10.5) if str(_active_move.get("id", "")) == "d_x" else (2.0 if (is_dc and _attack_landed_this_move) else (custom_dash if custom_dash >= 0.0 else 8.8))
+-			if is_dc:
+-				var close_dc: FighterBase = opponent if (is_instance_valid(opponent) and not opponent.is_dead_or_respawning) else _find_nearest_enemy(2.0)
+-				if is_instance_valid(close_dc) and not close_dc.is_dead_or_respawning:
+-					var to_dc := close_dc.global_position - global_position
+-					to_dc.y = 0.0
+-					var dc_dist := to_dc.length()
+-					if dc_dist < 1.15 and dc_dist > 0.01 and facing_dir.dot(to_dc / dc_dist) > 0.35:
+-						burst = minf(burst, maxf(0.0, (dc_dist - 0.80) / maxf(active * 0.68, 0.04)))
++			var burst := 0.0
++			if has_lunge_target:
++				if _attack_landed_this_move:
++					burst = 1.6
++				else:
++					var target_d := float(_active_move.get("dash_lunge_dist", 2.55))
++					var a_dec := GROUND_STOP_DECEL
++					burst = maxf(3.0, -a_dec * lunge_t + sqrt(a_dec * a_dec * lunge_t * lunge_t + 2.0 * a_dec * target_d))
++			else:
++				var custom_dash := float(_active_move.get("step_in_impulse", -1.0))
++				burst = (custom_dash if custom_dash >= 0.0 else 10.5) if str(_active_move.get("id", "")) == "d_x" else (2.0 if (is_dc and _attack_landed_this_move) else (custom_dash if custom_dash >= 0.0 else 8.8))
++			var close_dc: FighterBase = opponent if (is_instance_valid(opponent) and not opponent.is_dead_or_respawning) else _find_nearest_enemy(2.0)
++			if is_instance_valid(close_dc) and not close_dc.is_dead_or_respawning:
++				var to_dc := close_dc.global_position - global_position
++				to_dc.y = 0.0
++				var dc_dist := to_dc.length()
++				if dc_dist < 1.10 and dc_dist > 0.01 and facing_dir.dot(to_dc / dc_dist) > 0.35:
++					burst = minf(burst, maxf(0.0, (dc_dist - 0.80) / maxf(active * 0.68, 0.04)))
+ 			velocity.x = facing_dir.x * burst + knockback_vel.x
+ 			velocity.z = facing_dir.z * burst + knockback_vel.z
+ 		else:
+@@ -7222,9 +7595,22 @@ func _process_attack(delta: float) -> void:
+ 		# Real GetAmped Step-in Lunge combat movement (calm 0.72x impulse!)
+ 		var move_id: String = str(_active_move.get("id", ""))
+ 		if _attack_elapsed < windup:
+-			var back_spd := (1.0 / BODY_MORPH_TEMPO_SCALE) if body_morph_id != "" else 1.0
+-			velocity.x = -facing_dir.x * back_spd + knockback_vel.x
+-			velocity.z = -facing_dir.z * back_spd + knockback_vel.z
++			if is_instance_valid(_bounce_magnet_target) and not _bounce_magnet_target.is_dead_or_respawning:
++				var to_bm := _bounce_magnet_target.global_position - global_position
++				to_bm.y = 0.0
++				var bm_dist := to_bm.length()
++				if bm_dist > 0.88:
++					facing_dir = to_bm / bm_dist
++					var mag_spd := clampf(minf(0.85, bm_dist - 0.82) / maxf(windup, 0.06), 0.0, 9.5)
++					velocity.x = facing_dir.x * mag_spd + knockback_vel.x
++					velocity.z = facing_dir.z * mag_spd + knockback_vel.z
++				else:
++					velocity.x = knockback_vel.x
++					velocity.z = knockback_vel.z
++			else:
++				var back_spd := 0.0 if body_morph_id == BODY_MORPH.BODY_HEAVY else ((1.0 / BODY_MORPH_TEMPO_SCALE) if body_morph_id != "" else 1.0)
++				velocity.x = -facing_dir.x * back_spd + knockback_vel.x
++				velocity.z = -facing_dir.z * back_spd + knockback_vel.z
+ 		elif _attack_elapsed < windup + active * 0.68:
+ 			var def_lunge := 6.6 if (move_id in ["c3", "c4", "c5", "x1", "x2", "c_chase", "x_chase"]) else 4.9
+ 			var lunge_spd := float(_active_move.get("lunge_speed", -1.0))
+@@ -7339,10 +7725,16 @@ func _dispatch_buffered_input(is_special_cancel: bool) -> void:
+ 	var next_in := _buffered_input
+ 	var was_buffered_jf := _buffered_just_frame
+ 	var carry_extra_c := (_queued_extra_c and next_in == "c")
++	var was_bounce_cancel_disp := _can_bounce_followup_cancel_now()
+ 	_buffered_input = ""
+ 	_buffer_timer = 0.0
+ 	_buffered_just_frame = false
+ 	_queued_extra_c = false
++	_bounce_hit_landed_elapsed = -1.0
++	if was_bounce_cancel_disp and next_in in ["c", "x"]:
++		_combo_kind = ""
++		_combo_step = 0
++		_combo_reset_timer = 0.0
+ 	if was_buffered_jf:
+ 		_trigger_just_frame_cancel()
+ 	else:
+@@ -7647,19 +8039,21 @@ func _handle_active_frames(windup: float, active: float) -> void:
+ 				float(_active_move.get("bounce_vy", 6.0))
+ 			)
+ 			if ac_hit and not is_on_floor():
+-				if ac_kd:
++				if ac_kd or float(_active_move.get("kb_vert", 0.0)) <= -6.0:
+ 					velocity.y = minf(velocity.y, -7.5)
+ 				else:
+-					# Anti-gravity hit cushion ONLY on actual hit (ZERO hover on whiff!) + subtle alignment
+-					velocity.y = maxf(velocity.y, 5.0)
+-					if is_instance_valid(_last_attack_target):
++					# Synchronized anti-gravity hit cushion on actual hit so Air C -> C -> X never desyncs or whiffs!
++					if is_instance_valid(_last_attack_target) and not _last_attack_target.is_dead_or_respawning:
++						velocity.y = clampf(_last_attack_target.velocity.y + 0.35, 4.2, 5.6)
+ 						var to_at := _last_attack_target.global_position - global_position
+ 						to_at.y = 0.0
+ 						var ad := to_at.length()
+ 						if ad > 0.85:
+-							var pull_v := clampf((ad - 0.80) * 4.2, 0.0, 4.5)
++							var pull_v := clampf((ad - 0.78) * 5.2, 0.0, 5.5)
+ 							velocity.x = (to_at.x / ad) * pull_v
+ 							velocity.z = (to_at.z / ad) * pull_v
++					else:
++						velocity.y = maxf(velocity.y, 4.8)
+ 		return
+ 
+ 	if _special_mode == "air_dive":
+@@ -9253,9 +9647,10 @@ func _get_move_hitbox_metrics(move: Dictionary, mode_override: String = "") -> D
+ 			}
+ 		if move.has("melee_reach"):
+ 			var mr := float(move.get("melee_reach", 1.90))
++			var has_explicit_w := move.has("melee_width")
+ 			var mw := float(move.get("melee_width", clampf(mr * 0.30, 0.52, 0.68)))
+ 			var ma := float(move.get("melee_arc_dot", 0.22))
+-			var eff_r := maxf(mw, mr * 0.38)
++			var eff_r := mw if has_explicit_w else maxf(mw, mr * 0.38)
+ 			var c_off := maxf(0.28, mr - eff_r)
+ 			return {
+ 				"shape": "melee",
+@@ -9337,7 +9732,7 @@ func _get_move_hitbox_metrics(move: Dictionary, mode_override: String = "") -> D
  	}
  
  func _is_martial_diet_basic_move(mv: Dictionary, sp_mode: String) -> bool:
@@ -1133,7 +1910,7 @@ index 0744d05..c6a3e7a 100644
  		return false
  	if body_weapon_id != BODY_MORPH.WEAPON_BARE and body_weapon_id != BODY_MORPH.WEAPON_GLOVES:
  		return false
-@@ -9424,28 +9664,26 @@ func _spawn_attack_vfx() -> void:
+@@ -9424,28 +9819,26 @@ func _spawn_attack_vfx() -> void:
  		var arm_thick := clampf(eff_rad * (0.48 if bool(_active_move.get("gear3_inflate", false)) else 0.34), 0.24, 0.44)
  		VfxHelper.spawn_rubber_arm(vfx_parent, emit_pos, facing_dir, maxf(0.9, reach_len - fwd_off), arm_thick, dur)
  
@@ -1173,7 +1950,68 @@ index 0744d05..c6a3e7a 100644
  
  	if is_heavy:
  		VfxHelper.spawn_foot_dust(vfx_parent, global_position + Vector3(0.0, 0.14, 0.0), col)
-@@ -9981,15 +10219,31 @@ func receive_hit(
+@@ -9566,6 +9959,8 @@ func _can_hit_target_vertically(
+ 		return dy_abs <= CLIFF_MELEE_MAX_DY + scale_pad
+ 
+ 	# 3) Victim is genuinely AIRBORNE (mid-air jump / launch / ground-bounce juggle — NOT on a cliff surface):
++	if target.hit_state == HitState.GROUND_BOUNCE or (target.state == State.STUNNED and target._victim_jw_bounce_count >= 1):
++		return dy_signed >= -1.20 - scale_pad and dy_signed <= 2.15 + scale_pad
+ 	if (h_zone == "low" or m_style == "low_sweep_kick") and is_on_floor() and kb_vert < 2.0 and not is_aoe_or_line:
+ 		return dy_abs <= 0.95 + scale_pad
+ 	return dy_signed >= -2.85 - scale_pad and dy_signed <= 3.25 + scale_pad
+@@ -9609,24 +10004,32 @@ func _perform_melee_check_origin(
+ 		if not _can_hit_target_vertically(origin_pos, target, false, kb_vert, opens_chase):
+ 			continue
+ 		var target_dragon_bonus := 0.65 if (target.is_awakened and target.awakening_stage == 1 and target.accessory_id == CharacterStyleData.AccessoryId.OP_KAIDO) else 0.0
++		var target_is_bounce_air := (target.hit_state == HitState.GROUND_BOUNCE or (target.state == State.STUNNED and (not target.is_on_floor() or target.global_position.y > 0.20)))
+ 		var flat_to_t := Vector3(target.global_position.x - origin_pos.x, 0.0, target.global_position.z - origin_pos.z)
+ 		var flat_d := flat_to_t.length()
+ 		var hit_ok := false
+ 		if use_swept_capsule:
+ 			var dy := absf(target.global_position.y - origin_pos.y)
+-			if dy <= 1.48 + target_dragon_bonus * 0.5:
++			var max_dy := (2.15 if target_is_bounce_air else 1.48) + target_dragon_bonus * 0.5
++			if dy <= max_dy:
+ 				var fwd_proj := flat_to_t.dot(dir_use)
+-				if fwd_proj >= -0.10 - target_dragon_bonus * 0.35 and fwd_proj <= capsule_reach_len + 0.14 + target_dragon_bonus:
++				var is_honest_heavy := (body_morph_id == BODY_MORPH.BODY_HEAVY)
++				var reach_pad := 0.0 if is_honest_heavy else 0.14
++				var width_pad := 0.0 if is_honest_heavy else 0.18
++				if fwd_proj >= -0.10 - target_dragon_bonus * 0.35 and fwd_proj <= capsule_reach_len + reach_pad + target_dragon_bonus:
+ 					var clamped_t := clampf(fwd_proj, 0.12, maxf(0.35, capsule_reach_len - 0.10))
+ 					var closest_pt := dir_use * clamped_t
+ 					var lat_d := (flat_to_t - closest_pt).length()
+-					if lat_d <= capsule_half_width + 0.18 + target_dragon_bonus:
++					if lat_d <= capsule_half_width + width_pad + target_dragon_bonus:
+ 						hit_ok = true
+ 		else:
+ 			if not allow_360 and flat_d > 0.55 and dir_use.dot(flat_to_t / flat_d) < arc_dot:
+ 				continue
+ 			var target_center := target.global_position + Vector3(0.0, 0.9, 0.0)
+-			if hit_origin.distance_to(target_center) <= eff_radius + target_dragon_bonus:
++			var eff_hit_origin := hit_origin
++			if target_is_bounce_air and target.global_position.y <= origin_pos.y + 2.05:
++				eff_hit_origin.y = clampf(target_center.y, origin_pos.y + 0.75, origin_pos.y + 2.25)
++			if eff_hit_origin.distance_to(target_center) <= eff_radius + target_dragon_bonus:
+ 				hit_ok = true
+ 		if hit_ok:
+ 			var kb_dir := (target.global_position - origin_pos)
+@@ -9891,7 +10294,13 @@ func on_attack_landed(is_strong_mp: bool, target: FighterBase, opens_chase: bool
+ 		_just_frame_hit_elapsed = 0.0
+ 
+ 	var move_id: String = str(_active_move.get("id", ""))
+-	if not from_projectile:
++	if not from_projectile and not was_guarded:
++		if is_instance_valid(target) and (target.get_hit_state() == int(HitState.GROUND_BOUNCE) or bool(_active_move.get("causes_bounce", false))):
++			_bounce_hit_landed_elapsed = 0.0
++		if move_id == "d_c" and body_morph_id in [BODY_MORPH.BODY_AGILE, BODY_MORPH.BODY_BALANCED]:
++			_combo_kind = "c"
++			_combo_step = 1
++			_combo_reset_timer = 1.08
+ 		if body_morph_id == BODY_MORPH.BODY_HEAVY and move_id == "d_x":
+ 			_jw_after_dx_timer = 0.55
+ 		if not was_guarded and body_morph_id == BODY_MORPH.BODY_AGILE:
+@@ -9981,15 +10390,31 @@ func receive_hit(
  	if active_emote_id != "":
  		cancel_emote()
  
@@ -1209,7 +2047,20 @@ index 0744d05..c6a3e7a 100644
  
  	if is_instance_valid(attacker):
  		_last_attacker = attacker
-@@ -10341,11 +10595,17 @@ func receive_hit(
+@@ -10163,7 +10588,11 @@ func receive_hit(
+ 		var next_combo_hits := _victim_combo_hits + (0 if same_cast_subhit else 1)
+ 		if is_3body_combo:
+ 			var pr_idx := mini(eff_combo_idx, COMBO_DAMAGE_PRORATION.size() - 1)
+-			final_dmg = final_dmg * float(COMBO_DAMAGE_PRORATION[pr_idx]) + jf_bonus_dmg
++			var pr_mult := float(COMBO_DAMAGE_PRORATION[pr_idx])
++			if _victim_jw_bounce_count >= 1 and _victim_post_ext_hits <= 3:
++				# High-return post-bounce follow-up floor so punishing GROUND_BOUNCE feels rewarding!
++				pr_mult = maxf(pr_mult, 0.72)
++			final_dmg = final_dmg * pr_mult + jf_bonus_dmg
+ 			ips_stun_scale = clampf(1.0 - float(eff_combo_idx) * 0.06, 0.52, 1.0)
+ 			ips_forced_kd = (next_combo_hits >= 12) or (_victim_combo_elapsed >= COMBO_MAX_DURATION_SEC)
+ 			var is_pve_fight := boss_hit_hook.is_valid() or (is_instance_valid(attacker) and attacker.pve_damage_hook.is_valid())
+@@ -10341,11 +10770,17 @@ func receive_hit(
  				hit_pos = zone_pt + to_atk_p.normalized() * 0.30
  
  	var impact_col := Color(0.3, 0.85, 1.0) if is_guarding else (Color(1.0, 0.82, 0.15) if is_guard_broken else fx_color)
@@ -1231,10 +2082,11 @@ index 0744d05..c6a3e7a 100644
  	else:
  		var atk_elem := attacker._resolve_move_vfx_element(attacker._active_move, attacker._special_mode) if is_instance_valid(attacker) else "martial_impact"
  		VfxHelper.spawn_elemental_hit_burst(vfx_parent, hit_pos, flat_dir, atk_elem, impact_col, is_heavy, is_guard_broken)
-@@ -10360,6 +10620,10 @@ func receive_hit(
+@@ -10360,6 +10795,11 @@ func receive_hit(
  		SfxHelper.play(vfx_parent, "guard", -6.0, randf_range(0.95, 1.08))
  	else:
  		state = State.STUNNED
++		var was_bounce_juggle_victim := (not victim_grounded_now) or _bound_compress_timer > 0.0 or _bound_rebound_pending or _bounce_rebound_active
 +		# Clear any stale ground-bounce compression/rebound phase on fresh impact
 +		_bound_compress_timer = 0.0
 +		_bound_rebound_pending = false
@@ -1242,7 +2094,7 @@ index 0744d05..c6a3e7a 100644
  		# Reset state watchdog on every fresh hit so multi-hit combos + ground bounce NEVER falsely trigger instant wakeup invul!
  		_state_stuck_timer = 0.0
  		_last_watched_state = int(State.STUNNED)
-@@ -10390,8 +10654,50 @@ func receive_hit(
+@@ -10390,8 +10830,56 @@ func receive_hit(
  				if _victim_combo_ext_used:
  					_victim_post_ext_hits += 1
  			_victim_stun_accum += raw_stun * (0.35 if same_cast_subhit else 1.0)
@@ -1282,9 +2134,15 @@ index 0744d05..c6a3e7a 100644
 +				velocity.y = clampf(final_kbv, AIRBORNE_LAUNCH_VY_MIN, AIRBORNE_LAUNCH_VY_MAX)
 +				_pending_knockdown = true
 +				_air_takeoff_grace_frames = 2
-+			elif not victim_grounded_now or velocity.y >= 3.5:
++			elif was_bounce_juggle_victim or velocity.y >= 3.5:
 +				_pending_knockdown = true
-+				if victim_grounded_now and velocity.y >= 3.5:
++				if victim_grounded_now and (velocity.y >= 3.5 or was_bounce_juggle_victim):
++					_air_takeoff_grace_frames = 2
++				if was_bounce_juggle_victim and not causes_knockdown and not causes_bounce and not ips_forced_kd and atk_move_id in ["c1", "c2", "d_c"]:
++					# Keep bounced/airborne target aloft right in front of attacker so C1 -> C2 -> C3 connects cleanly!
++					velocity.y = maxf(velocity.y, 8.2)
++					knockback_vel = flat_dir * minf(final_kbh, 0.75)
++					_hitstun_timer = maxf(_hitstun_timer, 0.88)
 +					_air_takeoff_grace_frames = 2
 +			else:
 +				_pending_knockdown = false if (is_kneel_hit or standing_guard_crumple or (was_screw_sliding and not causes_knockdown and not ips_forced_kd)) else (was_frozen or causes_knockdown or is_guard_broken or ips_forced_kd or kb_horiz >= 15.5)
@@ -1295,7 +2153,7 @@ index 0744d05..c6a3e7a 100644
  
  		# Tekken Screw (Tornado Spin -> Feet-Up Slide, 1-Extension Gate!)
  		if atk_causes_screw and not is_kneel_hit and not is_down_hit and not ips_forced_kd and not was_frozen:
-@@ -10411,12 +10717,11 @@ func receive_hit(
+@@ -10411,12 +10899,11 @@ func receive_hit(
  			else:
  				causes_knockdown = true
  				_pending_knockdown = true
@@ -1310,7 +2168,7 @@ index 0744d05..c6a3e7a 100644
  		var triggered_instant_bounce := false
  		if is_3body_combo:
  			var is_jw_atk := is_instance_valid(attacker) and JUNGWON_PROFILE.is_jungwon(attacker)
-@@ -10436,69 +10741,84 @@ func receive_hit(
+@@ -10436,69 +10923,85 @@ func receive_hit(
  				causes_bounce = false
  				causes_knockdown = true
  				_pending_knockdown = true
@@ -1349,13 +2207,16 @@ index 0744d05..c6a3e7a 100644
 +					_airborne_chase_grace_timer = 0.40 if atk_move_id == "jw_heavy_cmd_grab" else 0.24
  					_hitstun_timer = maxf(_hitstun_timer, 1.08)
  					if atk_move_id != "jw_heavy_cmd_grab":
++						# Strictly keep bounced target right in front of attacker (<=1.35 m/s) for intuitive follow-up!
  						if is_instance_valid(attacker) and global_position.distance_to(attacker.global_position) > 1.35:
- 							knockback_vel = flat_dir * 0.12
+-							knockback_vel = flat_dir * 0.12
++							knockback_vel = flat_dir * 0.15
  						else:
- 							knockback_vel = flat_dir * minf(final_kbh, 0.50)
+-							knockback_vel = flat_dir * minf(final_kbh, 0.50)
 -					VfxHelper.spawn_dust(vfx_parent, global_position, 5)
 -					VfxHelper.spawn_bounce_ring(vfx_parent, global_position, Color(1.0, 0.62, 0.20), 2.85)
 -					SfxHelper.play(vfx_parent, "ground_bounce", -5.0, randf_range(0.96, 1.06))
++							knockback_vel = flat_dir * minf(final_kbh, 0.85)
 +					if is_instance_valid(vfx_parent):
 +						VfxHelper.spawn_dust(vfx_parent, global_position, 5)
 +						VfxHelper.spawn_bounce_ring(vfx_parent, global_position, HIT_STATE_COLOR_BOUNCE, 2.85)
@@ -1415,7 +2276,7 @@ index 0744d05..c6a3e7a 100644
  
  		if is_guard_broken:
  			guard_hp = 0.0
-@@ -10522,11 +10842,16 @@ func receive_hit(
+@@ -10522,11 +11025,16 @@ func receive_hit(
  			react_kind = override_hit_react
  		elif triggered_instant_bounce:
  			react_kind = "ground_bounce"
@@ -1434,7 +2295,7 @@ index 0744d05..c6a3e7a 100644
  				react_kind = "launch"
  			elif is_guard_broken or causes_knockdown or ips_forced_kd or final_kbh >= 6.0:
  				react_kind = "knockback"
-@@ -10534,7 +10859,7 @@ func receive_hit(
+@@ -10534,7 +11042,7 @@ func receive_hit(
  				react_kind = move_air_react
  			else:
  				react_kind = "air_hit"
@@ -1443,7 +2304,7 @@ index 0744d05..c6a3e7a 100644
  			react_kind = "launch"
  		elif is_guard_broken or causes_knockdown or ips_forced_kd or final_kbh >= 5.0:
  			react_kind = "knockback"
-@@ -10556,7 +10881,36 @@ func receive_hit(
+@@ -10556,7 +11064,36 @@ func receive_hit(
  		elif is_heavy:
  			react_intensity = maxf(react_intensity, 0.85)
  		_apply_rig_hit_reaction(react_kind, Vector3.DOWN if triggered_instant_bounce else flat_dir, react_intensity)
@@ -1481,7 +2342,7 @@ index 0744d05..c6a3e7a 100644
  			sd_rig.trigger_hit_flash(0.055 if is_guard_broken else (0.048 if is_heavy else 0.038))
  
  		# 5-tier fighting-game hitstop + victim micro-shake (~+-0.04m)!
-@@ -10587,27 +10941,24 @@ func receive_hit(
+@@ -10587,27 +11124,24 @@ func receive_hit(
  				var punch_pow := 1.85 if (is_guard_broken or is_ultimate_move) else (1.35 if is_finisher_move else (1.0 if is_heavy else 0.48))
  				camera_rig.punch_impact(flat_dir, punch_pow)
  			if is_guard_broken:
@@ -1523,7 +2384,7 @@ index 0744d05..c6a3e7a 100644
  		var pop_txt := "-%d" % int(round(final_dmg))
  		var pop_col := Color(1.0, 0.98, 0.92)
  		if shield_absorbed > 0.5 and final_dmg <= 0.5:
-@@ -10805,6 +11156,7 @@ func is_invincible() -> bool:
+@@ -10805,6 +11339,7 @@ func is_invincible() -> bool:
  
  func _begin_wakeup() -> void:
  	hit_reaction_kind = ""
@@ -1531,7 +2392,7 @@ index 0744d05..c6a3e7a 100644
  	_is_guard_crushed = false
  	_down_otg_used = false
  	_down_hit_recovery = false
-@@ -11028,14 +11380,11 @@ func _set_invincible_visual(active: bool) -> void:
+@@ -11028,14 +11563,11 @@ func _set_invincible_visual(active: bool) -> void:
  	_was_invincible_vis = active
  	if visual_root:
  		visual_root.visible = true
@@ -1551,7 +2412,7 @@ index 0744d05..c6a3e7a 100644
  
  func _handle_body_morph_active_frames(windup: float, active: float, active_progress: float) -> void:
  	var dmg: float = float(_active_move.get("damage", 5.0))
-@@ -11156,26 +11505,23 @@ func _handle_body_morph_active_frames(windup: float, active: float, active_progr
+@@ -11156,26 +11688,23 @@ func _handle_body_morph_active_frames(windup: float, active: float, active_progr
  
  	match _special_mode:
  		"aqua_v_launch", "morph_agile_charge_launch":
@@ -1585,7 +2446,7 @@ index 0744d05..c6a3e7a 100644
  			if _special_mode == "morph_bal_upper":
  				VfxHelper.spawn_floating_text(vfx_parent, global_position + Vector3(0.0, 2.35, 0.0), "가드브레이크 강펀치!", col, 0.96)
  			elif _special_mode == "jw_bal_dash_xc_hook":
-@@ -11184,8 +11530,8 @@ func _handle_body_morph_active_frames(windup: float, active: float, active_progr
+@@ -11184,8 +11713,8 @@ func _handle_body_morph_active_frames(windup: float, active: float, active_progr
  				VfxHelper.spawn_floating_text(vfx_parent, global_position + Vector3(0.0, 2.35, 0.0), "락온 하향 훅!", col, 0.92)
  			SfxHelper.play(vfx_parent, "guard_break" if breaks_g else "ground_bounce", -4.2, 1.04)
  			if camera_rig:
@@ -1596,7 +2457,7 @@ index 0744d05..c6a3e7a 100644
  			if _special_mode == "jw_bal_dash_xc_hook":
  				velocity.x *= 0.15
  				velocity.z *= 0.15
-@@ -11206,13 +11552,13 @@ func _handle_body_morph_active_frames(windup: float, active: float, active_progr
+@@ -11206,13 +11735,13 @@ func _handle_body_morph_active_frames(windup: float, active: float, active_progr
  					grab_t.guard_shield.visible = false
  					if grab_t.state == State.GUARD:
  						grab_t.state = State.IDLE
@@ -1614,7 +2475,7 @@ index 0744d05..c6a3e7a 100644
  					var g_landed := grab_t.receive_hit(self, dmg, facing_dir, kbh, kbv, stun, col, true, false, true, true, b_vy, false)
  					if g_landed:
  						_jw_cmd_grab_bounced_timer = 1.65
-@@ -11223,13 +11569,13 @@ func _handle_body_morph_active_frames(windup: float, active: float, active_progr
+@@ -11223,13 +11752,13 @@ func _handle_body_morph_active_frames(windup: float, active: float, active_progr
  
  		"jw_heavy_charge_homerun":
  			var hr_c := global_position + facing_dir * 1.15
@@ -1632,7 +2493,7 @@ index 0744d05..c6a3e7a 100644
  			for node in get_tree().get_nodes_in_group("fighters"):
  				if node == self or not is_instance_valid(node) or is_allied_with(node):
  					continue
-@@ -11243,21 +11589,20 @@ func _handle_body_morph_active_frames(windup: float, active: float, active_progr
+@@ -11243,21 +11772,20 @@ func _handle_body_morph_active_frames(windup: float, active: float, active_progr
  						on_attack_landed(true, tf, false, true, false, was_g and not tf._is_guard_crushed, false)
  
  		"morph_heavy_kick", "morph_heavy_upper", "morph_heavy_slam", "morph_heavy_charge_slam":
@@ -1660,9 +2521,18 @@ index 0744d05..c6a3e7a 100644
  
  		"morph_heavy_rush":
 diff --git a/scripts/jungwon_combo_profile.gd b/scripts/jungwon_combo_profile.gd
-index 532f073..3d1a018 100644
+index 532f073..0950d6b 100644
 --- a/scripts/jungwon_combo_profile.gd
 +++ b/scripts/jungwon_combo_profile.gd
+@@ -78,7 +78,7 @@ static func apply_jungwon_overrides(base_cfg: Dictionary, body_id: String, weapo
+ 	match body_id:
+ 		BODY_MORPH.BODY_AGILE:
+ 			cfg["role_badge"] = "공중 MP연장"
+-			cfg["cx_allowed_steps"] = [1]
++			cfg["cx_allowed_steps"] = [1, 2]
+ 			cfg["gimmick"] = "[날렵이] 0MP: C→X→[V]→공중C·C·X(다운) / MP확장: 공중C·C→공중XC(어퍼)→2차[V]! / C·C·C 3타 다운"
+ 			cfg["morph_summary"] = [
+ 				"0 MP 기본: C → X(서머솔트) → [V] 추격 → 공중 C → 공중 C → 공중 X(단타 다운)!",
 @@ -89,7 +89,7 @@ static func apply_jungwon_overrides(base_cfg: Dictionary, body_id: String, weapo
  			cfg["cx_branch"] = BODY_MORPH._make_move(
  				"cx_branch",
@@ -1684,21 +2554,25 @@ index 532f073..3d1a018 100644
  					"chain_finisher": true, "combo_ext_type": "ground_bound",
  					"motion_style": "bounce_axe_slam" if is_bal_sw else "mixamo_chapa_giratoria",
  					"emit_socket": sock_slam, "step_in_impulse": 5.4,
-@@ -143,10 +143,11 @@ static func apply_jungwon_overrides(base_cfg: Dictionary, body_id: String, weapo
+@@ -143,12 +143,14 @@ static func apply_jungwon_overrides(base_cfg: Dictionary, body_id: String, weapo
  			)
  			var pickup_mv := BODY_MORPH._make_move(
  				"d_c",
 -				"대시 건져올리기! (→X / 대시XC / Z+X)",
 -				3.0, 0.070, 0.15, 0.20, 0.36, 8.2, 1.08, 2.55, col_a,
-+				"대시 건져올리기! (OTG 픽업 →X / 대시XC / Z+X)",
-+				3.0, 0.150, 0.105, 0.260, 0.36, 8.6, 1.08, 2.55, col_a,
++				"대시 건져올리기! (OTG 픽업 →C / X / 대시XC)",
++				3.4, 0.140, 0.105, 0.250, 0.36, 8.6, 1.08, 2.35, col_a,
  				{
  					"opens_chase": true, "kneel_stagger": false, "causes_knockdown": false, "causes_bounce": false,
 +					"otg_capable": true, "otg_mode": "lift", "otg_lift_vy": 8.8, "hits_downed": true,
++					"dash_lunge_dist": 2.65,
  					"motion_style": "sword_slash_left" if is_bal_sw else "mixamo_uppercut",
- 					"emit_socket": sock_pickup, "step_in_impulse": 4.8,
+-					"emit_socket": sock_pickup, "step_in_impulse": 4.8,
++					"emit_socket": sock_pickup, "step_in_impulse": 10.8,
  					"hit_zone": "launcher", "ground_reaction": "launch", "air_reaction": "launch",
-@@ -162,7 +163,7 @@ static func apply_jungwon_overrides(base_cfg: Dictionary, body_id: String, weapo
+ 					"vfx_element": "flame", "hitstop_bonus": 0.014,
+ 				}
+@@ -162,7 +164,7 @@ static func apply_jungwon_overrides(base_cfg: Dictionary, body_id: String, weapo
  				9.4, 0.072, 0.19, 0.20, 0.52, -8.6, 1.08, 2.75, col_p,
  				{
  					"slot": "d_x", "mp_cost": 20.0, "special_mode": "jw_bal_dash_xc_hook",
@@ -1707,7 +2581,7 @@ index 532f073..3d1a018 100644
  					"jw_mp_second_bounce": true, "combo_ext_type": "ground_bound",
  					"motion_style": "bounce_axe_slam" if is_bal_sw else "mixamo_chapa_giratoria",
  					"emit_socket": sock_slam, "step_in_impulse": 4.6,
-@@ -177,7 +178,7 @@ static func apply_jungwon_overrides(base_cfg: Dictionary, body_id: String, weapo
+@@ -177,7 +179,7 @@ static func apply_jungwon_overrides(base_cfg: Dictionary, body_id: String, weapo
  				5.2, 0.078, 0.19, 0.20, 0.58, -8.6, 1.08, 2.65, col_a,
  				{
  					"slot": "a_b", "mp_cost": 20.0, "special_mode": "jw_bal_zx_hook",
@@ -1716,24 +2590,82 @@ index 532f073..3d1a018 100644
  					"jw_mp_second_bounce": true, "combo_ext_type": "ground_bound",
  					"motion_style": "bounce_axe_slam" if is_bal_sw else "mixamo_hook_punch",
  					"emit_socket": sock_hand, "step_in_impulse": 8.4,
-@@ -199,13 +200,13 @@ static func apply_jungwon_overrides(base_cfg: Dictionary, body_id: String, weapo
- 			var shoulder_mv := BODY_MORPH._make_move(
+@@ -196,21 +198,22 @@ static func apply_jungwon_overrides(base_cfg: Dictionary, body_id: String, weapo
+ 				"지상 평타: C1 래리어트 → C2 무꿇 해머 → C3 대지 땅찍(3타 다운 완결)",
+ 				"피격 반격(28MP): 공중/바운드 중 [VV] 무적 탈출!",
+ 			]
+-			var shoulder_mv := BODY_MORPH._make_move(
++			var slam_dx_mv := BODY_MORPH._make_move(
  				"d_x",
- 				"묵직한 어깨치기! (강한 경직 → X홀드 / XC잡기)",
+-				"묵직한 어깨치기! (강한 경직 → X홀드 / XC잡기)",
 -				6.0, 0.110, 0.16, 0.20, 0.42, 0.0, 1.04, 2.75, col_p,
-+				6.0, 0.265, 0.135, 0.385, 0.42, 0.0, 1.04, 2.75, col_p,
++				"도약 돌진 대지찍기!! (바운드 → C / X홀드)",
++				8.0, 0.190, 0.140, 0.350, 0.85, -6.0, 1.06, 1.02, col_p,
  				{
- 					"is_strong_mp": true, "breaks_guard": false, "causes_knockdown": false, "causes_bounce": false,
+-					"is_strong_mp": true, "breaks_guard": false, "causes_knockdown": false, "causes_bounce": false,
 -					"kneel_stagger": true, "fighter_hit_reaction": "kneel", "min_kneel_stun": 1.04,
-+					"kneel_stagger": true, "fighter_hit_reaction": "body_crumple", "min_kneel_stun": 1.04,
- 					"hyper_armor": true,
- 					"motion_style": "dash_shoulder_ram", "emit_socket": "chest", "step_in_impulse": 12.4,
+-					"hyper_armor": true,
+-					"motion_style": "dash_shoulder_ram", "emit_socket": "chest", "step_in_impulse": 12.4,
 -					"hit_zone": "body", "ground_reaction": "kneel", "air_reaction": "air_hit",
-+					"hit_zone": "body", "ground_reaction": "body_crumple", "air_reaction": "air_hit",
- 					"vfx_element": "magma", "hitstop_bonus": 0.026,
+-					"vfx_element": "magma", "hitstop_bonus": 0.026,
++					"is_strong_mp": true, "breaks_guard": true, "causes_knockdown": false, "causes_bounce": true, "bounce_vy": 9.4,
++					"opens_chase": true, "combo_ext_type": "ground_bound", "hyper_armor": true,
++					"ground_slam_crush": true, "hits_downed": true, "otg_capable": true, "otg_mode": "crush",
++					"dash_lunge_dist": 2.45, "melee_reach": 1.80, "melee_width": 0.82,
++					"motion_style": "mixamo_heavy_slam", "emit_socket": _wep_socket(w_id, "right_hand"), "step_in_impulse": 11.4,
++					"hit_zone": "slam", "ground_reaction": "ground_bounce", "air_reaction": "air_hit",
++					"vfx_element": "magma", "hitstop_bonus": 0.028,
  				}
  			)
-@@ -289,13 +290,13 @@ static func get_jungwon_heavy_cmd_grab_move(weapon_id: String, col: Color = Colo
+-			cfg["dash_x"] = shoulder_mv
+-			cfg["d_x"] = shoulder_mv
++			cfg["dash_x"] = slam_dx_mv
++			cfg["d_x"] = slam_dx_mv
+ 			var cmd_grab := get_jungwon_heavy_cmd_grab_move(w_id, col_a)
+ 			specials["a_x"] = cmd_grab
+ 			specials["d_x"] = cmd_grab.duplicate(true)
+@@ -227,7 +230,7 @@ static func get_jungwon_air_chain_move(step_name: String, weapon_id: String) ->
+ 	var sock := "weapon_tip" if is_sw else "right_foot"
+ 	match step_name:
+ 		"air_c1":
+-			return BODY_MORPH._make_move("air_c", "공중 플라잉 1타", 2.5, 0.066, 0.12, 0.16, 0.25, 5.8, 0.80, 2.45, col_c, {
++			return BODY_MORPH._make_move("air_c", "공중 플라잉 1타", 3.6, 0.056, 0.12, 0.15, 0.20, 5.4, 0.86, 2.55, col_c, {
+ 				"opens_chase": true,
+ 				"motion_style": "sword_slash_right" if is_sw else "mixamo_flying_kick",
+ 				"emit_socket": "weapon_tip" if is_sw else "left_foot", "step_in_impulse": 3.4,
+@@ -235,7 +238,7 @@ static func get_jungwon_air_chain_move(step_name: String, weapon_id: String) ->
+ 				"vfx_element": "lightning_haki", "hitstop_bonus": 0.010,
+ 			})
+ 		"air_c2":
+-			return BODY_MORPH._make_move("air_c2", "공중 마르텔로 2타", 2.7, 0.066, 0.12, 0.16, 0.26, 6.0, 0.82, 2.48, col_c, {
++			return BODY_MORPH._make_move("air_c2", "공중 마르텔로 2타", 4.0, 0.056, 0.12, 0.15, 0.22, 5.6, 0.88, 2.58, col_c, {
+ 				"opens_chase": true,
+ 				"motion_style": "sword_slash_left" if is_sw else "mixamo_martelo_kick",
+ 				"emit_socket": "weapon_tip" if is_sw else "left_foot", "step_in_impulse": 3.4,
+@@ -243,7 +246,7 @@ static func get_jungwon_air_chain_move(step_name: String, weapon_id: String) ->
+ 				"vfx_element": "lightning_haki", "hitstop_bonus": 0.012,
+ 			})
+ 		"air_c_ext1":
+-			return BODY_MORPH._make_move("air_c_ext1", "2차 추격 공중 1타!", 3.4, 0.066, 0.12, 0.16, 0.24, 5.6, 0.80, 2.75, col_s, {
++			return BODY_MORPH._make_move("air_c_ext1", "2차 추격 공중 1타!", 4.2, 0.056, 0.12, 0.15, 0.22, 5.4, 0.86, 2.75, col_s, {
+ 				"opens_chase": true,
+ 				"motion_style": "sword_slash_right" if is_sw else "mixamo_roundhouse_kick",
+ 				"emit_socket": sock, "step_in_impulse": 4.8,
+@@ -253,10 +256,10 @@ static func get_jungwon_air_chain_move(step_name: String, weapon_id: String) ->
+ 		"air_c_ext2", "air_x_slam":
+ 			return BODY_MORPH._make_move(
+ 				"air_x" if step_name == "air_x_slam" else "air_c_ext2",
+-				"공중 바닥 내리꽂기 피니시!",
+-				4.4 if step_name == "air_x_slam" else 5.2, 0.070, 0.15, 0.22, 6.8, -9.5, 0.88, 2.80, col_s,
++				"공중 바닥 내리꽂기 스파이크!",
++				6.0 if step_name == "air_x_slam" else 6.6, 0.064, 0.15, 0.22, 3.0, -9.5, 0.96, 2.80, col_s,
+ 				{
+-					"is_strong_mp": true, "causes_knockdown": true, "causes_bounce": false, "hits": 1,
++					"is_strong_mp": true, "causes_knockdown": false, "causes_bounce": false, "hits": 1,
+ 					"chain_finisher": true, "self_lift_vy": -6.5,
+ 					"motion_style": "bounce_axe_slam", "emit_socket": sock, "step_in_impulse": 4.8,
+ 					"hit_zone": "slam", "ground_reaction": "knockback", "air_reaction": "knockback",
+@@ -289,13 +292,13 @@ static func get_jungwon_heavy_cmd_grab_move(weapon_id: String, col: Color = Colo
  	return BODY_MORPH._make_move(
  		"jw_heavy_cmd_grab",
  		"[정원·뚱이] 방어 무시 패대기 잡기!! (고바운드→X홀드!)",
@@ -1750,15 +2682,23 @@ index 532f073..3d1a018 100644
  			"emit_socket": _wep_socket(w_id, "right_hand"),
  			"step_in_impulse": 4.8,
  			"hit_zone": "slam", "ground_reaction": "ground_bounce", "air_reaction": "ground_bounce",
-@@ -315,7 +316,7 @@ static func get_jungwon_charge_move(body_id: String, weapon_id: String, after_cm
+@@ -315,13 +318,13 @@ static func get_jungwon_charge_move(body_id: String, weapon_id: String, after_cm
  		return BODY_MORPH._make_move(
  			"jw_heavy_charge_homerun",
  			lbl,
 -			dmg, 0.125, 0.24, 0.34, kbh, kbv, 1.12, 3.65, Color(1.0, 0.52, 0.12),
-+			dmg, 0.290, 0.145, 0.410, kbh, kbv, 1.12, 3.65, Color(1.0, 0.52, 0.12),
++			dmg, 0.290, 0.145, 0.410, kbh, kbv, 1.12, 1.05, Color(1.0, 0.52, 0.12),
  			{
  				"is_strong_mp": true, "breaks_guard": true, "causes_knockdown": true, "causes_bounce": false,
- 				"hyper_armor": true, "hits_downed": false,
+-				"hyper_armor": true, "hits_downed": false,
++				"hyper_armor": true, "hits_downed": false, "melee_reach": 1.85, "melee_width": 0.85,
+ 				"motion_style": "sword_slash_right" if is_sw else "mixamo_hook_punch",
+ 				"emit_socket": "weapon_tip" if is_sw else "right_hand",
+-				"step_in_impulse": 6.8,
++				"step_in_impulse": 6.0,
+ 				"hit_zone": "body", "ground_reaction": "knockback", "air_reaction": "knockback",
+ 				"vfx_element": "magma", "hitstop_bonus": 0.038,
+ 			}
 diff --git a/scripts/progression_manager.gd b/scripts/progression_manager.gd
 index 0306e6b..ec19c6b 100644
 --- a/scripts/progression_manager.gd
@@ -1815,7 +2755,7 @@ index 0306e6b..ec19c6b 100644
  	if typeof(raw_claims) == TYPE_ARRAY:
  		custom_milestone_claims.clear()
 diff --git a/scripts/rig/combat_motion_choreographer.gd b/scripts/rig/combat_motion_choreographer.gd
-index d6bb695..0b113a6 100644
+index d6bb695..22e795f 100644
 --- a/scripts/rig/combat_motion_choreographer.gd
 +++ b/scripts/rig/combat_motion_choreographer.gd
 @@ -71,6 +71,8 @@ const MOTION_STYLES: PackedStringArray = [
@@ -1851,7 +2791,7 @@ index d6bb695..0b113a6 100644
  const _CLIPS_MIXAMO_MARTELO_KICK: PackedStringArray = ["mixamo_capoeira/martelo_2", "mixamo/Roundhouse_Kick", "Idle"]
  const _CLIPS_MIXAMO_CHAPA_KICK: PackedStringArray = ["mixamo_capoeira/chapa_2", "mixamo/Mma_Kick", "Idle"]
  const _CLIPS_MIXAMO_BENCAO_KICK: PackedStringArray = ["mixamo_capoeira/bencao", "mixamo/Mma_Kick", "Idle"]
-@@ -204,31 +210,34 @@ const _CLIPS_MIXAMO_HIT_BODY: PackedStringArray = ["mixamo/Standing_React_Large_
+@@ -204,31 +210,35 @@ const _CLIPS_MIXAMO_HIT_BODY: PackedStringArray = ["mixamo/Standing_React_Large_
  const _CLIPS_MIXAMO_HIT_STOMACH: PackedStringArray = ["mixamo/Stomach_Hit", "mixamo/Kidney_Hit", "mixamo/Hit_To_Body", "Hit_Chest"]
  const _CLIPS_MIXAMO_HIT_CRUMPLE: PackedStringArray = ["mixamo/Kidney_Hit", "mixamo/Stomach_Hit", "mixamo/Hit_To_Body", "Hit_Chest"]
  const _CLIPS_MIXAMO_HIT_KNEEL: PackedStringArray = ["mixamo/Standing_React_Large_From_Front", "mixamo/Hit_To_Body", "Idle"]
@@ -1893,12 +2833,13 @@ index d6bb695..0b113a6 100644
  const _CLIPS_MIXAMO_FALL_AIR: PackedStringArray = ["mixamo_action_adventure/falling_idle", "Jump_Idle", "Jump"]
 -const _CLIPS_MIXAMO_LAND: PackedStringArray = ["mixamo_action_adventure/hard_landing", "mixamo/Fighting_Idle", "Jump_Land", "Idle"]
 -const _CLIPS_MIXAMO_ROLL: PackedStringArray = ["mixamo_action_adventure/falling_to_roll", "mixamo/Kip_Up", "mixamo/Getting_Up", "Roll"]
++const _CLIPS_MIXAMO_CHASE_AIR: PackedStringArray = ["mixamo/Flying_Kick", "mixamo_action_adventure/jumping_up", "mixamo_action_adventure/falling_idle", "Jump"]
 +const _CLIPS_MIXAMO_LAND: PackedStringArray = ["mixamo_overhaul/soft_landing", "mixamo_action_adventure/hard_landing", "Jump_Land", "Idle"]
 +const _CLIPS_MIXAMO_ROLL: PackedStringArray = ["mixamo_action_adventure/falling_to_roll", "mixamo/Kip_Up", "Roll"]
  
  enum BoneSlot {
  	HIPS = 0,
-@@ -255,26 +264,26 @@ enum BoneSlot {
+@@ -255,26 +265,26 @@ enum BoneSlot {
  }
  
  const BONE_CANDIDATES := [
@@ -1945,7 +2886,7 @@ index d6bb695..0b113a6 100644
  ]
  
  var _skeleton: Skeleton3D = null
-@@ -366,6 +375,9 @@ var _last_attack_id: String = ""
+@@ -366,6 +376,9 @@ var _last_attack_id: String = ""
  var limb_weight_mult: float = 1.0
  var stance_profile: String = ""
  var body_morph_profile: String = ""
@@ -1955,7 +2896,7 @@ index d6bb695..0b113a6 100644
  var active_contact_limb: String = ""
  var active_hit_zone: String = ""
  var last_used_mocap_clip: bool = false
-@@ -379,6 +391,20 @@ var _hit_alt_sign: float = 1.0
+@@ -379,6 +392,20 @@ var _hit_alt_sign: float = 1.0
  var _anim_player: AnimationPlayer = null
  var _last_mixamo_clip: String = ""
  var _mixamo_clip_elapsed: float = 0.0
@@ -1976,7 +2917,7 @@ index d6bb695..0b113a6 100644
  
  func _init() -> void:
  	_bone_idx.resize(BoneSlot.COUNT)
-@@ -543,210 +569,43 @@ static func _retarget_glb_clips_for_skeleton(
+@@ -543,210 +570,43 @@ static func _retarget_glb_clips_for_skeleton(
  	filter_clips: PackedStringArray,
  	loop_clips: PackedStringArray
  ) -> AnimationLibrary:
@@ -2210,7 +3151,7 @@ index d6bb695..0b113a6 100644
  		var extra_lib: AnimationLibrary = _shared_retargeted_cap_extra.get(cache_key, null) as AnimationLibrary
  		if extra_lib == null:
  			extra_lib = _retarget_glb_clips_for_skeleton(
-@@ -762,6 +621,18 @@ static func _ensure_mixamo_packs_for_bound_skeleton(ap: AnimationPlayer, skel: S
+@@ -762,6 +622,18 @@ static func _ensure_mixamo_packs_for_bound_skeleton(ap: AnimationPlayer, skel: S
  				if not cap_lib.has_animation(cname):
  					cap_lib.add_animation(cname, extra_lib.get_animation(cname))
  
@@ -2229,7 +3170,7 @@ index d6bb695..0b113a6 100644
  func bind_skeleton(skel: Skeleton3D) -> void:
  	_skeleton = skel
  	_acc_head_attach = null
-@@ -769,7 +640,7 @@ func bind_skeleton(skel: Skeleton3D) -> void:
+@@ -769,7 +641,7 @@ func bind_skeleton(skel: Skeleton3D) -> void:
  	if skel == null:
  		return
  	_anim_player = _resolve_bound_anim_player(skel)
@@ -2238,7 +3179,7 @@ index d6bb695..0b113a6 100644
  		_ensure_mixamo_packs_for_bound_skeleton(_anim_player, skel)
  	var hba := skel.get_node_or_null("HeadBoneAttach")
  	if hba != null:
-@@ -802,6 +673,103 @@ func bind_skeleton(skel: Skeleton3D) -> void:
+@@ -802,6 +674,105 @@ func bind_skeleton(skel: Skeleton3D) -> void:
  			_parent_rest_g_inv[slot] = p_g.inverse()
  			_local_rest_rot[slot] = b_rest.basis.orthonormalized().get_rotation_quaternion()
  			_local_rest_pos[slot] = b_rest.origin
@@ -2276,7 +3217,9 @@ index d6bb695..0b113a6 100644
 +	if in_hit or next_state == 9:
 +		return 0.06
 +	if next_state == 4:
-+		return 0.035 # ~2F snappy attack entry so anticipation coil silhouette reads immediately!
++		return 0.035 # ~2F snappy attack entry (including CHASE_DASH -> Air Attack!) so anticipation coil reads immediately!
++	if next_state == 5:
++		return 0.045 # Crisp aerial/ground chase-dash entry!
 +	if prev_state == 4 and next_state != 4:
 +		return 0.14
 +	return 0.11
@@ -2342,7 +3285,7 @@ index d6bb695..0b113a6 100644
  
  func notify_hit_reaction() -> void:
  	_hit_snap_pending = true
-@@ -851,6 +819,12 @@ func reset_pose() -> void:
+@@ -851,6 +822,12 @@ func reset_pose() -> void:
  	_last_phase = ""
  	_last_mixamo_clip = ""
  	_mixamo_clip_elapsed = 0.0
@@ -2355,7 +3298,48 @@ index d6bb695..0b113a6 100644
  	if _skeleton != null:
  		var hips_i: int = _bone_idx[BoneSlot.HIPS]
  		if hips_i >= 0:
-@@ -896,8 +870,18 @@ static func infer_motion_style(
+@@ -869,6 +846,40 @@ static func normalize_hit_kind(kind: String) -> String:
+ 		return low
+ 	return "light"
+ 
++static func resolve_body_morph_attack_style(
++	body_morph_id: String,
++	attack_id: String,
++	resolved_style: String,
++	weapon_archetype: String = "fist"
++) -> String:
++	if body_morph_id == "" or weapon_archetype == "sword" or weapon_archetype == "dual_sword":
++		return resolved_style
++	# Authoritative 3-Body × 2 (6 Dash Attacks) + Agile Air Combo Mixamo mocap routing (0% awkward Idle-procedural fallback!)
++	if attack_id == "d_c" or attack_id == "dash_c":
++		match body_morph_id:
++			"body_agile":
++				return "mixamo_flying_kick"
++			"body_balanced":
++				return resolved_style if is_mixamo_style(resolved_style) else "mixamo_cross_punch"
++			"body_heavy":
++				return "mixamo_mutant_punch"
++	elif attack_id == "d_x" or attack_id == "dash_x":
++		match body_morph_id:
++			"body_agile":
++				return "mixamo_chapa_kick"
++			"body_balanced":
++				return "mixamo_roundhouse_kick"
++			"body_heavy":
++				return "mixamo_heavy_slam"
++	elif body_morph_id == "body_agile":
++		if (attack_id == "air_x" or attack_id == "x_chase" or attack_id == "air_c_ext2") and not is_mixamo_style(resolved_style):
++			return "mocap_accad_axe_kick"
++		if attack_id == "air_c2" and not is_mixamo_style(resolved_style):
++			return "mixamo_martelo_kick"
++	elif body_morph_id == "body_balanced" and attack_id == "c3" and weapon_archetype == "fist" and resolved_style == "bounce_axe_slam":
++		return "mixamo_hook_punch"
++	return resolved_style
++
+ static func resolve_motion_style(
+ 	explicit_style: String,
+ 	attack_id: String,
+@@ -896,8 +907,18 @@ static func infer_motion_style(
  	var is_bladed_or_heavy: bool = is_sword or is_heavy
  
  	match attack_id:
@@ -2375,7 +3359,7 @@ index d6bb695..0b113a6 100644
  		"grab", "throw", "grab_throw", "c_grab", "a_s_shambles_grab":
  			return "grab_throw"
  		"air_x", "x_chase", "x_chase_2":
-@@ -988,8 +972,10 @@ static func is_mixamo_clip_name(clip_name: String) -> bool:
+@@ -988,8 +1009,10 @@ static func is_mixamo_clip_name(clip_name: String) -> bool:
  		clip_name.begins_with("mixamo/")
  		or clip_name.begins_with("mixamo_capoeira/")
  		or clip_name.begins_with("mixamo_action_adventure/")
@@ -2387,7 +3371,7 @@ index d6bb695..0b113a6 100644
  	)
  
  static func _pick_mixamo_style_clips(low_style: String) -> PackedStringArray:
-@@ -1028,6 +1014,10 @@ static func _pick_mixamo_style_clips(low_style: String) -> PackedStringArray:
+@@ -1028,6 +1051,10 @@ static func _pick_mixamo_style_clips(low_style: String) -> PackedStringArray:
  			return _CLIPS_MIXAMO_KNEE_JABS_UPPERCUT
  		"mixamo_shoulder_throw":
  			return _CLIPS_MIXAMO_SHOULDER_THROW
@@ -2398,7 +3382,7 @@ index d6bb695..0b113a6 100644
  		"mixamo_martelo_kick":
  			return _CLIPS_MIXAMO_MARTELO_KICK
  		"mixamo_chapa_kick":
-@@ -1074,11 +1064,14 @@ func pick_base_clip_candidates(
+@@ -1074,11 +1101,14 @@ func pick_base_clip_candidates(
  					return _CLIPS_MIXAMO_HIT_KNEEL
  				"knockback":
  					return _CLIPS_MIXAMO_HIT_KNOCKBACK
@@ -2414,7 +3398,7 @@ index d6bb695..0b113a6 100644
  					return _CLIPS_MIXAMO_HIT_BOUNCE
  				"wall_splat":
  					return _CLIPS_MIXAMO_HIT_WALL
-@@ -1088,8 +1081,8 @@ func pick_base_clip_candidates(
+@@ -1088,8 +1118,8 @@ func pick_base_clip_candidates(
  					return _CLIPS_MIXAMO_ESCAPE_BACKFLIP
  				"escape_tech_stand":
  					return _CLIPS_MIXAMO_ESCAPE_TECH_STAND
@@ -2425,7 +3409,7 @@ index d6bb695..0b113a6 100644
  		match hit_kind:
  			"light", "body_crumple", "low_stagger":
  				return _CLIPS_HIT_LIGHT
-@@ -1097,9 +1090,9 @@ func pick_base_clip_candidates(
+@@ -1097,9 +1127,9 @@ func pick_base_clip_candidates(
  				return _CLIPS_HIT_HEAVY
  			"kneel":
  				return _CLIPS_HIT_KNEEL
@@ -2437,7 +3421,7 @@ index d6bb695..0b113a6 100644
  				return _CLIPS_JUMP_HIT
  			"wall_splat", "ground_bounce", "escape_tech_stand":
  				return _CLIPS_IDLE_HIT
-@@ -1110,20 +1103,23 @@ func pick_base_clip_candidates(
+@@ -1110,20 +1140,23 @@ func pick_base_clip_candidates(
  	if state == 8 or low_style == "guard_counter":
  		return _CLIPS_GUARD_COUNTER
  	if body_morph_profile != "":
@@ -2474,7 +3458,7 @@ index d6bb695..0b113a6 100644
  	if state == 14 or low_style == "dodge" or low_style == "dodge_forward":
  		return _CLIPS_DODGE_FWD
  	if low_style == "dodge_backward":
-@@ -1296,17 +1292,25 @@ func pick_base_clip_candidates(
+@@ -1296,17 +1329,25 @@ func pick_base_clip_candidates(
  				if not is_on_floor:
  					return _CLIPS_MIXAMO_FALL_AIR
  				return _CLIPS_MIXAMO_IDLE_AGILE if body_morph_profile == "body_agile" else _CLIPS_MIXAMO_IDLE
@@ -2491,10 +3475,11 @@ index d6bb695..0b113a6 100644
 +					return _CLIPS_MIXAMO_RUN_HEAVY
  				return _CLIPS_MIXAMO_RUN
 -			2, 5: # DASH / CHASE_DASH (Sprint / Backdash / Air Dash)
-+			2, 5: # DASH / CHASE_DASH (Sprint / Backdash / Air Dash) — 3-Body separated!
++			2, 5: # DASH / CHASE_DASH (Sprint / Backdash / Forward Aerial Chase-Rush!) — 3-Body separated!
  				if not is_on_floor:
- 					return _CLIPS_MIXAMO_FALL_AIR
+-					return _CLIPS_MIXAMO_FALL_AIR
 -				if low_style in ["dodge_backward", "backdash", "dodging_back"]:
++					return _CLIPS_MIXAMO_CHASE_AIR if state == 5 else _CLIPS_MIXAMO_FALL_AIR
 +				if low_style == "dodge_backward" or low_style == "backdash" or low_style == "dodging_back":
  					return _CLIPS_MIXAMO_DODGE_BACK
 +				if body_morph_profile == "body_agile":
@@ -2504,7 +3489,7 @@ index d6bb695..0b113a6 100644
  				return _CLIPS_MIXAMO_SPRINT
  			3: # BRAKE
  				return _CLIPS_MIXAMO_BRAKE
-@@ -1318,18 +1322,19 @@ func pick_base_clip_candidates(
+@@ -1318,18 +1359,19 @@ func pick_base_clip_candidates(
  				return _CLIPS_IDLE_ONLY
  	return _CLIPS_IDLE_ONLY
  
@@ -2528,7 +3513,7 @@ index d6bb695..0b113a6 100644
  			_ensure_mixamo_packs_for_bound_skeleton(_anim_player, _skeleton)
  	if _anim_player == null or not is_instance_valid(_anim_player):
  		return ""
-@@ -1348,63 +1353,75 @@ func _get_active_mocap_clip() -> String:
+@@ -1348,63 +1390,75 @@ func _get_active_mocap_clip() -> String:
  		return cur
  	return ""
  
@@ -2540,10 +3525,10 @@ index d6bb695..0b113a6 100644
 +	"mixamo/Cross_Punch": PackedFloat32Array([0.35, 0.46, 0.46, 0.54, 0.69]),
 +	"mixamo/Hook_Punch": PackedFloat32Array([0.31, 0.46, 0.46, 0.54, 0.74]),
 +	"mixamo/Uppercut": PackedFloat32Array([0.14, 0.30, 0.30, 0.42, 0.72]),
-+	"mixamo/Roundhouse_Kick": PackedFloat32Array([0.22, 0.34, 0.34, 0.42, 0.62]),
++	"mixamo/Roundhouse_Kick": PackedFloat32Array([0.24, 0.34, 0.34, 0.42, 0.56]),
 +	"mixamo/Mma_Kick": PackedFloat32Array([0.26, 0.36, 0.36, 0.45, 0.68]),
 +	"mixamo/Chapa_Giratoria_2": PackedFloat32Array([0.54, 0.70, 0.70, 0.79, 0.99]),
-+	"mixamo/Flying_Kick": PackedFloat32Array([0.08, 0.19, 0.19, 0.28, 0.52]),
++	"mixamo/Flying_Kick": PackedFloat32Array([0.08, 0.19, 0.19, 0.30, 0.48]),
 +	"mixamo_overhaul/heavy_slam": PackedFloat32Array([0.14, 0.32, 0.32, 0.42, 0.68]),
 +	"mixamo_overhaul/mutant_punch": PackedFloat32Array([0.04, 0.22, 0.22, 0.35, 0.64]),
 +	"mixamo/Mutant_Swiping": PackedFloat32Array([0.22, 0.36, 0.36, 0.44, 0.64]),
@@ -2552,17 +3537,17 @@ index d6bb695..0b113a6 100644
 +	"mixamo/Side_Kick": PackedFloat32Array([0.16, 0.29, 0.29, 0.38, 0.62]),
 +	"mixamo/Kicking": PackedFloat32Array([0.36, 0.48, 0.48, 0.55, 0.71]),
 +	"mixamo/Drop_Kick": PackedFloat32Array([0.28, 0.41, 0.41, 0.48, 0.66]),
-+	"mixamo/Hurricane_Kick": PackedFloat32Array([0.36, 0.45, 0.45, 0.53, 0.72]),
++	"mixamo/Hurricane_Kick": PackedFloat32Array([0.36, 0.45, 0.45, 0.53, 0.65]),
 +	"mixamo/Knee_Jabs_To_Uppercut": PackedFloat32Array([0.08, 0.15, 0.15, 0.19, 0.30]),
 +	"mixamo/Shoulder_Throw_Aggressor": PackedFloat32Array([0.26, 0.33, 0.33, 0.37, 0.47]),
-+	"mixamo_capoeira/martelo_2": PackedFloat32Array([0.18, 0.31, 0.31, 0.42, 0.69]),
-+	"mixamo_capoeira/chapa_2": PackedFloat32Array([0.36, 0.49, 0.49, 0.59, 0.85]),
++	"mixamo_capoeira/martelo_2": PackedFloat32Array([0.18, 0.31, 0.31, 0.42, 0.65]),
++	"mixamo_capoeira/chapa_2": PackedFloat32Array([0.18, 0.34, 0.34, 0.48, 0.74]),
 +	"mixamo_capoeira/bencao": PackedFloat32Array([0.06, 0.17, 0.17, 0.27, 0.53]),
 +	"mixamo_capoeira/armada": PackedFloat32Array([0.22, 0.34, 0.34, 0.43, 0.68]),
 +	"mixamo_capoeira/meia_lua_de_compasso": PackedFloat32Array([0.24, 0.38, 0.38, 0.47, 0.72]),
 +	"cmu/tkd_jump_spin_kick": PackedFloat32Array([0.16, 0.32, 0.32, 0.44, 0.72]),
 +	"cmu/tkd_spin_kick_combo": PackedFloat32Array([0.16, 0.32, 0.32, 0.44, 0.72]),
-+	"ext/accad_axe_kick": PackedFloat32Array([0.16, 0.32, 0.32, 0.44, 0.72]),
++	"ext/accad_axe_kick": PackedFloat32Array([0.32, 0.48, 0.48, 0.62, 0.78]),
 +	"ext/accad_body_hook_left": PackedFloat32Array([0.12, 0.26, 0.26, 0.38, 0.68]),
 +	"ext/m2m_attack_ground_pound": PackedFloat32Array([0.16, 0.32, 0.32, 0.46, 0.74]),
 +}
@@ -2658,7 +3643,7 @@ index d6bb695..0b113a6 100644
  	clip_name: String,
  	state: int,
  	attack_phase: String,
-@@ -1414,7 +1431,8 @@ func _sync_mixamo_pose(
+@@ -1414,7 +1468,8 @@ func _sync_mixamo_pose(
  	hit_kind: String,
  	hit_progress: float,
  	anim_time: float,
@@ -2668,7 +3653,7 @@ index d6bb695..0b113a6 100644
  ) -> void:
  	if _anim_player == null or not is_instance_valid(_anim_player) or clip_name == "":
  		return
-@@ -1423,140 +1441,272 @@ func _sync_mixamo_pose(
+@@ -1423,140 +1478,277 @@ func _sync_mixamo_pose(
  		return
  	var hp: float = clampf(hit_progress, 0.0, 1.0)
  	var u: float = 0.0
@@ -2910,6 +3895,11 @@ index d6bb695..0b113a6 100644
  	elif clip_name == "mixamo/Bouncing_Fight_Idle":
 -		u = fposmod((anim_time * 1.06) / maxf(anim.length, 0.1), 1.0)
 +		u = fposmod((anim_time * 0.88) / maxf(anim.length, 0.1), 1.0)
++	elif (state == 5 or state == 2) and not is_on_floor and clip_name == "mixamo/Flying_Kick":
++		# Sleek forward-leaning aerial chase-dash rush pose (u=0.06..0.17 over 0.20s — replaces helpless falling_idle!)
++		var cd_t: float = clampf(_mixamo_clip_elapsed / 0.20, 0.0, 1.0)
++		u = lerpf(0.06, 0.17, 1.0 - pow(1.0 - cd_t, 1.45))
++		out_body_rot.x = 0.22
  	elif clip_name == "mixamo/Dodging_Back":
 -		u = clampf(0.10 + (_mixamo_clip_elapsed / 0.34) * 0.72, 0.10, 0.86)
 +		var db_t: float = clampf(_mixamo_clip_elapsed / 0.45, 0.0, 1.0)
@@ -3000,7 +3990,7 @@ index d6bb695..0b113a6 100644
  	else:
  		u = clampf(attack_progress, 0.0, 1.0)
  	_anim_player.seek(clampf(u, 0.0, 0.999) * anim.length, true)
-@@ -1585,12 +1735,13 @@ func _sync_mocap_attack_phase(clip_name: String, attack_phase: String, phase_pro
+@@ -1585,12 +1777,13 @@ func _sync_mocap_attack_phase(clip_name: String, attack_phase: String, phase_pro
  	var pp: float = clampf(phase_progress, 0.0, 1.0)
  	var u: float = clampf(attack_progress, 0.0, 1.0)
  	if attack_phase == "windup":
@@ -3017,7 +4007,7 @@ index d6bb695..0b113a6 100644
  		u = lerpf(tw.z + 0.02, tw.w, snap_u)
  	_anim_player.seek(u * anim.length, true)
  	_anim_player.advance(0.0)
-@@ -1638,12 +1789,17 @@ func evaluate(
+@@ -1638,12 +1831,17 @@ func evaluate(
  	elif state == 8 and low_eval_style == "guard_counter":
  		allow_mixamo_eval = false
  	var mixamo_clip: String = _get_active_mixamo_clip() if allow_mixamo_eval else ""
@@ -3038,7 +4028,7 @@ index d6bb695..0b113a6 100644
  		if mixamo_clip != _last_mixamo_clip:
  			_last_mixamo_clip = mixamo_clip
  			_mixamo_clip_elapsed = 0.0
-@@ -1669,11 +1825,12 @@ func evaluate(
+@@ -1669,11 +1867,12 @@ func evaluate(
  			_last_attack_id = attack_id
  			_last_attack_style = motion_style
  			_last_phase = attack_phase
@@ -3053,7 +4043,7 @@ index d6bb695..0b113a6 100644
  			mixamo_clip,
  			state,
  			attack_phase,
-@@ -1683,11 +1840,16 @@ func evaluate(
+@@ -1683,11 +1882,16 @@ func evaluate(
  			hit_kind,
  			hit_progress,
  			anim_time,
@@ -3073,7 +4063,7 @@ index d6bb695..0b113a6 100644
  	last_used_mixamo_clip = false
  	_last_mixamo_clip = ""
  	_mixamo_clip_elapsed = 0.0
-@@ -1703,6 +1865,8 @@ func evaluate(
+@@ -1703,6 +1907,8 @@ func evaluate(
  	var mocap_clip: String = "" if (is_procedural_sig or state == 11 or not is_on_floor) else _get_active_mocap_clip()
  	last_used_mocap_clip = (not in_hit and mocap_clip != "" and state == 4)
  	if last_used_mocap_clip:
@@ -3082,7 +4072,7 @@ index d6bb695..0b113a6 100644
  		if _was_active_spin:
  			out_wrap_yaw_on_entry = true
  			_was_active_spin = false
-@@ -1715,16 +1879,16 @@ func evaluate(
+@@ -1715,16 +1921,16 @@ func evaluate(
  			out_body_pos = Vector3(0.0, 0.0, lerpf(-0.04, -0.14, pp_m))
  			out_body_rot = Vector3(lerpf(-0.04, -0.12, pp_m), lerpf(-0.14, -0.34, pp_m), 0.0)
  			out_body_scale = Vector3(1.05, 0.96, 1.05)
@@ -3104,7 +4094,7 @@ index d6bb695..0b113a6 100644
  			if stance_profile == "op_shanks":
  				# Regal Shanks follow-through & hip-sheathe composure before returning to ready pose
  				out_body_pos = Vector3(0.0, 0.0, lerpf(0.20, 0.0, rec_u))
-@@ -1732,9 +1896,12 @@ func evaluate(
+@@ -1732,9 +1938,12 @@ func evaluate(
  			else:
  				out_body_pos = Vector3(0.0, 0.0, lerpf(0.20, 0.0, rec_u))
  				out_body_rot = Vector3(lerpf(0.10, 0.0, rec_u), lerpf(0.20, 0.0, rec_u), 0.0)
@@ -3119,7 +4109,7 @@ index d6bb695..0b113a6 100644
  		# Universal Mocap HIPS Yaw Stabilizer: cancels 85-135 deg sideways/backward root-yaw baked into CMU/UAL2 clips
  		# so fighters ALWAYS strike & recover cleanly facing their opponent (except intentional 360-spin moves)!
  		var hips_i_m: int = _bone_idx[BoneSlot.HIPS]
-@@ -1749,6 +1916,9 @@ func evaluate(
+@@ -1749,6 +1958,9 @@ func evaluate(
  			out_body_scale *= Vector3(0.92, 0.97, 0.94)
  		return
  
@@ -3129,7 +4119,7 @@ index d6bb695..0b113a6 100644
  	if in_hit:
  		if _was_active_spin:
  			out_wrap_yaw_on_entry = true
-@@ -1773,14 +1943,24 @@ func evaluate(
+@@ -1773,14 +1985,24 @@ func evaluate(
  			_was_active_spin = false
  		_eval_locomotion_and_status(anim_time, state, is_on_floor, move_speed_ratio, weapon_archetype)
  
@@ -3156,7 +4146,7 @@ index d6bb695..0b113a6 100644
  
  func _reset_targets() -> void:
  	_tgt_hips_y_offset = 0.0
-@@ -1913,27 +2093,27 @@ func _eval_locomotion_and_status(
+@@ -1913,27 +2135,27 @@ func _eval_locomotion_and_status(
  		11: # CHARGING (Lost Saga D꾹 — unmistakable per-body windup telegraph!)
  			var vib: float = sin(t * 46.0) * 0.032
  			if body_morph_profile == "body_heavy":
@@ -3203,7 +4193,7 @@ index d6bb695..0b113a6 100644
  				_tw_hips = 0.92
  				_tw_spine = 0.98
  				_tw_head = 0.92
-@@ -2468,9 +2648,8 @@ func _eval_hit_reaction(
+@@ -2468,9 +2690,8 @@ func _eval_hit_reaction(
  	var amp: float = clampf(intensity, 0.4, 2.0)
  	var d: Vector3 = dir.normalized() if dir.length_squared() > 0.001 else Vector3(0.0, 0.0, -1.0)
  	if _hit_snap_pending:
@@ -3214,7 +4204,7 @@ index d6bb695..0b113a6 100644
  
  	var impulse: float = sin(clampf(progress, 0.0, 1.0) * PI)
  	var shake_x: float = sin(t * 72.0) * 0.022 * clampf(1.0 - progress * 2.4, 0.0, 1.0)
-@@ -2969,15 +3148,11 @@ func _eval_attack(
+@@ -2969,15 +3190,11 @@ func _eval_attack(
  	_last_phase = ph
  
  	if ph == "active":
@@ -3233,7 +4223,7 @@ index d6bb695..0b113a6 100644
  
  	var is_spin_active: bool = ((style == "spin_slash_360" or style == "aqua_rising_launch") and ph == "active")
  	if _was_active_spin and not is_spin_active:
-@@ -3017,7 +3192,7 @@ func _eval_attack(
+@@ -3017,7 +3234,7 @@ func _eval_attack(
  				_tw_leg_r = 0.84
  			elif ph == "active":
  				# Crisp upright boxing head-jab: left glove snaps straight to chin/jaw height while BOTH feet stay planted!
@@ -3242,7 +4232,7 @@ index d6bb695..0b113a6 100644
  				out_body_pos = Vector3(0.0, -0.03, 0.16)
  				out_body_rot = Vector3(0.06, -0.22, 0.0)
  				out_body_scale = Vector3(0.97, 1.01, 1.08)
-@@ -3089,7 +3264,7 @@ func _eval_attack(
+@@ -3089,7 +3306,7 @@ func _eval_attack(
  				_tw_leg_r = 0.86
  			elif ph == "active":
  				# Grounded right straight (head height when head-zone, gut height when body-zone; BOTH feet planted!)
@@ -3251,7 +4241,7 @@ index d6bb695..0b113a6 100644
  				out_body_pos = Vector3(0.0, -0.10 if is_body_cross else -0.04, 0.22)
  				out_body_rot = Vector3(0.12 if is_body_cross else 0.07, 0.24, 0.0)
  				out_body_scale = Vector3(0.95, 1.01, 1.12)
-@@ -3161,7 +3336,7 @@ func _eval_attack(
+@@ -3161,7 +3378,7 @@ func _eval_attack(
  				_tw_leg_l = 0.94
  				_tw_leg_r = 0.94
  			elif ph == "active":
@@ -3260,7 +4250,7 @@ index d6bb695..0b113a6 100644
  				var rise_t: float = clampf(0.72 + p * 1.28, 0.0, 1.0)
  				out_body_pos = Vector3(0.0, lerpf(0.01, 0.05, rise_t), lerpf(0.22, 0.34, rise_t))
  				out_body_rot = Vector3(lerpf(0.10, -0.22, rise_t), lerpf(-0.28, 0.42, rise_t), 0.0)
-@@ -3233,7 +3408,7 @@ func _eval_attack(
+@@ -3233,7 +3450,7 @@ func _eval_attack(
  				_tw_leg_l = 0.96
  				_tw_leg_r = 0.96
  			elif ph == "active":
@@ -3269,7 +4259,7 @@ index d6bb695..0b113a6 100644
  				var kick_u: float = clampf(ease_out, 0.0, 1.0)
  				out_body_pos = Vector3(0.0, 0.0, lerpf(0.32, 0.38, kick_u))
  				out_body_rot = Vector3(lerpf(-0.06, -0.12, kick_u), lerpf(0.12, 0.20, kick_u) * lk_sgn, lerpf(-0.06, -0.10, kick_u) * lk_sgn)
-@@ -3321,7 +3496,7 @@ func _eval_attack(
+@@ -3321,7 +3538,7 @@ func _eval_attack(
  				_tw_leg_l = 0.96
  				_tw_leg_r = 0.96
  			elif ph == "active":
@@ -3278,7 +4268,7 @@ index d6bb695..0b113a6 100644
  				var aq_u: float = clampf(0.58 + ease_out * 0.42, 0.0, 1.0)
  				out_body_pos = Vector3(0.0, lerpf(0.20, 0.56, aq_u), 0.22)
  				out_body_rot = Vector3(-0.28, lerpf(-0.42, TAU - 0.32, aq_u), -0.30)
-@@ -3390,7 +3565,7 @@ func _eval_attack(
+@@ -3390,7 +3607,7 @@ func _eval_attack(
  				_tw_leg_l = 0.92
  				_tw_leg_r = 0.92
  			elif ph == "active":
@@ -3287,7 +4277,7 @@ index d6bb695..0b113a6 100644
  				# Snap directly to crushing floor-impact apex on frame 1 so hitstop freezes at peak ground-smash silhouette!
  				var slam_t: float = clampf(0.76 + p * 1.24, 0.0, 1.0)
  				var impact_sq: float = clampf(0.68 + p * 1.32, 0.0, 1.0)
-@@ -3489,7 +3664,7 @@ func _eval_attack(
+@@ -3489,7 +3706,7 @@ func _eval_attack(
  				_tw_arm_r = 0.98
  				_tw_arm_l = 0.94
  			elif ph == "active":
@@ -3296,7 +4286,7 @@ index d6bb695..0b113a6 100644
  				var drop_t: float = clampf(0.76 + p * 1.24, 0.0, 1.0)
  				out_body_pos = Vector3(0.0, lerpf(0.14, -0.01, drop_t), lerpf(0.18, 0.36, drop_t))
  				out_body_rot = Vector3(lerpf(-0.10, 0.26, drop_t), 0.12, 0.0)
-@@ -3618,7 +3793,7 @@ func _eval_attack(
+@@ -3618,7 +3835,7 @@ func _eval_attack(
  				_tw_leg_l = 0.90
  				_tw_leg_r = 0.90
  			elif ph == "active":
@@ -3305,7 +4295,7 @@ index d6bb695..0b113a6 100644
  				out_body_pos = Vector3(0.0, -0.16, 0.16)
  				out_body_rot = Vector3(0.09, -0.26, -0.05)
  				out_body_scale = Vector3(0.98, 0.98, 1.08)
-@@ -3701,7 +3876,7 @@ func _eval_attack(
+@@ -3701,7 +3918,7 @@ func _eval_attack(
  				_tw_arm_r = 0.86
  			elif ph == "active":
  				# Full sideways lean + crisp high/mid sweeping whip of kicking leg!
@@ -3314,7 +4304,7 @@ index d6bb695..0b113a6 100644
  				out_body_pos = Vector3(-0.04 * sgn, 0.10 if is_high_kick else 0.04, 0.24)
  				out_body_rot = Vector3(-0.12 if is_high_kick else 0.04, 0.58 * sgn, -0.44 * sgn)
  				out_body_scale = Vector3(1.04, 0.98, 1.12)
-@@ -3785,7 +3960,7 @@ func _eval_attack(
+@@ -3785,7 +4002,7 @@ func _eval_attack(
  				_tw_arm_l = 0.88
  				_tw_arm_r = 0.88
  			elif ph == "active":
@@ -3323,7 +4313,7 @@ index d6bb695..0b113a6 100644
  				out_body_pos = Vector3(0.0, -0.06, 0.32)
  				out_body_rot = Vector3(-0.20, 0.16 * k_sgn, 0.04 * k_sgn)
  				out_body_scale = Vector3(0.98, 1.02, 1.06)
-@@ -3884,7 +4059,7 @@ func _eval_attack(
+@@ -3884,7 +4101,7 @@ func _eval_attack(
  				_tw_arm_l = 0.86
  				_tw_arm_r = 0.86
  			elif ph == "active":
@@ -3332,7 +4322,7 @@ index d6bb695..0b113a6 100644
  				var sw_u: float = clampf(0.62 + ease_out * 0.38, 0.0, 1.0)
  				out_body_pos = Vector3(0.0, -0.22, 0.06)
  				out_body_rot = Vector3(0.10, -0.24 * sw_sgn, -0.12 * sw_sgn)
-@@ -3968,7 +4143,7 @@ func _eval_attack(
+@@ -3968,7 +4185,7 @@ func _eval_attack(
  				_tw_arm_r = 0.92
  				_tw_arm_l = 0.84
  			elif ph == "active":
@@ -3341,7 +4331,7 @@ index d6bb695..0b113a6 100644
  				out_body_pos = Vector3(0.0, 0.05, 0.30)
  				# Full 360 degree whirlwind revolution!
  				out_body_rot = Vector3(0.14, 0.85 - TAU * p, 0.0)
-@@ -4024,7 +4199,7 @@ func _eval_attack(
+@@ -4024,7 +4241,7 @@ func _eval_attack(
  				_tw_leg_r = 0.88
  			elif ph == "active":
  				# Explosive forward flash draw & diagonal upward-right slash across +Z front (frame-1 snap-through!)
@@ -3350,7 +4340,7 @@ index d6bb695..0b113a6 100644
  				var sw_u: float = clampf(0.68 + ease_out * 0.32, 0.0, 1.0)
  				out_body_pos = Vector3(0.0, -0.02, 0.42)
  				out_body_rot = Vector3(0.16, 0.14, 0.0)
-@@ -4084,7 +4259,7 @@ func _eval_attack(
+@@ -4084,7 +4301,7 @@ func _eval_attack(
  				_tw_leg_l = 0.78
  				_tw_leg_r = 0.78
  			elif ph == "active":
@@ -3359,7 +4349,7 @@ index d6bb695..0b113a6 100644
  				var sw_u: float = clampf(0.68 + ease_out * 0.32, 0.0, 1.0)
  				out_body_pos = Vector3(0.0, -0.03, 0.36)
  				out_body_rot = Vector3(0.18, 0.44, 0.0)
-@@ -4143,7 +4318,7 @@ func _eval_attack(
+@@ -4143,7 +4360,7 @@ func _eval_attack(
  				_tw_leg_l = 0.78
  				_tw_leg_r = 0.78
  			elif ph == "active":
@@ -3368,7 +4358,7 @@ index d6bb695..0b113a6 100644
  				var sw_u: float = clampf(0.68 + ease_out * 0.32, 0.0, 1.0)
  				out_body_pos = Vector3(0.0, -0.02, 0.36)
  				out_body_rot = Vector3(0.12, -0.44, 0.0)
-@@ -4204,7 +4379,7 @@ func _eval_attack(
+@@ -4204,7 +4421,7 @@ func _eval_attack(
  				_tw_leg_r = 0.86
  			elif ph == "active":
  				# Frame-1 crushing floor impact snap!
@@ -3377,7 +4367,7 @@ index d6bb695..0b113a6 100644
  				var slam_t: float = clampf(0.74 + p * 1.26, 0.0, 1.0)
  				var drop_y: float = lerpf(0.08, -0.01, slam_t)
  				var slam_squash: float = clampf(0.66 + p * 1.34, 0.0, 1.0)
-@@ -4265,7 +4440,7 @@ func _eval_attack(
+@@ -4265,7 +4482,7 @@ func _eval_attack(
  				_tw_leg_l = 0.72
  				_tw_leg_r = 0.72
  			elif ph == "active":
@@ -3386,7 +4376,7 @@ index d6bb695..0b113a6 100644
  				var fl: float = sin(t * 54.0)
  				var l_ext: float = maxf(0.0, fl)
  				var r_ext: float = maxf(0.0, -fl)
-@@ -4521,13 +4696,14 @@ func _eval_attack(
+@@ -4521,13 +4738,14 @@ func _eval_attack(
  				_tw_leg_l = 0.76
  				_tw_leg_r = 0.76
  			elif ph == "active":
@@ -3403,7 +4393,7 @@ index d6bb695..0b113a6 100644
  				_tgt_ua_l = Vector3(0.0, 0.75, -0.55)
  				_tgt_fa_l = Vector3(0.0, -0.45, 0.0)
  				_tgt_th_l = Vector3(-0.70, 0.0, 0.12)
-@@ -4671,8 +4847,11 @@ func _apply_bones_to_skeleton() -> void:
+@@ -4671,8 +4889,11 @@ func _apply_bones_to_skeleton() -> void:
  		_apply_rest_target(BoneSlot.SPINE3, _cur_spine * 0.38, _w_spine)
  
  	if _w_head > 0.002:
@@ -5654,7 +6644,7 @@ index 83eee8e..e650ab6 100644
 +		"missing": missing,
 +	}
 diff --git a/scripts/sd_character_rig.gd b/scripts/sd_character_rig.gd
-index c33de59..e1d9035 100644
+index c33de59..133d104 100644
 --- a/scripts/sd_character_rig.gd
 +++ b/scripts/sd_character_rig.gd
 @@ -65,25 +65,25 @@ const SWORD_ARCHETYPES := ["sword", "dual_sword", "heavy"]
@@ -5868,7 +6858,7 @@ index c33de59..e1d9035 100644
  	if _use_glb_model:
  		_update_glb_pose(
  			delta,
-@@ -2644,6 +2720,8 @@ func _update_glb_pose(
+@@ -2644,11 +2720,12 @@ func _update_glb_pose(
  	if _choreographer != null:
  		_choreographer.stance_profile = _resolve_active_stance_profile()
  		_choreographer.body_morph_profile = _body_morph_id
@@ -5877,7 +6867,13 @@ index c33de59..e1d9035 100644
  	var resolved_style: String = ""
  	if state == 4:
  		resolved_style = MOTION_CHOREOGRAPHER.resolve_motion_style(motion_style, attack_id, weapon_archetype, combo_step, state)
-@@ -2656,110 +2734,157 @@ func _update_glb_pose(
+-		if _body_morph_id == BODY_MORPH.BODY_BALANCED and attack_id == "c3" and weapon_archetype == "fist" and resolved_style == "bounce_axe_slam":
+-			resolved_style = "mixamo_hook_punch"
++		resolved_style = MOTION_CHOREOGRAPHER.resolve_body_morph_attack_style(_body_morph_id, attack_id, resolved_style, weapon_archetype)
+ 	elif state == 6 or state == 7 or state == 12:
+ 		resolved_style = "grab_throw"
+ 
+@@ -2656,110 +2733,163 @@ func _update_glb_pose(
  	var hit_prog: float = 0.0
  	var was_downed_or_getup: bool = (_prev_state == 10 or _prev_state == 14 or MIXAMO_FLOOR_CLIPS.has(_current_anim))
  	if active_hit_kind != "":
@@ -6069,18 +7065,25 @@ index c33de59..e1d9035 100644
 -			2, 5: # DASH / CHASE_DASH
 +					blend = 0.14
 +					speed = clampf(move_speed_ratio * 1.02, 0.88, 1.16)
-+			2, 5: # DASH / CHASE_DASH (3-body separated run/dash clips!)
++			2, 5: # DASH / CHASE_DASH (3-body separated run/dash + sleek forward aerial chase-rush!)
  				if _body_morph_id != "":
  					if not is_on_floor:
- 						clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/falling_idle", "ual2/NinjaJump_Idle", "Jump"]))
+-						clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/falling_idle", "ual2/NinjaJump_Idle", "Jump"]))
 -						blend = 0.08
 -						speed = 1.15
-+						blend = 0.12
-+						speed = 1.02
++						if state == 5:
++							clip_name = _pick_anim(PackedStringArray(["mixamo/Flying_Kick", "mixamo_action_adventure/jumping_up", "mixamo_action_adventure/falling_idle", "Jump"]))
++							blend = 0.06
++							speed = 1.0
++							restart = (_prev_state != 5)
++						else:
++							clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/falling_idle", "ual2/NinjaJump_Idle", "Jump"]))
++							blend = 0.12
++							speed = 1.02
  					else:
  						var is_backdash := (motion_style in ["dodge_backward", "backdash", "dodging_back"])
  						if not is_backdash and _fighter_owner != null:
-@@ -2773,87 +2898,91 @@ func _update_glb_pose(
+@@ -2773,87 +2903,91 @@ func _update_glb_pose(
  						if is_backdash:
  							clip_name = _pick_anim(PackedStringArray(["mixamo/Dodging_Back", "mixamo_action_adventure/falling_to_roll", "Roll"]))
  							restart = (_prev_state != state)
@@ -6203,7 +7206,7 @@ index c33de59..e1d9035 100644
  			4: # ATTACK (NEVER Sword_Attack_RM!)
  				if _choreographer != null:
  					clip_name = _pick_anim(_choreographer.pick_base_clip_candidates(state, attack_phase, resolved_style, weapon_archetype, ""))
-@@ -2861,53 +2990,47 @@ func _update_glb_pose(
+@@ -2861,53 +2995,47 @@ func _update_glb_pose(
  					clip_name = _pick_anim(ANIM_ATK_SWORD, "atk_sword")
  				else:
  					clip_name = _pick_anim(ANIM_ATK_CROSS, "atk_cross")
@@ -6273,7 +7276,7 @@ index c33de59..e1d9035 100644
  	_play_glb_clip(clip_name, blend, speed, restart)
  	if _anim_player != null:
  		_anim_player.advance(maxf(delta, 0.0))
-@@ -2923,6 +3046,9 @@ func _update_glb_pose(
+@@ -2923,6 +3051,9 @@ func _update_glb_pose(
  	if _choreographer != null:
  		_choreographer.stance_profile = _resolve_active_stance_profile()
  		_choreographer.body_morph_profile = _body_morph_id
@@ -6283,7 +7286,7 @@ index c33de59..e1d9035 100644
  		_choreographer.limb_weight_mult = 0.44 if (state == 4 and _current_anim.begins_with("ual2/")) else 1.0
  		_choreographer.evaluate(
  			delta,
-@@ -2941,6 +3067,8 @@ func _update_glb_pose(
+@@ -2941,6 +3072,8 @@ func _update_glb_pose(
  			_hit_reaction_dir,
  			_hit_reaction_intensity
  		)
@@ -6292,7 +7295,7 @@ index c33de59..e1d9035 100644
  		target_body_pos = _choreographer.out_body_pos
  		target_body_rot = _choreographer.out_body_rot
  		target_body_scale = _choreographer.out_body_scale
-@@ -3001,7 +3129,7 @@ func _update_glb_pose(
+@@ -3001,7 +3134,7 @@ func _update_glb_pose(
  			ik_mode_r = _choreographer.out_leg_ik_r
  	if human_ok:
  		var is_mixamo_floor_clip: bool = MIXAMO_FLOOR_CLIPS.has(_current_anim)
