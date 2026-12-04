@@ -1605,7 +1605,7 @@ static func get_archetype_raid_advice(acc_id_or_archetype: Variant) -> Dictionar
 			return {
 				"archetype": "mid",
 				"base_hp": 100.0,
-				"stagger_role": "기동 연계 올라운더 (F1~F4 태그 스태거 연계)",
+				"stagger_role": "기동 연계 올라운더 (저스트·대시 캔슬 스태거 연계)",
 				"ukemi_tip": "0.65s 낙법 구르기(+5MP) 직후 D+X/Z+XC로 텔레그래프 1.35x 카운터 적중!",
 				"elevated_tip": "1층 난전 이탈 및 2층 고지대 추격을 오가며 연속 3스태거 공명을 노려라!",
 			}

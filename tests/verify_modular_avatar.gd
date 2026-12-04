@@ -170,6 +170,68 @@ func _build_rigid_mesh_node(node_name: String, sz: Vector3) -> Node3D:
 	return mi
 
 
+func _build_exact_tri_garment_pack(ref_skel: Skeleton3D, part_name: String, bone_name: String, tri_count: int) -> Node3D:
+	var pack := Node3D.new()
+	pack.name = part_name
+	var dup_skel := Skeleton3D.new()
+	dup_skel.name = "PartSkeleton"
+	pack.add_child(dup_skel)
+	for i in range(ref_skel.get_bone_count()):
+		dup_skel.add_bone(ref_skel.get_bone_name(i))
+		dup_skel.set_bone_parent(i, ref_skel.get_bone_parent(i))
+		dup_skel.set_bone_rest(i, ref_skel.get_bone_rest(i))
+	dup_skel.reset_bone_poses()
+
+	var b_idx := maxi(dup_skel.find_bone(bone_name), 0)
+	var verts := PackedVector3Array([
+		Vector3(0.0, 1.0, 0.0),
+		Vector3(0.04, 1.0, 0.0),
+		Vector3(0.0, 1.04, 0.0),
+	])
+	var norms := PackedVector3Array([Vector3.FORWARD, Vector3.FORWARD, Vector3.FORWARD])
+	var uvs := PackedVector2Array([Vector2.ZERO, Vector2(1.0, 0.0), Vector2(0.0, 1.0)])
+	var bones := PackedInt32Array([
+		b_idx, 0, 0, 0,
+		b_idx, 0, 0, 0,
+		b_idx, 0, 0, 0,
+	])
+	var weights := PackedFloat32Array([
+		1.0, 0.0, 0.0, 0.0,
+		1.0, 0.0, 0.0, 0.0,
+		1.0, 0.0, 0.0, 0.0,
+	])
+	var indices := PackedInt32Array()
+	indices.resize(maxi(1, tri_count) * 3)
+	for ti in range(maxi(1, tri_count)):
+		var base_i := ti * 3
+		indices[base_i] = 0
+		indices[base_i + 1] = 1
+		indices[base_i + 2] = 2
+
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = norms
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_BONES] = bones
+	arrays[Mesh.ARRAY_WEIGHTS] = weights
+	arrays[Mesh.ARRAY_INDEX] = indices
+
+	var arr_mesh := ArrayMesh.new()
+	arr_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+
+	var mi := MeshInstance3D.new()
+	mi.name = "%s_mesh" % part_name
+	mi.mesh = arr_mesh
+	var skin := Skin.new()
+	for i in range(dup_skel.get_bone_count()):
+		skin.add_named_bind(dup_skel.get_bone_name(i), dup_skel.get_bone_global_rest(i).affine_inverse())
+	mi.skin = skin
+	dup_skel.add_child(mi)
+	mi.skeleton = NodePath("..")
+	return pack
+
+
 func _run_synthetic_suite() -> void:
 	print("=== [1/2] Synthetic Modular Avatar Verification ===")
 	var assembler: Node3D = ASSEMBLER_SCRIPT.new()
@@ -286,9 +348,51 @@ func _run_synthetic_suite() -> void:
 	assembler.unequip_garment(ASSEMBLER_SCRIPT.GarmentSlot.TOP)
 	_assert(bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.TORSO_INNER)), "torso_restored_on_all_unequip")
 
-	# 7. Triangle budget check
-	var vis_tris: int = assembler.get_visible_triangle_count()
-	_assert(vis_tris > 0 and vis_tris <= ASSEMBLER_SCRIPT.MAX_ASSEMBLED_TRIS, "synthetic_triangle_budget_ok", "tris=%d" % vis_tris)
+	# 7. PC Native Forward+ Triangle Budget Gate (15K~45K recommended, 65K hard cap, <1500 lowpoly reject)
+	_assert(ASSEMBLER_SCRIPT.MAX_ASSEMBLED_TRIS == 65000, "pc_native_max_assembled_tris_is_65000", "max=%d" % ASSEMBLER_SCRIPT.MAX_ASSEMBLED_TRIS)
+	_assert(
+		ASSEMBLER_SCRIPT.RECOMMENDED_PC_MIN_TRIS == 15000
+		and ASSEMBLER_SCRIPT.RECOMMENDED_PC_MAX_TRIS == 45000
+		and ASSEMBLER_SCRIPT.TARGET_MIN_TRIS == 8500,
+		"pc_native_recommended_15k_to_45k_and_backward_8500_min_preserved"
+	)
+	var base_vis_tris: int = assembler.get_visible_triangle_count()
+	_assert(base_vis_tris > 0 and base_vis_tris <= ASSEMBLER_SCRIPT.MAX_ASSEMBLED_TRIS, "synthetic_triangle_budget_ok", "tris=%d" % base_vis_tris)
+
+	var lowpoly_val: Dictionary = assembler.validate_assembly(true)
+	_assert(
+		not bool(lowpoly_val.get("budget_ok", true))
+		and str(lowpoly_val.get("errors", [])).contains("LOWPOLY_PRIMITIVE_REJECTED"),
+		"lowpoly_under_1500_tris_rejected_when_enforced",
+		str(lowpoly_val.get("errors", []))
+	)
+
+	var pack_25k := _build_exact_tri_garment_pack(skel, "pc_high_detail_25k", "J_Bip_C_UpperChest", 25000 - base_vis_tris)
+	var eq_25k: Dictionary = assembler.equip_garment(ASSEMBLER_SCRIPT.GarmentSlot.TOP, pack_25k, ASSEMBLER_SCRIPT.BodyRegionMask.NONE)
+	_assert(bool(eq_25k.get("ok", false)), "equip_25000_tri_pc_native_garment")
+	var val_25k: Dictionary = assembler.validate_assembly(true)
+	_assert(
+		int(val_25k.get("visible_triangles", 0)) == 25000
+		and bool(val_25k.get("budget_ok", false)) == true
+		and bool(val_25k.get("within_recommended_pc_band", false)) == true
+		and bool(val_25k.get("ok", false)) == true,
+		"assembled_25000_tri_avatar_passes_pc_budget_ok",
+		str(val_25k)
+	)
+
+	var pack_70k := _build_exact_tri_garment_pack(skel, "pc_overbudget_70k", "J_Bip_C_UpperChest", 70000 - base_vis_tris)
+	var eq_70k: Dictionary = assembler.equip_garment(ASSEMBLER_SCRIPT.GarmentSlot.TOP, pack_70k, ASSEMBLER_SCRIPT.BodyRegionMask.NONE)
+	_assert(bool(eq_70k.get("ok", false)), "equip_70000_tri_overbudget_garment")
+	var val_70k: Dictionary = assembler.validate_assembly(true)
+	_assert(
+		int(val_70k.get("visible_triangles", 0)) == 70000
+		and bool(val_70k.get("budget_ok", true)) == false
+		and not bool(val_70k.get("ok", true))
+		and str(val_70k.get("errors", [])).contains("TRIANGLE_BUDGET_EXCEEDED"),
+		"assembled_70000_tri_avatar_triggers_triangle_budget_exceeded",
+		str(val_70k.get("errors", []))
+	)
+	assembler.unequip_garment(ASSEMBLER_SCRIPT.GarmentSlot.TOP)
 
 	assembler.queue_free()
 	await _step(2)
@@ -342,7 +446,7 @@ func _run_real_cc0_pilot_suite_if_present() -> void:
 	_assert(bool(val1.get("ok", false)), "pilot_combo1_validate_assembly_ok", str(val1))
 	_assert(
 		tris1 >= ASSEMBLER_SCRIPT.TARGET_MIN_TRIS and tris1 <= ASSEMBLER_SCRIPT.MAX_ASSEMBLED_TRIS,
-		"pilot_combo1_within_8500_to_14500_webgl2_budget",
+		"pilot_combo1_within_8500_to_65000_pc_budget",
 		"visible_tris=%d" % tris1
 	)
 
@@ -537,7 +641,7 @@ func _run_production_female_v3_and_mixamo_suite() -> void:
 		"overhang=%.4fm" % float(sil_rest.get("shoulder_overhang_m", 1.0))
 	)
 
-	# 3. Assemble Female Head + Tapered Bob Wig -> verify 8,500..14,500 budget
+	# 3. Assemble Female Head + Tapered Bob Wig -> verify 8,500..65,000 PC budget
 	_assert(bool(assembler.swap_head(ASSEMBLER_SCRIPT.MODULAR_FEMALE_HEAD_01_GLB, "skinned")), "v3_female_swap_head_01")
 	_assert(bool(assembler.swap_wig(ASSEMBLER_SCRIPT.MODULAR_WIG_02_BOB_GLB)), "v3_female_swap_tapered_bob_wig")
 	var val_bare: Dictionary = assembler.validate_assembly()
@@ -545,7 +649,7 @@ func _run_production_female_v3_and_mixamo_suite() -> void:
 	_assert(bool(val_bare.get("ok", false)), "v3_female_bare_validate_ok", str(val_bare))
 	_assert(
 		bare_tris >= ASSEMBLER_SCRIPT.TARGET_MIN_TRIS and bare_tris <= ASSEMBLER_SCRIPT.MAX_ASSEMBLED_TRIS,
-		"v3_female_bare_within_8500_14500_webgl2_budget",
+		"v3_female_bare_within_8500_65000_pc_budget",
 		"tris=%d" % bare_tris
 	)
 
@@ -572,7 +676,7 @@ func _run_production_female_v3_and_mixamo_suite() -> void:
 	_assert(bool(val_out.get("ok", false)), "v3_female_outfitted_validate_ok", str(val_out))
 	_assert(
 		out_tris >= ASSEMBLER_SCRIPT.TARGET_MIN_TRIS and out_tris <= ASSEMBLER_SCRIPT.MAX_ASSEMBLED_TRIS,
-		"v3_female_outfitted_within_8500_14500_webgl2_budget",
+		"v3_female_outfitted_within_8500_65000_pc_budget",
 		"tris=%d" % out_tris
 	)
 

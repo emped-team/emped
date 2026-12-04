@@ -73,8 +73,6 @@ const CHARGE_BREAK_TIME := 0.30
 const CHARGE_MAX_TIME := 0.85
 const DOWNED_DURATION := 1.05
 const UKEMI_WINDOW := 0.42
-const TAG_CANCEL_WINDOW := 0.45
-const TAG_COOLDOWN := 1.2
 const START_MP_RATIO := 0.0
 const PASSIVE_MP_REGEN := 0.0
 const HIT_TAKEN_MP_GAIN := 3.5
@@ -146,9 +144,6 @@ var style_id: CharacterStyleData.StyleId = CharacterStyleData.StyleId.BRAWLER
 var style_cfg: Dictionary = {}
 var accessory_id: CharacterStyleData.AccessoryId = CharacterStyleData.AccessoryId.FLAME_GAUNTLET
 var accessory_cfg: Dictionary = {}
-var mercenary_squad: Array[int] = []
-var squad_slot_idx: int = 0
-var squad_version: int = 0
 static var _auto_name_set: Dictionary = {}
 
 var max_hp: float = 100.0
@@ -174,7 +169,6 @@ var custom_lab_config: Dictionary = {}
 var body_morph_id: String = ""
 var body_weapon_id: String = BODY_MORPH.WEAPON_BARE
 var combat_profile: String = "" # "" = follow JungwonComboProfile.active_profile ("default" vs "jungwon_mp")
-var body_morph_squad: Array[String] = ["body_agile", "body_balanced", "body_heavy"]
 var skill_source_accessory_id: int = -1
 var decoupled_skill_slots: Dictionary = {}
 
@@ -314,9 +308,6 @@ var _last_mp_spent_amount: float = 0.0
 var _last_mp_spent_move_elapsed: float = 0.0
 var _wall_bounce_cd: float = 0.0
 var _wall_splat_entry_spd: float = 0.0
-var _tag_cancel_timer: float = 0.0
-var _tag_cooldown: float = 0.0
-var _just_tagged_timer: float = 0.0
 var _passthrough_lock_timer: float = 0.0
 var _freeze_immunity_timer: float = 0.0
 var _freeze_hit_count: int = 0
@@ -867,8 +858,6 @@ func _ready() -> void:
 	add_to_group("fighters")
 	collision_layer = 2
 	collision_mask = 1
-	if mercenary_squad.size() != 4:
-		mercenary_squad = CharacterStyleData.get_default_mercenary_squad()
 	if style_id != CharacterStyleData.StyleId.AI_ENEMY:
 		style_id = CharacterStyleData.get_mercenary_native_style(int(accessory_id)) as CharacterStyleData.StyleId
 	_ensure_hierarchy()
@@ -1112,114 +1101,6 @@ static func _is_auto_fighter_name(nm: String) -> bool:
 				_auto_name_set[an] = true
 	return _auto_name_set.has(nm)
 
-func set_mercenary_squad(squad: Array[int]) -> void:
-	var valid_accs: Array = CharacterStyleData.AccessoryId.values()
-	var defaults: Array[int] = CharacterStyleData.get_default_mercenary_squad()
-	var next_sq: Array[int] = []
-	for i in 4:
-		var raw: int = int(squad[i]) if i < squad.size() else int(defaults[i])
-		if not (raw in valid_accs):
-			raw = int(defaults[i])
-		next_sq.append(raw)
-	mercenary_squad = next_sq
-	squad_slot_idx = clampi(squad_slot_idx, 0, 3)
-	squad_version += 1
-	var target_acc := int(mercenary_squad[squad_slot_idx])
-	if int(accessory_id) != target_acc:
-		equip_accessory(target_acc as CharacterStyleData.AccessoryId)
-	else:
-		stats_changed.emit()
-
-func set_squad_slot_mercenary(slot_idx: int, acc_id: CharacterStyleData.AccessoryId, equip_now: bool = false) -> void:
-	if mercenary_squad.size() != 4:
-		mercenary_squad = CharacterStyleData.get_default_mercenary_squad()
-	var idx := clampi(slot_idx, 0, 3)
-	mercenary_squad[idx] = int(acc_id)
-	squad_version += 1
-	if equip_now:
-		squad_slot_idx = idx
-		if accessory_id != acc_id:
-			equip_accessory(acc_id)
-			return
-	stats_changed.emit()
-
-func try_tag_switch_mercenary(slot_idx: int) -> bool:
-	if is_dead_or_respawning or slot_idx < 0 or slot_idx >= 4:
-		return false
-	if body_morph_id != "":
-		# Wave 20: Real-time mid-match character swapping is disabled — pick 1 body cleanly in Lobby/Waiting Room!
-		return false
-	if mercenary_squad.size() != 4:
-		mercenary_squad = CharacterStyleData.get_default_mercenary_squad()
-	var target_int := int(mercenary_squad[slot_idx])
-	if not (target_int in CharacterStyleData.AccessoryId.values()):
-		return false
-	var target_acc := target_int as CharacterStyleData.AccessoryId
-	if slot_idx == squad_slot_idx and target_acc == accessory_id:
-		return false
-	if can_swap_loadout():
-		squad_slot_idx = slot_idx
-		squad_version += 1
-		if target_acc != accessory_id:
-			equip_accessory(target_acc)
-		else:
-			stats_changed.emit()
-		return true
-	if state == State.ATTACK and _tag_cancel_timer > 0.0 and _tag_cooldown <= 0.0:
-		_tag_cancel_timer = 0.0
-		_tag_cooldown = TAG_COOLDOWN
-		_just_tagged_timer = 0.40
-		_active_move = {}
-		_special_mode = ""
-		_buffered_input = ""
-		_combo_step = 0
-		_combo_kind = ""
-		state = State.IDLE
-		squad_slot_idx = slot_idx
-		squad_version += 1
-		equip_accessory(target_acc)
-		var tag_t := _last_attack_target if (is_instance_valid(_last_attack_target) and not _last_attack_target.is_dead_or_respawning) else _find_nearest_enemy(3.0)
-		if is_instance_valid(tag_t) and global_position.distance_to(tag_t.global_position) <= 3.0:
-			var to_tag := tag_t.global_position - global_position
-			to_tag.y = 0.0
-			if to_tag.length_squared() > 0.002:
-				facing_dir = to_tag.normalized()
-				_update_visual_facing()
-			if tag_t.state == State.STUNNED:
-				tag_t._hitstun_timer = maxf(tag_t._hitstun_timer, 0.36)
-		var fx_col: Color = accessory_cfg.get("color", style_cfg.get("color", Color.CYAN))
-		VfxHelper.spawn_shockwave_ring(vfx_parent, global_position + Vector3(0.0, 0.9, 0.0), fx_col, 0.35, 3.8, 0.24)
-		VfxHelper.spawn_damage_popup(vfx_parent, global_position, "TAG!", fx_col.lightened(0.3))
-		SfxHelper.play(vfx_parent, "tag", -6.0)
-		if camera_rig:
-			camera_rig.add_fov_punch(2.5)
-		return true
-	return false
-
-func try_tag_style(new_style: CharacterStyleData.StyleId) -> bool:
-	if is_dead_or_respawning or new_style == style_id:
-		return false
-	# Standard neutral swap
-	if can_swap_loadout():
-		apply_style(new_style, false)
-		return true
-	# Lost Saga hybrid: Hit-Cancel Tag Combo!
-	if state == State.ATTACK and _tag_cancel_timer > 0.0 and _tag_cooldown <= 0.0:
-		_tag_cancel_timer = 0.0
-		_tag_cooldown = TAG_COOLDOWN
-		_just_tagged_timer = 0.40
-		_active_move = {}
-		_special_mode = ""
-		state = State.IDLE
-		apply_style(new_style, false)
-		VfxHelper.spawn_shockwave_ring(vfx_parent, global_position + Vector3(0.0, 0.9, 0.0), style_cfg["color"], 0.35, 3.8, 0.24)
-		VfxHelper.spawn_damage_popup(vfx_parent, global_position, "TAG!", style_cfg["color"].lightened(0.3))
-		SfxHelper.play(vfx_parent, "tag", -6.0)
-		if camera_rig:
-			camera_rig.add_fov_punch(2.5)
-		return true
-	return false
-
 func apply_style(new_style: CharacterStyleData.StyleId, reset_resources: bool = false) -> void:
 	if custom_lab_active:
 		custom_lab_active = false
@@ -1261,14 +1142,6 @@ func equip_accessory(new_acc: CharacterStyleData.AccessoryId) -> void:
 			sd_rig.apply_modular_custom_config({})
 	accessory_id = new_acc
 	accessory_cfg = CharacterStyleData.get_accessory_config(accessory_id)
-	if mercenary_squad.size() == 4 and squad_slot_idx >= 0 and squad_slot_idx < 4:
-		if int(mercenary_squad[squad_slot_idx]) != int(new_acc):
-			var found_slot := mercenary_squad.find(int(new_acc))
-			if found_slot >= 0:
-				squad_slot_idx = found_slot
-			else:
-				mercenary_squad[squad_slot_idx] = int(new_acc)
-			squad_version += 1
 	var native_style := CharacterStyleData.get_mercenary_native_style(int(new_acc)) as CharacterStyleData.StyleId
 	if style_id != CharacterStyleData.StyleId.AI_ENEMY and style_id != native_style:
 		apply_style(native_style, false)
@@ -1345,12 +1218,6 @@ func equip_body_morph(body_id: String, reset_resources: bool = false) -> void:
 		"dash_mp_cost": float((cfg["specials"]["d_x"] as Dictionary).get("mp_cost", 18.0)),
 		"air_mp_cost": float((cfg["specials"]["j_x"] as Dictionary).get("mp_cost", 20.0)),
 	}
-	var slot_i := BODY_MORPH.get_body_slot_index(body_id)
-	if slot_i >= 0 and slot_i < 3:
-		squad_slot_idx = slot_i
-		if mercenary_squad.size() == 4:
-			mercenary_squad[slot_i] = int(accessory_id)
-		squad_version += 1
 	if net_peer_id == 0 and _is_auto_fighter_name(fighter_name):
 		fighter_name = str(cfg["name"])
 	var radius: float = float(cfg.get("capsule_radius", 0.40))
@@ -2355,9 +2222,6 @@ func _clear_combat_timers() -> void:
 	_last_mp_spent_amount = 0.0
 	_last_mp_spent_move_elapsed = 0.0
 	_wall_bounce_cd = 0.0
-	_tag_cancel_timer = 0.0
-	_tag_cooldown = 0.0
-	_just_tagged_timer = 0.0
 	_passthrough_lock_timer = 0.0
 	_freeze_immunity_timer = 0.0
 	_freeze_hit_count = 0
@@ -2709,7 +2573,6 @@ func to_net_snapshot() -> Dictionary:
 		"sk": stocks,
 		"sy": int(style_id),
 		"ac": int(accessory_id),
-		"sq": squad_slot_idx,
 		"it": held_item_type,
 		"id": held_item_durability,
 		"ap": _attack_phase if is_atk else "",
@@ -2749,10 +2612,6 @@ func apply_net_snapshot(d: Dictionary) -> void:
 		if fv.length_squared() > 0.001:
 			_net_target_facing = fv.normalized()
 
-	var new_sq := int(d.get("sq", squad_slot_idx))
-	if new_sq != squad_slot_idx and new_sq >= 0 and new_sq < 4:
-		squad_slot_idx = new_sq
-		squad_version += 1
 	var snap_bm := BODY_MORPH.decode_net_code(str(d.get("bm", "")))
 	if snap_bm != "":
 		var snap_bw := BODY_MORPH.decode_weapon_net_code(str(d.get("bw", "f")))
@@ -3144,12 +3003,6 @@ func _physics_process(delta: float) -> void:
 		_ukemi_timer = maxf(0.0, _ukemi_timer - delta)
 	if _wall_bounce_cd > 0.0:
 		_wall_bounce_cd = maxf(0.0, _wall_bounce_cd - delta)
-	if _tag_cancel_timer > 0.0:
-		_tag_cancel_timer = maxf(0.0, _tag_cancel_timer - delta)
-	if _tag_cooldown > 0.0:
-		_tag_cooldown = maxf(0.0, _tag_cooldown - delta)
-	if _just_tagged_timer > 0.0:
-		_just_tagged_timer = maxf(0.0, _just_tagged_timer - delta)
 	if _passthrough_lock_timer > 0.0:
 		_passthrough_lock_timer = maxf(0.0, _passthrough_lock_timer - delta)
 	if _freeze_immunity_timer > 0.0:
@@ -6958,9 +6811,6 @@ func _begin_attack_state() -> void:
 			var prof := CharacterStyleData.get_combo_tuning_profile(accessory_id)
 			var w_mult := float(prof.get("special_cancel_windup_mult", 0.72))
 			_active_move["windup"] = clampf(float(_active_move.get("windup", 0.10)) * w_mult, 0.045, 0.14)
-		if _just_tagged_timer > 0.0:
-			_just_tagged_timer = 0.0
-			_active_move["windup"] = clampf(float(_active_move.get("windup", 0.09)) * 0.76, 0.045, 0.13)
 		var awk_slot := str(_active_move.get("awakened_slot", _active_move.get("slot", "")))
 		if awk_slot == "a_x" or bool(_active_move.get("super_armor", false)):
 			_active_move["hyper_armor"] = true
@@ -6991,16 +6841,13 @@ func _begin_attack_state() -> void:
 		if clean_lbl != raw_lbl:
 			_active_move = _active_move.duplicate()
 			_active_move["label"] = clean_lbl
-		if _combo_cancel_chain or _just_tagged_timer > 0.0 or mv_id.begins_with("a_b_") or mv_id.begins_with("z_"):
+		if _combo_cancel_chain or mv_id.begins_with("a_b_") or mv_id.begins_with("z_"):
 			_active_move = _active_move.duplicate()
 			if _combo_cancel_chain:
 				_combo_cancel_chain = false
 				var prof_rm := CharacterStyleData.get_combo_tuning_profile(accessory_id)
 				var w_mult_rm := float(prof_rm.get("special_cancel_windup_mult", 0.72))
 				_active_move["windup"] = clampf(float(_active_move.get("windup", 0.12)) * w_mult_rm, 0.045, 0.15)
-			if _just_tagged_timer > 0.0:
-				_just_tagged_timer = 0.0
-				_active_move["windup"] = clampf(float(_active_move.get("windup", 0.10)) * 0.76, 0.045, 0.14)
 			if mv_id.begins_with("a_b_"):
 				_active_move["windup"] = snappedf(clampf(float(_active_move.get("windup", 0.12)) * 0.72, 0.055, 0.115), 0.005)
 				if _special_mode == "aim_flame_storm":
@@ -7015,16 +6862,13 @@ func _begin_attack_state() -> void:
 					_active_move["damage"] = maxf(float(_active_move.get("damage", 5.8)), 5.8)
 			elif mv_id.begins_with("z_"):
 				_active_move["windup"] = clampf(float(_active_move.get("windup", 0.12)) * 0.85, 0.06, 0.16)
-	elif _combo_cancel_chain or _just_tagged_timer > 0.0 or mv_id.begins_with("a_b_") or mv_id.begins_with("z_"):
+	elif _combo_cancel_chain or mv_id.begins_with("a_b_") or mv_id.begins_with("z_"):
 		_active_move = _active_move.duplicate()
 		if _combo_cancel_chain:
 			_combo_cancel_chain = false
 			var prof := CharacterStyleData.get_combo_tuning_profile(accessory_id)
 			var w_mult := float(prof.get("special_cancel_windup_mult", 0.72))
 			_active_move["windup"] = clampf(float(_active_move.get("windup", 0.12)) * w_mult, 0.045, 0.15)
-		if _just_tagged_timer > 0.0:
-			_just_tagged_timer = 0.0
-			_active_move["windup"] = clampf(float(_active_move.get("windup", 0.10)) * 0.76, 0.045, 0.14)
 		if mv_id.begins_with("a_b_"):
 			_active_move["windup"] = snappedf(clampf(float(_active_move.get("windup", 0.12)) * 0.72, 0.055, 0.115), 0.005)
 			if _special_mode == "aim_flame_storm":
@@ -10095,7 +9939,6 @@ func on_attack_landed(is_strong_mp: bool, target: FighterBase, opens_chase: bool
 				VfxHelper.spawn_floating_text(vfx_parent, global_position + Vector3(0.0, 2.15, 0.0), yq_txt, Color(0.24, 0.92, 1.0), 0.9)
 
 	# Note: Awakening gauge NEVER charges from landing attacks — only from taking hits / guarding!
-	_tag_cancel_timer = TAG_CANCEL_WINDOW
 
 	# Increment live combo counter
 	_hit_combo_count += 1

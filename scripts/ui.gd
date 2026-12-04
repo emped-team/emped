@@ -36,12 +36,6 @@ const ELITE_SIX_ORDER: Array[CharacterStyleData.AccessoryId] = [
 	CharacterStyleData.AccessoryId.RUBBER_FIST,
 	CharacterStyleData.AccessoryId.OP_KAIDO,
 ]
-const ELITE_DEFAULT_SQUAD: Array[int] = [
-	int(CharacterStyleData.AccessoryId.LOL_LEESIN),
-	int(CharacterStyleData.AccessoryId.RUBBER_FIST),
-	int(CharacterStyleData.AccessoryId.OP_KAIDO),
-	int(CharacterStyleData.AccessoryId.RUBBER_FIST),
-]
 
 const COL_SLATE_BG := Color(0.036, 0.050, 0.092, 1.0)
 const COL_SLATE_PANEL := Color(0.058, 0.080, 0.140, 0.96)
@@ -172,8 +166,7 @@ var _p_pve_lbl: Label
 var _p_badge_style: StyleBoxFlat = null
 var _last_p_style_id: int = -1
 var _last_p_acc_id: int = -1
-var _last_p_squad_slot: int = -1
-var _last_p_squad_ver: int = -1
+var _last_p_body_morph: String = "__init__"
 var _last_p_custom_sig: String = ""
 var _last_p_body_weapon: String = ""
 var _last_p_awakened: bool = false
@@ -276,9 +269,7 @@ var _others_container: VBoxContainer
 var _other_cards: Dictionary = {}
 var _other_card_entries: Array[Dictionary] = []
 
-# Bottom Quick Loadout Dock (4-Slot Mercenary Squad F1~F4 + HQ 19-Mercenary Trial Switcher)
-var _quick_squad_btns: Array[Button] = []
-var _quick_dock_sep: VSeparator = null
+# Bottom Quick Loadout Dock (HQ Training 3-Body × Shared Weapon Switcher)
 var _quick_acc_btns: Dictionary = {}
 var _quick_weapon_btns: Dictionary = {}
 var _dock_univ_btn: Button
@@ -384,7 +375,6 @@ var _lobby_player_tag_lbl: Label
 var _lobby_stat_bars: Dictionary = {}
 var _lobby_stat_vals: Dictionary = {}
 var _lobby_squad_btns: Array[Button] = []
-var _lobby_selected_squad_slot: int = 0
 var _lobby_univ_btns: Dictionary = {}
 var _lobby_acc_grid: GridContainer
 var _lobby_acc_btns: Dictionary = {}
@@ -779,8 +769,7 @@ func bind_fighters_list(player: FighterBase, all_fighters: Array) -> void:
 		_boss_enrage_strip.visible = false
 
 	_hud_cache_p_hp_f = -1.0
-	_last_p_squad_slot = -1
-	_last_p_squad_ver = -1
+	_last_p_body_morph = "__init__"
 	_hud_cache_p_mhp_f = -1.0
 	_hud_cache_p_mp_f = -1.0
 	_hud_cache_p_mmp_f = -1.0
@@ -840,14 +829,10 @@ func refresh_mode_ui() -> void:
 	if _match_menu_btn:
 		_match_menu_btn.visible = (not is_hq) and not is_tut
 	_sync_touch_pad_visibility()
-	if _quick_dock_sep:
-		_quick_dock_sep.visible = is_hq
 	if _dock_univ_btn:
 		_dock_univ_btn.visible = false
 	if _dock_acc_container:
 		_dock_acc_container.visible = is_hq
-	if _quick_dock_sep:
-		_quick_dock_sep.visible = is_hq and not (is_instance_valid(_player) and _player.body_morph_id != "")
 	if _hud_help_lbl:
 		var is_3body_hud := is_instance_valid(_player) and _player.body_morph_id != ""
 		_hud_help_lbl.text = (
@@ -1420,9 +1405,6 @@ func _apply_responsive_layout() -> void:
 	if _hud_help_lbl != null:
 		var help_max_w := maxf(320.0, vp_sz.x - 64.0)
 		UIShonenTheme.autofit_label_font(_hud_help_lbl, 11, 9, help_max_w)
-	for b in _quick_squad_btns:
-		if is_instance_valid(b):
-			b.add_theme_font_size_override("font_size", 10 if compact_w else 11)
 	for k in _quick_acc_btns.keys():
 		var b: Button = _quick_acc_btns[k]
 		if is_instance_valid(b):
@@ -2084,10 +2066,6 @@ func _read_player_bool(prop: String, fallback: bool = false) -> bool:
 	var v: Variant = _player.get(prop)
 	return bool(v) if v != null else fallback
 
-func _get_sanitized_player_squad() -> Array[int]:
-	var raw := _player.mercenary_squad if (is_instance_valid(_player) and _player.mercenary_squad.size() == 4) else ELITE_DEFAULT_SQUAD.duplicate()
-	return MainGame.sanitize_elite_squad(raw)
-
 func _refresh_combo_and_decay_telemetry() -> void:
 	if _hud_layer != null and not _hud_layer.visible:
 		return
@@ -2152,9 +2130,8 @@ func _refresh_hud() -> void:
 	if is_instance_valid(_player):
 		var style_changed := (int(_player.style_id) != _last_p_style_id)
 		var acc_changed := (int(_player.accessory_id) != _last_p_acc_id)
-		var sq_slot_now: int = _player.squad_slot_idx
-		var sq_ver_now: int = _player.squad_version
-		var squad_changed := (sq_slot_now != _last_p_squad_slot) or (sq_ver_now != _last_p_squad_ver)
+		var bm_now: String = _player.body_morph_id if "body_morph_id" in _player else ""
+		var body_changed := (bm_now != _last_p_body_morph)
 		var custom_sig_now := ""
 		if _player.custom_lab_active:
 			var cc: Dictionary = _player.custom_lab_config
@@ -2186,7 +2163,7 @@ func _refresh_hud() -> void:
 						aw_col = Color(0.68, 0.24, 1.0)
 					show_awakening_cutin(aw_title, aw_col, "[%s] %s" % [role_c, acc_name_c])
 
-		if style_changed or acc_changed or squad_changed or custom_changed or weapon_changed:
+		if style_changed or acc_changed or body_changed or custom_changed or weapon_changed:
 			var acc_name: String = str(_player.accessory_cfg.get("name", ""))
 			var acc_col: Color = _player.accessory_cfg.get("color", COL_GOLD)
 			if _player.custom_lab_active:
@@ -2380,31 +2357,16 @@ func _refresh_hud() -> void:
 
 			_refresh_combo_and_decay_telemetry()
 
-		if style_changed or acc_changed or squad_changed or custom_changed or awk_changed or weapon_changed:
+		if style_changed or acc_changed or body_changed or custom_changed or awk_changed or weapon_changed:
 			_last_p_style_id = int(_player.style_id)
 			_last_p_acc_id = int(_player.accessory_id)
-			_last_p_squad_slot = sq_slot_now
-			_last_p_squad_ver = sq_ver_now
+			_last_p_body_morph = bm_now
 			_last_p_custom_sig = custom_sig_now
 			_last_p_body_weapon = bw_now
 			_last_p_awakened = _player.is_awakened
 			_last_p_awakening_stage = awk_stage_now
 			_refresh_command_sheet()
 
-			for s_idx in mini(_quick_squad_btns.size(), 4):
-				var sb := _quick_squad_btns[s_idx]
-				if not is_instance_valid(sb):
-					continue
-				# Keep legacy mid-match F1~F4 tag-swap buttons permanently hidden in 3-Body HeroCraft HUD
-				sb.visible = false
-				if s_idx < 3:
-					var bid_q := BODY_MORPH.get_body_id_by_slot(s_idx)
-					var bm_q := BODY_MORPH.get_body_meta(bid_q)
-					sb.text = "%s" % str(bm_q.get("short", "체형"))
-					_style_dock_btn(sb, bid_q == _player.body_morph_id, bm_q.get("color", COL_CYAN) as Color)
-				else:
-					sb.text = "기술서"
-					_style_dock_btn(sb, false, COL_PURPLE)
 			for a_id in _quick_acc_btns.keys():
 				var hmeta_q := _get_elite_hero_meta(int(a_id))
 				var q_col: Color = hmeta_q.get("color", COL_GOLD) as Color
@@ -3472,25 +3434,6 @@ func _build_in_match_hud(parent: Control) -> void:
 	dock_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bottom_wrap.add_child(dock_row)
 
-	_quick_squad_btns.clear()
-	for slot_i in 4:
-		var lbl_q := "기술서"
-		if slot_i < 3:
-			var bid_q := BODY_MORPH.get_body_id_by_slot(slot_i)
-			lbl_q = str(BODY_MORPH.get_body_meta(bid_q).get("short", "체형"))
-		var b := _make_dock_btn(lbl_q)
-		b.visible = false
-		var cap_slot := slot_i
-		b.pressed.connect(func() -> void:
-			if is_instance_valid(_player) and cap_slot < 3:
-				_player.equip_body_morph(BODY_MORPH.get_body_id_by_slot(cap_slot), false)
-		)
-		dock_row.add_child(b)
-		_quick_squad_btns.append(b)
-
-	_quick_dock_sep = VSeparator.new()
-	dock_row.add_child(_quick_dock_sep)
-
 	_dock_univ_btn = _make_dock_btn("3체형")
 	_dock_univ_btn.visible = false
 	dock_row.add_child(_dock_univ_btn)
@@ -4160,13 +4103,6 @@ func _get_slot_weapon_archetype(style_id: CharacterStyleData.StyleId, acc_id: Ch
 	if style_id == CharacterStyleData.StyleId.WIND_SAMURAI:
 		return "sword"
 	return "fist"
-
-func _cycle_player_squad_slot(step: int) -> void:
-	if not is_instance_valid(_player):
-		return
-	var next_slot := posmod(_player.squad_slot_idx + step, 4)
-	_player.try_tag_switch_mercenary(next_slot)
-	_refresh_hud()
 
 func _cycle_player_accessory(step: int) -> void:
 	if not is_instance_valid(_player):
@@ -5452,14 +5388,7 @@ func _rebuild_lobby_accessory_grid() -> void:
 				if bid != "":
 					_player.equip_body_morph(bid, false)
 				else:
-					var sq := _get_sanitized_player_squad()
-					var existing_slot := sq.find(int(a_id))
-					if existing_slot >= 0 and existing_slot != _lobby_selected_squad_slot:
-						var prev_acc := int(sq[_lobby_selected_squad_slot])
-						sq[existing_slot] = prev_acc
-						sq[_lobby_selected_squad_slot] = int(a_id)
-						_player.set_mercenary_squad(sq)
-					_player.set_squad_slot_mercenary(_lobby_selected_squad_slot, a_id, true)
+					_player.equip_accessory(a_id)
 				_refresh_lobby_loadout_display()
 		)
 		_lobby_acc_grid.add_child(btn)
@@ -5766,7 +5695,6 @@ func _refresh_lobby_loadout_display() -> void:
 	var cur_bid: String = _player.body_morph_id if ("body_morph_id" in _player and _player.body_morph_id != "") else str(meta.get("body_id", BODY_MORPH.BODY_AGILE))
 	var cur_wid: String = _player.body_weapon_id if "body_weapon_id" in _player else BODY_MORPH.WEAPON_BARE
 	var cur_wmeta := BODY_MORPH.get_weapon_meta(cur_wid)
-	_lobby_selected_squad_slot = clampi(_player.squad_slot_idx, 0, 3)
 
 	_lobby_loadout_lbl.text = "%s · %s" % [str(meta.get("name", "날렵이")), str(cur_wmeta.get("name", "맨손 타격"))]
 	if _lobby_role_chip_lbl:
@@ -7014,7 +6942,7 @@ func _make_player_slot_card(idx: int) -> Dictionary:
 		"nameplate_style": nst,
 	}
 
-func _format_squad_tag_line(_squad: Array) -> String:
+func _format_single_fighter_weapon_line() -> String:
 	var cur_bw := _player.body_weapon_id if (is_instance_valid(_player) and "body_weapon_id" in _player and _player.body_weapon_id != "") else BODY_MORPH.WEAPON_BARE
 	var w_name := str(BODY_MORPH.get_weapon_meta(cur_bw).get("name", "맨손 타격"))
 	return "공용 무기: %s · 기술서(예정)" % w_name
@@ -7108,7 +7036,6 @@ func _refresh_room_overlay() -> void:
 	var my_body_name := str(my_bmeta.get("name", "평범이"))
 	var my_w_name := str(my_wmeta.get("name", "맨손 타격"))
 	var my_acc := "%s · %s" % [my_body_name, my_w_name]
-	var my_squad := _get_sanitized_player_squad() if is_instance_valid(_player) else ELITE_DEFAULT_SQUAD
 	var my_nick := _get_player_nickname()
 
 	for s_idx in mini(_room_squad_btns.size(), 4):
@@ -7187,7 +7114,7 @@ func _refresh_room_overlay() -> void:
 				sc["loadout_lbl"].text = p_ac_name
 				sc["loadout_lbl"].add_theme_color_override("font_color", accent.lightened(0.28))
 				if sc.has("squad_lbl") and sc["squad_lbl"] != null:
-					sc["squad_lbl"].text = _format_squad_tag_line(my_squad) if is_self else ("준비 완료" if (is_h or is_ready) else "미준비 (시작 시 자동 합류)")
+					sc["squad_lbl"].text = _format_single_fighter_weapon_line() if is_self else ("준비 완료" if (is_h or is_ready) else "미준비 (시작 시 자동 합류)")
 				_sync_waiting_room_3d_slot(idx, true, p_st_id, p_ac_id, accent, is_self and my_awakened)
 			else:
 				sc["name_lbl"].text = "빈 슬롯"
@@ -7236,7 +7163,7 @@ func _refresh_room_overlay() -> void:
 	else:
 		_net_code_display.text = "로컬 / AI 대기방"
 		_net_copy_btn.visible = false
-		var presets := _get_local_slot_preview(_main.current_mode, my_nick, my_acc, my_squad, my_style_id, my_acc_id)
+		var presets := _get_local_slot_preview(_main.current_mode, my_nick, my_acc, my_style_id, my_acc_id)
 		for idx in 4:
 			var sc: Dictionary = _room_slot_cards[idx]
 			var info: Dictionary = presets[idx]
@@ -7272,7 +7199,6 @@ func _get_local_slot_preview(
 	mode: MainGame.GameMode,
 	nick: String,
 	acc: String,
-	my_squad: Array,
 	p_style_id: CharacterStyleData.StyleId = CharacterStyleData.StyleId.BRAWLER,
 	p_acc_id: CharacterStyleData.AccessoryId = CharacterStyleData.AccessoryId.RUBBER_FIST
 ) -> Array[Dictionary]:
@@ -7280,7 +7206,7 @@ func _get_local_slot_preview(
 		"tag": "1P BLUE" if mode == MainGame.GameMode.TEAM_2V2 else "1P HOST",
 		"name": "나 (%s)" % nick,
 		"loadout": acc,
-		"squad": _format_squad_tag_line(my_squad),
+		"squad": _format_single_fighter_weapon_line(),
 		"status": "READY",
 		"active": true,
 		"accent": COL_BLUE if mode == MainGame.GameMode.TEAM_2V2 else COL_GOLD,
@@ -7313,8 +7239,8 @@ func _get_local_slot_preview(
 			return [
 				p1,
 				{"tag": "DUMMY", "name": "연습 샌드백 · 평범이", "loadout": "대기/가드/반격 테스트", "squad": "무한 MP · 3체형 콤보 훈련", "status": "TRAINING", "active": true, "accent": COL_GREEN, "style_id": CharacterStyleData.StyleId.BRAWLER, "acc_id": CharacterStyleData.AccessoryId.RUBBER_FIST},
-				{"tag": "3P", "name": "(미사용)", "loadout": "무한 MP 콤보 테스트", "squad": "실시간 체형 교체", "status": "LOCKED", "active": false, "accent": COL_BORDER, "style_id": p_style_id, "acc_id": p_acc_id},
-				{"tag": "4P", "name": "(미사용)", "loadout": "F1~F3 날렵/평범/뚱", "squad": "1스킬 3변형 테스트", "status": "LOCKED", "active": false, "accent": COL_BORDER, "style_id": p_style_id, "acc_id": p_acc_id},
+				{"tag": "3P", "name": "(미사용)", "loadout": "무한 MP 콤보 테스트", "squad": "3체형 × 공용 무기 훈련", "status": "LOCKED", "active": false, "accent": COL_BORDER, "style_id": p_style_id, "acc_id": p_acc_id},
+				{"tag": "4P", "name": "(미사용)", "loadout": "날렵이 · 평범이 · 뚱이", "squad": "1스킬 3변형 테스트", "status": "LOCKED", "active": false, "accent": COL_BORDER, "style_id": p_style_id, "acc_id": p_acc_id},
 			]
 		_:
 			return [
@@ -7460,7 +7386,7 @@ func _build_myroom_screen(parent: Control) -> void:
 	_myroom_enh_feedback_lbl = null
 	_myroom_enh_btn = null
 
-	# RIGHT COLUMN: 4-Slot Tag Deck + Clean Elite 6 Grid
+	# RIGHT COLUMN: Shared Weapon & Skill Tome Slots + 3-Body Grid
 	var right_panel := _make_clean_slate_panel(COL_SLATE_RIM, COL_SLATE_PANEL, 16, 14, 12)
 	right_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right_panel.size_flags_stretch_ratio = 0.62
@@ -8205,7 +8131,7 @@ func _refresh_enhancement_panels() -> void:
 		cost_txt = "비용: " + " · ".join(cp)
 
 	if _lobby_enh_title_lbl:
-		_lobby_enh_title_lbl.text = "용병 +%d (%s)" % [cur_lv, aura]
+		_lobby_enh_title_lbl.text = "파이터 +%d (%s)" % [cur_lv, aura]
 	if _lobby_enh_bonus_lbl:
 		_lobby_enh_bonus_lbl.text = "PVE ATK+%d%% DEF+%d%%" % [atk_pct, def_pct]
 	if _lobby_enh_pity_bar:
@@ -8219,7 +8145,7 @@ func _refresh_enhancement_panels() -> void:
 		_lobby_enh_btn.text = "MAX" if is_max else "★ 강화"
 
 	if _myroom_enh_title_lbl:
-		_myroom_enh_title_lbl.text = "용병 강화 +%d / +10 (%s)" % [cur_lv, aura]
+		_myroom_enh_title_lbl.text = "파이터 단련 +%d / +10 (%s)" % [cur_lv, aura]
 	if _myroom_enh_aura_lbl:
 		_myroom_enh_aura_lbl.text = "PVP 공정 평준화"
 	if _myroom_enh_bonus_lbl:
@@ -8284,7 +8210,7 @@ func _rebuild_challenge_pve_list() -> void:
 	_chal_dynamic_vbox.add_child(_make_challenge_card(
 		"연습장  (자유 훈련 모드)",
 		"[연습모드 · 무한 MP]",
-		"무한 MP · 연습 샌드백(대기/가드/반격 전환) · [내 정보]에서 고른 4인 용병 덱 & 정예 6인·Q각성 자유 테스트!",
+		"무한 MP · 연습 샌드백(대기/가드/반격 전환) · 3체형 × 공용 무기 × 모듈러 아바타 콤보 자유 테스트!",
 		COL_GREEN,
 		"연습장 입장",
 		func() -> void:

@@ -30,8 +30,11 @@ enum BodyPreset {
 	HEAVY,
 }
 
-const MAX_ASSEMBLED_TRIS: int = 14500
+const MAX_ASSEMBLED_TRIS: int = 65000
+const RECOMMENDED_PC_MIN_TRIS: int = 15000
+const RECOMMENDED_PC_MAX_TRIS: int = 45000
 const TARGET_MIN_TRIS: int = 8500
+const MIN_LOWPOLY_REJECT_TRIS: int = 1500
 const MANNEQUIN_MIN_TRIS: int = 4000
 const MANNEQUIN_MAX_TRIS: int = 4900
 const UPPER_ARMS_MIN_TRIS: int = 450
@@ -243,6 +246,7 @@ var _base_bone_rests: Dictionary = {}
 var _anim_player: AnimationPlayer = null
 var _is_def_remapped: bool = false
 var _loaded_gender: String = ""
+var _loaded_from_glb: bool = false
 var _cached_preset_root_scale: Vector3 = Vector3.ONE
 var _cached_preset_bone_scales: Dictionary = {}
 var _active_toon_mats: Array[ShaderMaterial] = []
@@ -332,7 +336,10 @@ func load_mannequin_from_glb(glb_path: String) -> bool:
 	if loaded_root == null:
 		push_error("ModularAvatarAssembler: Failed to load mannequin GLB at '%s'" % glb_path)
 		return false
-	return setup_mannequin_from_node(loaded_root)
+	var ok := setup_mannequin_from_node(loaded_root)
+	if ok:
+		_loaded_from_glb = true
+	return ok
 
 
 func setup_mannequin_from_node(root_node: Node3D) -> bool:
@@ -674,7 +681,7 @@ func get_total_loaded_triangle_count() -> int:
 	return total
 
 
-func validate_assembly() -> Dictionary:
+func validate_assembly(enforce_lowpoly_floor: bool = false) -> Dictionary:
 	var errors: Array[String] = []
 	var all_garments_shared := true
 	var garment_mesh_total := 0
@@ -709,8 +716,11 @@ func validate_assembly() -> Dictionary:
 				errors.append("MASK_VISIBILITY_MISMATCH:%d" % int(region_bit))
 
 	var vis_tris := get_visible_triangle_count()
-	var budget_ok := vis_tris <= MAX_ASSEMBLED_TRIS
-	if not budget_ok:
+	var check_lowpoly := enforce_lowpoly_floor or _loaded_from_glb
+	if check_lowpoly and vis_tris < MIN_LOWPOLY_REJECT_TRIS:
+		errors.append("LOWPOLY_PRIMITIVE_REJECTED:%d<%d" % [vis_tris, MIN_LOWPOLY_REJECT_TRIS])
+	var budget_ok := vis_tris <= MAX_ASSEMBLED_TRIS and (not check_lowpoly or vis_tris >= MIN_LOWPOLY_REJECT_TRIS)
+	if vis_tris > MAX_ASSEMBLED_TRIS:
 		errors.append("TRIANGLE_BUDGET_EXCEEDED:%d>%d" % [vis_tris, MAX_ASSEMBLED_TRIS])
 
 	return {
@@ -725,8 +735,10 @@ func validate_assembly() -> Dictionary:
 		"registered_regions": get_registered_body_region_count(),
 		"visible_triangles": vis_tris,
 		"total_loaded_triangles": get_total_loaded_triangle_count(),
+		"budget_ok": budget_ok,
 		"within_max_budget": budget_ok,
 		"within_target_band": vis_tris >= TARGET_MIN_TRIS and vis_tris <= MAX_ASSEMBLED_TRIS,
+		"within_recommended_pc_band": vis_tris >= RECOMMENDED_PC_MIN_TRIS and vis_tris <= RECOMMENDED_PC_MAX_TRIS,
 	}
 
 
@@ -849,6 +861,7 @@ func _clear_all_state() -> void:
 	_active_body_preset = BodyPreset.BALANCED
 	_is_def_remapped = false
 	_loaded_gender = ""
+	_loaded_from_glb = false
 	_head_bone_idx = -1
 	_neck_bone_idx = -1
 	if is_instance_valid(_skeleton):

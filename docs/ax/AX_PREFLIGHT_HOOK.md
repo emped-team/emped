@@ -1,4 +1,4 @@
-# BioForge × HeroCraft `[AX Team]` Pre-Flight Hook & 재발 방지 가드레일 정본 프로토콜 (`AX_PREFLIGHT_HOOK.md` v1.5)
+# BioForge × HeroCraft `[AX Team]` Pre-Flight Hook & 재발 방지 가드레일 정본 프로토콜 (`AX_PREFLIGHT_HOOK.md` v1.6)
 
 - **원장 상태:** `CANONICAL_MASTER` ([DOCS_REGISTRY.md](../DOCS_REGISTRY.md) §7 등재 · `py tools/doc_guardian.py` 자동 검증 대상)
 - **관리 주체:** **`[AX Team]`** (`[AX-SCOUT]` 포함 · `gemini-4-neon-xhigh` / 대형 구조 감사 시 `gemini-4-carbon-high`) · **`#0 총괄디렉터`**
@@ -94,6 +94,9 @@ flowchart LR
 
 ### 3.1 공통 불변 가드레일 (모든 워커 · 예외 0건)
 - [ ] **Primary Platform 헌법 (`2026-12-04` `1055_P0`):** `HeroCraft`의 유일한 메인 타깃은 **`Windows PC Native (Godot 4.7.2 Forward+ / Direct3D12 · 4× MSAA · 4096px 그림자 · HeroCraft.exe · Steam 지향)`** 이다. Web (`preview/`)은 타격감/모션 빠른 확인용 **선택적 비차단(Optional Best-Effort / Non-Blocking)** 보조 채널이며, **WebGL2 호환성·용량 제한을 이유로 PC 본편의 셰이더·폴리곤·모캡·에셋을 절대 반려하거나 다운그레이드하지 않는다.**
+- [ ] **단일 파이터 순수 액션 & PC 폴리곤 `15K~45K / 65K` 영구 불변 (`2026-12-04` `1100_P0`):**
+  - **단일 파이터 정체성 (레거시 경기 중 캐릭터 전환 `0%`):** HeroCraft는 로비·마이룸에서 내 단일 파이터(3-체형 + 모듈러 아바타 v3 + 공용 무기)를 세팅하고 인게임에서 오직 `Z·X·C·V` + 방향키 순수 액션에 집중한다. 코드(`try_tag_switch_mercenary`, `set_mercenary_squad`, `style_brawler`~`style_wind`)·UI·`site/`·`README.md`·문서에 레거시 경기 중 `F1~F4` 캐릭터 전환·다인 덱 태그매치 기능/문구가 재유입되면 `py tools/doc_guardian.py`에서 즉시 `EXIT=1` 차단한다.
+  - **PC 네이티브 캐릭터 폴리곤 해방:** 권장 `15,000 ~ 45,000 tris` (`LOD0`) · 하드 상한 `MAX_ASSEMBLED_TRIS = 65,000` · 저폴리 하한 `< 1,500 tris`(기존 `v3.1 ~10,500 tris` 호환) · 단일 GLB `15 MB` / `2K (2048px)` PBR 텍스처 허용. 구 WebGL2 `MAX_ASSEMBLED_TRIS = 14500` 재유입 시 `doc_guardian.py` 자동 차단.
 - [ ] **작업 경로 & Git 경계:** 작업 디렉토리는 `C:\dev\emped` 고정. 워커는 `git commit` / `git push` / `deploy_web.ps1` / `build_windows.ps1` 단독 실행 금지(`#0 총괄디렉터` 일괄 통합 커밋·배포).
 - [ ] **배타적 파일 소유권:** 브리프에 명시된 `[배타적 소유 파일]` 외 단 1바이트도 수정·생성·삭제 금지.
 - [ ] **저장소 청결도:** 임시 캡처 스크립트·PNG·로그·캐시는 절대 `C:\dev\emped\` 안에 남기지 않고 세션 `scratch/` 디렉토리 또는 외부 `C:\dev\emped_videos\`에만 저장.
@@ -127,7 +130,7 @@ flowchart LR
    - (여기에 배타적 소유 파일 목록 기재)
 3. [저장소 청결] 임시 캡처 스크립트·PNG·로그·캐시는 절대 C:\dev\emped\ 안에 남기지 말고 네 세션 scratch/ 폴더에만 저장할 것.
 4. [PowerShell 5.1 / Python] 명령어에 `&&` 사용 금지(`;` 사용 + $LASTEXITCODE 확인). Python 실행 전 `$env:PYTHONDONTWRITEBYTECODE='1'` 설정.
-5. [브랜드·IP·보안·발행 경계] 대외/UI/문서 브랜드는 `BioForge` × `HeroCraft` 단일 통일(타사 IP 0% · 네이버 외부 카페 AI 자동발행 0% [`0748` 유지] · 로그인/CAPTCHA/2FA 우회 & DC `유동` 작성 0% · 타인 댓글/의견 답글 `'ㅋㅋ'` 금지 `REJECT_TONE_KK_SARCASM_RISK` · DC 어그로 무시 `SKIP_IGNORE_TROLL_DC` · 미검증 외부 스크립트 실행 0%; 공식 블로그 `08:30` 5대 게이트 & DC 승인 2갤 `getampedfight`/`lostsaga` `14:30` 6대 게이트만 조건부 실행).
+5. [브랜드·IP·보안·발행 경계·1100_P0 불변] 대외/UI/문서 브랜드는 `BioForge` × `HeroCraft` 단일 통일(타사 IP 0% · 네이버 외부 카페 AI 자동발행 0% [`0748` 유지] · 로그인/CAPTCHA/2FA 우회 & DC `유동` 작성 0% · 타인 댓글/의견 답글 `'ㅋㅋ'` 금지 `REJECT_TONE_KK_SARCASM_RISK` · DC 어그로 무시 `SKIP_IGNORE_TROLL_DC` · 미검증 외부 스크립트 실행 0%; 공식 블로그 `08:30` 5대 게이트 & DC 승인 2갤 `getampedfight`/`lostsaga` `14:30` 6대 게이트만 조건부 실행). **단일 파이터 순수 `Z·X·C·V` 액션 불변**(레거시 경기 중 `F1~F4` 태그매치·다인 덱 전환 재유입 `0%`) & **PC `Forward+` 캐릭터 예산 `15,000~45,000 tris` / 하드 상한 `65,000` / `15 MB` GLB / `2K` PBR**(`14500` 구 상한 금지).
 6. [5대 대참사 영구 차단 Gate — 상태 숫자·에러 0건만 보고 PASS 선언 절대 금지!]
    - (캐시 함정) 웹 배포/셸 변경 시 `?v=<sha>_<HHmmss>` + 엔진 내부 `PCK:<sha>` 배지 일치 실증 필수.
    - (3D 실증) 모션·전투·넷코드 변경 시 변수 숫자만 보지 말고 2-월드 RTT `Skeleton3D` 본 회전량(`> 15°`)/이동량(`>= 0.38m`) assert + Forward+ PNG `read_file` 직접 육안 검수 필수.
@@ -204,6 +207,7 @@ flowchart LR
 
 ## 6. 변경 이력 (Changelog)
 
+- **`2026-12-04 11:00 KST` (`v1.6` CEO 지시 `1100_P0` 단일 파이터 순수 액션 & PC `15K~45K / 65K` 폴리곤 예산 영구 불변 편입):** `§3.1`·`§4` 및 [doc_guardian.py](../../tools/doc_guardian.py)에 영구 회귀 게이트 편입 — ① 코드(`try_tag_switch_mercenary`, `set_mercenary_squad`)·UI·`site/`·`README.md`·`CANONICAL_MASTER` 문서 전반에서 레거시 경기 중 `F1~F4` 캐릭터 전환/다인 덱 태그매치 재유입 자동 차단(`FORBIDDEN_TAG_SWAP_RESIDUE`), ② PC 네이티브 `Forward+` 캐릭터 예산 권장 `15,000~45,000 tris` / 하드 상한 `MAX_ASSEMBLED_TRIS = 65,000` / 하한 `< 1,500 tris`(기존 `v3.1 ~10,500 tris` 호환) / `15 MB` GLB / `2K` PBR 텍스처 표준 확정 및 구 `14500` 하드캡 재유입 자동 차단(`LEGACY_POLY_CAP_14500`).
 - **`2026-12-04 10:20 KST` (`v1.5` CEO 지시 `1012_P1` DC 승인 2갤 `getampedfight` + `lostsaga` 6대 게이트 일일 Stage 0 루핑 & 14편 순환 풀 · 댓글 통합 · Aside DC 헬스체크 편입):** `§1.1`에 **`DC Stage 0 Daily Loop`** (매일 `14:30 KST`, `30 14 * * *`, `IsDaemon=true`, 갤러리당 최대 1일 1글 · `mini/getamped` & `board/getamped` 명시 제외) 정식 편입 및 `§1.2 Step 4` Aside 헬스체크에 `getcomca_personal`의 DC Inside(`getampedfight`) 읽기 전용 점검(`DC_LOGIN_PENDING` 경고 · 자동 로그인/캡차 우회 `0%`) 추가. `§1.3`·`§1.4`·`§3.2`·`§4`에 네이버 외부 카페 `0748` 수동/승인 풀 경계 유지 vs DC 승인 2갤 `1012_P1` 6대 게이트([dc_stage0_daily_loop.py](../../tools/dc_stage0_daily_loop.py)) · `12:00/20:00` 댓글 통합([comment_reply_loop.py](../../tools/comment_reply_loop.py) `--list-targets` 승인 DC 2갤 포함 & `SKIP_IGNORE_TROLL_DC` 어그로 무시) 및 `COMMUNITY_PR_PLAYBOOK.md §2.2` 14편 순환 풀(`POOL_LOW_WATER_ALERT` 잔여 `<= 2편` 보충 경보) 명문화 완료.
 - **`2026-12-04 10:05 KST` (`v1.4` CEO 지시 `0955_P0` `'ㅋㅋ'` 비꼼 방지 톤 가드 & DC 겟앰 갤러리 경계 영구 편입):** `§1.1`·`§1.3`·`§1.4`·`§3.2`·`§4` 및 [comment_reply_loop.py](../../tools/comment_reply_loop.py)에 **타인 댓글·의견·정보 답글 `'ㅋㅋ'` 전면 금지 하드 룰(`REJECT_TONE_KK_SARCASM_RISK`)** 영구 명문화(카페/블로그는 담백한 평서문 또는 절제된 `ㅎㅎ`, DC 사전 승인 수동 응대는 `~함`/`~임?`/`~네`/`ㅇㅇ`/`ㄷㄷ`만 허용 · 본인 자조 본문 썰에서만 제한적 예외). `§1.3`에 DC 겟앰프드 3개 실존 갤러리(`getampedfight` 1순위 · `getamped` 미니 2순위 · 본갤 Stage 0 비추천) 경계 및 **CEO DC 로그인 + 사전 승인 수동 게시 전용(자동 DC 게시·캡차/로그인 우회 `0%`)** 원칙 영구 등재 완료.
 - **`2026-12-04 09:55 KST` (`v1.3` CEO 지시 `0945_P1` 댓글 루프 & 실전 트래커 동기화):** `§1.1` 영구 정기 스케줄에 **`Comment Reply Loop`** (매일 `12:00` / `20:00 KST`, `0 12,20 * * *`, `IsDaemon=true`) 정식 편입, `§1.4`에 댓글 자동 체크 & 자연 답글 루프 **5대 안전 가드레일**(① 중복 답글 차단 `SKIP_ALREADY_REPLIED` ② 민감·분쟁·모호 댓글 자동 중단 `ESCALATE_TO_CEO` ③ 겟콤카 Stage 0 1줄 검증기 ④ BioForge 블로그 1~2줄 존댓말 검증기 ⑤ 채널별 5건 상한 & CAPTCHA/로그인/계정 혼선 즉시 중단 `LOGIN_REQUIRED`/`WRONG_ACCOUNT`) 명문화, Python stdlib 검증·오케스트레이션 도구 [comment_reply_loop.py](../../tools/comment_reply_loop.py) 신설 및 `§3.2` `#12/#17` 게이트 동기화 완료.

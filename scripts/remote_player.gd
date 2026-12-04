@@ -301,19 +301,6 @@ func _dispatch_remote_action(act: String) -> void:
 			_handle_remote_awaken(1)
 		"awaken_2", "awaken_stage2":
 			_handle_remote_awaken(2)
-		_:
-			if act.begins_with("tag_"):
-				var idx_str := act.substr(4)
-				if idx_str.is_valid_int():
-					var s_val := int(idx_str)
-					if s_val in CharacterStyleData.StyleId.values():
-						try_tag_style(s_val as CharacterStyleData.StyleId)
-			elif act.begins_with("acc_"):
-				var idx_str := act.substr(4)
-				if idx_str.is_valid_int() and can_swap_loadout():
-					var a_val := int(idx_str)
-					if a_val in CharacterStyleData.AccessoryId.values():
-						equip_accessory(a_val as CharacterStyleData.AccessoryId)
 
 func _try_remote_dash() -> bool:
 	if is_dead_or_respawning or not is_on_floor() or _is_aiming():

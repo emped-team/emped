@@ -763,7 +763,7 @@
       "department": "[EDU-1] 게임개발 커리큘럼팀 · #4 3D · #7 리깅 · #16 색감",
       "prev_id": "gamedev-step4-graphics",
       "next_id": "gamedev-step5-network",
-      "director_prompt": "신규 모듈형 아바타와 의상을 추가할 때도 공용 마네킹 1스켈레톤 본 공유, BodyRegionMask 6영역 클리핑 0%, Blender DataTransfer 노말 전사, WebGL2 14,500 tris 예산과 독립 아트 감사관 6앵글 승인을 통과시켜 줘.",
+      "director_prompt": "신규 모듈형 아바타와 의상을 추가할 때도 공용 마네킹 1스켈레톤 본 공유, BodyRegionMask 6영역 클리핑 0%, Blender DataTransfer 노말 전사, PC Forward+ 15,000~45,000 tris(하드 상한 65,000) 예산과 독립 아트 감사관 6앵글 승인을 통과시켜 줘.",
       "source_paper": null,
       "glossary": [
         {
@@ -849,17 +849,17 @@
         },
         {
           "kicker": "06 / Step 4-B 마무리 & 미니 사전",
-          "title": "웹 60fps 삼각형 예산(8.5K~14.5K)까지 완벽! 다음은 Step 5로!",
+          "title": "PC Forward+ 하이퀄리티 예산(15K~45K · 상한 65K) 해방! 다음은 Step 5로!",
           "visual": {
             "type": "image",
             "src": "./gamedev/assets/fig_step4b_summary_budget.svg",
-            "alt": "모듈형 아바타 WebGL2 8,500~14,500 삼각형 예산 막대와 독립 아트 감사관 F1~F4 마감 체크포인트 요약 도식",
+            "alt": "모듈형 아바타 PC Forward+ 15,000~45,000(상한 65,000) 삼각형 예산 막대와 독립 아트 감사관 F1~F4 마감 체크포인트 요약 도식",
             "caption": "아래 총괄 지시어와 미니 사전 3개를 챙기고, Step 5(서울 8.9ms 온라인 멀티) 또는 오늘의 한줌 #09 2부(H-6-B 프로필 격리)로 이어가세요!",
             "source_url": "./deck.html?id=harness-h6b-profile-isolation-gates",
             "source_label": "한줌 #09 2부 (H-6-B 브라우저 프로필 분리) 바로 보기 ↗"
           },
-          "body": "아무리 예뻐도 무거우면 웹에서 뚝뚝 끊겨요. HeroCraft는 완성 아바타 1명을 WebGL2(설치 없이 브라우저에서 3D를 돌리는 엔진) 삼각형 예산 8,500~14,500개(1.5~3.0MB) 안으로 꼭 지켜 4인 난전 60fps를 방어해요! 이제 그래픽·3D 아바타 Step 4를 완전 졸업했으니 다음 Step 5 온라인 멀티로 넘어가 볼까요?",
-          "speech": "공용 마네킹 1스켈레톤 + BodyRegionMask 클리핑 0% + DataTransfer 노말 전사 + 14.5K 웹 예산!",
+          "body": "PC 네이티브 Forward+ 전환으로 옛 웹 14,500 삼각형 족쇄를 해방했어요! HeroCraft는 완성 아바타 1명을 권장 15,000~45,000개(하드 상한 65,000개 · 단일 GLB 15MB · 2K PBR 텍스처 · 기존 v3.1 10.5K 모델도 100% 호환) 규격으로 관리해 얼굴·헤어·의상 디테일과 4인 난전 60fps를 동시에 잡아요! 이제 그래픽·3D 아바타 Step 4를 완전 졸업했으니 다음 Step 5 온라인 멀티로 넘어가 볼까요?",
+          "speech": "공용 마네킹 1스켈레톤 + BodyRegionMask 클리핑 0% + DataTransfer 노말 전사 + PC 15K~45K(상한 65K) 예산!",
           "is_summary": true
         }
       ]

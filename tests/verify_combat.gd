@@ -139,14 +139,23 @@ func _run_all() -> void:
 	player.try_jump()
 	_assert(player.state == FighterBase.State.WAKEUP_ROLL and player.invincible_timer >= 0.60 and player.mp >= pre_ukemi_mp + 4.9, "ukemi_springs_out_of_downed", "st=%d inv=%.2f mp=%.1f->%.1f" % [int(player.state), player.invincible_timer, pre_ukemi_mp, player.mp])
 
-	# 8) Hit-Cancel Tag Combo (Lost Saga hybrid)
+	# 8) Single-Fighter Purity Gate (Zero F1~F4 / Zero Tag Swap / Zero equip_* Actions)
 	player.reset_for_match(Vector3(0.0, 0.05, 0.0), Vector3.RIGHT)
 	player.apply_style(CharacterStyleData.StyleId.BRAWLER, true)
-	player.state = FighterBase.State.ATTACK
-	player._tag_cancel_timer = 0.4
-	player._tag_cooldown = 0.0
-	var tagged := player.try_tag_style(CharacterStyleData.StyleId.SPY)
-	_assert(tagged and player.style_id == CharacterStyleData.StyleId.SPY and player.state == FighterBase.State.IDLE, "hit_cancel_tag_switches_style")
+	var single_fighter_pure := (
+		not InputMap.has_action("style_brawler")
+		and not InputMap.has_action("style_spy")
+		and not InputMap.has_action("style_esper")
+		and not InputMap.has_action("style_wind")
+		and not InputMap.has_action("equip_gauntlet")
+		and not InputMap.has_action("equip_light")
+		and not player.has_method("try_tag_switch_mercenary")
+		and not player.has_method("set_mercenary_squad")
+		and not player.has_method("try_tag_style")
+		and not ("mercenary_squad" in player)
+		and not player.to_net_snapshot().has("sq")
+	)
+	_assert(single_fighter_pure, "single_fighter_purity_zero_tag_swap_and_input_actions")
 
 	# 9) B1: Flame Gauntlet Z fires all 4 hits including explosive finisher!
 	player.reset_for_match(Vector3(-1.0, 0.05, 0.0), Vector3.RIGHT)
@@ -320,7 +329,7 @@ func _run_all() -> void:
 			crossover_all_ok = false
 			crossover_detail += "[acc=%d costume=%s c=%s/%s x=%s/%s xc=%s/%s] " % [int(acc_id), str(has_costume), got_c, exp_c, got_x, exp_x, got_xc, exp_xc]
 
-	# Verify RemotePlayerFighter acc_10..acc_17 netcode loadout equip
+	# Verify RemotePlayerFighter snapshot loadout sync & mid-match acc_/tag_ action immunity
 	if is_instance_valid(player.projectiles_parent):
 		for pc in player.projectiles_parent.get_children():
 			if pc is CombatProjectile:
@@ -334,7 +343,8 @@ func _run_all() -> void:
 	await _step(2)
 	var remote_acc_ok := true
 	for idx in range(10, 18):
-		rem_acc.apply_remote_input({"mx": 0.0, "mz": 0.0, "aim": false, "dash": false, "guard": false, "acts": ["acc_%d" % idx]})
+		rem_acc.apply_net_snapshot({"p": [0.0, 0.05, 0.0], "f": [1.0, 0.0], "sy": CharacterStyleData.get_mercenary_native_style(idx), "ac": idx})
+		rem_acc.apply_remote_input({"mx": 0.0, "mz": 0.0, "aim": false, "dash": false, "guard": false, "acts": ["acc_0", "tag_1"]})
 		if int(rem_acc.accessory_id) != idx:
 			remote_acc_ok = false
 	rem_acc.queue_free()
@@ -1619,12 +1629,11 @@ func _run_all() -> void:
 		and absf(hit_losses[2] / maxf(hit_losses[0], 0.01) - 0.76) < 0.03
 		and absf(hit_losses[3] / maxf(hit_losses[0], 0.01) - 0.65) < 0.03
 	)
-	# Tag Cancel mid-combo must NEVER reset victim's IPS counter!
+	# Single-fighter dash/cancel state transitions mid-combo must NEVER reset victim's IPS counter!
+	player.state = FighterBase.State.DASH
+	await _step(1)
 	player.state = FighterBase.State.ATTACK
-	player._tag_cancel_timer = 0.4
-	player._tag_cooldown = 0.0
-	player.try_tag_style(CharacterStyleData.StyleId.SPY)
-	var tag_kept_ips: bool = (enemy._victim_combo_hits == 4 and enemy._victim_stun_accum > 0.5)
+	var chain_kept_ips: bool = (enemy._victim_combo_hits == 4 and enemy._victim_stun_accum > 0.5)
 	# 5th & 6th hit trigger forced Hard Knockdown + >= 0.75s wakeup invincibility
 	enemy.receive_hit(player, 4.0, Vector3.RIGHT, 0.4, 0.0, 0.50, Color.WHITE)
 	await _step(2)
@@ -1643,10 +1652,10 @@ func _run_all() -> void:
 	await _step(2)
 	var ips_reset_on_neutral: bool = (enemy.state == FighterBase.State.IDLE and enemy._victim_combo_hits == 0)
 	_assert(
-		proration_ok and tag_kept_ips and ips_kd_triggered and saw_downed_ips and saw_wakeup_invuln and ips_reset_on_neutral,
-		"anti_infinite_ips_proration_cap_and_tag_cancel",
-		"pro=%s(%s) tag=%s kd=%s downed=%s inv=%s rst=%s" % [
-			str(proration_ok), str(hit_losses), str(tag_kept_ips), str(ips_kd_triggered),
+		proration_ok and chain_kept_ips and ips_kd_triggered and saw_downed_ips and saw_wakeup_invuln and ips_reset_on_neutral,
+		"anti_infinite_ips_proration_cap_and_single_fighter_chain",
+		"pro=%s(%s) chain_ips=%s kd=%s downed=%s inv=%s rst=%s" % [
+			str(proration_ok), str(hit_losses), str(chain_kept_ips), str(ips_kd_triggered),
 			str(saw_downed_ips), str(saw_wakeup_invuln), str(ips_reset_on_neutral)
 		]
 	)
@@ -1751,48 +1760,42 @@ func _run_all() -> void:
 		]
 	)
 
-	# 60) Pure Mercenary System: 1:1 native archetype auto-map + 4-slot Mercenary Squad tag + IPS preservation
+	# 60) Single-Fighter Archetype Auto-Map + Zero Squad Tag Swap + IPS Preservation Under F-Key Input
 	player.reset_for_match(Vector3(-0.7, 0.05, 0.0), Vector3.RIGHT)
 	enemy.reset_for_match(Vector3(0.7, 0.05, 0.0), Vector3.LEFT)
 	enemy._ai_attack_cooldown = 999.0
 	player.training_infinite_mp = false
 	player.equip_accessory(CharacterStyleData.AccessoryId.WIND_KATANA)
 	var katana_native_ok: bool = (player.style_id == CharacterStyleData.StyleId.WIND_SAMURAI)
-	var def_sq := CharacterStyleData.get_default_mercenary_squad()
-	var sq_size_ok: bool = (def_sq.size() == 4)
-	player.squad_slot_idx = 0
-	player.set_mercenary_squad(def_sq)
-	player._tag_cooldown = 0.0
-	var f2_swap_ok: bool = player.try_tag_switch_mercenary(1)
-	var f2_state_ok: bool = (
-		player.squad_slot_idx == 1
-		and int(player.accessory_id) == int(def_sq[1])
-		and player.style_id == CharacterStyleData.StyleId.BRAWLER
-	)
-	# Hit-cancel mercenary tag via F3 input action ("style_esper") preserves victim IPS counter
+	var csd_script: Script = CharacterStyleData
+	var no_default_squad_fn: bool = true
+	for m_dict in csd_script.get_script_method_list():
+		if str((m_dict as Dictionary).get("name", "")) == "get_default_mercenary_squad":
+			no_default_squad_fn = false
 	player.input_blocked = false
 	player.mp = 100.0
-	player._tag_cooldown = 0.0
 	enemy.receive_hit(player, 4.0, Vector3.RIGHT, 0.4, 0.0, 0.35, Color.WHITE)
 	player.state = FighterBase.State.ATTACK
 	player._state_timer = 0.25
-	player._tag_cancel_timer = 0.4
 	var pre_ips: int = enemy._victim_combo_hits
-	_sim_action(player, "style_esper", true)
+	for fk_code in [KEY_F1, KEY_F2, KEY_F3, KEY_F4]:
+		var ev_fk := InputEventKey.new()
+		ev_fk.keycode = fk_code
+		ev_fk.physical_keycode = fk_code
+		ev_fk.pressed = true
+		player._unhandled_input(ev_fk)
 	await _step(2)
-	_sim_action(player, "style_esper", false)
-	var f3_hit_tag_ok: bool = (
+	var fkey_no_swap_ok: bool = (
 		pre_ips >= 1
-		and player.squad_slot_idx == 2
-		and int(player.accessory_id) == int(def_sq[2])
+		and player.accessory_id == CharacterStyleData.AccessoryId.WIND_KATANA
+		and player.style_id == CharacterStyleData.StyleId.WIND_SAMURAI
 		and enemy._victim_combo_hits == pre_ips
 	)
 	_assert(
-		sq_size_ok and katana_native_ok and f2_swap_ok and f2_state_ok and f3_hit_tag_ok,
-		"pure_mercenary_squad_tag_and_hit_cancel",
-		"sq=%s native=%s f2=%s st=%s f3_hc=%s (slot=%d ips=%d/%d)" % [
-			str(sq_size_ok), str(katana_native_ok), str(f2_swap_ok), str(f2_state_ok),
-			str(f3_hit_tag_ok), player.squad_slot_idx, enemy._victim_combo_hits, pre_ips
+		no_default_squad_fn and katana_native_ok and fkey_no_swap_ok,
+		"single_fighter_native_archetype_and_zero_squad_tag_swap",
+		"no_def_sq=%s native=%s fkey_no_swap=%s (ips=%d/%d)" % [
+			str(no_default_squad_fn), str(katana_native_ok), str(fkey_no_swap_ok), enemy._victim_combo_hits, pre_ips
 		]
 	)
 
@@ -1914,7 +1917,6 @@ func _run_all() -> void:
 	# 62) Wave 19: 3-Body Morph Roster (날렵이/평범이/뚱이) × Universal Skill Morphing + 19 Internal Preserved
 	const BODY_MORPH := preload("res://scripts/body_morph_data.gd")
 	var w15_playable := CharacterStyleData.get_playable_roster_ids()
-	var w15_def_sq := CharacterStyleData.get_default_mercenary_squad()
 	var w15_all := CharacterStyleData.get_all_accessory_ids()
 	var w15_ids: Array[int] = []
 	for aid in w15_playable:
@@ -1958,12 +1960,11 @@ func _run_all() -> void:
 	)
 	_assert(
 		w15_ids == [15, 5, 18]
-		and w15_def_sq == [15, 5, 18, 5]
 		and w15_all.size() == 19
 		and w19_morph_ok,
 		"wave19_3body_morph_roster_and_universal_skill_morphing",
-		"playable=%s squad=%s all=%d agile_vy=%s bal_bnc=%s hvy_kb=%.2f dmgs=%s" % [
-			str(w15_ids), str(w15_def_sq), w15_all.size(),
+		"playable=%s all=%d agile_vy=%s bal_bnc=%s hvy_kb=%.2f dmgs=%s" % [
+			str(w15_ids), w15_all.size(),
 			str(morph_launch_agile), str(morph_bounce_bal), morph_heavy_kb, str(morph_dmg_by_body)
 		]
 	)
@@ -1971,7 +1972,11 @@ func _run_all() -> void:
 	# 62B) Wave 20: No Mid-Match Swap + High Jump & Floor-Pinned Shadow + Aqua V Air-Launch + Heavy Savage D꾹 Ground Slam
 	player.equip_body_morph(BODY_MORPH.BODY_AGILE, true)
 	enemy.equip_body_morph(BODY_MORPH.BODY_BALANCED, true)
-	var no_swap_ok: bool = (not player.try_tag_switch_mercenary(1)) and (player.body_morph_id == BODY_MORPH.BODY_AGILE)
+	var no_swap_ok: bool = (
+		not player.has_method("try_tag_switch_mercenary")
+		and not InputMap.has_action("style_brawler")
+		and (player.body_morph_id == BODY_MORPH.BODY_AGILE)
+	)
 	player.reset_for_match(Vector3(-2.5, 0.05, 0.0), Vector3.RIGHT)
 	enemy.reset_for_match(Vector3(2.5, 0.05, 0.0), Vector3.LEFT)
 	(enemy as EnemyAIFighter).set_brain_mode(EnemyAIFighter.BrainMode.DUMMY_IDLE)

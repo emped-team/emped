@@ -253,7 +253,7 @@
       "diagram_svg": "./gamedev/assets/fig_step4b_lego_avatar_analogy.svg",
       "analogy": "레고 피규어 몸통 1개에 머리·가발·외투·신발을 딸깍 갈아 끼워도, 모든 옷이 마네킹 뼈대 1개의 관절 움직임을 실시간으로 그대로 따라오는 구조예요.",
       "meaning": "남/여 공용 마네킹 스켈레톤 1개(53+30본)에 레고 헤드(Neck Seam Ring), 정수리 자석 가발(Head_Wig_Socket), 본 공유 의상 6슬롯(mesh.skeleton = NodePath('..'))을 조립해 어떤 조합이든 274개 실모캡을 100% 공유하는 3D 아바타 설계예요.",
-      "herocraft_usage": "HeroCraft ModularAvatarAssembler가 날렵이·평범이·뚱이 3체형과 여성 마네킹 v3를 공용 스켈레톤 1규격(8,500~14,500 tris)으로 통합 조립해요.",
+      "herocraft_usage": "HeroCraft ModularAvatarAssembler가 날렵이·평범이·뚱이 3체형과 남/여 마네킹 v3를 PC 네이티브 공용 스켈레톤 1규격(권장 15,000~45,000 tris · 하드 상한 65,000 · 기존 v3.1 호환)으로 통합 조립해요.",
       "related_deck_id": "gamedev-step4b-modular-avatar",
       "keywords": [
         "모듈형 스켈레톤",
@@ -558,7 +558,7 @@
       "icon": "🛑",
       "analogy": "같은 반칙 기술을 계속 반복하면 심판이 호루라기를 불고 강제로 상대를 떼어 놓는 규칙이에요.",
       "meaning": "콤보 타수나 동일 기술 반복이 한도를 넘으면 상대를 즉시 강제 다운·무적 상태로 풀어 무한 콤보를 차단하는 시스템이에요.",
-      "herocraft_usage": "HeroCraft는 용병 4인 태그(F1~F4)로 캐릭터를 바꿔도 IPS 누적 카운터를 유지해 무한 태그 콤보를 막아요.",
+      "herocraft_usage": "HeroCraft는 단일 파이터의 연타·바운드·공중 연장 콤보 전체에 IPS 누적 카운터를 적용해 일정 타수 이상 무한콤보를 공정하게 차단해요.",
       "related_deck_id": "gamedev-step3-combo",
       "keywords": [
         "IPS(무한콤보 방지)",

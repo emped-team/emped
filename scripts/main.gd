@@ -22,17 +22,10 @@ enum GameMode {
 
 const MAX_CHALLENGE_WAVES := 4
 const TUTORIAL_DONE_FLAG_PATH := "user://emped_tutorial_done.flag"
-const ELITE_SQUAD_SAVE_PATH := "user://emped_elite_squad.json"
 const ELITE_SIX_ORDER: Array[CharacterStyleData.AccessoryId] = [
 	CharacterStyleData.AccessoryId.LOL_LEESIN,
 	CharacterStyleData.AccessoryId.RUBBER_FIST,
 	CharacterStyleData.AccessoryId.OP_KAIDO,
-]
-const ELITE_DEFAULT_SQUAD: Array[int] = [
-	int(CharacterStyleData.AccessoryId.LOL_LEESIN),
-	int(CharacterStyleData.AccessoryId.RUBBER_FIST),
-	int(CharacterStyleData.AccessoryId.OP_KAIDO),
-	int(CharacterStyleData.AccessoryId.RUBBER_FIST),
 ]
 const RIG_DISPATCHER := preload("res://scripts/rig/rig_dispatcher.gd")
 const CUSTOM_LAB := preload("res://scripts/custom_fighter_lab.gd")
@@ -96,7 +89,6 @@ var _pvp_reward_granted: bool = false
 var _pve_ko_lifesteal_pct: float = 0.0
 var _pve_boss_break_mult: float = 1.0
 var _last_pve_acc_id: int = -1
-var _last_saved_squad_ver: int = -1
 
 static func is_elite_six_accessory(acc_id: int) -> bool:
 	for e_acc in ELITE_SIX_ORDER:
@@ -104,48 +96,10 @@ static func is_elite_six_accessory(acc_id: int) -> bool:
 			return true
 	return false
 
-static func sanitize_elite_squad(raw_squad: Array) -> Array[int]:
-	# Wave 19: Always maintain the exact 3-Body core order [날렵이(F1), 평범이(F2), 뚱이(F3), 평범이]
-	var _unused := raw_squad
-	return ELITE_DEFAULT_SQUAD.duplicate()
-
-func _load_and_sanitize_player_squad() -> void:
+func _init_default_player_loadout() -> void:
 	if not is_instance_valid(player):
 		return
-	var raw_sq: Array = player.mercenary_squad.duplicate()
-	var needs_resave := false
-	if DisplayServer.get_name() != "headless" and FileAccess.file_exists(ELITE_SQUAD_SAVE_PATH):
-		var fa := FileAccess.open(ELITE_SQUAD_SAVE_PATH, FileAccess.READ)
-		if fa != null:
-			var parsed: Variant = JSON.parse_string(fa.get_as_text())
-			fa.close()
-			if parsed is Dictionary:
-				var d := parsed as Dictionary
-				if d.has("squad") and d["squad"] is Array:
-					raw_sq = d["squad"] as Array
-			elif parsed is Array:
-				raw_sq = parsed as Array
-	var clean_sq := sanitize_elite_squad(raw_sq)
-	if clean_sq != raw_sq:
-		needs_resave = true
-	player.squad_slot_idx = 0
-	player.set_mercenary_squad(clean_sq)
-	var init_body := BODY_MORPH.get_body_id_for_accessory(int(clean_sq[0]))
-	if init_body == "":
-		init_body = BODY_MORPH.BODY_AGILE
-	player.equip_body_morph(init_body, true)
-	_last_saved_squad_ver = player.squad_version
-	if needs_resave and DisplayServer.get_name() != "headless":
-		_save_player_elite_squad()
-
-func _save_player_elite_squad() -> void:
-	if DisplayServer.get_name() == "headless" or not is_instance_valid(player):
-		return
-	var clean_sq := sanitize_elite_squad(player.mercenary_squad)
-	var fa := FileAccess.open(ELITE_SQUAD_SAVE_PATH, FileAccess.WRITE)
-	if fa != null:
-		fa.store_string(JSON.stringify({"version": 1, "squad": clean_sq}))
-		fa.close()
+	player.equip_body_morph(BODY_MORPH.BODY_AGILE, true)
 
 func _pick_elite_opponents(count: int, exclude_acc: int = -1) -> Array[CharacterStyleData.AccessoryId]:
 	var pool: Array[CharacterStyleData.AccessoryId] = []
@@ -273,7 +227,7 @@ func _ready() -> void:
 	_local_hud_fighter = player
 	var boot_prof := resolve_boot_combat_profile()
 	set_combat_profile(boot_prof, false)
-	_load_and_sanitize_player_squad()
+	_init_default_player_loadout()
 	hud.bind_main(self)
 	_enhance_podium_viewports()
 	progression.currencies_changed.emit(progression.get_currencies())
@@ -420,17 +374,9 @@ func start_tutorial() -> void:
 	start_mode(GameMode.HQ_TRAINING)
 	_entering_tutorial = false
 	if is_instance_valid(player):
-		var clean_sq := sanitize_elite_squad(player.mercenary_squad)
-		var luffy_slot := clean_sq.find(int(CharacterStyleData.AccessoryId.RUBBER_FIST))
-		if luffy_slot < 0:
-			clean_sq[0] = int(CharacterStyleData.AccessoryId.RUBBER_FIST)
-			luffy_slot = 0
-		player.squad_slot_idx = luffy_slot
-		player.set_mercenary_squad(clean_sq)
-		player.equip_accessory(CharacterStyleData.AccessoryId.RUBBER_FIST)
+		player.equip_body_morph(BODY_MORPH.BODY_AGILE, true)
 	if is_instance_valid(enemy_ai):
-		enemy_ai.apply_style(CharacterStyleData.get_mercenary_native_style(int(CharacterStyleData.AccessoryId.LOL_LEESIN)) as CharacterStyleData.StyleId, true)
-		enemy_ai.equip_accessory(CharacterStyleData.AccessoryId.LOL_LEESIN)
+		enemy_ai.equip_body_morph(BODY_MORPH.BODY_BALANCED, true)
 		enemy_ai.set_brain_mode(EnemyAIFighter.BrainMode.DUMMY_IDLE)
 		enemy_ai.fighter_name = "훈련 더미 · 평범이"
 	player.training_infinite_mp = true
@@ -572,8 +518,6 @@ func _on_effects_child_entered_tree(child: Node) -> void:
 			lbl.text = "⚡ 코어 오버드라이브!!"
 		else:
 			lbl.text = "⚡ 코어 오의 발동!"
-	elif t.contains("교체!"):
-		lbl.text = "공간 전위 발동!"
 	elif t.contains("연쇄 충돌!"):
 		lbl.text = "충격파 연쇄 폭발!"
 	elif t.begins_with("Q2 "):
@@ -615,10 +559,6 @@ func _get_awakening_display(f: FighterBase, stage: int) -> Dictionary:
 	}
 
 func _on_any_fighter_stats_changed() -> void:
-	if is_instance_valid(player) and player.squad_version != _last_saved_squad_ver:
-		_last_saved_squad_ver = player.squad_version
-		_save_player_elite_squad()
-
 	if net != null and is_instance_valid(player):
 		var st_i := int(player.style_id)
 		var ac_i := int(player.accessory_id)
@@ -1112,17 +1052,6 @@ func _on_net_game_packet(from_peer: int, data: Dictionary) -> void:
 			var bw_id := BODY_MORPH.decode_weapon_net_code(str(data.get("bw", "f")))
 			fb.equip_body_weapon(bw_id, false)
 			net._tx_force_keyframe = true
-	elif k == "tag_merc" and net.is_host() and is_online_match:
-		var f = _peer_to_fighter.get(from_peer, null)
-		if is_instance_valid(f) and f is FighterBase:
-			var fb := f as FighterBase
-			var s_idx := clampi(int(data.get("slot", 0)), 0, 3)
-			var a_val := int(data.get("acc", -1))
-			if a_val in CharacterStyleData.AccessoryId.values():
-				if fb.mercenary_squad.size() != 4:
-					fb.mercenary_squad = ELITE_DEFAULT_SQUAD.duplicate()
-				fb.mercenary_squad[s_idx] = a_val
-			fb.try_tag_switch_mercenary(s_idx)
 	elif k == "snap" and not net.is_host() and is_online_match:
 		var arr: Array = data.get("f", [])
 		for i in mini(arr.size(), _all_fighters.size()):

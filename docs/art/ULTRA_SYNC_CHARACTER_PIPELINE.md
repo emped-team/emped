@@ -6,7 +6,7 @@
 - **연계 헌법·도구:** [ART_AUDITOR_PROTOCOL.md](ART_AUDITOR_PROTOCOL.md) · [ULTRA_SYNC_REPORT.md](../subprojects/ULTRA_SYNC_REPORT.md) · [VROID_EXTERNAL_3D_PILOT_DESIGN.md](../VROID_EXTERNAL_3D_PILOT_DESIGN.md) · [char_pipeline_scaffold.py](../../tools/char_pipeline_scaffold.py) · [modular_avatar_assembler.gd](../../scripts/rig/modular_avatar_assembler.gd) · [verify_modular_avatar.gd](../../tests/verify_modular_avatar.gd)
 
 > [!IMPORTANT]
-> **2026-12-03 `1812` P0 최상위 아키텍처 확정 (임정혁 대표님 · 우정원 공동창업자):** HeroCraft의 전 영웅·커스터마이징·상점·UGC는 본 문서 **§8 [모듈형 3D 아바타 마네킹 최종 아키텍처](#8-2026-12-03-1812-최종-확정-p0-최상위-표준--모듈형-3d-아바타-마네킹-아키텍처)** (`① 공용 남/여 마네킹` + `② 레고 헤드 & Head_Wig_Socket 2단 조립` + `③ Skeleton3D 본 공유 의상 레이어링 & Body Sub-Mesh Mask 클리핑 0%` + `④ WebGL2 8,500~14,500 tris 예산`)를 최상위 정본 표준으로 따른다.
+> **2026-12-03 `1812` P0 최상위 아키텍처 확정 & `2026-12-04 1100_P0` PC 네이티브 예산 해방 (임정혁 대표님 · 우정원 공동창업자):** HeroCraft의 전 영웅·커스터마이징·상점·UGC는 본 문서 **§8 [모듈형 3D 아바타 마네킹 최종 아키텍처](#8-2026-12-03-1812-최종-확정-p0-최상위-표준--모듈형-3d-아바타-마네킹-아키텍처)** (`① 공용 남/여 마네킹` + `② 레고 헤드 & Head_Wig_Socket 2단 조립` + `③ Skeleton3D 본 공유 의상 레이어링 & Body Sub-Mesh Mask 클리핑 0%` + `④ PC 네이티브 Forward+ 권장 15,000~45,000 tris · 하드 상한 MAX_ASSEMBLED_TRIS = 65,000 · 단일 GLB 15 MB / 2K PBR`)를 최상위 정본 표준으로 따른다.
 
 ---
 
@@ -213,7 +213,7 @@ flowchart TD
 flowchart LR
     M["① 공용 마네킹 (남/여 2종)<br/>목 아래 몸통 + 반팔/반바지<br/>53+30본 공용 Skeleton3D"] --> H["② 2단 헤드 & 가발 조립<br/>1단: Neck Seam Ring 두상 통교체<br/>2단: Head_Wig_Socket 자석 가발"]
     H --> G["③ 본 공유 의상 6슬롯<br/>mesh.skeleton = NodePath('..')<br/>Body Sub-Mesh Mask 클리핑 0%"]
-    G --> W["④ WebGL2 예산 게이트<br/>완성본 8,500 ~ 14,500 tris<br/>1.5 ~ 3.0 MB · 60fps"]
+    G --> W["④ PC 네이티브 Forward+ 예산 게이트<br/>권장 15,000 ~ 45,000 tris (상한 65,000)<br/>단일 GLB ≤15 MB · 2K PBR · 60fps"]
 ```
 
 ### 8.1 ① 공용 마네킹 (`Base Body` — 남/여 기본 2종 · 로스트사가 맨몸 감성)
@@ -247,12 +247,20 @@ flowchart LR
      - `UPPER_ARMS (1)` · `FOREARMS (2)` · `TORSO_INNER (4)` · `THIGHS (8)` · `CALVES (16)` · `FEET (32)`
    - 장착된 모든 의상 슬롯의 `occluded_regions` 비트마스크 OR 합산을 즉시 계산해, 가려진 마네킹 서브메쉬의 `visible = false`를 자동 적용합니다 (팔꿈치 `115°`·무릎 `95°` 극한 굽힘에서도 살 뚫림 **클리핑 `0%`** 보장).
 
-### 8.4 ④ 웹 WebGL2 성능 예산 & 외부 3D 툴 역할 분담
-1. **조립 완성본 하드 예산 (웹 3초 접속 · 4인 난투 `60fps` 필수):**
-   - `공용 마네킹(3,000~5,000 tris) + 헤드(1,500~2,500 tris) + 가발(1,000~2,000 tris) + 상/하의·신발(3,000~5,000 tris)` = **총 `8,500 ~ 14,500` 트라이앵글 (`1.5 ~ 3.0 MB`)** 엄수 (`ModularAvatarAssembler.MAX_ASSEMBLED_TRIS = 14500`).
+### 8.4 ④ PC 네이티브 (`Forward+`) 성능 예산 (`1100_P0` 해방) & 외부 3D 툴 역할 분담
+1. **조립 완성본 PC 네이티브(`Forward+` LOD0) 예산 (`2026-12-04 1100_P0` 기준 · 구 WebGL2 `14,500 tris` 족쇄 영구 폐기):**
+
+| 항목 | 구형 (WebGL2 족쇄 — 영구 폐기) | 현행 표준 (PC 네이티브 `Forward+` LOD0) |
+| :--- | :--- | :--- |
+| **조립 완성 캐릭터 권장 폴리곤** | `8,500 ~ 14,500 tris` *(폐기)* | **`15,000 ~ 45,000 tris`** (얼굴·헤어·의상 실루엣 디테일 대폭 상향) |
+| **하드 상한 (`MAX_ASSEMBLED_TRIS`)** | `14,500` *(폐기)* | **`65,000 tris`** (`ModularAvatarAssembler.MAX_ASSEMBLED_TRIS = 65000` · `tools/char_pipeline_scaffold.py` 동기화) |
+| **저폴리 차단 하한** | `< 1,500 tris` | **`< 1,500 tris` 거부 유지** *(기존 `v3.1` 여성/남성 마네킹 `~10,500 tris` 100% 하위 호환 보장)* |
+| **단일 GLB 용량 / 텍스처** | `1.5 ~ 3.0 MB` 제한 *(폐기)* | **단일 GLB 최대 `15 MB` / `2K (2048px)` PBR 텍스처 허용** |
+
+   - 권장 부위 배분 가이드: `공용 마네킹(5,000~12,000 tris) + 헤드(3,000~8,000 tris) + 가발(3,000~10,000 tris) + 상/하의·외투·신발(4,000~15,000 tris)` = **권장 `15,000 ~ 45,000` 트라이앵글 (하드 상한 `65,000`)**.
 2. **외부 3D 제작 툴 역할 분담:**
    - **공용 남/여 마네킹 & 기본 인간 헤드:** **`VRoid Studio` 상업 허용 베이스 / `MPFB2` CC0 베이스 + Blender** (관절 웨이트·5손가락·`Neck Seam Ring` 무결점 보장).
-   - **특수 헤드(로봇·동물탈·투구) · 가발 · 코트/갑주 · 무기 파츠 고속 양산:** **`Meshy` 또는 `Tripo3D` 유료 상업 티어** 생성 후 Blender **`Data Transfer`(마네킹 스켈레톤 웨이트 전사)** + Decimate 경량화.
+   - **특수 헤드(로봇·동물탈·투구) · 가발 · 코트/갑주 · 무기 파츠 고속 양산:** **`Meshy` 또는 `Tripo3D` 유료 상업 티어** 생성 후 Blender **`Data Transfer`(마네킹 스켈레톤 웨이트 전사)** + 실루엣 보존 리토포/데시메이트(PC `Forward+` `15K~45K` 기준).
 
 ### 8.5 ⑤ `nalyeobi_agile_tripo_H2.5.glb` 격리 보관 정책
 - 저장소 외부(`C:/dev/emped_videos/cloud_3d_raw/nalyeobi_agile_tripo_H2.5.glb`)에 확보된 통메쉬 AI 샘플은 **내부 토폴로지·실루엣 비교 참고 샘플로만 무수정 격리 보관**하며, 본편 아바타는 전량 본 **§8 모듈형 마네킹 표준**으로 구축합니다.

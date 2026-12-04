@@ -99,7 +99,7 @@ func _run_all() -> void:
 	)
 
 	# ------------------------------------------------------------------
-	# 2) Classic 3~4 Hit Combos (C->C->C->X, D+C->C->X, F1->F2 Tag) + IPS Anti-Infinite
+	# 2) Classic 3~4 Hit Combos (C->C->C->X, D+C->C->X, Single-Fighter Chain) + IPS Anti-Infinite
 	# ------------------------------------------------------------------
 	var combo_accs: Array = [
 		CharacterStyleData.AccessoryId.RUBBER_FIST,
@@ -166,33 +166,30 @@ func _run_all() -> void:
 			dc_chain_ok = true
 			break
 
-	# Squad F1->F2 Hit-Cancel Tag + IPS 5th-hit forced KD protection
+	# Single-Fighter Purity + Single-Fighter Follow-up IPS Accumulation + 5th-hit Forced KD Protection
+	var single_purity_ok := (
+		not InputMap.has_action("style_brawler")
+		and not player.has_method("try_tag_switch_mercenary")
+		and not player.has_method("set_mercenary_squad")
+	)
 	player.reset_for_match(Vector3(-0.6, 0.05, 0.0), Vector3.RIGHT)
 	enemy.reset_for_match(Vector3(0.6, 0.05, 0.0), Vector3.LEFT)
-	var sq: Array[int] = [
-		int(CharacterStyleData.AccessoryId.RUBBER_FIST),
-		int(CharacterStyleData.AccessoryId.LOL_LEESIN),
-		int(CharacterStyleData.AccessoryId.RASENGAN_SCROLL),
-		int(CharacterStyleData.AccessoryId.OP_KAIDO),
-	]
-	player.set_mercenary_squad(sq)
-	player._tag_cooldown = 0.0
+	player.equip_accessory(CharacterStyleData.AccessoryId.RUBBER_FIST)
 	enemy.max_hp = 300.0
 	enemy.hp = 300.0
 	await _step(4)
-	player.try_weak_attack() # C1
-	var tag_combo_ok := false
+	player.try_weak_attack() # C1 -> C2 single-fighter chain accumulates IPS
+	var single_chain_ok := false
 	for _f in 35:
 		await _step(1)
 		if player._attack_landed_this_move:
 			var ips_pre := enemy._victim_combo_hits
-			if player.try_tag_switch_mercenary(1):
-				player.try_weak_attack()
-				for _g in 30:
-					await _step(1)
-					if player._attack_landed_this_move and enemy._victim_combo_hits > ips_pre:
-						tag_combo_ok = true
-						break
+			player.try_weak_attack()
+			for _g in 35:
+				await _step(1)
+				if enemy._victim_combo_hits > ips_pre:
+					single_chain_ok = true
+					break
 			break
 	# Direct 5-hit IPS still forces hard KD + >=0.75s wakeup invuln
 	player.reset_for_match(Vector3(-0.7, 0.05, 0.0), Vector3.RIGHT)
@@ -205,9 +202,9 @@ func _run_all() -> void:
 		await _step(2)
 	var ips_still_guards := enemy._victim_ips_kd_forced or enemy.wakeup_invincible_timer >= 0.75 or enemy.state in [FighterBase.State.DOWNED, FighterBase.State.STUNNED]
 	_assert(
-		combo_ok and dc_chain_ok and tag_combo_ok and ips_still_guards,
+		combo_ok and dc_chain_ok and single_purity_ok and single_chain_ok and ips_still_guards,
 		"pillar2_classic_3_4_hit_combos_and_ips_maintained",
-		"c3x=%s(%s) dcx=%s tag=%s ips=%s" % [str(combo_ok), combo_fail, str(dc_chain_ok), str(tag_combo_ok), str(ips_still_guards)]
+		"c3x=%s(%s) dcx=%s pure=%s chain=%s ips=%s" % [str(combo_ok), combo_fail, str(dc_chain_ok), str(single_purity_ok), str(single_chain_ok), str(ips_still_guards)]
 	)
 
 	# ------------------------------------------------------------------

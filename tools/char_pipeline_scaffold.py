@@ -19,6 +19,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import base64
 import datetime as dt
 import json
 import re
@@ -35,6 +36,12 @@ CHUNK_TYPE_JSON = 0x4E4F534A  # b"JSON"
 CHUNK_TYPE_BIN = 0x004E4942   # b"BIN\x00"
 
 DEFAULT_MIN_CHAR_VERTICES = 3500
+MIN_LOWPOLY_CHAR_TRIS = 1500
+RECOMMENDED_PC_MIN_TRIS = 15000
+RECOMMENDED_PC_MAX_TRIS = 45000
+MAX_ASSEMBLED_TRIS = 65000
+MAX_SINGLE_GLB_BYTES = 15 * 1024 * 1024
+MAX_TEXTURE_DIM = 2048
 MAX_RECOMMENDED_MATERIAL_SLOTS = 6
 
 MANDATORY_5_ANGLES: Tuple[str, ...] = (
@@ -95,10 +102,13 @@ class GlbValidationReport:
     passed: bool
     asset_type: str
     vertex_count: int = 0
+    triangle_count: int = 0
     primitive_count: int = 0
     material_count: int = 0
     skin_count: int = 0
     joint_count: int = 0
+    file_size_bytes: int = 0
+    max_texture_dim: int = 0
     left_finger_joints: List[str] = field(default_factory=list)
     right_finger_joints: List[str] = field(default_factory=list)
     has_all_uv0: bool = False
@@ -112,10 +122,11 @@ class GlbValidationReport:
         return asdict(self)
 
 
-def parse_glb_json_chunk(glb_path: Path) -> Tuple[Dict[str, Any], int]:
-    """Read binary glTF 2.0 header and return parsed JSON chunk + binary chunk byte length."""
+def parse_glb_chunks(glb_path: Path) -> Tuple[Dict[str, Any], bytes, int]:
+    """Read binary glTF 2.0 header and return parsed JSON chunk, concatenated BIN bytes, and total file size."""
     data = glb_path.read_bytes()
-    if len(data) < 20:
+    file_size = len(data)
+    if file_size < 20:
         raise ValueError("INVALID_GLB_HEADER: File is smaller than 20-byte glTF 2.0 header.")
 
     magic, version, total_length = struct.unpack_from("<III", data, 0)
@@ -123,14 +134,14 @@ def parse_glb_json_chunk(glb_path: Path) -> Tuple[Dict[str, Any], int]:
         raise ValueError(f"INVALID_GLB_MAGIC: Expected 0x{GLB_MAGIC:08X} ('glTF'), got 0x{magic:08X}.")
     if version != GLB_VERSION_2:
         raise ValueError(f"UNSUPPORTED_GLB_VERSION: Expected version 2, got {version}.")
-    if total_length > len(data) or total_length < 20:
+    if total_length > file_size or total_length < 20:
         raise ValueError(
-            f"CORRUPT_GLB_LENGTH: Header declares {total_length} bytes, file has {len(data)} bytes."
+            f"CORRUPT_GLB_LENGTH: Header declares {total_length} bytes, file has {file_size} bytes."
         )
 
     offset = 12
     json_chunk_bytes: Optional[bytes] = None
-    bin_byte_length = 0
+    bin_chunks: List[bytes] = []
 
     while offset + 8 <= total_length:
         chunk_len, chunk_type = struct.unpack_from("<II", data, offset)
@@ -143,7 +154,7 @@ def parse_glb_json_chunk(glb_path: Path) -> Tuple[Dict[str, Any], int]:
         if chunk_type == CHUNK_TYPE_JSON and json_chunk_bytes is None:
             json_chunk_bytes = chunk_payload
         elif chunk_type == CHUNK_TYPE_BIN:
-            bin_byte_length += chunk_len
+            bin_chunks.append(chunk_payload)
 
     if json_chunk_bytes is None:
         raise ValueError("MISSING_JSON_CHUNK: GLB does not contain a JSON chunk.")
@@ -156,7 +167,64 @@ def parse_glb_json_chunk(glb_path: Path) -> Tuple[Dict[str, Any], int]:
     if not isinstance(gltf_json, dict):
         raise ValueError("INVALID_GLB_JSON_ROOT: Root JSON value must be an object.")
 
-    return gltf_json, bin_byte_length
+    bin_bytes = b"".join(bin_chunks)
+    return gltf_json, bin_bytes, file_size
+
+
+def parse_glb_json_chunk(glb_path: Path) -> Tuple[Dict[str, Any], int]:
+    """Read binary glTF 2.0 header and return parsed JSON chunk + binary chunk byte length."""
+    gltf_json, bin_bytes, _ = parse_glb_chunks(glb_path)
+    return gltf_json, len(bin_bytes)
+
+
+def _probe_image_dimensions(img_bytes: bytes) -> Optional[Tuple[int, int]]:
+    """Inspect PNG, JPEG, or WebP binary headers using Python stdlib only."""
+    if len(img_bytes) >= 24 and img_bytes[:8] == b"\x89PNG\r\n\x1a\n":
+        w, h = struct.unpack(">II", img_bytes[16:24])
+        return int(w), int(h)
+
+    if len(img_bytes) >= 4 and img_bytes[:2] == b"\xff\xd8":
+        pos = 2
+        sof_markers = {
+            0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7,
+            0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF,
+        }
+        while pos + 1 < len(img_bytes):
+            if img_bytes[pos] != 0xFF:
+                pos += 1
+                continue
+            while pos < len(img_bytes) and img_bytes[pos] == 0xFF:
+                pos += 1
+            if pos >= len(img_bytes):
+                break
+            marker = img_bytes[pos]
+            pos += 1
+            if marker in (0xD8, 0xD9, 0x01) or (0xD0 <= marker <= 0xD7):
+                continue
+            if pos + 2 > len(img_bytes):
+                break
+            seg_len = struct.unpack(">H", img_bytes[pos : pos + 2])[0]
+            if seg_len < 2 or pos + seg_len > len(img_bytes):
+                break
+            if marker in sof_markers and seg_len >= 7:
+                h, w = struct.unpack(">HH", img_bytes[pos + 3 : pos + 7])
+                return int(w), int(h)
+            pos += seg_len
+
+    if len(img_bytes) >= 30 and img_bytes[:4] == b"RIFF" and img_bytes[8:12] == b"WEBP":
+        chunk_tag = img_bytes[12:16]
+        if chunk_tag == b"VP8X":
+            w = 1 + int.from_bytes(img_bytes[24:27], "little")
+            h = 1 + int.from_bytes(img_bytes[27:30], "little")
+            return w, h
+        if chunk_tag == b"VP8L":
+            bits = struct.unpack("<I", img_bytes[21:25])[0]
+            return (bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1
+        if chunk_tag == b"VP8 ":
+            w, h = struct.unpack("<HH", img_bytes[26:30])
+            return int(w & 0x3FFF), int(h & 0x3FFF)
+
+    return None
 
 
 def _classify_finger_joints(joint_names: List[str]) -> Tuple[List[str], List[str]]:
@@ -208,10 +276,14 @@ def validate_glb_file(
     min_finger_joints_per_hand: int = 5,
     allow_amputee_left: bool = False,
     allow_amputee_right: bool = False,
+    max_triangles: int = MAX_ASSEMBLED_TRIS,
+    max_glb_bytes: int = MAX_SINGLE_GLB_BYTES,
+    max_texture_dim: int = MAX_TEXTURE_DIM,
 ) -> GlbValidationReport:
     """
-    Validate an external .glb file against BioForge P0 Art Gate rules BEFORE [ART-AUDITOR].
-    Blocks low-poly blockouts, missing UVs, fingerless mitten/sphere hands, and raw primitives.
+    Validate an external .glb file against BioForge P0 Art Gate & PC Native Forward+ budget rules.
+    Blocks low-poly blockouts, missing UVs, fingerless mitten/sphere hands, raw primitives,
+    oversized single GLB files (>15 MB), assembled triangle count >65,000, and textures >2048px.
     """
     report = GlbValidationReport(
         path=str(glb_path),
@@ -223,12 +295,20 @@ def validate_glb_file(
         report.errors.append(f"FILE_NOT_FOUND: '{glb_path}' does not exist.")
         return report
 
+    file_size = glb_path.stat().st_size
+    report.file_size_bytes = file_size
+    if file_size > max_glb_bytes:
+        report.errors.append(
+            f"GLB_FILE_SIZE_EXCEEDED: File size {file_size} bytes > MAX_SINGLE_GLB_BYTES ({max_glb_bytes})."
+        )
+
     try:
-        gltf, bin_len = parse_glb_json_chunk(glb_path)
+        gltf, bin_bytes, _ = parse_glb_chunks(glb_path)
     except ValueError as exc:
         report.errors.append(str(exc))
         return report
 
+    bin_len = len(bin_bytes)
     buffers = gltf.get("buffers", [])
     if isinstance(buffers, list) and buffers:
         first_buf = buffers[0]
@@ -240,8 +320,10 @@ def validate_glb_file(
                 )
 
     accessors = gltf.get("accessors", [])
+    buffer_views = gltf.get("bufferViews", [])
     meshes = gltf.get("meshes", [])
     materials = gltf.get("materials", [])
+    images = gltf.get("images", [])
     nodes = gltf.get("nodes", [])
     skins = gltf.get("skins", [])
 
@@ -256,12 +338,13 @@ def validate_glb_file(
             + ", ".join(report.banned_hits[:6])
         )
 
-    # 2. Inspect mesh primitives, vertex count, UVs, normals, skinning attributes
+    # 2. Inspect mesh primitives, vertex/triangle counts, UVs, normals, skinning attributes
     if not isinstance(meshes, list) or not meshes:
         report.errors.append("NO_MESHES: GLB contains zero mesh definitions.")
         return report
 
     total_vertices = 0
+    total_triangles = 0
     prim_count = 0
     all_uv0 = True
     all_normals = True
@@ -281,13 +364,27 @@ def validate_glb_file(
             if not isinstance(attrs, dict):
                 attrs = {}
 
+            prim_verts = 0
             pos_idx = attrs.get("POSITION")
             if isinstance(pos_idx, int) and isinstance(accessors, list) and 0 <= pos_idx < len(accessors):
                 acc = accessors[pos_idx]
                 if isinstance(acc, dict):
-                    total_vertices += int(acc.get("count", 0))
+                    prim_verts = int(acc.get("count", 0))
+                    total_vertices += prim_verts
             else:
                 report.errors.append("MISSING_POSITION_ACCESSOR: Mesh primitive lacks valid POSITION.")
+
+            mode = int(prim.get("mode", 4))
+            idx_acc_i = prim.get("indices")
+            elem_count = prim_verts
+            if isinstance(idx_acc_i, int) and isinstance(accessors, list) and 0 <= idx_acc_i < len(accessors):
+                idx_acc = accessors[idx_acc_i]
+                if isinstance(idx_acc, dict):
+                    elem_count = int(idx_acc.get("count", 0))
+            if mode in (5, 6):
+                total_triangles += max(0, elem_count - 2)
+            elif mode == 4:
+                total_triangles += elem_count // 3
 
             if "TEXCOORD_0" not in attrs:
                 all_uv0 = False
@@ -297,6 +394,7 @@ def validate_glb_file(
                 all_skinned = False
 
     report.vertex_count = total_vertices
+    report.triangle_count = total_triangles
     report.primitive_count = prim_count
     report.has_all_uv0 = prim_count > 0 and all_uv0
     report.has_all_normals = prim_count > 0 and all_normals
@@ -311,6 +409,16 @@ def validate_glb_file(
             f"for asset_type='{asset_type}' (blocks low-poly/primitive placeholders)."
         )
 
+    if asset_type == "character" and min_vertices >= DEFAULT_MIN_CHAR_VERTICES and total_triangles < MIN_LOWPOLY_CHAR_TRIS:
+        report.errors.append(
+            f"LOWPOLY_PRIMITIVE_REJECTED: Total triangles {total_triangles} < minimum required {MIN_LOWPOLY_CHAR_TRIS}."
+        )
+
+    if total_triangles > max_triangles:
+        report.errors.append(
+            f"TRIANGLE_BUDGET_EXCEEDED: Total triangles {total_triangles} > MAX_ASSEMBLED_TRIS ({max_triangles})."
+        )
+
     if not report.has_all_uv0:
         report.errors.append(
             "MISSING_UV_TEXCOORD_0: Every mesh primitive must include unwrapped TEXCOORD_0 UVs."
@@ -320,6 +428,43 @@ def validate_glb_file(
         report.errors.append(
             "MISSING_VERTEX_NORMALS: Every mesh primitive must include smooth/calibrated NORMAL vectors."
         )
+
+    # 2b. Inspect texture dimensions (<= MAX_TEXTURE_DIM = 2048px)
+    if isinstance(images, list):
+        for img_idx, img_entry in enumerate(images):
+            if not isinstance(img_entry, dict):
+                continue
+            dims: Optional[Tuple[int, int]] = None
+            if isinstance(img_entry.get("width"), int) and isinstance(img_entry.get("height"), int):
+                dims = (int(img_entry["width"]), int(img_entry["height"]))
+            elif isinstance(img_entry.get("bufferView"), int) and isinstance(buffer_views, list):
+                bv_idx = int(img_entry["bufferView"])
+                if 0 <= bv_idx < len(buffer_views) and isinstance(buffer_views[bv_idx], dict):
+                    bv = buffer_views[bv_idx]
+                    b_off = int(bv.get("byteOffset", 0))
+                    b_len = int(bv.get("byteLength", 0))
+                    if 0 <= b_off and b_off + b_len <= len(bin_bytes):
+                        dims = _probe_image_dimensions(bin_bytes[b_off : b_off + b_len])
+            elif isinstance(img_entry.get("uri"), str):
+                uri_str = img_entry["uri"].strip()
+                if uri_str.startswith("data:image/") and ";base64," in uri_str:
+                    b64_part = uri_str.split(";base64,", 1)[1]
+                    try:
+                        dims = _probe_image_dimensions(base64.b64decode(b64_part))
+                    except Exception:
+                        dims = None
+                elif uri_str and "://" not in uri_str:
+                    ext_img = (glb_path.parent / uri_str).resolve()
+                    if ext_img.is_file():
+                        with ext_img.open("rb") as fh:
+                            dims = _probe_image_dimensions(fh.read(65536))
+            if dims is not None:
+                w, h = dims
+                report.max_texture_dim = max(report.max_texture_dim, w, h)
+                if w > max_texture_dim or h > max_texture_dim:
+                    report.errors.append(
+                        f"TEXTURE_DIM_EXCEEDED: images[{img_idx}] ({w}x{h}) exceeds MAX_TEXTURE_DIM ({max_texture_dim}px)."
+                    )
 
     if report.material_count == 0:
         report.warnings.append("ZERO_MATERIALS: GLB defines 0 materials; 4-slot Cel Look-Dev recommended.")
@@ -732,14 +877,20 @@ func _run_capture() -> void:
     return created_files
 
 
-def _pack_mock_glb_container(gltf_dict: Dict[str, Any], bin_size: int = 64) -> bytes:
+def _pack_mock_glb_container(
+    gltf_dict: Dict[str, Any],
+    bin_size: int = 64,
+    bin_prefix: bytes = b"",
+) -> bytes:
     """Pack a glTF 2.0 JSON dictionary + padded BIN chunk for deterministic validator self-testing."""
     raw_json = json.dumps(gltf_dict, separators=(",", ":")).encode("utf-8")
     json_pad = (4 - (len(raw_json) % 4)) % 4
     json_chunk = raw_json + (b" " * json_pad)
 
-    bin_pad = (4 - (bin_size % 4)) % 4
-    bin_chunk = b"\x00" * (bin_size + bin_pad)
+    target_bin = max(bin_size, len(bin_prefix))
+    bin_raw = bin_prefix + (b"\x00" * (target_bin - len(bin_prefix)))
+    bin_pad = (4 - (len(bin_raw) % 4)) % 4
+    bin_chunk = bin_raw + (b"\x00" * bin_pad)
 
     total_len = 12 + 8 + len(json_chunk) + 8 + len(bin_chunk)
     header = struct.pack("<III", GLB_MAGIC, GLB_VERSION_2, total_len)
@@ -748,17 +899,35 @@ def _pack_mock_glb_container(gltf_dict: Dict[str, Any], bin_size: int = 64) -> b
     return header + chunk0 + chunk1
 
 
+def _build_mock_png_header(width: int, height: int) -> bytes:
+    """Build a minimal 24-byte PNG IHDR header prefix for deterministic texture-dimension probing."""
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + struct.pack(">I", 13)
+        + b"IHDR"
+        + struct.pack(">II", width, height)
+        + b"\x08\x06\x00\x00\x00"
+    )
+
+
 def run_self_test() -> int:
     """
     Self-test suite:
-      1. Valid external Pro/Retopo character GLB (14,200 verts, UV0, 4 Cel slots, 15L+15R finger joints) -> PASS.
-      2. Fingerless low-poly primitive GLB (280 verts, no UV0, 0 finger joints, raw primitive markers) -> AUTO-REJECT.
-      3. 5-file Look-Dev + Retarget + 5-Angle [ART-AUDITOR] scaffold generation & zero-primitive-code verification.
+      1. Valid PC Native Pro/Retopo character GLB (25,000 tris in 15K..45K band, 14,200 verts, 1024x1024 PNG <=2K, 15L+15R finger joints) -> PASS.
+      2. Fingerless low-poly primitive GLB (280 verts / 93 tris, no UV0, 0 finger joints, raw primitive markers) -> AUTO-REJECT.
+      3. PC Native budget caps (70,000 tris > MAX_ASSEMBLED_TRIS=65000, 4096px > MAX_TEXTURE_DIM=2048, >15MB > MAX_SINGLE_GLB_BYTES) -> AUTO-REJECT.
+      4. 5-file Look-Dev + Retarget + 5-Angle [ART-AUDITOR] scaffold generation & zero-primitive-code verification.
     """
+    assert MAX_ASSEMBLED_TRIS == 65000
+    assert RECOMMENDED_PC_MIN_TRIS == 15000
+    assert RECOMMENDED_PC_MAX_TRIS == 45000
+    assert MAX_SINGLE_GLB_BYTES == 15 * 1024 * 1024
+    assert MAX_TEXTURE_DIM == 2048
+
     with tempfile.TemporaryDirectory(prefix="char_pipeline_selftest_") as tmp:
         tmp_dir = Path(tmp)
 
-        # Case 1: Valid 53+finger bone humanoid GLB fixture
+        # Case 1: Valid 53+finger bone PC Native humanoid GLB fixture (25,000 indexed tris, 1024x1024 PNG)
         core_bones = [
             "DEF-hips",
             "DEF-spine",
@@ -786,14 +955,18 @@ def run_self_test() -> int:
                     finger_bones.append(f"DEF-{fname}.{seg}.{side}")
         all_bones = core_bones + finger_bones
 
+        png_1k = _build_mock_png_header(1024, 1024)
         valid_gltf: Dict[str, Any] = {
             "asset": {"version": "2.0", "generator": "Blender 4.3 glTF 2.0 Exporter"},
             "buffers": [{"byteLength": 64}],
+            "bufferViews": [{"buffer": 0, "byteOffset": 0, "byteLength": len(png_1k)}],
+            "images": [{"name": "Tex_Albedo_1K", "mimeType": "image/png", "bufferView": 0}],
             "accessors": [
                 {"componentType": 5126, "count": 4800, "type": "VEC3"},
                 {"componentType": 5126, "count": 3600, "type": "VEC3"},
                 {"componentType": 5126, "count": 3800, "type": "VEC3"},
                 {"componentType": 5126, "count": 2000, "type": "VEC3"},
+                {"componentType": 5123, "count": 25000 * 3, "type": "SCALAR"},
             ],
             "materials": [
                 {"name": "Mat_Cloth_Coat"},
@@ -813,6 +986,7 @@ def run_self_test() -> int:
                                 "JOINTS_0": idx,
                                 "WEIGHTS_0": idx,
                             },
+                            "indices": 4 if idx == 0 else None,
                             "material": idx,
                         }
                         for idx in range(4)
@@ -822,14 +996,31 @@ def run_self_test() -> int:
             "nodes": [{"name": bname} for bname in all_bones] + [{"name": "Hero_Body_Retopo", "mesh": 0, "skin": 0}],
             "skins": [{"name": "Armature_53_Plus_Fingers", "joints": list(range(len(all_bones)))}],
         }
+        # Clean None indices on primitives 1..3 and set exact 25,000 total tris (10000+6000+5000+4000)
+        valid_gltf["accessors"] = [
+            {"componentType": 5126, "count": 4800, "type": "VEC3"},
+            {"componentType": 5126, "count": 3600, "type": "VEC3"},
+            {"componentType": 5126, "count": 3800, "type": "VEC3"},
+            {"componentType": 5126, "count": 2000, "type": "VEC3"},
+            {"componentType": 5123, "count": 10000 * 3, "type": "SCALAR"},
+            {"componentType": 5123, "count": 6000 * 3, "type": "SCALAR"},
+            {"componentType": 5123, "count": 5000 * 3, "type": "SCALAR"},
+            {"componentType": 5123, "count": 4000 * 3, "type": "SCALAR"},
+        ]
+        for idx, prim in enumerate(valid_gltf["meshes"][0]["primitives"]):
+            prim["indices"] = 4 + idx
+
         valid_glb_path = tmp_dir / "valid_pro_hero.glb"
-        valid_glb_path.write_bytes(_pack_mock_glb_container(valid_gltf, bin_size=64))
+        valid_glb_path.write_bytes(_pack_mock_glb_container(valid_gltf, bin_size=64, bin_prefix=png_1k))
 
         valid_report = validate_glb_file(valid_glb_path)
         if not valid_report.passed:
             print(f"SELF_TEST_FAIL: Valid GLB unexpectedly failed: {valid_report.errors}", file=sys.stderr)
             return 1
         assert valid_report.vertex_count == 14200, f"Expected 14200 verts, got {valid_report.vertex_count}"
+        assert valid_report.triangle_count == 25000, f"Expected 25000 tris, got {valid_report.triangle_count}"
+        assert RECOMMENDED_PC_MIN_TRIS <= valid_report.triangle_count <= RECOMMENDED_PC_MAX_TRIS
+        assert valid_report.max_texture_dim == 1024
         assert len(valid_report.left_finger_joints) == 15
         assert len(valid_report.right_finger_joints) == 15
         assert valid_report.has_all_uv0 is True
@@ -876,6 +1067,7 @@ def run_self_test() -> int:
         for required_err in (
             "BANNED_PRIMITIVE_ARTIFACT",
             "INSUFFICIENT_VERTICES",
+            "LOWPOLY_PRIMITIVE_REJECTED",
             "MISSING_UV_TEXCOORD_0",
             "MISSING_FINGER_RIG",
         ):
@@ -886,7 +1078,32 @@ def run_self_test() -> int:
                 )
                 return 1
 
-        # Case 3: Verify 5-file scaffold generation & zero primitive generation code
+        # Case 3: PC Native budget caps (>65,000 tris, >2048px texture, >15MB file size)
+        png_4k = _build_mock_png_header(4096, 4096)
+        over_budget_gltf = json.loads(json.dumps(valid_gltf))
+        over_budget_gltf["bufferViews"] = [{"buffer": 0, "byteOffset": 0, "byteLength": len(png_4k)}]
+        over_budget_gltf["images"] = [{"name": "Tex_Oversize_4K", "mimeType": "image/png", "bufferView": 0}]
+        over_budget_gltf["accessors"][4]["count"] = 55000 * 3  # 55000 + 6000 + 5000 + 4000 = 70,000 tris > 65,000
+        over_budget_path = tmp_dir / "invalid_70k_4k_overbudget.glb"
+        over_budget_path.write_bytes(_pack_mock_glb_container(over_budget_gltf, bin_size=64, bin_prefix=png_4k))
+        over_report = validate_glb_file(over_budget_path)
+        if over_report.passed:
+            print("SELF_TEST_FAIL: 70k-tri / 4K-tex GLB was not rejected!", file=sys.stderr)
+            return 1
+        over_err_str = " | ".join(over_report.errors)
+        for cap_err in ("TRIANGLE_BUDGET_EXCEEDED", "TEXTURE_DIM_EXCEEDED"):
+            if cap_err not in over_err_str:
+                print(f"SELF_TEST_FAIL: Expected '{cap_err}' in: {over_report.errors}", file=sys.stderr)
+                return 1
+
+        oversize_bytes_path = tmp_dir / "invalid_oversize_16mb.glb"
+        oversize_bytes_path.write_bytes(_pack_mock_glb_container(valid_gltf, bin_size=MAX_SINGLE_GLB_BYTES + 128, bin_prefix=png_1k))
+        oversize_report = validate_glb_file(oversize_bytes_path)
+        if oversize_report.passed or "GLB_FILE_SIZE_EXCEEDED" not in " | ".join(oversize_report.errors):
+            print(f"SELF_TEST_FAIL: >15MB GLB was not rejected: {oversize_report.errors}", file=sys.stderr)
+            return 1
+
+        # Case 4: Verify 5-file scaffold generation & zero primitive generation code
         scaffold_dir = tmp_dir / "scaffold_out"
         generated = scaffold_character_package(
             asset_id="hero_valkyrie_v1",
@@ -930,7 +1147,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--self-test",
         action="store_true",
-        help="Run deterministic self-tests (valid GLB pass, fingerless/low-poly GLB reject, 5 scaffold files).",
+        help="Run deterministic self-tests (valid GLB pass, fingerless/low-poly GLB reject, PC budget caps, 5 scaffold files).",
     )
     sub = parser.add_subparsers(dest="command")
 
@@ -947,6 +1164,24 @@ def build_arg_parser() -> argparse.ArgumentParser:
         type=int,
         default=DEFAULT_MIN_CHAR_VERTICES,
         help=f"Minimum total vertex count (default: {DEFAULT_MIN_CHAR_VERTICES}).",
+    )
+    p_val.add_argument(
+        "--max-triangles",
+        type=int,
+        default=MAX_ASSEMBLED_TRIS,
+        help=f"Maximum triangle count (default: {MAX_ASSEMBLED_TRIS}).",
+    )
+    p_val.add_argument(
+        "--max-glb-bytes",
+        type=int,
+        default=MAX_SINGLE_GLB_BYTES,
+        help=f"Maximum single GLB size in bytes (default: {MAX_SINGLE_GLB_BYTES}).",
+    )
+    p_val.add_argument(
+        "--max-texture-dim",
+        type=int,
+        default=MAX_TEXTURE_DIM,
+        help=f"Maximum texture dimension in pixels (default: {MAX_TEXTURE_DIM}).",
     )
     p_val.add_argument(
         "--allow-amputee-left",
@@ -995,15 +1230,18 @@ def main(argv: Optional[List[str]] = None) -> int:
             min_vertices=args.min_vertices,
             allow_amputee_left=args.allow_amputee_left,
             allow_amputee_right=args.allow_amputee_right,
+            max_triangles=args.max_triangles,
+            max_glb_bytes=args.max_glb_bytes,
+            max_texture_dim=args.max_texture_dim,
         )
         if args.json:
             print(json.dumps(report.to_dict(), indent=2, ensure_ascii=False))
         else:
             verdict_str = "GLB_GATE_PASS" if report.passed else "GLB_GATE_REJECT"
             print(
-                f"{verdict_str} path={report.path} verts={report.vertex_count} "
-                f"mats={report.material_count} fingers_L={len(report.left_finger_joints)} "
-                f"fingers_R={len(report.right_finger_joints)}"
+                f"{verdict_str} path={report.path} verts={report.vertex_count} tris={report.triangle_count} "
+                f"mats={report.material_count} max_tex={report.max_texture_dim} "
+                f"fingers_L={len(report.left_finger_joints)} fingers_R={len(report.right_finger_joints)}"
             )
             for warn in report.warnings:
                 print(f"  WARN: {warn}")

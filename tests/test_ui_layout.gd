@@ -49,9 +49,9 @@ func _run() -> void:
 		if p_name_txt.contains("스파이") or not p_name_txt.contains("평범이"):
 			failed += 1
 			printerr("[HUD PURE MERC NAME] %s -> %s" % [str(sz), p_name_txt])
-		if main.hud._quick_squad_btns.size() != 4 or main.hud._quick_squad_btns[0].visible:
+		if "_quick_squad_btns" in main.hud or InputMap.has_action("style_brawler") or main.player.has_method("try_tag_switch_mercenary"):
 			failed += 1
-			printerr("[HUD NO MIDMATCH SWAP] Expected mid-match tag-swap dock hidden in 3-Body mode at %s" % str(sz))
+			printerr("[HUD NO MIDMATCH SWAP] Legacy F1~F4 / _quick_squad_btns / try_tag_switch_mercenary must be deleted at %s" % str(sz))
 		if p_name_txt.contains("강화+") or (main.hud._p_mp_decay_chip != null and main.hud._p_mp_decay_chip.visible):
 			failed += 1
 			printerr("[HUD CLEAN CHECK] Unexpected enhancement badge or MP decay warning at %s -> %s" % [str(sz), p_name_txt])
@@ -278,7 +278,7 @@ func _check_no_legacy_class_text(root_node: Node, tag: String) -> int:
 		return 0
 	var vis_txt := _collect_visible_text(root_node)
 	var errs := 0
-	for legacy_word in ["격투가", "스파이", "에스퍼", "검사", "기본 클래스", "기본 스타일"]:
+	for legacy_word in ["격투가", "스파이", "에스퍼", "검사", "기본 클래스", "기본 스타일", "실시간 체형 교체", "F1~F4", "F1~F3", "4인 용병 덱"]:
 		if vis_txt.contains(legacy_word):
 			printerr("[PURE MERC LEGACY TEXT] %s contains '%s'" % [tag, legacy_word])
 			errs += 1

@@ -589,7 +589,7 @@
         "recent_deliverables": [
           "Wave 10 Training Combo Lab HUD(누적 DMG·최고 기록·JUST 횟수·발생/후딜 프레임) 구축",
           "Wave 9 실시간 한글 3단계 ETA 웹 로딩 셸(custom_shell.html) & 한자 두부 0건 검증",
-          "16종 헤드리스 QA 체계 유지 & 4인 스쿼드 태그 로비·대기방·10초 원클릭 멀티 UX"
+          "헤드리스 QA 체계 유지 & 3-체형 단일 파이터 로비·대기방·10초 원클릭 멀티 UX"
         ],
         "owned_files": [
           "scripts/ui.gd",
@@ -710,7 +710,7 @@
         "status": "standby",
         "current_task": "Godot --write-movie 60fps Forward+ 캡처 + 웹 스트리밍 최적화 7.8MB 16:9 트레일러 홈페이지 탑재 완료",
         "recent_deliverables": [
-          "3씬 실전 전투 디렉팅(4인 스쿼드 태그 → 2.5× 레이드 보스 브레이크 → 아레나 링아웃)",
+          "3씬 실전 전투 디렉팅(PC Forward+ 3-체형 콤보 → 2.5× 레이드 보스 브레이크 → 아레나 링아웃)",
           "1280×720 60fps 웹 스트리밍 MP4(7.8MB) & 10s 포스터 JPG 추출",
           "tools/.gdignore 리포 외부 대용량 영상 격리 및 키프레임 6종 눈검수 통과"
         ],

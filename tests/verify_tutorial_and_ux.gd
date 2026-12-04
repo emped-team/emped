@@ -108,19 +108,18 @@ func _run() -> void:
 		main.hud._lobby_left_enh_box == null and main.hud._lobby_enh_btn == null and main.hud._lobby_currency_lbl == null,
 		"lobby_enhancement_and_currency_removed_cleanly"
 	)
-	var exp_sq := main.hud.ELITE_DEFAULT_SQUAD
-	var cur_sq := main.player.mercenary_squad
 	_assert(
-		main.hud._lobby_squad_btns.size() == 4
+		not ("ELITE_DEFAULT_SQUAD" in main.hud)
+		and not ("mercenary_squad" in main.player)
+		and not main.player.has_method("try_tag_switch_mercenary")
+		and not InputMap.has_action("style_brawler")
+		and main.hud._lobby_squad_btns.size() == 4
 		and main.hud._lobby_squad_hint_lbl != null
 		and main.hud._lobby_squad_hint_lbl.text.find("완전 변형") >= 0
 		and main.hud._lobby_acc_btns.size() == 3
-		and cur_sq.size() == 4
-		and int(cur_sq[0]) == int(exp_sq[0])
-		and int(cur_sq[1]) == int(exp_sq[1])
-		and int(cur_sq[2]) == int(exp_sq[2]),
-		"lobby_3body_deck_and_3_body_morphs",
-		"acc_btns=%d squad=%s hint=%s" % [main.hud._lobby_acc_btns.size(), str(cur_sq), main.hud._lobby_squad_hint_lbl.text]
+		and main.player.body_morph_id == BODY_MORPH.BODY_AGILE,
+		"lobby_3body_single_fighter_and_shared_weapons",
+		"acc_btns=%d bm=%s hint=%s" % [main.hud._lobby_acc_btns.size(), main.player.body_morph_id, main.hud._lobby_squad_hint_lbl.text]
 	)
 	var badge_cnt := 0
 	for a_id in main.hud._lobby_acc_badge_lbls.keys():
@@ -153,6 +152,8 @@ func _run() -> void:
 		and joined_lobby.find("크리스탈") < 0
 		and joined_lobby.find("GM") < 0
 		and joined_lobby.find("일일 미션") < 0
+		and joined_lobby.find("용병 덱") < 0
+		and joined_lobby.find("F1~F4") < 0
 	)
 	_assert(clean_lobby, "lobby_decluttered_and_zero_enhancement_currency")
 

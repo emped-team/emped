@@ -42,7 +42,16 @@ func _run() -> void:
 		"attack_weak", "attack_strong", "jump", "grab",
 		"skill_special", "dash", "move_left", "move_right", "move_up", "move_down"
 	]
-	var tag_actions: Array[String] = ["style_brawler", "style_spy", "style_esper", "style_wind"]
+	var dead_fkeys: Array[Key] = [KEY_F1, KEY_F2, KEY_F3, KEY_F4, KEY_1, KEY_2, KEY_3, KEY_4]
+	_assert(
+		not InputMap.has_action("style_brawler")
+		and not InputMap.has_action("style_spy")
+		and not InputMap.has_action("style_esper")
+		and not InputMap.has_action("style_wind")
+		and not InputMap.has_action("equip_gauntlet")
+		and not p.has_method("try_tag_switch_mercenary"),
+		"single_fighter_zero_tag_input_actions"
+	)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 20261202
 
@@ -53,12 +62,14 @@ func _run() -> void:
 	var hitstop_errors: Array[String] = []
 	var time_scale_errors: int = 0
 	var empty_atk_errors: Array[String] = []
+	var unexpected_swap_errors: Array[String] = []
 
 	var fighter_last_state: Dictionary = {}
 	var fighter_stuck_frames: Dictionary = {}
 
 	for acc_idx in accs.size():
 		p.equip_accessory(accs[acc_idx])
+		var expected_acc := p.accessory_id
 		# Periodic mid-combat recovery / awakening test window inside the fuzz storm
 		p.mp = 100.0
 		if acc_idx % 4 == 0:
@@ -89,9 +100,12 @@ func _run() -> void:
 				evq.pressed = true
 				p._unhandled_input(evq)
 			if rng.randf() < 0.07:
-				var tag_act: String = tag_actions[rng.randi_range(0, tag_actions.size() - 1)]
-				_sim_key_event(p, tag_act, true)
-				_sim_key_event(p, tag_act, false)
+				var fk: Key = dead_fkeys[rng.randi_range(0, dead_fkeys.size() - 1)]
+				var evf := InputEventKey.new()
+				evf.keycode = fk
+				evf.physical_keycode = fk
+				evf.pressed = true
+				p._unhandled_input(evf)
 			# Deliberate burst of rapid weak+strong+special micro-mashing (chord + cancel edge cases)
 			if f % 19 == 0:
 				_sim_key_event(p, "attack_weak", true)
@@ -105,6 +119,9 @@ func _run() -> void:
 				p.mp = maxf(p.mp, 60.0)
 
 			await physics_frame
+
+			if p.accessory_id != expected_acc and unexpected_swap_errors.size() < 4:
+				unexpected_swap_errors.append("acc=%d swapped_to=%d" % [int(expected_acc), int(p.accessory_id)])
 
 			if Engine.time_scale < 0.99 or not is_finite(Engine.time_scale):
 				time_scale_errors += 1
@@ -145,8 +162,6 @@ func _run() -> void:
 
 	for act in combat_actions:
 		Input.action_release(act)
-	for tact in tag_actions:
-		Input.action_release(tact)
 	await physics_frame
 	await physics_frame
 
@@ -154,6 +169,7 @@ func _run() -> void:
 	p.set_aim_visual(false)
 	var reticle_hidden_ok := (p.aim_ring == null or not p.aim_ring.visible) and (p.aim_crosshair == null or not p.aim_crosshair.visible) and (p._aim_line == null or not p._aim_line.visible)
 	_assert(accs.size() == 19 and total_frames >= 1200, "all_19_accs_over_1200_frames", "accs=%d frames=%d" % [accs.size(), total_frames])
+	_assert(unexpected_swap_errors.is_empty(), "zero_midmatch_loadout_swaps_under_fkey_mash", ", ".join(unexpected_swap_errors))
 	_assert(nan_errors.is_empty(), "zero_nan_positions_and_velocities", ", ".join(nan_errors))
 	_assert(stuck_errors.is_empty(), "zero_watchdog_state_freezes", ", ".join(stuck_errors))
 	_assert(hitstop_errors.is_empty() and time_scale_errors == 0, "zero_hitstop_or_timescale_locks", "hs=%s ts=%d" % [", ".join(hitstop_errors), time_scale_errors])

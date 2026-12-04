@@ -44,7 +44,7 @@ powershell -ExecutionPolicy Bypass -File "C:\dev\emped\tools\build_promo_videos.
    - `1280×720`, `60fps`, `libx264` (`-preset medium -crf 21 -maxrate 14M -bufsize 28M`), `format=yuv420p` (`bt709`, TV range), `AAC 192kbps 48kHz`, `-movflags +faststart`.
 4. **9:16 세로형 인스타 릴스 / 쇼츠 제작 (`emped_reels_vertical_9x16.mp4`):**
    - `1080×1920`, `60fps`, `libx264` + `AAC 192kbps`, `yuv420p`, `+faststart`.
-   - **상단 ~34% 스튜디오 헤더 / 페이스캠 안전 영역 (`y = 0..656`):** `"EMPED STUDIO // 60FPS REAL GAMEPLAY"` 배지, `"EMPED · 겟앰×로사 단일 용병 난투"` 타이틀, 3대 핵심 태그 필(`4인 용병 덱 태그`, `2.5× 거대 레이드`, `완성체 각성 난투`), 그리고 대표님·정원님 실사 리액션 캠을 바로 덮어 올릴 수 있는 `FACECAM / TITLE SAFE AREA (TOP 35%)` 코너 브래킷 가이드 배치.
+   - **상단 ~34% 스튜디오 헤더 / 페이스캠 안전 영역 (`y = 0..656`):** `"BIOFORGE STUDIO // 60FPS REAL GAMEPLAY"` 배지, `"HeroCraft · 3-체형 단일 파이터 난투"` 타이틀, 3대 핵심 태그 필(`3-체형 공용 무기 콤보`, `2.5× 거대 레이드`, `완성체 각성 난투`), 그리고 대표님·정원님 실사 리액션 캠을 바로 덮어 올릴 수 있는 `FACECAM / TITLE SAFE AREA (TOP 35%)` 코너 브래킷 가이드 배치.
    - **중앙~하단 실플레이 뷰포트 (`y = 656..1800`, `1080×1144`):** `1280×720` 원본에서 양옆 HUD 패널과 최하단 키바가 반쪽 잘리지 않도록 정중앙 전투 영역(`crop=604:654:356:0`)만 정밀 크롭 후 `Lanczos` 업스케일 배치.
    - **하단 스튜디오 푸터 (`y = 1800..1920`):** 정통 키보드 조작 요약 및 공식 웹 플레이 URL (`emped-team.github.io/emped`) 고정 표기.
 
@@ -56,7 +56,7 @@ powershell -ExecutionPolicy Bypass -File "C:\dev\emped\tools\build_promo_videos.
 
 | 구간 (원본 프레임 / 트리밍 후 영상 시간) | 씬 & 아레나 | 핵심 연출 · 검증 포인트 |
 | :--- | :--- | :--- |
-| **Scene 1**<br>`Frame 6 ~ 396`<br>(`0.00s ~ 6.35s`) | **단일 용병 4인 덱 태그 콤보 & `Z` 락온**<br>(`SKY_ARENA` · `1:1 듀얼`) | `F2 사이버 블레이드` 대시 연타 & 3D 검기 리본 → 히트캔슬 태그 `F3 사황 중력 해머` 올려치기·스매시 → 태그 `F1 이글 화염 주먹(에이스)` + `Z` 수동 3D 락온 레티클·조준선 + `대염제` → `F2` 복귀 일섬 피니시 |
+| **Scene 1**<br>`Frame 6 ~ 396`<br>(`0.00s ~ 6.35s`) | **단일 파이터 3-체형 콤보 & `Z` 락온**<br>(`SKY_ARENA` · `1:1 듀얼`) | `사이버 블레이드` 대시 연타 & 3D 검기 리본 → 바운드·저스트 캔슬 올려치기 → `Z` 수동 3D 락온 레티클·조준선 + 필살기 일섬 피니시 |
 | **Scene 2**<br>`Frame 396 ~ 828`<br>(`6.35s ~ 13.55s`) | **2.5× 거대 보스 레이드 & 광폭화 + 카운터 브레이크**<br>(`SKY_ARENA` · `raid_ch2_kaido_descent`) | `2.55×` 거대 `[BOSS] 백수 카이도우`의 부채꼴 `COLOSSAL_CLEAVE` 장판 대시 회피 → `CATACLYSM_SAFEZONE` 도넛 장판 내부 진입 후 `고무 해적 주먹(루피)` `Z+X` / `Z+XC` 연타로 `COUNTER ×1.35!` 스태거 누적 → HP 50% 이하 `BOSS ENRAGE IMMINENT` 광폭화 예고 후 `1단계 각성 · 거대 청룡 강림!!` |
 | **Scene 3**<br>`Frame 828 ~ 1260`<br>(`13.55s ~ 20.77s`) | **네온 타워 옥상 야간전 & 각성 변신 클라이맥스**<br>(`ROOFTOP_RING` · `4인 난투`) | 네온 헬리패드 전장 교전 중 `[Q]` **만화경 이타치 → `2.45×` 반투명 영체 완성체 스사노오** 각성 변신 → 마젠타 네온 낭떠러지 끝에서 `Z` 락온 후 `스사노오 · 토츠카의 검`으로 `AI 야스오`를 날려 **`RING OUT!!`** 스탬프 피니시 |
 
@@ -78,6 +78,6 @@ powershell -ExecutionPolicy Bypass -File "C:\dev\emped\tools\build_promo_videos.
 
 ### 4.2 키프레임 PNG 실사 눈 검수 결과 (`3s / 10s / 16s`)
 검수용 추출 경로(`%TEMP%\emped_w4_video_qa\`):
-- `qa_16x9_3s.png` / `qa_9x16_3s.png` — 천공 콜로세움 중앙에서 `F1 에이스` 태그 링(`TAG!`), `8 HIT! 그라비티 스매시!`, 하단 4인 용병 덱 하이라이트 정상 확인. 로비 가림·잘림·검은 화면 없음.
+- `qa_16x9_3s.png` / `qa_9x16_3s.png` — 천공 콜로세움 중앙에서 단일 파이터 `8 HIT!` 콤보 임팩트 및 전투 HUD 정상 확인. 로비 가림·잘림·검은 화면 없음.
 - `qa_16x9_10s.png` / `qa_9x16_10s.png` — `2.55×` 거대 백수 카이도우의 마젠타 `CATACLYSM_SAFEZONE` 장판 안쪽에서 루피가 `COUNTER ×1.35!` 및 `BRK 73%` 스태거 게이지를 깎는 장면 선명 확인. 9:16 크롭 좌우 HUD 잘림 0건.
 - `qa_16x9_16s.png` / `qa_9x16_16s.png` — 네온 타워 옥상 전경에서 `2.45×` 화염빛 **완성체 스사노오**(날개 + 토츠카의 검 + 골격/영체 셰이더)와 네온 가장자리 `AI 야스오`를 조준한 **시안-골드 `Z` 3D 락온 레티클·조준선**이 뚜렷하게 포착됨 확인 (`18.8s` 부근 `RING OUT!!` 피니시까지 정상 연결).

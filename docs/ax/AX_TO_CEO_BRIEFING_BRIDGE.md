@@ -114,7 +114,7 @@
 - **발행일:** `2026-12-04 12:30 KST` · **작성:** `#13 CEO 지식 도우미` & `[EDU-1..4] 교육개발 본부` (Wave 3.3 상시 병렬 편성)
 - **시각 슬라이드 덱 2편 발행 & 구조 재편집(Re-editorial Pass) 완료:**
   1. **트랙 1 `Step 4-B` (게임개발 교과서 편입):** [`/studio/learning/deck.html?id=gamedev-step4b-modular-avatar`](/studio/learning/deck.html) (`site/learning/gamedev/decks.json` + `site/data/learning.json` 동기화, 커스텀 SVG 5종 + 여성 마네킹 v3 실GPU 비교 1종)
-     - **핵심 내용:** 남/여 공용 마네킹 2종(`53+30` 5손가락 본) · `Neck Seam Ring` (`1.38m` `0.000mm`) & `Head_Wig_Socket` (`+0.165m`) 2단 레고 조립 · `mesh.skeleton = NodePath("..")` 본 공유 의상 6슬롯 · `BodyRegionMask` 6영역 오클루전(팔꿈치 `115°`·무릎 `95°` 클리핑 `0%`) · Blender `DataTransfer` 노말 전사(`POLYINTERP_NEAREST`, `F3` 상완 단절선 `0건`) · WebGL2 `8,500~14,500 tris` 예산 & `[ART-AUDITOR]` `F1~F4` 4대 마감 체크포인트.
+     - **핵심 내용:** 남/여 공용 마네킹 2종(`53+30` 5손가락 본) · `Neck Seam Ring` (`1.38m` `0.000mm`) & `Head_Wig_Socket` (`+0.165m`) 2단 레고 조립 · `mesh.skeleton = NodePath("..")` 본 공유 의상 6슬롯 · `BodyRegionMask` 6영역 오클루전(팔꿈치 `115°`·무릎 `95°` 클리핑 `0%`) · Blender `DataTransfer` 노말 전사(`POLYINTERP_NEAREST`, `F3` 상완 단절선 `0건`) · PC `Forward+` `15,000~45,000 tris`(하드 상한 `65,000` · 기존 `v3.1` 호환) 예산 & `[ART-AUDITOR]` `F1~F4` 4대 마감 체크포인트.
   2. **트랙 2 `H-6-B` (AI 하네스 편입):** [`/studio/learning/deck.html?id=harness-h6b-profile-isolation-gates`](/studio/learning/deck.html) (`site/learning/ai-harness/decks.json` + `site/data/learning.json` 동기화, 커스텀 SVG 5종 + 실플레이 캡처 비교 1종)
      - **핵심 내용:** 회사폰·개인폰 비유 `Aside` 다중 프로필 격리(`bioforge_main` 공식 스튜디오 프로필 vs 개인 커뮤니티 프로필 분리) · Git 외부 로컬 레지스트리(비밀번호·토큰 `0%`, 2차인증/캡차 우회 금지, 세션 만료 시 즉시 정지 `LOGIN_REQUIRED`) · 매일 `05:30 / 18:00 KST` `AX Pre-Flight Hook` 읽기 전용(`READ-ONLY`) 세션 헬스체크 · 공식 블로그(`blog.naver.com/bioforgedev`) `08:30` 자동 발행 **5대 필수 게이트**(외부 타인 운영 카페 AI 자동발행 `0%` 엄수).
 - **통합 재편집 성과 (`2026-12-04 12:30 KST`):**
@@ -122,5 +122,5 @@
   - 그림 용어사전 **75개 → 80개** (신규 5종: `modular-skeleton` · `body-region-mask` · `datatransfer-normal` · `aside-profile-isolation` · `five-gate-autopublish`, 전 항목 `diagram_svg` 및 인라인 용어 팝업 연동).
   - [`docs/knowledge/CEO_GAMEDEV_HANJUM_SERIES.md`](../knowledge/CEO_GAMEDEV_HANJUM_SERIES.md) **Episode #09** 3종 완본(텔레그램·Humanizer 2-Pass 블로그·인스타 카드뉴스/릴스) 누적 완료 (`send_telegram_hanjum.py --episode latest --dry-run` `EXIT=0`).
 - **총괄에게 바로 쓸 지시어 2줄:**
-  - *(3D 아바타)* *"신규 모듈형 아바타와 의상을 추가할 때도 공용 마네킹 1스켈레톤 본 공유, BodyRegionMask 6영역 클리핑 0%, Blender DataTransfer 노말 전사, WebGL2 14,500 tris 예산과 독립 아트 감사관 6앵글 승인을 통과시켜 줘."*
+  - *(3D 아바타)* *"신규 모듈형 아바타와 의상을 추가할 때도 공용 마네킹 1스켈레톤 본 공유, BodyRegionMask 6영역 클리핑 0%, Blender DataTransfer 노말 전사, PC Forward+ 15,000~45,000 tris(상한 65,000) 예산과 독립 아트 감사관 6앵글 승인을 통과시켜 줘."*
   - *(프로필·발행 하네스)* *"Aside 외부 세션은 공식 스튜디오 프로필과 개인 커뮤니티 프로필을 완전히 분리해 Git 밖 비밀번호 0% 레지스트리로 관리하고, 05:30/18:00 읽기 전용 세션 헬스체크와 공식 블로그 5대 자동 발행 게이트(외부 카페 자동발행 0%)를 엄격히 지켜 줘."*

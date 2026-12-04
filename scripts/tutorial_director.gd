@@ -81,11 +81,7 @@ var _step3_landed: bool = false
 var _step3_prev_dummy_hp: float = 100.0
 var _step4_guard_hold: float = 0.0
 var _step5_skill_cast: bool = false
-var _step6_start_slot: int = 0
-var _step6_start_acc: int = -1
-var _step6_start_sq_ver: int = 0
-var _step6_tagged: bool = false
-var _step6_awakened: bool = false
+var _step6_charged: bool = false
 var _last_progress_sig: String = ""
 
 
@@ -160,8 +156,7 @@ func _enter_step(idx: int) -> void:
 	_step3_landed = false
 	_step4_guard_hold = 0.0
 	_step5_skill_cast = false
-	_step6_tagged = false
-	_step6_awakened = false
+	_step6_charged = false
 
 	if is_instance_valid(_player):
 		_step1_start_pos = _player.global_position
@@ -169,14 +164,8 @@ func _enter_step(idx: int) -> void:
 		_player.training_infinite_mp = true
 		_player.mp = _player.max_mp
 		if current_step == 5:
-			_step6_start_slot = _player.squad_slot_idx
-			_step6_start_acc = int(_player.accessory_id)
-			_step6_start_sq_ver = _player.squad_version
 			_player.awakening_used_this_round = false
-			if _player.body_morph_id == "":
-				_player.awakening_gauge = 100.0
-			else:
-				_player.awakening_gauge = 0.0
+			_player.awakening_gauge = 0.0
 			_player.stats_changed.emit()
 
 	if is_instance_valid(_dummy):
@@ -207,7 +196,7 @@ func _enter_step(idx: int) -> void:
 					target_pos.x = _player.global_position.x - 2.1
 				_dummy.reset_for_match(target_pos, Vector3.LEFT)
 				_dummy.set_brain_mode(EnemyAIFighter.BrainMode.DUMMY_IDLE)
-				_dummy.fighter_name = "훈련 더미 · 리신"
+				_dummy.fighter_name = "훈련 더미 · 평범이"
 
 	_emit_state_if_changed(true)
 
@@ -229,11 +218,7 @@ func _build_progress_text() -> String:
 		4:
 			return "[Z] 누른 채 [C] 또는 [X] 스킬 발동 대기" if not _step5_skill_cast else "락온 스킬 발동 완료!"
 		5:
-			if is_instance_valid(_player) and _player.body_morph_id != "":
-				return "체형 D꾹 발동 완료!" if _step6_tagged else "[X] 키를 꾹 눌러 체형 D꾹 강타 발동 대기"
-			var t_s := "동료 교체 완료" if _step6_tagged else "[F2] 또는 [2] 용병 교체 대기"
-			var a_s := "각성 변신 완료" if _step6_awakened else "[Q] 각성 대기"
-			return "%s  ·  %s" % [t_s, a_s]
+			return "체형 D꾹 발동 완료!" if _step6_charged else "[X] 키를 꾹 눌러 체형 D꾹 강타 발동 대기"
 	return ""
 
 
@@ -256,25 +241,6 @@ func _mark_current_step_done() -> void:
 		VfxHelper.spawn_floating_text(_player.vfx_parent, _player.global_position + Vector3(0.0, 2.3, 0.0), "STEP %d CLEAR!" % int(def["step"]), Color(0.28, 0.96, 0.54), 1.15)
 		SfxHelper.play(_player.vfx_parent, "hit_counter", -6.0, 1.18)
 	_emit_state_if_changed(true)
-
-
-func _input(event: InputEvent) -> void:
-	if not active or current_step != 5 or not is_instance_valid(_player) or _player.input_blocked:
-		return
-	if event is InputEventKey and event.pressed and not event.echo:
-		var slot_map := {
-			KEY_1: 0, KEY_KP_1: 0,
-			KEY_2: 1, KEY_KP_2: 1,
-			KEY_3: 2, KEY_KP_3: 2,
-			KEY_4: 3, KEY_KP_4: 3,
-		}
-		if slot_map.has(event.keycode):
-			var s_idx := int(slot_map[event.keycode])
-			if _player.squad_slot_idx == s_idx and _player.can_swap_loadout():
-				s_idx = (s_idx + 1) % 4
-			if _player.try_tag_switch_mercenary(s_idx):
-				_step6_tagged = true
-				_emit_state_if_changed()
 
 
 func _physics_process(delta: float) -> void:
@@ -413,26 +379,14 @@ func _tick_step5() -> void:
 
 
 func _tick_step6() -> void:
-	var is_body_morph := _player.body_morph_id != ""
-	if not is_body_morph:
-		_player.awakening_used_this_round = false
-		if not _player.is_awakened:
-			_player.awakening_gauge = 100.0
 	var mv_id := str(_player._active_move.get("id", ""))
 	if (
 		_player.state == FighterBase.State.CHARGING
 		or mv_id.find("charge") >= 0
+		or _player._special_mode == "charge_break"
 		or mv_id == "aqua_v_launch"
-		or _player.squad_slot_idx != _step6_start_slot
-		or int(_player.accessory_id) != _step6_start_acc
-		or _player.squad_version != _step6_start_sq_ver
+		or mv_id == "d_x"
 	):
-		_step6_tagged = true
-	if is_body_morph:
-		if _step6_tagged and _player.state != FighterBase.State.CHARGING:
-			_mark_current_step_done()
-		return
-	if _player.is_awakened:
-		_step6_awakened = true
-	if _step6_tagged and _step6_awakened:
+		_step6_charged = true
+	if _step6_charged and _player.state != FighterBase.State.CHARGING:
 		_mark_current_step_done()

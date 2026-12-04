@@ -111,14 +111,6 @@ static func get_mercenary_role_badge(acc_id: int) -> String:
 		_:
 			return "중거리"
 
-static func get_default_mercenary_squad() -> Array[int]:
-	return [
-		int(AccessoryId.LOL_LEESIN),
-		int(AccessoryId.RUBBER_FIST),
-		int(AccessoryId.OP_KAIDO),
-		int(AccessoryId.RUBBER_FIST),
-	]
-
 const KNOCKBACK_FRICTION := 25.0
 const STANDARD_PUSH_DIST_3M := 3.0
 const STANDARD_PUSH_KB := 7.0
@@ -407,7 +399,7 @@ static func _build_style_config(style_id: StyleId) -> Dictionary:
 				"id": StyleId.BRAWLER,
 				"category": "용병",
 				"name": "근접",
-				"hotkey": "F1",
+				"hotkey": "BRAWLER",
 				"desc": "정통 근접 연타와 어퍼컷 공중 추격이 탄탄한 밸런스 용병 아키타입.",
 				"stats": {"str": 6, "tec": 5, "spd": 5, "jmp": 5, "def": 6},
 				"color": Color(0.18, 0.45, 0.96),
@@ -446,7 +438,7 @@ static func _build_style_config(style_id: StyleId) -> Dictionary:
 				"id": StyleId.SPY,
 				"category": "용병",
 				"name": "기동",
-				"hotkey": "F2",
+				"hotkey": "SPY",
 				"desc": "초고속 연타, 투척, 공중 난무로 상대를 몰아붙이는 기동형 용병 아키타입.",
 				"stats": {"str": 4, "tec": 7, "spd": 8, "jmp": 6, "def": 3},
 				"color": Color(0.13, 0.14, 0.18),
@@ -487,7 +479,7 @@ static func _build_style_config(style_id: StyleId) -> Dictionary:
 				"id": StyleId.ESPER,
 				"category": "용병",
 				"name": "마도",
-				"hotkey": "F3",
+				"hotkey": "ESPER",
 				"desc": "긴 리치와 강력한 광역 파동·고점프로 링아웃시키는 마도형 용병 아키타입.",
 				"stats": {"str": 5, "tec": 8, "spd": 5, "jmp": 7, "def": 4},
 				"color": Color(0.58, 0.22, 0.92),
@@ -525,7 +517,7 @@ static func _build_style_config(style_id: StyleId) -> Dictionary:
 				"id": StyleId.WIND_SAMURAI,
 				"category": "용병",
 				"name": "검객",
-				"hotkey": "F4",
+				"hotkey": "SAMURAI",
 				"desc": "넓은 검 리치와 올려베기 → 공중 일섬 추격에 특화된 검객 용병 아키타입.",
 				"stats": {"str": 6, "tec": 7, "spd": 7, "jmp": 6, "def": 4},
 				"color": Color(0.16, 0.54, 0.66),

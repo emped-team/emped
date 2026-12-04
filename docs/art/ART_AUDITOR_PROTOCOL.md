@@ -38,9 +38,14 @@ flowchart LR
    - Blender Python(`bpy.ops.mesh.primitive_uv_sphere_add`, `primitive_cylinder_add`, `primitive_cone_add`, 메타볼/튜브 + Voxel Remesh 등)으로 사람의 얼굴, 두상, 머리카락, 손가락, 근육을 0부터 코드로 조립하는 행위.
 2. **`PIL.ImageDraw` 그림판 얼굴 합성 영구 금지:**
    - Python `Pillow`(`ImageDraw.line`, `ellipse`, `polygon` 등)나 2D 프로시저럴 수식으로 눈·코·입·수염·흉터 얼굴 텍스처를 그리는 행위.
-3. **기계적 사전 차단 관문 의무 (`tools/char_pipeline_scaffold.py`):**
+3. **기계적 사전 차단 관문 의무 (`tools/char_pipeline_scaffold.py` · `2026-12-04 1100_P0` PC 네이티브 예산 동기화):**
    - 모든 신규/수정 캐릭터 `.glb`는 `[ART-AUDITOR]` 상정 전 반드시 `py tools/char_pipeline_scaffold.py validate-glb <path.glb>`를 통과(`EXIT=0`)해야 합니다.
    - 최소 버텍스 수(`>= 3,500 verts`), `TEXCOORD_0` UV 좌표 존재, 좌·우 손가락 관절 본(`>= 3` 체인 / 손당 `>= 5` 관절) 존재, 원시 도형 잔재 이름(`Sphere.001`, `Cylinder`, `pil_face` 등) 부재를 통과하지 못하면 자동 거부됩니다.
+   - **PC 네이티브 (`Forward+` LOD0) 폴리곤 · 용량 판정 기준 (`1100_P0` 확정 — 구 WebGL2 `14,500` 상한 영구 폐기):**
+     - **권장 완성 캐릭터 폴리곤:** **`15,000 ~ 45,000 tris`** (`LOD0`, 얼굴·헤어·의상 디테일 우선)
+     - **하드 상한 (`MAX_ASSEMBLED_TRIS`):** **`65,000 tris`** *(절대 구형 WebGL2 `14,500` 기준으로 PC 하이퀄리티 에셋을 반려하지 말 것!)*
+     - **저폴리 차단 하한:** **`< 1,500 tris`** 자동 거부 *(기존 `v3.1` 여성/남성 마네킹 `~10,500 tris`는 100% 하위 호환 허용)*
+     - **단일 GLB 용량 / 텍스처:** 최대 **`15 MB`** / **`2K (2048px)` PBR 텍스처** 허용.
 
 ---
 
