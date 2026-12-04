@@ -778,22 +778,29 @@
   }
 
   function resolvePlayLinks(data) {
-    const fallbackUrl = data.fallback_play_url || 'https://emped-team.github.io/emped/';
-    let targetHref = data.live_play_url || '../';
-    let openNewTab = false;
-
+    const winDownloadUrl =
+      data.windows_download_url ||
+      'https://github.com/emped-team/emped/releases/download/preview-win64/HeroCraft-win64.zip';
     const isFileProtocol = window.location.protocol === 'file:';
     const isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
     const servedStandaloneFromSite = isLocalHost && !window.location.pathname.includes('/site/');
-
-    if (isFileProtocol || servedStandaloneFromSite) {
-      targetHref = fallbackUrl;
-      openNewTab = true;
-    }
+    const inStudioSubpath = window.location.pathname.includes('/studio');
 
     document.querySelectorAll('a.play-cta').forEach((anchor) => {
-      anchor.setAttribute('href', targetHref);
-      if (openNewTab) {
+      anchor.setAttribute('href', winDownloadUrl);
+      anchor.setAttribute('target', '_blank');
+      anchor.setAttribute('rel', 'noopener');
+    });
+
+    const previewHref =
+      isFileProtocol || servedStandaloneFromSite
+        ? 'https://emped-team.github.io/emped/preview/'
+        : inStudioSubpath
+          ? '../preview/'
+          : './preview/';
+    document.querySelectorAll('a.web-preview-cta').forEach((anchor) => {
+      anchor.setAttribute('href', previewHref);
+      if (isFileProtocol || servedStandaloneFromSite) {
         anchor.setAttribute('target', '_blank');
         anchor.setAttribute('rel', 'noopener');
       }

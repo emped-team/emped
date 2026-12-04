@@ -15,10 +15,22 @@ const HERO_GIMMICK_RIG := preload("res://scripts/rig/hero_gimmick_rig.gd")
 const CUSTOM_LAB := preload("res://scripts/custom_fighter_lab.gd")
 const BODY_MORPH := preload("res://scripts/body_morph_data.gd")
 const EMOTE_ANIMATOR := preload("res://scripts/rig/emote_animator.gd")
+const MODULAR_ASSEMBLER := preload("res://scripts/rig/modular_avatar_assembler.gd")
 const BASE_MODEL_PATH := "res://assets/models/base_fighter.glb"
 const UAL2_GLB_PATH := "res://assets/models/animations/combat_ual2.glb"
 const MIXAMO_CORE_GLB_PATH := "res://assets/models/animations/mixamo/mixamo_core_combat.glb"
 const MIXAMO_CAPOEIRA_GLB_PATH := "res://assets/models/animations/mixamo/mixamo_capoeira.glb"
+const MIXAMO_AA_GLB_PATH := "res://assets/models/animations/mixamo/mixamo_action_adventure.glb"
+const MIXAMO_CORE_LOOP_CLIPS: PackedStringArray = ["Fighting_Idle", "Bouncing_Fight_Idle"]
+const MIXAMO_CAPOEIRA_LOOP_CLIPS: PackedStringArray = [
+	"ginga_variation_1", "ginga_variation_2", "ginga_variation_3",
+	"ginga_forward", "ginga_backward", "ginga_sideways_1", "ginga_sideways_2",
+]
+const MIXAMO_FLOOR_CLIPS: PackedStringArray = [
+	"mixamo/Knocked_Down", "mixamo/Falling_Back_Death", "mixamo/Flying_Back_Death",
+	"mixamo/Sweep_Fall", "mixamo/Getting_Up", "mixamo/Kip_Up",
+	"mixamo_action_adventure/falling_to_roll",
+]
 const CLOTH_PAINTERLY_AO_PATH := "res://assets/textures/char/cloth_painterly_ao.png"
 
 var body_pivot: Node3D
@@ -187,6 +199,12 @@ var _custom_modular_active: bool = false
 var _custom_modular_cfg: Dictionary = {}
 var _body_morph_id: String = ""
 var _body_weapon_id: String = "bare_fist"
+var _base_skeleton: Skeleton3D = null
+var _base_anim_player: AnimationPlayer = null
+var _modular_assembler: ModularAvatarAssembler = null
+var _modular_v3_active: bool = false
+var _modular_toon_mats: Array[ShaderMaterial] = []
+var _base_socket_xforms: Dictionary = {}
 var _custom_body_vec: Vector3 = Vector3.ONE
 var _custom_bone_scales: Dictionary = {}
 var _custom_wants_hair: bool = true
@@ -274,6 +292,12 @@ func get_skeleton() -> Skeleton3D:
 
 func get_animation_player() -> AnimationPlayer:
 	return _anim_player
+
+func is_modular_v3_active() -> bool:
+	return _modular_v3_active
+
+func get_modular_assembler() -> ModularAvatarAssembler:
+	return _modular_assembler
 
 func build() -> void:
 	if body_pivot != null:
@@ -495,6 +519,7 @@ func _build_glb_rig(glb_instance: Node3D, skel: Skeleton3D) -> void:
 	body_pivot.add_child(_glb_root)
 
 	_skeleton = skel
+	_base_skeleton = skel
 	_floor_foot_bone_ids = PackedInt32Array()
 	for fb_name in ["DEF-foot.L", "DEF-foot.R", "DEF-toe.L", "DEF-toe.R", "foot.L", "foot.R", "LeftFoot", "RightFoot"]:
 		var fbi := skel.find_bone(fb_name)
@@ -502,6 +527,7 @@ func _build_glb_rig(glb_instance: Node3D, skel: Skeleton3D) -> void:
 			_floor_foot_bone_ids.append(fbi)
 	_is_vroid_or_external_mesh = _detect_vroid_or_external_skeleton(skel) or (_external_model_path != "")
 	_anim_player = _find_animation_player(_glb_root)
+	_base_anim_player = _anim_player
 	_apply_glb_toon_materials(_glb_root)
 	_configure_animation_player()
 
@@ -640,6 +666,16 @@ func _build_glb_rig(glb_instance: Node3D, skel: Skeleton3D) -> void:
 	left_foot_attach.rotation = Vector3.ZERO
 	l_foot_parent.add_child(left_foot_attach)
 
+	_base_socket_xforms = {
+		"head": accessory_head_attach.transform,
+		"back": accessory_back_attach.transform,
+		"torso": accessory_torso_attach.transform,
+		"right_hand": right_hand_attach.transform,
+		"left_hand": left_hand_attach.transform,
+		"right_foot": right_foot_attach.transform,
+		"left_foot": left_foot_attach.transform,
+	}
+
 	_choreographer = MOTION_CHOREOGRAPHER.new()
 	_choreographer.bind_skeleton(_skeleton)
 	_cache_gimmick_bones()
@@ -653,6 +689,131 @@ func _build_glb_rig(glb_instance: Node3D, skel: Skeleton3D) -> void:
 		_anim_player.advance(0.0)
 		_current_anim = idle_clip
 		_sync_bone_attachments()
+
+func _compute_rest_basis_conversion(target_skel: Skeleton3D, cands: PackedStringArray) -> Basis:
+	if target_skel == null or _base_skeleton == null or target_skel == _base_skeleton:
+		return Basis.IDENTITY
+	var t_bn := _find_bone_name(target_skel, cands)
+	var b_bn := _find_bone_name(_base_skeleton, cands)
+	if t_bn == "" or b_bn == "":
+		return Basis.IDENTITY
+	var t_idx := target_skel.find_bone(t_bn)
+	var b_idx := _base_skeleton.find_bone(b_bn)
+	if t_idx < 0 or b_idx < 0:
+		return Basis.IDENTITY
+	var v_basis := target_skel.get_bone_global_rest(t_idx).basis.orthonormalized()
+	var b_basis := _base_skeleton.get_bone_global_rest(b_idx).basis.orthonormalized()
+	return v_basis.inverse() * b_basis
+
+func _reparent_single_bone_attach(ba: BoneAttachment3D, target_skel: Skeleton3D, cands: PackedStringArray) -> void:
+	if not is_instance_valid(ba) or not is_instance_valid(target_skel):
+		return
+	var bn := _find_bone_name(target_skel, cands)
+	if ba.get_parent() != target_skel:
+		if ba.get_parent() != null:
+			ba.get_parent().remove_child(ba)
+		target_skel.add_child(ba)
+	if bn != "":
+		ba.bone_name = bn
+		ba.bone_idx = target_skel.find_bone(bn)
+
+func _rebind_bone_attachments_to_skeleton(target_skel: Skeleton3D, use_modular_v3_basis: bool) -> void:
+	if target_skel == null:
+		return
+	_reparent_single_bone_attach(_head_bone_attach, target_skel, HEAD_BONE_CANDIDATES)
+	_reparent_single_bone_attach(_chest_bone_attach, target_skel, CHEST_BONE_CANDIDATES)
+	_reparent_single_bone_attach(_hips_bone_attach, target_skel, HIPS_BONE_CANDIDATES)
+	_reparent_single_bone_attach(_right_hand_bone_attach, target_skel, RIGHT_HAND_BONE_CANDIDATES)
+	_reparent_single_bone_attach(_left_hand_bone_attach, target_skel, LEFT_HAND_BONE_CANDIDATES)
+	_reparent_single_bone_attach(_right_foot_bone_attach, target_skel, RIGHT_FOOT_BONE_CANDIDATES)
+	_reparent_single_bone_attach(_left_foot_bone_attach, target_skel, LEFT_FOOT_BONE_CANDIDATES)
+
+	if not use_modular_v3_basis:
+		if accessory_head_attach != null and _base_socket_xforms.has("head"):
+			accessory_head_attach.transform = _base_socket_xforms["head"] as Transform3D
+		if accessory_back_attach != null and _base_socket_xforms.has("back"):
+			accessory_back_attach.transform = _base_socket_xforms["back"] as Transform3D
+		if accessory_torso_attach != null and _base_socket_xforms.has("torso"):
+			accessory_torso_attach.transform = _base_socket_xforms["torso"] as Transform3D
+		if right_hand_attach != null and _base_socket_xforms.has("right_hand"):
+			right_hand_attach.transform = _base_socket_xforms["right_hand"] as Transform3D
+		if left_hand_attach != null and _base_socket_xforms.has("left_hand"):
+			left_hand_attach.transform = _base_socket_xforms["left_hand"] as Transform3D
+		if right_foot_attach != null and _base_socket_xforms.has("right_foot"):
+			right_foot_attach.transform = _base_socket_xforms["right_foot"] as Transform3D
+		if left_foot_attach != null and _base_socket_xforms.has("left_foot"):
+			left_foot_attach.transform = _base_socket_xforms["left_foot"] as Transform3D
+		return
+
+	var rel_hd := _compute_rest_basis_conversion(target_skel, HEAD_BONE_CANDIDATES)
+	var rel_ch := _compute_rest_basis_conversion(target_skel, CHEST_BONE_CANDIDATES)
+	var rel_rh := _compute_rest_basis_conversion(target_skel, RIGHT_HAND_BONE_CANDIDATES)
+	var rel_lh := _compute_rest_basis_conversion(target_skel, LEFT_HAND_BONE_CANDIDATES)
+	var rel_rf := _compute_rest_basis_conversion(target_skel, RIGHT_FOOT_BONE_CANDIDATES)
+	var rel_lf := _compute_rest_basis_conversion(target_skel, LEFT_FOOT_BONE_CANDIDATES)
+
+	if accessory_head_attach != null and _base_socket_xforms.has("head"):
+		var b_hd := _base_socket_xforms["head"] as Transform3D
+		accessory_head_attach.transform = Transform3D(rel_hd * b_hd.basis, rel_hd * b_hd.origin)
+	if accessory_back_attach != null and _base_socket_xforms.has("back"):
+		var b_bk := _base_socket_xforms["back"] as Transform3D
+		accessory_back_attach.transform = Transform3D(rel_ch * b_bk.basis, rel_ch * b_bk.origin)
+	if accessory_torso_attach != null and _base_socket_xforms.has("torso"):
+		var b_tr := _base_socket_xforms["torso"] as Transform3D
+		accessory_torso_attach.transform = Transform3D(rel_ch * b_tr.basis, rel_ch * b_tr.origin)
+	if right_hand_attach != null:
+		right_hand_attach.transform = Transform3D(rel_rh, rel_rh * Vector3(0.0, 0.068, 0.014))
+	if left_hand_attach != null:
+		left_hand_attach.transform = Transform3D(rel_lh, rel_lh * Vector3(0.0, 0.068, 0.014))
+	if right_foot_attach != null and _base_socket_xforms.has("right_foot"):
+		var b_rf := _base_socket_xforms["right_foot"] as Transform3D
+		right_foot_attach.transform = Transform3D(rel_rf * b_rf.basis, rel_rf * b_rf.origin)
+	if left_foot_attach != null and _base_socket_xforms.has("left_foot"):
+		var b_lf := _base_socket_xforms["left_foot"] as Transform3D
+		left_foot_attach.transform = Transform3D(rel_lf * b_lf.basis, rel_lf * b_lf.origin)
+
+func _refresh_bound_skeleton_caches() -> void:
+	_floor_foot_bone_ids = PackedInt32Array()
+	if _skeleton != null:
+		for fb_name in ["DEF-foot.L", "DEF-foot.R", "DEF-toe.L", "DEF-toe.R", "foot.L", "foot.R", "LeftFoot", "RightFoot"]:
+			var fbi := _skeleton.find_bone(fb_name)
+			if fbi >= 0 and not _floor_foot_bone_ids.has(fbi):
+				_floor_foot_bone_ids.append(fbi)
+	_leg_ik_bound_skel = null
+	_anim_clip_cache.clear()
+	_current_anim = ""
+	_was_mixamo_clip_active = false
+	if _choreographer != null:
+		_choreographer.reset_pose()
+		_choreographer.bind_skeleton(_skeleton)
+	_cache_gimmick_bones()
+	var idle_clip: String = _pick_anim(PackedStringArray(["Idle", "Sword_Idle"]))
+	if idle_clip != "" and _anim_player != null:
+		_anim_player.play(idle_clip)
+		_anim_player.advance(0.0)
+		if _modular_v3_active and _modular_assembler != null and not _anim_player.is_inside_tree():
+			_modular_assembler.apply_animation_tracks_direct(_anim_player.get_animation(idle_clip), 0.0)
+		_current_anim = idle_clip
+	_sync_bone_attachments()
+
+func _restore_base_glb_rig_from_modular_v3() -> void:
+	if not _modular_v3_active:
+		return
+	_modular_v3_active = false
+	_modular_toon_mats.clear()
+	if _modular_assembler != null:
+		_modular_assembler.visible = false
+	if _glb_root != null:
+		_glb_root.visible = true
+		_glb_root.scale = Vector3.ONE
+	if _base_skeleton != null:
+		_skeleton = _base_skeleton
+	if _base_anim_player != null:
+		_anim_player = _base_anim_player
+	_rebind_bone_attachments_to_skeleton(_skeleton, false)
+	_refresh_bound_skeleton_caches()
+	if _face_patch_mesh_inst != null:
+		_face_patch_mesh_inst.visible = not _is_vroid_or_external_mesh
 
 func _calibrate_vroid_socket_offsets() -> void:
 	# VRoid J_Bip_* skeletons use Y-up head origin at neck base and X-aligned hand palms;
@@ -913,13 +1074,16 @@ func _configure_animation_player() -> void:
 		var mix_cap_lib := _get_or_load_mixamo_capoeira_library()
 		if mix_cap_lib != null and not _anim_player.has_animation_library("mixamo_capoeira"):
 			_anim_player.add_animation_library("mixamo_capoeira", mix_cap_lib)
+		MOTION_CHOREOGRAPHER.attach_mixamo_action_adventure(_anim_player)
+		MOTION_CHOREOGRAPHER.MOTION_LIBRARY_LOADER.attach_to_player(_anim_player)
+		MOTION_CHOREOGRAPHER.attach_external_cc0(_anim_player)
 	# Drive skeleton evaluation manually from update_pose() so AnimationPlayer never overwrites procedural bone overlays
 	_anim_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 
 static func is_mixamo_clip(clip_name: String) -> bool:
-	return clip_name.begins_with("mixamo/") or clip_name.begins_with("mixamo_capoeira/")
+	return MOTION_CHOREOGRAPHER.is_mixamo_clip_name(clip_name)
 
-static func _load_shared_glb_anim_library(glb_path: String) -> AnimationLibrary:
+static func _load_shared_glb_anim_library(glb_path: String, loop_clips: PackedStringArray = PackedStringArray()) -> AnimationLibrary:
 	var scene: PackedScene = ResourceLoader.load(glb_path) as PackedScene if ResourceLoader.exists(glb_path) else null
 	if scene == null:
 		return null
@@ -941,6 +1105,8 @@ static func _load_shared_glb_anim_library(glb_path: String) -> AnimationLibrary:
 		for aname in src_ap.get_animation_list():
 			var orig: Animation = src_ap.get_animation(aname)
 			if orig != null:
+				if loop_clips.has(aname):
+					orig.loop_mode = Animation.LOOP_LINEAR
 				lib.add_animation(aname, orig)
 	inst.free()
 	return lib
@@ -949,14 +1115,14 @@ static func _get_or_load_mixamo_core_library() -> AnimationLibrary:
 	if _shared_mixamo_core_checked:
 		return _shared_mixamo_core_library
 	_shared_mixamo_core_checked = true
-	_shared_mixamo_core_library = _load_shared_glb_anim_library(MIXAMO_CORE_GLB_PATH)
+	_shared_mixamo_core_library = _load_shared_glb_anim_library(MIXAMO_CORE_GLB_PATH, MIXAMO_CORE_LOOP_CLIPS)
 	return _shared_mixamo_core_library
 
 static func _get_or_load_mixamo_capoeira_library() -> AnimationLibrary:
 	if _shared_mixamo_capoeira_checked:
 		return _shared_mixamo_capoeira_library
 	_shared_mixamo_capoeira_checked = true
-	_shared_mixamo_capoeira_library = _load_shared_glb_anim_library(MIXAMO_CAPOEIRA_GLB_PATH)
+	_shared_mixamo_capoeira_library = _load_shared_glb_anim_library(MIXAMO_CAPOEIRA_GLB_PATH, MIXAMO_CAPOEIRA_LOOP_CLIPS)
 	return _shared_mixamo_capoeira_library
 
 static func _get_or_load_ual2_library() -> AnimationLibrary:
@@ -1667,14 +1833,17 @@ func apply_style_visuals(style_id: CharacterStyleData.StyleId, style_cfg: Dictio
 			_build_glb_anime_face_and_hair(style_id)
 	_disable_shadows_recursive(style_ornament_root)
 
-func trigger_hit_flash(duration: float = 0.09) -> void:
-	_hit_flash_timer = duration
+func trigger_hit_flash(duration: float = 0.05) -> void:
+	_hit_flash_timer = clampf(duration, 0.0, 0.055)
 	_apply_flash_state(true)
 
 func set_frozen(active: bool) -> void:
 	var val: float = 1.0 if active else 0.0
 	for m in _toon_mats:
 		m.set_shader_parameter("freeze_amount", val)
+	for mm in _modular_toon_mats:
+		if is_instance_valid(mm):
+			mm.set_shader_parameter("freeze_amount", val)
 	for am in _awakening_fx_mats:
 		if is_instance_valid(am):
 			am.set_shader_parameter("freeze_amount", val)
@@ -1683,6 +1852,9 @@ func set_invincible_alpha(alpha: float) -> void:
 	_invincible_alpha_last = alpha
 	for m in _toon_mats:
 		m.set_shader_parameter("alpha_val", alpha)
+	for mm in _modular_toon_mats:
+		if is_instance_valid(mm):
+			mm.set_shader_parameter("alpha_val", alpha)
 
 func set_hit_reaction(kind: String, local_hit_dir: Vector3 = Vector3(0.0, 0.0, -1.0), intensity: float = 1.0) -> void:
 	var norm_kind: String = MOTION_CHOREOGRAPHER.normalize_hit_kind(kind)
@@ -1739,10 +1911,21 @@ func set_active_attack_context(contact_limb: String, hit_zone: String = "") -> v
 		_choreographer.active_contact_limb = contact_limb
 		_choreographer.active_hit_zone = hit_zone
 
+func _find_rig_bone(def_name: String) -> int:
+	if _skeleton == null:
+		return -1
+	var bi := _skeleton.find_bone(def_name)
+	if bi >= 0:
+		return bi
+	var jbip: String = str(MODULAR_ASSEMBLER.DEF_TO_JBIP_MAP.get(def_name, ""))
+	if jbip != "":
+		return _skeleton.find_bone(jbip)
+	return -1
+
 func _get_knee_bone_global_transform(is_right: bool) -> Transform3D:
 	if _skeleton != null and _skeleton.is_inside_tree():
 		var b_name := "DEF-shin.R" if is_right else "DEF-shin.L"
-		var bi := _skeleton.find_bone(b_name)
+		var bi := _find_rig_bone(b_name)
 		if bi >= 0:
 			var g_xf := _skeleton.global_transform * _skeleton.get_bone_global_pose(bi)
 			return g_xf
@@ -2004,7 +2187,7 @@ func get_hit_zone_world_point(zone: String) -> Vector3:
 	var acc := Vector3.ZERO
 	var cnt := 0
 	for n in names:
-		var bi := _skeleton.find_bone(n)
+		var bi := _find_rig_bone(n)
 		if bi >= 0:
 			acc += (_skeleton.global_transform * _skeleton.get_bone_global_pose(bi)).origin
 			cnt += 1
@@ -2016,25 +2199,25 @@ func _contact_limb_bone(limb: String) -> int:
 	var use_toe_tip: bool = (_choreographer != null and _choreographer.active_hit_zone == "launcher")
 	match limb:
 		"left_hand":
-			return _skeleton.find_bone("DEF-hand.L")
+			return _find_rig_bone("DEF-hand.L")
 		"right_hand":
-			return _skeleton.find_bone("DEF-hand.R")
+			return _find_rig_bone("DEF-hand.R")
 		"left_foot":
 			if use_toe_tip:
-				var tl := _skeleton.find_bone("DEF-toe.L")
+				var tl := _find_rig_bone("DEF-toe.L")
 				if tl >= 0:
 					return tl
-			return _skeleton.find_bone("DEF-foot.L")
+			return _find_rig_bone("DEF-foot.L")
 		"right_foot":
 			if use_toe_tip:
-				var tr := _skeleton.find_bone("DEF-toe.R")
+				var tr := _find_rig_bone("DEF-toe.R")
 				if tr >= 0:
 					return tr
-			return _skeleton.find_bone("DEF-foot.R")
+			return _find_rig_bone("DEF-foot.R")
 		"left_knee":
-			return _skeleton.find_bone("DEF-shin.L")
+			return _find_rig_bone("DEF-shin.L")
 		"right_knee":
-			return _skeleton.find_bone("DEF-shin.R")
+			return _find_rig_bone("DEF-shin.R")
 	return -1
 
 func _ensure_leg_ik_bones() -> bool:
@@ -2045,7 +2228,7 @@ func _ensure_leg_ik_bones() -> bool:
 	_leg_ik_bound_skel = _skeleton
 	_leg_ik_bones = PackedInt32Array()
 	for n in ["DEF-thigh.L", "DEF-shin.L", "DEF-foot.L", "DEF-toe.L", "DEF-thigh.R", "DEF-shin.R", "DEF-foot.R", "DEF-toe.R"]:
-		_leg_ik_bones.append(_skeleton.find_bone(n))
+		_leg_ik_bones.append(_find_rig_bone(n))
 	if _leg_ik_bones[2] >= 0 and _leg_ik_bones[3] >= 0:
 		var fr: Vector3 = _skeleton.get_bone_global_rest(_leg_ik_bones[2]).origin
 		var tr: Vector3 = _skeleton.get_bone_global_rest(_leg_ik_bones[3]).origin
@@ -2168,7 +2351,7 @@ func _apply_contact_fit(fit_w: float, max_fwd: float, attack_phase: String, phas
 		var max_front_proj: float = _contact_victim_origin.dot(fwd) - _contact_min_torso_sep
 		var cur_front_proj: float = -1e9
 		for t_bn in ["DEF-spine.003", "DEF-head", "DEF-spine.002"]:
-			var t_bi := _skeleton.find_bone(t_bn)
+			var t_bi := _find_rig_bone(t_bn)
 			if t_bi >= 0:
 				cur_front_proj = maxf(cur_front_proj, _bone_world(t_bi).dot(fwd))
 		if cur_front_proj > -1e8 and (cur_front_proj + desired_z) > max_front_proj:
@@ -2228,6 +2411,8 @@ func _apply_ground_contact_legs(mode_l: int, mode_r: int, h_l: float, h_r: float
 					_aim_segment_to_world_height(ft, toe, floor_y + 0.042, w_c, -fwd_w)
 
 func _sync_bone_attachments() -> void:
+	if _modular_v3_active and _modular_assembler != null:
+		_modular_assembler.sync_sockets()
 	if _head_bone_attach != null:
 		_head_bone_attach.on_skeleton_update()
 	if _chest_bone_attach != null:
@@ -2469,7 +2654,7 @@ func _update_glb_pose(
 
 	var active_hit_kind: String = _hit_reaction_kind if (_hit_reaction_timer > 0.0 and state != 4) else ""
 	var hit_prog: float = 0.0
-	var was_downed_or_getup: bool = (_prev_state == 10 or _prev_state == 14 or _current_anim == "mixamo/Knocked_Down" or _current_anim == "mixamo/Getting_Up")
+	var was_downed_or_getup: bool = (_prev_state == 10 or _prev_state == 14 or MIXAMO_FLOOR_CLIPS.has(_current_anim))
 	if active_hit_kind != "":
 		hit_prog = clampf(1.0 - (_hit_reaction_timer / maxf(_hit_reaction_duration, 0.01)), 0.0, 1.0)
 	elif state == 9:
@@ -2490,7 +2675,10 @@ func _update_glb_pose(
 				use_mixamo_getup = true
 				hit_prog = clampf(1.0 - (float(rem_dn) / 0.34), 0.0, 1.0)
 		if use_mixamo_getup:
-			clip_name = _pick_anim(PackedStringArray(["mixamo/Getting_Up", "mixamo/Knocked_Down", "Idle"]))
+			if _body_morph_id == BODY_MORPH.BODY_AGILE:
+				clip_name = _pick_anim(PackedStringArray(["mixamo/Kip_Up", "mixamo/Getting_Up", "mixamo/Knocked_Down", "Idle"]))
+			else:
+				clip_name = _pick_anim(PackedStringArray(["mixamo/Getting_Up", "mixamo/Knocked_Down", "Idle"]))
 		elif _choreographer != null:
 			clip_name = _pick_anim(_choreographer.pick_base_clip_candidates(state, attack_phase, resolved_style, weapon_archetype, active_hit_kind))
 		else:
@@ -2501,7 +2689,18 @@ func _update_glb_pose(
 	else:
 		match state:
 			0: # IDLE
-				if not is_on_floor:
+				if _body_morph_id != "":
+					if not is_on_floor:
+						clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/falling_idle", "ual2/NinjaJump_Idle", "Jump"]))
+						blend = 0.08
+					elif _body_morph_id == BODY_MORPH.BODY_AGILE:
+						clip_name = _pick_anim(PackedStringArray(["mixamo/Bouncing_Fight_Idle", "mixamo/Fighting_Idle", "Idle"]))
+						blend = 0.10
+					else:
+						clip_name = _pick_anim(PackedStringArray(["mixamo/Fighting_Idle", "mixamo_action_adventure/idle_2", "Idle"]))
+						blend = 0.10
+					speed = 1.0
+				elif not is_on_floor:
 					clip_name = _pick_anim(ANIM_IDLE_AIR, "idle_air")
 					blend = 0.10
 					speed = 1.0
@@ -2514,7 +2713,30 @@ func _update_glb_pose(
 					blend = 0.12
 					speed = 1.0
 			1: # MOVE
-				if not is_on_floor:
+				if _body_morph_id != "":
+					if not is_on_floor:
+						if not _was_airborne:
+							clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/jumping_up", "mixamo_action_adventure/falling_idle", "Jump_Start"]))
+							blend = 0.06
+							speed = 1.6
+							restart = true
+						elif _current_anim == "mixamo_action_adventure/jumping_up" and _choreographer != null and _choreographer._mixamo_clip_elapsed < 0.20:
+							clip_name = _current_anim
+							blend = 0.06
+							speed = 1.6
+						else:
+							clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/falling_idle", "ual2/NinjaJump_Idle", "Jump"]))
+							blend = 0.10
+							speed = 1.0
+					elif motion_style == "walk" or (move_speed_ratio > 0.0 and move_speed_ratio < 0.58):
+						clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/walking", "mixamo_action_adventure/running", "Walk"]))
+						blend = 0.10
+						speed = clampf(move_speed_ratio * 1.30, 0.85, 1.45)
+					else:
+						clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/running", "mixamo_action_adventure/walking", "Jog_Fwd"]))
+						blend = 0.10
+						speed = clampf(move_speed_ratio * 1.22, 0.95, 1.45)
+				elif not is_on_floor:
 					if not _was_airborne:
 						clip_name = _pick_anim(ANIM_JUMP_START, "jump_start")
 						blend = 0.08
@@ -2533,7 +2755,29 @@ func _update_glb_pose(
 					blend = 0.10
 					speed = clampf(move_speed_ratio * 1.25, 0.9, 1.55)
 			2, 5: # DASH / CHASE_DASH
-				if not is_on_floor:
+				if _body_morph_id != "":
+					if not is_on_floor:
+						clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/falling_idle", "ual2/NinjaJump_Idle", "Jump"]))
+						blend = 0.08
+						speed = 1.15
+					else:
+						var is_backdash := (motion_style in ["dodge_backward", "backdash", "dodging_back"])
+						if not is_backdash and _fighter_owner != null:
+							var f_vel: Variant = _fighter_owner.get("velocity")
+							var f_dir: Variant = _fighter_owner.get("facing_dir")
+							if f_vel is Vector3 and f_dir is Vector3:
+								var fv := Vector3((f_vel as Vector3).x, 0.0, (f_vel as Vector3).z)
+								var fd := Vector3((f_dir as Vector3).x, 0.0, (f_dir as Vector3).z)
+								if fv.length_squared() > 0.25 and fd.length_squared() > 0.01 and fv.normalized().dot(fd.normalized()) < -0.25:
+									is_backdash = true
+						if is_backdash:
+							clip_name = _pick_anim(PackedStringArray(["mixamo/Dodging_Back", "mixamo_action_adventure/falling_to_roll", "Roll"]))
+							restart = (_prev_state != state)
+						else:
+							clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/running", "Sprint", "Jog_Fwd"]))
+						blend = 0.06
+						speed = 1.35
+				elif not is_on_floor:
 					clip_name = _pick_anim(ANIM_DASH_AIR, "dash_air")
 					blend = 0.08
 					speed = 1.15
@@ -2542,7 +2786,10 @@ func _update_glb_pose(
 					blend = 0.08
 					speed = 1.30
 			3: # BRAKE
-				clip_name = _pick_anim(ANIM_BRAKE, "brake")
+				if _body_morph_id != "":
+					clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/run_to_stop", "mixamo_action_adventure/hard_landing", "Jump_Land", "Idle"]))
+				else:
+					clip_name = _pick_anim(ANIM_BRAKE, "brake")
 				blend = 0.08
 				speed = 1.40
 				restart = (_prev_state != 3)
@@ -2554,13 +2801,19 @@ func _update_glb_pose(
 				blend = 0.06
 				speed = 1.0
 			9: # STUNNED
-				clip_name = _pick_anim(ANIM_STUN, "stun")
+				if _body_morph_id != "" and _choreographer != null:
+					clip_name = _pick_anim(_choreographer.pick_base_clip_candidates(9, "", "", weapon_archetype, "light" if is_on_floor else "air_hit", is_on_floor))
+				else:
+					clip_name = _pick_anim(ANIM_STUN, "stun")
 				blend = 0.05
 				speed = 1.25
 				restart = (_prev_state != 9)
 			10: # DOWNED
 				if _body_morph_id != "":
-					clip_name = _pick_anim(PackedStringArray(["mixamo/Knocked_Down", "Death01", "Hit_Head"]))
+					if _choreographer != null:
+						clip_name = _pick_anim(_choreographer.pick_base_clip_candidates(10, "", "", weapon_archetype, "downed", is_on_floor))
+					else:
+						clip_name = _pick_anim(PackedStringArray(["mixamo/Knocked_Down", "mixamo/Falling_Back_Death", "Death01"]))
 				else:
 					clip_name = _pick_anim(ANIM_DOWN, "down")
 				blend = 0.06
@@ -2577,20 +2830,28 @@ func _update_glb_pose(
 				speed = 1.50
 				restart = (_prev_state != 12)
 			6, 7: # THROW_WINDUP / THROW_RECOVERY
-				clip_name = _pick_anim(ANIM_THROW, "throw")
+				if _body_morph_id == BODY_MORPH.BODY_HEAVY:
+					clip_name = _pick_anim(PackedStringArray(["mixamo/Shoulder_Throw_Aggressor", "ual2/OverhandThrow", "Punch_Cross"]))
+				else:
+					clip_name = _pick_anim(ANIM_THROW, "throw")
 				blend = 0.06
 				speed = 2.00
 				restart = (_prev_state != state)
 			14: # WAKEUP_ROLL (NEVER Roll_RM!)
-				if _body_morph_id != "":
-					clip_name = _pick_anim(PackedStringArray(["mixamo/Getting_Up", "ual2/LayToIdle", "Roll", "Crouch_Fwd"]))
+				if _body_morph_id == BODY_MORPH.BODY_AGILE:
+					clip_name = _pick_anim(PackedStringArray(["mixamo/Kip_Up", "mixamo_action_adventure/falling_to_roll", "mixamo/Getting_Up", "Roll"]))
+				elif _body_morph_id != "":
+					clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/falling_to_roll", "mixamo/Getting_Up", "ual2/LayToIdle", "Roll"]))
 				else:
 					clip_name = _pick_anim(ANIM_ROLL, "roll")
 				blend = 0.05
 				speed = 2.20
 				restart = (_prev_state != 14)
 			15: # AIMING
-				clip_name = _pick_anim(ANIM_AIM, "aim")
+				if _body_morph_id != "":
+					clip_name = _pick_anim(PackedStringArray(["mixamo/Fighting_Idle", "Spell_Simple_Idle", "Idle"]))
+				else:
+					clip_name = _pick_anim(ANIM_AIM, "aim")
 				blend = 0.10
 				speed = 1.0
 			4: # ATTACK (NEVER Sword_Attack_RM!)
@@ -2650,6 +2911,8 @@ func _update_glb_pose(
 	_play_glb_clip(clip_name, blend, speed, restart)
 	if _anim_player != null:
 		_anim_player.advance(maxf(delta, 0.0))
+		if _modular_v3_active and _modular_assembler != null and not _anim_player.is_inside_tree() and _current_anim != "" and _anim_player.has_animation(_current_anim):
+			_modular_assembler.apply_animation_tracks_direct(_anim_player.get_animation(_current_anim), _anim_player.current_animation_position)
 	_was_mixamo_clip_active = is_mixamo_clip(_current_anim)
 
 	var target_body_pos := Vector3.ZERO
@@ -2681,6 +2944,8 @@ func _update_glb_pose(
 		target_body_pos = _choreographer.out_body_pos
 		target_body_rot = _choreographer.out_body_rot
 		target_body_scale = _choreographer.out_body_scale
+		if _modular_v3_active and _modular_assembler != null and _choreographer.last_used_mixamo_clip and _anim_player != null and not _anim_player.is_inside_tree() and _current_anim != "" and _anim_player.has_animation(_current_anim):
+			_modular_assembler.apply_animation_tracks_direct(_anim_player.get_animation(_current_anim), _anim_player.current_animation_position)
 		if _choreographer.out_wrap_yaw_on_entry:
 			body_pivot.rotation.y = wrapf(body_pivot.rotation.y, -PI, PI)
 		body_blend = (1.0 if active_hit_kind in ["escape_backflip", "screw_spin", "screw_slide"] else 0.90) if _choreographer.out_instant_snap else clampf(delta * _choreographer.out_blend_speed, 0.0, 1.0)
@@ -2735,7 +3000,7 @@ func _update_glb_pose(
 			ik_mode_l = _choreographer.out_leg_ik_l
 			ik_mode_r = _choreographer.out_leg_ik_r
 	if human_ok:
-		var is_mixamo_floor_clip: bool = (_current_anim == "mixamo/Knocked_Down" or _current_anim == "mixamo/Getting_Up")
+		var is_mixamo_floor_clip: bool = MIXAMO_FLOOR_CLIPS.has(_current_anim)
 		if (state == 10 or _hit_reaction_kind == "downed" or _hit_reaction_kind == "screw_slide") and not is_mixamo_floor_clip:
 			body_pivot.position.y = maxf(body_pivot.position.y, 0.16)
 		elif is_on_floor and not allow_hover and not is_mixamo_floor_clip:
@@ -3272,6 +3537,8 @@ func _update_primitive_pose(
 		target_body_pos = _choreographer.out_body_pos
 		target_body_rot = _choreographer.out_body_rot
 		target_body_scale = _choreographer.out_body_scale
+		if _modular_v3_active and _modular_assembler != null and _choreographer.last_used_mixamo_clip and _anim_player != null and not _anim_player.is_inside_tree() and _current_anim != "" and _anim_player.has_animation(_current_anim):
+			_modular_assembler.apply_animation_tracks_direct(_anim_player.get_animation(_current_anim), _anim_player.current_animation_position)
 		instant_snap = _choreographer.out_instant_snap
 		blend_spd = _choreographer.out_blend_speed
 
@@ -3444,6 +3711,13 @@ func _get_gimmick_bone_local(bone_idx: int, fallback: Vector3) -> Vector3:
 	if _skeleton == null or bone_idx < 0:
 		return fallback
 	var p: Vector3 = _skeleton.get_bone_global_pose(bone_idx).origin
+	if _modular_v3_active and _modular_assembler != null:
+		var cur_n: Node = _skeleton
+		while cur_n != null and cur_n != body_pivot:
+			if cur_n is Node3D:
+				p = (cur_n as Node3D).transform * p
+			cur_n = cur_n.get_parent()
+		return p
 	if _custom_modular_active or _body_morph_id != "":
 		p = _skeleton.transform * p
 	if _glb_root != null and _glb_root != _skeleton:
@@ -3524,17 +3798,29 @@ static func _acc_provides_own_full_hair(acc_id: int) -> bool:
 	]
 
 func _set_human_body_visible(vis: bool) -> void:
-	if _glb_root:
-		_glb_root.visible = vis
-	if _face_patch_mesh_inst:
-		_face_patch_mesh_inst.visible = (vis and not _is_vroid_or_external_mesh)
+	if _modular_v3_active:
+		if _glb_root:
+			_glb_root.visible = false
+		if _modular_assembler:
+			_modular_assembler.visible = vis
+		if _face_patch_mesh_inst:
+			_face_patch_mesh_inst.visible = false
+		if style_ornament_root:
+			style_ornament_root.visible = false
+	else:
+		if _modular_assembler:
+			_modular_assembler.visible = false
+		if _glb_root:
+			_glb_root.visible = vis
+		if _face_patch_mesh_inst:
+			_face_patch_mesh_inst.visible = (vis and not _is_vroid_or_external_mesh)
+		if style_ornament_root:
+			if _custom_modular_active or _body_morph_id != "":
+				style_ornament_root.visible = (vis and not _is_vroid_or_external_mesh and _custom_wants_hair)
+			else:
+				style_ornament_root.visible = (vis and not _is_vroid_or_external_mesh and not _acc_provides_own_full_hair(_active_acc_id))
 	if head_pivot:
 		head_pivot.visible = vis
-	if style_ornament_root:
-		if _custom_modular_active or _body_morph_id != "":
-			style_ornament_root.visible = (vis and not _is_vroid_or_external_mesh and _custom_wants_hair)
-		else:
-			style_ornament_root.visible = (vis and not _is_vroid_or_external_mesh and not _acc_provides_own_full_hair(_active_acc_id))
 	if accessory_head_attach:
 		accessory_head_attach.visible = vis
 	if accessory_back_attach:
@@ -3564,10 +3850,11 @@ func _set_human_body_visible(vis: bool) -> void:
 
 func apply_accessory_visuals(acc_id: int, acc_col: Color, held_item_visual: Node3D = null) -> bool:
 	build()
-	if _custom_modular_active or _body_morph_id != "":
+	if _custom_modular_active or _body_morph_id != "" or _modular_v3_active:
 		_body_morph_id = ""
 		_body_weapon_id = BODY_MORPH.WEAPON_BARE
 		_clear_custom_modular_rig_state()
+		_restore_base_glb_rig_from_modular_v3()
 	_active_acc_id = acc_id
 	if _choreographer != null:
 		_choreographer.stance_profile = _get_lol_stance_profile(acc_id)
@@ -3721,6 +4008,8 @@ func set_awakening_form(form_id: String, accent_col: Color = Color(1.0, 0.55, 0.
 			var b_pal := BODY_MORPH.get_body_palette(_body_morph_id)
 			if not b_pal.is_empty():
 				_apply_palette_to_rig_mats(b_pal)
+			if _modular_v3_active and _modular_assembler != null:
+				_modular_toon_mats = _modular_assembler.apply_body_palette_lookdev(_body_morph_id, b_pal, _modular_assembler.get_loaded_gender() == "male")
 			return
 		if _custom_modular_active:
 			_apply_custom_clothing_palette_and_meshes(str(_custom_modular_cfg.get("top_id", "none")), str(_custom_modular_cfg.get("bottom_id", "none")))
@@ -3856,9 +4145,14 @@ func _disable_shadows_recursive(root_node: Node) -> void:
 		_disable_shadows_recursive(ch)
 
 func _apply_flash_state(active: bool) -> void:
-	var val: float = 1.0 if active else 0.0
+	var val: float = 0.22 if active else 0.0
 	for m in _toon_mats:
 		m.set_shader_parameter("flash_amount", val)
+	for mm in _modular_toon_mats:
+		if is_instance_valid(mm):
+			mm.set_shader_parameter("flash_amount", val)
+	if _modular_assembler != null:
+		_modular_assembler.set_hit_flash_amount(val)
 	for am in _awakening_fx_mats:
 		if is_instance_valid(am):
 			am.set_shader_parameter("flash_amount", val)
@@ -4035,6 +4329,9 @@ func _clear_socket_children_except(sock: Node3D, keep_node: Node = null) -> void
 			ch.queue_free()
 
 func _apply_custom_proportions_to_skeleton() -> void:
+	if _modular_v3_active and _modular_assembler != null:
+		_modular_assembler.reapply_active_body_preset_scales()
+		return
 	if _glb_root != null:
 		_glb_root.scale = _custom_body_vec
 	if _skeleton != null and not _custom_bone_scales.is_empty():
@@ -4095,6 +4392,8 @@ func apply_modular_custom_config(cfg: Dictionary, held_item_visual: Node3D = nul
 		return
 
 	var clean := CUSTOM_LAB.validate_and_sanitize_config(cfg)
+	if _modular_v3_active:
+		_restore_base_glb_rig_from_modular_v3()
 	_body_morph_id = ""
 	_body_weapon_id = BODY_MORPH.WEAPON_BARE
 	_custom_modular_active = true
@@ -4479,10 +4778,8 @@ func apply_body_morph_visuals(body_id: String, held_item_visual: Node3D = null, 
 	_custom_wants_hair = true
 	_active_acc_id = int(BODY_MORPH.get_backing_accessory_id(body_id))
 	_built_ornament_style_id = -999
-	if _choreographer != null:
-		_choreographer.stance_profile = _resolve_active_stance_profile()
-		_choreographer.body_morph_profile = _body_morph_id
 
+	var valid_held: Node3D = held_item_visual if is_instance_valid(held_item_visual) else null
 	var sockets: Dictionary = {
 		"left_hand": left_hand_attach,
 		"right_hand": right_hand_attach,
@@ -4492,15 +4789,73 @@ func apply_body_morph_visuals(body_id: String, held_item_visual: Node3D = null, 
 	}
 	_detach_pooled_accessory_nodes(sockets)
 	for sname in sockets.keys():
-		_clear_socket_children_except(sockets[sname] as Node3D, held_item_visual)
+		_clear_socket_children_except(sockets[sname] as Node3D, valid_held)
 	_clear_socket_children_except(style_ornament_root)
 	_clear_socket_children_except(left_foot_attach)
 	_clear_socket_children_except(right_foot_attach)
 
-	_configure_body_morph_proportions(body_id)
-
 	var pal := BODY_MORPH.get_body_palette(body_id)
 	_apply_palette_to_rig_mats(pal)
+
+	# Phase 3 Mainline Body Swap (P1-01): ModularAvatarAssembler v3 replaces legacy base_fighter.glb
+	if body_pivot != null:
+		if not is_instance_valid(_modular_assembler) or _modular_assembler.get_parent() != body_pivot:
+			_modular_assembler = MODULAR_ASSEMBLER.new()
+			_modular_assembler.name = "ModularAvatarV3"
+			body_pivot.add_child(_modular_assembler)
+		# Park external BoneAttachment3D sockets onto _base_skeleton before gender swap frees old mannequin
+		if _modular_v3_active and _base_skeleton != null and not _modular_assembler.can_reuse_for_body(body_id):
+			_rebind_bone_attachments_to_skeleton(_base_skeleton, false)
+		var asm_res: Dictionary = _modular_assembler.assemble_for_fighter_rig(body_id, pal)
+		if bool(asm_res.get("ok", false)):
+			var mod_skel: Skeleton3D = _modular_assembler.get_skeleton()
+			var mod_ap: AnimationPlayer = _modular_assembler.get_animation_player()
+			var skel_changed: bool = (not _modular_v3_active or _skeleton != mod_skel or (_head_bone_attach != null and _head_bone_attach.get_parent() != mod_skel))
+			_modular_v3_active = true
+			_custom_bone_scales.clear()
+			_custom_body_vec = Vector3.ONE
+			if _glb_root != null:
+				_glb_root.visible = false
+				_glb_root.scale = Vector3.ONE
+			if _face_patch_mesh_inst != null:
+				_face_patch_mesh_inst.visible = false
+			if style_ornament_root != null:
+				style_ornament_root.visible = false
+			_modular_assembler.visible = (not _awakening_hide_human and not _awakening_replace_human)
+			_skeleton = mod_skel
+			_anim_player = mod_ap
+			_modular_toon_mats = _modular_assembler.get_active_toon_materials()
+			if skel_changed:
+				_rebind_bone_attachments_to_skeleton(_skeleton, true)
+				_refresh_bound_skeleton_caches()
+			if _choreographer != null:
+				_choreographer.stance_profile = _resolve_active_stance_profile()
+				_choreographer.body_morph_profile = _body_morph_id
+			if _invincible_alpha_last < 0.999:
+				set_invincible_alpha(_invincible_alpha_last)
+			if _hit_flash_timer > 0.0:
+				_apply_flash_state(true)
+
+			# Mount shared 3D weapons cleanly on 5-finger hand sockets (bare_fist leaves 5 fingers 100% exposed!)
+			if clean_w == BODY_MORPH.WEAPON_GLOVES:
+				_build_body_shared_boxing_gloves(body_id)
+			elif clean_w == BODY_MORPH.WEAPON_SWORD:
+				_build_body_shared_blade_sword(body_id)
+
+			_cached_weapon_tip_z = _collect_max_local_z(right_hand_attach, Transform3D.IDENTITY) if right_hand_attach != null else 0.24
+			_cached_left_weapon_tip_z = _collect_max_local_z(left_hand_attach, Transform3D.IDENTITY) if left_hand_attach != null else 0.24
+			for sock_v3: Node3D in [accessory_head_attach, accessory_back_attach, accessory_torso_attach, left_hand_attach, right_hand_attach, left_foot_attach, right_foot_attach]:
+				if is_instance_valid(sock_v3):
+					_apply_lookdev_to_subtree(sock_v3, pal, valid_held, sock_v3.name)
+					_disable_shadows_recursive(sock_v3)
+			_sync_bone_attachments()
+			return
+
+	# Fallback path ONLY if modular v3 GLBs are missing on disk
+	if _choreographer != null:
+		_choreographer.stance_profile = _resolve_active_stance_profile()
+		_choreographer.body_morph_profile = _body_morph_id
+	_configure_body_morph_proportions(body_id)
 
 	var face_path := "res://assets/textures/char/custom_face_scar_sharp.png" if body_id == BODY_MORPH.BODY_AGILE else "res://assets/textures/char/custom_face_basic.png"
 	if _face_patch_mesh_inst != null:
@@ -4509,7 +4864,6 @@ func apply_body_morph_visuals(body_id: String, held_item_visual: Node3D = null, 
 		_face_patch_mesh_inst.visible = not _is_vroid_or_external_mesh
 		_face_patch_mesh_inst.material_override = RIG_BUILDER.get_cached_face_mat(face_path)
 
-	# Clean martial hair (zero capes, zero giant hats, zero bald spots!)
 	if style_ornament_root != null:
 		style_ornament_root.visible = not _is_vroid_or_external_mesh
 		var h_col: Color = pal.get("hair", Color(0.10, 0.11, 0.16)) as Color
@@ -4518,138 +4872,6 @@ func apply_body_morph_visuals(body_id: String, held_item_visual: Node3D = null, 
 		hair_m.set_shader_parameter("hair_angel_ring_strength", 0.34)
 		_build_custom_spiky_hair(style_ornament_root, hair_m, true)
 
-	match body_id:
-		BODY_MORPH.BODY_AGILE:
-			# Skinny nimble fighter (홀쭉 날렵이): sleek cyan athletic wrist/ankle wraps + trailing twin cyan speed-scarf ribbons!
-			var wrap_m := RIG_BUILDER.make_toon_mat(Color(0.10, 0.14, 0.22), Color(0.32, 0.90, 1.0), 0.24, 0.012)
-			var cyan_m := RIG_BUILDER.make_glow_mat(Color(0.24, 0.92, 1.0), 1.7, 0.92, 0.0)
-			var scarf_m := RIG_BUILDER.make_toon_mat(Color(0.14, 0.78, 0.98), Color(0.55, 0.98, 1.0), 0.34, 0.013)
-			if clean_w == BODY_MORPH.WEAPON_BARE:
-				for hand_sock: Node3D in [left_hand_attach, right_hand_attach]:
-					if hand_sock == null:
-						continue
-					var w_root := Node3D.new()
-					w_root.name = "BodyAgileWrap"
-					hand_sock.add_child(w_root)
-					RIG_BUILDER.add_cyl(w_root, 0.060, 0.054, 0.125, Vector3(0.0, -0.075, -0.008), wrap_m, Vector3.ZERO, 12)
-					RIG_BUILDER.add_cyl(w_root, 0.064, 0.064, 0.022, Vector3(0.0, -0.042, -0.006), cyan_m, Vector3.ZERO, 12)
-			for foot_sock: Node3D in [left_foot_attach, right_foot_attach]:
-				if foot_sock == null:
-					continue
-				var fw := Node3D.new()
-				fw.name = "BodyAgileAnkleWrap"
-				foot_sock.add_child(fw)
-				RIG_BUILDER.add_cyl(fw, 0.058, 0.054, 0.11, Vector3(0.0, -0.07, -0.01), cyan_m, Vector3(90.0, 0.0, 0.0), 10)
-			if accessory_torso_attach != null:
-				var neck_ring := Node3D.new()
-				neck_ring.name = "BodyAgileScarfCollar"
-				accessory_torso_attach.add_child(neck_ring)
-				RIG_BUILDER.add_mesh(neck_ring, RIG_BUILDER.build_band_ring(0.145, 0.132, 0.068, 0.014, 18), scarf_m, Vector3(0.0, 0.425, 0.0))
-			if accessory_back_attach != null:
-				var sc_root := Node3D.new()
-				sc_root.name = "BodyAgileSpeedScarf"
-				accessory_back_attach.add_child(sc_root)
-				_add_box(sc_root, Vector3(0.095, 0.62, 0.018), Vector3(-0.07, -0.18, -0.12), scarf_m, Vector3(24.0, 0.0, -10.0))
-				_add_box(sc_root, Vector3(0.078, 0.50, 0.016), Vector3(0.08, -0.14, -0.10), cyan_m, Vector3(18.0, 0.0, 12.0))
-
-		BODY_MORPH.BODY_BALANCED:
-			# Bare-chest UFC MMA Fighter (진짜 UFC 파이터 평범이!): red open-finger MMA gloves + black/red/gold UFC shorts waistband + white ankle tape!
-			var crimson_m := RIG_BUILDER.make_toon_mat(Color(0.84, 0.11, 0.14), Color(1.0, 0.44, 0.32), 0.28, 0.013)
-			var cuff_m := RIG_BUILDER.make_toon_mat(Color(0.10, 0.11, 0.15), Color(0.32, 0.36, 0.46), 0.22, 0.012)
-			var tape_m := RIG_BUILDER.make_toon_mat(Color(0.95, 0.94, 0.90), Color(1.0, 1.0, 0.98), 0.16, 0.010)
-			var gold_m := RIG_BUILDER.make_metal_mat(Color(0.96, 0.78, 0.22), 0.88, 0.20, Color(-1.0, 0.0, 0.0), 0.0, 0.008)
-			if clean_w == BODY_MORPH.WEAPON_BARE:
-				for hand_sock: Node3D in [left_hand_attach, right_hand_attach]:
-					if hand_sock == null:
-						continue
-					var g_root := Node3D.new()
-					g_root.name = "BodyBalancedUFCGlove"
-					hand_sock.add_child(g_root)
-					# Iconic red padded UFC MMA glove over knuckles + black velcro wrist strap
-					_add_box(g_root, Vector3(0.118, 0.104, 0.096), Vector3(0.0, 0.006, 0.016), crimson_m)
-					_add_box(g_root, Vector3(0.102, 0.036, 0.030), Vector3(0.0, 0.042, 0.056), tape_m)
-					RIG_BUILDER.add_cyl(g_root, 0.068, 0.060, 0.132, Vector3(0.0, -0.090, -0.010), cuff_m, Vector3.ZERO, 14)
-					RIG_BUILDER.add_cyl(g_root, 0.072, 0.072, 0.024, Vector3(0.0, -0.065, -0.008), crimson_m, Vector3.ZERO, 14)
-			for foot_sock: Node3D in [left_foot_attach, right_foot_attach]:
-				if foot_sock == null:
-					continue
-				# Classic white Muay-Thai / UFC ankle wrap tape
-				var at_root := Node3D.new()
-				at_root.name = "BodyBalancedUFCAnkleTape"
-				foot_sock.add_child(at_root)
-				RIG_BUILDER.add_cyl(at_root, 0.062, 0.058, 0.125, Vector3(0.0, -0.068, -0.012), tape_m, Vector3(90.0, 0.0, 0.0), 12)
-				RIG_BUILDER.add_cyl(at_root, 0.064, 0.064, 0.020, Vector3(0.0, -0.022, -0.006), crimson_m, Vector3(90.0, 0.0, 0.0), 12)
-			if accessory_torso_attach != null:
-				# Crisp UFC fight-shorts black/red/gold waistband right at waist
-				var ufc_w := Node3D.new()
-				ufc_w.name = "BodyBalancedUFCWaistband"
-				accessory_torso_attach.add_child(ufc_w)
-				RIG_BUILDER.add_mesh(ufc_w, RIG_BUILDER.build_band_ring(0.178, 0.170, 0.068, 0.012, 22), cuff_m, Vector3(0.0, 0.022, 0.0))
-				RIG_BUILDER.add_mesh(ufc_w, RIG_BUILDER.build_band_ring(0.184, 0.178, 0.024, 0.010, 22), crimson_m, Vector3(0.0, 0.036, 0.0))
-				_add_box(ufc_w, Vector3(0.072, 0.044, 0.022), Vector3(0.0, 0.034, 0.178), gold_m)
-
-		BODY_MORPH.BODY_HEAVY:
-			# Unmistakable Big-Belly Heavyweight Bruiser (진짜 좆돼지 뚱이!): sculpted 3D round belly + barrel chest + thick sumo/berserker belt + iron wraps!
-			var skin_col: Color = pal.get("skin", Color(0.92, 0.72, 0.56)) as Color
-			var belly_skin_m := RIG_BUILDER.make_toon_mat(skin_col, skin_col.lightened(0.24), 0.18, 0.015)
-			belly_skin_m.set_shader_parameter("material_surface_type", HERO_COLOR_SCRIPT.SURFACE_SKIN)
-			belly_skin_m.set_shader_parameter("sss_strength", 0.24)
-			var belt_m := RIG_BUILDER.make_toon_mat(Color(0.12, 0.10, 0.10), Color(0.36, 0.30, 0.26), 0.24, 0.015)
-			var iron_m := RIG_BUILDER.make_metal_mat(Color(0.26, 0.22, 0.20), 0.78, 0.28, Color(-1.0, 0.0, 0.0), 0.0, 0.012)
-			var amber_m := RIG_BUILDER.make_toon_mat(Color(0.92, 0.54, 0.12), Color(1.0, 0.82, 0.34), 0.28, 0.013)
-			var gold_m := RIG_BUILDER.make_metal_mat(Color(0.98, 0.78, 0.20), 0.88, 0.20, Color(-1.0, 0.0, 0.0), 0.0, 0.010)
-			if accessory_torso_attach != null:
-				var fat_root := Node3D.new()
-				fat_root.name = "BodyHeavyBigBelly"
-				accessory_torso_attach.add_child(fat_root)
-				# Sculpted protruding round beer-belly + thick flanks + broad barrel chest (blended in skin toon shader!)
-				var belly_mesh := SphereMesh.new()
-				belly_mesh.radius = 0.25
-				belly_mesh.height = 0.50
-				belly_mesh.radial_segments = 18
-				belly_mesh.rings = 12
-				var belly_mi := MeshInstance3D.new()
-				belly_mi.mesh = belly_mesh
-				belly_mi.material_override = belly_skin_m
-				belly_mi.position = Vector3(0.0, 0.075, 0.115)
-				belly_mi.scale = Vector3(1.16, 0.96, 1.08)
-				fat_root.add_child(belly_mi)
-				# Broad barrel chest / heavy pectorals
-				var chest_mi := MeshInstance3D.new()
-				chest_mi.mesh = belly_mesh
-				chest_mi.material_override = belly_skin_m
-				chest_mi.position = Vector3(0.0, 0.265, 0.055)
-				chest_mi.scale = Vector3(1.12, 0.72, 0.82)
-				fat_root.add_child(chest_mi)
-				# Thick left/right flanks (unmistakable wide chubby silhouette from front & back!)
-				for sx in [-1.0, 1.0]:
-					var flank_mi := MeshInstance3D.new()
-					flank_mi.mesh = belly_mesh
-					flank_mi.material_override = belly_skin_m
-					flank_mi.position = Vector3(sx * 0.145, 0.105, 0.015)
-					flank_mi.scale = Vector3(0.68, 0.78, 0.78)
-					fat_root.add_child(flank_mi)
-				# Snug elliptical lower-belly sumo/berserker waist belt + flush gold buckle (zero pancake overhang when upside down!)
-				var belt_main := RIG_BUILDER.add_mesh(fat_root, RIG_BUILDER.build_band_ring(0.242, 0.232, 0.076, 0.014, 22), belt_m, Vector3(0.0, -0.004, 0.068))
-				belt_main.scale = Vector3(1.08, 1.0, 0.94)
-				var belt_trim := RIG_BUILDER.add_mesh(fat_root, RIG_BUILDER.build_band_ring(0.248, 0.239, 0.024, 0.010, 22), amber_m, Vector3(0.0, -0.002, 0.068))
-				belt_trim.scale = Vector3(1.08, 1.0, 0.94)
-				_add_box(fat_root, Vector3(0.106, 0.070, 0.028), Vector3(0.0, -0.002, 0.296), gold_m)
-			if clean_w == BODY_MORPH.WEAPON_BARE:
-				for hand_sock: Node3D in [left_hand_attach, right_hand_attach]:
-					if hand_sock == null:
-						continue
-					var hg_root := Node3D.new()
-					hg_root.name = "BodyHeavyGauntlet"
-					hand_sock.add_child(hg_root)
-					_add_box(hg_root, Vector3(0.120, 0.104, 0.098), Vector3(0.0, 0.008, 0.014), amber_m)
-					_add_box(hg_root, Vector3(0.102, 0.038, 0.030), Vector3(0.0, 0.038, 0.056), iron_m)
-					RIG_BUILDER.add_cyl(hg_root, 0.072, 0.066, 0.120, Vector3(0.0, -0.080, -0.008), iron_m, Vector3.ZERO, 12)
-					for ki in 3:
-						var kx: float = lerpf(-0.034, 0.034, float(ki) / 2.0)
-						RIG_BUILDER.add_sphere(hg_root, 0.016, Vector3(kx, 0.040, 0.064), gold_m)
-
-	# Wave 21: Shared 3D Weapons across ALL 3 Bodies (Exact same Boxing Gloves or Blade Sword wielded 3 different ways!)
 	if clean_w == BODY_MORPH.WEAPON_GLOVES:
 		_build_body_shared_boxing_gloves(body_id)
 	elif clean_w == BODY_MORPH.WEAPON_SWORD:
@@ -4670,7 +4892,11 @@ func _build_body_shared_boxing_gloves(body_id: String) -> void:
 	var cuff_white := RIG_BUILDER.make_toon_mat(Color(0.96, 0.95, 0.92), Color(1.0, 1.0, 0.98), 0.18, 0.012)
 	var accent_col := Color(0.24, 0.92, 1.0) if body_id == BODY_MORPH.BODY_AGILE else (Color(1.0, 0.66, 0.14) if body_id == BODY_MORPH.BODY_HEAVY else Color(0.98, 0.80, 0.22))
 	var trim_m := RIG_BUILDER.make_metal_mat(accent_col, 0.88, 0.22, Color(-1.0, 0.0, 0.0), 0.0, 0.010)
-	var g_scale_vec := Vector3(1.18, 0.98, 1.18) if body_id == BODY_MORPH.BODY_AGILE else (Vector3(0.92, 1.20, 0.92) if body_id == BODY_MORPH.BODY_HEAVY else Vector3(1.08, 1.08, 1.08))
+	var g_scale_vec: Vector3
+	if _modular_v3_active:
+		g_scale_vec = Vector3.ONE * (1.04 if body_id == BODY_MORPH.BODY_AGILE else (0.94 if body_id == BODY_MORPH.BODY_HEAVY else 1.00))
+	else:
+		g_scale_vec = Vector3(1.18, 0.98, 1.18) if body_id == BODY_MORPH.BODY_AGILE else (Vector3(0.92, 1.20, 0.92) if body_id == BODY_MORPH.BODY_HEAVY else Vector3(1.08, 1.08, 1.08))
 	var glove_sphere := SphereMesh.new()
 	glove_sphere.radius = 0.118
 	glove_sphere.height = 0.236
@@ -4715,19 +4941,23 @@ func _build_body_shared_blade_sword(body_id: String) -> void:
 	var wrap_m := RIG_BUILDER.make_toon_mat(Color(0.14, 0.15, 0.20), Color(0.40, 0.45, 0.56), 0.20, 0.011)
 	var accent_col := Color(0.24, 0.92, 1.0) if body_id == BODY_MORPH.BODY_AGILE else (Color(1.0, 0.62, 0.14) if body_id == BODY_MORPH.BODY_HEAVY else Color(0.98, 0.34, 0.24))
 	var trim_m := RIG_BUILDER.make_metal_mat(accent_col, 0.88, 0.20, Color(-1.0, 0.0, 0.0), 0.0, 0.009)
-	for hand_sock: Node3D in [left_hand_attach, right_hand_attach]:
-		if hand_sock == null:
-			continue
-		var sw_tape := Node3D.new()
-		sw_tape.name = "BodySharedSwordWristWrap"
-		hand_sock.add_child(sw_tape)
-		RIG_BUILDER.add_cyl(sw_tape, 0.060, 0.056, 0.11, Vector3(0.0, -0.080, -0.008), wrap_m, Vector3.ZERO, 12)
-		RIG_BUILDER.add_cyl(sw_tape, 0.064, 0.064, 0.020, Vector3(0.0, -0.052, -0.008), trim_m, Vector3.ZERO, 12)
+	if not _modular_v3_active:
+		for hand_sock: Node3D in [left_hand_attach, right_hand_attach]:
+			if hand_sock == null:
+				continue
+			var sw_tape := Node3D.new()
+			sw_tape.name = "BodySharedSwordWristWrap"
+			hand_sock.add_child(sw_tape)
+			RIG_BUILDER.add_cyl(sw_tape, 0.060, 0.056, 0.11, Vector3(0.0, -0.080, -0.008), wrap_m, Vector3.ZERO, 12)
+			RIG_BUILDER.add_cyl(sw_tape, 0.064, 0.064, 0.020, Vector3(0.0, -0.052, -0.008), trim_m, Vector3.ZERO, 12)
 	if right_hand_attach != null:
 		var sw_root := Node3D.new()
 		sw_root.name = "BodySharedBladeSword"
-		# Counter-scale non-uniform body rig XZ so the exact same sword never stretches thin on Heavy or tiny on Agile!
-		var sw_scale_vec := Vector3(1.18, 0.94, 1.12) if body_id == BODY_MORPH.BODY_AGILE else (Vector3(1.06, 1.24, 0.88) if body_id == BODY_MORPH.BODY_HEAVY else Vector3(0.98, 1.00, 0.94))
+		var sw_scale_vec: Vector3
+		if _modular_v3_active:
+			sw_scale_vec = Vector3.ONE * (1.05 if body_id == BODY_MORPH.BODY_AGILE else (0.94 if body_id == BODY_MORPH.BODY_HEAVY else 1.00))
+		else:
+			sw_scale_vec = Vector3(1.18, 0.94, 1.12) if body_id == BODY_MORPH.BODY_AGILE else (Vector3(1.06, 1.24, 0.88) if body_id == BODY_MORPH.BODY_HEAVY else Vector3(0.98, 1.00, 0.94))
 		sw_root.scale = sw_scale_vec
 		right_hand_attach.add_child(sw_root)
 		var saber_glb := RIG_BUILDER.instantiate_weapon_glb("res://assets/models/weapons/sword_gryphon_saber.glb", true, Color(0.96, 0.98, 1.0))

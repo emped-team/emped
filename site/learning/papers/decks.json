@@ -1,7 +1,7 @@
 {
   "track": "papers",
   "version": 2,
-  "updated_at": "2026-12-04 06:30 KST",
+  "updated_at": "2026-12-04 12:30 KST",
   "items": [
     {
       "id": "paper-a1-attention",
@@ -149,7 +149,7 @@
           "is_summary": true
         }
       ],
-      "prev_id": "harness-h6-deadcode-dual-audit"
+      "prev_id": "harness-h6b-profile-isolation-gates"
     },
     {
       "id": "paper-a2-cot-react",

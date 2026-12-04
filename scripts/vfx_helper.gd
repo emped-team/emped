@@ -85,6 +85,7 @@ static var _haki_bolt_caches: Array[ArrayMesh] = []
 static var _amaterasu_ribbon_caches: Array[ArrayMesh] = []
 static var _quake_air_crack_core_cache: ArrayMesh = null
 static var _quake_air_crack_ink_cache: ArrayMesh = null
+static var _martial_whip_ribbon_cache: ArrayMesh = null
 static var _prim_mesh_cache: Dictionary = {}
 static var _static_mat_cache: Dictionary = {}
 static var _template_shader_cache: Dictionary = {}
@@ -127,6 +128,8 @@ static var _pool_light_beam: Array[Dictionary] = []
 static var _pool_final_spark: Array[Dictionary] = []
 static var _pool_room_dome: Array[Dictionary] = []
 static var _pool_quake_crack: Array[Dictionary] = []
+static var _pool_martial_contact: Array[Dictionary] = []
+static var _pool_martial_whip: Array[Dictionary] = []
 
 static var _impact_overlay_layer: CanvasLayer = null
 static var _impact_overlay_rect: ColorRect = null
@@ -196,6 +199,8 @@ static func cleanup_pools(from_tree_exit: bool = false) -> void:
 	_free_pool_list(_pool_final_spark, "root", from_tree_exit)
 	_free_pool_list(_pool_room_dome, "root", from_tree_exit)
 	_free_pool_list(_pool_quake_crack, "root", from_tree_exit)
+	_free_pool_list(_pool_martial_contact, "root", from_tree_exit)
+	_free_pool_list(_pool_martial_whip, "root", from_tree_exit)
 	_static_mat_cache.clear()
 	if _impact_overlay_tween != null and _impact_overlay_tween.is_valid():
 		_impact_overlay_tween.kill()
@@ -349,6 +354,7 @@ static func prewarm(parent: Node) -> void:
 	var _q := _get_unit_quad()
 	var _pl := _get_unit_plane()
 	var _sr := _get_slash_ribbon_mesh()
+	var _mw := _get_martial_whip_ribbon_mesh()
 	var _hr := _get_helix_ribbon_mesh()
 	var _fp := _get_flame_plume_mesh()
 	var _tf := _get_tornado_funnel_mesh()
@@ -369,6 +375,10 @@ static func prewarm(parent: Node) -> void:
 			_pool_slash.append(_create_slash_entry())
 		if _pool_ring.size() < 12:
 			_pool_ring.append(_create_ring_entry())
+		if _pool_martial_contact.size() < 8:
+			_pool_martial_contact.append(_create_martial_contact_entry())
+		if _pool_martial_whip.size() < 8:
+			_pool_martial_whip.append(_create_martial_whip_entry())
 	for _k in 6:
 		if _pool_dust.size() < 6:
 			_pool_dust.append(_create_dust_entry())
@@ -5878,3 +5888,287 @@ static func spawn_bounce_ring(parent: Node, world_pos: Vector3, color: Color = C
 	spawn_shockwave_ring_exact(parent, floor_p, color, radius, 0.28)
 	spawn_shockwave_ring_exact(parent, floor_p + Vector3(0.0, 0.12, 0.0), Color(1.0, 0.90, 0.38), radius * 0.62, 0.22)
 	spawn_hit_sparks(parent, floor_p + Vector3(0.0, 0.24, 0.0), color.lightened(0.28), 7, 2.2, 0.24, Vector3.UP)
+
+
+# ==============================================================================
+# Wave 3.3B (0824_P0 §2-①): Crisp Martial Physical Contact Impact & Whisper-Thin Air Whip
+# Zero giant cartoon starburst quads — keeps fist/foot contact & body silhouettes 100% readable!
+# ==============================================================================
+
+static func _get_martial_whip_ribbon_mesh() -> ArrayMesh:
+	if _martial_whip_ribbon_cache != null:
+		return _martial_whip_ribbon_cache
+	# Razor-thin 18-segment crescent air-shear ribbon (outer_r=1.0, inner_r=0.86 -> >80% thinner than elemental slash!)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var segs := 18
+	var inner_r := 0.86
+	var outer_r := 1.00
+	var half_arc := deg_to_rad(38.0)
+	for i in segs:
+		var t0 := float(i) / float(segs)
+		var t1 := float(i + 1) / float(segs)
+		var a0 := lerpf(-half_arc, half_arc, t0)
+		var a1 := lerpf(-half_arc, half_arc, t1)
+		var pinch0 := sin(t0 * PI)
+		var pinch1 := sin(t1 * PI)
+		var r_in0 := lerpf(outer_r, inner_r, pinch0)
+		var r_in1 := lerpf(outer_r, inner_r, pinch1)
+
+		var p0_in := Vector3(sin(a0) * r_in0, 0.0, -cos(a0) * r_in0)
+		var p0_out := Vector3(sin(a0) * outer_r, 0.0, -cos(a0) * outer_r)
+		var p1_in := Vector3(sin(a1) * r_in1, 0.0, -cos(a1) * r_in1)
+		var p1_out := Vector3(sin(a1) * outer_r, 0.0, -cos(a1) * outer_r)
+
+		st.set_uv(Vector2(t0, 0.0)); st.add_vertex(p0_in)
+		st.set_uv(Vector2(t0, 1.0)); st.add_vertex(p0_out)
+		st.set_uv(Vector2(t1, 1.0)); st.add_vertex(p1_out)
+
+		st.set_uv(Vector2(t0, 0.0)); st.add_vertex(p0_in)
+		st.set_uv(Vector2(t1, 1.0)); st.add_vertex(p1_out)
+		st.set_uv(Vector2(t1, 0.0)); st.add_vertex(p1_in)
+	st.generate_normals()
+	_martial_whip_ribbon_cache = st.commit()
+	return _martial_whip_ribbon_cache
+
+
+static func _create_martial_contact_entry() -> Dictionary:
+	var root := Node3D.new()
+	root.name = "MartialContactImpact"
+	var ring_mat := StandardMaterial3D.new()
+	ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ring_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ring_mat.blend_mode = BaseMaterial3D.BLEND_MODE_MIX
+	ring_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	ring_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	ring_mat.albedo_color = Color(1.0, 0.94, 0.84, 0.72)
+	var ring := _make_vfx_mesh(_get_unit_torus_thin(), ring_mat)
+	root.add_child(ring)
+
+	var line_mat := StandardMaterial3D.new()
+	line_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	line_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	line_mat.blend_mode = BaseMaterial3D.BLEND_MODE_MIX
+	line_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	line_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	line_mat.albedo_color = Color(1.0, 0.96, 0.88, 0.84)
+
+	var pivots: Array[Node3D] = []
+	var streaks: Array[MeshInstance3D] = []
+	var streak_mesh := _get_spark_streak_mesh()
+	for _i in 3:
+		var piv := Node3D.new()
+		var sm := _make_vfx_mesh(streak_mesh, line_mat)
+		sm.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+		piv.add_child(sm)
+		root.add_child(piv)
+		pivots.append(piv)
+		streaks.append(sm)
+
+	return {
+		"root": root,
+		"ring": ring,
+		"ring_mat": ring_mat,
+		"line_mat": line_mat,
+		"pivots": pivots,
+		"streaks": streaks,
+		"dirs": [],
+		"dists": PackedFloat32Array(),
+		"line_count": 2,
+		"start_r": 0.08,
+		"end_r": 0.25,
+		"ring_a0": 0.68,
+		"line_len": 0.18,
+	}
+
+
+static func _tick_martial_contact(v: float, entry: Dictionary) -> void:
+	var ease_r := 1.0 - pow(1.0 - v, 3.0)
+	var start_r := float(entry["start_r"])
+	var cur_r := lerpf(start_r, float(entry["end_r"]), ease_r)
+	var ring: MeshInstance3D = entry["ring"]
+	ring.scale = Vector3(cur_r, lerpf(0.028, 0.009, v), cur_r)
+	var ring_mat: StandardMaterial3D = entry["ring_mat"]
+	ring_mat.albedo_color.a = float(entry["ring_a0"]) * (1.0 - smoothstep(0.10, 1.0, v))
+
+	var ease_spk := 1.0 - pow(1.0 - v, 3.2)
+	var base_len := float(entry["line_len"])
+	var cross_w := lerpf(0.14, 0.035, v)
+	var cur_len := lerpf(base_len, base_len * 0.24, v)
+	var inner_gap := start_r * 0.92
+	var pivots: Array = entry["pivots"]
+	var streaks: Array = entry["streaks"]
+	var dirs: Array = entry["dirs"]
+	var dists: PackedFloat32Array = entry["dists"]
+	var cnt := int(entry["line_count"])
+	for i in cnt:
+		var piv: Node3D = pivots[i]
+		var sm: MeshInstance3D = streaks[i]
+		piv.position = (dirs[i] as Vector3) * lerpf(inner_gap, dists[i], ease_spk)
+		sm.scale = Vector3(cross_w, cur_len, cross_w)
+	var line_mat: StandardMaterial3D = entry["line_mat"]
+	line_mat.albedo_color.a = 0.84 * (1.0 - smoothstep(0.18, 1.0, v))
+
+
+static func spawn_martial_contact_impact(
+	parent: Node,
+	contact_pos: Vector3,
+	hit_dir: Vector3,
+	is_heavy: bool = false,
+	tint: Color = Color(1.0, 0.92, 0.78)
+) -> void:
+	if not _can_spawn_vfx(parent):
+		return
+	_ensure_pool_janitor(parent)
+
+	var hd := hit_dir.normalized() if hit_dir.length_squared() > 0.0001 else Vector3.FORWARD
+	var entry: Dictionary = _pop_pool_entry(_pool_martial_contact, "root", Callable(VfxHelper, "_create_martial_contact_entry"))
+	var root: Node3D = entry["root"]
+	var ring: MeshInstance3D = entry["ring"]
+	var ring_mat: StandardMaterial3D = entry["ring_mat"]
+	var line_mat: StandardMaterial3D = entry["line_mat"]
+	var pivots: Array = entry["pivots"]
+	var streaks: Array = entry["streaks"]
+
+	_attach_or_show_pooled(root, parent, entry)
+	root.global_position = contact_pos
+	root.rotation = Vector3.ZERO
+	root.scale = Vector3.ONE
+
+	# Crisp martial contact shock ring strictly within 0.22..0.38m radius, oriented on contact plane
+	var target_r := 0.35 if is_heavy else 0.24
+	var start_r := target_r * 0.36
+	entry["start_r"] = start_r
+	entry["end_r"] = target_r
+	var ring_a0 := 0.74 if is_heavy else 0.62
+	entry["ring_a0"] = ring_a0
+	var ring_col := tint.lerp(Color(1.0, 0.97, 0.92), 0.35)
+	ring_mat.albedo_color = Color(ring_col.r, ring_col.g, ring_col.b, ring_a0)
+	if hd.dot(Vector3.UP) > 0.995:
+		ring.basis = Basis.IDENTITY
+	elif hd.dot(Vector3.UP) < -0.995:
+		ring.basis = Basis(Vector3.RIGHT, PI)
+	else:
+		ring.basis = Basis(Quaternion(Vector3.UP, hd))
+	ring.scale = Vector3(start_r, 0.028, start_r)
+
+	# 2-3 asymmetric micro strike needles (<= 25% of legacy starburst spark size, 0.08..0.12s duration)
+	var line_cnt := 3 if is_heavy else 2
+	entry["line_count"] = line_cnt
+	var line_len := 0.17 if is_heavy else 0.12
+	entry["line_len"] = line_len
+	var needle_col := tint.lightened(0.28)
+	line_mat.albedo_color = Color(needle_col.r, needle_col.g, needle_col.b, 0.84)
+
+	var basis_up := Vector3.UP if absf(hd.y) < 0.92 else Vector3.RIGHT
+	var tangent := hd.cross(basis_up).normalized()
+	var bitangent := hd.cross(tangent).normalized()
+	var dirs: Array = []
+	var dists := PackedFloat32Array()
+	var base_ang := randf_range(-PI, PI)
+	var asym_steps: Array[float] = [0.0, 2.38, 4.15]
+	for i in 3:
+		var piv: Node3D = pivots[i]
+		if i >= line_cnt:
+			piv.visible = false
+			continue
+		piv.visible = true
+		piv.position = Vector3.ZERO
+		piv.scale = Vector3.ONE
+		var sm: MeshInstance3D = streaks[i]
+		sm.scale = Vector3(0.14, line_len, 0.14)
+		var ang := base_ang + asym_steps[i] + randf_range(-0.20, 0.20)
+		var radial := tangent * cos(ang) + bitangent * sin(ang)
+		var sdir := (radial * 0.90 + hd * randf_range(0.18, 0.42)).normalized()
+		var up := Vector3.UP if absf(sdir.y) < 0.92 else Vector3.RIGHT
+		piv.look_at(contact_pos + sdir, up)
+		dirs.append(sdir)
+		dists.append(randf_range(0.32, 0.44) if is_heavy else randf_range(0.22, 0.31))
+	entry["dirs"] = dirs
+	entry["dists"] = dists
+
+	var dur := 0.115 if is_heavy else 0.090
+	var tw := root.create_tween()
+	entry["_tw"] = tw
+	tw.tween_method(Callable(VfxHelper, "_tick_martial_contact").bind(entry), 0.0, 1.0, dur)
+	tw.tween_callback(Callable(VfxHelper, "_recycle_parked_entry").bind(root, _pool_martial_contact, entry, 20))
+
+
+static func _create_martial_whip_entry() -> Dictionary:
+	var root := Node3D.new()
+	root.name = "MartialLimbWhip"
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_MIX
+	mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.albedo_color = Color(0.90, 0.98, 1.0, 0.18)
+	var arc := _make_vfx_mesh(_get_martial_whip_ribbon_mesh(), mat)
+	root.add_child(arc)
+	return {
+		"root": root,
+		"arc": arc,
+		"mat": mat,
+		"start_r": 0.20,
+		"end_r": 0.38,
+		"alpha0": 0.18,
+	}
+
+
+static func _tick_martial_whip(v: float, entry: Dictionary) -> void:
+	var ease_s := 1.0 - pow(1.0 - v, 2.8)
+	var r := lerpf(float(entry["start_r"]), float(entry["end_r"]), ease_s)
+	var arc: MeshInstance3D = entry["arc"]
+	arc.scale = Vector3(r, 1.0, r)
+	arc.rotation_degrees.y = lerpf(-26.0, 30.0, ease_s)
+	var mat: StandardMaterial3D = entry["mat"]
+	mat.albedo_color.a = minf(0.22, float(entry["alpha0"]) * (1.0 - smoothstep(0.20, 1.0, v)))
+
+
+static func spawn_martial_limb_whip(
+	parent: Node,
+	origin_pos: Vector3,
+	dir: Vector3,
+	reach_len: float,
+	tilt_deg: float = 12.0,
+	is_heavy: bool = false
+) -> void:
+	if not _can_spawn_vfx(parent):
+		return
+	_ensure_pool_janitor(parent)
+
+	var entry: Dictionary = _pop_pool_entry(_pool_martial_whip, "root", Callable(VfxHelper, "_create_martial_whip_entry"))
+	var root: Node3D = entry["root"]
+	var arc: MeshInstance3D = entry["arc"]
+	var mat: StandardMaterial3D = entry["mat"]
+
+	_attach_or_show_pooled(root, parent, entry)
+	root.global_position = origin_pos
+	root.rotation = Vector3.ZERO
+	root.scale = Vector3.ONE
+
+	var d_vec := dir if dir.length_squared() > 0.0001 else Vector3.FORWARD
+	var d_norm := d_vec.normalized()
+	var up := Vector3.UP if absf(d_norm.y) < 0.94 else Vector3.RIGHT
+	root.look_at(origin_pos + d_norm, up)
+	root.rotate_object_local(Vector3.FORWARD, deg_to_rad(tilt_deg))
+
+	# >=75% reduced size & thickness vs elemental slash arcs + alpha strictly <= 0.22!
+	var end_r := clampf(maxf(reach_len, 0.8) * (0.25 if is_heavy else 0.21), 0.24, 0.48 if is_heavy else 0.38)
+	var start_r := end_r * 0.62
+	var alpha0 := 0.20 if is_heavy else 0.16
+	entry["start_r"] = start_r
+	entry["end_r"] = end_r
+	entry["alpha0"] = alpha0
+
+	var air_col := Color(0.86, 0.97, 1.0, alpha0) if is_heavy else Color(0.92, 0.98, 1.0, alpha0)
+	mat.albedo_color = air_col
+	arc.scale = Vector3(start_r, 1.0, start_r)
+	arc.rotation_degrees = Vector3(0.0, -26.0, 0.0)
+
+	var dur := 0.135 if is_heavy else 0.105
+	var tw := root.create_tween()
+	entry["_tw"] = tw
+	tw.tween_method(Callable(VfxHelper, "_tick_martial_whip").bind(entry), 0.0, 1.0, dur)
+	tw.tween_callback(Callable(VfxHelper, "_recycle_parked_entry").bind(root, _pool_martial_whip, entry, 20))

@@ -1,4 +1,4 @@
-# BioForge × HeroCraft `[AX Team]` Pre-Flight Hook & 재발 방지 가드레일 정본 프로토콜 (`AX_PREFLIGHT_HOOK.md` v1.0)
+# BioForge × HeroCraft `[AX Team]` Pre-Flight Hook & 재발 방지 가드레일 정본 프로토콜 (`AX_PREFLIGHT_HOOK.md` v1.5)
 
 - **원장 상태:** `CANONICAL_MASTER` ([DOCS_REGISTRY.md](../DOCS_REGISTRY.md) §7 등재 · `py tools/doc_guardian.py` 자동 검증 대상)
 - **관리 주체:** **`[AX Team]`** (`[AX-SCOUT]` 포함 · `gemini-4-neon-xhigh` / 대형 구조 감사 시 `gemini-4-carbon-high`) · **`#0 총괄디렉터`**
@@ -16,19 +16,23 @@ flowchart LR
     T["자동 트리거 (KST)<br/>매일 05:30 / 18:00<br/>+ 긴급 P0 Wave 직전"] --> H1["1. 사후 부검 스캔<br/>audit/*.json · art_audit/*.json<br/>직전 HOLD/REJECT · 버그 패턴 추출"]
     H1 --> H2["2. AX-SCOUT 도구·스킬 배치<br/>보안/텔레메트리 0% 검문<br/>부서당 1~3개 핀포인트 배정"]
     H2 --> H3["3. DOC-GUARDIAN 사전 검문<br/>py tools/doc_guardian.py<br/>고아 문서 · 퇴출 브랜드 · 링크 0건"]
-    H3 --> H4["4. 워커 브리프 최상단 주입<br/>표준 Pre-Flight 블록 삽입<br/>배타 소유권 + 실증 Gate 확정"]
-    H4 --> DEV["전 부서 병렬 개발 Wave 착수<br/>06:30~07:30 / 19:00~19:30 납품"]
+    H3 --> H4["4. Aside 세션 사전 헬스체크<br/>py tools/aside_session_healthcheck.py<br/>읽기 전용 점검 · 만료 시 최상단 배너"]
+    H4 --> H5["5. 워커 브리프 최상단 주입<br/>표준 Pre-Flight 블록 삽입<br/>배타 소유권 + 실증 Gate 확정"]
+    H5 --> DEV["전 부서 병렬 개발 Wave 착수<br/>06:30~07:30 / 19:00~19:30 납품<br/>+ 08:30 공식 블로그 5대 게이트 발행"]
 ```
 
 ### 1.1 영구 정기 Hook 실행 스케줄 (Daemon Cron 규격)
 
 | 슬롯 | 실행 시각 (KST) | Cron 표현식 | 선행 대상 사이클 | 담당 모델 & 실행 주체 | 필수 산출물 |
 | :--- | :---: | :---: | :--- | :--- | :--- |
-| **Morning Pre-Flight** | **매일 `05:30`** | `30 5 * * *` | `06:30~07:30` 아침 개발·납품 Wave (및 `05:30` AX 논문 팔로업 연계) | `[AX Team]` (`gemini-4-neon-xhigh`) · `#0 총괄디렉터` | 당일 아침 Pre-Flight 주입 블록 + 직전 야간 리젝트 Top N + 신규 스킬/모캡 검수 누적 |
-| **Evening Pre-Flight** | **매일 `18:00`** | `0 18 * * *` | `19:00~19:30` 저녁 개발·납품 Wave (및 낮 실플레이 피드백 반영) | `[AX Team]` (`gemini-4-neon-xhigh`) · `#0 총괄디렉터` | 당일 저녁 Pre-Flight 주입 블록 + 낮 플레이테스트 회귀 체크항목 + `doc_guardian` 사전 확인 |
+| **Morning Pre-Flight** | **매일 `05:30`** | `30 5 * * *` | `06:30~07:30` 아침 개발·납품 Wave (`05:30` AX 논문 · `08:30` 블로그 발행 선행) | `[AX Team]` (`gemini-4-neon-xhigh`) · `#0 총괄디렉터` | 당일 아침 Pre-Flight 주입 블록 + 직전 야간 리젝트 Top N + **Aside 세션 헬스체크(만료 시 리포트 최상단 배너)** + 신규 스킬/모캡 검수 누적 |
+| **Daily Blog Auto-Publish** | **매일 `08:30`** | `30 8 * * *` | 공식 자체 블로그 `blog.naver.com/bioforgedev` 1일 1편 연재 (`bioforge_main`) | `#12 홍보·커뮤니티팀` + `[AX Team]` (`gemini-4-neon-xhigh`) | [publish_naver_blog_daily.py](../../tools/publish_naver_blog_daily.py) 5대 게이트 검증 → 미발행 시 1편 발행 및 [COMMUNITY_PR_PLAYBOOK.md](../marketing/COMMUNITY_PR_PLAYBOOK.md) `§4` 자동 기록 *(기발행 시 자동 스킵)* |
+| **Comment Reply Loop** | **매일 `12:00` / `20:00`** | `0 12,20 * * *` | BioForge 블로그(`bioforgedev`) · 겟콤카(`irisflag`) · **DC 승인 2갤(`getampedfight`·`lostsaga`)** 미답변 댓글 체크 · 자연 답글 통합 루프 | `#12 홍보·커뮤니티팀` + `[AX Team]` (`gemini-4-neon-xhigh`) | [comment_reply_loop.py](../../tools/comment_reply_loop.py) `--list-targets` 자동 파싱(`mini/getamped`·`board/getamped` 제외) + 5대 안전 가드레일 · **`'ㅋㅋ'` 비꼼 방지(`REJECT_TONE_KK_SARCASM_RISK`)** · **DC 어그로 무시(`SKIP_IGNORE_TROLL_DC`)** 통과 자연 답글(채널별 최대 `5`건) + 민감 댓글 `ESCALATE_TO_CEO` + `§4` 누적 |
+| **DC Stage 0 Daily Loop** | **매일 `14:30`** | `30 14 * * *` | **DC 승인 2개 갤러리(`getampedfight` 공방 미니 + `lostsaga` 로사 마갤)** 일일 Stage 0 루핑 *(갤러리당 최대 1일 1글 · `mini/getamped` & `board/getamped` 명시 제외 · 네이버 외부 카페 `0748` 경계 유지)* | `#12 홍보·커뮤니티팀` + `[AX Team]` (`gemini-4-neon-xhigh`) | [dc_stage0_daily_loop.py](../../tools/dc_stage0_daily_loop.py) **6대 안전 게이트** 검증(`cafe_marketing` DC 고닉/반고닉 로그인 필수, `loggedIn==false` 시 `SKIPPED_DC_LOGIN_REQUIRED` 유동 차단, 캡차 즉시 `STOP_CAPTCHA_OR_AUTH`) → `§2.2` 14편 순환 풀 발행 및 `§4` 누적 · `USED` 마킹 · 잔여 `<= 2편` `POOL_LOW_WATER_ALERT` |
+| **Evening Pre-Flight** | **매일 `18:00`** | `0 18 * * *` | `19:00~19:30` 저녁 개발·납품 Wave (및 낮 실플레이 피드백 반영) | `[AX Team]` (`gemini-4-neon-xhigh`) · `#0 총괄디렉터` | 당일 저녁 Pre-Flight 주입 블록 + 낮 플레이테스트 회귀 체크항목 + **Aside 세션 헬스체크(DC `DC_LOGIN_PENDING` 경고 포함 · 만료 시 저녁 리포트 최상단 배너)** + `doc_guardian` 사전 확인 |
 | **On-Demand P0 Hook** | **긴급 P0 지시 직후** | 수동/즉시 | 긴급 P0 핫픽스 · 대개편 Wave 착수 전 | `[AX Team]` (`gemini-4-carbon-high` 권장) | P0 사고 원인 1:1 재발 방지 assert 조건 + 격리 테스트 스펙 선행 확정 |
 
-### 1.2 매 Pre-Flight Hook 실행 시 4단계 강제 절차
+### 1.2 매 Pre-Flight Hook 실행 시 5단계 강제 절차
 
 1. **Step 1 — 직전 감사·플레이테스트 리젝트/버그 로그 전수 스캔:**
    - 외부 감사 원장(`C:\dev\emped_ceo_relay\audit\*.json`, `C:\dev\emped_ceo_relay\art_audit\*.json`), 최근 처리된 CEO 릴레이 지시서(`C:\dev\emped_ceo_relay\processed\*.md`), `site/data/deliveries.json`의 최근 `HOLD` / `REJECT` / `P0` 항목을 읽어 **재발 위험 항목(Top 3~5)** 을 추출합니다.
@@ -39,9 +43,36 @@ flowchart LR
 3. **Step 3 — `[DOC-GUARDIAN]` 사전 정합성 점검:**
    - 개발 Wave 착수 전 `$env:PYTHONDONTWRITEBYTECODE='1'; py tools/doc_guardian.py`를 실행해 `DOC_GUARDIAN_PASS` (`EXIT=0`) 기준선을 확인합니다([doc_guardian.py](../../tools/doc_guardian.py)).
    - 신규 파편 `.md` 무단 생성 금지(기존 `CANONICAL_MASTER` 날짜별 누적 원칙)를 모든 워커 브리프에 재명시합니다.
-4. **Step 4 — 전 개발 워커 브리프 최상단 강제 주입 (`#0 총괄디렉터` 게이트):**
+4. **Step 4 — Aside 다중 프로필 읽기 전용 세션 사전 헬스체크 (`05:30` / `18:00 KST` 영구 편입 · CEO 지시 `0748` + `1012_P1`):**
+   - `$env:PYTHONDONTWRITEBYTECODE='1'; py tools/aside_session_healthcheck.py --live`를 실행해 Git 외부 레지스트리(`C:\Users\wjdgu\.bioforge_aside_profiles.json`, 비밀번호/토큰 `0%`) 기준 두 프로필(`bioforge_main` `04e0e5e8-9a80-404a-812e-a019bc6f6020`, `getcomca_personal` `9afb11bc-c18e-49b6-b900-26dada2cc451`)의 연결 상태 및 주요 서비스(`blog.naver.com/bioforgedev`, `mixamo.com`, `fal.ai`, `studio.tripo3d.ai`, `cafe.naver.com/irisflag`, **DC Inside `gall.dcinside.com/mini/board/lists/?id=getampedfight`**)의 로그인 생존 여부를 **100% 읽기 전용(READ-ONLY)** 으로 점검합니다([aside_session_healthcheck.py](../../tools/aside_session_healthcheck.py)).
+   - **절대 준법 규칙:** 로그인 시도·비밀번호 입력·CAPTCHA/2FA 우회를 전면 금지합니다. 로그아웃·만료·계정 불일치·인증 화면 감지 즉시 `LOGIN_REQUIRED`(DC 미로그인 시 **`DC_LOGIN_PENDING`** 경고 로그 출력 · 유동 작성 차단)로 판정하고, 출력된 **`세션 만료 알림 (재로그인 1회 필요)`** 마크다운 배너를 아침/저녁 리포트 **최상단**에 그대로 첨부해 개발·발행 중단 사고를 사전에 예방합니다.
+5. **Step 5 — 전 개발 워커 브리프 최상단 강제 주입 (`#0 총괄디렉터` 게이트):**
    - `#0 총괄디렉터`는 모든 개발/검수 워커(`CreateConversation` 또는 `invoke_subagent`) 생성 시 §4의 **표준 Pre-Flight 가드레일 블록**을 프롬프트 최상단에 빠짐없이 주입합니다.
    - 배타적 소유 파일 목록이 명시되지 않거나, 실증 Gate(exit code + 3D 본/실렌더 육안 검수)가 빠진 워커 브리프는 착수 불가입니다.
+
+### 1.3 대외 발행 경계 & Aside 다중 프로필 자동화 규격 (`2026-12-04` CEO 지시 `0748`)
+
+| 채널 구분 | 대상 URL & 프로필 | 자동발행 정책 | 필수 관문 & 안전 경계 |
+| :--- | :--- | :---: | :--- |
+| **자체 공식 블로그 (BioForge 소유)** | `https://blog.naver.com/bioforgedev`<br>(`bioforge_main` · `04e0e5e8-9a80-404a-812e-a019bc6f6020` · `bioforge_lab`) | **매일 `08:30 KST` 조건부 자동발행 허용** *(1일 1편 엄수)* | [publish_naver_blog_daily.py](../../tools/publish_naver_blog_daily.py) **5대 필수 게이트** 전원 통과 시에만 실행:<br>① `bioforge_main` 연결 + `bioforge_lab` 로그인(`wjdgur2531`/로그아웃 즉시 차단) + 당일 미발행 확인(라이브 RSS + `COMMUNITY_PR_PLAYBOOK.md §4`)<br>② `BLOG_DEVLOG_DRAFTS.md` 당일 회차 `Humanizer 2-Pass PASS (>=85점)`<br>③ 대외 안전 스캔 `0건` (단독 `EMPED` · 3자 IP · PII 전부 `0건`)<br>④ 실존 이미지 2~3장 PNG/JPG 준비 + 대표사진 지정<br>⑤ 공식 카테고리 3종(`HeroCraft 개발일지` / `AI 직원 사고 모음` / `바이오인포매틱스 잡담`) 자동 매핑 + 태그 `5~10개` |
+| **타인 운영 외부 카페 (제3자 커뮤니티)** | `https://cafe.naver.com/irisflag` (겟콤카)<br>`https://cafe.naver.com/lostsagasecond` (로사 타임게이트)<br>(`getcomca_personal` · `9afb11bc-c18e-49b6-b900-26dada2cc451`) | **AI 신규 창작글 자동발행 `0%` 영구 금지** | CEO가 명시적으로 승인한 확정 원고 풀(`#05`, `#03`, `#02` 등 · [COMMUNITY_PR_PLAYBOOK.md](../marketing/COMMUNITY_PR_PLAYBOOK.md) `§1.2 C` Ground-Truth Rule + `'ㅋㅋ'` 비꼼 방지 톤 가드 통과본)만 `getcomca_personal` 프로필로 수동 또는 사전 승인 게시. `bioforge_main`과 쿠키·계정 교차 사용 영구 금지. |
+| **DC 인시이드 승인 2개 갤러리 (`1012_P1`)** | 승인 ① `getampedfight` (공방 미니 · 일 5~10글)<br>승인 ② `lostsaga` (로사 마갤 · 일 10~15글 · 말머리 `일반`/`질문`)<br>(`getcomca_personal` · `9afb11bc-c18e-49b6-b900-26dada2cc451`)<br>*(⛔ 명시 제외: `mini/getamped` 닉언 금지 · `board/getamped` 핵/저격판)* | **매일 `14:30 KST` 6대 게이트 조건부 Stage 0 일일 루핑** *(갤러리당 최대 1일 1글 · `12:00/20:00` 댓글 통합 · `1012_P1` CEO 명시 승인 · 로그인/CAPTCHA 우회 & 유동 작성 `0%`)* | [dc_stage0_daily_loop.py](../../tools/dc_stage0_daily_loop.py) **6대 필수 안전 게이트** 전원 통과 시에만 실행:<br>① `cafe_marketing` (`9afb11bc`) DC 고닉/반고닉 로그인 필수 (`loggedIn==false` → `SKIPPED_DC_LOGIN_REQUIRED`, 유동 작성 차단)<br>② reCAPTCHA·Turnstile·이미지 캡차·본인인증 감지 즉시 `STOP_CAPTCHA_OR_AUTH` (우회 `0%`)<br>③ Stage 0 금지어(`BioForge`·`HeroCraft`·`EMPED`·AI·개발·URL·프리서버 등) `0건`<br>④ 승인 2갤 화이트리스트(`mini/getamped`·`board/getamped` 차단) & Ground-Truth 100% + `lostsaga` 말머리(`일반`/`질문`) 검증<br>⑤ 1~3줄 DC 반말·이모지 `0%`·관성적 `'ㅋㅋ'` 차단·어그로 무시(`SKIP_IGNORE_TROLL_DC`)<br>⑥ `§4` 당일 1일 1글 중복 차단 + `§2.2` 14편 순환 풀 `UNUSED` 선택/`USED` 마킹 + 잔여 `<= 2편` `POOL_LOW_WATER_ALERT` |
+
+### 1.4 댓글 자동 체크 & 자연 답글 루프 프로토콜, 5대 안전 가드레일 · `'ㅋㅋ'` 비꼼 방지 · DC 어그로 무시 (매일 `12:00` & `20:00` KST · CEO 지시 `0945_P1` + `0955_P0` + `1012_P1`)
+
+- **실행 주기 (Daemon Cron):** 매일 **`12:00` & `20:00` KST** (`0 12,20 * * *`, `IsDaemon=true`).
+- **추적 대상 소스:** [COMMUNITY_PR_PLAYBOOK.md](../marketing/COMMUNITY_PR_PLAYBOOK.md) `§4 실전 게시 반응 트래커`의 실발행 URL을 [comment_reply_loop.py](../../tools/comment_reply_loop.py) `--list-targets`가 자동 파싱합니다(BioForge 블로그 `bioforge_main` + 겟콤카 `getcomca_personal` + **승인 DC 2개 갤러리 `getampedfight`·`lostsaga` `getcomca_personal` DC 고닉/반고닉 로그인 필수** · 제외 갤러리 `mini/getamped`·`board/getamped` 코드 레벨 차단).
+- **전 채널 공통 `'ㅋㅋ'` 비꼼/긁힘 방지 하드 룰 (`REJECT_TONE_KK_SARCASM_RISK` — `2026-12-04` CEO 지시 `0955_P0` + `1012_P1`):**
+  - **원칙:** **타인의 댓글·의견·정보에 대한 답글 및 질문글에서 `'ㅋㅋ'`(문장 끝·관성적 `ㅋㅋ`/`ㅋㅋㅋ` 포함) 사용 시 채널 불문 무조건 `REJECT_TONE_KK_SARCASM_RISK`로 하드 차단**합니다. 오직 **본인 자조 썰 본문**에서만 맥락상 자연스러울 때 제한적 허용하며, 타인에게 대꾸할 때는 절대 `'ㅋㅋ'`를 쓰지 않습니다.
+  - **권장 대안:** 카페/블로그 존댓말은 담백한 평서문(`~네요`, `~군요`, `~감사합니다!`) 또는 절제된 **`ㅎㅎ`**만 허용; DC 승인 2갤 답글은 **`ㅇㅇ 감사` · `오 그렇구나` · `맞음 진짜` · `아 그거 때문이었네`** 등 담백한 반말(`'ㅋㅋ'` `0%`)만 허용.
+- **5대 필수 안전 가드레일 (`tools/comment_reply_loop.py` 자동 강제 · 단 1건 위반 시 즉시 차단/중단):**
+  1. **중복 답글 차단 (`SKIP_ALREADY_REPLIED`):** 부모 댓글 작성자 또는 하위 답글 작성자 목록에 `커먼쨱깃`/`wjdgur2531` 또는 `BioForge`/`bioforge_lab`/`bioforgedev` 등 본인 계정이 이미 존재하면 무조건 스킵합니다.
+  2. **민감·분쟁·모호 댓글 분기 (`ESCALATE_TO_CEO` / DC `SKIP_IGNORE_TROLL_DC`):**
+     - **블로그/겟콤카:** 욕설·시비·비꼬기·홍보/바이럴/AI 의심 지적·구체적 개인 신상 질문·운영/규정/약관/저작권 문의·외부 URL·기호만 있는 모호 댓글 감지 시 즉시 중단하고 CEO 보고 포맷(`ESCALATE_TO_CEO`)을 출력합니다.
+     - **DC 승인 2개 갤러리:** 어그로·욕설·시비·분쟁 댓글 감지 시 절대 맞대응하지 않고 **`SKIP_IGNORE_TROLL_DC`**(무시/스킵) 판정합니다(홍보/AI 의심·개인 신상·운영/규정 문의는 `ESCALATE_TO_CEO` 유지).
+  3. **겟콤카 / DC Stage 0 답글 검증기 (`REJECT_DRAFT` / `REJECT_TONE_KK_SARCASM_RISK`):** `HeroCraft`/`BioForge`/`EMPED`/개발/AI/링크/프리서버 언급 `0건`, 이모지 `0건`, 과장 코스프레체(`~심동`/`~있잖슴까`/`형님들`) `0건`, `'ㅋㅋ'` 비꼼/긁힘 위험 `0건`, 1줄(`2~85자`) 담백한 순수 겟앰/로사 유저 톤을 강제합니다.
+  4. **BioForge 블로그 답글 검증기 (`REJECT_DRAFT` / `REJECT_TONE_KK_SARCASM_RISK`):** `1~2줄`(`8~220자`) 담백한 존댓말 개발자/바이오인포 톤(절제된 `ㅎㅎ`만 허용 · `'ㅋㅋ'` 하드 차단), 이모지·AI투·3자 IP·퇴출 브랜드·스팸·PII `0건`을 강제합니다.
+  5. **속도·준법 가드 (`RATE_LIMIT_REACHED` / `LOGIN_REQUIRED` / `WRONG_ACCOUNT`):** 채널별 1회 최대 **`5`건** 상한(`MAX_REPLIES_PER_CHANNEL = 5`)을 적용하고, CAPTCHA·보안문자·로그아웃·2FA·DC 미로그인(`유동`) 또는 프로필 간 계정 혼선 감지 즉시 작업을 중단합니다(로그인·CAPTCHA 우회 `0%` · 비밀번호 저장 `0%`).
 
 ---
 
@@ -62,11 +93,12 @@ flowchart LR
 ## 3. 영구 Pre-Flight 체크리스트 (전 부서 + 도메인별 필수 관문)
 
 ### 3.1 공통 불변 가드레일 (모든 워커 · 예외 0건)
-- [ ] **작업 경로 & Git 경계:** 작업 디렉토리는 `C:\dev\emped` 고정. 워커는 `git commit` / `git push` / `deploy_web.ps1` 단독 실행 금지(`#0 총괄디렉터` 일괄 통합 커밋·배포).
+- [ ] **Primary Platform 헌법 (`2026-12-04` `1055_P0`):** `HeroCraft`의 유일한 메인 타깃은 **`Windows PC Native (Godot 4.7.2 Forward+ / Direct3D12 · 4× MSAA · 4096px 그림자 · HeroCraft.exe · Steam 지향)`** 이다. Web (`preview/`)은 타격감/모션 빠른 확인용 **선택적 비차단(Optional Best-Effort / Non-Blocking)** 보조 채널이며, **WebGL2 호환성·용량 제한을 이유로 PC 본편의 셰이더·폴리곤·모캡·에셋을 절대 반려하거나 다운그레이드하지 않는다.**
+- [ ] **작업 경로 & Git 경계:** 작업 디렉토리는 `C:\dev\emped` 고정. 워커는 `git commit` / `git push` / `deploy_web.ps1` / `build_windows.ps1` 단독 실행 금지(`#0 총괄디렉터` 일괄 통합 커밋·배포).
 - [ ] **배타적 파일 소유권:** 브리프에 명시된 `[배타적 소유 파일]` 외 단 1바이트도 수정·생성·삭제 금지.
 - [ ] **저장소 청결도:** 임시 캡처 스크립트·PNG·로그·캐시는 절대 `C:\dev\emped\` 안에 남기지 않고 세션 `scratch/` 디렉토리 또는 외부 `C:\dev\emped_videos\`에만 저장.
 - [ ] **Windows PowerShell 5.1 & Python 위생:** 명령 체이닝에 `&&` 절대 금지(`;` 사용 + `$LASTEXITCODE` 확인). 모든 Python 실행 전 `$env:PYTHONDONTWRITEBYTECODE='1'` 설정.
-- [ ] **브랜드 & IP 0% 규칙:** 대외·UI·문서 브랜드는 **`BioForge` × `HeroCraft`** 단일 통일(타사 IP명·외부 자동발행 `0%`, 퇴출 브랜드 대외 노출 `0%`).
+- [ ] **브랜드 & IP 0% · 대외 발행 경계 규칙:** 대외·UI·문서 브랜드는 **`BioForge` × `HeroCraft`** 단일 통일(타사 IP명·퇴출 브랜드 대외 노출·타인 운영 외부 카페 AI 자동발행 전부 `0%`; 자체 공식 블로그 `blog.naver.com/bioforgedev`만 `bioforge_main` 프로필 5대 게이트 하에 매일 `08:30 KST` 조건부 자동발행 허용).
 - [ ] **정직 실증 보고:** 상태 변수 숫자만으로 `PASS` 선언 금지 — 실제 명령 `EXIT=0` 출력과 시각 변경 시 Forward+ PNG를 `read_file`로 직접 육안 검수한 증거 필수 보고.
 
 ### 3.2 도메인별 추가 Pre-Flight 관문
@@ -78,7 +110,7 @@ flowchart LR
 | **`#2 / #11 멀티·넷코드`** | 스냅샷 델타 키·코얼레싱·`PCK:<sha>` 캐시 버스팅 경로 확인 · 호스트 vs 게스트 비대칭 예측 경로 점검 | [verify_guest_motion_and_net_sync.gd](../../tests/verify_guest_motion_and_net_sync.gd) (`GM-05` 2-월드 RTT 3D 본 이동량 `>= 0.38m`) + `tests/verify_host_guest_visual_motion.gd` (팔/다리 회전 `> 15°`) + 호스트/게스트 나란히 PNG 육안 검수 |
 | **`#6 QA·검증`** | "AI 자기채점" 폐기 선언 · 3대 강제 게이트(적대적 퍼징 · 2클라 3D 본/실렌더 비교 · 실플레이 30fps MP4) 준비 확인 | `tools/run_qa_parallel.ps1` 전 스위트 `EXIT=0` (`FAILED=0`, `MISSING=0`) + 실렌더 PNG/MP4 육안 검수 로그 |
 | **`#3 / #5 / #9 / #14 UI·웹·배포`** | `JUST!` 팝업 금지 · 오버레이 스택 단일 복귀 · `PCK:<sha>` 배지 표시 · `hallmark`/`frontend-design`/`ui-ux-pro-max` 중 `1~3개` 핀포인트 적용 | `tests/test_ui_layout.gd` 60화면 `0 violations` + `py tools/doc_guardian.py` `DOC_GUARDIAN_PASS` + 라이브 `HTTP 200` & `PCK:<sha>` 일치 확인 |
-| **`#12 / #17 마케팅·콘텐츠`** | `humanizer` 2-Pass 적용 · 외부 IP `0%` · 자동발행 절대 금지 · 기존 `CANONICAL_MASTER` 원고 뱅크에만 누적 | `py tools/doc_guardian.py` `DOC_GUARDIAN_PASS` (퇴출 브랜드·구 강화정책 잔존 `0건` · 고아 `.md` `0건`) |
+| **`#12 / #17 마케팅·콘텐츠`** | `humanizer` 2-Pass 적용 · 외부 IP `0%` · 실제 게임 구조 사실 검증(`Ground-Truth Rule`) · 네이버 외부 카페 AI 자동발행 `0%`(`0748` 경계 유지) · 공식 블로그(`bioforgedev`) `08:30` 5대 게이트 · **DC 승인 2갤(`getampedfight`·`lostsaga`) `14:30` 6대 게이트(고닉 로그인 필수·유동 금지·캡차 우회 `0%`)** · `12:00/20:00` 댓글 루프(`'ㅋㅋ'` 차단 `REJECT_TONE_KK_SARCASM_RISK` · DC 어그로 무시 `SKIP_IGNORE_TROLL_DC`) · 기존 `CANONICAL_MASTER`에만 누적 | `py tools/doc_guardian.py` `DOC_GUARDIAN_PASS` + `py tools/aside_session_healthcheck.py --self-test` + `py tools/publish_naver_blog_daily.py --check-gates` + `py tools/comment_reply_loop.py --self-test` & `--list-targets` + `py tools/dc_stage0_daily_loop.py --self-test` (퇴출 브랜드·구 강화정책 잔존 `0건` · 고아 `.md` `0건`) |
 
 ---
 
@@ -95,7 +127,7 @@ flowchart LR
    - (여기에 배타적 소유 파일 목록 기재)
 3. [저장소 청결] 임시 캡처 스크립트·PNG·로그·캐시는 절대 C:\dev\emped\ 안에 남기지 말고 네 세션 scratch/ 폴더에만 저장할 것.
 4. [PowerShell 5.1 / Python] 명령어에 `&&` 사용 금지(`;` 사용 + $LASTEXITCODE 확인). Python 실행 전 `$env:PYTHONDONTWRITEBYTECODE='1'` 설정.
-5. [브랜드·IP·보안] 대외/UI/문서 브랜드는 `BioForge` × `HeroCraft` 단일 통일(타사 IP 0% · 외부 자동발행 0% · 미검증 외부 스크립트 실행 0%).
+5. [브랜드·IP·보안·발행 경계] 대외/UI/문서 브랜드는 `BioForge` × `HeroCraft` 단일 통일(타사 IP 0% · 네이버 외부 카페 AI 자동발행 0% [`0748` 유지] · 로그인/CAPTCHA/2FA 우회 & DC `유동` 작성 0% · 타인 댓글/의견 답글 `'ㅋㅋ'` 금지 `REJECT_TONE_KK_SARCASM_RISK` · DC 어그로 무시 `SKIP_IGNORE_TROLL_DC` · 미검증 외부 스크립트 실행 0%; 공식 블로그 `08:30` 5대 게이트 & DC 승인 2갤 `getampedfight`/`lostsaga` `14:30` 6대 게이트만 조건부 실행).
 6. [5대 대참사 영구 차단 Gate — 상태 숫자·에러 0건만 보고 PASS 선언 절대 금지!]
    - (캐시 함정) 웹 배포/셸 변경 시 `?v=<sha>_<HHmmss>` + 엔진 내부 `PCK:<sha>` 배지 일치 실증 필수.
    - (3D 실증) 모션·전투·넷코드 변경 시 변수 숫자만 보지 말고 2-월드 RTT `Skeleton3D` 본 회전량(`> 15°`)/이동량(`>= 0.38m`) assert + Forward+ PNG `read_file` 직접 육안 검수 필수.
@@ -172,5 +204,9 @@ flowchart LR
 
 ## 6. 변경 이력 (Changelog)
 
+- **`2026-12-04 10:20 KST` (`v1.5` CEO 지시 `1012_P1` DC 승인 2갤 `getampedfight` + `lostsaga` 6대 게이트 일일 Stage 0 루핑 & 14편 순환 풀 · 댓글 통합 · Aside DC 헬스체크 편입):** `§1.1`에 **`DC Stage 0 Daily Loop`** (매일 `14:30 KST`, `30 14 * * *`, `IsDaemon=true`, 갤러리당 최대 1일 1글 · `mini/getamped` & `board/getamped` 명시 제외) 정식 편입 및 `§1.2 Step 4` Aside 헬스체크에 `getcomca_personal`의 DC Inside(`getampedfight`) 읽기 전용 점검(`DC_LOGIN_PENDING` 경고 · 자동 로그인/캡차 우회 `0%`) 추가. `§1.3`·`§1.4`·`§3.2`·`§4`에 네이버 외부 카페 `0748` 수동/승인 풀 경계 유지 vs DC 승인 2갤 `1012_P1` 6대 게이트([dc_stage0_daily_loop.py](../../tools/dc_stage0_daily_loop.py)) · `12:00/20:00` 댓글 통합([comment_reply_loop.py](../../tools/comment_reply_loop.py) `--list-targets` 승인 DC 2갤 포함 & `SKIP_IGNORE_TROLL_DC` 어그로 무시) 및 `COMMUNITY_PR_PLAYBOOK.md §2.2` 14편 순환 풀(`POOL_LOW_WATER_ALERT` 잔여 `<= 2편` 보충 경보) 명문화 완료.
+- **`2026-12-04 10:05 KST` (`v1.4` CEO 지시 `0955_P0` `'ㅋㅋ'` 비꼼 방지 톤 가드 & DC 겟앰 갤러리 경계 영구 편입):** `§1.1`·`§1.3`·`§1.4`·`§3.2`·`§4` 및 [comment_reply_loop.py](../../tools/comment_reply_loop.py)에 **타인 댓글·의견·정보 답글 `'ㅋㅋ'` 전면 금지 하드 룰(`REJECT_TONE_KK_SARCASM_RISK`)** 영구 명문화(카페/블로그는 담백한 평서문 또는 절제된 `ㅎㅎ`, DC 사전 승인 수동 응대는 `~함`/`~임?`/`~네`/`ㅇㅇ`/`ㄷㄷ`만 허용 · 본인 자조 본문 썰에서만 제한적 예외). `§1.3`에 DC 겟앰프드 3개 실존 갤러리(`getampedfight` 1순위 · `getamped` 미니 2순위 · 본갤 Stage 0 비추천) 경계 및 **CEO DC 로그인 + 사전 승인 수동 게시 전용(자동 DC 게시·캡차/로그인 우회 `0%`)** 원칙 영구 등재 완료.
+- **`2026-12-04 09:55 KST` (`v1.3` CEO 지시 `0945_P1` 댓글 루프 & 실전 트래커 동기화):** `§1.1` 영구 정기 스케줄에 **`Comment Reply Loop`** (매일 `12:00` / `20:00 KST`, `0 12,20 * * *`, `IsDaemon=true`) 정식 편입, `§1.4`에 댓글 자동 체크 & 자연 답글 루프 **5대 안전 가드레일**(① 중복 답글 차단 `SKIP_ALREADY_REPLIED` ② 민감·분쟁·모호 댓글 자동 중단 `ESCALATE_TO_CEO` ③ 겟콤카 Stage 0 1줄 검증기 ④ BioForge 블로그 1~2줄 존댓말 검증기 ⑤ 채널별 5건 상한 & CAPTCHA/로그인/계정 혼선 즉시 중단 `LOGIN_REQUIRED`/`WRONG_ACCOUNT`) 명문화, Python stdlib 검증·오케스트레이션 도구 [comment_reply_loop.py](../../tools/comment_reply_loop.py) 신설 및 `§3.2` `#12/#17` 게이트 동기화 완료.
+- **`2026-12-04 08:20 KST` (`v1.2` CEO 지시 `0748` 영구 편입):** `05:30` / `18:00 KST` Pre-Flight Hook 절차에 **Step 4 Aside 다중 프로필 읽기 전용 세션 사전 헬스체크**([aside_session_healthcheck.py](../../tools/aside_session_healthcheck.py) — 로그인 시도·CAPTCHA/2FA 우회 `0%`, 만료 시 아침/저녁 리포트 최상단 `세션 만료 알림 (재로그인 1회 필요)` 배너 출력)를 영구 편입. `§1.3` 대외 발행 경계 규격 신설(자체 공식 블로그 `blog.naver.com/bioforgedev` 매일 `08:30 KST` [publish_naver_blog_daily.py](../../tools/publish_naver_blog_daily.py) 5대 게이트 자동발행 허용 vs 타인 운영 외부 카페 AI 신규 창작글 자동발행 `0%` 영구 금지) 및 `§3`·`§4` 가드레일 동기화 완료.
 - **`2026-12-04 05:30 KST` (`v1.1` 일일 Hook 로그 누적):** `2026-12-04-0730` 외부 감사 2종(`audit/2026-12-04-0730.json`, `art_audit/2026-12-04-0730-art.json`) 및 Wave 3.2(`4993c68`) 부검 완료. **5번째 영구 차단 규칙(`has_method()` 메서드명 오타 Dead Code 원천 봉쇄 — 실제 시그니처 `grep` + 사후 상태 assert + 실GPU 렌더링 대조 의무)** 을 §2·§4에 편입하고, §5.1 **`2026-12-04 12:30 KST` 개발 사이클 선행 주입 체크리스트**(여성 마네킹 v3 4대 룩뎁 F1~F4 마감 · Phase 3 본선 바디 교체 파일럿 · Wave 3.2 `4993c68` 실GPU 재검증 및 PVE 각성/콜아웃 연쇄 누출 차단) 및 즉시 주입 Copy-Paste 블록 누적.
 - **`2026-12-04` (`v1.0` 정본 신설):** 공동대표 `2026-12-03 23:46 KST` P0 총지시서 §1에 따라 `[AX Team]` Pre-Flight Hook 영구 프로토콜 정본 신설. 매일 `05:30 / 18:00 KST` 개발 선행 자동 Hook 4단계 절차, `2026-12-03~04` 대참사 4대 교훈(① `.pck` 캐시 함정 ② 상태 숫자 QA 맹점 vs 3D 본 이동량/2클라 RTT 실렌더 ③ 인간 연타·`X` 단타 미검증 ④ `C-C-C` 13연타 무한루프·커맨드 느슨 매칭) 영구 차단 규칙, 부서별 Pre-Flight 관문, 매 개발 워커 브리프 최상단 주입 표준 템플릿 확정 및 [DOCS_REGISTRY.md](../DOCS_REGISTRY.md) §7 `CANONICAL_MASTER` 등재 완료.

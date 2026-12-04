@@ -1,5 +1,5 @@
 ﻿param(
-  [string]$Message = "Deploy BioForge HeroCraft WebGL2 + Studio",
+  [string]$Message = "Deploy BioForge HeroCraft PC Landing + Studio (+ Optional Preview)",
   [int]$MediaDays = 7,
   [switch]$AllowHold,
   [string]$GodotPath = "$env:LOCALAPPDATA\Programs\Godot\Godot_v4.7.2-stable_win64_console.exe",
@@ -9,7 +9,8 @@
   [string]$ArtAuditRoot = "C:\dev\emped_ceo_relay\art_audit",
   [switch]$GateOnly,
   [Alias("Preview")]
-  [switch]$PreviewOnly
+  [switch]$PreviewOnly,
+  [switch]$SkipWebExport
 )
 
 $ErrorActionPreference = "Stop"
@@ -118,52 +119,54 @@ if ($GateOnly) {
   exit 0
 }
 
-if (-not (Test-Path $GodotPath)) {
-  Write-Error "Godot console executable not found: $GodotPath"
-  exit 1
-}
-
+# 1. Optional Best-Effort / Non-Blocking WebGL2 Preview Export (1055_P0: PC Native is primary; web never blocks deploy!)
 $buildWeb = Join-Path $ProjectPath "build\web"
 if (Test-Path $buildWeb) { Remove-Item -Recurse -Force $buildWeb }
 New-Item -ItemType Directory -Force -Path $buildWeb | Out-Null
 
-# 1A. Stamp ephemeral PCK version file BEFORE export (packed into index.pck, always deleted right after export!)
 $srcSha = (git -C $ProjectPath rev-parse --short HEAD).Trim()
 $buildStamp = Get-Date -Format "MM/dd HH:mm"
 $assetVer = ("{0}_{1}" -f $srcSha, (Get-Date -Format "HHmmss"))
 $pckStampPath = Join-Path $ProjectPath "build_stamp.txt"
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-[System.IO.File]::WriteAllText($pckStampPath, ("{0}" -f $srcSha), $utf8NoBom)
+$webPreviewReady = $false
 
-# 1. Export WebGL2 build
-try {
-  & $GodotPath --headless --path $ProjectPath --export-release "Web" "build/web/index.html"
-  $exp = $LASTEXITCODE
-} finally {
-  Remove-Item -Path $pckStampPath -Force -ErrorAction SilentlyContinue
-}
-Write-Host "EXPORT_EXIT=$exp"
-if ($exp -ne 0) { exit $exp }
-
-# 1B. Stamp visible build timestamp + short source commit SHA + hard ?v=<sha> cache-buster into exported index.html
-$indexHtmlPath = Join-Path $buildWeb "index.html"
-if (Test-Path $indexHtmlPath) {
-  $rawHtml = Get-Content -Path $indexHtmlPath -Raw -Encoding UTF8
-  $placeholderBadge = '<div id="herocraft-build-badge" aria-hidden="true">HeroCraft · DEV</div>'
-  if ($PreviewOnly) {
-    $stampedBadge = ('<div id="herocraft-build-badge" class="is-preview-badge" aria-hidden="true">[FOUNDERS PREVIEW · {0} · {1}]</div>' -f $buildStamp, $srcSha)
-  } else {
-    $stampedBadge = ('<div id="herocraft-build-badge" aria-hidden="true">HeroCraft · {0} · {1}</div>' -f $buildStamp, $srcSha)
+if (-not $SkipWebExport -and (Test-Path $GodotPath)) {
+  $webOut = Join-Path $buildWeb "preview"
+  New-Item -ItemType Directory -Force -Path $webOut | Out-Null
+  [System.IO.File]::WriteAllText($pckStampPath, ("{0}" -f $srcSha), $utf8NoBom)
+  $exp = 1
+  try {
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    & $GodotPath --headless --path $ProjectPath --export-release "Web" "build/web/preview/index.html"
+    $exp = $LASTEXITCODE
+    $ErrorActionPreference = $prevEap
+  } catch {
+    Write-Warning ("WEB_PREVIEW_BEST_EFFORT_EXCEPTION (non-blocking per 1055_P0): {0}" -f $_.Exception.Message)
+    $exp = 1
+  } finally {
+    Remove-Item -Path $pckStampPath -Force -ErrorAction SilentlyContinue
   }
-  $patchedHtml = $rawHtml.Replace("__ASSET_VER_PLACEHOLDER__", $assetVer).Replace('<script src="index.js"></script>', ('<script src="index.js?v={0}"></script>' -f $assetVer))
-  if ($patchedHtml.Contains($placeholderBadge)) {
-    $patchedHtml = $patchedHtml.Replace($placeholderBadge, $stampedBadge)
+  Write-Host ("WEB_PREVIEW_EXPORT_EXIT={0} (non-blocking)" -f $exp)
+  $indexHtmlPath = Join-Path $webOut "index.html"
+  if ($exp -eq 0 -and (Test-Path $indexHtmlPath)) {
+    $rawHtml = Get-Content -Path $indexHtmlPath -Raw -Encoding UTF8
+    $placeholderBadge = '<div id="herocraft-build-badge" aria-hidden="true">HeroCraft · DEV</div>'
+    $stampedBadge = ('<div id="herocraft-build-badge" class="is-preview-badge" aria-hidden="true">[WEB QUICK-CHECK · {0} · {1}]</div>' -f $buildStamp, $srcSha)
+    $patchedHtml = $rawHtml.Replace("__ASSET_VER_PLACEHOLDER__", $assetVer).Replace('<script src="index.js"></script>', ('<script src="index.js?v={0}"></script>' -f $assetVer))
+    if ($patchedHtml.Contains($placeholderBadge)) {
+      $patchedHtml = $patchedHtml.Replace($placeholderBadge, $stampedBadge)
+    }
     [System.IO.File]::WriteAllText($indexHtmlPath, $patchedHtml, $utf8NoBom)
-    Write-Host ("BUILD_BADGE_STAMPED preview={0} stamp='{1}' sha={2} asset_ver={3}" -f $PreviewOnly.IsPresent, $buildStamp, $srcSha, $assetVer)
+    $webPreviewReady = $true
+    Write-Host ("WEB_PREVIEW_READY stamp='{0}' sha={1} asset_ver={2}" -f $buildStamp, $srcSha, $assetVer)
   } else {
-    [System.IO.File]::WriteAllText($indexHtmlPath, $patchedHtml, $utf8NoBom)
-    Write-Warning "BUILD_BADGE_PLACEHOLDER_NOT_FOUND in $indexHtmlPath"
+    Write-Warning "WEB_PREVIEW_BEST_EFFORT_SKIPPED: WebGL2 export failed or skipped (non-blocking per 1055_P0 PC Native Primary)."
+    if (Test-Path $webOut) { Remove-Item -Recurse -Force $webOut }
   }
+} else {
+  Write-Host ("WEB_PREVIEW_SKIPPED skip_flag={0}" -f $SkipWebExport.IsPresent)
 }
 
 New-Item -ItemType File -Force -Path (Join-Path $buildWeb ".nojekyll") | Out-Null
@@ -204,23 +207,23 @@ if (Test-Path $VideosRoot) {
   }
 }
 
-# 4. Stage clean temporary git directory and force-push all 3 live URLs
+# 4. Stage clean temporary git directory and push to all 3 live URLs
 $ts = Get-Date -Format "yyyyMMdd_HHmmss"
 $tmp = Join-Path $env:TEMP ("emped_deploy_" + $ts)
 if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp }
 
 if ($PreviewOnly) {
-  # Scenario B (-PreviewOnly): Preserve existing official root (index.html/.wasm/.pck) untouched under HOLD,
-  # and update ONLY /preview/ (Founders Playtest WebGL2 build) + /studio/ (latest honest report & docs).
+  # Scenario B (-PreviewOnly): Preserve existing official root untouched under HOLD,
+  # and update /studio/ (latest honest report & Windows .exe links) + optional /preview/ quick-check build.
   git -c http.version=HTTP/1.1 clone --depth 1 --branch gh-pages "https://github.com/emped-team/emped.git" $tmp
   if ($LASTEXITCODE -ne 0) {
     Fail-DeployGate "DEPLOY_BLOCKED: failed to clone existing gh-pages branch for -PreviewOnly staging."
   }
-  $previewDst = Join-Path $tmp "preview"
-  if (Test-Path $previewDst) { Remove-Item -Recurse -Force $previewDst }
-  New-Item -ItemType Directory -Force -Path $previewDst | Out-Null
-  Get-ChildItem -Path $buildWeb -Force | Where-Object { $_.Name -ne "studio" -and $_.Name -ne ".gdignore" } | ForEach-Object {
-    Copy-Item -Path $_.FullName -Destination $previewDst -Recurse -Force
+  if ($webPreviewReady) {
+    $previewDst = Join-Path $tmp "preview"
+    if (Test-Path $previewDst) { Remove-Item -Recurse -Force $previewDst }
+    New-Item -ItemType Directory -Force -Path $previewDst | Out-Null
+    Copy-Item -Path (Join-Path $buildWeb "preview\*") -Destination $previewDst -Recurse -Force
   }
   $tmpStudio = Join-Path $tmp "studio"
   if (Test-Path $tmpStudio) { Remove-Item -Recurse -Force $tmpStudio }
@@ -245,9 +248,20 @@ if ($PreviewOnly) {
   $e3 = $LASTEXITCODE
   Pop-Location
 } else {
+  # Scenario A (Official PC Native Landing Root + /studio/ + optional best-effort /preview/):
+  # Official root (/) serves the BioForge x HeroCraft PC/Steam Landing Hub (with HeroCraft-win64.zip download CTA),
+  # /studio/ mirrors the full portal for 100% link compatibility, and /preview/ hosts optional WebGL2 quick-check.
   New-Item -ItemType Directory -Force -Path $tmp | Out-Null
-  Copy-Item -Path (Join-Path $buildWeb "*") -Destination $tmp -Recurse -Force
-  Copy-Item -Path (Join-Path $buildWeb ".nojekyll") -Destination $tmp -Force
+  Copy-Item -Path (Join-Path $studioDst "*") -Destination $tmp -Recurse -Force
+  $tmpStudio = Join-Path $tmp "studio"
+  New-Item -ItemType Directory -Force -Path $tmpStudio | Out-Null
+  Copy-Item -Path (Join-Path $studioDst "*") -Destination $tmpStudio -Recurse -Force
+  if ($webPreviewReady) {
+    $previewDst = Join-Path $tmp "preview"
+    New-Item -ItemType Directory -Force -Path $previewDst | Out-Null
+    Copy-Item -Path (Join-Path $buildWeb "preview\*") -Destination $previewDst -Recurse -Force
+  }
+  New-Item -ItemType File -Force -Path (Join-Path $tmp ".nojekyll") | Out-Null
 
   Push-Location $tmp
   git init -b main | Out-Null
@@ -267,6 +281,6 @@ if ($PreviewOnly) {
 }
 
 Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
-Write-Host "DEPLOY_SHA=$sha DEPLOY_MODE=$(if ($PreviewOnly) {'PREVIEW_ONLY'} else {'OFFICIAL_ROOT'}) DEPLOY_EXITS=$e1,$e2,$e3 MEDIA_FILES=$injectedCount"
+Write-Host "DEPLOY_SHA=$sha DEPLOY_MODE=$(if ($PreviewOnly) {'PREVIEW_ONLY'} else {'PC_LANDING_OFFICIAL'}) WEB_PREVIEW=$webPreviewReady DEPLOY_EXITS=$e1,$e2,$e3 MEDIA_FILES=$injectedCount"
 if ($e1 -ne 0 -or $e2 -ne 0 -or $e3 -ne 0) { exit 1 }
 exit 0

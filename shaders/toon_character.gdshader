@@ -154,17 +154,25 @@ void fragment() {
 	float grad_mod = mix(1.0 - gradient_strength * 0.52, 1.0 + gradient_strength * 0.36, body_grad);
 	raw_col *= mix(grad_mod, 1.0, skin_mask * 0.58);
 
+	float flash_clamped = clamp(flash_amount, 0.0, 1.0);
 	vec3 base = mix(raw_col, vec3(0.48, 0.82, 0.94), freeze_amount * 0.68);
-	ALBEDO = mix(base, vec3(1.0, 0.98, 0.92), flash_amount);
+	// 0824_P0 §2-②: Keep 3-tier cel shading, dark hair/cloth contrast & crease volume 100% intact on hit!
+	// Proportional warm coral-ivory tint strictly <= 0.15 (never washes dark hair/shorts or pale skin into #FFFFFF).
+	vec3 hit_tinted = clamp(base * vec3(1.14, 1.04, 1.00) + vec3(0.024, 0.015, 0.012), vec3(0.0), vec3(0.92));
+	ALBEDO = mix(base, hit_tinted, flash_clamped);
 
 	// Encode surface material type cleanly into ROUGHNESS for light() while keeping METALLIC=0.0 on cloth/skin/hair:
 	// Cloth=0.92, Skin=0.72, Hair=0.42, Metal=0.18
 	ROUGHNESS = w_cloth_frag * 0.92 + skin_mask * 0.72 + w_hair_frag * 0.42 + w_metal_frag * 0.18;
 	METALLIC = w_metal_frag * 0.08;
 
-	float fres = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), rim_power);
+	float ndv_frag = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
+	float fres = pow(1.0 - ndv_frag, rim_power);
+	// Razor-thin outer silhouette Fresnel rim kick only (0.0 across interior faces, muscles, folds & bent limbs!)
+	float hit_rim_edge = smoothstep(0.64, 0.90, pow(1.0 - ndv_frag, 4.8));
+	vec3 hit_rim_glow = vec3(1.0, 0.86, 0.76) * hit_rim_edge * (flash_clamped * 0.28);
 	vec3 freeze_glow = vec3(0.32, 0.72, 0.88) * (fres * 0.85 + 0.14) * freeze_amount;
-	EMISSION = vec3(1.15, 1.10, 0.98) * flash_amount + freeze_glow;
+	EMISSION = hit_rim_glow + freeze_glow;
 	EMISSION += vec3(0.0) * alpha_val;
 }
 
@@ -243,9 +251,13 @@ void light() {
 	SPECULAR_LIGHT += metal_spec_col * l_col * metal_mask * max(specular_strength, 0.75) * w_metal;
 
 	// Directional back-rim kick (heavily suppressed on skin/cloth so zero plastic wraparound)
-	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), rim_power);
+	float ndv_light = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+	float fres = pow(1.0 - ndv_light, rim_power);
 	float rim_step = smoothstep(0.44, 0.64, fres);
 	float dir_gate = smoothstep(-0.22, 0.28, ndl) * shadow_cut;
 	float rim_mat_gate = w_cloth * 0.22 + w_skin * 0.05 + w_hair * 0.30 + w_metal * 0.58;
 	SPECULAR_LIGHT += rim_color.rgb * l_col * rim_step * dir_gate * rim_strength * rim_mat_gate;
+	// Crisp thin Fresnel hit-feedback rim kick preserving full interior 3-tier cel shading
+	float hit_rim_spec = smoothstep(0.62, 0.88, pow(1.0 - ndv_light, 4.6));
+	SPECULAR_LIGHT += vec3(1.0, 0.88, 0.78) * l_col * hit_rim_spec * clamp(flash_amount, 0.0, 1.0) * 0.42;
 }

@@ -44,7 +44,60 @@ const MODULAR_FEMALE_MANNEQUIN_GLB := "res://assets/models/modular/mannequin_fem
 const MODULAR_FEMALE_HEAD_01_GLB := "res://assets/models/modular/head_female_01_anime.glb"
 const MODULAR_WIG_02_BOB_GLB := "res://assets/models/modular/wig_02_twist_bob.glb"
 const MODULAR_FEMALE_OUTFIT_01_GLB := "res://assets/models/modular/outfit_female_01_athletic_set.glb"
+
+const MODULAR_MALE_MANNEQUIN_GLB := "res://assets/models/modular/mannequin_male_base.glb"
+const MODULAR_MALE_HEAD_01_GLB := "res://assets/models/modular/head_male_01_fighter.glb"
+const MODULAR_MALE_WIG_01_GLB := "res://assets/models/modular/wig_male_01_martial.glb"
+const MODULAR_MALE_OUTFIT_01_GLB := "res://assets/models/modular/outfit_male_01_mma_shorts.glb"
+
+const BASE_FIGHTER_GLB_PATH := "res://assets/models/base_fighter.glb"
+const UAL2_COMBAT_GLB_PATH := "res://assets/models/animations/combat_ual2.glb"
 const MIXAMO_CORE_COMBAT_GLB := "res://assets/models/animations/mixamo/mixamo_core_combat.glb"
+const MIXAMO_CAPOEIRA_GLB := "res://assets/models/animations/mixamo/mixamo_capoeira.glb"
+const MIXAMO_ACTION_ADVENTURE_GLB := "res://assets/models/animations/mixamo/mixamo_action_adventure.glb"
+const CMU_MARTIAL_TRES := "res://assets/models/animations/emped_cmu_martial.tres"
+const EXTERNAL_CC0_COMBAT_TRES := "res://assets/models/animations/emped_external_cc0_combat.tres"
+const BONEMAP_JBIP_HUMANOID_PATH := "res://assets/models/animations/mixamo/bonemap_jbip_humanoid.tres"
+
+const BASE_LOCOMOTION_CLIPS: PackedStringArray = [
+	"Idle", "Sword_Idle", "Jog_Fwd", "Walk", "Sprint", "Jump", "Jump_Start", "Jump_Land",
+	"Crouch_Idle", "Crouch_Fwd", "Roll", "Hit_Chest", "Hit_Head", "Death01",
+	"Punch_Jab", "Punch_Cross", "Sword_Attack", "Spell_Simple_Idle", "Spell_Simple_Enter",
+	"Spell_Simple_Shoot", "PickUp_Table",
+]
+const BASE_LOOPING_CLIPS: PackedStringArray = [
+	"Idle", "Sword_Idle", "Jog_Fwd", "Walk", "Sprint", "Jump", "Crouch_Idle", "Spell_Simple_Idle",
+]
+const UAL2_ESSENTIAL_CLIPS: PackedStringArray = [
+	"NinjaJump_Idle", "NinjaJump_Start", "NinjaJump_Land", "Sword_Block", "LayToIdle",
+	"OverhandThrow", "Hit_Knockback", "Sword_Regular_A", "Sword_Regular_B", "Sword_Regular_C",
+	"Sword_Dash", "Sword_Heavy_Combo", "Melee_Hook",
+]
+const UAL2_LOOPING_CLIPS: PackedStringArray = [
+	"NinjaJump_Idle", "Sword_Block",
+]
+const MIXAMO_CORE_LOOP_CLIPS: PackedStringArray = [
+	"Fighting_Idle", "Bouncing_Fight_Idle",
+]
+const CAPOEIRA_ESSENTIAL_CLIPS: PackedStringArray = [
+	"martelo_2", "chapa_2", "bencao", "armada", "meia_lua_de_compasso",
+	"chapa_giratoria_2", "ginga_forward", "ginga_backward", "au_to_role", "macaco_side", "au",
+]
+const CAPOEIRA_LOOP_CLIPS: PackedStringArray = [
+	"ginga_variation_1", "ginga_variation_2", "ginga_variation_3",
+	"ginga_forward", "ginga_backward", "ginga_sideways_1", "ginga_sideways_2",
+]
+const ACTION_ADVENTURE_ESSENTIAL_CLIPS: PackedStringArray = [
+	"idle", "idle_2", "idle_3", "walking", "running", "run_to_stop",
+	"jumping_up", "falling_idle", "hard_landing", "falling_to_roll", "cover_to_stand",
+]
+const ACTION_ADVENTURE_LOOP_CLIPS: PackedStringArray = [
+	"idle", "idle_2", "idle_3", "idle_4", "idle_5", "walking", "running", "falling_idle",
+	"crouched_sneaking_left", "crouched_sneaking_right", "left_cover_sneak", "right_cover_sneak",
+]
+const EXTERNAL_CC0_LOOP_CLIPS: PackedStringArray = [
+	"m2m_fighting_stance",
+]
 
 const TOON_SHADER := preload("res://shaders/toon_character.gdshader")
 const OUTLINE_SHADER := preload("res://shaders/toon_outline.gdshader")
@@ -188,6 +241,15 @@ var _equipped_garments: Dictionary = {}
 # Cached rest transforms for clean pose / preset resets
 var _base_bone_rests: Dictionary = {}
 var _anim_player: AnimationPlayer = null
+var _is_def_remapped: bool = false
+var _loaded_gender: String = ""
+var _cached_preset_root_scale: Vector3 = Vector3.ONE
+var _cached_preset_bone_scales: Dictionary = {}
+var _active_toon_mats: Array[ShaderMaterial] = []
+
+static var _jbip_to_def_cache: Dictionary = {}
+static var _shared_fighter_libs_by_gender: Dictionary = {}
+static var _shared_glb_packed_cache: Dictionary = {}
 
 
 func get_skeleton() -> Skeleton3D:
@@ -212,6 +274,57 @@ func get_calibrated_neck_seam_y() -> float:
 
 func get_active_body_preset() -> BodyPreset:
 	return _active_body_preset
+
+
+func get_loaded_gender() -> String:
+	return _loaded_gender
+
+
+func is_def_remapped() -> bool:
+	return _is_def_remapped
+
+
+func get_active_toon_materials() -> Array[ShaderMaterial]:
+	return _active_toon_mats
+
+
+func sync_sockets() -> void:
+	if is_instance_valid(_head_wig_socket) and _head_wig_socket.get_parent() == _skeleton:
+		_head_wig_socket.on_skeleton_update()
+
+
+func reapply_active_body_preset_scales() -> void:
+	if _mannequin_root != null:
+		_mannequin_root.scale = _cached_preset_root_scale
+	if _skeleton == null or _cached_preset_bone_scales.is_empty():
+		return
+	var b_cnt := _skeleton.get_bone_count()
+	for b_idx_v in _cached_preset_bone_scales.keys():
+		var bi := int(b_idx_v)
+		if bi >= 0 and bi < b_cnt:
+			_skeleton.set_bone_pose_scale(bi, _cached_preset_bone_scales[b_idx_v] as Vector3)
+
+
+static func _get_jbip_to_def_map() -> Dictionary:
+	if not _jbip_to_def_cache.is_empty():
+		return _jbip_to_def_cache
+	for def_k in DEF_TO_JBIP_MAP.keys():
+		var jbip_v: String = DEF_TO_JBIP_MAP[def_k]
+		_jbip_to_def_cache[jbip_v] = def_k
+	return _jbip_to_def_cache
+
+
+static func _asset_exists(res_path: String) -> bool:
+	if res_path.is_empty():
+		return false
+	if ResourceLoader.exists(res_path):
+		return true
+	var abs_p := ProjectSettings.globalize_path(res_path) if res_path.begins_with("res://") else res_path
+	return FileAccess.file_exists(abs_p)
+
+
+static func has_male_v3_assets() -> bool:
+	return _asset_exists(MODULAR_MALE_MANNEQUIN_GLB)
 
 
 func load_mannequin_from_glb(glb_path: String) -> bool:
@@ -246,58 +359,88 @@ func setup_mannequin_from_node(root_node: Node3D) -> bool:
 	return true
 
 
+func _world_scale_to_bone_local(b_idx: int, world_scl: Vector3) -> Vector3:
+	if _skeleton == null or b_idx < 0:
+		return world_scl
+	var gb := _skeleton.get_bone_global_rest(b_idx).basis.orthonormalized()
+	var ax_x := Vector3(absf(gb.x.x), absf(gb.x.y), absf(gb.x.z))
+	var ax_y := Vector3(absf(gb.y.x), absf(gb.y.y), absf(gb.y.z))
+	var ax_z := Vector3(absf(gb.z.x), absf(gb.z.y), absf(gb.z.z))
+	return Vector3(ax_x.dot(world_scl), ax_y.dot(world_scl), ax_z.dot(world_scl))
+
+
 func apply_body_preset(preset: BodyPreset) -> Dictionary:
 	_active_body_preset = preset
 	if _skeleton == null:
 		return {"ok": false, "error": "NO_SKELETON"}
 
-	# Reset bone pose scales first so presets never compound drift
+	_cached_preset_bone_scales.clear()
 	for b_idx in range(_skeleton.get_bone_count()):
 		_skeleton.set_bone_pose_scale(b_idx, Vector3.ONE)
 
 	var root_scale := Vector3.ONE
-	var chest_scale := Vector3.ONE
-	var arm_scale := Vector3.ONE
-	var leg_scale := Vector3.ONE
+	var chest_world := Vector3.ONE
+	var arm_world := Vector3.ONE
+	var leg_world := Vector3.ONE
+	var desired_head_world := Vector3.ONE
 	var slim_weight := 0.0
 	var bulk_weight := 0.0
 
 	match preset:
 		BodyPreset.AGILE:
-			root_scale = Vector3(0.94, 1.03, 0.94)
-			chest_scale = Vector3(0.95, 1.0, 0.94)
-			arm_scale = Vector3(0.94, 1.02, 0.94)
-			leg_scale = Vector3(0.95, 1.02, 0.95)
+			root_scale = Vector3(0.92, 1.03, 0.92)
+			chest_world = Vector3(0.95, 1.0, 0.94)
+			arm_world = Vector3(0.94, 1.02, 0.94)
+			leg_world = Vector3(0.95, 1.02, 0.95)
+			desired_head_world = Vector3(0.99, 0.99, 0.99)
 			slim_weight = 1.0
 		BodyPreset.BALANCED:
 			root_scale = Vector3.ONE
-			chest_scale = Vector3.ONE
-			arm_scale = Vector3.ONE
-			leg_scale = Vector3.ONE
+			chest_world = Vector3.ONE
+			arm_world = Vector3.ONE
+			leg_world = Vector3.ONE
+			desired_head_world = Vector3.ONE
 		BodyPreset.HEAVY:
-			root_scale = Vector3(1.14, 1.04, 1.14)
-			chest_scale = Vector3(1.12, 1.02, 1.14)
-			arm_scale = Vector3(1.12, 1.0, 1.12)
-			leg_scale = Vector3(1.10, 1.0, 1.10)
+			root_scale = Vector3(1.16, 1.04, 1.16)
+			chest_world = Vector3(1.13, 1.02, 1.15)
+			arm_world = Vector3(1.12, 1.0, 1.12)
+			leg_world = Vector3(1.11, 1.0, 1.11)
+			desired_head_world = Vector3(1.03, 1.02, 1.03)
 			bulk_weight = 1.0
 
+	_cached_preset_root_scale = root_scale
 	if _mannequin_root != null:
 		_mannequin_root.scale = root_scale
 
-	_set_candidate_bone_scale(UPPER_CHEST_CANDIDATES, chest_scale)
-	_set_candidate_bone_scale(LEFT_UPPER_ARM_CANDIDATES, arm_scale)
-	_set_candidate_bone_scale(RIGHT_UPPER_ARM_CANDIDATES, arm_scale)
-	_set_candidate_bone_scale(LEFT_UPPER_LEG_CANDIDATES, leg_scale)
-	_set_candidate_bone_scale(RIGHT_UPPER_LEG_CANDIDATES, leg_scale)
+	for pair in [
+		[UPPER_CHEST_CANDIDATES, chest_world],
+		[LEFT_UPPER_ARM_CANDIDATES, arm_world],
+		[RIGHT_UPPER_ARM_CANDIDATES, arm_world],
+		[LEFT_UPPER_LEG_CANDIDATES, leg_world],
+		[RIGHT_UPPER_LEG_CANDIDATES, leg_world],
+	]:
+		var idx := _find_bone_by_candidates(_skeleton, pair[0] as PackedStringArray)
+		if idx >= 0:
+			var local_s := _world_scale_to_bone_local(idx, pair[1] as Vector3)
+			_skeleton.set_bone_pose_scale(idx, local_s)
+			_cached_preset_bone_scales[idx] = local_s
 
-	# Keep head bone crisp & un-pancaked under heavy torso scaling
-	if _head_bone_idx >= 0:
-		var inv_chest := Vector3(
-			1.0 / maxf(chest_scale.x, 0.001),
-			1.0 / maxf(chest_scale.y, 0.001),
-			1.0 / maxf(chest_scale.z, 0.001)
-		)
-		_skeleton.set_bone_pose_scale(_head_bone_idx, inv_chest.lerp(Vector3.ONE, 0.55))
+	# Keep neck & head crisp and un-pancaked in world space (axis-permutation safe across J_Bip_C_Neck & J_Bip_C_Head)
+	var cum_torso := Vector3(
+		maxf(root_scale.x * chest_world.x, 0.001),
+		maxf(root_scale.y * chest_world.y, 0.001),
+		maxf(root_scale.z * chest_world.z, 0.001)
+	)
+	var comp_world := Vector3(
+		desired_head_world.x / cum_torso.x,
+		desired_head_world.y / cum_torso.y,
+		desired_head_world.z / cum_torso.z
+	)
+	var head_comp_target := _neck_bone_idx if _neck_bone_idx >= 0 else _head_bone_idx
+	if head_comp_target >= 0 and preset != BodyPreset.BALANCED:
+		var comp_local := _world_scale_to_bone_local(head_comp_target, comp_world)
+		_skeleton.set_bone_pose_scale(head_comp_target, comp_local)
+		_cached_preset_bone_scales[head_comp_target] = comp_local
 
 	# Optional BlendShape / ShapeKey synchronization across all shared meshes
 	for mi in _collect_all_avatar_meshes():
@@ -309,7 +452,7 @@ func apply_body_preset(preset: BodyPreset) -> Dictionary:
 		"ok": true,
 		"preset": preset,
 		"root_scale": root_scale,
-		"chest_scale": chest_scale,
+		"chest_scale": chest_world,
 		"head_wig_socket_valid": is_instance_valid(_head_wig_socket),
 	}
 
@@ -635,8 +778,7 @@ func apply_relaxed_apose() -> void:
 	_rotate_bone_model_space(RIGHT_LOWER_ARM_CANDIDATES, Vector3(fwd_z, 0.0, 0.0), 24.0)
 	_rotate_bone_model_space(LEFT_LOWER_ARM_CANDIDATES, Vector3(0.0, -1.0, 0.0), 12.0)
 	_rotate_bone_model_space(RIGHT_LOWER_ARM_CANDIDATES, Vector3(0.0, 1.0, 0.0), 12.0)
-	if fwd_z < 0.0:
-		_apply_open_five_finger_fan()
+	_apply_open_five_finger_fan()
 
 
 func _detect_character_forward_z() -> float:
@@ -669,16 +811,15 @@ func _rotate_bone_local_euler(bone_name: String, euler_deg: Vector3) -> void:
 func _apply_open_five_finger_fan() -> void:
 	if _skeleton == null:
 		return
-	_rotate_bone_local_euler("J_Bip_L_Hand", Vector3(-16.0, 0.0, 0.0))
-	_rotate_bone_local_euler("J_Bip_R_Hand", Vector3(-16.0, 0.0, 0.0))
-	_rotate_bone_local_euler("J_Bip_L_Thumb1", Vector3(14.0, -16.0, -14.0))
-	_rotate_bone_local_euler("J_Bip_R_Thumb1", Vector3(14.0, 16.0, 14.0))
-	_rotate_bone_local_euler("J_Bip_L_Index1", Vector3(0.0, -7.0, 0.0))
-	_rotate_bone_local_euler("J_Bip_L_Ring1", Vector3(0.0, 6.0, 0.0))
-	_rotate_bone_local_euler("J_Bip_L_Little1", Vector3(0.0, 12.0, 0.0))
-	_rotate_bone_local_euler("J_Bip_R_Index1", Vector3(0.0, 7.0, 0.0))
-	_rotate_bone_local_euler("J_Bip_R_Ring1", Vector3(0.0, -6.0, 0.0))
-	_rotate_bone_local_euler("J_Bip_R_Little1", Vector3(0.0, -12.0, 0.0))
+	var fwd_z := _detect_character_forward_z()
+	_rotate_bone_model_space(["J_Bip_L_Thumb1", "DEF-thumb.01.L"], Vector3(0.0, 1.0, 0.0), 16.0 * fwd_z)
+	_rotate_bone_model_space(["J_Bip_R_Thumb1", "DEF-thumb.01.R"], Vector3(0.0, -1.0, 0.0), 16.0 * fwd_z)
+	_rotate_bone_model_space(["J_Bip_L_Index1", "DEF-f_index.01.L"], Vector3(0.0, 1.0, 0.0), 8.0 * fwd_z)
+	_rotate_bone_model_space(["J_Bip_L_Ring1", "DEF-f_ring.01.L"], Vector3(0.0, -1.0, 0.0), 7.0 * fwd_z)
+	_rotate_bone_model_space(["J_Bip_L_Little1", "DEF-f_pinky.01.L"], Vector3(0.0, -1.0, 0.0), 14.0 * fwd_z)
+	_rotate_bone_model_space(["J_Bip_R_Index1", "DEF-f_index.01.R"], Vector3(0.0, -1.0, 0.0), 8.0 * fwd_z)
+	_rotate_bone_model_space(["J_Bip_R_Ring1", "DEF-f_ring.01.R"], Vector3(0.0, 1.0, 0.0), 7.0 * fwd_z)
+	_rotate_bone_model_space(["J_Bip_R_Little1", "DEF-f_pinky.01.R"], Vector3(0.0, 1.0, 0.0), 14.0 * fwd_z)
 
 
 func reset_pose() -> void:
@@ -701,10 +842,19 @@ func _clear_all_state() -> void:
 	_body_region_meshes.clear()
 	_always_visible_mannequin_meshes.clear()
 	_base_bone_rests.clear()
+	_cached_preset_bone_scales.clear()
+	_cached_preset_root_scale = Vector3.ONE
+	_active_toon_mats.clear()
 	_active_body_mask = BodyRegionMask.NONE
 	_active_body_preset = BodyPreset.BALANCED
+	_is_def_remapped = false
+	_loaded_gender = ""
 	_head_bone_idx = -1
 	_neck_bone_idx = -1
+	if is_instance_valid(_skeleton):
+		for ch in _skeleton.get_children().duplicate():
+			if ch is BoneAttachment3D and ch != _head_wig_socket:
+				_skeleton.remove_child(ch)
 	_head_wig_socket = null
 	_wig_mount_pivot = null
 	_rigid_head_mount = null
@@ -712,6 +862,11 @@ func _clear_all_state() -> void:
 	_skeleton = null
 
 	if is_instance_valid(_mannequin_root):
+		for mi in _collect_mesh_instances(_mannequin_root):
+			if mi.mesh != null:
+				for si in range(mi.mesh.get_surface_count()):
+					mi.set_surface_override_material(si, null)
+			mi.material_override = null
 		if _mannequin_root.get_parent() != null:
 			_mannequin_root.get_parent().remove_child(_mannequin_root)
 		_mannequin_root.free()
@@ -805,6 +960,7 @@ func _refresh_wig_socket_alignment() -> void:
 func _rebind_mesh_to_mannequin_skeleton(mesh_inst: MeshInstance3D, src_skel: Skeleton3D) -> MeshInstance3D:
 	var old_skin := mesh_inst.skin
 	if old_skin != null and _skeleton != null:
+		var jbip_to_def := _get_jbip_to_def_map()
 		var remapped := Skin.new()
 		for b_i in range(old_skin.get_bind_count()):
 			var b_name := String(old_skin.get_bind_name(b_i))
@@ -812,6 +968,11 @@ func _rebind_mesh_to_mannequin_skeleton(mesh_inst: MeshInstance3D, src_skel: Ske
 				var sb := old_skin.get_bind_bone(b_i)
 				if sb >= 0 and sb < src_skel.get_bone_count():
 					b_name = src_skel.get_bone_name(sb)
+			if not b_name.is_empty() and _skeleton.find_bone(b_name) < 0:
+				if jbip_to_def.has(b_name) and _skeleton.find_bone(String(jbip_to_def[b_name])) >= 0:
+					b_name = String(jbip_to_def[b_name])
+				elif DEF_TO_JBIP_MAP.has(b_name) and _skeleton.find_bone(String(DEF_TO_JBIP_MAP[b_name])) >= 0:
+					b_name = String(DEF_TO_JBIP_MAP[b_name])
 			var b_pose := old_skin.get_bind_pose(b_i)
 			if not b_name.is_empty():
 				remapped.add_named_bind(b_name, b_pose)
@@ -879,11 +1040,21 @@ func _resolve_source_node(source: Variant) -> Node3D:
 
 
 func _instantiate_from_glb_or_scene(path: String) -> Node3D:
+	return _instantiate_cached_glb_or_scene(path)
+
+
+static func _instantiate_cached_glb_or_scene(path: String) -> Node3D:
 	if path.is_empty():
 		return null
+	if _shared_glb_packed_cache.has(path):
+		var cached_ps := _shared_glb_packed_cache[path] as PackedScene
+		if cached_ps != null:
+			return cached_ps.instantiate() as Node3D
+
 	if path.begins_with("res://") and ResourceLoader.exists(path):
 		var res := ResourceLoader.load(path)
 		if res is PackedScene:
+			_shared_glb_packed_cache[path] = res
 			return (res as PackedScene).instantiate() as Node3D
 
 	var abs_path := ProjectSettings.globalize_path(path) if path.begins_with("res://") else path
@@ -896,8 +1067,12 @@ func _instantiate_from_glb_or_scene(path: String) -> Node3D:
 	if err != OK:
 		push_error("ModularAvatarAssembler: GLTFDocument failed (%d) for '%s'" % [err, abs_path])
 		return null
-	var scene_root := doc.generate_scene(state)
-	return scene_root as Node3D
+	var scene_root := doc.generate_scene(state) as Node3D
+	if scene_root != null:
+		var ps := PackedScene.new()
+		if ps.pack(scene_root) == OK:
+			_shared_glb_packed_cache[path] = ps
+	return scene_root
 
 
 func _find_first_skeleton(node: Node) -> Skeleton3D:
@@ -1039,14 +1214,54 @@ func assemble_female_v3(with_athletic_outfit: bool = false) -> Dictionary:
 
 
 func apply_toon_lookdev_materials() -> int:
-	var applied := 0
+	var mats := apply_body_palette_lookdev("", {}, false)
+	return mats.size()
+
+
+func apply_body_palette_lookdev(body_id: String, pal: Dictionary = {}, is_male: bool = false) -> Array[ShaderMaterial]:
+	_active_toon_mats.clear()
 	var cloth_ao_tex: Texture2D = null
 	if ResourceLoader.exists(CLOTH_PAINTERLY_AO_PATH):
 		cloth_ao_tex = ResourceLoader.load(CLOTH_PAINTERLY_AO_PATH) as Texture2D
 
+	var skin_mult := Color(0.99, 0.95, 0.92) if is_male else Color(0.92, 0.86, 0.83)
+	var hair_mult := Color(0.96, 0.97, 1.0)
+	var hair_ring_col := Color(0.76, 0.92, 1.0)
+	var cloth_top_mult := Color(0.96, 0.98, 1.0)
+	var cloth_shoe_mult := Color(0.96, 0.97, 1.0)
+	var rim_col_override := Color(-1.0, 0.0, 0.0)
+
+	match body_id:
+		"body_agile":
+			skin_mult = Color(0.98, 0.94, 0.91) if is_male else Color(0.92, 0.86, 0.83)
+			hair_mult = Color(0.94, 0.97, 1.0)
+			hair_ring_col = Color(0.46, 0.94, 1.0)
+			cloth_top_mult = Color(0.94, 0.96, 1.0)
+			cloth_shoe_mult = Color(0.92, 0.97, 1.0)
+			rim_col_override = Color(0.32, 0.94, 1.0)
+		"body_balanced":
+			skin_mult = Color(0.99, 0.95, 0.92)
+			hair_mult = Color(0.96, 0.95, 0.95) if is_male else Color(0.34, 0.25, 0.29)
+			hair_ring_col = Color(0.96, 0.56, 0.44)
+			cloth_top_mult = Color(0.98, 0.96, 0.96) if is_male else Color(1.0, 0.54, 0.52)
+			cloth_shoe_mult = Color(0.96, 0.94, 0.94)
+			rim_col_override = Color(1.0, 0.62, 0.30)
+		"body_heavy":
+			skin_mult = Color(0.98, 0.92, 0.87)
+			hair_mult = Color(0.96, 0.90, 0.82) if is_male else Color(0.58, 0.36, 0.22)
+			hair_ring_col = Color(1.0, 0.78, 0.36)
+			cloth_top_mult = Color(0.98, 0.88, 0.72) if is_male else Color(1.0, 0.74, 0.40)
+			cloth_shoe_mult = Color(0.88, 0.80, 0.72)
+			rim_col_override = Color(1.0, 0.74, 0.22)
+
+	var sh_tint: Color = pal.get("shadow_tint", Color(0.54, 0.50, 0.74)) as Color
+	var kw_tint: Color = pal.get("key_warm_tint", Color(0.98, 0.94, 0.88)) as Color
+	var sb_tint: Color = pal.get("sky_bounce_tint", Color(0.76, 0.86, 1.0)) as Color
+
 	for mi in _collect_all_avatar_meshes():
 		if not is_instance_valid(mi) or mi.mesh == null:
 			continue
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		for s_idx in range(mi.mesh.get_surface_count()):
 			var surf_name: String = (mi.mesh as ArrayMesh).surface_get_name(s_idx) if mi.mesh is ArrayMesh else ""
 			var base_mat: Material = mi.mesh.surface_get_material(s_idx)
@@ -1068,43 +1283,65 @@ func apply_toon_lookdev_materials() -> int:
 				var toon := ShaderMaterial.new()
 				toon.shader = TOON_SHADER
 				toon.set_shader_parameter("use_region_palette", 0.0)
-				var clean_col: Color = HERO_COLOR_SCRIPT.sanitize_painterly_color(bm.albedo_color)
-				toon.set_shader_parameter("albedo_color", clean_col)
-				toon.set_shader_parameter("rim_color", clean_col.lightened(0.28))
+				toon.set_shader_parameter("shadow_tint", sh_tint)
+				toon.set_shader_parameter("key_warm_tint", kw_tint)
+				toon.set_shader_parameter("sky_bounce_tint", sb_tint)
+
 				var is_skin: bool = key_l.contains("skin") or key_l.contains("face")
-				var is_hair: bool = key_l.contains("hair") or key_l.contains("wig") or key_l.contains("bob")
+				var is_hair: bool = key_l.contains("hair") or key_l.contains("wig") or key_l.contains("bob") or key_l.contains("martial")
+				var is_shoe: bool = key_l.contains("sneaker") or key_l.contains("shoe") or key_l.contains("boot")
+
+				var base_alb: Color = HERO_COLOR_SCRIPT.sanitize_painterly_color(bm.albedo_color)
+				var final_alb: Color = base_alb
+				if body_id != "":
+					if is_skin:
+						final_alb = Color(base_alb.r * skin_mult.r, base_alb.g * skin_mult.g, base_alb.b * skin_mult.b, 1.0) if bm.albedo_texture != null else (pal.get("skin", base_alb) as Color)
+					elif is_hair:
+						final_alb = Color(base_alb.r * hair_mult.r, base_alb.g * hair_mult.g, base_alb.b * hair_mult.b, 1.0)
+					elif is_shoe:
+						final_alb = Color(base_alb.r * cloth_shoe_mult.r, base_alb.g * cloth_shoe_mult.g, base_alb.b * cloth_shoe_mult.b, 1.0)
+					else:
+						final_alb = Color(base_alb.r * cloth_top_mult.r, base_alb.g * cloth_top_mult.g, base_alb.b * cloth_top_mult.b, 1.0)
+
+				toon.set_shader_parameter("albedo_color", final_alb)
+				var eff_rim: Color = rim_col_override if rim_col_override.r >= 0.0 else final_alb.lightened(0.28)
 				if is_skin:
 					toon.set_shader_parameter("material_surface_type", HERO_COLOR_SCRIPT.SURFACE_SKIN)
 					toon.set_shader_parameter("specular_strength", 0.0)
 					toon.set_shader_parameter("rim_strength", 0.08)
+					toon.set_shader_parameter("rim_color", final_alb.lightened(0.22))
 					toon.set_shader_parameter("sss_strength", 0.22)
 				elif is_hair:
 					toon.set_shader_parameter("material_surface_type", HERO_COLOR_SCRIPT.SURFACE_HAIR)
 					toon.set_shader_parameter("specular_strength", 0.0)
 					toon.set_shader_parameter("hair_angel_ring_strength", 0.50)
+					toon.set_shader_parameter("hair_highlight_tint", hair_ring_col)
+					toon.set_shader_parameter("rim_color", hair_ring_col)
 					toon.set_shader_parameter("rim_strength", 0.14)
 				else:
 					toon.set_shader_parameter("material_surface_type", HERO_COLOR_SCRIPT.SURFACE_CLOTH)
 					toon.set_shader_parameter("specular_strength", 0.04)
-					toon.set_shader_parameter("rim_strength", 0.12)
+					toon.set_shader_parameter("rim_color", eff_rim)
+					toon.set_shader_parameter("rim_strength", 0.13)
 					if cloth_ao_tex != null:
 						toon.set_shader_parameter("cloth_ao_tex", cloth_ao_tex)
 						toon.set_shader_parameter("use_cloth_ao", 1.0)
 				if bm.albedo_texture != null:
 					toon.set_shader_parameter("albedo_tex", bm.albedo_texture)
 					toon.set_shader_parameter("use_albedo_tex", 1.0)
-				if not key_l.contains("face"):
-					var stype := HERO_COLOR_SCRIPT.SURFACE_HAIR if is_hair else (HERO_COLOR_SCRIPT.SURFACE_SKIN if is_skin else HERO_COLOR_SCRIPT.SURFACE_CLOTH)
-					var ink := HERO_COLOR_SCRIPT.pick_outline_ink_for_color(clean_col, stype)
+				# F1 Guard: Omit backface-extruded outline on face & thin hair cards so zero jagged dark shards appear
+				if not key_l.contains("face") and not is_hair:
+					var stype := HERO_COLOR_SCRIPT.SURFACE_SKIN if is_skin else HERO_COLOR_SCRIPT.SURFACE_CLOTH
+					var ink := HERO_COLOR_SCRIPT.pick_outline_ink_for_color(final_alb, stype, pal)
 					var out_mat := ShaderMaterial.new()
 					out_mat.shader = OUTLINE_SHADER
 					out_mat.set_shader_parameter("outline_color", ink)
-					out_mat.set_shader_parameter("outline_width", 0.012)
+					out_mat.set_shader_parameter("outline_width", 0.011)
 					out_mat.set_shader_parameter("use_region_palette", 0.0)
 					toon.next_pass = out_mat
 				mi.set_surface_override_material(s_idx, toon)
-				applied += 1
-	return applied
+				_active_toon_mats.append(toon)
+	return _active_toon_mats
 
 
 func get_mannequin_submesh_triangle_counts() -> Dictionary:
@@ -1183,10 +1420,10 @@ func compute_posed_silhouette_metrics() -> Dictionary:
 				if is_torso and v.y > 1.02 and v.y < 1.28:
 					torso_max_abs_x = maxf(torso_max_abs_x, absf(v.x))
 
-	var l_hand := _skeleton.find_bone("J_Bip_L_Hand")
-	var r_hand := _skeleton.find_bone("J_Bip_R_Hand")
-	var l_foot := _skeleton.find_bone("J_Bip_L_Foot")
-	var r_foot := _skeleton.find_bone("J_Bip_R_Foot")
+	var l_hand := _skeleton.find_bone("J_Bip_L_Hand") if _skeleton.find_bone("J_Bip_L_Hand") >= 0 else _skeleton.find_bone("DEF-hand.L")
+	var r_hand := _skeleton.find_bone("J_Bip_R_Hand") if _skeleton.find_bone("J_Bip_R_Hand") >= 0 else _skeleton.find_bone("DEF-hand.R")
+	var l_foot := _skeleton.find_bone("J_Bip_L_Foot") if _skeleton.find_bone("J_Bip_L_Foot") >= 0 else _skeleton.find_bone("DEF-foot.L")
+	var r_foot := _skeleton.find_bone("J_Bip_R_Foot") if _skeleton.find_bone("J_Bip_R_Foot") >= 0 else _skeleton.find_bone("DEF-foot.R")
 	var hips := _find_bone_by_candidates(_skeleton, HIPS_BONE_CANDIDATES)
 
 	return {
@@ -1205,25 +1442,150 @@ func compute_posed_silhouette_metrics() -> Dictionary:
 	}
 
 
-func mount_mixamo_animation_library(glb_path: String = MIXAMO_CORE_COMBAT_GLB, lib_name: String = "mixamo") -> int:
-	if _skeleton == null or _mannequin_root == null:
-		return 0
+# -----------------------------------------------------------------------------
+# Pure-Math Off-Tree Retargeter & SDCharacterRig Mainline v3 Integration
+# -----------------------------------------------------------------------------
 
-	var src_root := _instantiate_from_glb_or_scene(glb_path)
-	if src_root == null:
+func remap_skeleton_to_def_names() -> int:
+	if _skeleton == null:
 		return 0
-	src_root.visible = false
-	add_child(src_root)
-	var src_skel := _find_first_skeleton(src_root)
-	var src_ap := _find_first_anim_player(src_root)
-	if src_skel == null or src_ap == null:
-		remove_child(src_root)
-		src_root.free()
-		return 0
+	var jbip_to_def := _get_jbip_to_def_map()
+	var renamed := 0
+	for def_b in DEF_TO_JBIP_MAP.keys():
+		var jbip_b: String = DEF_TO_JBIP_MAP[def_b]
+		var bi := _skeleton.find_bone(jbip_b)
+		if bi >= 0:
+			_skeleton.set_bone_name(bi, def_b)
+			renamed += 1
 
-	src_ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
-	src_skel.reset_bone_poses()
+	# Remap Skin named/indexed binds across all mannequin, head, and outfit MeshInstance3Ds
+	for mi in _collect_all_avatar_meshes():
+		if not is_instance_valid(mi) or mi.skin == null:
+			continue
+		var old_s := mi.skin
+		var new_s := Skin.new()
+		for b_i in range(old_s.get_bind_count()):
+			var b_name := String(old_s.get_bind_name(b_i))
+			if b_name.is_empty():
+				var sb := old_s.get_bind_bone(b_i)
+				if sb >= 0 and sb < _skeleton.get_bone_count():
+					b_name = _skeleton.get_bone_name(sb)
+			elif jbip_to_def.has(b_name):
+				b_name = String(jbip_to_def[b_name])
+			var b_pose := old_s.get_bind_pose(b_i)
+			if not b_name.is_empty():
+				new_s.add_named_bind(b_name, b_pose)
+			else:
+				new_s.add_bind(old_s.get_bind_bone(b_i), b_pose)
+		mi.skin = new_s
 
+	_is_def_remapped = true
+	_head_bone_idx = _find_bone_by_candidates(_skeleton, HEAD_BONE_CANDIDATES)
+	_neck_bone_idx = _find_bone_by_candidates(_skeleton, NECK_BONE_CANDIDATES)
+	if is_instance_valid(_head_wig_socket) and _head_bone_idx >= 0:
+		_head_wig_socket.bone_name = _skeleton.get_bone_name(_head_bone_idx)
+		_head_wig_socket.bone_idx = _head_bone_idx
+		_refresh_wig_socket_alignment()
+	return renamed
+
+
+static func _preset_for_body_id(body_id: String) -> BodyPreset:
+	match body_id:
+		"body_agile":
+			return BodyPreset.AGILE
+		"body_heavy":
+			return BodyPreset.HEAVY
+		_:
+			return BodyPreset.BALANCED
+
+
+func assemble_male_v3(with_mma_shorts: bool = false) -> Dictionary:
+	if not load_mannequin_from_glb(MODULAR_MALE_MANNEQUIN_GLB):
+		return {"ok": false, "error": "FAILED_MALE_MANNEQUIN_LOAD"}
+	if not swap_head(MODULAR_MALE_HEAD_01_GLB, "skinned"):
+		return {"ok": false, "error": "FAILED_MALE_HEAD_SWAP"}
+	if not swap_wig(MODULAR_MALE_WIG_01_GLB):
+		return {"ok": false, "error": "FAILED_MALE_WIG_SWAP"}
+
+	if with_mma_shorts:
+		var mma_mask: int = BodyRegionMask.THIGHS | BodyRegionMask.FEET
+		var eq := equip_garment(GarmentSlot.BOTTOM, MODULAR_MALE_OUTFIT_01_GLB, mma_mask)
+		if not bool(eq.get("ok", false)):
+			return eq
+
+	return validate_assembly()
+
+
+func can_reuse_for_body(body_id: String) -> bool:
+	var want_male := (body_id in ["body_balanced", "body_heavy"]) and has_male_v3_assets()
+	var target_gender := "male" if want_male else "female"
+	return _skeleton != null and _mannequin_root != null and _is_def_remapped and _loaded_gender == target_gender
+
+
+func assemble_for_fighter_rig(body_id: String, pal: Dictionary = {}) -> Dictionary:
+	var want_male := (body_id in ["body_balanced", "body_heavy"]) and has_male_v3_assets()
+	var target_gender := "male" if want_male else "female"
+	var target_preset := _preset_for_body_id(body_id)
+
+	# Fast <0.2ms path when switching body presets on an already-assembled gender mannequin
+	if _skeleton != null and _mannequin_root != null and _is_def_remapped and _loaded_gender == target_gender:
+		apply_body_preset(target_preset)
+		var reused_mats := apply_body_palette_lookdev(body_id, pal, target_gender == "male")
+		return {
+			"ok": true,
+			"reused": true,
+			"gender": _loaded_gender,
+			"is_male": _loaded_gender == "male",
+			"preset": target_preset,
+			"toon_mats": reused_mats,
+		}
+
+	var loaded_ok := false
+	if want_male:
+		if load_mannequin_from_glb(MODULAR_MALE_MANNEQUIN_GLB):
+			loaded_ok = true
+			_loaded_gender = "male"
+			if _asset_exists(MODULAR_MALE_HEAD_01_GLB):
+				swap_head(MODULAR_MALE_HEAD_01_GLB, "skinned")
+			if _asset_exists(MODULAR_MALE_WIG_01_GLB):
+				swap_wig(MODULAR_MALE_WIG_01_GLB)
+			if _asset_exists(MODULAR_MALE_OUTFIT_01_GLB):
+				var male_mask: int = BodyRegionMask.THIGHS | BodyRegionMask.FEET
+				equip_garment(GarmentSlot.BOTTOM, MODULAR_MALE_OUTFIT_01_GLB, male_mask)
+
+	if not loaded_ok:
+		if not load_mannequin_from_glb(MODULAR_FEMALE_MANNEQUIN_GLB):
+			return {"ok": false, "error": "FAILED_MODULAR_V3_LOAD"}
+		_loaded_gender = "female"
+		swap_head(MODULAR_FEMALE_HEAD_01_GLB, "skinned")
+		swap_wig(MODULAR_WIG_02_BOB_GLB)
+		if _asset_exists(MODULAR_FEMALE_OUTFIT_01_GLB):
+			var fem_mask: int = (
+				BodyRegionMask.UPPER_ARMS
+				| BodyRegionMask.TORSO_INNER
+				| BodyRegionMask.THIGHS
+				| BodyRegionMask.FEET
+			)
+			equip_garment(GarmentSlot.TOP, MODULAR_FEMALE_OUTFIT_01_GLB, fem_mask)
+
+	remap_skeleton_to_def_names()
+	_mount_fighter_rig_animation_libraries(_loaded_gender)
+	apply_body_preset(target_preset)
+	var mats := apply_body_palette_lookdev(body_id, pal, _loaded_gender == "male")
+
+	return {
+		"ok": true,
+		"reused": false,
+		"gender": _loaded_gender,
+		"is_male": _loaded_gender == "male",
+		"preset": target_preset,
+		"toon_mats": mats,
+	}
+
+
+func _ensure_modular_anim_player() -> void:
+	if _mannequin_root == null:
+		return
 	if not is_instance_valid(_anim_player) or _anim_player.get_parent() != _mannequin_root:
 		_anim_player = AnimationPlayer.new()
 		_anim_player.name = "ModularAnimPlayer"
@@ -1231,123 +1593,313 @@ func mount_mixamo_animation_library(glb_path: String = MIXAMO_CORE_COMBAT_GLB, l
 		_anim_player.root_node = NodePath("..")
 		_anim_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 
-	var skel_rel_path := String(_mannequin_root.get_path_to(_skeleton))
 
-	# Build topological parent->child target bone list & rest rotations
+func set_hit_flash_amount(amount: float) -> void:
+	var clamped_amt := clampf(amount, 0.0, 0.25)
+	for m in _active_toon_mats:
+		if is_instance_valid(m):
+			m.set_shader_parameter("flash_amount", clamped_amt)
+
+
+func _mount_fighter_rig_animation_libraries(gender_key: String) -> void:
+	if _skeleton == null or _mannequin_root == null:
+		return
+	_ensure_modular_anim_player()
+	var skel_rel_path := String(_mannequin_root.get_path_to(_skeleton))
+	var cache_key := "%s|%s" % [gender_key, skel_rel_path]
+	var lib_bundle: Dictionary
+	if _shared_fighter_libs_by_gender.has(cache_key):
+		lib_bundle = _shared_fighter_libs_by_gender[cache_key] as Dictionary
+	else:
+		lib_bundle = {
+			"": _retarget_glb_to_library(BASE_FIGHTER_GLB_PATH, _skeleton, skel_rel_path, BASE_LOCOMOTION_CLIPS, BASE_LOOPING_CLIPS),
+			"ual2": _retarget_glb_to_library(UAL2_COMBAT_GLB_PATH, _skeleton, skel_rel_path, UAL2_ESSENTIAL_CLIPS, UAL2_LOOPING_CLIPS),
+			"mixamo": _retarget_glb_to_library(MIXAMO_CORE_COMBAT_GLB, _skeleton, skel_rel_path, PackedStringArray(), MIXAMO_CORE_LOOP_CLIPS),
+			"mixamo_capoeira": _retarget_glb_to_library(MIXAMO_CAPOEIRA_GLB, _skeleton, skel_rel_path, PackedStringArray(), CAPOEIRA_LOOP_CLIPS),
+			"mixamo_action_adventure": _retarget_glb_to_library(MIXAMO_ACTION_ADVENTURE_GLB, _skeleton, skel_rel_path, PackedStringArray(), ACTION_ADVENTURE_LOOP_CLIPS),
+			"cmu": _retarget_tres_to_library(CMU_MARTIAL_TRES, _skeleton, skel_rel_path, PackedStringArray(), PackedStringArray(), 20.0),
+			"ext": _retarget_tres_to_library(EXTERNAL_CC0_COMBAT_TRES, _skeleton, skel_rel_path, PackedStringArray(), EXTERNAL_CC0_LOOP_CLIPS, 20.0),
+			"kk": AnimationLibrary.new(),
+		}
+		_shared_fighter_libs_by_gender[cache_key] = lib_bundle
+
+	for lib_name_v in lib_bundle.keys():
+		var lname := String(lib_name_v)
+		var lib := lib_bundle[lib_name_v] as AnimationLibrary
+		if lib == null:
+			continue
+		if _anim_player.has_animation_library(lname):
+			_anim_player.remove_animation_library(lname)
+		_anim_player.add_animation_library(lname, lib)
+
+
+static func _retarget_tres_to_library(
+	tres_path: String,
+	tgt_skel: Skeleton3D,
+	skel_rel_path: String,
+	filter_clips: PackedStringArray,
+	loop_clips: PackedStringArray,
+	sample_fps: float = 30.0
+) -> AnimationLibrary:
+	var out_lib := AnimationLibrary.new()
+	if tgt_skel == null or not _asset_exists(tres_path) or not _asset_exists(BASE_FIGHTER_GLB_PATH):
+		return out_lib
+	var src_lib: AnimationLibrary = ResourceLoader.load(tres_path) as AnimationLibrary
+	if src_lib == null:
+		return out_lib
+	var base_root := _instantiate_cached_glb_or_scene(BASE_FIGHTER_GLB_PATH)
+	if base_root == null:
+		return out_lib
+	var src_skel := _find_first_skeleton_static(base_root)
+	if src_skel == null:
+		base_root.free()
+		return out_lib
+	var src_anims: Dictionary = {}
+	for aname in src_lib.get_animation_list():
+		src_anims[String(aname)] = src_lib.get_animation(aname)
+	out_lib = _retarget_anim_dict_to_library(src_anims, src_skel, tgt_skel, skel_rel_path, filter_clips, loop_clips, sample_fps)
+	base_root.free()
+	return out_lib
+
+
+static func _retarget_glb_to_library(
+	glb_path: String,
+	tgt_skel: Skeleton3D,
+	skel_rel_path: String,
+	filter_clips: PackedStringArray,
+	loop_clips: PackedStringArray,
+	sample_fps: float = 30.0
+) -> AnimationLibrary:
+	var out_lib := AnimationLibrary.new()
+	if tgt_skel == null or not _asset_exists(glb_path):
+		return out_lib
+
+	var src_root := _instantiate_cached_glb_or_scene(glb_path)
+	if src_root == null:
+		return out_lib
+
+	var src_ap := _find_first_anim_player_static(src_root)
+	var src_skel := _find_first_skeleton_static(src_root)
+	var fallback_base_root: Node3D = null
+	if src_skel == null and glb_path != BASE_FIGHTER_GLB_PATH and _asset_exists(BASE_FIGHTER_GLB_PATH):
+		fallback_base_root = _instantiate_cached_glb_or_scene(BASE_FIGHTER_GLB_PATH)
+		if fallback_base_root != null:
+			src_skel = _find_first_skeleton_static(fallback_base_root)
+
+	if src_skel == null or src_ap == null:
+		if fallback_base_root != null:
+			fallback_base_root.free()
+		src_root.free()
+		return out_lib
+
+	var src_anims: Dictionary = {}
+	for aname in src_ap.get_animation_list():
+		src_anims[String(aname)] = src_ap.get_animation(aname)
+	out_lib = _retarget_anim_dict_to_library(src_anims, src_skel, tgt_skel, skel_rel_path, filter_clips, loop_clips, sample_fps)
+
+	if fallback_base_root != null:
+		fallback_base_root.free()
+	src_root.free()
+	return out_lib
+
+
+static func _retarget_anim_dict_to_library(
+	src_anims: Dictionary,
+	src_skel: Skeleton3D,
+	tgt_skel: Skeleton3D,
+	skel_rel_path: String,
+	filter_clips: PackedStringArray,
+	loop_clips: PackedStringArray,
+	sample_fps: float = 30.0
+) -> AnimationLibrary:
+	var out_lib := AnimationLibrary.new()
+	if src_skel == null or tgt_skel == null or src_anims.is_empty():
+		return out_lib
+	var fps_use := clampf(sample_fps, 15.0, 60.0)
+
 	var tgt_to_src: Dictionary = {}
 	for def_b in DEF_TO_JBIP_MAP.keys():
 		var jbip_b: String = DEF_TO_JBIP_MAP[def_b]
 		var s_idx := src_skel.find_bone(def_b)
-		var t_idx := _skeleton.find_bone(jbip_b)
+		var t_idx := tgt_skel.find_bone(def_b)
+		if t_idx < 0:
+			t_idx = tgt_skel.find_bone(jbip_b)
 		if s_idx >= 0 and t_idx >= 0:
 			tgt_to_src[t_idx] = s_idx
 
-	var topo_tgt_indices: Array[int] = []
-	for bi in range(_skeleton.get_bone_count()):
-		topo_tgt_indices.append(bi)
-	# Ensure parents strictly precede children
-	topo_tgt_indices.sort_custom(func(a: int, b: int) -> bool:
-		return _get_bone_depth(_skeleton, a) < _get_bone_depth(_skeleton, b)
+	var topo_src_indices: Array[int] = []
+	for s_bi in range(src_skel.get_bone_count()):
+		topo_src_indices.append(s_bi)
+	topo_src_indices.sort_custom(func(a: int, b: int) -> bool:
+		return _get_bone_depth_static(src_skel, a) < _get_bone_depth_static(src_skel, b)
 	)
 
-	var src_global_rest_q: Dictionary = {}
-	for t_idx in tgt_to_src.keys():
-		var s_idx: int = tgt_to_src[t_idx]
-		src_global_rest_q[s_idx] = src_skel.get_bone_global_rest(s_idx).basis.get_rotation_quaternion()
+	var topo_tgt_indices: Array[int] = []
+	for t_bi in range(tgt_skel.get_bone_count()):
+		topo_tgt_indices.append(t_bi)
+	topo_tgt_indices.sort_custom(func(a: int, b: int) -> bool:
+		return _get_bone_depth_static(tgt_skel, a) < _get_bone_depth_static(tgt_skel, b)
+	)
 
-	var tgt_global_rest_q: Dictionary = {}
-	for bi in range(_skeleton.get_bone_count()):
-		tgt_global_rest_q[bi] = _skeleton.get_bone_global_rest(bi).basis.get_rotation_quaternion()
+	var src_local_rest_xf: Array[Transform3D] = []
+	src_local_rest_xf.resize(src_skel.get_bone_count())
+	var src_global_rest_q_inv: Dictionary = {}
+	for s_bi in range(src_skel.get_bone_count()):
+		src_local_rest_xf[s_bi] = src_skel.get_bone_rest(s_bi)
+		src_global_rest_q_inv[s_bi] = src_skel.get_bone_global_rest(s_bi).basis.get_rotation_quaternion().inverse()
+
+	var tgt_global_rest_q: Array[Quaternion] = []
+	var tgt_local_rest_q: Array[Quaternion] = []
+	tgt_global_rest_q.resize(tgt_skel.get_bone_count())
+	tgt_local_rest_q.resize(tgt_skel.get_bone_count())
+	for t_bi in range(tgt_skel.get_bone_count()):
+		tgt_global_rest_q[t_bi] = tgt_skel.get_bone_global_rest(t_bi).basis.get_rotation_quaternion()
+		tgt_local_rest_q[t_bi] = tgt_skel.get_bone_rest(t_bi).basis.get_rotation_quaternion()
 
 	var s_hips := src_skel.find_bone("DEF-hips")
-	var t_hips := _find_bone_by_candidates(_skeleton, HIPS_BONE_CANDIDATES)
-	var s_hips_rest_y := src_skel.get_bone_global_rest(s_hips).origin.y if s_hips >= 0 else 0.917
-	var t_hips_rest := _skeleton.get_bone_rest(t_hips) if t_hips >= 0 else Transform3D.IDENTITY
-	var t_hips_global_y := _skeleton.get_bone_global_rest(t_hips).origin.y if t_hips >= 0 else 0.908
-	var hips_scale_y := t_hips_global_y / maxf(s_hips_rest_y, 0.25)
+	var t_hips := -1
+	for hc in HIPS_BONE_CANDIDATES:
+		var hi := tgt_skel.find_bone(hc)
+		if hi >= 0:
+			t_hips = hi
+			break
 
-	var fwd_z := _detect_character_forward_z()
+	var s_hips_rest_y := src_skel.get_bone_global_rest(s_hips).origin.y if s_hips >= 0 else 0.917
+	var t_hips_global_rest := tgt_skel.get_bone_global_rest(t_hips) if t_hips >= 0 else Transform3D.IDENTITY
+	var t_hips_parent := tgt_skel.get_bone_parent(t_hips) if t_hips >= 0 else -1
+	var t_hips_parent_global_inv := tgt_skel.get_bone_global_rest(t_hips_parent).affine_inverse() if t_hips_parent >= 0 else Transform3D.IDENTITY
+	var hips_scale_y := t_hips_global_rest.origin.y / maxf(s_hips_rest_y, 0.25)
+
+	var fwd_z := -1.0
+	for lc in LEFT_UPPER_ARM_CANDIDATES:
+		var li := tgt_skel.find_bone(lc)
+		if li >= 0:
+			var lx := tgt_skel.get_bone_global_rest(li).origin.x
+			fwd_z = 1.0 if lx > 0.01 else -1.0
+			break
 	var flip_q := Quaternion(Vector3.UP, PI) if fwd_z < 0.0 else Quaternion.IDENTITY
 	var flip_q_inv := flip_q.inverse()
 
-	var out_lib := AnimationLibrary.new()
-	var added_count := 0
+	var use_filter := not filter_clips.is_empty()
+	var src_posed_xf: Array[Transform3D] = []
+	src_posed_xf.resize(src_skel.get_bone_count())
+	var tgt_posed_q: Array[Quaternion] = []
+	tgt_posed_q.resize(tgt_skel.get_bone_count())
 
-	for aname in src_ap.get_animation_list():
-		if aname == "RESET":
+	for aname_v in src_anims.keys():
+		var aname := String(aname_v)
+		if aname == "RESET" or aname.ends_with("_RM"):
 			continue
-		var s_anim := src_ap.get_animation(aname)
+		if use_filter and not filter_clips.has(aname):
+			continue
+		var s_anim := src_anims[aname_v] as Animation
 		if s_anim == null or s_anim.length <= 0.01:
 			continue
 
+		var src_rot_tracks: Dictionary = {}
+		var src_pos_tracks: Dictionary = {}
+		for ti in range(s_anim.get_track_count()):
+			var tp_str := String(s_anim.track_get_path(ti))
+			var c_pos := tp_str.find(":")
+			if c_pos < 0:
+				continue
+			var b_name := tp_str.substr(c_pos + 1)
+			var s_bi := src_skel.find_bone(b_name)
+			if s_bi < 0:
+				continue
+			var tt := s_anim.track_get_type(ti)
+			if tt == Animation.TYPE_ROTATION_3D:
+				src_rot_tracks[s_bi] = ti
+			elif tt == Animation.TYPE_POSITION_3D:
+				src_pos_tracks[s_bi] = ti
+
 		var new_anim := Animation.new()
 		new_anim.length = s_anim.length
-		new_anim.loop_mode = s_anim.loop_mode
-		new_anim.step = 1.0 / 30.0
+		new_anim.loop_mode = Animation.LOOP_LINEAR if loop_clips.has(aname) else s_anim.loop_mode
+		new_anim.step = 1.0 / fps_use
 
 		var track_map_rot: Dictionary = {}
 		for t_idx in topo_tgt_indices:
 			if not tgt_to_src.has(t_idx):
 				continue
 			var tr := new_anim.add_track(Animation.TYPE_ROTATION_3D)
-			new_anim.track_set_path(tr, NodePath("%s:%s" % [skel_rel_path, _skeleton.get_bone_name(t_idx)]))
+			new_anim.track_set_path(tr, NodePath("%s:%s" % [skel_rel_path, tgt_skel.get_bone_name(t_idx)]))
 			track_map_rot[t_idx] = tr
 
 		var hips_pos_track := -1
 		if t_hips >= 0 and s_hips >= 0:
 			hips_pos_track = new_anim.add_track(Animation.TYPE_POSITION_3D)
-			new_anim.track_set_path(hips_pos_track, NodePath("%s:%s" % [skel_rel_path, _skeleton.get_bone_name(t_hips)]))
+			new_anim.track_set_path(hips_pos_track, NodePath("%s:%s" % [skel_rel_path, tgt_skel.get_bone_name(t_hips)]))
 
-		var n_steps := maxi(2, int(round(s_anim.length * 30.0)) + 1)
-		src_skel.reset_bone_poses()
-		src_ap.play(aname, 0.0, 1.0)
-
+		var n_steps := maxi(2, int(round(s_anim.length * fps_use)) + 1)
 		var prev_q_by_bone: Dictionary = {}
+
 		for si in range(n_steps):
-			var t_sec := minf(float(si) / 30.0, s_anim.length)
-			src_ap.seek(t_sec, true)
-			src_ap.advance(0.0)
+			var t_sec := minf(float(si) / fps_use, s_anim.length)
 
-			var posed_global_q: Dictionary = {}
+			# 1. Pure-math forward kinematics on source skeleton (works 100% off-tree)
+			for s_bi in topo_src_indices:
+				var sp := src_skel.get_bone_parent(s_bi)
+				var r_xf := src_local_rest_xf[s_bi]
+				var l_rot: Quaternion = s_anim.rotation_track_interpolate(int(src_rot_tracks[s_bi]), t_sec) if src_rot_tracks.has(s_bi) else r_xf.basis.get_rotation_quaternion()
+				var l_pos: Vector3 = s_anim.position_track_interpolate(int(src_pos_tracks[s_bi]), t_sec) if src_pos_tracks.has(s_bi) else r_xf.origin
+				var local_xf := Transform3D(Basis(l_rot), l_pos)
+				src_posed_xf[s_bi] = (src_posed_xf[sp] * local_xf) if sp >= 0 else local_xf
+
+			# 2. Global delta rotation retarget onto target skeleton rest poses
 			for t_idx in topo_tgt_indices:
-				var p_idx := _skeleton.get_bone_parent(t_idx)
-				var p_global_q: Quaternion = posed_global_q.get(p_idx, Quaternion.IDENTITY) if p_idx >= 0 else Quaternion.IDENTITY
-
+				var p_idx := tgt_skel.get_bone_parent(t_idx)
+				var p_global_q: Quaternion = tgt_posed_q[p_idx] if p_idx >= 0 else Quaternion.IDENTITY
 				if tgt_to_src.has(t_idx):
 					var s_idx: int = tgt_to_src[t_idx]
-					var s_cur_q := src_skel.get_bone_global_pose(s_idx).basis.get_rotation_quaternion()
-					var delta_q: Quaternion = s_cur_q * (src_global_rest_q[s_idx] as Quaternion).inverse()
+					var s_cur_q := src_posed_xf[s_idx].basis.get_rotation_quaternion()
+					var delta_q: Quaternion = s_cur_q * (src_global_rest_q_inv[s_idx] as Quaternion)
 					if fwd_z < 0.0:
 						delta_q = flip_q * delta_q * flip_q_inv
-					var desired_g_q: Quaternion = (delta_q * (tgt_global_rest_q[t_idx] as Quaternion)).normalized()
+					var desired_g_q: Quaternion = (delta_q * tgt_global_rest_q[t_idx]).normalized()
 					var local_pose_q: Quaternion = (p_global_q.inverse() * desired_g_q).normalized()
 					if prev_q_by_bone.has(t_idx) and (prev_q_by_bone[t_idx] as Quaternion).dot(local_pose_q) < 0.0:
 						local_pose_q = -local_pose_q
 					prev_q_by_bone[t_idx] = local_pose_q
-					new_anim.rotation_track_insert_key(track_map_rot[t_idx], t_sec, local_pose_q)
-					posed_global_q[t_idx] = desired_g_q
+					new_anim.rotation_track_insert_key(int(track_map_rot[t_idx]), t_sec, local_pose_q)
+					tgt_posed_q[t_idx] = desired_g_q
 				else:
-					var l_rest_q := _skeleton.get_bone_rest(t_idx).basis.get_rotation_quaternion()
-					posed_global_q[t_idx] = (p_global_q * l_rest_q).normalized()
+					tgt_posed_q[t_idx] = (p_global_q * tgt_local_rest_q[t_idx]).normalized()
 
+			# 3. Hips vertical bounce retarget (XZ drift stripped cleanly)
 			if hips_pos_track >= 0:
-				var s_hy := src_skel.get_bone_global_pose(s_hips).origin.y
+				var s_hy := src_posed_xf[s_hips].origin.y
 				var dy := (s_hy - s_hips_rest_y) * hips_scale_y
-				var target_pos := Vector3(
-					t_hips_rest.origin.x,
-					maxf(0.12, t_hips_rest.origin.y + dy),
-					t_hips_rest.origin.z
+				var desired_g_origin := Vector3(
+					t_hips_global_rest.origin.x,
+					maxf(0.12, t_hips_global_rest.origin.y + dy),
+					t_hips_global_rest.origin.z
 				)
-				new_anim.position_track_insert_key(hips_pos_track, t_sec, target_pos)
+				var local_hips_pos: Vector3 = t_hips_parent_global_inv * desired_g_origin
+				new_anim.position_track_insert_key(hips_pos_track, t_sec, local_hips_pos)
 
 		out_lib.add_animation(aname, new_anim)
-		added_count += 1
 
+	return out_lib
+
+
+func mount_mixamo_animation_library(glb_path: String = MIXAMO_CORE_COMBAT_GLB, lib_name: String = "mixamo") -> int:
+	if _skeleton == null or _mannequin_root == null:
+		return 0
+	_ensure_modular_anim_player()
+	var skel_rel_path := String(_mannequin_root.get_path_to(_skeleton))
+	var loop_c := MIXAMO_CORE_LOOP_CLIPS if glb_path == MIXAMO_CORE_COMBAT_GLB else (
+		ACTION_ADVENTURE_LOOP_CLIPS if glb_path == MIXAMO_ACTION_ADVENTURE_GLB else (
+			CAPOEIRA_LOOP_CLIPS if glb_path == MIXAMO_CAPOEIRA_GLB else PackedStringArray()
+		)
+	)
+	var out_lib := _retarget_glb_to_library(glb_path, _skeleton, skel_rel_path, PackedStringArray(), loop_c)
+	var added_count := out_lib.get_animation_list().size()
+	if added_count <= 0:
+		return 0
 	if _anim_player.has_animation_library(lib_name):
 		_anim_player.remove_animation_library(lib_name)
 	_anim_player.add_animation_library(lib_name, out_lib)
-	remove_child(src_root)
-	src_root.free()
 	return added_count
 
 
@@ -1371,6 +1923,10 @@ func seek_animation(time_sec: float) -> void:
 			_apply_animation_tracks_direct(_anim_player.get_animation(_anim_player.current_animation), time_sec)
 
 
+func apply_animation_tracks_direct(anim: Animation, time_sec: float) -> void:
+	_apply_animation_tracks_direct(anim, time_sec)
+
+
 func _apply_animation_tracks_direct(anim: Animation, time_sec: float) -> void:
 	if anim == null or _skeleton == null:
 		return
@@ -1392,20 +1948,38 @@ func _apply_animation_tracks_direct(anim: Animation, time_sec: float) -> void:
 	_skeleton.force_update_all_bone_transforms()
 
 
-func _find_first_anim_player(node: Node) -> AnimationPlayer:
+static func _find_first_skeleton_static(node: Node) -> Skeleton3D:
+	if node is Skeleton3D:
+		return node as Skeleton3D
+	for ch in node.get_children():
+		var found := _find_first_skeleton_static(ch)
+		if found != null:
+			return found
+	return null
+
+
+static func _find_first_anim_player_static(node: Node) -> AnimationPlayer:
 	if node is AnimationPlayer:
 		return node as AnimationPlayer
 	for ch in node.get_children():
-		var f := _find_first_anim_player(ch)
+		var f := _find_first_anim_player_static(ch)
 		if f != null:
 			return f
 	return null
 
 
-func _get_bone_depth(skel: Skeleton3D, b_idx: int) -> int:
+static func _get_bone_depth_static(skel: Skeleton3D, b_idx: int) -> int:
 	var d := 0
 	var cur := skel.get_bone_parent(b_idx)
 	while cur >= 0:
 		d += 1
 		cur = skel.get_bone_parent(cur)
 	return d
+
+
+func _find_first_anim_player(node: Node) -> AnimationPlayer:
+	return _find_first_anim_player_static(node)
+
+
+func _get_bone_depth(skel: Skeleton3D, b_idx: int) -> int:
+	return _get_bone_depth_static(skel, b_idx)

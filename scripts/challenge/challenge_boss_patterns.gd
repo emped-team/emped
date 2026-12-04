@@ -4,9 +4,9 @@ extends RefCounted
 ## Specialized Giant Boss Pattern Builder for Challenge Mode Theme Campaigns.
 ##
 ## Kits:
-##   - "whitebeard_quake" : ⚓ 정상전쟁 Final Boss 흰수염 (Gura-Gura tremor/quake patterns)
-##   - "kaido_emperor"    : 🏴‍☠️ 위대한 항로 Final Boss 백수 카이도우 (Thunder Bagua / Bolo / Dragon)
-##   - "susanoo_itachi"   : 🍥 닌자대전 Final Boss 완성체 스사노오 이타치 (Totsuka / Amaterasu / Susanoo)
+##   - "whitebeard_quake" : 강철 요새 총력전 Final Boss 대지 거신 타이탄 (Earth Tremor / Quake patterns)
+##   - "kaido_emperor"    : 천공 항로 개척전 Final Boss 거대 폭염 투신 (Thunder Sweep / Flame Volley / Ring)
+##   - "susanoo_itachi"   : 그림자 전선 결전 Final Boss 환영 대사제 거신 아바타 (Cleave / Dark Flame / Barrier)
 ##
 ## Every pattern enforces:
 ##   1. Explicit floor telegraph (charge_sec >= 1.15s) + readable boss windup pose.
@@ -129,7 +129,7 @@ static func _build_whitebeard_pattern(
 	var flat_orig := Vector3(origin.x, 0.0, origin.z)
 
 	match idx:
-		0: # QUAKE_PUNCH_CRACK — 흔들흔들 대기 균열 강타 (선형 균열 + 전방 충격 부채꼴)
+		0: # QUAKE_PUNCH_CRACK — 대지 진동 대기 균열 강타 (선형 균열 + 전방 충격 부채꼴)
 			var charge_s := snappedf(maxf(1.30, 1.48 * spd_mult), 0.01)
 			var rad := snappedf(clampf(3.7 * eff_scale, 8.2, 10.2), 0.1)
 			var dmg := roundf(minf(16.0, 13.5 * dmg_mult))
@@ -190,7 +190,7 @@ static func _build_whitebeard_pattern(
 				"pending_telegraphs": pend,
 			}
 
-		1: # NAGINATA_QUAKE_CLEAVE — 무라쿠모기리 도약 진동 내려찍기
+		1: # NAGINATA_QUAKE_CLEAVE — 거신 창극 도약 진동 내려찍기
 			var slam_pos := _clamp_arena_xz(target_pos, 3.8, hx, hz)
 			var charge_s := snappedf(maxf(1.38, 1.56 * spd_mult), 0.01)
 			var rad := 6.0 if not p2 else 6.8
@@ -333,7 +333,7 @@ static func _build_whitebeard_pattern(
 				"pending_telegraphs": pend,
 			}
 
-		_: # SEAQUAKE_TSUNAMI_RING — 해진 · 마린포드 대지진 (발밑 안전지대 링!)
+		_: # SEAQUAKE_TSUNAMI_RING — 대격변 · 철벽 요새 대지진 (발밑 안전지대 링!)
 			var center := _clamp_arena_xz(origin, 5.0, hx, hz)
 			var charge_s := snappedf(maxf(1.65, 1.92 * spd_mult), 0.01)
 			var ring_rad := 12.6 if not p2 else 13.6
@@ -343,7 +343,7 @@ static func _build_whitebeard_pattern(
 			var imm: Array[Dictionary] = [_make_fair_tel({
 				"id": "wb_seaquake_tsunami_ring",
 				"pattern": "SEAQUAKE_TSUNAMI_RING",
-				"label": "해진 · 철벽 요새 대지진! (보스 발밑 안전지대)",
+				"label": "대격변 · 철벽 요새 대지진! (보스 발밑 안전지대)",
 				"shape": "ring",
 				"origin": center,
 				"dir": dir,
@@ -390,7 +390,7 @@ static func _build_whitebeard_pattern(
 				"leap_duration": 0.0,
 				"safezone_center": center,
 				"safezone_radius": snappedf(ring_rad * safe_ratio, 0.01),
-				"pattern_tip": "%s해진 링 예고 시 보스 발밑 안전지대(%.1fm) 돌입 -> 1.1초 대형 반격 찬스!" % [p2_tag, ring_rad * safe_ratio],
+				"pattern_tip": "%s대지진 링 예고 시 보스 발밑 안전지대(%.1fm) 돌입 -> 1.1초 대형 반격 찬스!" % [p2_tag, ring_rad * safe_ratio],
 				"immediate_telegraphs": imm,
 				"pending_telegraphs": pend,
 			}
@@ -411,7 +411,7 @@ static func _build_kaido_pattern(
 ) -> Dictionary:
 	var col_haki := Color(0.68, 0.22, 0.98)
 	var col_fire := Color(1.0, 0.36, 0.08)
-	var p2_tag := "[P2 청룡 각성] " if p2 else ""
+	var p2_tag := "[P2 폭염 각성] " if p2 else ""
 	var flat_orig := Vector3(origin.x, 0.0, origin.z)
 
 	match idx:
@@ -422,7 +422,7 @@ static func _build_kaido_pattern(
 			var imm: Array[Dictionary] = [_make_fair_tel({
 				"id": "kaido_thunder_bagua_cone",
 				"pattern": "THUNDER_BAGUA_SWEEP",
-				"label": "팔재계 · 뇌격 강타 횡강타! (%s)" % boss_name,
+				"label": "뇌격 분쇄 · 횡강타! (%s)" % boss_name,
 				"shape": "cone",
 				"origin": flat_orig,
 				"dir": dir,
@@ -454,7 +454,7 @@ static func _build_kaido_pattern(
 			var imm: Array[Dictionary] = [_make_fair_tel({
 				"id": "kaido_ragnaraku_slam",
 				"pattern": "DRAGON_LEAP_SLAM",
-				"label": "고우세이 천둥 내려찍기 · 도약 분쇄!",
+				"label": "천둥 낙하 · 도약 대지 분쇄!",
 				"shape": "circle",
 				"origin": slam_pos,
 				"dir": dir,
@@ -487,7 +487,7 @@ static func _build_kaido_pattern(
 			var imm: Array[Dictionary] = [_make_fair_tel({
 				"id": "kaido_bolo_1",
 				"pattern": "BOLO_BREATH_VOLLEY",
-				"label": "열식 화염 포효 · 1탄!",
+				"label": "적열 화염 포효 · 1탄!",
 				"shape": "circle",
 				"origin": p1_pos,
 				"dir": dir,
@@ -509,7 +509,7 @@ static func _build_kaido_pattern(
 					"spec": _make_fair_tel({
 						"id": "kaido_bolo_2",
 						"pattern": "BOLO_BREATH_VOLLEY",
-						"label": "열식 화염 포효 · 2탄!",
+						"label": "적열 화염 포효 · 2탄!",
 						"shape": "circle",
 						"dir": dir,
 						"radius": 4.2,
@@ -530,7 +530,7 @@ static func _build_kaido_pattern(
 					"spec": _make_fair_tel({
 						"id": "kaido_bolo_3",
 						"pattern": "BOLO_BREATH_VOLLEY",
-						"label": "열식 화염 포효 · 3탄!",
+						"label": "적열 화염 포효 · 3탄!",
 						"shape": "circle",
 						"dir": dir,
 						"radius": 4.6,
@@ -552,7 +552,7 @@ static func _build_kaido_pattern(
 				"leap_duration": 0.0,
 				"safezone_center": Vector3.ZERO,
 				"safezone_radius": 0.0,
-				"pattern_tip": "%s3연속 화염구름 낙하: 계속 이동하면 확정 회피, 강타로 카운터 브레이크 가능!" % p2_tag,
+				"pattern_tip": "%s3연속 화염운석 낙하: 계속 이동하면 확정 회피, 강타로 카운터 브레이크 가능!" % p2_tag,
 				"immediate_telegraphs": imm,
 				"pending_telegraphs": pend,
 			}
@@ -565,7 +565,7 @@ static func _build_kaido_pattern(
 			var imm: Array[Dictionary] = [_make_fair_tel({
 				"id": "kaido_flaming_dragon_ring",
 				"pattern": "FLAMING_DRAGON_SAFEZONE",
-				"label": "화룡 폭염 · 승룡화염! (보스 발밑 안전지대)",
+				"label": "폭염 대재앙 · 화염 폭풍 링! (보스 발밑 안전지대)",
 				"shape": "ring",
 				"origin": center,
 				"dir": dir,
@@ -587,7 +587,7 @@ static func _build_kaido_pattern(
 				"leap_duration": 0.0,
 				"safezone_center": center,
 				"safezone_radius": snappedf(ring_rad * safe_ratio, 0.01),
-				"pattern_tip": "%s화룡 폭염 링: 보스 발밑 안전지대(%.1fm) 돌입 또는 2층 회피 후 폭딜!" % [p2_tag, ring_rad * safe_ratio],
+				"pattern_tip": "%s폭염 대재앙 링: 보스 발밑 안전지대(%.1fm) 돌입 또는 2층 회피 후 폭딜!" % [p2_tag, ring_rad * safe_ratio],
 				"immediate_telegraphs": imm,
 				"pending_telegraphs": [],
 			}
@@ -619,7 +619,7 @@ static func _build_itachi_pattern(
 			var imm: Array[Dictionary] = [_make_fair_tel({
 				"id": "itachi_totsuka_cleave",
 				"pattern": "TOTSUKA_CLEAVE",
-				"label": "봉인의 대검 · 거신 아바타 대참격! (%s)" % boss_name,
+				"label": "심판의 대검 · 거신 아바타 대참격! (%s)" % boss_name,
 				"shape": "cone",
 				"origin": flat_orig,
 				"dir": dir,
@@ -640,7 +640,7 @@ static func _build_itachi_pattern(
 				"leap_duration": 0.0,
 				"safezone_center": Vector3.ZERO,
 				"safezone_radius": 0.0,
-				"pattern_tip": "%s봉인검 부채꼴 예고 시 측면 회피 또는 가드 후 0.9초 반격!" % p2_tag,
+				"pattern_tip": "%s심판검 부채꼴 예고 시 측면 회피 또는 가드 후 0.9초 반격!" % p2_tag,
 				"immediate_telegraphs": imm,
 				"pending_telegraphs": [],
 			}
@@ -684,7 +684,7 @@ static func _build_itachi_pattern(
 			var imm: Array[Dictionary] = [_make_fair_tel({
 				"id": "itachi_amaterasu_1",
 				"pattern": "AMATERASU_TRIO",
-				"label": "흑염 흑염 · 1식!",
+				"label": "암흑 화염 · 1식!",
 				"shape": "circle",
 				"origin": p1_pos,
 				"dir": dir,
@@ -706,7 +706,7 @@ static func _build_itachi_pattern(
 					"spec": _make_fair_tel({
 						"id": "itachi_amaterasu_2",
 						"pattern": "AMATERASU_TRIO",
-						"label": "흑염 흑염 · 2식!",
+						"label": "암흑 화염 · 2식!",
 						"shape": "circle",
 						"dir": dir,
 						"radius": 4.0,
@@ -727,7 +727,7 @@ static func _build_itachi_pattern(
 					"spec": _make_fair_tel({
 						"id": "itachi_amaterasu_3",
 						"pattern": "AMATERASU_TRIO",
-						"label": "흑염 흑염 · 3식!",
+						"label": "암흑 화염 · 3식!",
 						"shape": "circle",
 						"dir": dir,
 						"radius": 4.4,
@@ -749,7 +749,7 @@ static func _build_itachi_pattern(
 				"leap_duration": 0.0,
 				"safezone_center": Vector3.ZERO,
 				"safezone_radius": 0.0,
-				"pattern_tip": "%s흑염 3연쇄는 바닥 예고 후 1.2초 뒤 점화! 이동 회피 또는 강타로 캔슬!" % p2_tag,
+				"pattern_tip": "%s암흑 화염 3연쇄는 바닥 예고 후 1.2초 뒤 점화! 이동 회피 또는 강타로 캔슬!" % p2_tag,
 				"immediate_telegraphs": imm,
 				"pending_telegraphs": pend,
 			}
@@ -762,7 +762,7 @@ static func _build_itachi_pattern(
 			var imm: Array[Dictionary] = [_make_fair_tel({
 				"id": "itachi_yata_ring",
 				"pattern": "YATA_CATACLYSM_RING",
-				"label": "광옥의 곡옥 대결계! (보스 발밑 안전지대)",
+				"label": "주홍 광탄 대결계! (보스 발밑 안전지대)",
 				"shape": "ring",
 				"origin": center,
 				"dir": dir,
@@ -784,7 +784,7 @@ static func _build_itachi_pattern(
 				"leap_duration": 0.0,
 				"safezone_center": center,
 				"safezone_radius": snappedf(ring_rad * safe_ratio, 0.01),
-				"pattern_tip": "%s곡옥 대결계: 보스 발밑 안전지대(%.1fm) 돌입 후 1.0초 반격 틈 공략!" % [p2_tag, ring_rad * safe_ratio],
+				"pattern_tip": "%s주홍 대결계: 보스 발밑 안전지대(%.1fm) 돌입 후 1.0초 반격 틈 공략!" % [p2_tag, ring_rad * safe_ratio],
 				"immediate_telegraphs": imm,
 				"pending_telegraphs": [],
 			}

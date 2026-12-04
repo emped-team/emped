@@ -327,7 +327,19 @@ def render_report_html(report: Dict[str, Any]) -> str:
     summary = str(report.get("summary", ""))
     commit_sha = str(report.get("commit", ""))
     generated_at = str(report.get("generated_at", ""))
-    play_url = str(report.get("play_url", "https://emped-team.github.io/emped/"))
+    win_download_url = str(
+        report.get(
+            "windows_download_url",
+            "https://github.com/emped-team/emped/releases/download/preview-win64/HeroCraft-win64.zip",
+        )
+    )
+    play_url = str(report.get("play_url", "https://emped-team.github.io/emped/preview/"))
+    cover_cta_html = (
+        f'<div class="cta-row" style="margin-top:14px;">'
+        f'<a class="btn-primary" href="{esc(win_download_url)}" target="_blank" rel="noopener">Windows PC 다운로드 (HeroCraft.exe · Forward+) ↓</a>'
+        f'<a class="btn-outline" href="{esc(play_url)}" target="_blank" rel="noopener">웹 빠른 확인 (Preview) ↗</a>'
+        f"</div>"
+    )
 
     changes = report.get("changes") or []
     showcase = report.get("showcase") or []
@@ -402,6 +414,7 @@ def render_report_html(report: Dict[str, Any]) -> str:
               <span class="meta-chip">SLOT {esc(slot)} KST</span>
               <span class="meta-chip">BUILT {esc(generated_at)}</span>
             </div>
+            {cover_cta_html}
           </div>
           <p class="slide-lead mono">아래로 스와이프하거나 → 키로 슬라이드를 넘기세요.</p>
         </div>
@@ -448,7 +461,8 @@ def render_report_html(report: Dict[str, Any]) -> str:
           </div>
           <div class="mobile-pad-note">{esc(mobile_pad_note)}</div>
           <div class="cta-row">
-            <a class="btn-primary" href="{esc(play_url)}" target="_blank" rel="noopener">HeroCraft 바로 플레이 ↗</a>
+            <a class="btn-primary" href="{esc(win_download_url)}" target="_blank" rel="noopener">Windows PC 다운로드 (HeroCraft.exe) ↓</a>
+            <a class="btn-outline" href="{esc(play_url)}" target="_blank" rel="noopener">웹 빠른 확인 (Preview) ↗</a>
             <a class="btn-outline" href="../../#deliveries">납품 캘린더로</a>
           </div>
         </div>
@@ -464,7 +478,7 @@ def render_report_html(report: Dict[str, Any]) -> str:
           </ul>
           <div class="next-slot-box mono">NEXT // {esc(next_preview)}</div>
           <div class="cta-row">
-            <a class="btn-primary" href="{esc(play_url)}" target="_blank" rel="noopener">HeroCraft 바로 플레이 ↗</a>
+            <a class="btn-primary" href="{esc(win_download_url)}" target="_blank" rel="noopener">Windows PC 다운로드 (HeroCraft.exe) ↓</a>
             <a class="btn-outline" href="../../#deliveries">납품 캘린더로 돌아가기 ←</a>
           </div>
         </div>

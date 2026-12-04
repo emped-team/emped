@@ -1,9 +1,9 @@
 {
   "version": 3,
   "merged_all_tracks": true,
-  "updated_at": "2026-12-04 06:30 KST",
+  "updated_at": "2026-12-04 12:30 KST",
   "hub_title": "BioForge 교육 자료실",
-  "hub_subtitle": "비전공 공동대표 2인이 Step 1부터 책 넘기듯 읽는 HeroCraft 게임개발 6단계 교과서 · AI 하네싱 6단계 · 거물급 논문 계보 · 75개 그림 용어사전",
+  "hub_subtitle": "비전공 공동대표 2인이 Step 1부터 책 넘기듯 읽는 HeroCraft 게임개발 6단계 교과서 · AI 하네싱 6단계 · 거물급 논문 계보 · 80개 그림 용어사전",
   "tracks": {
     "gamedev": {
       "id": "gamedev",
@@ -32,8 +32,8 @@
         {
           "stage": 4,
           "code": "Step 4",
-          "title": "그래픽 · WebGL2",
-          "desc": "셀셰이딩 · 잉크 외곽선 · SSS · Forward+ vs 웹"
+          "title": "그래픽 · 3D 아바타",
+          "desc": "셀셰이딩 · 모듈형 아바타 · 노말 전사 · WebGL2"
         },
         {
           "stage": 5,
@@ -88,8 +88,8 @@
         {
           "stage": 6,
           "code": "H-6",
-          "title": "실전 감사 · 데드코드",
-          "desc": "데드 코드 · Dual Carbon · 실GPU 검수"
+          "title": "실전 감사 · 프로필 격리",
+          "desc": "데드 코드 · Dual Carbon · 프로필 격리 · 5대 게이트"
         }
       ]
     },
@@ -620,8 +620,8 @@
       "step_num": 4,
       "order": 5,
       "category": "hanjum",
-      "category_label": "게임개발 Step 4",
-      "badge": "Step 4 · 한줌 #05",
+      "category_label": "게임개발 Step 4-A",
+      "badge": "Step 4-A · 한줌 #05",
       "episode_num": 5,
       "date": "2026-12-03",
       "read_minutes": 3,
@@ -638,7 +638,7 @@
         "WebGL2"
       ],
       "department": "[EDU-1] 게임개발 커리큘럼팀 · #5 아레나 · #6 VFX · #8 최적화 · #16 색감",
-      "next_id": "gamedev-step5-network",
+      "next_id": "gamedev-step4b-modular-avatar",
       "director_prompt": "신규 이펙트나 맵을 추가할 때도 먹선·3단 셀 애니 기준을 지키고, 어색한 C등급은 플래그로 빼며 PC Forward+와 웹 WebGL2 둘 다 60fps 오류 0건을 유지해 줘.",
       "source_paper": null,
       "glossary": [
@@ -720,15 +720,15 @@
           "speech": "설치 없이 링크만 눌러 들어온 친구 화면에서도 눈 안 아프고 또렷하게 보이는 게 실력이에요!"
         },
         {
-          "kicker": "06 / Step 4 마무리 & 미니 사전",
-          "title": "멋지고 빠르게 그렸어요! 이제 Step 5 '서울 8.9ms 멀티'로",
+          "kicker": "06 / Step 4-A 마무리 & 미니 사전",
+          "title": "멋지고 빠르게 그렸어요! 이제 Step 4-B '레고형 3D 아바타'로",
           "visual": {
             "type": "image",
             "src": "./gamedev/assets/fig_step4_vfx_grade_filter.svg",
             "alt": "애니 VFX 등급제 및 듀얼 렌더러 핵심 요약 도식",
-            "caption": "아래 지시어와 미니 사전 3개를 복습하고 Step 5(서울 8.9ms 온라인 멀티플레이)로 넘어가세요!"
+            "caption": "아래 지시어와 미니 사전 3개를 복습하고 Step 4-B(레고 인형 모듈형 3D 아바타 · 노말 전사)로 넘어가세요!"
           },
-          "body": "이제 그래픽 피드백도 프로처럼 하실 수 있어요! '형광 셰이더가 눈부셔 / C등급 뿌연 이펙트 꺼 줘 / WebGL2에서도 60fps 나오나 봐 줘!' 다음 Step 5에서는 바다 건너 91ms 랙을 서울 실서버 8.9ms로 10배 줄인 비밀을 알려 드릴게요!",
+          "body": "이제 그래픽 피드백도 프로처럼 하실 수 있어요! '형광 셰이더가 눈부셔 / C등급 뿌연 이펙트 꺼 줘 / WebGL2에서도 60fps 나오나 봐 줘!' 다음 Step 4-B에서는 이 셀셰이딩과 WebGL2 예산 위에서 레고처럼 머리·가발·의상을 갈아 끼우는 모듈형 3D 아바타와 노말 전사 비밀을 열어 볼게요!",
           "speech": "3단 셀셰이딩 + 먹선 + C등급 VFX 과감히 OFF + WebGL2 호환 = 애니 감성 60fps!",
           "is_summary": true
         }
@@ -736,11 +736,140 @@
       "prev_id": "gamedev-step3-combo"
     },
     {
+      "id": "gamedev-step4b-modular-avatar",
+      "track": "gamedev",
+      "subtrack": "step4",
+      "step_num": 4,
+      "roadmap_stage": 4,
+      "order": 6,
+      "category": "hanjum",
+      "category_label": "게임개발 Step 4-B",
+      "badge": "Step 4-B · 한줌 #09",
+      "episode_num": 9,
+      "date": "2026-12-04",
+      "read_minutes": 3,
+      "title": "레고 인형처럼 갈아끼우는 모듈형 3D 아바타 — 본 공유 · 오클루전 · 노말 전사",
+      "subtitle": "공용 마네킹 2종 · 레고 헤드 & Head_Wig_Socket · BodyRegionMask 클리핑 0% · Blender DataTransfer 노말 전사",
+      "why_know": "옷이나 머리를 바꿀 때마다 캐릭터 전체를 새로 만들지 않고, 레고처럼 딸깍 갈아 끼워도 틈새·살 뚫림·팔뚝 이음새 선이 0%인 HeroCraft 최상위 3D 설계 비결을 3분 만에 이해해요!",
+      "cover_image": "./gamedev/assets/fig_step4b_lego_avatar_analogy.svg",
+      "cover_alt": "통짜 돌상 방식과 레고 피규어처럼 머리·가발·의상을 갈아 끼우는 HeroCraft 모듈형 3D 아바타 비교 도식",
+      "tags": [
+        "Step 4-B",
+        "모듈형 스켈레톤",
+        "BodyRegionMask 오클루전",
+        "DataTransfer 노말 전사",
+        "클리핑 0%"
+      ],
+      "department": "[EDU-1] 게임개발 커리큘럼팀 · #4 3D · #7 리깅 · #16 색감",
+      "prev_id": "gamedev-step4-graphics",
+      "next_id": "gamedev-step5-network",
+      "director_prompt": "신규 모듈형 아바타와 의상을 추가할 때도 공용 마네킹 1스켈레톤 본 공유, BodyRegionMask 6영역 클리핑 0%, Blender DataTransfer 노말 전사, WebGL2 14,500 tris 예산과 독립 아트 감사관 6앵글 승인을 통과시켜 줘.",
+      "source_paper": null,
+      "glossary": [
+        {
+          "term": "모듈형 스켈레톤 · 본 공유",
+          "icon": "🧩",
+          "desc": "공용 마네킹 뼈대 1개(53+30본)에 레고 머리·가발·의상 6슬롯을 연결해 274개 실모캡을 100% 함께 쓰는 구조예요"
+        },
+        {
+          "term": "BodyRegionMask 오클루전",
+          "icon": "🧥",
+          "desc": "옷 속에 가려진 마네킹 피부 6개 영역만 투명 망토처럼 자동 숨김해 팔·무릎을 굽혀도 살 뚫림을 0%로 막아요"
+        },
+        {
+          "term": "DataTransfer 노말 전사",
+          "icon": "♨️",
+          "desc": "쪼개진 3D 부품 경계의 빛 반사 방향을 원본 통바디와 똑같이 복사해 다림질하듯 이음새 선을 지우는 기술이에요"
+        }
+      ],
+      "slides": [
+        {
+          "kicker": "01 / 일상 비유로 시작해요",
+          "title": "옷 1벌 바꿀 때마다 돌상 19개 새로 깎기 vs 레고 피규어!",
+          "visual": {
+            "type": "image",
+            "src": "./gamedev/assets/fig_step4b_lego_avatar_analogy.svg",
+            "alt": "통짜 돌상 방식과 공용 마네킹 2종 위에 레고 헤드·정수리 자석 가발·6슬롯 의상을 조립하는 HeroCraft 모듈형 3D 아바타 비교 도식",
+            "caption": "HeroCraft 최상위 3D 표준: 남/여 공용 마네킹 2종 + 1단 레고 헤드(1.38m 0.000mm) + 2단 자석 가발(Head_Wig_Socket)"
+          },
+          "body": "모듈형 3D 아바타(공용 마네킹 위에 머리·가발·의상을 레고처럼 갈아 끼우는 캐릭터 구조) 덕분에 옷 하나 바꿀 때마다 전신을 새로 안 깎아도 돼요! 목 절단면(Neck Seam Ring — 머리와 몸통이 0.000mm 오차 없이 맞물리는 경계 고리)에서 두상을 통교체하고, 정수리 가발 소켓(Head_Wig_Socket — 어떤 머리 위에도 3D 가발을 딸깍 꽂는 자석 기준점)에 가발을 얹으면 끝이에요.",
+          "speech": "남/여 공용 마네킹 딱 2종만 완벽히 깎아 두면, 머리·가발·의상을 레고 피규어처럼 무한 조합해요!"
+        },
+        {
+          "kicker": "02 / 뼈대 1개로 옷 6벌을 동시에",
+          "title": "모듈형 스켈레톤 본 공유 — 옷마다 뼈를 새로 안 돌려요!",
+          "visual": {
+            "type": "image",
+            "src": "./gamedev/assets/fig_step4b_bone_sharing_6slots.svg",
+            "alt": "단일 마스터 Skeleton3D(53+30본)에 상의·하의·외투·장갑·신발·등장식 6슬롯이 mesh.skeleton=NodePath(..)로 실시간 연동되는 아키텍처 도식",
+            "caption": "ModularAvatarAssembler 핵심 1줄: mesh.skeleton = NodePath('..')로 옷 6벌이 마네킹 관절 회전을 0.000초 동기화!"
+          },
+          "body": "상의·하의·외투·장갑·신발·등 장식 6개 의상 슬롯이 각자 뼈대를 돌리면 컴퓨터가 느려지고 팔다리도 어긋나요. HeroCraft는 본 공유(옷 6벌이 마네킹 스켈레톤 1개에 매달려 관절 회전을 그대로 나눠 쓰는 기술)로 묶어 날렵이·평범이·뚱이 3체형 모두에서 Mixamo 274클립 실모캡이 100% 딱 맞게 움직인답니다!",
+          "speech": "마네킹 뼈대(53+30본) 1개가 팔을 굽히면, 그 위에 입힌 옷 6벌이 한 몸처럼 동시에 접혀요!"
+        },
+        {
+          "kicker": "03 / 옷 뚫고 나오는 살갗을 막는 투명 망토",
+          "title": "BodyRegionMask 오클루전 — 가려진 피부 6부위만 자동 숨김!",
+          "visual": {
+            "type": "image",
+            "src": "./gamedev/assets/fig_step4b_body_region_mask.svg",
+            "alt": "마스크 OFF 시 팔꿈치 115도 굽힘에서 피부가 옷을 뚫는 클리핑 결함과 BodyRegionMask 6영역 비트마스크 숨김으로 클리핑 0%를 달성하는 비교 도식",
+            "caption": "위팔(1)·아래팔(2)·몸통(4)·허벅지(8)·종아리(16)·발(32) — 입은 옷의 번호를 합산해 안 보이는 살만 자동 OFF!"
+          },
+          "body": "긴팔 재킷을 입었는데 팔꿈치를 115도 굽히자 속살이 소매를 뚫고 나오면 바로 클리핑(안쪽 물체가 겉옷을 뚫고 튀어나오는 겹침 결함)이에요. BodyRegionMask 오클루전(옷에 가려진 마네킹 피부 6개 구역을 비트마스크 스위치로 자동 숨김 처리하는 기술)을 켜면 무릎을 95도 접는 킥에서도 살 뚫림이 0%가 되고 그래픽카드(GPU) 일거리도 줄어요!",
+          "speech": "옷 안에 숨어 안 보이는 마네킹 팔·다리 조각을 투명 망토로 꺼 두니, 아무리 꺾여도 살 뚫림 0%!"
+        },
+        {
+          "kicker": "04 / 자른 조각의 검은 금을 지우는 스팀 다림질",
+          "title": "DataTransfer 노말 전사 — 쪼개진 팔뚝 이음새 선 0건!",
+          "visual": {
+            "type": "image",
+            "src": "./gamedev/assets/fig_step4b_normal_transfer.svg",
+            "alt": "위팔과 아래팔을 분리할 때 빛 반사 방향이 어긋나 생기는 상완 명암 단절선과 Blender DataTransfer 노말 전사로 매끄럽게 복원한 전후 비교 도식",
+            "caption": "일상 비유: 잘라 이은 천의 구겨진 빛 경계를 자르기 전 원본 각도로 스팀 다림질하는 Blender DataTransfer!"
+          },
+          "body": "마네킹 팔을 숨김용 조각으로 자르고 나면, 절단면의 법선 벡터(3D 표면이 빛을 어느 방향으로 반사할지 가리키는 투명 화살표)가 꺾여 팔뚝 가운데 까만 선이 생겨요. 이때 노말 전사(DataTransfer — 쪼개진 3D 부품 경계의 빛 반사 방향을 자르기 전 원본 통바디와 똑같이 복사해 이음새 선을 지우는 기술)를 걸면 만화식 셀셰이딩에서도 한 덩어리처럼 매끄러워진답니다!",
+          "speech": "조각조각 쪼개 놓았지만 빛 반사 화살표만 원본대로 스팀 다림질해 주면 이음새 선이 감쪽같이 사라져요!"
+        },
+        {
+          "kicker": "05 / 우리 HeroCraft 실전 적용",
+          "title": "여성 마네킹 v3 돌려차기 실GPU 검수 & F1~F4 룩뎁 마감!",
+          "visual": {
+            "type": "compare",
+            "left_src": "./papers/assets/herocraft_b4_mixamo_real.webp",
+            "left_label": "여성 마네킹 v3 + Mixamo 실GPU",
+            "left_alt": "HeroCraft 평범이 Mixamo 3연타와 신규 여성 마네킹 v3 돌려차기 실GPU 캡처",
+            "right_src": "./gamedev/assets/fig_step4b_normal_transfer.svg",
+            "right_label": "DataTransfer 노말 전사 원리",
+            "right_alt": "Blender DataTransfer 노말 전사로 상완 단절선을 지우는 원리 도식",
+            "caption": "독립 아트 감사관([ART-AUDITOR])이 잡아낸 4대 마감(F1 가발 외곽선·F2 암홀 목선·F3 상완 노말 전사·F4 발목 클리핑)을 100% 정조준!"
+          },
+          "body": "실제 그래픽카드(Forward+)로 찍은 여성 마네킹 v3를 보세요! 해부학·입체 얼굴·5손가락 30관절은 8~9점으로 단번에 통과했고, 독립 아트 감사관이 짚어 준 4대 디테일(F1 뒷머리 외곽선 파편 · F2 상의 암홀/앞목 · F3 상완 경계 DataTransfer 노말 전사 · F4 돌려차기 발목 클리핑)만 마감하면 바로 본선 교체 투입이에요!",
+          "speech": "레고 조립 구조와 274클립 실모캡 위에, 노말 전사와 F1~F4 마감으로 상용 애니 캐릭터 퀄리티를 완성해요!"
+        },
+        {
+          "kicker": "06 / Step 4-B 마무리 & 미니 사전",
+          "title": "웹 60fps 삼각형 예산(8.5K~14.5K)까지 완벽! 다음은 Step 5로!",
+          "visual": {
+            "type": "image",
+            "src": "./gamedev/assets/fig_step4b_summary_budget.svg",
+            "alt": "모듈형 아바타 WebGL2 8,500~14,500 삼각형 예산 막대와 독립 아트 감사관 F1~F4 마감 체크포인트 요약 도식",
+            "caption": "아래 총괄 지시어와 미니 사전 3개를 챙기고, Step 5(서울 8.9ms 온라인 멀티) 또는 오늘의 한줌 #09 2부(H-6-B 프로필 격리)로 이어가세요!",
+            "source_url": "./deck.html?id=harness-h6b-profile-isolation-gates",
+            "source_label": "한줌 #09 2부 (H-6-B 브라우저 프로필 분리) 바로 보기 ↗"
+          },
+          "body": "아무리 예뻐도 무거우면 웹에서 뚝뚝 끊겨요. HeroCraft는 완성 아바타 1명을 WebGL2(설치 없이 브라우저에서 3D를 돌리는 엔진) 삼각형 예산 8,500~14,500개(1.5~3.0MB) 안으로 꼭 지켜 4인 난전 60fps를 방어해요! 이제 그래픽·3D 아바타 Step 4를 완전 졸업했으니 다음 Step 5 온라인 멀티로 넘어가 볼까요?",
+          "speech": "공용 마네킹 1스켈레톤 + BodyRegionMask 클리핑 0% + DataTransfer 노말 전사 + 14.5K 웹 예산!",
+          "is_summary": true
+        }
+      ]
+    },
+    {
       "id": "gamedev-step5-network",
       "track": "gamedev",
       "subtrack": "step5",
       "step_num": 5,
-      "order": 6,
+      "order": 7,
       "category": "hanjum",
       "category_label": "게임개발 Step 5",
       "badge": "Step 5 · 한줌 #06",
@@ -855,14 +984,14 @@
           "is_summary": true
         }
       ],
-      "prev_id": "gamedev-step4-graphics"
+      "prev_id": "gamedev-step4b-modular-avatar"
     },
     {
       "id": "gamedev-step6-studio-qa",
       "track": "gamedev",
       "subtrack": "step6",
       "step_num": 6,
-      "order": 7,
+      "order": 8,
       "category": "hanjum",
       "category_label": "게임개발 Step 6-A",
       "badge": "Step 6-A · 스튜디오 관문",
@@ -988,7 +1117,7 @@
       "track": "gamedev",
       "subtrack": "step6",
       "step_num": 6,
-      "order": 8,
+      "order": 9,
       "category": "hanjum",
       "category_label": "게임개발 Step 6-B",
       "badge": "Step 6-B · 한줌 #07",
@@ -1758,8 +1887,8 @@
       "order": 6,
       "episode_num": 8,
       "category": "harness",
-      "category_label": "AI 하네스 · 한줌 #08",
-      "badge": "H-6 · 한줌 #08",
+      "category_label": "AI 하네스 · H-6-A",
+      "badge": "H-6-A · 한줌 #08",
       "date": "2026-12-04",
       "read_minutes": 3,
       "title": "31/31 초록불인데 버그가 숨어 있었다? — 데드 코드 · 듀얼 감사관 · 274클립 실모캡",
@@ -1776,7 +1905,7 @@
       ],
       "department": "[EDU-1~4] 교육개발 본부 · [AX Team] · #13 CEO 지식 도우미",
       "prev_id": "harness-h5-multi-agent-ops",
-      "next_id": "paper-a1-attention",
+      "next_id": "harness-h6b-profile-isolation-gates",
       "director_prompt": "동적 호출(has_method)을 쓰기 전엔 반드시 실제 함수 이름과 인자 수를 grep으로 대조하고, 사후 상태 assert와 Forward+ 실GPU 육안 검수·듀얼 카본 감사관 승인을 통과한 뒤에만 본선에 반영해 줘.",
       "source_paper": null,
       "glossary": [
@@ -1864,16 +1993,144 @@
           "speech": "실모캡 274클립으로 '손맛'을 세우고, 듀얼 감사관으로 '유령 버그'를 막은 값진 새벽이었어요!"
         },
         {
-          "kicker": "06 / AI 하네스 6단계 졸업 · 이제 거물급 논문 계보로!",
-          "title": "AI 하네스 6편 완주! 데드 코드 0% + 274클립 실모캡 정리 끝!",
+          "kicker": "06 / H-6-A 마무리 · 다음은 브라우저 프로필 분리(H-6-B)!",
+          "title": "데드 코드 & 듀얼 감사관 정복! 이제 H-6-B '프로필 격리 · 5대 게이트'로!",
           "visual": {
             "type": "image",
             "src": "./ai-harness/assets/h6_06_summary.svg",
             "alt": "H-1부터 H-6까지 AI 하네스 6단계 완주 지도와 거물급 논문 계보(A-1, B-4) 연결 안내 도식",
+            "caption": "아래 지시어를 복사해 쓰시고, 다음 버튼으로 H-6-B(회사폰·개인폰 브라우저 프로필 분리 & 5대 자동 발행 게이트)로 이어가세요!"
+          },
+          "body": "축하해요! 코드 안 유령 버그를 잡는 시그니처 grep 대조·사후 Assert·듀얼 카본 감사관과 Mixamo 274클립 실모캡 리타게팅까지 마스터하셨어요. 이제 마지막 실전 운영편인 H-6-B에서 AI가 외부 브라우저와 공식 블로그를 안전하게 굴리는 '프로필 격리 & 5대 자동 발행 게이트'를 이어서 만나 봐요!",
+          "speech": "초록불 31개보다 값진 건 '실제 화면을 눈으로 보는 듀얼 감사관'과 '영구 재발방지 훅'이에요!",
+          "is_summary": true
+        }
+      ]
+    },
+    {
+      "id": "harness-h6b-profile-isolation-gates",
+      "track": "ai-harness",
+      "subtrack": "harness",
+      "step_num": 6,
+      "roadmap_stage": 6,
+      "order": 7,
+      "episode_num": 9,
+      "category": "harness",
+      "category_label": "AI 하네스 · H-6-B",
+      "badge": "H-6-B · 한줌 #09",
+      "date": "2026-12-04",
+      "read_minutes": 3,
+      "title": "회사폰·개인폰 분리 하네스 — Aside 다중 프로필 격리 · 세션 점검 · 5대 발행 게이트",
+      "subtitle": "Aside 다중 프로필 격리 · Git 밖 비밀번호 0% 레지스트리 · 05:30/18:00 세션 헬스체크 · 공식 블로그 5대 자동 발행 게이트",
+      "why_know": "AI가 밤사이 외부 도구와 공식 블로그를 안전하게 돌리면서도 계정 뒤섞임·비밀번호 유출·오발행 사고를 0%로 막는 실전 브라우저 하네싱 원리를 3분 만에 마스터해요!",
+      "cover_image": "./ai-harness/assets/h6b_01_phone_profile_analogy.svg",
+      "cover_alt": "브라우저 1개 공용 쿠키 충돌 사고와 회사폰·개인폰처럼 역할을 물리 분리하는 Aside 다중 프로필 격리 일상 비유 도식",
+      "tags": [
+        "Aside 다중 프로필 격리",
+        "5대 자동 발행 게이트",
+        "Pre-Flight Hook",
+        "보안·PII 0%"
+      ],
+      "department": "[EDU-2] AI 실무·에이전트 하네스팀 · [AX Team] · #12 마케팅",
+      "prev_id": "harness-h6-deadcode-dual-audit",
+      "next_id": "paper-a1-attention",
+      "director_prompt": "Aside 외부 세션은 공식 스튜디오 프로필과 개인 커뮤니티 프로필을 완전히 분리해 Git 밖 비밀번호 0% 레지스트리로 관리하고, 05:30/18:00 읽기 전용 세션 헬스체크와 공식 블로그 5대 자동 발행 게이트(외부 카페 자동발행 0%)를 엄격히 지켜 줘.",
+      "source_paper": null,
+      "glossary": [
+        {
+          "term": "Aside 다중 프로필 격리",
+          "icon": "📱",
+          "desc": "회사폰과 개인폰을 따로 쓰듯 공식 블로그·3D 툴 프로필과 개인 커뮤니티 프로필의 쿠키를 100% 물리 분리하는 하네스예요"
+        },
+        {
+          "term": "세션 사전 헬스체크",
+          "icon": "🩺",
+          "desc": "매일 05:30·18:00에 버튼 클릭 없이 읽기 전용으로 로그인 생존만 미리 확인해 밤샘 중단을 예방하는 점검이에요"
+        },
+        {
+          "term": "5대 자동 발행 게이트",
+          "icon": "🔐",
+          "desc": "공식 블로그 08:30 출고 직전 프로필·Humanizer·안전스캔·실사진·태그 5개 자물쇠가 전부 초록불일 때만 여는 관문이에요"
+        }
+      ],
+      "slides": [
+        {
+          "kicker": "01 / 일상 비유로 시작해요",
+          "title": "회사폰과 개인폰을 따로 쓰는 이유 = Aside 다중 프로필 격리!",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h6b_01_phone_profile_analogy.svg",
+            "alt": "브라우저 1개에 공용 로그인해 쿠키가 뒤섞이는 사고와 공식 스튜디오 프로필(bioforge_main)·개인 커뮤니티 프로필을 완전 격리한 회사폰/개인폰 비유 도식",
+            "caption": "회사 공식 블로그와 3D 에셋 도구는 '회사폰 프로필(bioforge_main)', 개인 커뮤니티 리서치는 '개인폰 프로필'로 100% 분리!"
+          },
+          "body": "브라우저 1개에 공식 계정과 개인 계정을 섞어 두면 쿠키(웹사이트가 로그인 상태를 기억하는 출입증 조각)가 충돌해 엉뚱한 계정으로 글이 올라가는 아찔한 사고가 나요. Aside 다중 프로필 격리(브라우저 로그인 세션을 회사폰·개인폰처럼 역할별 독립 프로필로 물리 분리하는 안전 하네스)를 세우면 계정 뒤섞임 확률이 0%가 된답니다!",
+          "speech": "회사폰(공식 블로그·3D 도구)과 개인폰(커뮤니티)을 물리 분리해 두니 계정 실수 사고가 0%예요!"
+        },
+        {
+          "kicker": "02 / 비밀번호 0% · 우회 0% 준법 보안 설계",
+          "title": "Git 밖 로컬 금고에 별칭만 저장 — 만료되면 즉시 멈춰요!",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h6b_02_aside_registry_security.svg",
+            "alt": "Git 저장소 안에는 역할 별칭만 두고, Git 밖 로컬 홈 금고에 프로필 매핑만 보관하며 비밀번호 0퍼센트·우회 금지·세션 만료 시 LOGIN_REQUIRED 중단하는 3구역 보안 구조도",
+            "caption": "비밀번호·토큰 저장 0% · 2차인증/캡차 우회 0% — 대표님이 직접 켠 '로그인 유지' 공식 브라우저 세션만 사용해요!"
+          },
+          "body": "코드가 올라가는 Git(버전 관리 저장소) 안에는 이메일·토큰·비밀번호를 단 1바이트도 적지 않아요. Git 밖 로컬 레지스트리(프로필 별칭과 브라우저 번호만 짝지은 목록표)에도 비밀번호는 0%이며, 2차 인증(2FA — 휴대폰 본인 확인)이나 캡차(CAPTCHA — 사람 확인 보안 문답) 우회는 전면 금지! 세션이 풀리면 즉시 멈추고 대표님께 재로그인 요청을 보내요.",
+          "speech": "비밀번호를 1글자도 안 적고, 로그인이 풀리면 억지 시도 대신 즉시 정지·알림하는 게 프로 보안이에요!"
+        },
+        {
+          "kicker": "03 / 밤새 작업이 뻗기 전에 미리 챙기는 습관",
+          "title": "05:30 · 18:00 Pre-Flight Hook 읽기 전용 세션 헬스체크!",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h6b_03_preflight_healthcheck.svg",
+            "alt": "매일 05:30과 18:00에 AX Pre-Flight Hook이 공식 블로그·Mixamo·클라우드 3D·커뮤니티 로그인 생존을 읽기 전용으로 점검해 만료 시 사전 알림하는 흐름도",
+            "caption": "출항 전 연료 확인처럼, 작업 시작 전 로그인 생존 여부만 살짝 확인해 밤샘 중단 사고를 원천 예방해요!"
+          },
+          "body": "밤사이 3D 모캡을 받거나 아침 블로그를 올리려다 '로그인 만료'로 멈추면 아깝죠! 그래서 매일 05:30·18:00 Pre-Flight Hook(작업 시작 전 먼저 도는 이륙 전 자동 안전 점검)에 읽기 전용 헬스체크(READ-ONLY — 글을 쓰거나 누르지 않고 로그인 유지 여부만 확인하는 점검)를 붙였어요. 만료가 감지되면 터지기 전에 리포트 맨 위에 미리 알려 드려 10초 만에 갱신해요.",
+          "speech": "사고가 터진 뒤 고치지 않고, 매일 아침·저녁 미리 로그인 생존을 확인해 밤샘 멈춤 0건을 지켜요!"
+        },
+        {
+          "kicker": "04 / 공식 블로그 08:30 출고 5중 자물쇠",
+          "title": "5대 자동 발행 게이트 & 외부 카페 자동발행 절대 금지!",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h6b_04_five_gate_publish.svg",
+            "alt": "공식 블로그 08:30 자동 발행 5대 필수 게이트(1 공식 프로필, 2 Humanizer 2-Pass 85점+, 3 대외 안전 스캔 0건, 4 실존 이미지 2~3장, 5 카테고리·태그 및 기록)와 외부 카페 자동발행 금지 경계 도식",
+            "caption": "5개 자물쇠 중 1개라도 불합격이면 즉시 발행 중단! 타인 운영 외부 카페는 AI 신규 창작글 자동 발행 0% 엄수!"
+          },
+          "body": "BioForge 공식 블로그(blog.naver.com/bioforgedev) 매일 08:30 1일 1편 출고는 5대 자동 발행 게이트(①공식 프로필 로그인 일치 ②Humanizer 2-Pass 85점 이상 ③퇴출 브랜드·타사 IP·개인정보 PII 0건 스캔 ④실존 실플레이 이미지 2~3장 + 대표사진 ⑤카테고리·태그 5~10개 & URL 검증 기록)를 전부 통과해야만 열려요! 단, 남이 운영하는 외부 카페에는 AI 자동 발행을 절대 금지해요.",
+          "speech": "내 공식 블로그는 5중 자물쇠로 1일 1편 안전 출고, 남의 커뮤니티 카페는 자동 발행 절대 금지!"
+        },
+        {
+          "kicker": "05 / 우리 BioForge 실전 연결",
+          "title": "실존 HeroCraft 캡처 + Humanizer PASS 원고가 5중 관문을 통과해요",
+          "visual": {
+            "type": "compare",
+            "left_src": "../blog/assets/showcase_balanced_bodyhook.webp",
+            "left_label": "실존 실플레이 GPU 캡처 (게이트 ④)",
+            "left_alt": "HeroCraft 평범이 바디 훅 타격 실플레이 Forward+ 캡처",
+            "right_src": "./ai-harness/assets/h6b_04_five_gate_publish.svg",
+            "right_label": "5대 자동 발행 게이트 통과 (08:30)",
+            "right_alt": "BioForge 공식 블로그 5대 자동 발행 게이트 도식",
+            "caption": "조작된 이미지·AI 티 나는 문장·개인정보(PII)·타사 IP는 5대 게이트에서 100% 차단되고 진짜 개발 실화만 출고돼요!",
+            "source_url": "./deck.html?id=gamedev-step4b-modular-avatar",
+            "source_label": "한줌 #09 1부 (Step 4-B 모듈형 3D 아바타) 보기 ↗"
+          },
+          "body": "글솜씨만 좋아도 가짜 이미지나 내부 코드명이 섞이면 바로 실격이에요. BioForge는 실제 그래픽카드(GPU)로 찍은 HeroCraft 플레이 사진 2~3장과 Humanizer 2-Pass(AI 특유의 딱딱한 문체를 2단계로 도려내는 사람 문체 검수) 통과 원고를 결합해, 5대 게이트를 다 넘긴 안전한 글만 매일 아침 정시에 출고한답니다!",
+          "speech": "실플레이 사진 + 사람 문체(Humanizer) + 5중 안전 자물쇠 = 대표님이 안심하고 맡기는 08:30 블로그 루틴!"
+        },
+        {
+          "kicker": "06 / AI 하네스 7편 완주! 다음은 거물급 논문 도서관(A-1)으로!",
+          "title": "프로필 격리 · 5대 게이트 정복 완료! 이제 논문 계보(A-1)로!",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h6b_06_summary_harness.svg",
+            "alt": "H-1부터 H-6-B까지 AI 실무 하네스 7편 완주 로드맵과 다음 트랙 거물급 논문 도서관 A-1 연결 도식",
             "caption": "아래 지시어를 복사해 쓰시고, 다음 버튼으로 AI 거물급 논문 도서관(A-1 트랜스포머)을 열어 보세요!"
           },
-          "body": "축하해요! 책상 넓이(H-1)부터 룰·스킬·훅(H-2), 만능 손발(H-3), 브레이크·심판(H-4), 도마 분업(H-5), 그리고 오늘 새벽 실전 감사 교훈(H-6)까지 AI 실무 6단계를 모두 마스터하셨어요. 이제 다음 단계인 거물급 논문 도서관(A-1 트랜스포머 → … → 오늘 새벽 발행된 B-4 모션 리타게팅)으로 책 넘기듯 이어서 읽어 보세요!",
-          "speech": "초록불 31개보다 값진 건 '실제 화면을 눈으로 보는 듀얼 감사관'과 '영구 재발방지 훅'이에요!",
+          "body": "축하해요! 작업 책상(H-1)부터 룰·스킬·훅(H-2), 만능 손발(H-3), 경주차 브레이크(H-4), 도마 분업(H-5), 데드 코드 듀얼 감사(H-6-A), 그리고 오늘 배운 브라우저 프로필 격리·5대 발행 게이트(H-6-B)까지 AI 실무 하네스 7편을 완벽히 마스터하셨어요. 이제 다음 트랙인 거물급 논문 도서관(A-1)으로 책 넘기듯 이어가 보세요!",
+          "speech": "회사폰·개인폰 프로필 격리 + 05:30 세션 헬스체크 + 5대 자동 발행 게이트 = 사고 0% 자율 운영 하네스!",
           "is_summary": true
         }
       ]
@@ -2024,7 +2281,7 @@
           "is_summary": true
         }
       ],
-      "prev_id": "harness-h6-deadcode-dual-audit"
+      "prev_id": "harness-h6b-profile-isolation-gates"
     },
     {
       "id": "paper-a2-cot-react",

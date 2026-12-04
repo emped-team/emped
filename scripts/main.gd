@@ -76,6 +76,7 @@ var _match_generation: int = 0
 var _match_over: bool = false
 var _menu_open: bool = false
 var _snap_accum: float = 0.0
+var _last_snap_hp_sig: float = -1.0
 var _built_stage_id: int = -1
 var _local_hud_fighter: FighterBase = null
 var _fighter_awakening_stage: Dictionary = {}
@@ -221,6 +222,8 @@ func _ready() -> void:
 	bgm = BgmManager.attach(self)
 	if effects_node != null:
 		effects_node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		if not effects_node.child_entered_tree.is_connected(_on_effects_child_entered_tree):
+			effects_node.child_entered_tree.connect(_on_effects_child_entered_tree)
 	if OS.has_feature("web") and FileAccess.file_exists("res://build_stamp.txt"):
 		var bf := FileAccess.open("res://build_stamp.txt", FileAccess.READ)
 		if bf != null:
@@ -353,8 +356,14 @@ func _physics_process(delta: float) -> void:
 				hud.refresh_pve_boss_hud()
 	if is_online_match and net.is_host():
 		_snap_accum += delta
-		if _snap_accum >= 0.033:
+		var hp_sig: float = 0.0
+		for f in _all_fighters:
+			if is_instance_valid(f):
+				hp_sig += f.hp + float(f.stocks) * 1000.0
+		var hp_changed := (_last_snap_hp_sig >= 0.0 and absf(hp_sig - _last_snap_hp_sig) > 0.05)
+		if hp_changed or _snap_accum >= 0.033:
 			_snap_accum = 0.0
+			_last_snap_hp_sig = hp_sig
 			_broadcast_snapshot()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -423,7 +432,7 @@ func start_tutorial() -> void:
 		enemy_ai.apply_style(CharacterStyleData.get_mercenary_native_style(int(CharacterStyleData.AccessoryId.LOL_LEESIN)) as CharacterStyleData.StyleId, true)
 		enemy_ai.equip_accessory(CharacterStyleData.AccessoryId.LOL_LEESIN)
 		enemy_ai.set_brain_mode(EnemyAIFighter.BrainMode.DUMMY_IDLE)
-		enemy_ai.fighter_name = "훈련 더미 · 리신"
+		enemy_ai.fighter_name = "훈련 더미 · 평범이"
 	player.training_infinite_mp = true
 	if tutorial != null:
 		tutorial.start_tutorial(player, enemy_ai)
@@ -553,6 +562,44 @@ func _reset_awakening_tracking() -> void:
 			var st: int = f.awakening_stage if (f.is_awakened and not f.is_dead_or_respawning) else 0
 			_fighter_awakening_stage[f.get_instance_id()] = st
 
+func _on_effects_child_entered_tree(child: Node) -> void:
+	if not _is_pve_mode() or not (child is Label3D):
+		return
+	var lbl := child as Label3D
+	var t := lbl.text.strip_edges()
+	if t.begins_with("⚡ "):
+		if t.ends_with("!!") or t.contains("[Q]"):
+			lbl.text = "⚡ 코어 오버드라이브!!"
+		else:
+			lbl.text = "⚡ 코어 오의 발동!"
+	elif t.contains("교체!"):
+		lbl.text = "공간 전위 발동!"
+	elif t.contains("연쇄 충돌!"):
+		lbl.text = "충격파 연쇄 폭발!"
+	elif t.begins_with("Q2 "):
+		lbl.text = "질풍 검기 장전!"
+	elif t.contains("재입력)"):
+		lbl.text = "추격 표식 각인!"
+
+func _enforce_pve_enemy_core_aura(f: FighterBase) -> void:
+	if not _is_pve_mode() or not is_instance_valid(f) or f == player or not f.is_awakened or f.sd_rig == null:
+		return
+	if str(f.sd_rig.get("_awakening_form")) == "core_aura":
+		return
+	var awk_col: Color = f.accessory_cfg.get("color", Color(1.0, 0.36, 0.14)) as Color
+	if f == _pve_boss_fighter and pve != null:
+		var bst := pve.get_boss_state()
+		awk_col = Color(0.62, 0.90, 1.0) if str(bst.get("boss_kit_id", "")) == "whitebeard_quake" else Color(1.0, 0.30, 0.12)
+	if f.sd_rig.has_method("set_awakening_form"):
+		f.sd_rig.set_awakening_form("core_aura", awk_col, int(f.accessory_id))
+	if f.sd_rig.has_method("get_awakening_rig_scale"):
+		f.sd_rig.scale = Vector3.ONE * f.sd_rig.get_awakening_rig_scale()
+	var vis_bm := str(f.get_meta("pve_vis_bm", BodyMorphData.BODY_BALANCED))
+	if f.sd_rig.has_method("_apply_palette_to_rig_mats"):
+		var bm_pal := BODY_MORPH.get_body_palette(vis_bm).duplicate()
+		bm_pal["rim"] = awk_col.lightened(0.35)
+		f.sd_rig.call("_apply_palette_to_rig_mats", bm_pal)
+
 func _get_awakening_display(f: FighterBase, stage: int) -> Dictionary:
 	if stage >= 2:
 		var s2: Dictionary = RIG_DISPATCHER.get_stage2_awakening_info(int(f.accessory_id))
@@ -586,6 +633,8 @@ func _on_any_fighter_stats_changed() -> void:
 	for f in _all_fighters:
 		if not is_instance_valid(f):
 			continue
+		if _is_pve_mode() and f != local_f and f.is_awakened:
+			_enforce_pve_enemy_core_aura(f)
 		var fid := f.get_instance_id()
 		var cur_stage: int = f.awakening_stage if (f.is_awakened and not f.is_dead_or_respawning) else 0
 		var prev_stage: int = int(_fighter_awakening_stage.get(fid, 0))
@@ -593,7 +642,11 @@ func _on_any_fighter_stats_changed() -> void:
 			_fighter_awakening_stage[fid] = cur_stage
 			aw_changed = true
 			if cur_stage > prev_stage and f != local_f and is_instance_valid(hud):
-				if _is_pve_mode() and f == _pve_boss_fighter and cur_stage == 1:
+				if _is_pve_mode():
+					if f == _pve_boss_fighter:
+						continue
+					var pve_col: Color = f.accessory_cfg.get("color", GameHUD.COL_GOLD) as Color
+					hud.show_awakening_cutin("코어 오버드라이브 발동!!", pve_col, f.fighter_name)
 					continue
 				var disp := _get_awakening_display(f, cur_stage)
 				hud.show_awakening_cutin(str(disp["title"]), disp["color"] as Color, f.fighter_name)
@@ -1444,6 +1497,8 @@ func _spawn_current_pve_wave() -> void:
 			elif st_id == CharacterStyleData.StyleId.ESPER:
 				vis_bm = BodyMorphData.BODY_AGILE
 				vis_bw = BodyMorphData.WEAPON_BARE
+			ai_f.set_meta("pve_vis_bm", vis_bm)
+			ai_f.set_meta("pve_vis_bw", vis_bw)
 			ai_f.sd_rig.apply_body_morph_visuals(vis_bm, ai_f.held_item_visual, vis_bw)
 
 		ai_f.team_id = 1
@@ -1465,6 +1520,7 @@ func _spawn_current_pve_wave() -> void:
 			ai_f.set_reaction_speed(1.0)
 		ai_f.set_boss_wave(3 if (is_boss or is_escort) else (2 if e_diff_str == "HARD" else 1))
 		ai_f.reset_for_match(spawn_pos, Vector3.LEFT)
+		ai_f._ai_stage2_awakened_this_stock = true
 		_reset_node_physics_interp(ai_f)
 		ai_f.scale = Vector3.ONE
 		ai_f.challenge_fair_kit_enabled = bool(e.get("challenge_fair_kit", false)) or bool(wave_data.get("challenge_fair_rules", false)) or pve.is_challenge_campaign_mode()
@@ -1763,6 +1819,7 @@ func _on_pve_boss_enrage_completed(_awakening_form: String, awakening_title: Str
 		_pve_boss_fighter.pve_enrage_windup_timer = 0.0
 		_pve_boss_fighter.pve_boss_is_staggered = false
 		_pve_boss_fighter._ai_stage1_awakened_this_stock = true
+		_pve_boss_fighter._ai_stage2_awakened_this_stock = true
 		_pve_boss_fighter.awakening_gauge = 100.0
 		if not _pve_boss_fighter.is_awakened:
 			if not (_pve_boss_fighter.state in [FighterBase.State.IDLE, FighterBase.State.MOVE, FighterBase.State.AIMING, FighterBase.State.DASH, FighterBase.State.BRAKE, FighterBase.State.GUARD]):
@@ -1770,6 +1827,7 @@ func _on_pve_boss_enrage_completed(_awakening_form: String, awakening_title: Str
 				_pve_boss_fighter._active_move = {}
 				_pve_boss_fighter._special_mode = ""
 			_pve_boss_fighter.try_activate_awakening()
+		_enforce_pve_enemy_core_aura(_pve_boss_fighter)
 		var bstate := pve.get_boss_state() if pve != null else {}
 		_pve_boss_fighter.pve_atk_mult = _pve_boss_base_atk_mult * float(bstate.get("atk_mult", 1.16))
 		var col := Color(0.62, 0.90, 1.0) if str(bstate.get("boss_kit_id", "")) == "whitebeard_quake" else Color(1.0, 0.30, 0.12)
@@ -1815,7 +1873,8 @@ func _on_pve_boss_enrage_completed(_awakening_form: String, awakening_title: Str
 				VfxHelper.spawn_floating_text(effects_node, f.global_position + Vector3(0.0, 2.2, 0.0), "EVADE!!", Color(0.35, 0.96, 1.0), 1.05)
 
 		if is_instance_valid(hud):
-			hud.show_awakening_cutin(awakening_title, Color(1.0, 0.36, 0.14), _pve_boss_fighter.fighter_name)
+			var clean_enrage_title := awakening_title.strip_edges() if awakening_title.strip_edges() != "" else "2페이즈 광폭화 · 코어 폭주!!"
+			hud.show_awakening_cutin(clean_enrage_title, Color(1.0, 0.36, 0.14), _pve_boss_fighter.fighter_name)
 			hud.refresh_pve_boss_hud()
 
 func _on_pve_boss_telegraph_interrupted(_interrupted_telegraphs: Array) -> void:

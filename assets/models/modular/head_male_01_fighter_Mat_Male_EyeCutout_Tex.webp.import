@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c0k0vt1vrunv2"
-path="res://.godot/imported/outfit_female_01_athletic_set_Mat_Fem_Cloth_Sneakers_Tex.webp-0d14b76d729033148a19d683e37d9d5a.ctex"
+uid="uid://56h1jsyb5odk"
+path="res://.godot/imported/head_male_01_fighter_Mat_Male_EyeCutout_Tex.webp-abe9efc16b04f0b1eb2bfdf14533ec87.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "cdc4ab43598827effcd48f94c72bab43"
+"md5": "836ac2133504f9e4deb42c59273de41d"
 }
 
 [deps]
 
-source_file="res://assets/models/modular/outfit_female_01_athletic_set_Mat_Fem_Cloth_Sneakers_Tex.webp"
-dest_files=["res://.godot/imported/outfit_female_01_athletic_set_Mat_Fem_Cloth_Sneakers_Tex.webp-0d14b76d729033148a19d683e37d9d5a.ctex"]
+source_file="res://assets/models/modular/head_male_01_fighter_Mat_Male_EyeCutout_Tex.webp"
+dest_files=["res://.godot/imported/head_male_01_fighter_Mat_Male_EyeCutout_Tex.webp-abe9efc16b04f0b1eb2bfdf14533ec87.ctex"]
 
 [params]
 

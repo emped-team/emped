@@ -256,3 +256,29 @@ flowchart LR
 
 ### 8.5 ⑤ `nalyeobi_agile_tripo_H2.5.glb` 격리 보관 정책
 - 저장소 외부(`C:/dev/emped_videos/cloud_3d_raw/nalyeobi_agile_tripo_H2.5.glb`)에 확보된 통메쉬 AI 샘플은 **내부 토폴로지·실루엣 비교 참고 샘플로만 무수정 격리 보관**하며, 본편 아바타는 전량 본 **§8 모듈형 마네킹 표준**으로 구축합니다.
+
+### 8.6 2026-12-04 Wave 3.3 — 여성 모듈형 마네킹 v3.1 4대 결함(`F1~F4`) 완치 & 남성 모듈형 격투가 마네킹 v3 구축 (`[W33-ART-V3]`)
+1. **여성 모듈형 마네킹 v3.1 (`assets/models/modular/*female*`, `wig_02_twist_bob.glb`) — `[ART-AUDITOR]` 반려 사유 `F1~F4` 전수 완치:**
+   - **F1 (`wig_02_twist_bob.glb`):** `UNSUBDIV` 및 헤어 `DataTransfer` 노말 전사로 발생했던 비다양체(Non-manifold) 반전 노말을 원천 제거하고, `BVHTree` 레이캐스트 기반 서브레이어 `>= 4.6mm` 방사형 이격(`toon_outline` `2.76mm` 초과 보장) + 좌측(`+X`) 귀 상단 아치 가닥 브릿지 보강 + glTF `baseColorFactor=[0.92, 0.85, 0.64, 1.0]`(`CLOTH_UMBER_INK` 웜 엄버 잉크 연동)으로 뒷머리·정수리 검푸른 아웃라인 파편 `0건` 및 좌측 귀 상단 두피 빈틈 `0%` 달성.
+   - **F2 (`mannequin_female_base.glb`):** 상의 원형 크루넥·암홀·밑단 경계를 핀 고정(`pin_boundaries=True`)하여 앞목 계단식 톱니·미세 틈·쇄골 얼룩(`+5.5mm` `BVHTree` 클리어런스 & `chest_core` 3D 외향 노말 보증)을 제거하고, `mannequin_upper_arms` 내측 어깨 소켓 캡 마감 + `mannequin_torso` 암홀 수밀(`0.000mm`) 겨드랑이/늑골 피부 패치 봉합으로 겨드랑이 갈색 내피 돌출 및 측면 암홀 내부 암청색 공동 현상 `0%` 해소.
+   - **F3 (`mannequin_female_base.glb`):** 원본 `Body_00` 소매 그림자 베이크 대역을 `Face_00` 피부 중앙값으로 균질화하고, `bpy.ops.object.join()` 사후에 용접 피부 도너(`_fem_skin_welded_norm_donor`)로부터 `DataTransfer`(`CUSTOM_NORMAL`, `POLYINTERP_NEAREST`, `SKIN_ONLY_LOOPS` 마스크)를 전사해 상완·전완 서브메쉬 경계 명암 단절 링 `0.0%` 달성.
+   - **F4 (`outfit_female_01_athletic_set.glb`):** `mannequin_feet` 분할 기준을 `z < 0.132m`로 상향하고 스니커즈 발목 내피 폴리곤(`z >= 0.062m`) UV를 다크 네이비 타일로 정합해 `Mixamo Roundhouse_Kick` 지지발 발목 테두리 흰색 삼각형 관통 클리핑 `0.0%` 달성.
+2. **남성 모듈형 격투가 마네킹 v3 (`assets/models/modular/*male*`) 신규 구축 (`평범이` · `뚱이` 본선 즉시 교체 규격):**
+   - 상업 게임 탑재 무료 허용 CC0 1.0 휴머노이드 토폴로지(`HairSample_Male` CC0 1.0, `bpy` 원시 도형 `0%` · `PIL.ImageDraw` `0%`)를 `+Z` 정면 정렬 및 여성 v3.1과 **100% 동일한 `52`본 `J_Bip_*` 표준 스켈레톤(`좌15 + 우15 = 30` 손가락 관절)** 으로 정규화.
+   - `Neck Seam Ring` `0.000mm` 무봉제 정합 + 용접 피부 도너 `DataTransfer` 심리스 노말 + `STRIPE_SEAM_PIN` 평면 분할 기반 60-30-10 옵시디언·크림슨·골드 MMA 파이트 쇼츠 & 스트라이커 풋가드(`outfit_male_01_mma_shorts.glb`, `occluded_regions = THIGHS | FEET = 40`) 구축.
+3. **2026-12-04 듀얼 성별 프로덕션 모듈형 에셋 실측 명세 (`GLB_GATE_PASS` & `verify_modular_avatar.gd` `100/100 PASS`):**
+
+| 구분 | 에셋 경로 (`res://assets/models/modular/`) | 트라이앵글 (`tris`) | 버텍스 (`Blender` / `Godot`) | 용량 (`KB`) | 비고 / 마스크 계약 |
+| :--- | :--- | ---: | ---: | ---: | :--- |
+| **여성 마네킹 v3.1** | `mannequin_female_base.glb` | `4,830` | `3,514` / `3,687` | `299.5 KB` | `52` `J_Bip_*` (`15L+15R` 손가락), 6대 서브메쉬, 맨몸 조립 `9,849 tris` |
+| **여성 애니 헤드 v3.1** | `head_female_01_anime.glb` | `3,116` | `2,009` | `211.7 KB` | 3D 안구·홍채·하이라이트·속눈썹, `Neck Seam Ring` `0.0mm` |
+| **여성 트위스트 보브 가발 v3.1** | `wig_02_twist_bob.glb` | `1,903` | `1,167` | `81.4 KB` | `Head_Wig_Socket` 장착, `>=4.6mm` 레이어 이격, 아웃라인 파편 `0건` |
+| **여성 애슬레틱 세트 v3.1** | `outfit_female_01_athletic_set.glb` | `2,538` | `1,815` | `167.7 KB` | `mask = 45` (`UPPER_ARMS \| TORSO_INNER \| THIGHS \| FEET`), 조립 `9,913 tris` |
+| **남성 격투가 마네킹 v3** | `mannequin_male_base.glb` | `4,756` | `3,405` / `3,526` | `362.2 KB` | `52` `J_Bip_*` (`15L+15R` 손가락, `+Z` 정면), 맨몸 조립 `9,277 tris` |
+| **남성 격투가 헤드 v3** | `head_male_01_fighter.glb` | `2,544` | `1,811` | `280.0 KB` | 3D 안구·눈썹·속눈썹·입체 코, `Neck Seam Ring` `0.0mm` |
+| **남성 무투가 가발 v3** | `wig_male_01_martial.glb` | `1,977` | `1,868` | `112.1 KB` | `Head_Wig_Socket` 장착, 인디고 차콜 셀 음영(`luma >= 0.18`), 파편 `0건` |
+| **남성 MMA 파이트 쇼츠 v3** | `outfit_male_01_mma_shorts.glb` | `2,124` | `1,194` | `174.4 KB` | `mask = 40` (`THIGHS \| FEET`), 크림슨/골드 패널 + 풋가드, 조립 `10,511 tris` |
+
+4. **검증 및 독립 감사 상태:**
+   - 기계 관문: `py tools/char_pipeline_scaffold.py validate-glb` 남/여 마네킹 전원 `GLB_GATE_PASS` (`EXIT=0`), `tests/verify_modular_avatar.gd` **`100/100 PASS`** (`EXIT=0`).
+   - 시각 검수 상태: Forward+ D3D12(`1280×1280`, `MSAA_4X`) **여성 v3.1 6앵글 + 남성 v3 6앵글(총 12컷)** 실GPU 렌더링 및 육안 대조 완료 → 독립 `[ART-AUDITOR]` 본심사 대기(**`AWAITING_ART_AUDIT`**, 제작 세션 자가 `APPROVE` 금지 원칙 준수).

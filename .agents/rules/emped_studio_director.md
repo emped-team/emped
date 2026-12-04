@@ -86,15 +86,12 @@ When splitting work across parallel waves, assign crisp specialist scopes:
 - **Local CEO Command Bridge (`tools/studio_command_bridge.py`)**:
   - Python stdlib-only loopback server (`127.0.0.1:4173` strict bind; NEVER bind `0.0.0.0` or leak `ANTIGRAVITY_CSRF_TOKEN` to static/API responses).
   - Self-test gate: `py tools/studio_command_bridge.py --self-test` (`EXIT=0`). Public GitHub Pages `/studio/` runs strictly in client-side simulator mode with zero `127.0.0.1` calls.
-- **WebGL2 Export, `web/custom_shell.html` ETA Loading Shell & 3-Target Deployment (Game + `/studio/` Homepage)**:
-  - ALWAYS preserve `build/.gdignore`, `site/.gdignore`, and `tools/.gdignore` so Godot never imports `build/web/`, `site/`, or `tools/`.
-  - Maintain `export_presets.cfg` `html/custom_html_shell="res://web/custom_shell.html"` Korean 3-stage ETA loading shell (`1. 게임 데이터 다운로드 → 2. WebGL2 엔진 시동 → 3. 3D 셰이더 준비` + 실시간 다운로드 MB·속도·EMA 기반 남은 시간 ETA + 조작 미리보기 바) and verify **0 tofu (`□`) glyphs** against `assets/fonts/NanumGothic-Regular.ttf` across all UI/skill strings.
-  - Export command: `--headless --path <emped> --export-release "Web" build/web/index.html` (create `.nojekyll` in `build/web/`, and copy `site/` into `build/web/studio/` excluding `.gdignore`).
-  - Deploy cleanly from a temporary `$env:TEMP` git folder (never pollute main repo worktree) to all 3 live URLs:
-    1. Official: `https://github.com/emped-team/emped.git` (`main:gh-pages`) → https://emped-team.github.io/emped/ (Studio Page: https://emped-team.github.io/emped/studio/)
-    2. Mirror 1: `https://github.com/ljh-9809/emped-play.git` (`main:main`) → https://ljh-9809.github.io/emped-play/
-    3. Mirror 2: `https://github.com/JVNGW0N/emped.git` (`main:gh-pages`) → https://jvngw0n.github.io/emped/
-  - Public online relay server: `wss://13-124-111-218.sslip.io` (AWS Lightsail Seoul `ap-northeast-2a`, 한국 실측 중앙값 `8.90ms`, backup: `wss://emped-relay.onrender.com`, `relay_server/server.mjs`).
+- **Windows PC Native Primary Release (`1055_P0` · `HeroCraft.exe` + `HeroCraft-win64.zip`) & Studio Portal / Optional Non-Blocking Web Preview:**
+  - **Primary Platform (`2026-12-04 1055_P0`):** `HeroCraft`'s sole primary target is **Windows PC Native (`Godot 4.7.2 Forward+ / Direct3D12 · 4× MSAA · 4096px shadows · Steam target`)**. NEVER block, reject, or downgrade PC shaders, assets, mocap, or polycount for WebGL2!
+  - ALWAYS preserve `build/.gdignore`, `site/.gdignore`, and `tools/.gdignore` so Godot never imports `build/`, `site/`, or `tools/`.
+  - **Official Windows Build & Co-founder Release Pipeline:** `powershell -ExecutionPolicy Bypass -File tools/build_windows.ps1 [-PublishRelease]` exports `C:\dev\emped\build\windows\HeroCraft.exe` (`embed_pck=true`), smoke-tests `--headless --quit-after 2`, packages `HeroCraft-win64.zip`, and uploads via `gh release` to `emped-team/emped` rolling tag `preview-win64` (`https://github.com/emped-team/emped/releases/download/preview-win64/HeroCraft-win64.zip`).
+  - **Official Landing Root (`/`), Studio Portal (`/studio/`), & Optional Non-Blocking Web Quick-Check (`/preview/`):** `powershell -ExecutionPolicy Bypass -File tools/deploy_web.ps1` deploys the HeroCraft PC/Steam Official Landing Hub + Studio Portal (with top Windows `.exe` download buttons & recent 7-day Forward+ report media) to all 3 GitHub Pages URLs (`https://emped-team.github.io/emped/`, `https://emped-team.github.io/emped/studio/`, mirrors), while WebGL2 `/preview/` export runs strictly as **best-effort / non-blocking**.
+  - Public online relay server: `wss://13-124-111-218.sslip.io` (AWS Lightsail Seoul `ap-northeast-2a`, 한국 실측 중앙값 `8.90ms`, backup: `wss://emped-relay.onrender.com`, `relay_server/server.mjs`; Phase 2 roadmap: ENet UDP / Steam Networking Sockets).
 - **Workspace Root Best Practice**: Clone to a local non-OneDrive path (e.g., `C:\dev\emped`) and open `emped` itself as the Antigravity project root so `.agents/rules/` and `.agents/skills/` auto-load across every conversation and worker session.
 
 ## 5. 교육개발 본부 4파트 상시 편집 체제 (`📚 CEO 지식 도우미` + `[AX Team]` · `/studio/learning/`)

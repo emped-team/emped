@@ -1923,35 +1923,35 @@ static func _make_telegraph(
 
 static func _build_chapters() -> Array[Dictionary]:
 	# Balanced to Worker 2A contract (Player HP 100, light 1.5-3, skill 4-6.5, ult ~12; Boss solo HP 140..210, pattern dmg 10..18)
-	# Chapter 1: Pirate Raid
+	# Chapter 1: Sky Frontier Vanguard
 	var ch1_waves: Array[Dictionary] = [
 		{
 			"wave": 1,
-			"title": "화염 선봉대 소탕",
+			"title": "홍련 선봉대 소탕",
 			"stage": "SKY_ARENA",
 			"gimmick": "없음 (기본 다대일 콤보 워밍업)",
 			"enemies": [
-				_make_enemy("화염 수습 권투사", CSD.StyleId.BRAWLER, CSD.AccessoryId.FLAME_GAUNTLET, 38.0, "EASY", Vector3(5.2, 0.35, -3.0), 0.72),
+				_make_enemy("홍련 수습 권투사", CSD.StyleId.BRAWLER, CSD.AccessoryId.FLAME_GAUNTLET, 38.0, "EASY", Vector3(5.2, 0.35, -3.0), 0.72),
 				_make_enemy("탄성 수습 격투가", CSD.StyleId.BRAWLER, CSD.AccessoryId.RUBBER_FIST, 40.0, "EASY", Vector3(5.2, 0.35, 3.0), 0.72),
 			],
 			"boss_config": {},
 		},
 		{
 			"wave": 2,
-			"title": "검호와 외과의의 협공",
+			"title": "질풍 검객과 공간 술사의 협공",
 			"stage": "SKY_ARENA",
-			"gimmick": "ROOM 공간 도약 배후 강습 주의",
+			"gimmick": "공간 왜곡 도약 배후 강습 주의",
 			"enemies": [
-				_make_enemy("삼검 질풍 검객", CSD.StyleId.WIND_SAMURAI, CSD.AccessoryId.WIND_KATANA, 54.0, "NORMAL", Vector3(5.8, 0.35, -3.4), 0.80),
+				_make_enemy("천공 질풍 검객", CSD.StyleId.WIND_SAMURAI, CSD.AccessoryId.WIND_KATANA, 54.0, "NORMAL", Vector3(5.8, 0.35, -3.4), 0.80),
 				_make_enemy("공간 전술가", CSD.StyleId.ESPER, CSD.AccessoryId.OP_LAW, 50.0, "NORMAL", Vector3(5.8, 0.35, 3.4), 0.80),
 			],
 			"boss_config": {},
 		},
 		{
 			"wave": 3,
-			"title": "3대 원소 집행관 전초선",
+			"title": "원소 집행관 전초선",
 			"stage": "SKY_ARENA",
-			"gimmick": "마그마 화상 & 절대영도 빙결 교차 공격",
+			"gimmick": "용암 화상 & 혹한 빙결 교차 공격",
 			"enemies": [
 				_make_enemy("마그마 집행관", CSD.StyleId.BRAWLER, CSD.AccessoryId.ADMIRAL_MAGMA, 68.0, "HARD", Vector3(6.0, 0.35, -3.6), 0.88),
 				_make_enemy("빙결 집행관", CSD.StyleId.ESPER, CSD.AccessoryId.ADMIRAL_ICE, 64.0, "HARD", Vector3(6.0, 0.35, 3.6), 0.88),
@@ -1960,16 +1960,16 @@ static func _build_chapters() -> Array[Dictionary]:
 		},
 		{
 			"wave": 4,
-			"title": "FINAL BOSS · 거인 천공 패왕",
+			"title": "FINAL BOSS · 거대 진홍 검제",
 			"stage": "SKY_ARENA",
 			"gimmick": "2.20x 거대 레이드 · 4대 패턴 로테이션 & HP 50% 투기 파동 각성",
 			"enemies": [
-				_make_enemy("[BOSS] 천공 패왕", CSD.StyleId.WIND_SAMURAI, CSD.AccessoryId.OP_SHANKS, 155.0, "BOSS", Vector3(5.4, 0.35, 0.0), 0.90, true, false, 2.20),
-				_make_enemy("[호위] 화권 화염 권투사", CSD.StyleId.BRAWLER, CSD.AccessoryId.FLAME_GAUNTLET, 54.0, "HARD", Vector3(6.0, 0.35, -4.8), 0.78, false, true),
+				_make_enemy("[BOSS] 진홍 검제", CSD.StyleId.WIND_SAMURAI, CSD.AccessoryId.OP_SHANKS, 155.0, "BOSS", Vector3(5.4, 0.35, 0.0), 0.90, true, false, 2.20),
+				_make_enemy("[호위] 홍련 화염 권투사", CSD.StyleId.BRAWLER, CSD.AccessoryId.FLAME_GAUNTLET, 54.0, "HARD", Vector3(6.0, 0.35, -4.8), 0.78, false, true),
 			],
 			"boss_config": {
 				"id": "boss_shanks",
-				"name": "패왕 진홍의 천공 패왕",
+				"name": "거대 진홍 검제",
 				"max_hp": 155.0,
 				"max_stagger": 56.0,
 				"stagger_duration": 4.5,
@@ -1980,42 +1980,42 @@ static func _build_chapters() -> Array[Dictionary]:
 				"boss_scale": 2.20,
 				"phase2_scale_mult": 1.13,
 				"awakening_form": "haki_emperor",
-				"awakening_title": "투기 파동 극의 각성 · 하늘 가르기!!",
-				"phase2_callout": "투기 파동 각성 돌입! 2층 석조 발코니로 우회 후 붉은 호형 강타(장판)를 Z+XC 카운터로 끊어라!",
+				"awakening_title": "2페이즈 광폭화 · 진홍 천공섬!!",
+				"phase2_callout": "진홍 검제 투기 폭발! 2층 석조 발코니로 우회 후 붉은 호형 강타(장판)를 Z+XC 카운터로 끊어라!",
 				"archetype_tip": "근거리(108HP): 가드 반격으로 스태거 누적 · 중거리(100HP): D+X 연계 · 원거리(90~94HP): 2층 고지대 포킹 & 낙법(0.65s 무적)",
 				"phase2_atk_mult": 1.15,
 				"enrage_radius": 6.8,
 				"enrage_damage": 14.0,
 				"telegraphs": [
-					_make_telegraph("shanks_haki_burst", "투기 파동 위압 파동", "circle", 5.8, 1.35, 13.0, Color(0.95, 0.12, 0.25), 1, "self"),
-					_make_telegraph("shanks_kamusari", "신피 · 진홍 참격 일섬", "line", 2.8, 1.25, 16.0, Color(1.0, 0.22, 0.28), 2, "self", 14.0, 3.0, 16.0),
+					_make_telegraph("shanks_haki_burst", "진홍 투기 위압 파동", "circle", 5.8, 1.35, 13.0, Color(0.95, 0.12, 0.25), 1, "self"),
+					_make_telegraph("shanks_kamusari", "열공 일섬 · 진홍 참격", "line", 2.8, 1.25, 16.0, Color(1.0, 0.22, 0.28), 2, "self", 14.0, 3.0, 16.0),
 				],
 			},
 		},
 	]
 
-	# Chapter 2: Kaido Descent
+	# Chapter 2: Crimson Citadel & Inferno Titan
 	var ch2_waves: Array[Dictionary] = [
 		{
 			"wave": 1,
-			"title": "백수화염 함대 선봉대",
+			"title": "중갑 화염단 선봉대",
 			"stage": "SKY_ARENA",
 			"gimmick": "중력 해머 슈퍼아머 돌파",
 			"enemies": [
-				_make_enemy("백수 야수 군단 중력병", CSD.StyleId.BRAWLER, CSD.AccessoryId.GRAVITY_HAMMER, 50.0, "NORMAL", Vector3(5.4, 0.35, -3.2), 0.78),
-				_make_enemy("백수 화염 포격수", CSD.StyleId.SPY, CSD.AccessoryId.FLAME_GAUNTLET, 46.0, "NORMAL", Vector3(5.4, 0.35, 3.2), 0.78),
+				_make_enemy("중갑 군단 해머병", CSD.StyleId.BRAWLER, CSD.AccessoryId.GRAVITY_HAMMER, 50.0, "NORMAL", Vector3(5.4, 0.35, -3.2), 0.78),
+				_make_enemy("홍련 화염 포격수", CSD.StyleId.SPY, CSD.AccessoryId.FLAME_GAUNTLET, 46.0, "NORMAL", Vector3(5.4, 0.35, 3.2), 0.78),
 			],
 			"boss_config": {},
 		},
 		{
 			"wave": 2,
-			"title": "초신성 도전단 삼선장 난입",
+			"title": "신예 도전자 3인조 난입",
 			"stage": "SKY_ARENA",
 			"gimmick": "3인 동시 태그 압박",
 			"enemies": [
 				_make_enemy("탄성 스트라이커", CSD.StyleId.BRAWLER, CSD.AccessoryId.RUBBER_FIST, 56.0, "HARD", Vector3(5.8, 0.35, -4.0), 0.84),
 				_make_enemy("공간 전술가", CSD.StyleId.ESPER, CSD.AccessoryId.OP_LAW, 52.0, "HARD", Vector3(6.6, 0.35, 0.0), 0.84),
-				_make_enemy("쌍검 삼검 검객", CSD.StyleId.WIND_SAMURAI, CSD.AccessoryId.WIND_KATANA, 55.0, "HARD", Vector3(5.8, 0.35, 4.0), 0.84),
+				_make_enemy("천공 질풍 무사", CSD.StyleId.WIND_SAMURAI, CSD.AccessoryId.WIND_KATANA, 55.0, "HARD", Vector3(5.8, 0.35, 4.0), 0.84),
 			],
 			"boss_config": {},
 		},
@@ -2032,16 +2032,16 @@ static func _build_chapters() -> Array[Dictionary]:
 		},
 		{
 			"wave": 4,
-			"title": "FINAL BOSS · 거대 패왕 청룡 투신",
+			"title": "FINAL BOSS · 거대 폭염 투신",
 			"stage": "SKY_ARENA",
-			"gimmick": "2.50x 거신 청룡 레이드 · 도약 분쇄 & 전장 대재앙 세이프존",
+			"gimmick": "2.50x 거대 투신 레이드 · 도약 분쇄 & 전장 대재앙 세이프존",
 			"enemies": [
-				_make_enemy("[BOSS] 청룡 투신", CSD.StyleId.BRAWLER, CSD.AccessoryId.OP_KAIDO, 205.0, "BOSS", Vector3(5.4, 0.35, 0.0), 0.96, true, false, 2.50),
-				_make_enemy("[호위] 천공 패왕", CSD.StyleId.WIND_SAMURAI, CSD.AccessoryId.OP_SHANKS, 62.0, "HARD", Vector3(6.0, 0.35, -4.8), 0.82, false, true),
+				_make_enemy("[BOSS] 폭염 투신", CSD.StyleId.BRAWLER, CSD.AccessoryId.OP_KAIDO, 205.0, "BOSS", Vector3(5.4, 0.35, 0.0), 0.96, true, false, 2.50),
+				_make_enemy("[호위] 진홍 검제", CSD.StyleId.WIND_SAMURAI, CSD.AccessoryId.OP_SHANKS, 62.0, "HARD", Vector3(6.0, 0.35, -4.8), 0.82, false, true),
 			],
 			"boss_config": {
 				"id": "boss_kaido",
-				"name": "패왕 청룡 투신",
+				"name": "거대 폭염 투신",
 				"max_hp": 205.0,
 				"max_stagger": 68.0,
 				"stagger_duration": 4.8,
@@ -2052,22 +2052,22 @@ static func _build_chapters() -> Array[Dictionary]:
 				"boss_scale": 2.50,
 				"phase2_scale_mult": 1.12,
 				"awakening_form": "kaido_dragon",
-				"awakening_title": "1단계 각성 · 거대 청룡 강림!!",
-				"phase2_callout": "거대 청룡 화룡 폭염 강림! 화염 포효 & 대지 분쇄 장판 충전 시 Z+XC(16~20뎀) 카운터 브레이크로 격추하라!",
+				"awakening_title": "2페이즈 광폭화 · 폭염 투신 각성!!",
+				"phase2_callout": "폭염 투신 코어 과열! 화염 직선포 & 대지 분쇄 장판 충전 시 Z+XC(16~20뎀) 카운터 브레이크로 격추하라!",
 				"archetype_tip": "근거리(108HP): 도약 착지 0.88s 역습 · 중거리(100HP): 낙법(+5MP) 연속 포격 탈출 · 원거리(90~94HP): 2층/세이프존 활용",
 				"phase2_atk_mult": 1.16,
 				"enrage_radius": 7.4,
 				"enrage_damage": 16.0,
 				"telegraphs": [
-					_make_telegraph("kaido_bolo_breath", "열식 · 화염 포효", "line", 2.8, 1.45, 14.0, Color(1.0, 0.38, 0.08), 1, "self", 15.0, 3.2, 15.0),
-					_make_telegraph("kaido_homuragumo", "적염 구름 화염구름 낙하", "circle", 5.6, 1.50, 14.0, Color(0.96, 0.24, 0.12), 1, "target"),
-					_make_telegraph("kaido_flaming_dragon", "화룡 폭염 · 승룡화염팔괘", "ring", 12.6, 1.65, 17.0, Color(0.72, 0.18, 0.96), 2, "self", 14.0, 3.2, 18.0),
+					_make_telegraph("kaido_bolo_breath", "적열 · 화염 직선포", "line", 2.8, 1.45, 14.0, Color(1.0, 0.38, 0.08), 1, "self", 15.0, 3.2, 15.0),
+					_make_telegraph("kaido_homuragumo", "적염 운석 낙하", "circle", 5.6, 1.50, 14.0, Color(0.96, 0.24, 0.12), 1, "target"),
+					_make_telegraph("kaido_flaming_dragon", "폭염 대재앙 · 화염 폭풍 링", "ring", 12.6, 1.65, 17.0, Color(0.72, 0.18, 0.96), 2, "self", 14.0, 3.2, 18.0),
 				],
 			},
 		},
 	]
 
-	# Chapter 3: Akatsuki & Perfect Susanoo
+	# Chapter 3: Shadow Order & Astral Colossus
 	var ch3_waves: Array[Dictionary] = [
 		{
 			"wave": 1,
@@ -2075,8 +2075,8 @@ static func _build_chapters() -> Array[Dictionary]:
 			"stage": "SKY_ARENA",
 			"gimmick": "고속 분신 & 섬광 도약 배후 이동",
 			"enemies": [
-				_make_enemy("뇌전 찌르기 뇌전 자객", CSD.StyleId.SPY, CSD.AccessoryId.LIGHTNING_CLAW, 48.0, "NORMAL", Vector3(5.4, 0.35, -3.2), 0.80),
-				_make_enemy("나선 격투가", CSD.StyleId.BRAWLER, CSD.AccessoryId.RASENGAN_SCROLL, 52.0, "NORMAL", Vector3(5.4, 0.35, 3.2), 0.80),
+				_make_enemy("섬광 뇌전 자객", CSD.StyleId.SPY, CSD.AccessoryId.LIGHTNING_CLAW, 48.0, "NORMAL", Vector3(5.4, 0.35, -3.2), 0.80),
+				_make_enemy("회오리 기공 격투가", CSD.StyleId.BRAWLER, CSD.AccessoryId.RASENGAN_SCROLL, 52.0, "NORMAL", Vector3(5.4, 0.35, 3.2), 0.80),
 			],
 			"boss_config": {},
 		},
@@ -2086,19 +2086,19 @@ static func _build_chapters() -> Array[Dictionary]:
 			"stage": "SKY_ARENA",
 			"gimmick": "양면 암습(가드 방향 교란 주의)",
 			"enemies": [
-				_make_enemy("주인 뇌전 자객", CSD.StyleId.SPY, CSD.AccessoryId.LIGHTNING_CLAW, 60.0, "HARD", Vector3(5.8, 0.35, -3.6), 0.88),
+				_make_enemy("각인 뇌전 자객", CSD.StyleId.SPY, CSD.AccessoryId.LIGHTNING_CLAW, 60.0, "HARD", Vector3(5.8, 0.35, -3.6), 0.88),
 				_make_enemy("그림자 암살자", CSD.StyleId.SPY, CSD.AccessoryId.LOL_ZED, 58.0, "HARD", Vector3(5.8, 0.35, 3.6), 0.88),
 			],
 			"boss_config": {},
 		},
 		{
 			"wave": 3,
-			"title": "중력안 육도 · 중력 폭풍",
+			"title": "중력 코어 · 반발 폭풍",
 			"stage": "SKY_ARENA",
-			"gimmick": "중력 흡인 인력 후 중력 폭풍 링아웃 콤보 (낙법 0.65s 무적 탈출)",
+			"gimmick": "중력 흡인 인력 후 반발 폭풍 링아웃 콤보 (낙법 0.65s 무적 탈출)",
 			"enemies": [
-				_make_enemy("중력 심판관 천도", CSD.StyleId.ESPER, CSD.AccessoryId.NARUTO_PAIN, 84.0, "HARD", Vector3(6.2, 0.35, 0.0), 0.92),
-				_make_enemy("선인 나선 투사", CSD.StyleId.BRAWLER, CSD.AccessoryId.RASENGAN_SCROLL, 64.0, "HARD", Vector3(5.4, 0.35, 4.0), 0.86),
+				_make_enemy("중력 심판관", CSD.StyleId.ESPER, CSD.AccessoryId.NARUTO_PAIN, 84.0, "HARD", Vector3(6.2, 0.35, 0.0), 0.92),
+				_make_enemy("폭풍 기공 투사", CSD.StyleId.BRAWLER, CSD.AccessoryId.RASENGAN_SCROLL, 64.0, "HARD", Vector3(5.4, 0.35, 4.0), 0.86),
 			],
 			"boss_config": {},
 		},
@@ -2124,21 +2124,21 @@ static func _build_chapters() -> Array[Dictionary]:
 				"boss_scale": 2.35,
 				"phase2_scale_mult": 1.14,
 				"awakening_form": "susanoo",
-				"awakening_title": "심안 · 완성체 거신 아바타 강림!!",
-				"phase2_callout": "완성체 거신 아바타 전개! 봉인의 대검 부채꼴 예고 시 강타/Z+XC 카운터로 3연속 포격까지 동시 캔슬하라!",
-				"archetype_tip": "근거리(108HP): 호위 중력 심판관 우선 격파 · 중거리(100HP): Z+X 단축 선딜 견제 · 원거리(90~94HP): 2층 발코니로 흑염 회피",
+				"awakening_title": "2페이즈 광폭화 · 완성체 거신 아바타!!",
+				"phase2_callout": "완성체 거신 아바타 전개! 심판의 대검 부채꼴 예고 시 강타/Z+XC 카운터로 3연속 포격까지 동시 캔슬하라!",
+				"archetype_tip": "근거리(108HP): 호위 중력 심판관 우선 격파 · 중거리(100HP): Z+X 단축 선딜 견제 · 원거리(90~94HP): 2층 발코니로 암흑 화염 회피",
 				"phase2_atk_mult": 1.18,
 				"enrage_radius": 7.0,
 				"enrage_damage": 15.0,
 				"telegraphs": [
-					_make_telegraph("itachi_amaterasu", "흑염 흑염 지대", "circle", 5.2, 1.35, 13.0, Color(0.28, 0.14, 0.38), 1, "target"),
-					_make_telegraph("itachi_totsuka", "거신 아바타 · 봉인의 대검", "cone", 9.0, 1.50, 16.0, Color(1.0, 0.36, 0.08), 2, "self", 9.5, 4.5, 16.0),
+					_make_telegraph("itachi_amaterasu", "암흑 화염 지대", "circle", 5.2, 1.35, 13.0, Color(0.28, 0.14, 0.38), 1, "target"),
+					_make_telegraph("itachi_totsuka", "거신 아바타 · 심판의 대검", "cone", 9.0, 1.50, 16.0, Color(1.0, 0.36, 0.08), 2, "self", 9.5, 4.5, 16.0),
 				],
 			},
 		},
 	]
 
-	# Chapter 4: LoL Legendary Skin Rift
+	# Chapter 4: Dimensional Rift & Abyssal Blade Master
 	var ch4_waves: Array[Dictionary] = [
 		{
 			"wave": 1,
@@ -2146,18 +2146,18 @@ static func _build_chapters() -> Array[Dictionary]:
 			"stage": "ROOFTOP_RING",
 			"gimmick": "38m x 30m 4면 개방 옥상 아레나 · 에어본 + 레이저 연계",
 			"enemies": [
-				_make_enemy("방랑검객 심연 검성", CSD.StyleId.WIND_SAMURAI, CSD.AccessoryId.LOL_YASUO, 54.0, "NORMAL", Vector3(5.2, 0.35, -3.0), 0.84),
-				_make_enemy("광명의 프리즘 마도사", CSD.StyleId.ESPER, CSD.AccessoryId.LOL_LUX, 50.0, "NORMAL", Vector3(5.2, 0.35, 3.0), 0.84),
+				_make_enemy("질풍의 심연 검성", CSD.StyleId.WIND_SAMURAI, CSD.AccessoryId.LOL_YASUO, 54.0, "NORMAL", Vector3(5.2, 0.35, -3.0), 0.84),
+				_make_enemy("광휘의 프리즘 마도사", CSD.StyleId.ESPER, CSD.AccessoryId.LOL_LUX, 50.0, "NORMAL", Vector3(5.2, 0.35, 3.0), 0.84),
 			],
 			"boss_config": {},
 		},
 		{
 			"wave": 2,
-			"title": "그림자단 & 수도승 번지 협공",
+			"title": "그림자단 & 무투가 번지 협공",
 			"stage": "ROOFTOP_RING",
-			"gimmick": "폭풍 무투가 폭풍 발차기 링아웃 저격 경계!",
+			"gimmick": "폭풍 무투가 회전 발차기 링아웃 저격 경계!",
 			"enemies": [
-				_make_enemy("은하계 그림자 암살자", CSD.StyleId.SPY, CSD.AccessoryId.LOL_ZED, 62.0, "HARD", Vector3(5.6, 0.35, -3.4), 0.90),
+				_make_enemy("성운 그림자 암살자", CSD.StyleId.SPY, CSD.AccessoryId.LOL_ZED, 62.0, "HARD", Vector3(5.6, 0.35, -3.4), 0.90),
 				_make_enemy("폭풍 무투가", CSD.StyleId.BRAWLER, CSD.AccessoryId.LOL_LEESIN, 66.0, "HARD", Vector3(5.6, 0.35, 3.4), 0.92),
 			],
 			"boss_config": {},
@@ -2170,7 +2170,7 @@ static func _build_chapters() -> Array[Dictionary]:
 			"enemies": [
 				_make_enemy("프리즘 마도사", CSD.StyleId.ESPER, CSD.AccessoryId.LOL_LUX, 70.0, "HARD", Vector3(5.8, 0.35, -3.4), 0.94),
 				_make_enemy("사이버 오버드라이브", CSD.StyleId.WIND_SAMURAI, CSD.AccessoryId.CYBER_BLADE, 68.0, "HARD", Vector3(5.8, 0.35, 3.4), 0.92),
-				_make_enemy("그림자 군주 그림자 암살자", CSD.StyleId.SPY, CSD.AccessoryId.LOL_ZED, 62.0, "HARD", Vector3(6.8, 0.35, 0.0), 0.92),
+				_make_enemy("심연 그림자 암살자", CSD.StyleId.SPY, CSD.AccessoryId.LOL_ZED, 62.0, "HARD", Vector3(6.8, 0.35, 0.0), 0.92),
 			],
 			"boss_config": {},
 		},
@@ -2196,15 +2196,15 @@ static func _build_chapters() -> Array[Dictionary]:
 				"boss_scale": 2.15,
 				"phase2_scale_mult": 1.14,
 				"awakening_form": "lol_ascended",
-				"awakening_title": "전설 스킨 각성 · 심연의 검성!!",
+				"awakening_title": "2페이즈 광폭화 · 심연의 검성 초월!!",
 				"phase2_callout": "심연의 검성 초월 각성! 4면 개방 옥상에서 2층 헬리데크(2.70m)를 선점하고 차원 열선을 Z+XC로 역습하라!",
 				"archetype_tip": "근거리(108HP): 호위 폭풍 무투가 링아웃 주의 · 중거리(100HP): 2층 헬리데크 왕복 회피 · 원거리(90~94HP): 카운터 +32MP 회수로 포격 유지",
 				"phase2_atk_mult": 1.20,
 				"enrage_radius": 6.8,
 				"enrage_damage": 15.0,
 				"telegraphs": [
-					_make_telegraph("yasuo_night_tornado", "어둠의 질풍 베기 회오리", "circle", 5.4, 1.25, 13.0, Color(1.0, 0.30, 0.12), 1, "target"),
-					_make_telegraph("yasuo_rift_spark", "차원 균열 · 천공 연참 폭풍", "line", 2.8, 1.35, 17.0, Color(0.95, 0.25, 0.18), 2, "self", 14.5, 3.0, 17.5),
+					_make_telegraph("yasuo_night_tornado", "심연의 질풍 회오리", "circle", 5.4, 1.25, 13.0, Color(1.0, 0.30, 0.12), 1, "target"),
+					_make_telegraph("yasuo_rift_spark", "차원 균열 · 천공 연참", "line", 2.8, 1.35, 17.0, Color(0.95, 0.25, 0.18), 2, "self", 14.5, 3.0, 17.5),
 				],
 			},
 		},
@@ -2215,8 +2215,8 @@ static func _build_chapters() -> Array[Dictionary]:
 			"id": "ch1_pirate_raid",
 			"chapter_num": 1,
 			"difficulty_tier": 1,
-			"title": "Ch.1 화염 함대 소탕 — 천공 항로의 관문",
-			"subtitle": "화염 선봉대 · 철벽 집행단 · 거대 천공 패왕",
+			"title": "Ch.1 홍련 선봉대 소탕 — 천공 항로의 관문",
+			"subtitle": "홍련 선봉대 · 원소 집행단 · 거대 진홍 검제",
 			"recommended_power": 100,
 			"par_time_sec": 140.0,
 			"stage": "SKY_ARENA",
@@ -2226,8 +2226,8 @@ static func _build_chapters() -> Array[Dictionary]:
 			"id": "ch2_kaido_descent",
 			"chapter_num": 2,
 			"difficulty_tier": 2,
-			"title": "Ch.2 청룡 투신 강림 — 적월 성채 결전",
-			"subtitle": "2.5x 거대 청룡 레이드 · 화룡 폭염",
+			"title": "Ch.2 폭염 투신 강림 — 적월 성채 결전",
+			"subtitle": "2.5x 거대 폭염 투신 레이드 · 용암 폭풍",
 			"recommended_power": 180,
 			"par_time_sec": 165.0,
 			"stage": "SKY_ARENA",
@@ -2300,14 +2300,14 @@ static func _build_raid_presets() -> Array[Dictionary]:
 static func _get_endless_enemy_pool(floor_num: int) -> Array[Dictionary]:
 	if floor_num <= 4:
 		return [
-			{"name": "화염 수습 권투사", "style_id": CSD.StyleId.BRAWLER, "accessory_id": CSD.AccessoryId.FLAME_GAUNTLET, "base_hp": 38.0},
+			{"name": "홍련 수습 권투사", "style_id": CSD.StyleId.BRAWLER, "accessory_id": CSD.AccessoryId.FLAME_GAUNTLET, "base_hp": 38.0},
 			{"name": "사이버 척후병", "style_id": CSD.StyleId.SPY, "accessory_id": CSD.AccessoryId.CYBER_BLADE, "base_hp": 36.0},
-			{"name": "나선 수련생", "style_id": CSD.StyleId.BRAWLER, "accessory_id": CSD.AccessoryId.RASENGAN_SCROLL, "base_hp": 40.0},
+			{"name": "기공 수련생", "style_id": CSD.StyleId.BRAWLER, "accessory_id": CSD.AccessoryId.RASENGAN_SCROLL, "base_hp": 40.0},
 			{"name": "질풍 검객", "style_id": CSD.StyleId.WIND_SAMURAI, "accessory_id": CSD.AccessoryId.LOL_YASUO, "base_hp": 40.0},
 		]
 	elif floor_num <= 11:
 		return [
-			{"name": "삼검 귀기 검객", "style_id": CSD.StyleId.WIND_SAMURAI, "accessory_id": CSD.AccessoryId.WIND_KATANA, "base_hp": 46.0},
+			{"name": "천공 질풍 검객", "style_id": CSD.StyleId.WIND_SAMURAI, "accessory_id": CSD.AccessoryId.WIND_KATANA, "base_hp": 46.0},
 			{"name": "공간 왜곡 술사", "style_id": CSD.StyleId.ESPER, "accessory_id": CSD.AccessoryId.OP_LAW, "base_hp": 44.0},
 			{"name": "뇌전 자객", "style_id": CSD.StyleId.SPY, "accessory_id": CSD.AccessoryId.LIGHTNING_CLAW, "base_hp": 43.0},
 			{"name": "그림자 암살자", "style_id": CSD.StyleId.SPY, "accessory_id": CSD.AccessoryId.LOL_ZED, "base_hp": 44.0},
@@ -2359,7 +2359,7 @@ static func _pick_floor_mutator(floor_num: int, floor_type: String, rng: RandomN
 		return {"id": "none", "name": "표준 아레나", "desc": "변칙 규칙 없는 정정당당 승부", "effects": {}}
 	var mutators: Array[Dictionary] = [
 		{"id": "low_gravity", "name": "저중력 공중전", "desc": "점프력 +20%, 체공 추격 콤보 강화", "effects": {"gravity_mult": 0.78}},
-		{"id": "chakra_surge", "name": "과충전 차크라", "desc": "피아 MP 회복 속도 1.5배", "effects": {"global_mp_regen_mult": 1.5}},
+		{"id": "chakra_surge", "name": "과충전 에테르", "desc": "피아 MP 회복 속도 1.5배", "effects": {"global_mp_regen_mult": 1.5}},
 		{"id": "bungee_hell", "name": "번지 위험 지대", "desc": "수평 넉백 +25% (장외 주의!)", "effects": {"global_kb_mult": 1.25}},
 		{"id": "crimson_frenzy", "name": "광란의 투기장", "desc": "치명타 및 각성 게이지 획득 +25%", "effects": {"global_awk_mult": 1.25}},
 	]
@@ -2391,20 +2391,20 @@ static func _make_buff(
 static func _build_buff_pool() -> Array[Dictionary]:
 	return [
 		_make_buff("berserker_blood", "광전사의 피", "화력", "Rare", 3, "모든 공격력 +28% 증가", Color(0.95, 0.22, 0.22), {"atk_pct": 0.28}),
-		_make_buff("infinite_chakra", "무한 차크라", "차크라", "Epic", 2, "초당 MP 자동 회복량 2배 (+100%)", Color(0.24, 0.78, 1.0), {"mp_regen_bonus": 1.0}),
+		_make_buff("infinite_chakra", "무한 에테르", "기력", "Epic", 2, "초당 MP 자동 회복량 2배 (+100%)", Color(0.24, 0.78, 1.0), {"mp_regen_bonus": 1.0}),
 		_make_buff("hyper_awakening", "초각성 지속", "각성", "Rare", 3, "[Q] 각성 변신 지속시간 +6초 연장", Color(1.0, 0.72, 0.16), {"awakening_duration_bonus": 6.0}),
 		_make_buff("vampiric_fists", "흡혈의 투기", "생존", "Rare", 3, "적에게 입힌 피해의 14% HP 흡수", Color(0.84, 0.14, 0.36), {"lifesteal_pct": 0.14}),
 		_make_buff("combo_critical", "콤보 크리티컬", "화력", "Rare", 3, "치명타 확률 +22% · 치명타 피해 +35%", Color(1.0, 0.48, 0.14), {"crit_chance": 0.22, "crit_damage_bonus": 0.35}),
 		_make_buff("bungee_knockback", "번지 넉백 강화", "유틸", "Common", 3, "수평 넉백 +28% (링아웃 제압 특화)", Color(0.32, 0.92, 0.72), {"knockback_pct": 0.28}),
 		_make_buff("aegis_shield", "에이지스 실드", "생존", "Common", 3, "매 웨이브/층 시작 시 피해 흡수 실드 +35 부여", Color(0.45, 0.85, 1.0), {"wave_shield": 35.0}),
-		_make_buff("tactical_haste", "전술 쿨다운 가속", "차크라", "Rare", 3, "스킬 쿨다운 -18% · 필살기 MP 소모 -15%", Color(0.42, 0.95, 0.92), {"cooldown_reduction": 0.18, "mp_cost_reduction": 0.15}),
+		_make_buff("tactical_haste", "전술 쿨다운 가속", "기력", "Rare", 3, "스킬 쿨다운 -18% · 필살기 MP 소모 -15%", Color(0.42, 0.95, 0.92), {"cooldown_reduction": 0.18, "mp_cost_reduction": 0.15}),
 		_make_buff("stagger_breaker", "브레이크 파괴자", "화력", "Rare", 3, "보스 그로기(Stagger) 게이지 피해 +40%", Color(1.0, 0.62, 0.18), {"stagger_damage_pct": 0.40}),
 		_make_buff("iron_bastion", "강철 수호", "생존", "Common", 3, "받는 피해 -16% · 최대 HP +25", Color(0.62, 0.74, 0.86), {"damage_reduction": 0.16, "max_hp_bonus": 25.0}),
 		_make_buff("gale_step", "질풍 스텝", "유틸", "Common", 3, "이동/대시 속도 +18% · 점프력 +10%", Color(0.28, 0.94, 0.58), {"move_speed_pct": 0.18, "jump_pct": 0.10}),
 		_make_buff("awakening_surge", "각성 폭주 충전", "각성", "Common", 3, "적중/피격 시 각성 게이지 획득량 +45%", Color(0.98, 0.82, 0.22), {"awakening_gain_pct": 0.45}),
 		_make_buff("guard_counter_master", "간파의 달인", "유틸", "Common", 3, "최대 가드 HP +40 · 가드 반격 피해 +45%", Color(0.54, 0.68, 1.0), {"guard_hp_bonus": 40.0, "counter_damage_pct": 0.45}),
 		_make_buff("executioner_edge", "처형자의 일격", "화력", "Epic", 2, "HP 40% 이하 적/보스 공격 시 추가 피해 +30%", Color(0.92, 0.18, 0.56), {"execute_damage_pct": 0.30}),
-		_make_buff("chakra_overflow", "차크라 과부하", "차크라", "Common", 3, "최대 MP +40 · 공격 적중 시 MP 회복 +50%", Color(0.28, 0.64, 1.0), {"max_mp_bonus": 40.0, "mp_on_hit_pct": 0.50}),
+		_make_buff("chakra_overflow", "에테르 과부하", "기력", "Common", 3, "최대 MP +40 · 공격 적중 시 MP 회복 +50%", Color(0.28, 0.64, 1.0), {"max_mp_bonus": 40.0, "mp_on_hit_pct": 0.50}),
 		_make_buff("air_juggle_master", "공중 지배자", "유틸", "Common", 3, "공중 공격 및 추격(Chase) 피해 +32%", Color(0.46, 0.88, 1.0), {"air_damage_pct": 0.32}),
 		_make_buff("revitalizing_meat", "용사의 특식 만찬", "생존", "Common", 3, "웨이브 클리어마다 최대 HP 25% 회복 · 최대 HP +15", Color(1.0, 0.52, 0.32), {"wave_heal_pct": 0.25, "max_hp_bonus": 15.0}),
 		_make_buff("ultimate_overdrive", "궁극 오의 증폭", "각성", "Epic", 2, "Z+XC 궁극기 및 각성 중 기술 피해 +25%", Color(0.74, 0.32, 1.0), {"special_damage_pct": 0.25}),

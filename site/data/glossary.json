@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-04 06:30 KST",
+  "updated_at": "2026-12-04 12:30 KST",
   "title": "BioForge · HeroCraft 실전 그림 용어사전",
   "subtitle": "비전공 대표님도 10초 만에 이해하는 게임개발 · 전투 · 그래픽 · 네트워크 · AI 하네싱 필수 사전",
   "categories": [
@@ -241,6 +241,47 @@
         "원형 뼈대",
         "Primal Skeleton",
         "공용 인간형 뼈대 규격"
+      ]
+    },
+    {
+      "id": "modular-skeleton",
+      "term": "모듈형 스켈레톤 · 본 공유",
+      "en": "Modular Skeleton & Bone Sharing",
+      "category": "rig",
+      "category_label": "뼈대·모션",
+      "icon": "🧩",
+      "diagram_svg": "./gamedev/assets/fig_step4b_lego_avatar_analogy.svg",
+      "analogy": "레고 피규어 몸통 1개에 머리·가발·외투·신발을 딸깍 갈아 끼워도, 모든 옷이 마네킹 뼈대 1개의 관절 움직임을 실시간으로 그대로 따라오는 구조예요.",
+      "meaning": "남/여 공용 마네킹 스켈레톤 1개(53+30본)에 레고 헤드(Neck Seam Ring), 정수리 자석 가발(Head_Wig_Socket), 본 공유 의상 6슬롯(mesh.skeleton = NodePath('..'))을 조립해 어떤 조합이든 274개 실모캡을 100% 공유하는 3D 아바타 설계예요.",
+      "herocraft_usage": "HeroCraft ModularAvatarAssembler가 날렵이·평범이·뚱이 3체형과 여성 마네킹 v3를 공용 스켈레톤 1규격(8,500~14,500 tris)으로 통합 조립해요.",
+      "related_deck_id": "gamedev-step4b-modular-avatar",
+      "keywords": [
+        "모듈형 스켈레톤",
+        "모듈형 3D 아바타",
+        "본 공유",
+        "ModularAvatarAssembler",
+        "Head_Wig_Socket",
+        "Neck Seam Ring"
+      ]
+    },
+    {
+      "id": "body-region-mask",
+      "term": "BodyRegionMask 오클루전",
+      "en": "BodyRegionMask Sub-Mesh Occlusion",
+      "category": "rig",
+      "category_label": "뼈대·모션",
+      "icon": "🧥",
+      "diagram_svg": "./gamedev/assets/fig_step4b_body_region_mask.svg",
+      "analogy": "긴팔 재킷을 입을 때 옷 속에 가려진 마네킹 팔·몸통 조각을 투명 망토 스위치로 꺼 두어, 팔꿈치를 확 굽혀도 속살이 옷을 뚫고 나오지 않게 막는 장치예요.",
+      "meaning": "마네킹 몸통을 6개 피복 영역(UPPER_ARMS·FOREARMS·TORSO_INNER·THIGHS·CALVES·FEET)으로 분리하고, 착용 의상의 비트마스크 OR 합산으로 가려진 피부 메쉬의 visible을 꺼서 살 뚫림(클리핑)을 0%로 차단하는 기법이에요.",
+      "herocraft_usage": "HeroCraft 모듈형 아바타에서 팔꿈치 115°·무릎 95° 극한 굽힘 시에도 옷 뚫림 0%를 지키고 안 보이는 피부 그리기 비용까지 아껴요.",
+      "related_deck_id": "gamedev-step4b-modular-avatar",
+      "keywords": [
+        "BodyRegionMask 오클루전",
+        "BodyRegionMask",
+        "오클루전 마스킹",
+        "서브메쉬 마스크",
+        "부위 자동 은폐"
       ]
     },
     {
@@ -699,6 +740,26 @@
       ]
     },
     {
+      "id": "datatransfer-normal",
+      "term": "DataTransfer 노말 전사",
+      "en": "Blender DataTransfer Normal Transfer",
+      "category": "gfx",
+      "category_label": "그래픽·VFX",
+      "icon": "♨️",
+      "diagram_svg": "./gamedev/assets/fig_step4b_normal_transfer.svg",
+      "analogy": "한 장의 천을 팔·몸통 조각으로 잘라 다시 이었을 때 생기는 찌글찌글한 빛 경계선을, 자르기 전 원본 천의 각도로 스팀 다림질해 이음새 선을 감쪽같이 지우는 기술이에요.",
+      "meaning": "쪼개진 3D 서브메쉬 절단면의 법선 벡터(빛 반사 방향)가 어긋나 명암 단절 링이 생길 때, Blender DataTransfer(Custom Split Normals · POLYINTERP_NEAREST)로 원본 통바디의 빛 반사 각도를 복사해 이음새를 0건으로 만드는 룩뎁 기법이에요.",
+      "herocraft_usage": "HeroCraft 여성 마네킹 v3의 몸통·위팔·아래팔 분할 경계에 생긴 상완 단절 링(F3)을 DataTransfer 노말 전사로 매끄럽게 제거해요.",
+      "related_deck_id": "gamedev-step4b-modular-avatar",
+      "keywords": [
+        "DataTransfer 노말 전사",
+        "노말 전사",
+        "DataTransfer",
+        "Custom Split Normals",
+        "법선 벡터"
+      ]
+    },
+    {
       "id": "ping-rtt",
       "term": "핑(RTT · ms)",
       "en": "Ping / Round-Trip Time",
@@ -1108,6 +1169,25 @@
       ]
     },
     {
+      "id": "five-gate-autopublish",
+      "term": "5대 자동 발행 게이트",
+      "en": "5-Gate Official Blog Auto-Publish",
+      "category": "qa",
+      "category_label": "개발·QA",
+      "icon": "🔐",
+      "diagram_svg": "./ai-harness/assets/h6b_04_five_gate_publish.svg",
+      "analogy": "공장 출하 트럭이 나가기 전에 ①운전자 신분증 ②품질 성적표 ③금지품 X-ray ④실물 사진 ⑤배송 라벨 5개 자물쇠가 전부 초록불일 때만 차단기가 열리는 안전 관문이에요.",
+      "meaning": "공식 블로그(blog.naver.com/bioforgedev) 매일 08:30 출고 직전 ①공식 프로필 로그인 확인 ②Humanizer 2-Pass 85점+ ③퇴출 브랜드·타사 IP·PII 0건 스캔 ④실존 실플레이 이미지 2~3장+대표사진 ⑤카테고리·태그 5~10개 및 URL 검증 기록을 모두 확인하는 5중 안전 관문이에요.",
+      "herocraft_usage": "BioForge 공식 블로그 1일 1편 자동 발행에 적용되며, 단 1개 게이트라도 미달이면 즉시 중단해요(외부 타인 운영 카페는 자동 발행 전면 금지).",
+      "related_deck_id": "harness-h6b-profile-isolation-gates",
+      "keywords": [
+        "5대 자동 발행 게이트",
+        "5대 필수 게이트",
+        "5대 게이트",
+        "자동 발행 게이트"
+      ]
+    },
+    {
       "id": "llm",
       "term": "LLM(거대언어모델)",
       "en": "Large Language Model",
@@ -1375,6 +1455,26 @@
         "Dual Carbon",
         "ART-AUDITOR",
         "독립 아트 감사관"
+      ]
+    },
+    {
+      "id": "aside-profile-isolation",
+      "term": "Aside 다중 프로필 격리",
+      "en": "Aside Multi-Profile Browser Isolation",
+      "category": "ai",
+      "category_label": "AI·MCP·하네싱",
+      "icon": "📱",
+      "diagram_svg": "./ai-harness/assets/h6b_01_phone_profile_analogy.svg",
+      "analogy": "회사 업무폰(공식 블로그·3D 툴)과 개인 일상폰(커뮤니티 계정)을 물리적으로 따로 써서, 회사 채널에 개인 계정이 잘못 찍히는 사고를 원천 차단하는 것과 같아요.",
+      "meaning": "로그인 유지 브라우저(Aside)를 역할별 독립 프로필(공식 스튜디오 bioforge_main vs 개인 커뮤니티용)로 완전히 분리해 쿠키 충돌을 막고, Git 밖 비밀번호 0% 레지스트리와 05:30/18:00 읽기 전용 세션 헬스체크로 안전 운영하는 하네스예요.",
+      "herocraft_usage": "BioForge 스튜디오가 공식 블로그·Mixamo·클라우드 3D 툴 세션을 밤새 끊김 없이 유지하면서 개인 커뮤니티 쿠키와 100% 격리하는 표준이에요.",
+      "related_deck_id": "harness-h6b-profile-isolation-gates",
+      "keywords": [
+        "Aside 다중 프로필 격리",
+        "다중 프로필 격리",
+        "프로필 격리",
+        "세션 사전 헬스체크",
+        "세션 헬스체크"
       ]
     }
   ]
