@@ -4850,6 +4850,9 @@ func _configure_body_morph_proportions(body_id: String) -> void:
 			_register_custom_bone_scale(PackedStringArray(["DEF-head"]), Vector3(0.90, 0.98, 0.92))
 	_apply_custom_proportions_to_skeleton()
 
+## True on the rigs that show the local player's own character, so they wear the look picked in the lobby.
+var use_player_look: bool = false
+
 func apply_body_morph_visuals(body_id: String, held_item_visual: Node3D = null, weapon_id: String = "bare_fist") -> void:
 	build()
 	if not BODY_MORPH.is_valid_body_id(body_id):
@@ -4887,6 +4890,7 @@ func apply_body_morph_visuals(body_id: String, held_item_visual: Node3D = null, 
 			_modular_assembler = MODULAR_ASSEMBLER.new()
 			_modular_assembler.name = "ModularAvatarV3"
 			body_pivot.add_child(_modular_assembler)
+		_modular_assembler.use_player_look = use_player_look
 		# Park external BoneAttachment3D sockets onto _base_skeleton before gender swap frees old mannequin
 		if _modular_v3_active and _base_skeleton != null and not _modular_assembler.can_reuse_for_body(body_id):
 			_rebind_bone_attachments_to_skeleton(_base_skeleton, false)

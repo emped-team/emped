@@ -51,14 +51,36 @@ const VARIANT02_PARTS_ENABLED: bool = false
 # Tripo3D bodies from assets/models/tripo/ (2026-12-04). One fixed set per body id; set to false to go back
 # to the modular v3 mannequins. neck_y is the in-game neck bone height (m) each body is scaled to, taken
 # from the mannequin it replaces, so reach, hit boxes and camera framing keep working unchanged.
-# The parts share no origin, so each set carries its own fit knobs (tuned by eye from renders): wig_fit = wig cap
-# size / skull size, wig_lift and head_sink = fractions of head height.
+# The parts share no origin, so wigs and bodies carry fit knobs (tuned by eye from renders): fit = wig cap
+# size / skull size, lift and head sink = fractions of head height.
 const TRIPO_BODIES_ENABLED: bool = true
 const TRIPO_DIR := "res://assets/models/tripo/"
-const TRIPO_FIGHTER_SETS := {
-	"body_agile": {"body": "01_bodies/body_female_agile.glb", "head": "02_heads/head_female_01_standard.glb", "wig": "03_wigs/wig_02_bob_cut.glb", "neck_y": 1.35, "male": false, "wig_fit": 1.18, "wig_lift": 0.04},
-	"body_balanced": {"body": "01_bodies/body_male_balanced.glb", "head": "02_heads/head_male_01_standard.glb", "wig": "03_wigs/wig_01_spiky_short.glb", "neck_y": 1.46, "male": true, "wig_fit": 1.30, "wig_lift": 0.10},
-	"body_heavy": {"body": "01_bodies/body_male_heavy.glb", "head": "02_heads/head_male_03_broad.glb", "wig": "03_wigs/wig_07_undercut_slick.glb", "neck_y": 1.52, "male": true, "wig_fit": 1.25, "wig_lift": 0.10, "head_sink": 0.34},
+# Default look per body id (used for AI fighters and until the player picks one in the lobby).
+const TRIPO_DEFAULT_LOOKS := {
+	"body_agile": {"male": false, "head": 0, "wig": 1},
+	"body_balanced": {"male": true, "head": 0, "wig": 0},
+	"body_heavy": {"male": true, "head": 2, "wig": 6},
+}
+const TRIPO_SHAPES := {"body_agile": "agile", "body_balanced": "balanced", "body_heavy": "heavy"}
+const TRIPO_NECK_Y := {"male": {"agile": 1.40, "balanced": 1.46, "heavy": 1.52}, "female": {"agile": 1.35, "balanced": 1.40, "heavy": 1.46}}
+const TRIPO_HEAD_SINK := {"agile": 0.22, "balanced": 0.22, "heavy": 0.34}
+const TRIPO_HEADS := {
+	"male": ["head_male_01_standard", "head_male_02_sharp", "head_male_03_broad", "head_male_04_mature", "head_male_05_youth"],
+	"female": ["head_female_01_standard", "head_female_02_soft", "head_female_03_sharp", "head_female_04_mature", "head_female_05_cute"],
+}
+const TRIPO_WIGS: PackedStringArray = ["wig_01_spiky_short", "wig_02_bob_cut", "wig_03_high_ponytail", "wig_04_long_straight", "wig_05_wavy_medium", "wig_06_wolf_cut", "wig_07_undercut_slick", "wig_08_curly_afro", "wig_09_twin_tails", "wig_10_messy_bun"]
+const TRIPO_WIG_FIT_DEFAULT := {"fit": 1.25, "lift": 0.08}
+# Long or tied-up wigs hide where the skull sits inside their bounding box, so those name it in the wig's own
+# units: cap_w = hair width at the temples, cap_z = skull centre front/back, cap_top = crown height.
+# deep stretches front-to-back the wigs that came out as a flat front shell with an open back.
+const TRIPO_WIG_FIT := {
+	"wig_01_spiky_short": {"fit": 1.30, "lift": 0.10},
+	"wig_02_bob_cut": {"fit": 1.18, "lift": 0.04},
+	"wig_03_high_ponytail": {"fit": 1.15, "lift": 0.08, "cap_w": 0.32, "cap_z": 0.25, "cap_top": 0.93},
+	"wig_05_wavy_medium": {"fit": 1.15, "lift": 0.08, "cap_w": 0.40, "cap_z": 0.09, "deep": 1.3},
+	"wig_07_undercut_slick": {"fit": 1.25, "lift": 0.10},
+	"wig_08_curly_afro": {"fit": 1.15, "lift": 0.08, "cap_w": 0.42, "cap_z": 0.07, "deep": 1.3},
+	"wig_10_messy_bun": {"fit": 1.15, "lift": 0.08, "cap_w": 0.60, "cap_z": 0.05, "cap_top": 0.86},
 }
 const TRIPO_HEAD_HEIGHT_RATIO: float = 0.215  # head height / headless body height (tripo manifest)
 const TRIPO_SCALP_CAP_BASE: float = 0.50  # cap rim height inside the skull slice (0 = mid-face, 1 = crown)
@@ -274,6 +296,14 @@ var _anim_player: AnimationPlayer = null
 var _is_def_remapped: bool = false
 var _loaded_gender: String = ""
 var _tripo_body_id: String = ""
+var _tripo_sig: String = ""
+## Set on the rigs that show the local player's own character (lobby preview, PlayerFighter).
+var use_player_look: bool = false
+## The look picked in the lobby: {"male": bool, "head": int, "wig": int (-1 = bald), "hair": Color, "skin": Color}.
+## Missing keys fall back to the body's default look. Bump player_look_rev after changing it.
+static var player_look: Dictionary = {}
+static var player_look_rev: int = 0
+static var _tripo_tex_avg_cache: Dictionary = {}
 var _tripo_body_aabb: AABB = AABB()
 var _tripo_neck_top_center: Vector3 = Vector3.ZERO
 var _loaded_from_glb: bool = false
@@ -899,6 +929,7 @@ func _clear_all_state() -> void:
 	_is_def_remapped = false
 	_loaded_gender = ""
 	_tripo_body_id = ""
+	_tripo_sig = ""
 	_loaded_from_glb = false
 	_head_bone_idx = -1
 	_neck_bone_idx = -1
@@ -1755,17 +1786,37 @@ func equip_preset_variant(gender: String, wig_idx: int, outfit_idx: int) -> Dict
 
 
 func can_reuse_for_body(body_id: String) -> bool:
-	if _tripo_set_for(body_id).size() > 0:
-		return _skeleton != null and _mannequin_root != null and _tripo_body_id == body_id
+	var reuse_set := _tripo_set_for(body_id)
+	if reuse_set.size() > 0:
+		return _skeleton != null and _mannequin_root != null and _tripo_sig == String(reuse_set["sig"])
 	var want_male := (body_id in ["body_balanced", "body_heavy"]) and has_male_v3_assets()
 	var target_gender := "male" if want_male else "female"
 	return _skeleton != null and _mannequin_root != null and _is_def_remapped and _loaded_gender == target_gender
 
 
-static func _tripo_set_for(body_id: String) -> Dictionary:
-	if not TRIPO_BODIES_ENABLED or not TRIPO_FIGHTER_SETS.has(body_id):
+func _tripo_set_for(body_id: String) -> Dictionary:
+	if not TRIPO_BODIES_ENABLED or not TRIPO_DEFAULT_LOOKS.has(body_id):
 		return {}
-	var set_d: Dictionary = TRIPO_FIGHTER_SETS[body_id]
+	var look: Dictionary = (TRIPO_DEFAULT_LOOKS[body_id] as Dictionary).duplicate()
+	if use_player_look:
+		look.merge(player_look, true)
+	var gender := "male" if bool(look["male"]) else "female"
+	var shape: String = TRIPO_SHAPES[body_id]
+	var heads: Array = TRIPO_HEADS[gender]
+	var wig_i := int(look["wig"])
+	var wig_name := TRIPO_WIGS[wig_i] if wig_i >= 0 and wig_i < TRIPO_WIGS.size() else ""
+	var set_d := {
+		"body": "01_bodies/body_%s_%s.glb" % [gender, shape],
+		"head": "02_heads/%s.glb" % String(heads[clampi(int(look["head"]), 0, heads.size() - 1)]),
+		"wig": ("03_wigs/%s.glb" % wig_name) if wig_name != "" else "",
+		"wig_name": wig_name,
+		"neck_y": float(TRIPO_NECK_Y[gender][shape]),
+		"head_sink": float(TRIPO_HEAD_SINK[shape]),
+		"male": gender == "male",
+		"hair": look.get("hair"),
+		"skin": look.get("skin"),
+	}
+	set_d["sig"] = "%s|%s|%s|%s|%s" % [set_d["body"], set_d["head"], set_d["wig"], str(set_d["hair"]), str(set_d["skin"])]
 	return set_d if _asset_exists(TRIPO_DIR + String(set_d["body"])) else {}
 
 
@@ -1794,15 +1845,19 @@ static func _mixamo_to_def_name(bone: String) -> String:
 
 func _assemble_tripo(body_id: String, set_d: Dictionary) -> Dictionary:
 	var gender := "male" if bool(set_d["male"]) else "female"
-	if _skeleton != null and _mannequin_root != null and _tripo_body_id == body_id:
+	if _skeleton != null and _mannequin_root != null and _tripo_sig == String(set_d["sig"]):
 		return {"ok": true, "reused": true, "gender": gender, "is_male": gender == "male", "preset": BodyPreset.BALANCED, "toon_mats": _active_toon_mats}
 	if not load_mannequin_from_glb(TRIPO_DIR + String(set_d["body"])):
 		return {"ok": false, "error": "FAILED_TRIPO_LOAD"}
 	_loaded_gender = gender
 	_tripo_body_id = body_id
+	_tripo_sig = String(set_d["sig"])
 	_tripo_normalize_skeleton(float(set_d["neck_y"]))
+	if set_d["skin"] is Color:
+		_tripo_tint(_mannequin_root, set_d["skin"])
 	_tripo_mount_head_and_wig(set_d)
-	_mount_fighter_rig_animation_libraries("tripo_" + body_id)
+	# retargeted clips depend only on the body file (skeleton + scale), not on head or wig
+	_mount_fighter_rig_animation_libraries("tripo_" + String(set_d["body"]))
 	return {"ok": true, "reused": false, "gender": gender, "is_male": gender == "male", "preset": BodyPreset.BALANCED, "toon_mats": _active_toon_mats}
 
 
@@ -1899,26 +1954,38 @@ func _tripo_mount_head_and_wig(set_d: Dictionary) -> void:
 	var neck_cut := _tripo_slice_aabb(head, yaw, 0.0, 0.12)
 	var skull := _tripo_slice_aabb(head, yaw, 0.5, 1.0)
 	var head_s := TRIPO_HEAD_HEIGHT_RATIO * body_top / maxf(head_aabb.size.y, 0.01)
-	var head_base := Vector3(neck_pos.x, body_top - float(set_d.get("head_sink", 0.22)) * head_aabb.size.y * head_s, neck_pos.z)
+	var head_base := Vector3(neck_pos.x, body_top - float(set_d["head_sink"]) * head_aabb.size.y * head_s, neck_pos.z)
 	var cut_center := neck_cut.get_center()
 	var head_origin := head_base - Vector3(cut_center.x, head_aabb.position.y, cut_center.z) * head_s
 	_rigid_head_mount.add_child(head)
 	head.transform = Transform3D(yaw * head_s, head_origin - head_bone_pos)
 	_active_head_nodes.append(head)
 	_active_head_mode = "rigid"
+	if set_d["skin"] is Color:
+		_tripo_tint(head, set_d["skin"])
 
+	if String(set_d["wig"]) == "":
+		return  # bald
 	var wig := _instantiate_from_glb_or_scene(TRIPO_DIR + String(set_d["wig"]))
 	if wig == null:
 		return
+	if set_d["hair"] is Color:
+		_tripo_tint(wig, set_d["hair"])
+	var wig_fit: Dictionary = TRIPO_WIG_FIT.get(String(set_d["wig_name"]), TRIPO_WIG_FIT_DEFAULT)
 	var wig_aabb := _tripo_slice_aabb(wig, yaw, 0.0, 1.0)
 	var wig_cap := _tripo_slice_aabb(wig, yaw, 0.5, 1.0)
 	# the cap has to enclose the skull in both width and depth; spikes and bangs make either one alone unreliable
-	var wig_s := float(set_d.get("wig_fit", 1.15)) * maxf(skull.size.x / maxf(wig_cap.size.x, 0.01), skull.size.z / maxf(wig_cap.size.z, 0.01)) * head_s
+	var wig_s := float(wig_fit["fit"]) * maxf(skull.size.x / maxf(wig_cap.size.x, 0.01), skull.size.z / maxf(wig_cap.size.z, 0.01)) * head_s
+	if wig_fit.has("cap_w"):
+		wig_s = float(wig_fit["fit"]) * skull.size.x / float(wig_fit["cap_w"]) * head_s
 	var skull_center := head_origin + skull.get_center() * head_s
-	var wig_top := Vector3(skull_center.x, head_origin.y + skull.end.y * head_s + float(set_d.get("wig_lift", 0.04)) * head_aabb.size.y * head_s, skull_center.z)
-	var cap_center := wig_cap.get_center()
+	var wig_top := Vector3(skull_center.x, head_origin.y + skull.end.y * head_s + float(wig_fit["lift"]) * head_aabb.size.y * head_s, skull_center.z)
+	var cap_anchor := Vector3(wig_cap.get_center().x, wig_aabb.end.y, wig_cap.get_center().z)
+	if wig_fit.has("cap_z"):
+		cap_anchor = Vector3(0.0, wig_aabb.position.y + float(wig_fit.get("cap_top", wig_aabb.size.y)), float(wig_fit["cap_z"]))
+	var wig_basis := yaw * Basis.from_scale(Vector3(1.0, 1.0, float(wig_fit.get("deep", 1.0))) * wig_s)
 	_rigid_head_mount.add_child(wig)
-	wig.transform = Transform3D(yaw * wig_s, wig_top - head_bone_pos - Vector3(cap_center.x, wig_aabb.end.y, cap_center.z) * wig_s)
+	wig.transform = Transform3D(wig_basis, wig_top - head_bone_pos - wig_basis * cap_anchor)
 	_active_wig_node = wig
 
 	# The wigs are open shells of hair clumps, so bare scalp shows through the gaps from above and behind.
@@ -1933,7 +2000,7 @@ func _tripo_mount_head_and_wig(set_d: Dictionary) -> void:
 	dome.rings = 8
 	cap.mesh = dome
 	var cap_mat := StandardMaterial3D.new()
-	cap_mat.albedo_color = _tripo_average_albedo(wig)
+	cap_mat.albedo_color = (set_d["hair"] as Color) if set_d["hair"] is Color else _tripo_average_albedo(wig)
 	cap_mat.roughness = 0.9
 	cap.material_override = cap_mat
 	cap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -1950,17 +2017,42 @@ func _tripo_average_albedo(part: Node3D) -> Color:
 		if mi.mesh == null or mi.mesh.get_surface_count() == 0:
 			continue
 		var mat := mi.get_active_material(0) as BaseMaterial3D
-		if mat == null:
-			continue
-		if mat.albedo_texture != null:
-			var img := mat.albedo_texture.get_image()
-			if img != null:
-				if img.is_compressed():
-					img.decompress()
-				img.resize(1, 1, Image.INTERPOLATE_LANCZOS)
-				return img.get_pixel(0, 0) * mat.albedo_color
-		return mat.albedo_color
+		if mat != null:
+			return _tripo_texture_average(mat.albedo_texture) * mat.albedo_color
 	return Color(0.2, 0.15, 0.13)
+
+
+static func _tripo_texture_average(tex: Texture2D) -> Color:
+	if tex == null:
+		return Color.WHITE
+	var key := tex.resource_path if tex.resource_path != "" else str(tex.get_instance_id())
+	if not _tripo_tex_avg_cache.has(key):
+		var avg := Color.WHITE
+		var img := tex.get_image()
+		if img != null:
+			if img.is_compressed():
+				img.decompress()
+			img.resize(1, 1, Image.INTERPOLATE_LANCZOS)
+			avg = img.get_pixel(0, 0)
+		_tripo_tex_avg_cache[key] = avg
+	return _tripo_tex_avg_cache[key]
+
+
+# Recolour a part so its average colour becomes `target` while the texture keeps its shading detail.
+# ponytail: one multiply for the whole texture, so the underwear painted into the body texture shifts with the skin;
+# a skin mask texture is the upgrade if that matters.
+func _tripo_tint(part: Node3D, target: Color) -> void:
+	for mi in _collect_mesh_instances(part):
+		if mi.mesh == null:
+			continue
+		for si in mi.mesh.get_surface_count():
+			var mat := mi.mesh.surface_get_material(si) as BaseMaterial3D
+			if mat == null:
+				continue
+			var avg := _tripo_texture_average(mat.albedo_texture)
+			var tinted := mat.duplicate() as BaseMaterial3D
+			tinted.albedo_color = Color(target.r / maxf(avg.r, 0.05), target.g / maxf(avg.g, 0.05), target.b / maxf(avg.b, 0.05))
+			mi.set_surface_override_material(si, tinted)
 
 
 # AABB of the part's vertices whose height lies in [lo, hi] as a fraction of the part's full height.

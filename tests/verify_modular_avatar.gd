@@ -898,6 +898,20 @@ func _run_production_male_v32_and_variant_02_pc_gate() -> void:
 			"tris=%d" % r_tris
 		)
 
+	# 5b. Lobby look: only rigs flagged use_player_look wear it
+	ASSEMBLER_SCRIPT.player_look = {"male": false, "head": 4, "wig": 9, "skin": Color.GREEN}
+	assembler.assemble_for_fighter_rig("body_heavy", {})
+	_assert(assembler._tripo_sig.contains("body_male_heavy"), "player_look_ignored_without_flag", assembler._tripo_sig)
+	assembler.use_player_look = true
+	var look_res: Dictionary = assembler.assemble_for_fighter_rig("body_heavy", {})
+	_assert(
+		bool(look_res.get("ok", false)) and assembler._tripo_sig.contains("body_female_heavy")
+		and assembler._tripo_sig.contains("head_female_05") and assembler._tripo_sig.contains("wig_10_messy_bun"),
+		"player_look_applied_with_flag", assembler._tripo_sig
+	)
+	assembler.use_player_look = false
+	ASSEMBLER_SCRIPT.player_look = {}
+
 	assembler.queue_free()
 	await _step(2)
 
