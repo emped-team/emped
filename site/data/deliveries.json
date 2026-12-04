@@ -1,12 +1,24 @@
 {
   "version": 1,
-  "updated": "2026-12-04T04:26:00+09:00",
+  "updated": "2026-12-04T12:22:00+09:00",
   "slots": [
     "07:30",
     "12:30",
     "19:30"
   ],
   "deliveries": [
+    {
+      "id": "2026-12-04-1230",
+      "date": "2026-12-04",
+      "slot": "12:30",
+      "status": "pass",
+      "title": "듀얼 Carbon 감사관 전원 APPROVE · Windows PC 네이티브(HeroCraft.exe) · F1~F4 영구 삭제 · 모듈러 v3 본선 탑재 · 581 모캡 · 31/31 QA",
+      "summary": "최초 듀얼 Carbon 감사관 전원 APPROVE! Windows PC Forward+ HeroCraft.exe(140.37MB / zip 69.45MB) 1클릭 출고 파이프라인, 단일 파이터 순수 액션 확립(레거시 F1~F4 잔재 0건), PC 65,000 tris 해금, 남/여 모듈러 아바타 v3.1/v3 본선 전면 교체, PVE 외부 IP 0%, 581 모캡·VFX 다이어트·비종이인형 피격, 31/31 QA(6.90ms) 완료.",
+      "report": "./reports/2026-12-04-1230/",
+      "windows_download_url": "https://github.com/emped-team/emped/releases/download/preview-win64/HeroCraft-win64.zip",
+      "commit": "c13f37e",
+      "auditor": "[CARBON-AUDITOR] APPROVE (P0=0·P1=0·P2=0 · HeroCraft.exe/F1~F4 0건/65K/581모캡/8종 Godot & 9종 Python 재검증) + [ART-AUDITOR] 5/5 부문 9/10 APPROVE (여성 v3.1 F1~F4·남성 v3·본선 컷오버·VFX/피격·c13f37e PVE 재캡처)."
+    },
     {
       "id": "2026-12-04-0730",
       "date": "2026-12-04",

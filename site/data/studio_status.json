@@ -1,18 +1,23 @@
 {
   "studio_name": "BioForge",
-  "sprint": "Sprint 45",
-  "version": "v0.45.0-mixamo",
+  "sprint": "Sprint 46",
+  "version": "v0.50.0-pc-native",
   "qa_status": "31/31 QA",
-  "perf_ms": "7.4ms (60fps)",
-  "live_play_url": "../",
+  "perf_ms": "6.9ms (60fps)",
+  "live_play_url": "./preview/",
   "windows_download_url": "https://github.com/emped-team/emped/releases/download/preview-win64/HeroCraft-win64.zip",
   "fallback_play_url": "https://emped-team.github.io/emped/",
   "repo_url": "https://github.com/emped-team/emped",
   "mirror_urls": [
     {
-      "label": "Official (BioForge)",
+      "label": "Windows PC (.exe Release)",
+      "url": "https://github.com/emped-team/emped/releases/download/preview-win64/HeroCraft-win64.zip",
+      "note": "Primary Windows PC Native Forward+ (D3D12)"
+    },
+    {
+      "label": "Official Hub (BioForge)",
       "url": "https://emped-team.github.io/emped/",
-      "note": "Primary GitHub Pages WebGL2"
+      "note": "PC/Steam Official Landing & Studio Portal"
     },
     {
       "label": "Mirror 1 (Play Mirror)",
@@ -25,8 +30,33 @@
       "note": "Co-Founder Mirror"
     }
   ],
-  "updated_at": "2026-12-04 07:30 KST",
+  "updated_at": "2026-12-04 12:30 KST",
   "command_logs": [
+    {
+      "id": "S46-1230-PC-NATIVE",
+      "time": "12:30",
+      "sender": "임정혁 · 우정원 (CEO)",
+      "prompt": "웹 족쇄 풀고 Windows PC 네이티브(Forward+ HeroCraft.exe) 단일 메인 전환! 단일 파이터 순수 액션 확립(레거시 F1~F4 완전 정리) + 15K~45K(65K) 폴리곤 해금 + 남/여 모듈러 v3 본선 교체 & 581 모캡·VFX 다이어트까지 듀얼 Carbon 감사관 통과시켜라!",
+      "director_reply": "최초 독립 듀얼 Carbon 감사관([CARBON-AUDITOR] P0=0 APPROVE + [ART-AUDITOR] 5/5 9/10 APPROVE) 전원 통과! HeroCraft.exe(140.37MB / zip 69.45MB) GitHub Releases 1클릭 출고 · F1~F4 0건 영구 삭제 · 65K 해금 · 본선 남/여 모듈러 v3 · 581 모캡 · 31/31 QA(6.9ms) 완료!",
+      "action": "work",
+      "target_desks": [
+        "0",
+        "1",
+        "2",
+        "4",
+        "6",
+        "7",
+        "9",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "ax"
+      ],
+      "source": "1230-pc-native"
+    },
     {
       "id": "S45-2346-0730",
       "time": "07:30",

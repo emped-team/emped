@@ -131,8 +131,12 @@ def build_messages(entry: Dict[str, Any], base_url: str) -> Dict[str, str]:
     rel_report = str(entry.get("report") or f"./reports/{rid}/").lstrip("./")
     report_url = base + rel_report
     calendar_url = base + "#deliveries"
+    win_download_url = str(
+        entry.get("windows_download_url")
+        or "https://github.com/emped-team/emped/releases/download/preview-win64/HeroCraft-win64.zip"
+    )
 
-    subject = f"[EMPED 납품] {format_mmdd(date_str)} {slot} · {st_kr}"
+    subject = f"[BioForge × HeroCraft 납품] {format_mmdd(date_str)} {slot} · {st_kr}"
 
     plain_lines = [
         f"{subject}",
@@ -144,6 +148,7 @@ def build_messages(entry: Dict[str, Any], base_url: str) -> Dict[str, str]:
     plain_lines.extend(
         [
             "",
+            f"Windows PC 다운로드 (HeroCraft.exe · Forward+): {win_download_url}",
             f"보고서 바로가기: {report_url}",
             f"납품 캘린더: {calendar_url}",
         ]
@@ -167,27 +172,28 @@ def build_messages(entry: Dict[str, Any], base_url: str) -> Dict[str, str]:
       <h2 style="margin:14px 0 8px;font-size:19px;line-height:1.35;color:#14151A;">{html.escape(summary)}</h2>
       {auditor_html}
       <div style="margin-top:18px;">
-        <a href="{html.escape(report_url)}" style="display:inline-block;padding:11px 18px;background:#E5392D;color:#FFFFFF;text-decoration:none;font-weight:700;font-size:14px;border-radius:2px;margin-right:8px;">보고서 보기 ↗</a>
+        <a href="{html.escape(win_download_url)}" style="display:inline-block;padding:11px 18px;background:#E5392D;color:#FFFFFF;text-decoration:none;font-weight:700;font-size:14px;border-radius:2px;margin-right:8px;margin-bottom:8px;">Windows PC 다운로드 (.exe) ↓</a>
+        <a href="{html.escape(report_url)}" style="display:inline-block;padding:10px 16px;background:#14151A;color:#FFFFFF;text-decoration:none;font-weight:700;font-size:14px;border-radius:2px;margin-right:8px;margin-bottom:8px;">보고서 보기 ↗</a>
         <a href="{html.escape(calendar_url)}" style="display:inline-block;padding:10px 16px;background:#FAF8F4;color:#14151A;text-decoration:none;font-weight:700;font-size:14px;border:1px solid #14151A;border-radius:2px;">납품 캘린더</a>
       </div>
-      <p style="margin:16px 0 0;font-size:11px;color:#717582;">EMPED STUDIO · ID {html.escape(rid)} · COMMIT {html.escape(commit_sha)}</p>
+      <p style="margin:16px 0 0;font-size:11px;color:#717582;">BIOFORGE STUDIO · HEROCRAFT · ID {html.escape(rid)} · COMMIT {html.escape(commit_sha)}</p>
     </div>
   </body>
 </html>
 """
 
     tg_lines = [
-        "⚠️ <b>메일 설정 대기 중 — 텔레그램으로 대체 발송</b>",
-        "",
-        f"<b>{html.escape(subject)}</b>",
+        f"🚀 <b>{html.escape(subject)}</b>",
         f"• 요약: {html.escape(summary)}",
     ]
     if auditor:
         tg_lines.append(f"• 감사관: {html.escape(auditor)}")
     tg_lines.extend(
         [
+            f'• Windows PC (.exe): <a href="{html.escape(win_download_url)}">HeroCraft-win64.zip 다운로드</a>',
             f'• 보고서: <a href="{html.escape(report_url)}">{html.escape(report_url)}</a>',
             f'• 캘린더: <a href="{html.escape(calendar_url)}">{html.escape(calendar_url)}</a>',
+            f'• 교육 허브(한줌 #09): <a href="{html.escape(base + "learning/")}">{html.escape(base + "learning/")}</a>',
         ]
     )
     telegram_html = "\n".join(tg_lines)
