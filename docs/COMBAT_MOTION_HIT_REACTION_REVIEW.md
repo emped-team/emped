@@ -179,5 +179,66 @@ runner는 예상 suite/case가 모두 돌아왔는지, suite별 성공 마커·e
 - **Forward+ 실GPU(`D3D12 Forward+`, `1944x738` 6프레임 3×2 시트) 육안 검수 완료:**
   - 세션 아티팩트 `scratch/filmstrip_balanced_ccc.png`: `C1(Lead_Jab)` 준비/왼손 잽 적중(`Head_Hit`) → `C2(Cross_Punch)` 준비/오른손 스트레이트 적중(`Head_Hit`) → `C3(Hook_Punch)` 와이드 훅 준비/다운 피니시 전 구간에서 양발 접지·자연스러운 복싱 가드·체중 이동·`"JUST!"` 미노출 확인.
   - 세션 아티팩트 `scratch/filmstrip_balanced_xx.png`: `X1(Roundhouse_Kick)` 오른발 회전차기 적중(`kneel`) → `X2(Chapa_Giratoria_2)` 2단계 회전 코일 → 회전 발차기 임팩트 및 바닥 `BOUNCE!`(`vic_y = 0.61m`) 확인.
-- **검수 범위 명시:** 본 Wave 2 시각 검수는 `평범이`(`BODY_BALANCED`) 핵심 평타/강타/분기 및 호스트·게스트 `Skeleton3D` 본 정합에 대한 부분 시각 검수 + 12종 헤드리스 회귀 수치 검증 완료이며, 19종 레거시 용병·모듈형 의상 전 조합의 브라우저 WebGL2 실기 전수 촬영은 별도 통합 검수 대상이다.
+- **검수 범위 명시:** 본 Wave 2 시각 검수는 `평범이`(`BODY_BALANCED`) 핵심 평타/강타/분기 및 호스트·게스트 `Skeleton3D` 본 정합에 대한 부분 시각 검수 + 12종 헤드리스 회귀 수치 검증 완료이며, 19종 레거시 파이터·모듈형 의상 전 조합의 브라우저 WebGL2 실기 전수 촬영은 별도 통합 검수 대상이다.
+
+## 10. Wave 3.6 (`2026-12-04`) Mixamo Batch 3 17종 · 14종 1:1 피격 매트릭스 · `1312_P0` 에어마스크 체공/재부양 검수 결과 (`#1 전투·프레임 + #7 리깅·모션 + #11/#17 실전검수`)
+
+### 10.1 Mixamo Batch 3 (피격 전문팩 17종) 리타겟 및 루프 감사 (`assets/models/animations/mixamo/**`, `scripts/sd_character_rig.gd`, `scripts/rig/combat_motion_choreographer.gd`)
+
+- **전량 리타겟 완료 (`7`개 GLB 번들 보존 · 총 `309`개 Mixamo 클립 / `mixamo_core_combat.glb` `50`클립):**
+  - `Hit_On_Side_Of_Head`, `Hit_On_Side_Of_Body`, `Big_Hit_To_Head`, `Hit_On_Back_Of_Head`, `Standing_React_Small_From_Front`, `Standing_React_Large_From_Back`, `Standing_React_Large_From_Left`, `Standing_React_Large_From_Right`, `Rib_Hit`, `Shoulder_Hit_And_Fall`, `Standing_Block_React_Large`, `Standing_Block_Idle`, `Dizzy_Idle`, `Stunned`, `Dying`, `Fall_Flat`, `Tripping` 17종 전량 `53` `DEF-*` 본 구조로 리타겟 및 Godot 4.7.2 임포트 완료.
+- **루프/원샷 엄격 분리:**
+  - 루프 유지 클립(`Animation.LOOP_LINEAR` + `fposmod` 수동 루프): `Dizzy_Idle`, `Stunned`, `Standing_Block_Idle` (기존 `Fighting_Idle`, `Bouncing_Fight_Idle`, `Center_Block` 포함).
+  - 단발 피격 클립(`Animation.LOOP_NONE`): 나머지 14종 피격/바운드/무릎꿇기/다운 클립 전원 원샷 강제.
+
+### 10.2 `hit_reaction_kind` 하위 호환 + `hit_reaction_variant` (`hkv`) 14종 1:1 실모캡 매트릭스 (`1255_P0 §3`)
+
+- **정규 패밀리(`hit_reaction_kind`) + 세부 상태(`hit_reaction_variant`, 넷 스냅샷 키 `"hkv"`) 이중 계약:**
+  - 기존 회귀 스위트(`verify_signature_combo_trials.gd`)가 검증하는 정규 패밀리 문자열(`"light"`, `"body_crumple"`, `"kneel"`, `"air_hit"`, `"launch"`, `"knockback"`, `"wall_splat"`, `"ground_bounce"`, `"downed"`, `"screw_spin"`, `"screw_slide"`)을 보존하고, 세부 19개 variant ID를 1:1 전용 클립으로 라우팅하여 **`mixamo/Standing_React_Large_From_Front` 3중 돌려막기를 0건으로 제거**(오직 `hit_wall_splat` 벽 충돌 슬라이드 전용으로만 사용).
+- **피격자 3대 비기립 상태 우선 분기 (`State-First Override`, `1255_P0 §3.1`):**
+  1. **공중(`AIRBORNE`):** 지상 `head`/`body`/`kneel` 판정 기술을 맞아도 절대 지상 기립 클립이나 공중 무릎꿇기로 스냅되지 않고 `hit_air_juggle`(`mixamo/Flying_Back_Death` 초반~중반 + `falling_idle` `0ms` 리트리거)로 강제 분기.
+  2. **바운드(`GROUND_BOUNCE`):** `hit_bounce`(`mixamo/Fall_Flat` / `Sweep_Fall`, `out_leg_ik_w = 0.0`) 충격 → 반동 상승 아크 재생 후 추격타 적중 시 즉시 `hit_air_juggle` 또는 피니셔 넉백 전이.
+  3. **다운 땅긁(`DOWNED OTG`):** 누운 상태(`Knocked_Down`)에서 1타 땅긁 피격 시 벌떡 일어서는 기립 스냅 없이 `hit_downed_otg`(`mixamo/Fall_Flat` 초반 들썩임 + 미니팝 `vy = 3.0 ~ 3.6`) 재생 후 기상 무적(`Getting_Up` / `Kip_Up`) 전이.
+- **방향성·가드·무릎꿇기·비형광 임팩트 정합:**
+  - `hit_back`(`facing_dir.dot(to_attacker) < -0.25`): `Standing_React_Large_From_Back` / `Hit_On_Back_Of_Head`로 전방 휘청거림(후방 역꺾임 차단).
+  - `hit_side_heavy`(`abs(victim_right.dot(hit_dir)) >= 0.48`): 좌/우 타격 방향에 맞춰 `Standing_React_Large_From_Left` / `Standing_React_Large_From_Right` 자동 선택.
+  - `hit_guard_block`: 가드 중 피격 시 `guard_recoil_timer = 0.28s` + `mixamo/Standing_Block_React_Large`(`0ms` 스냅, 실측 3D 본 회전 변위 `> 15°`) 재생 후 `Center_Block` / `Standing_Block_Idle` 복귀 + 비형광 `VfxHelper.spawn_guard_contact_impact` 적용.
+  - `body_heavy`(`뚱이`) 맨손/글러브 기본기(`c1/c2/c3`, `x1/x2`, `d_c`, `air_c`, `air_x`)를 `_is_martial_diet_basic_move()`에 포함해 구형 대형 분홍/노랑 `ElementalHitBurst` 우회 누수를 0건으로 차단하고 비형광 소형 `MartialContactImpact`로 통일.
+  - `hit_kneel`: 지상(`victim_grounded_now == true`) 전용으로 **`mixamo/Dying`** 앞부분 무릎 붕괴 실모캡 구간(`u = 0.14 ~ 0.43`, `out_leg_ik_w = 0.0`)을 클램핑해 가짜 다리 IK 없이 실제 오른 정강이/발이 지면에 안착(`hips_drop >= 0.26m`, `DEF-shin.R y <= 0.12m`, `DEF-foot.R y <= 0.16m`)함을 실측 검증.
+  - **히트스톱 55Hz 피격자 단독 미세 진동 & 겹침 방지:** 히트스톱 중 공격자 진동 `0.0m`, 피격자만 타격 축 방향 `55Hz` 미세 진동(`0.018~0.030m <= 0.032m`, 종료 즉시 `Vector3.ZERO`), `flash_amount <= 0.25`, 근접 피격/바운드 시 수평 최소 간격 `>= 0.58m` 보장, 네트워크 스냅샷(`"hk"`, `"hkv"`, `"hseq"`, `"grt"`) 호스트·퍼펫 동기화 완료.
+
+### 10.3 `1312_P0` 에어마스크 식 직관 체공 · 타격별 재부양(`Air Hit Re-Pop`) · 공격자 동반체공 실측 수치
+
+- **`tests/verify_hit_reaction_matrix.gd` (`HR-08`) 실측 물리 계측치:**
+  - **지상 단독 런처 체공시간 (`d_c` Uppercut):** **`1.18s`** (목표 `>= 0.78s` 충족 · 정점 부유 `0.52x` + 저중력 유예 `0.45x` + 기본 저글 중력 `0.72x`).
+  - **공중 3연타 재부양 (`Air Hit Re-Pop` 1타→2타→3타):** **`5.80 → 5.80 → 5.00 m/s`** (`_air_hit_float_timer = 0.24s` `0.46x` 중력, 3타 시점 고도 `3.19m` 유지, 5타 이상 IPS 강제 다운 보존) + **공격자 동반 체공(`Attacker Air-Sync`)** **`vy = 4.60 m/s` / `0.20s` (`0.48x` 중력)**.
+  - **지상 단독 바운드 체공시간 (`cx_branch` Ground Bounce):** 초기 반동 **`vy = 6.80 m/s`** (`[6.8, 7.35]` 범위 준수), 재착지까지 체공시간 **`0.98s`** (목표 `>= 0.70s` 충족, `_bounce_hang_timer = 0.34s`).
+  - **다운 1타 땅긁 미니팝 (`hit_downed_otg`):** **`vy = 3.00 ~ 3.60 m/s`** 클램핑으로 공중/바운드 체공 아크와 명확히 분리.
+  - **점진적 저글 중력 단조 증가 (`TC-08`):** **`g0(0.72) < g1(0.94) < g3(1.55)`** 유지.
+
+### 10.4 `W36B-FIX1` (`2026-12-04`) `[ART-AUDITOR]` `DEFECT_01 ~ DEFECT_04` 집중 완치 내역 (`#1 전투 + #6 VFX + #7 모션/검수`)
+
+- **`DEFECT_01` (가드 브레이크 네온 마젠타 패왕색 번개 `2,625px` + `2.5m` 대형 코믹 스타버스트 얼굴 차폐 제거):**
+  - `scripts/vfx_helper.gd`: 비형광 컴팩트 가드 파쇄 전용 `VfxHelper.spawn_guard_break_impact(parent, contact_pos, hit_dir)` 신설 및 `_pool_guard_break` 풀링/`cleanup_pools`/`prewarm` 등록(`obj_delta == 0`). 외경 **`0.36 ~ 0.48 m`**, 수명 **`0.145 s`**(`0.13 ~ 0.16 s`), 분필 화이트(`#E8EDF2`) + 스틸 슬레이트 블루(`#6A829B`) 깨지는 육각 파편 링 6조각 + 톤다운 앰버(`#D4944E`) + 먹색(`#26201C`) 크랙 침 6가닥, `emission_enabled = false` (`vfx_max_emission = 1.10 <= 1.12`).
+  - `scripts/fighter_base.gd`: 3-Body(`body_morph_id != ""` 또는 `_has_rig_body_morph()`) 가드 브레이크(`is_guard_broken` 및 `_trigger_guard_crush`) 시 `spawn_elemental_hit_burst(..., is_guard_broken=true)` 및 `spawn_haki_lightning` 호출을 100% 차단하고 접촉 지점에 `spawn_guard_break_impact`만 생성하여 `mixamo/Stunned -> Dizzy_Idle` 그로기 얼굴·상체 가독성 확보.
+- **`DEFECT_02` (다운 OTG `y=1.67m` 하늘 부양 및 측면 강타 `y=0.27m` 발목 이탈 버그 근본 수정):**
+  - `scripts/fighter_base.gd`: `is_down_hit` 또는 `state == State.DOWNED` 시 피격자 실제 스켈레톤 `DEF-spine.001` / `DEF-hips` 월드 높이(`global_position.y + 0.18 ~ 0.38 m`)를 기준으로 `hit_pos`를 고정하고, 일반 지상·공중 피격 시 `sd_rig.get_hit_zone_world_point(atk_zone)`의 `zone_pt.y`를 중심으로 `clampf(lerpf(zone_pt.y, atk_emit.y, 0.35), zone_pt.y - 0.16, zone_pt.y + 0.18)` 클램프 적용(`HR-04` 다운 OTG `hit_pos.y <= y + 0.55`, `HR-05` 상체 측면 강타 `hit_pos.y >= y + 0.70` 검증).
+- **`DEFECT_03` (레거시 `1.0m` 고채도 시안 `GuardShield` 팔 관통 및 가드 임팩트 차폐 수정):**
+  - `scripts/fighter_base.gd`: `GuardShield`를 비형광 스틸블루(`#6A829B`)·분필(`#E8EDF2`) 컴팩트 육각 크레스트(`r_outer = 0.265m <= 0.28m`, `z = 0.34m`, 평시 `alpha = 0.25 <= 0.28`, `guard_recoil_timer > 0` 순간 `alpha = 0.14 <= 0.18`)로 축소·톤다운하고 `"GUARD!"` 팝업 색상을 비형광 분필-스틸 아이보리(`#DCE6F0`)로 통일.
+- **`DEFECT_04` (납작 눌린 저폴리 `SphereMesh` 다각형 빈대떡 먼지 아티팩트 완전 폐기 및 바운드 링 절제):**
+  - `scripts/vfx_helper.gd` & `scripts/fighter_base.gd`: `spawn_dust` / `spawn_foot_dust`에서 `_get_unit_sphere()` `scale.y * 0.16` 방식을 완전 폐기하고, 알파 소프트 페더 수평 `QuadMesh` 카드 + 방사형 테이퍼드 먼지 스트릭(`0.22 ~ 0.40 m`, `y = 0.04 ~ 0.095 m`, 따뜻한 사암-회갈색 `#A89E8E`, `alpha <= 0.40 <= 0.42`, 극점 노말 깨짐 `0%`, 풀링 유지)으로 교체. 바운드 착지 링 반경도 `0.95 m` 요청 및 `clampf(radius, 0.80, 1.10)`(외경 `1.6 ~ 2.2 m`)로 절제.
+
+### 10.5 검수 매트릭스 (예상 / 실행 / PASS / FAIL / 미검증 / N/A) 및 시각 증거
+
+| 검증 항목 | 예상 | 실행 | PASS | FAIL | 미검증 | N/A | 증거 경로 / 비고 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| `tests/verify_hit_reaction_matrix.gd` (Suite #32 · `W36B-FIX1` 확장) | 10 | 10 | 10 | 0 | 0 | 0 | `HR-01 ~ HR-10` (OTG `y<=+0.55`, 측면 `y>=+0.70`, `GuardBreakImpact`, `GuardShield`, 무구체 먼지 포함) |
+| `tests/verify_signature_combo_trials.gd` (`#17` 시그니처) | 26 | 26 | 26 | 0 | 0 | 0 | `Trial 1~7F` (`Trial 5` OTG, `Trial 6A/6B/6C` `Dying` 무릎꿇기, `Trial 6H` 무구체 검증 포함) |
+| `tests/verify_combo_extension.gd` | 15 | 15 | 15 | 0 | 0 | 0 | `TC-01 ~ TC-14` (`VV` 탈출 역공·단조 중력·스크류 본 계약 포함) |
+| `tests/verify_combat.gd` | 66 | 66 | 66 | 0 | 0 | 0 | 전수 전투·가드·카운터·기믹 회귀 검증 |
+| `tests/verify_performance.gd` & `tests/compile_shaders.gd` | 2 | 2 | 2 | 0 | 0 | 0 | `VERIFY_PERFORMANCE_PASS` (`obj_delta == 0` 풀링 수호) 및 `28`종 셰이더 컴파일 |
+| Forward+ (`1920x1080`) 12패널 쇼케이스 + VFX 단독 증명 재검수 | 13 | 13 | 13 | 0 | 0 | 0 | 로컬 증거: `C:\dev\emped_videos\w36_hit_reaction_proof\filmstrip_hit_reactions_showcase.png` (`panel_01 ~ panel_12`) 및 `hit_confirm_light_heavy_guard_fp.png` (`D3D12 Forward+` 실GPU 재촬영·육안 확인 완료) |
+| 병렬 모듈형 의상(`W35A-FIX1`) 수정본 합류 후 풀매치 WebGL2 실기 촬영 | 0 | 0 | 0 | 0 | 1 | 0 | 병렬 작업(`W35A-FIX1`) 완료 후 통합 배포 게이트에서 확인 대상(본 보고에서 완료로 세지 않음) |
+
+
 

@@ -86,10 +86,26 @@ static var _amaterasu_ribbon_caches: Array[ArrayMesh] = []
 static var _quake_air_crack_core_cache: ArrayMesh = null
 static var _quake_air_crack_ink_cache: ArrayMesh = null
 static var _martial_whip_ribbon_cache: ArrayMesh = null
+static var _hit_confirm_cross_cache: ArrayMesh = null
+static var _guard_hex_ring_cache: TorusMesh = null
+static var _guard_break_shard_cache: ArrayMesh = null
+static var _dust_wisp_tex_cache: Texture2D = null
 static var _prim_mesh_cache: Dictionary = {}
 static var _static_mat_cache: Dictionary = {}
 static var _template_shader_cache: Dictionary = {}
 static var _vfx_tex_cache: Dictionary = {}
+
+# W36A/W36B Non-Neon Fighting Hit-Confirm, Guard-Confirm, Guard-Break & Ground Dust Palette
+const HIT_CONFIRM_CORE_IVORY := Color(1.0, 0.9647, 0.8980, 1.0)      # #FFF6E5
+const HIT_CONFIRM_AMBER := Color(0.8314, 0.5804, 0.3059, 1.0)        # #D4944E
+const HIT_CONFIRM_TERRACOTTA := Color(0.7216, 0.3843, 0.2196, 1.0)   # #B86238
+const HIT_CONFIRM_SUMI_INK := Color(0.1490, 0.1255, 0.1098, 0.88)    # #26201C
+const GUARD_CONFIRM_CHALK := Color(0.9098, 0.9294, 0.9490, 1.0)      # #E8EDF2
+const GUARD_CONFIRM_STEEL := Color(0.4157, 0.5098, 0.6078, 1.0)      # #6A829B
+const BOUNCE_RING_TERRACOTTA := Color(0.7843, 0.4784, 0.2431, 1.0)   # #C87A3E
+const BOUNCE_RING_IVORY := Color(0.9176, 0.8784, 0.8157, 1.0)        # #EAE0D0
+const DUST_SANDSTONE_TAUPE := Color(0.6588, 0.6196, 0.5569, 1.0)     # #A89E8E
+const DUST_STREAK_IVORY := Color(0.7686, 0.7255, 0.6549, 1.0)        # #C4B9A7
 
 static var _pool_janitor: _VfxPoolJanitor = null
 static var _pool_burst: Array[Dictionary] = []
@@ -129,6 +145,9 @@ static var _pool_final_spark: Array[Dictionary] = []
 static var _pool_room_dome: Array[Dictionary] = []
 static var _pool_quake_crack: Array[Dictionary] = []
 static var _pool_martial_contact: Array[Dictionary] = []
+static var _pool_guard_contact: Array[Dictionary] = []
+static var _pool_guard_break: Array[Dictionary] = []
+static var _pool_bounce_ring: Array[Dictionary] = []
 static var _pool_martial_whip: Array[Dictionary] = []
 
 static var _impact_overlay_layer: CanvasLayer = null
@@ -167,7 +186,7 @@ static func cleanup_pools(from_tree_exit: bool = false) -> void:
 	_free_pool_list(_pool_hit_sparks, "root", from_tree_exit)
 	_free_pool_list(_pool_ring, "mi", from_tree_exit)
 	_free_pool_list(_pool_slash, "root", from_tree_exit)
-	_free_pool_list(_pool_dust, "puff", from_tree_exit)
+	_free_pool_list(_pool_dust, "root", from_tree_exit)
 	_free_pool_list(_pool_afterimage, "mi", from_tree_exit)
 	_free_pool_list(_pool_dash_ghost, "root", from_tree_exit)
 	_free_pool_list(_pool_telegraph, "mi", from_tree_exit)
@@ -200,6 +219,9 @@ static func cleanup_pools(from_tree_exit: bool = false) -> void:
 	_free_pool_list(_pool_room_dome, "root", from_tree_exit)
 	_free_pool_list(_pool_quake_crack, "root", from_tree_exit)
 	_free_pool_list(_pool_martial_contact, "root", from_tree_exit)
+	_free_pool_list(_pool_guard_contact, "root", from_tree_exit)
+	_free_pool_list(_pool_guard_break, "root", from_tree_exit)
+	_free_pool_list(_pool_bounce_ring, "root", from_tree_exit)
 	_free_pool_list(_pool_martial_whip, "root", from_tree_exit)
 	_static_mat_cache.clear()
 	if _impact_overlay_tween != null and _impact_overlay_tween.is_valid():
@@ -355,6 +377,10 @@ static func prewarm(parent: Node) -> void:
 	var _pl := _get_unit_plane()
 	var _sr := _get_slash_ribbon_mesh()
 	var _mw := _get_martial_whip_ribbon_mesh()
+	var _hc := _get_hit_confirm_cross_mesh()
+	var _gh := _get_guard_hex_ring_mesh()
+	var _gbs := _get_guard_break_hex_shard_mesh()
+	var _dw := _get_soft_dust_wisp_tex()
 	var _hr := _get_helix_ribbon_mesh()
 	var _fp := _get_flame_plume_mesh()
 	var _tf := _get_tornado_funnel_mesh()
@@ -377,11 +403,15 @@ static func prewarm(parent: Node) -> void:
 			_pool_ring.append(_create_ring_entry())
 		if _pool_martial_contact.size() < 8:
 			_pool_martial_contact.append(_create_martial_contact_entry())
+		if _pool_guard_contact.size() < 8:
+			_pool_guard_contact.append(_create_guard_contact_entry())
+		if _pool_guard_break.size() < 4:
+			_pool_guard_break.append(_create_guard_break_entry())
 		if _pool_martial_whip.size() < 8:
 			_pool_martial_whip.append(_create_martial_whip_entry())
-	for _k in 6:
-		if _pool_dust.size() < 6:
+		if _pool_dust.size() < 12:
 			_pool_dust.append(_create_dust_entry())
+	for _k in 6:
 		if _pool_afterimage.size() < 6:
 			_pool_afterimage.append(_create_afterimage_entry())
 		if _pool_dash_ghost.size() < 6:
@@ -393,6 +423,8 @@ static func prewarm(parent: Node) -> void:
 			_pool_pve_telegraph.append(_create_pve_telegraph_entry())
 		if _pool_decal.size() < 4:
 			_pool_decal.append(_create_decal_entry())
+		if _pool_bounce_ring.size() < 4:
+			_pool_bounce_ring.append(_create_bounce_ring_entry())
 		if _pool_haki.size() < 4:
 			_pool_haki.append(_create_haki_entry())
 		if _pool_punch_thrust.size() < 4:
@@ -1757,10 +1789,81 @@ static func spawn_directional_impact(
 	if is_heavy or is_guard_broken:
 		spawn_shockwave_ring(parent, hit_pos, col, 0.38 if is_guard_broken else 0.30, 3.6 if is_guard_broken else 2.8, 0.22, hd)
 
+static func _get_soft_dust_wisp_tex() -> Texture2D:
+	if _dust_wisp_tex_cache != null:
+		return _dust_wisp_tex_cache
+	var sz := 64
+	var img := Image.create(sz, sz, false, Image.FORMAT_RGBA8)
+	for py in sz:
+		var ny := ((float(py) + 0.5) / float(sz) - 0.5) * 2.0
+		for px in sz:
+			var nx := ((float(px) + 0.5) / float(sz) - 0.5) * 2.0
+			# Tapered elongated wisp feather along local Z/Y with guaranteed 0.0 alpha before quad border
+			var ell_r := sqrt(nx * nx * 1.45 + ny * ny * 0.92)
+			var outer_fade := 1.0 - smoothstep(0.28, 0.92, ell_r)
+			var crescent := smoothstep(-0.65, 0.35, ny) * (1.0 - smoothstep(0.45, 0.92, absf(ny)))
+			var wisp_a := clampf(outer_fade * (0.52 + 0.48 * crescent), 0.0, 1.0)
+			img.set_pixel(px, py, Color(1.0, 1.0, 1.0, wisp_a * wisp_a))
+	img.generate_mipmaps()
+	_dust_wisp_tex_cache = ImageTexture.create_from_image(img)
+	return _dust_wisp_tex_cache
+
 static func _create_dust_entry() -> Dictionary:
-	var mat := _make_cel_smoke_mat(Color(0.78, 0.74, 0.68), Color(0.44, 0.43, 0.48), Color(0.84, 0.81, 0.76), 0.06)
-	var puff := _make_vfx_mesh(_get_unit_sphere(), mat)
-	return { "puff": puff, "mat": mat }
+	var root := Node3D.new()
+	root.name = "FlatRadialDustWisp"
+
+	# 1) Ground-parallel soft-feathered QuadMesh wisp card (0% SphereMesh, 0% pole normal shading!)
+	var card_mat := StandardMaterial3D.new()
+	card_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	card_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	card_mat.blend_mode = BaseMaterial3D.BLEND_MODE_MIX
+	card_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	card_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	card_mat.emission_enabled = false
+	card_mat.render_priority = 1
+	card_mat.albedo_texture = _get_soft_dust_wisp_tex()
+	card_mat.albedo_color = Color(DUST_SANDSTONE_TAUPE.r, DUST_SANDSTONE_TAUPE.g, DUST_SANDSTONE_TAUPE.b, 0.34)
+	var card := _make_vfx_mesh(_get_unit_quad(), card_mat)
+	card.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	root.add_child(card)
+
+	# 2) Slender razor-tapered radial dust streak (0.22..0.42m along floor, warm sandstone-ivory, alpha <= 0.42)
+	var streak_mat := _make_non_neon_hit_mat(DUST_STREAK_IVORY, 0.38, 1, 1.00)
+	var streak_piv := Node3D.new()
+	streak_piv.position = Vector3(0.0, 0.012, 0.0)
+	var streak := _make_vfx_mesh(_get_spark_streak_mesh(), streak_mat)
+	streak.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	streak_piv.add_child(streak)
+	root.add_child(streak_piv)
+
+	return {
+		"root": root,
+		"card": card,
+		"card_mat": card_mat,
+		"streak_piv": streak_piv,
+		"streak": streak,
+		"streak_mat": streak_mat,
+		"card_a0": 0.34,
+		"streak_a0": 0.38,
+		"card_w0": 0.14,
+		"card_w1": 0.28,
+		"streak_len0": 0.30,
+		"streak_w0": 0.72,
+	}
+
+static func _tick_dust_wisp(v: float, entry: Dictionary) -> void:
+	var ease_out := 1.0 - pow(1.0 - v, 2.6)
+	var cw := lerpf(float(entry["card_w0"]), float(entry["card_w1"]), ease_out)
+	var card: MeshInstance3D = entry["card"]
+	card.scale = Vector3(cw * 0.72, cw * 1.18, 1.0)
+	var fade := 1.0 - smoothstep(0.18, 1.0, v)
+	(entry["card_mat"] as StandardMaterial3D).albedo_color.a = minf(0.42, float(entry["card_a0"]) * fade)
+
+	var slen := lerpf(float(entry["streak_len0"]), float(entry["streak_len0"]) * 0.34, v)
+	var sw := lerpf(float(entry["streak_w0"]), float(entry["streak_w0"]) * 0.22, v)
+	var streak: MeshInstance3D = entry["streak"]
+	streak.scale = Vector3(sw, slen, sw)
+	(entry["streak_mat"] as StandardMaterial3D).albedo_color.a = minf(0.42, float(entry["streak_a0"]) * (1.0 - smoothstep(0.14, 0.94, v)))
 
 static func spawn_dust(parent: Node, world_pos: Vector3, count: int = 3) -> void:
 	if not VfxQualityFlags.is_enabled("ENABLE_ANIME_CEL_DUST", VfxQualityFlags.ENABLE_ANIME_CEL_DUST):
@@ -1768,31 +1871,52 @@ static func spawn_dust(parent: Node, world_pos: Vector3, count: int = 3) -> void
 	if parent == null or not is_instance_valid(parent):
 		return
 	_ensure_pool_janitor(parent)
-	for i in count:
-		var entry: Dictionary = _pop_pool_entry(_pool_dust, "puff", Callable(VfxHelper, "_create_dust_entry"))
-		var puff: MeshInstance3D = entry["puff"]
-		var mat: ShaderMaterial = entry["mat"]
-		mat.set_shader_parameter("lit_color", Color(0.78, 0.74, 0.68))
-		mat.set_shader_parameter("shadow_color", Color(0.44, 0.43, 0.48))
-		mat.set_shader_parameter("rim_color", Color(0.84, 0.81, 0.76))
-		mat.set_shader_parameter("dissolve", 0.0)
-		mat.set_shader_parameter("wobble", 0.06)
+	var wisp_cnt := clampi(count, 1, 6)
+	var base_ang := randf() * TAU
+	var floor_y := maxf(world_pos.y, 0.0)
+	for i in wisp_cnt:
+		var entry: Dictionary = _pop_pool_entry(_pool_dust, "root", Callable(VfxHelper, "_create_dust_entry"))
+		var root: Node3D = entry["root"]
+		var card_mat: StandardMaterial3D = entry["card_mat"]
+		var streak_mat: StandardMaterial3D = entry["streak_mat"]
 
-		var rad := randf_range(0.15, 0.25)
-		_attach_or_show_pooled(puff, parent, entry)
-		var off := Vector3(randf_range(-0.36, 0.36), randf_range(0.05, 0.22), randf_range(-0.36, 0.36))
-		puff.global_position = world_pos + off
-		puff.rotation = Vector3(randf() * TAU, randf() * TAU, randf() * TAU)
-		puff.scale = Vector3.ONE * (0.52 * rad)
+		var card_a0 := randf_range(0.26, 0.36)
+		var streak_a0 := randf_range(0.32, 0.40)
+		var card_w0 := randf_range(0.13, 0.18)
+		var card_w1 := randf_range(0.24, 0.34)
+		var streak_len0 := randf_range(0.24, 0.40)
+		var streak_w0 := randf_range(0.62, 0.84)
+		entry["card_a0"] = card_a0
+		entry["streak_a0"] = streak_a0
+		entry["card_w0"] = card_w0
+		entry["card_w1"] = card_w1
+		entry["streak_len0"] = streak_len0
+		entry["streak_w0"] = streak_w0
 
-		var dur := randf_range(0.30, 0.40)
-		var tw := puff.create_tween()
+		card_mat.albedo_color = Color(DUST_SANDSTONE_TAUPE.r, DUST_SANDSTONE_TAUPE.g, DUST_SANDSTONE_TAUPE.b, card_a0)
+		streak_mat.albedo_color = Color(DUST_STREAK_IVORY.r, DUST_STREAK_IVORY.g, DUST_STREAK_IVORY.b, streak_a0)
+
+		var ang := base_ang + (TAU * float(i) / float(wisp_cnt)) + randf_range(-0.24, 0.24)
+		var rad_dir := Vector3(cos(ang), 0.0, sin(ang))
+		var start_r := randf_range(0.12, 0.24)
+		var end_r := start_r + randf_range(0.34, 0.56)
+		var start_y := floor_y + randf_range(0.042, 0.062)
+		var end_y := floor_y + randf_range(0.060, 0.094)
+
+		_attach_or_show_pooled(root, parent, entry)
+		root.global_position = Vector3(world_pos.x, start_y, world_pos.z) + rad_dir * start_r
+		root.rotation = Vector3.ZERO
+		root.scale = Vector3.ONE
+		root.look_at(root.global_position + rad_dir, Vector3.UP)
+		_tick_dust_wisp(0.0, entry)
+
+		var dur := randf_range(0.20, 0.28)
+		var tw := root.create_tween()
 		entry["_tw"] = tw
 		tw.set_parallel(true)
-		tw.tween_property(puff, "global_position", puff.global_position + Vector3(off.x * 1.10, randf_range(0.40, 0.65), off.z * 1.10), dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		tw.tween_property(puff, "scale", Vector3.ONE * (randf_range(1.65, 2.10) * rad), dur).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-		tw.tween_method(func(v: float) -> void: mat.set_shader_parameter("dissolve", v), 0.0, 1.0, dur)
-		tw.chain().tween_callback(Callable(VfxHelper, "_recycle_parked_entry").bind(puff, _pool_dust, entry, 24))
+		tw.tween_property(root, "global_position", Vector3(world_pos.x, end_y, world_pos.z) + rad_dir * end_r, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_method(Callable(VfxHelper, "_tick_dust_wisp").bind(entry), 0.0, 1.0, dur)
+		tw.chain().tween_callback(Callable(VfxHelper, "_recycle_parked_entry").bind(root, _pool_dust, entry, 24))
 
 static func spawn_damage_popup(parent: Node, world_pos: Vector3, text: String, color: Color = Color(1.0, 0.92, 0.25)) -> void:
 	if not VfxQualityFlags.is_enabled("ENABLE_COMBAT_TEXT_POPUPS", VfxQualityFlags.ENABLE_COMBAT_TEXT_POPUPS):
@@ -2084,39 +2208,53 @@ static func spawn_anime_impact_frame(
 			_impact_overlay_rect.visible = false
 	)
 
-static func spawn_foot_dust(parent: Node, world_pos: Vector3, color: Color = Color(0.84, 0.82, 0.78)) -> void:
+static func spawn_foot_dust(parent: Node, world_pos: Vector3, color: Color = DUST_SANDSTONE_TAUPE) -> void:
 	if not VfxQualityFlags.is_enabled("ENABLE_ANIME_CEL_DUST", VfxQualityFlags.ENABLE_ANIME_CEL_DUST):
 		return
 	if parent == null or not is_instance_valid(parent):
 		return
 	_ensure_pool_janitor(parent)
-	var lit_c := color.lerp(Color(0.86, 0.84, 0.80), 0.55)
-	var shad_c := color.darkened(0.38)
+	var safe_c := sanitize_hit_confirm_color(color).lerp(DUST_SANDSTONE_TAUPE, 0.72)
+	var streak_c := safe_c.lerp(DUST_STREAK_IVORY, 0.55)
+	var base_ang := randf() * TAU
+	var floor_y := maxf(world_pos.y - 0.08, 0.0)
 	for i in 2:
-		var entry: Dictionary = _pop_pool_entry(_pool_dust, "puff", Callable(VfxHelper, "_create_dust_entry"))
-		var mesh_inst: MeshInstance3D = entry["puff"]
-		var mat: ShaderMaterial = entry["mat"]
-		mat.set_shader_parameter("lit_color", lit_c)
-		mat.set_shader_parameter("shadow_color", shad_c)
-		mat.set_shader_parameter("rim_color", lit_c.lightened(0.12))
-		mat.set_shader_parameter("dissolve", 0.0)
-		mat.set_shader_parameter("wobble", 0.06)
+		var entry: Dictionary = _pop_pool_entry(_pool_dust, "root", Callable(VfxHelper, "_create_dust_entry"))
+		var root: Node3D = entry["root"]
+		var card_mat: StandardMaterial3D = entry["card_mat"]
+		var streak_mat: StandardMaterial3D = entry["streak_mat"]
 
-		var r := 0.22 if i == 0 else 0.14
-		_attach_or_show_pooled(mesh_inst, parent, entry)
-		var off := Vector3.ZERO if i == 0 else Vector3(randf_range(-0.24, 0.24), 0.06, randf_range(-0.24, 0.24))
-		mesh_inst.global_position = world_pos + off
-		mesh_inst.rotation = Vector3(randf() * TAU, randf() * TAU, randf() * TAU)
-		mesh_inst.scale = Vector3(0.65 * r, 0.55 * r * 0.75, 0.65 * r)
+		var card_a0 := 0.30 if i == 0 else 0.24
+		var streak_a0 := 0.34 if i == 0 else 0.28
+		entry["card_a0"] = card_a0
+		entry["streak_a0"] = streak_a0
+		entry["card_w0"] = 0.12 if i == 0 else 0.10
+		entry["card_w1"] = 0.24 if i == 0 else 0.20
+		entry["streak_len0"] = 0.26 if i == 0 else 0.22
+		entry["streak_w0"] = 0.62 if i == 0 else 0.52
 
-		var dur := 0.26 if i == 0 else 0.22
-		var tween := mesh_inst.create_tween()
+		card_mat.albedo_color = Color(safe_c.r, safe_c.g, safe_c.b, card_a0)
+		streak_mat.albedo_color = Color(streak_c.r, streak_c.g, streak_c.b, streak_a0)
+
+		var ang := base_ang + float(i) * PI + randf_range(-0.40, 0.40)
+		var rad_dir := Vector3(cos(ang), 0.0, sin(ang))
+		var start_r := 0.06 if i == 0 else 0.12
+		var end_r := start_r + (0.24 if i == 0 else 0.30)
+
+		_attach_or_show_pooled(root, parent, entry)
+		root.global_position = Vector3(world_pos.x, floor_y + 0.045, world_pos.z) + rad_dir * start_r
+		root.rotation = Vector3.ZERO
+		root.scale = Vector3.ONE
+		root.look_at(root.global_position + rad_dir, Vector3.UP)
+		_tick_dust_wisp(0.0, entry)
+
+		var dur := 0.20 if i == 0 else 0.17
+		var tween := root.create_tween()
 		entry["_tw"] = tween
 		tween.set_parallel(true)
-		tween.tween_property(mesh_inst, "global_position", mesh_inst.global_position + Vector3(off.x * 1.1, 0.22, off.z * 1.1), dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		tween.tween_property(mesh_inst, "scale", Vector3(1.85 * r, 0.95 * r * 0.75, 1.85 * r), dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		tween.tween_method(func(v: float) -> void: mat.set_shader_parameter("dissolve", v), 0.0, 1.0, dur)
-		tween.chain().tween_callback(Callable(VfxHelper, "_recycle_parked_entry").bind(mesh_inst, _pool_dust, entry, 24))
+		tween.tween_property(root, "global_position", Vector3(world_pos.x, floor_y + 0.075, world_pos.z) + rad_dir * end_r, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tween.tween_method(Callable(VfxHelper, "_tick_dust_wisp").bind(entry), 0.0, 1.0, dur)
+		tween.chain().tween_callback(Callable(VfxHelper, "_recycle_parked_entry").bind(root, _pool_dust, entry, 24))
 
 static func spawn_floating_text(parent: Node, world_pos: Vector3, text: String, color: Color = Color(1.0, 0.3, 0.2), duration: float = 1.35) -> void:
 	if not VfxQualityFlags.is_enabled("ENABLE_COMBAT_TEXT_POPUPS", VfxQualityFlags.ENABLE_COMBAT_TEXT_POPUPS):
@@ -5879,20 +6017,247 @@ static func spawn_ground_slam_impact(
 	tw.chain().tween_callback(root.queue_free)
 
 
-static func spawn_bounce_ring(parent: Node, world_pos: Vector3, color: Color = Color(1.0, 0.52, 0.18), radius: float = 2.6) -> void:
-	if not VfxQualityFlags.is_enabled("ENABLE_SHOCKWAVE_WHEEL_RING", VfxQualityFlags.ENABLE_SHOCKWAVE_WHEEL_RING):
+static func sanitize_hit_confirm_color(col: Color) -> Color:
+	var c := Color(
+		clampf(col.r, 0.0, 1.0),
+		clampf(col.g, 0.0, 1.0),
+		clampf(col.b, 0.0, 1.0),
+		clampf(col.a, 0.0, 1.0)
+	)
+	var h := c.h
+	var s := c.s
+	var v := c.v
+	# Suppress neon hue zones (lime/green, neon cyan, neon magenta/violet) when saturated
+	var is_neon_hue := (h >= 0.19 and h <= 0.57) or (h >= 0.72 and h <= 0.96)
+	if s > 0.22 and is_neon_hue:
+		c = c.lerp(HIT_CONFIRM_AMBER, 0.80)
+		h = c.h
+		s = c.s
+		v = c.v
+	# Cap saturation & chromatic luminance so fluorescent orange/red/yellow never blooms neon
+	s = minf(s, 0.68)
+	if s > 0.35:
+		v = minf(v, 0.86)
+	if s * v > 0.55:
+		s = minf(s, 0.55 / maxf(v, 0.01))
+	return Color.from_hsv(h, s, v, c.a)
+
+
+static func _make_non_neon_hit_mat(
+	col: Color,
+	alpha: float,
+	render_prio: int = 1,
+	max_em_cap: float = 1.00
+) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_MIX
+	mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.emission_enabled = false
+	mat.emission_energy_multiplier = minf(max_em_cap, 1.10)
+	mat.render_priority = render_prio
+	mat.albedo_color = Color(col.r, col.g, col.b, clampf(alpha, 0.0, 1.0))
+	return mat
+
+
+static func _orient_basis_from_up(normal: Vector3) -> Basis:
+	var n := normal.normalized() if normal.length_squared() > 0.0001 else Vector3.UP
+	if n.dot(Vector3.UP) > 0.995:
+		return Basis.IDENTITY
+	if n.dot(Vector3.UP) < -0.995:
+		return Basis(Vector3.RIGHT, PI)
+	return Basis(Quaternion(Vector3.UP, n))
+
+
+static func _get_hit_confirm_cross_mesh() -> ArrayMesh:
+	if _hit_confirm_cross_cache != null:
+		return _hit_confirm_cross_cache
+	# 3 orthogonal razor-sharp 4-point concave diamond star planes (zero sphere/cloud look!)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var waist := 0.145
+	var ring_2d: Array[Vector2] = [
+		Vector2(1.0, 0.0), Vector2(waist, waist),
+		Vector2(0.0, 1.0), Vector2(-waist, waist),
+		Vector2(-1.0, 0.0), Vector2(-waist, -waist),
+		Vector2(0.0, -1.0), Vector2(waist, -waist),
+	]
+	var plane_axes: Array = [
+		[Vector3.RIGHT, Vector3.UP],
+		[Vector3.UP, Vector3.FORWARD],
+		[Vector3.RIGHT, Vector3.FORWARD],
+	]
+	for axes in plane_axes:
+		var ax_u: Vector3 = axes[0]
+		var ax_v: Vector3 = axes[1]
+		for i in 8:
+			var p0 := ring_2d[i]
+			var p1 := ring_2d[(i + 1) % 8]
+			var v0 := ax_u * p0.x + ax_v * p0.y
+			var v1 := ax_u * p1.x + ax_v * p1.y
+			st.set_uv(Vector2(0.5, 0.5)); st.add_vertex(Vector3.ZERO)
+			st.set_uv(Vector2(p0.x * 0.5 + 0.5, p0.y * 0.5 + 0.5)); st.add_vertex(v0)
+			st.set_uv(Vector2(p1.x * 0.5 + 0.5, p1.y * 0.5 + 0.5)); st.add_vertex(v1)
+	st.generate_normals()
+	_hit_confirm_cross_cache = st.commit()
+	return _hit_confirm_cross_cache
+
+
+static func _get_guard_hex_ring_mesh() -> TorusMesh:
+	if _guard_hex_ring_cache == null:
+		var tm := TorusMesh.new()
+		tm.inner_radius = 0.87
+		tm.outer_radius = 1.0
+		tm.rings = 6
+		tm.ring_segments = 6
+		_guard_hex_ring_cache = tm
+	return _guard_hex_ring_cache
+
+
+static func _create_bounce_ring_entry() -> Dictionary:
+	var root := Node3D.new()
+	root.name = "BounceLandingShockwave"
+
+	var outer_mat := _make_non_neon_hit_mat(BOUNCE_RING_TERRACOTTA, 0.64, 1, 1.00)
+	var ring_outer := _make_vfx_mesh(_get_unit_torus_thin(), outer_mat)
+	root.add_child(ring_outer)
+
+	var inner_mat := _make_non_neon_hit_mat(BOUNCE_RING_IVORY, 0.60, 2, 1.00)
+	var ring_inner := _make_vfx_mesh(_get_cached_torus(0.94, 1.0, 24, 6), inner_mat)
+	ring_inner.position = Vector3(0.0, 0.014, 0.0)
+	root.add_child(ring_inner)
+
+	var streak_ivory_mat := _make_non_neon_hit_mat(BOUNCE_RING_IVORY, 0.78, 2, 1.00)
+	var streak_ink_mat := _make_non_neon_hit_mat(HIT_CONFIRM_SUMI_INK, 0.72, 1, 0.90)
+	var streak_mesh := _get_spark_streak_mesh()
+	var pivots: Array[Node3D] = []
+	var streaks: Array[MeshInstance3D] = []
+	for i in 6:
+		var piv := Node3D.new()
+		var sm := _make_vfx_mesh(streak_mesh, streak_ivory_mat if (i % 2 == 0) else streak_ink_mat)
+		sm.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+		piv.add_child(sm)
+		root.add_child(piv)
+		pivots.append(piv)
+		streaks.append(sm)
+
+	return {
+		"root": root,
+		"ring_outer": ring_outer,
+		"ring_inner": ring_inner,
+		"outer_mat": outer_mat,
+		"inner_mat": inner_mat,
+		"streak_ivory_mat": streak_ivory_mat,
+		"streak_ink_mat": streak_ink_mat,
+		"pivots": pivots,
+		"streaks": streaks,
+		"dirs": [],
+		"dists": PackedFloat32Array(),
+		"end_r": 1.25,
+	}
+
+
+static func _tick_bounce_ring(v: float, entry: Dictionary) -> void:
+	var ease_r := 1.0 - pow(1.0 - v, 3.0)
+	var end_r := float(entry["end_r"])
+	var cur_outer := lerpf(end_r * 0.22, end_r, ease_r)
+	var cur_inner := lerpf(end_r * 0.16, end_r * 0.66, ease_r)
+
+	var ring_outer: MeshInstance3D = entry["ring_outer"]
+	ring_outer.scale = Vector3(cur_outer, lerpf(0.052, 0.014, v), cur_outer)
+	var ring_inner: MeshInstance3D = entry["ring_inner"]
+	ring_inner.scale = Vector3(cur_inner, lerpf(0.042, 0.012, v), cur_inner)
+
+	var fade := 1.0 - smoothstep(0.18, 1.0, v)
+	(entry["outer_mat"] as StandardMaterial3D).albedo_color.a = 0.64 * fade
+	(entry["inner_mat"] as StandardMaterial3D).albedo_color.a = 0.60 * (1.0 - smoothstep(0.10, 0.90, v))
+
+	var ease_spk := 1.0 - pow(1.0 - v, 3.2)
+	var cur_len := lerpf(end_r * 0.34, end_r * 0.10, v)
+	var cross_w := lerpf(0.95, 0.22, v)
+	var pivots: Array = entry["pivots"]
+	var streaks: Array = entry["streaks"]
+	var dirs: Array = entry["dirs"]
+	var dists: PackedFloat32Array = entry["dists"]
+	for i in pivots.size():
+		var piv: Node3D = pivots[i]
+		var sm: MeshInstance3D = streaks[i]
+		var cur_tip := lerpf(end_r * 0.26, dists[i], ease_spk)
+		piv.position = (dirs[i] as Vector3) * maxf(0.06, cur_tip - 0.5 * cur_len) + Vector3(0.0, 0.025, 0.0)
+		sm.scale = Vector3(cross_w, cur_len, cross_w)
+	var spk_fade := 1.0 - smoothstep(0.14, 0.95, v)
+	(entry["streak_ivory_mat"] as StandardMaterial3D).albedo_color.a = 0.76 * spk_fade
+	(entry["streak_ink_mat"] as StandardMaterial3D).albedo_color.a = 0.68 * spk_fade
+
+
+static func spawn_bounce_ring(
+	parent: Node,
+	world_pos: Vector3,
+	color: Color = BOUNCE_RING_TERRACOTTA,
+	radius: float = 0.95
+) -> void:
+	if not VfxQualityFlags.is_enabled("ENABLE_ANIME_GROUND_DECALS", VfxQualityFlags.ENABLE_ANIME_GROUND_DECALS):
 		return
-	if not is_instance_valid(parent):
+	if not _can_spawn_vfx(parent):
 		return
-	var floor_p := Vector3(world_pos.x, 0.12, world_pos.z)
-	spawn_shockwave_ring_exact(parent, floor_p, color, radius, 0.28)
-	spawn_shockwave_ring_exact(parent, floor_p + Vector3(0.0, 0.12, 0.0), Color(1.0, 0.90, 0.38), radius * 0.62, 0.22)
-	spawn_hit_sparks(parent, floor_p + Vector3(0.0, 0.24, 0.0), color.lightened(0.28), 7, 2.2, 0.24, Vector3.UP)
+	_ensure_pool_janitor(parent)
+
+	var clamped_r := clampf(radius, 0.80, 1.10)
+	var entry: Dictionary = _pop_pool_entry(_pool_bounce_ring, "root", Callable(VfxHelper, "_create_bounce_ring_entry"))
+	var root: Node3D = entry["root"]
+	var ring_outer: MeshInstance3D = entry["ring_outer"]
+	var ring_inner: MeshInstance3D = entry["ring_inner"]
+	var outer_mat: StandardMaterial3D = entry["outer_mat"]
+	var inner_mat: StandardMaterial3D = entry["inner_mat"]
+	var pivots: Array = entry["pivots"]
+
+	_attach_or_show_pooled(root, parent, entry)
+	var floor_y := maxf(world_pos.y, 0.0)
+	root.global_position = Vector3(world_pos.x, floor_y + 0.04, world_pos.z)
+	root.rotation = Vector3.ZERO
+	root.scale = Vector3.ONE
+
+	var safe_c := sanitize_hit_confirm_color(color)
+	var outer_col := BOUNCE_RING_TERRACOTTA.lerp(safe_c, 0.25)
+	outer_mat.albedo_color = Color(outer_col.r, outer_col.g, outer_col.b, 0.64)
+	inner_mat.albedo_color = Color(BOUNCE_RING_IVORY.r, BOUNCE_RING_IVORY.g, BOUNCE_RING_IVORY.b, 0.60)
+
+	entry["end_r"] = clamped_r
+	ring_outer.scale = Vector3(clamped_r * 0.22, 0.065, clamped_r * 0.22)
+	ring_inner.scale = Vector3(clamped_r * 0.16, 0.050, clamped_r * 0.16)
+
+	var dirs: Array = []
+	var dists := PackedFloat32Array()
+	var base_ang := randf() * TAU
+	for i in pivots.size():
+		var piv: Node3D = pivots[i]
+		var ang := base_ang + (TAU * float(i) / float(pivots.size())) + randf_range(-0.18, 0.18)
+		var dir := Vector3(cos(ang), 0.0, sin(ang))
+		piv.position = Vector3(0.0, 0.025, 0.0)
+		piv.scale = Vector3.ONE
+		piv.look_at(root.global_position + Vector3(0.0, 0.025, 0.0) + dir, Vector3.UP)
+		dirs.append(dir)
+		dists.append(clamped_r * randf_range(0.84, 0.98))
+	entry["dirs"] = dirs
+	entry["dists"] = dists
+
+	root.set_meta("vfx_confirm_kind", "bounce_ring")
+	root.set_meta("vfx_bounce_radius_m", clamped_r)
+	root.set_meta("vfx_is_non_neon", true)
+	root.set_meta("vfx_max_emission", 1.00)
+
+	var dur := 0.24
+	var tw := root.create_tween()
+	entry["_tw"] = tw
+	tw.tween_method(Callable(VfxHelper, "_tick_bounce_ring").bind(entry), 0.0, 1.0, dur)
+	tw.tween_callback(Callable(VfxHelper, "_recycle_parked_entry").bind(root, _pool_bounce_ring, entry, 16))
 
 
 # ==============================================================================
-# Wave 3.3B (0824_P0 §2-①): Crisp Martial Physical Contact Impact & Whisper-Thin Air Whip
-# Zero giant cartoon starburst quads — keeps fist/foot contact & body silhouettes 100% readable!
+# Wave 3.3B + W36A: Precision Non-Neon Fighting Hit-Confirm, Guard-Confirm & Air Whip
+# Tight fist-scale martial readability (Light 0.18~0.22m, Heavy 0.26~0.34m, Guard 0.22~0.26m)
 # ==============================================================================
 
 static func _get_martial_whip_ribbon_mesh() -> ArrayMesh:
@@ -5935,67 +6300,123 @@ static func _get_martial_whip_ribbon_mesh() -> ArrayMesh:
 static func _create_martial_contact_entry() -> Dictionary:
 	var root := Node3D.new()
 	root.name = "MartialContactImpact"
-	var ring_mat := StandardMaterial3D.new()
-	ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	ring_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	ring_mat.blend_mode = BaseMaterial3D.BLEND_MODE_MIX
-	ring_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
-	ring_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	ring_mat.albedo_color = Color(1.0, 0.94, 0.84, 0.72)
-	var ring := _make_vfx_mesh(_get_unit_torus_thin(), ring_mat)
+
+	# 1) Tight sharp 3D crossed diamond spark core (NO round ball/cloud!)
+	var core_mat := _make_non_neon_hit_mat(HIT_CONFIRM_CORE_IVORY, 0.96, 3, 1.08)
+	var core := _make_vfx_mesh(_get_hit_confirm_cross_mesh(), core_mat)
+	root.add_child(core)
+
+	# 2) Crisp primary contact ring (sleek non-neon amber/terracotta)
+	var ring_mat := _make_non_neon_hit_mat(HIT_CONFIRM_AMBER, 0.74, 2, 1.06)
+	var ring := _make_vfx_mesh(_get_cached_torus(0.89, 1.0, 24, 6), ring_mat)
 	root.add_child(ring)
 
-	var line_mat := StandardMaterial3D.new()
-	line_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	line_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	line_mat.blend_mode = BaseMaterial3D.BLEND_MODE_MIX
-	line_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
-	line_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	line_mat.albedo_color = Color(1.0, 0.96, 0.88, 0.84)
+	# 3) Heavy-only thin outer shockwave ring
+	var shock_mat := _make_non_neon_hit_mat(HIT_CONFIRM_TERRACOTTA, 0.68, 2, 1.05)
+	var ring_shock := _make_vfx_mesh(_get_cached_torus(0.93, 1.0, 24, 6), shock_mat)
+	ring_shock.visible = false
+	root.add_child(ring_shock)
 
+	# 4) 6 radial sharp spark needles (2 warm ivory core needles + 4 amber/terracotta needles)
+	var ivory_line_mat := _make_non_neon_hit_mat(HIT_CONFIRM_CORE_IVORY, 0.94, 3, 1.08)
+	var amber_line_mat := _make_non_neon_hit_mat(HIT_CONFIRM_AMBER, 0.90, 2, 1.06)
 	var pivots: Array[Node3D] = []
 	var streaks: Array[MeshInstance3D] = []
 	var streak_mesh := _get_spark_streak_mesh()
-	for _i in 3:
+	for i in 6:
 		var piv := Node3D.new()
-		var sm := _make_vfx_mesh(streak_mesh, line_mat)
+		var sm := _make_vfx_mesh(streak_mesh, ivory_line_mat if i < 2 else amber_line_mat)
 		sm.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
 		piv.add_child(sm)
 		root.add_child(piv)
 		pivots.append(piv)
 		streaks.append(sm)
 
+	# 5) 3 crisp sumi-ink dark splinters (#26201C, alpha=0.88) for bright-background readability
+	var ink_mat := _make_non_neon_hit_mat(HIT_CONFIRM_SUMI_INK, 0.88, 1, 0.90)
+	var ink_pivots: Array[Node3D] = []
+	var ink_streaks: Array[MeshInstance3D] = []
+	for _j in 3:
+		var ipiv := Node3D.new()
+		var ism := _make_vfx_mesh(streak_mesh, ink_mat)
+		ism.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+		ipiv.add_child(ism)
+		root.add_child(ipiv)
+		ink_pivots.append(ipiv)
+		ink_streaks.append(ism)
+
 	return {
 		"root": root,
+		"core": core,
+		"core_mat": core_mat,
 		"ring": ring,
 		"ring_mat": ring_mat,
-		"line_mat": line_mat,
+		"ring_shock": ring_shock,
+		"shock_mat": shock_mat,
+		"ivory_line_mat": ivory_line_mat,
+		"amber_line_mat": amber_line_mat,
+		"ink_mat": ink_mat,
 		"pivots": pivots,
 		"streaks": streaks,
+		"ink_pivots": ink_pivots,
+		"ink_streaks": ink_streaks,
 		"dirs": [],
 		"dists": PackedFloat32Array(),
-		"line_count": 2,
-		"start_r": 0.08,
-		"end_r": 0.25,
-		"ring_a0": 0.68,
-		"line_len": 0.18,
+		"ink_dirs": [],
+		"ink_dists": PackedFloat32Array(),
+		"line_count": 4,
+		"ink_count": 2,
+		"has_shock": false,
+		"start_r": 0.030,
+		"end_r": 0.100,
+		"shock_start_r": 0.052,
+		"shock_end_r": 0.164,
+		"core_start_r": 0.024,
+		"core_peak_r": 0.052,
+		"ring_a0": 0.84,
+		"line_len": 0.056,
+		"line_w0": 0.66,
+		"ink_len": 0.048,
+		"ink_w0": 0.58,
+		"tip_start_r": 0.042,
 	}
 
 
 static func _tick_martial_contact(v: float, entry: Dictionary) -> void:
-	var ease_r := 1.0 - pow(1.0 - v, 3.0)
-	var start_r := float(entry["start_r"])
-	var cur_r := lerpf(start_r, float(entry["end_r"]), ease_r)
-	var ring: MeshInstance3D = entry["ring"]
-	ring.scale = Vector3(cur_r, lerpf(0.028, 0.009, v), cur_r)
-	var ring_mat: StandardMaterial3D = entry["ring_mat"]
-	ring_mat.albedo_color.a = float(entry["ring_a0"]) * (1.0 - smoothstep(0.10, 1.0, v))
+	# Tight diamond core pop -> crisp snap collapse
+	var core: MeshInstance3D = entry["core"]
+	var core_mat: StandardMaterial3D = entry["core_mat"]
+	var core_s: float
+	if v < 0.25:
+		core_s = lerpf(float(entry["core_start_r"]), float(entry["core_peak_r"]), v / 0.25)
+	else:
+		core_s = lerpf(float(entry["core_peak_r"]), float(entry["core_start_r"]) * 0.28, (v - 0.25) / 0.75)
+	core.scale = Vector3.ONE * core_s
+	core_mat.albedo_color.a = 0.96 * (1.0 - smoothstep(0.18, 0.78, v))
 
+	# Primary contact shock ring
+	var ease_r := 1.0 - pow(1.0 - v, 3.0)
+	var cur_r := lerpf(float(entry["start_r"]), float(entry["end_r"]), ease_r)
+	var ring: MeshInstance3D = entry["ring"]
+	ring.scale = Vector3(cur_r, lerpf(0.085, 0.026, v), cur_r)
+	var ring_mat: StandardMaterial3D = entry["ring_mat"]
+	ring_mat.albedo_color.a = float(entry["ring_a0"]) * (1.0 - smoothstep(0.16, 1.0, v))
+
+	# Heavy-only thin secondary shockwave ring
+	if bool(entry["has_shock"]):
+		var ring_shock: MeshInstance3D = entry["ring_shock"]
+		var ease_sh := 1.0 - pow(1.0 - v, 2.4)
+		var sh_r := lerpf(float(entry["shock_start_r"]), float(entry["shock_end_r"]), ease_sh)
+		ring_shock.scale = Vector3(sh_r, lerpf(0.048, 0.015, v), sh_r)
+		(entry["shock_mat"] as StandardMaterial3D).albedo_color.a = 0.68 * (1.0 - smoothstep(0.22, 1.0, v))
+
+	# Radial sharp spark needles (tip strictly capped at dists[i] <= 0.11m light / <= 0.17m heavy!)
 	var ease_spk := 1.0 - pow(1.0 - v, 3.2)
 	var base_len := float(entry["line_len"])
-	var cross_w := lerpf(0.14, 0.035, v)
-	var cur_len := lerpf(base_len, base_len * 0.24, v)
-	var inner_gap := start_r * 0.92
+	var cur_len := lerpf(base_len, base_len * 0.30, v)
+	var w0 := float(entry["line_w0"])
+	var cross_w := lerpf(w0, w0 * 0.24, v)
+	var tip_start := float(entry["tip_start_r"])
 	var pivots: Array = entry["pivots"]
 	var streaks: Array = entry["streaks"]
 	var dirs: Array = entry["dirs"]
@@ -6004,10 +6425,30 @@ static func _tick_martial_contact(v: float, entry: Dictionary) -> void:
 	for i in cnt:
 		var piv: Node3D = pivots[i]
 		var sm: MeshInstance3D = streaks[i]
-		piv.position = (dirs[i] as Vector3) * lerpf(inner_gap, dists[i], ease_spk)
+		var cur_tip := lerpf(tip_start, dists[i], ease_spk)
+		piv.position = (dirs[i] as Vector3) * maxf(0.010, cur_tip - 0.5 * cur_len)
 		sm.scale = Vector3(cross_w, cur_len, cross_w)
-	var line_mat: StandardMaterial3D = entry["line_mat"]
-	line_mat.albedo_color.a = 0.84 * (1.0 - smoothstep(0.18, 1.0, v))
+	var line_fade := 1.0 - smoothstep(0.22, 1.0, v)
+	(entry["ivory_line_mat"] as StandardMaterial3D).albedo_color.a = 0.94 * (1.0 - smoothstep(0.16, 0.90, v))
+	(entry["amber_line_mat"] as StandardMaterial3D).albedo_color.a = 0.90 * line_fade
+
+	# Sumi-ink micro splinters (#26201C, alpha=0.88)
+	var ink_len0 := float(entry["ink_len"])
+	var cur_ink_len := lerpf(ink_len0, ink_len0 * 0.32, v)
+	var iw0 := float(entry["ink_w0"])
+	var cur_ink_w := lerpf(iw0, iw0 * 0.26, v)
+	var ink_pivots: Array = entry["ink_pivots"]
+	var ink_streaks: Array = entry["ink_streaks"]
+	var ink_dirs: Array = entry["ink_dirs"]
+	var ink_dists: PackedFloat32Array = entry["ink_dists"]
+	var ink_cnt := int(entry["ink_count"])
+	for j in ink_cnt:
+		var ipiv: Node3D = ink_pivots[j]
+		var ism: MeshInstance3D = ink_streaks[j]
+		var cur_itip := lerpf(tip_start * 0.92, ink_dists[j], ease_spk)
+		ipiv.position = (ink_dirs[j] as Vector3) * maxf(0.008, cur_itip - 0.5 * cur_ink_len)
+		ism.scale = Vector3(cur_ink_w, cur_ink_len, cur_ink_w)
+	(entry["ink_mat"] as StandardMaterial3D).albedo_color.a = 0.88 * (1.0 - smoothstep(0.24, 1.0, v))
 
 
 static func spawn_martial_contact_impact(
@@ -6015,7 +6456,7 @@ static func spawn_martial_contact_impact(
 	contact_pos: Vector3,
 	hit_dir: Vector3,
 	is_heavy: bool = false,
-	tint: Color = Color(1.0, 0.92, 0.78)
+	tint: Color = HIT_CONFIRM_AMBER
 ) -> void:
 	if not _can_spawn_vfx(parent):
 		return
@@ -6024,50 +6465,98 @@ static func spawn_martial_contact_impact(
 	var hd := hit_dir.normalized() if hit_dir.length_squared() > 0.0001 else Vector3.FORWARD
 	var entry: Dictionary = _pop_pool_entry(_pool_martial_contact, "root", Callable(VfxHelper, "_create_martial_contact_entry"))
 	var root: Node3D = entry["root"]
+	var core: MeshInstance3D = entry["core"]
+	var core_mat: StandardMaterial3D = entry["core_mat"]
 	var ring: MeshInstance3D = entry["ring"]
 	var ring_mat: StandardMaterial3D = entry["ring_mat"]
-	var line_mat: StandardMaterial3D = entry["line_mat"]
+	var ring_shock: MeshInstance3D = entry["ring_shock"]
+	var shock_mat: StandardMaterial3D = entry["shock_mat"]
+	var ivory_line_mat: StandardMaterial3D = entry["ivory_line_mat"]
+	var amber_line_mat: StandardMaterial3D = entry["amber_line_mat"]
+	var ink_mat: StandardMaterial3D = entry["ink_mat"]
 	var pivots: Array = entry["pivots"]
 	var streaks: Array = entry["streaks"]
+	var ink_pivots: Array = entry["ink_pivots"]
+	var ink_streaks: Array = entry["ink_streaks"]
 
 	_attach_or_show_pooled(root, parent, entry)
 	root.global_position = contact_pos
 	root.rotation = Vector3.ZERO
 	root.scale = Vector3.ONE
 
-	# Crisp martial contact shock ring strictly within 0.22..0.38m radius, oriented on contact plane
-	var target_r := 0.35 if is_heavy else 0.24
-	var start_r := target_r * 0.36
+	# Non-neon palette enforcement even when external caller passes saturated/neon tint
+	var safe_tint := sanitize_hit_confirm_color(tint)
+	var ring_col := safe_tint.lerp(HIT_CONFIRM_AMBER, 0.45)
+	var shock_col := HIT_CONFIRM_TERRACOTTA.lerp(HIT_CONFIRM_CORE_IVORY, 0.30)
+	var amber_col := safe_tint.lerp(HIT_CONFIRM_TERRACOTTA, 0.35 if is_heavy else 0.18)
+
+	# Camera-aware plane normal so impact ring & needles stay readable from both side & 3/4 views
+	var ring_normal := hd
+	var shock_normal := hd
+	if parent.is_inside_tree() and parent.get_viewport() != null:
+		var cam := parent.get_viewport().get_camera_3d()
+		if cam != null:
+			var to_cam := (cam.global_position - contact_pos)
+			if to_cam.length_squared() > 0.001:
+				var cam_dir := to_cam.normalized()
+				var aligned_hd := hd if hd.dot(cam_dir) >= 0.0 else -hd
+				ring_normal = aligned_hd.lerp(cam_dir, 0.62).normalized()
+				shock_normal = aligned_hd.lerp(cam_dir, 0.34).normalized()
+
+	# Exact outer diameter bounds:
+	# - Light: outer diam 0.18..0.22m (end_r=0.098m, needle tips <= 0.108m -> diam <= 0.216m)
+	# - Heavy: outer diam 0.26..0.34m (end_r=0.136m, shock_end_r=0.164m, tips <= 0.166m -> diam <= 0.332m)
+	var end_r := 0.136 if is_heavy else 0.098
+	var start_r := 0.042 if is_heavy else 0.030
+	var shock_end_r := 0.164
+	var shock_start_r := 0.062
+	var core_start_r := 0.034 if is_heavy else 0.025
+	var core_peak_r := 0.082 if is_heavy else 0.058
+	var ring_a0 := 0.76 if is_heavy else 0.72
+
 	entry["start_r"] = start_r
-	entry["end_r"] = target_r
-	var ring_a0 := 0.74 if is_heavy else 0.62
+	entry["end_r"] = end_r
+	entry["shock_start_r"] = shock_start_r
+	entry["shock_end_r"] = shock_end_r
+	entry["has_shock"] = is_heavy
+	entry["core_start_r"] = core_start_r
+	entry["core_peak_r"] = core_peak_r
 	entry["ring_a0"] = ring_a0
-	var ring_col := tint.lerp(Color(1.0, 0.97, 0.92), 0.35)
+
+	core_mat.albedo_color = Color(HIT_CONFIRM_CORE_IVORY.r, HIT_CONFIRM_CORE_IVORY.g, HIT_CONFIRM_CORE_IVORY.b, 0.96)
+	core.basis = _orient_basis_from_up(ring_normal) * Basis(Vector3.UP, randf_range(-PI, PI))
+	core.scale = Vector3.ONE * core_start_r
+
 	ring_mat.albedo_color = Color(ring_col.r, ring_col.g, ring_col.b, ring_a0)
-	if hd.dot(Vector3.UP) > 0.995:
-		ring.basis = Basis.IDENTITY
-	elif hd.dot(Vector3.UP) < -0.995:
-		ring.basis = Basis(Vector3.RIGHT, PI)
-	else:
-		ring.basis = Basis(Quaternion(Vector3.UP, hd))
-	ring.scale = Vector3(start_r, 0.028, start_r)
+	ring.basis = _orient_basis_from_up(ring_normal)
+	ring.scale = Vector3(start_r, 0.080, start_r)
 
-	# 2-3 asymmetric micro strike needles (<= 25% of legacy starburst spark size, 0.08..0.12s duration)
-	var line_cnt := 3 if is_heavy else 2
+	ring_shock.visible = is_heavy
+	if is_heavy:
+		shock_mat.albedo_color = Color(shock_col.r, shock_col.g, shock_col.b, 0.68)
+		ring_shock.basis = _orient_basis_from_up(shock_normal)
+		ring_shock.scale = Vector3(shock_start_r, 0.048, shock_start_r)
+
+	var line_cnt := 6 if is_heavy else 4
+	var line_len := 0.098 if is_heavy else 0.068
+	var line_w0 := 0.86 if is_heavy else 0.72
+	var tip_start_r := 0.064 if is_heavy else 0.048
 	entry["line_count"] = line_cnt
-	var line_len := 0.17 if is_heavy else 0.12
 	entry["line_len"] = line_len
-	var needle_col := tint.lightened(0.28)
-	line_mat.albedo_color = Color(needle_col.r, needle_col.g, needle_col.b, 0.84)
+	entry["line_w0"] = line_w0
+	entry["tip_start_r"] = tip_start_r
+	ivory_line_mat.albedo_color = Color(HIT_CONFIRM_CORE_IVORY.r, HIT_CONFIRM_CORE_IVORY.g, HIT_CONFIRM_CORE_IVORY.b, 0.94)
+	amber_line_mat.albedo_color = Color(amber_col.r, amber_col.g, amber_col.b, 0.90)
 
-	var basis_up := Vector3.UP if absf(hd.y) < 0.92 else Vector3.RIGHT
-	var tangent := hd.cross(basis_up).normalized()
-	var bitangent := hd.cross(tangent).normalized()
+	var basis_up := Vector3.UP if absf(ring_normal.y) < 0.92 else Vector3.RIGHT
+	var tangent := ring_normal.cross(basis_up).normalized()
+	var bitangent := ring_normal.cross(tangent).normalized()
+
 	var dirs: Array = []
 	var dists := PackedFloat32Array()
 	var base_ang := randf_range(-PI, PI)
-	var asym_steps: Array[float] = [0.0, 2.38, 4.15]
-	for i in 3:
+	var max_reach_r := maxf(end_r, shock_end_r if is_heavy else 0.0)
+	for i in 6:
 		var piv: Node3D = pivots[i]
 		if i >= line_cnt:
 			piv.visible = false
@@ -6076,22 +6565,534 @@ static func spawn_martial_contact_impact(
 		piv.position = Vector3.ZERO
 		piv.scale = Vector3.ONE
 		var sm: MeshInstance3D = streaks[i]
-		sm.scale = Vector3(0.14, line_len, 0.14)
-		var ang := base_ang + asym_steps[i] + randf_range(-0.20, 0.20)
+		sm.scale = Vector3(line_w0, line_len, line_w0)
+		var ang := base_ang + (TAU * float(i) / float(line_cnt)) + randf_range(-0.24, 0.24)
 		var radial := tangent * cos(ang) + bitangent * sin(ang)
-		var sdir := (radial * 0.90 + hd * randf_range(0.18, 0.42)).normalized()
+		var sdir := (radial * 0.92 + hd * randf_range(-0.18, 0.26)).normalized()
 		var up := Vector3.UP if absf(sdir.y) < 0.92 else Vector3.RIGHT
 		piv.look_at(contact_pos + sdir, up)
+		var tip_r := randf_range(0.140, 0.166) if is_heavy else randf_range(0.094, 0.108)
 		dirs.append(sdir)
-		dists.append(randf_range(0.32, 0.44) if is_heavy else randf_range(0.22, 0.31))
+		dists.append(tip_r)
+		max_reach_r = maxf(max_reach_r, tip_r)
 	entry["dirs"] = dirs
 	entry["dists"] = dists
 
-	var dur := 0.115 if is_heavy else 0.090
+	# 2-3 dark sumi-ink splinters (#26201C, alpha=0.88) interleaved for contrast against bright skies/sandstone
+	var ink_cnt := 3 if is_heavy else 2
+	var ink_len := 0.072 if is_heavy else 0.048
+	var ink_w0 := 0.72 if is_heavy else 0.58
+	entry["ink_count"] = ink_cnt
+	entry["ink_len"] = ink_len
+	entry["ink_w0"] = ink_w0
+	ink_mat.albedo_color = Color(HIT_CONFIRM_SUMI_INK.r, HIT_CONFIRM_SUMI_INK.g, HIT_CONFIRM_SUMI_INK.b, 0.88)
+	var ink_dirs: Array = []
+	var ink_dists := PackedFloat32Array()
+	for j in 3:
+		var ipiv: Node3D = ink_pivots[j]
+		if j >= ink_cnt:
+			ipiv.visible = false
+			continue
+		ipiv.visible = true
+		ipiv.position = Vector3.ZERO
+		ipiv.scale = Vector3.ONE
+		var ism: MeshInstance3D = ink_streaks[j]
+		ism.scale = Vector3(ink_w0, ink_len, ink_w0)
+		var iang := base_ang + (PI / float(line_cnt)) + (TAU * float(j) / float(ink_cnt)) + randf_range(-0.22, 0.22)
+		var iradial := tangent * cos(iang) + bitangent * sin(iang)
+		var idir := (iradial * 0.94 + hd * randf_range(-0.15, 0.22)).normalized()
+		var iup := Vector3.UP if absf(idir.y) < 0.92 else Vector3.RIGHT
+		ipiv.look_at(contact_pos + idir, iup)
+		var itip_r := randf_range(0.132, 0.160) if is_heavy else randf_range(0.088, 0.104)
+		ink_dirs.append(idir)
+		ink_dists.append(itip_r)
+		max_reach_r = maxf(max_reach_r, itip_r)
+	entry["ink_dirs"] = ink_dirs
+	entry["ink_dists"] = ink_dists
+
+	var outer_diam := clampf(max_reach_r * 2.0, 0.26 if is_heavy else 0.18, 0.34 if is_heavy else 0.22)
+	root.set_meta("vfx_confirm_kind", "hit")
+	root.set_meta("vfx_hit_confirm_diam_m", outer_diam)
+	root.set_meta("vfx_is_non_neon", true)
+	root.set_meta("vfx_max_emission", 1.10)
+	root.set_meta("vfx_is_heavy", is_heavy)
+
+	var dur := 0.125 if is_heavy else 0.090
 	var tw := root.create_tween()
 	entry["_tw"] = tw
 	tw.tween_method(Callable(VfxHelper, "_tick_martial_contact").bind(entry), 0.0, 1.0, dur)
 	tw.tween_callback(Callable(VfxHelper, "_recycle_parked_entry").bind(root, _pool_martial_contact, entry, 20))
+
+
+static func _create_guard_contact_entry() -> Dictionary:
+	var root := Node3D.new()
+	root.name = "GuardContactImpact"
+
+	# 1) Crisp chalk-white center cross glint
+	var core_mat := _make_non_neon_hit_mat(GUARD_CONFIRM_CHALK, 0.94, 3, 1.00)
+	var core := _make_vfx_mesh(_get_hit_confirm_cross_mesh(), core_mat)
+	root.add_child(core)
+
+	# 2) Outer steel-slate-blue hexagonal defense ring (#6A829B) — instant silhouette contrast vs circular hit!
+	var outer_mat := _make_non_neon_hit_mat(GUARD_CONFIRM_STEEL, 0.92, 2, 1.00)
+	var ring_outer := _make_vfx_mesh(_get_guard_hex_ring_mesh(), outer_mat)
+	root.add_child(ring_outer)
+
+	# 3) Inner chalk-white hexagonal defense rim (#E8EDF2)
+	var inner_mat := _make_non_neon_hit_mat(GUARD_CONFIRM_CHALK, 0.92, 3, 1.02)
+	var ring_inner := _make_vfx_mesh(_get_cached_torus(0.90, 1.0, 6, 6), inner_mat)
+	root.add_child(ring_inner)
+
+	# 4) 4 symmetric glancing deflection needles (2 chalk white + 2 steel slate blue)
+	var chalk_line_mat := _make_non_neon_hit_mat(GUARD_CONFIRM_CHALK, 0.92, 3, 1.02)
+	var steel_line_mat := _make_non_neon_hit_mat(GUARD_CONFIRM_STEEL, 0.88, 2, 1.00)
+	var pivots: Array[Node3D] = []
+	var streaks: Array[MeshInstance3D] = []
+	var streak_mesh := _get_spark_streak_mesh()
+	for i in 4:
+		var piv := Node3D.new()
+		var sm := _make_vfx_mesh(streak_mesh, chalk_line_mat if (i % 2 == 0) else steel_line_mat)
+		sm.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+		piv.add_child(sm)
+		root.add_child(piv)
+		pivots.append(piv)
+		streaks.append(sm)
+
+	return {
+		"root": root,
+		"core": core,
+		"core_mat": core_mat,
+		"ring_outer": ring_outer,
+		"outer_mat": outer_mat,
+		"ring_inner": ring_inner,
+		"inner_mat": inner_mat,
+		"chalk_line_mat": chalk_line_mat,
+		"steel_line_mat": steel_line_mat,
+		"pivots": pivots,
+		"streaks": streaks,
+		"dirs": [],
+		"dists": PackedFloat32Array(),
+		"start_r": 0.044,
+		"end_r": 0.120,
+		"core_peak_r": 0.048,
+		"line_len": 0.064,
+		"line_w0": 0.68,
+		"tip_start_r": 0.052,
+	}
+
+
+static func _tick_guard_contact(v: float, entry: Dictionary) -> void:
+	var core: MeshInstance3D = entry["core"]
+	var core_peak := float(entry["core_peak_r"])
+	var core_s := lerpf(core_peak * 0.55, core_peak, minf(v / 0.22, 1.0)) if v < 0.22 else lerpf(core_peak, core_peak * 0.22, (v - 0.22) / 0.78)
+	core.scale = Vector3.ONE * core_s
+	(entry["core_mat"] as StandardMaterial3D).albedo_color.a = 0.94 * (1.0 - smoothstep(0.14, 0.68, v))
+
+	var ease_r := 1.0 - pow(1.0 - v, 3.0)
+	var start_r := float(entry["start_r"])
+	var end_r := float(entry["end_r"])
+	var cur_outer := lerpf(start_r, end_r, ease_r)
+	var cur_inner := lerpf(start_r * 0.80, end_r * 0.82, ease_r)
+
+	var ring_outer: MeshInstance3D = entry["ring_outer"]
+	ring_outer.scale = Vector3(cur_outer, lerpf(0.095, 0.032, v), cur_outer)
+	var ring_inner: MeshInstance3D = entry["ring_inner"]
+	ring_inner.scale = Vector3(cur_inner, lerpf(0.075, 0.024, v), cur_inner)
+
+	var fade_ring := 1.0 - smoothstep(0.20, 1.0, v)
+	(entry["outer_mat"] as StandardMaterial3D).albedo_color.a = 0.92 * fade_ring
+	(entry["inner_mat"] as StandardMaterial3D).albedo_color.a = 0.92 * (1.0 - smoothstep(0.14, 0.92, v))
+
+	var ease_spk := 1.0 - pow(1.0 - v, 3.2)
+	var base_len := float(entry["line_len"])
+	var cur_len := lerpf(base_len, base_len * 0.30, v)
+	var w0 := float(entry["line_w0"])
+	var cross_w := lerpf(w0, w0 * 0.24, v)
+	var tip_start := float(entry["tip_start_r"])
+	var pivots: Array = entry["pivots"]
+	var streaks: Array = entry["streaks"]
+	var dirs: Array = entry["dirs"]
+	var dists: PackedFloat32Array = entry["dists"]
+	for i in pivots.size():
+		var piv: Node3D = pivots[i]
+		var sm: MeshInstance3D = streaks[i]
+		var cur_tip := lerpf(tip_start, dists[i], ease_spk)
+		piv.position = (dirs[i] as Vector3) * maxf(0.012, cur_tip - 0.5 * cur_len)
+		sm.scale = Vector3(cross_w, cur_len, cross_w)
+	var fade_spk := 1.0 - smoothstep(0.22, 1.0, v)
+	(entry["chalk_line_mat"] as StandardMaterial3D).albedo_color.a = 0.92 * fade_spk
+	(entry["steel_line_mat"] as StandardMaterial3D).albedo_color.a = 0.88 * fade_spk
+
+
+static func spawn_guard_contact_impact(
+	parent: Node,
+	contact_pos: Vector3,
+	hit_dir: Vector3,
+	is_heavy: bool = false
+) -> void:
+	if not _can_spawn_vfx(parent):
+		return
+	_ensure_pool_janitor(parent)
+
+	var hd := hit_dir.normalized() if hit_dir.length_squared() > 0.0001 else Vector3.FORWARD
+	var entry: Dictionary = _pop_pool_entry(_pool_guard_contact, "root", Callable(VfxHelper, "_create_guard_contact_entry"))
+	var root: Node3D = entry["root"]
+	var core: MeshInstance3D = entry["core"]
+	var core_mat: StandardMaterial3D = entry["core_mat"]
+	var ring_outer: MeshInstance3D = entry["ring_outer"]
+	var outer_mat: StandardMaterial3D = entry["outer_mat"]
+	var ring_inner: MeshInstance3D = entry["ring_inner"]
+	var inner_mat: StandardMaterial3D = entry["inner_mat"]
+	var chalk_line_mat: StandardMaterial3D = entry["chalk_line_mat"]
+	var steel_line_mat: StandardMaterial3D = entry["steel_line_mat"]
+	var pivots: Array = entry["pivots"]
+	var streaks: Array = entry["streaks"]
+
+	_attach_or_show_pooled(root, parent, entry)
+	root.global_position = contact_pos
+	root.rotation = Vector3.ZERO
+	root.scale = Vector3.ONE
+
+	# Camera-aware shield plane normal (preserves physical defense angle while staying crisp on side & 3/4 cameras)
+	var shield_normal := hd
+	if parent.is_inside_tree() and parent.get_viewport() != null:
+		var cam := parent.get_viewport().get_camera_3d()
+		if cam != null:
+			var to_cam := (cam.global_position - contact_pos)
+			if to_cam.length_squared() > 0.001:
+				var cam_dir := to_cam.normalized()
+				var aligned_hd := hd if hd.dot(cam_dir) >= 0.0 else -hd
+				shield_normal = aligned_hd.lerp(cam_dir, 0.66).normalized()
+
+	# Strict outer diameter 0.22..0.26m (end_r = 0.118..0.126m, deflection tips <= 0.129m)
+	var end_r := 0.126 if is_heavy else 0.118
+	var start_r := 0.048 if is_heavy else 0.042
+	var core_peak_r := 0.056 if is_heavy else 0.050
+	var line_len := 0.080 if is_heavy else 0.072
+	var line_w0 := 0.74 if is_heavy else 0.68
+	var tip_start_r := 0.056 if is_heavy else 0.050
+
+	entry["start_r"] = start_r
+	entry["end_r"] = end_r
+	entry["core_peak_r"] = core_peak_r
+	entry["line_len"] = line_len
+	entry["line_w0"] = line_w0
+	entry["tip_start_r"] = tip_start_r
+
+	core_mat.albedo_color = Color(GUARD_CONFIRM_CHALK.r, GUARD_CONFIRM_CHALK.g, GUARD_CONFIRM_CHALK.b, 0.94)
+	outer_mat.albedo_color = Color(GUARD_CONFIRM_STEEL.r, GUARD_CONFIRM_STEEL.g, GUARD_CONFIRM_STEEL.b, 0.92)
+	inner_mat.albedo_color = Color(GUARD_CONFIRM_CHALK.r, GUARD_CONFIRM_CHALK.g, GUARD_CONFIRM_CHALK.b, 0.92)
+	chalk_line_mat.albedo_color = Color(GUARD_CONFIRM_CHALK.r, GUARD_CONFIRM_CHALK.g, GUARD_CONFIRM_CHALK.b, 0.92)
+	steel_line_mat.albedo_color = Color(GUARD_CONFIRM_STEEL.r, GUARD_CONFIRM_STEEL.g, GUARD_CONFIRM_STEEL.b, 0.88)
+
+	var shield_basis := _orient_basis_from_up(shield_normal)
+	core.basis = shield_basis * Basis(Vector3.UP, PI * 0.25)
+	core.scale = Vector3.ONE * (core_peak_r * 0.55)
+	ring_outer.basis = shield_basis
+	ring_outer.scale = Vector3(start_r, 0.095, start_r)
+	ring_inner.basis = shield_basis
+	ring_inner.scale = Vector3(start_r * 0.80, 0.075, start_r * 0.80)
+
+	# 4 crisp symmetric glancing deflection needles along shield plane (X-pattern bounce-off)
+	var basis_up := Vector3.UP if absf(shield_normal.y) < 0.92 else Vector3.RIGHT
+	var tangent := shield_normal.cross(basis_up).normalized()
+	var bitangent := shield_normal.cross(tangent).normalized()
+	var dirs: Array = []
+	var dists := PackedFloat32Array()
+	var max_reach_r := end_r
+	var defl_angles: Array[float] = [PI * 0.25, PI * 0.75, PI * 1.25, PI * 1.75]
+	for i in 4:
+		var piv: Node3D = pivots[i]
+		piv.visible = true
+		piv.position = Vector3.ZERO
+		piv.scale = Vector3.ONE
+		var sm: MeshInstance3D = streaks[i]
+		sm.scale = Vector3(line_w0, line_len, line_w0)
+		var ang := defl_angles[i] + randf_range(-0.08, 0.08)
+		var sdir := (tangent * cos(ang) + bitangent * sin(ang) - hd * 0.14).normalized()
+		var up := Vector3.UP if absf(sdir.y) < 0.92 else Vector3.RIGHT
+		piv.look_at(contact_pos + sdir, up)
+		var tip_r := 0.128 if is_heavy else 0.120
+		dirs.append(sdir)
+		dists.append(tip_r)
+		max_reach_r = maxf(max_reach_r, tip_r)
+	entry["dirs"] = dirs
+	entry["dists"] = dists
+
+	var outer_diam := clampf(max_reach_r * 2.0, 0.22, 0.26)
+	root.set_meta("vfx_confirm_kind", "guard")
+	root.set_meta("vfx_hit_confirm_diam_m", outer_diam)
+	root.set_meta("vfx_is_non_neon", true)
+	root.set_meta("vfx_max_emission", 1.02)
+	root.set_meta("vfx_is_heavy", is_heavy)
+
+	var dur := 0.108 if is_heavy else 0.098
+	var tw := root.create_tween()
+	entry["_tw"] = tw
+	tw.tween_method(Callable(VfxHelper, "_tick_guard_contact").bind(entry), 0.0, 1.0, dur)
+	tw.tween_callback(Callable(VfxHelper, "_recycle_parked_entry").bind(root, _pool_guard_contact, entry, 20))
+
+
+static func _get_guard_break_hex_shard_mesh() -> ArrayMesh:
+	if _guard_break_shard_cache != null:
+		return _guard_break_shard_cache
+	# Angular trapezoidal hex-rim shatter shard in X-Z plane (normal +Y, zero SphereMesh!)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var p0 := Vector3(-0.044, 0.0, -0.015)
+	var p1 := Vector3(0.044, 0.0, -0.015)
+	var p2 := Vector3(0.062, 0.0, 0.016)
+	var p3 := Vector3(-0.056, 0.0, 0.014)
+	st.set_normal(Vector3.UP); st.add_vertex(p0)
+	st.set_normal(Vector3.UP); st.add_vertex(p1)
+	st.set_normal(Vector3.UP); st.add_vertex(p2)
+	st.set_normal(Vector3.UP); st.add_vertex(p0)
+	st.set_normal(Vector3.UP); st.add_vertex(p2)
+	st.set_normal(Vector3.UP); st.add_vertex(p3)
+	_guard_break_shard_cache = st.commit()
+	return _guard_break_shard_cache
+
+
+static func _create_guard_break_entry() -> Dictionary:
+	var root := Node3D.new()
+	root.name = "GuardBreakImpact"
+
+	# 1) Compact crisp chalk-white fracture star glint (snaps & clears rapidly so face/groggy pose stays 100% unobstructed!)
+	var core_mat := _make_non_neon_hit_mat(GUARD_CONFIRM_CHALK, 0.94, 3, 1.08)
+	var core := _make_vfx_mesh(_get_hit_confirm_cross_mesh(), core_mat)
+	root.add_child(core)
+
+	# 2) Thin fracturing steel-slate-blue hexagonal ring (#6A829B)
+	var ring_mat := _make_non_neon_hit_mat(GUARD_CONFIRM_STEEL, 0.88, 2, 1.04)
+	var ring_hex := _make_vfx_mesh(_get_guard_hex_ring_mesh(), ring_mat)
+	root.add_child(ring_hex)
+
+	# 3) 6 shattering hexagonal rim shards (3 Chalk White #E8EDF2 + 3 Steel Slate Blue #6A829B)
+	var shard_chalk_mat := _make_non_neon_hit_mat(GUARD_CONFIRM_CHALK, 0.94, 3, 1.08)
+	var shard_steel_mat := _make_non_neon_hit_mat(GUARD_CONFIRM_STEEL, 0.90, 2, 1.04)
+	var shard_mesh := _get_guard_break_hex_shard_mesh()
+	var shard_pivs: Array[Node3D] = []
+	var shard_meshes: Array[MeshInstance3D] = []
+	for i in 6:
+		var spiv := Node3D.new()
+		var smi := _make_vfx_mesh(shard_mesh, shard_chalk_mat if (i % 2 == 0) else shard_steel_mat)
+		spiv.add_child(smi)
+		root.add_child(spiv)
+		shard_pivs.append(spiv)
+		shard_meshes.append(smi)
+
+	# 4) 6 radial crack needles: 3 toned-down Amber (#D4944E) + 3 Sumi-Ink (#26201C)
+	var amber_mat := _make_non_neon_hit_mat(HIT_CONFIRM_AMBER, 0.92, 2, 1.08)
+	var ink_mat := _make_non_neon_hit_mat(HIT_CONFIRM_SUMI_INK, 0.90, 1, 0.92)
+	var streak_mesh := _get_spark_streak_mesh()
+	var crack_pivs: Array[Node3D] = []
+	var crack_streaks: Array[MeshInstance3D] = []
+	for j in 6:
+		var cpiv := Node3D.new()
+		var csm := _make_vfx_mesh(streak_mesh, amber_mat if (j % 2 == 0) else ink_mat)
+		csm.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+		cpiv.add_child(csm)
+		root.add_child(cpiv)
+		crack_pivs.append(cpiv)
+		crack_streaks.append(csm)
+
+	return {
+		"root": root,
+		"core": core,
+		"core_mat": core_mat,
+		"ring_hex": ring_hex,
+		"ring_mat": ring_mat,
+		"shard_chalk_mat": shard_chalk_mat,
+		"shard_steel_mat": shard_steel_mat,
+		"shard_pivs": shard_pivs,
+		"shard_meshes": shard_meshes,
+		"amber_mat": amber_mat,
+		"ink_mat": ink_mat,
+		"crack_pivs": crack_pivs,
+		"crack_streaks": crack_streaks,
+		"shard_dirs": [],
+		"shard_r0": 0.068,
+		"shard_dists": PackedFloat32Array(),
+		"shard_spins": PackedFloat32Array(),
+		"crack_dirs": [],
+		"crack_dists": PackedFloat32Array(),
+		"ring_r0": 0.062,
+		"ring_r1": 0.184,
+		"core_peak_r": 0.064,
+		"crack_len": 0.104,
+		"crack_w0": 0.80,
+		"tip_start_r": 0.068,
+	}
+
+
+static func _tick_guard_break_impact(v: float, entry: Dictionary) -> void:
+	var core: MeshInstance3D = entry["core"]
+	var core_peak := float(entry["core_peak_r"])
+	var core_s := lerpf(core_peak * 0.55, core_peak, minf(v / 0.20, 1.0)) if v < 0.20 else lerpf(core_peak, core_peak * 0.18, (v - 0.20) / 0.80)
+	core.scale = Vector3.ONE * core_s
+	(entry["core_mat"] as StandardMaterial3D).albedo_color.a = 0.94 * (1.0 - smoothstep(0.12, 0.58, v))
+
+	var ease_r := 1.0 - pow(1.0 - v, 3.0)
+	var cur_ring_r := lerpf(float(entry["ring_r0"]), float(entry["ring_r1"]), ease_r)
+	var ring_hex: MeshInstance3D = entry["ring_hex"]
+	ring_hex.scale = Vector3(cur_ring_r, lerpf(0.085, 0.024, v), cur_ring_r)
+	(entry["ring_mat"] as StandardMaterial3D).albedo_color.a = 0.86 * (1.0 - smoothstep(0.10, 0.72, v))
+
+	var ease_sh := 1.0 - pow(1.0 - v, 2.7)
+	var r0 := float(entry["shard_r0"])
+	var shard_pivs: Array = entry["shard_pivs"]
+	var shard_meshes: Array = entry["shard_meshes"]
+	var shard_dirs: Array = entry["shard_dirs"]
+	var shard_dists: PackedFloat32Array = entry["shard_dists"]
+	var shard_spins: PackedFloat32Array = entry["shard_spins"]
+	var shard_s := lerpf(1.0, 0.42, smoothstep(0.35, 1.0, v))
+	for i in shard_pivs.size():
+		var spiv: Node3D = shard_pivs[i]
+		var smi: MeshInstance3D = shard_meshes[i]
+		var cur_sr := lerpf(r0, shard_dists[i], ease_sh)
+		spiv.position = (shard_dirs[i] as Vector3) * cur_sr
+		smi.rotation.z = shard_spins[i] * v
+		smi.rotation.x = 0.65 * v
+		smi.scale = Vector3.ONE * shard_s
+	var fade_sh := 1.0 - smoothstep(0.24, 1.0, v)
+	(entry["shard_chalk_mat"] as StandardMaterial3D).albedo_color.a = 0.94 * fade_sh
+	(entry["shard_steel_mat"] as StandardMaterial3D).albedo_color.a = 0.90 * fade_sh
+
+	var ease_cr := 1.0 - pow(1.0 - v, 3.2)
+	var base_len := float(entry["crack_len"])
+	var cur_len := lerpf(base_len, base_len * 0.28, v)
+	var w0 := float(entry["crack_w0"])
+	var cur_w := lerpf(w0, w0 * 0.24, v)
+	var tip_start := float(entry["tip_start_r"])
+	var crack_pivs: Array = entry["crack_pivs"]
+	var crack_streaks: Array = entry["crack_streaks"]
+	var crack_dirs: Array = entry["crack_dirs"]
+	var crack_dists: PackedFloat32Array = entry["crack_dists"]
+	for j in crack_pivs.size():
+		var cpiv: Node3D = crack_pivs[j]
+		var csm: MeshInstance3D = crack_streaks[j]
+		var cur_tip := lerpf(tip_start, crack_dists[j], ease_cr)
+		cpiv.position = (crack_dirs[j] as Vector3) * maxf(0.014, cur_tip - 0.5 * cur_len)
+		csm.scale = Vector3(cur_w, cur_len, cur_w)
+	var fade_cr := 1.0 - smoothstep(0.20, 1.0, v)
+	(entry["amber_mat"] as StandardMaterial3D).albedo_color.a = 0.92 * fade_cr
+	(entry["ink_mat"] as StandardMaterial3D).albedo_color.a = 0.90 * fade_cr
+
+
+static func spawn_guard_break_impact(
+	parent: Node,
+	contact_pos: Vector3,
+	hit_dir: Vector3
+) -> void:
+	if not _can_spawn_vfx(parent):
+		return
+	_ensure_pool_janitor(parent)
+
+	var hd := hit_dir.normalized() if hit_dir.length_squared() > 0.0001 else Vector3.FORWARD
+	var entry: Dictionary = _pop_pool_entry(_pool_guard_break, "root", Callable(VfxHelper, "_create_guard_break_entry"))
+	var root: Node3D = entry["root"]
+	var core: MeshInstance3D = entry["core"]
+	var core_mat: StandardMaterial3D = entry["core_mat"]
+	var ring_hex: MeshInstance3D = entry["ring_hex"]
+	var ring_mat: StandardMaterial3D = entry["ring_mat"]
+	var shard_chalk_mat: StandardMaterial3D = entry["shard_chalk_mat"]
+	var shard_steel_mat: StandardMaterial3D = entry["shard_steel_mat"]
+	var shard_pivs: Array = entry["shard_pivs"]
+	var shard_meshes: Array = entry["shard_meshes"]
+	var amber_mat: StandardMaterial3D = entry["amber_mat"]
+	var ink_mat: StandardMaterial3D = entry["ink_mat"]
+	var crack_pivs: Array = entry["crack_pivs"]
+	var crack_streaks: Array = entry["crack_streaks"]
+
+	_attach_or_show_pooled(root, parent, entry)
+	root.global_position = contact_pos
+	root.rotation = Vector3.ZERO
+	root.scale = Vector3.ONE
+
+	var shield_normal := hd
+	if parent.is_inside_tree() and parent.get_viewport() != null:
+		var cam := parent.get_viewport().get_camera_3d()
+		if cam != null:
+			var to_cam := cam.global_position - contact_pos
+			if to_cam.length_squared() > 0.001:
+				var cam_dir := to_cam.normalized()
+				var aligned_hd := hd if hd.dot(cam_dir) >= 0.0 else -hd
+				shield_normal = aligned_hd.lerp(cam_dir, 0.64).normalized()
+
+	core_mat.albedo_color = Color(GUARD_CONFIRM_CHALK.r, GUARD_CONFIRM_CHALK.g, GUARD_CONFIRM_CHALK.b, 0.94)
+	ring_mat.albedo_color = Color(GUARD_CONFIRM_STEEL.r, GUARD_CONFIRM_STEEL.g, GUARD_CONFIRM_STEEL.b, 0.86)
+	shard_chalk_mat.albedo_color = Color(GUARD_CONFIRM_CHALK.r, GUARD_CONFIRM_CHALK.g, GUARD_CONFIRM_CHALK.b, 0.94)
+	shard_steel_mat.albedo_color = Color(GUARD_CONFIRM_STEEL.r, GUARD_CONFIRM_STEEL.g, GUARD_CONFIRM_STEEL.b, 0.90)
+	amber_mat.albedo_color = Color(HIT_CONFIRM_AMBER.r, HIT_CONFIRM_AMBER.g, HIT_CONFIRM_AMBER.b, 0.92)
+	ink_mat.albedo_color = Color(HIT_CONFIRM_SUMI_INK.r, HIT_CONFIRM_SUMI_INK.g, HIT_CONFIRM_SUMI_INK.b, 0.90)
+
+	var shield_basis := _orient_basis_from_up(shield_normal)
+	core.basis = shield_basis * Basis(Vector3.UP, PI * 0.25)
+	core.scale = Vector3.ONE * 0.036
+	ring_hex.basis = shield_basis
+	ring_hex.scale = Vector3(0.062, 0.085, 0.062)
+
+	var basis_up := Vector3.UP if absf(shield_normal.y) < 0.92 else Vector3.RIGHT
+	var tangent := shield_normal.cross(basis_up).normalized()
+	var bitangent := shield_normal.cross(tangent).normalized()
+
+	# Strict compact outer diameter 0.36..0.48m (radius 0.18..0.24m) so victim's Stunned/Dizzy face stays 100% clear!
+	var shard_dirs: Array = []
+	var shard_dists := PackedFloat32Array()
+	var shard_spins := PackedFloat32Array()
+	var max_reach_r := 0.186
+	for i in 6:
+		var spiv: Node3D = shard_pivs[i]
+		var smi: MeshInstance3D = shard_meshes[i]
+		spiv.visible = true
+		spiv.position = Vector3.ZERO
+		spiv.basis = shield_basis * Basis(Vector3.UP, float(i) * (TAU / 6.0) + PI / 6.0)
+		smi.rotation = Vector3.ZERO
+		smi.scale = Vector3.ONE
+		var sang := float(i) * (TAU / 6.0) + PI / 6.0 + randf_range(-0.10, 0.10)
+		var sdir := (tangent * cos(sang) + bitangent * sin(sang) + hd * randf_range(-0.08, 0.14)).normalized()
+		var sr_end := randf_range(0.190, 0.214)
+		shard_dirs.append(sdir)
+		shard_dists.append(sr_end)
+		shard_spins.append(randf_range(-1.35, 1.35))
+		max_reach_r = maxf(max_reach_r, sr_end + 0.016)
+	entry["shard_dirs"] = shard_dirs
+	entry["shard_dists"] = shard_dists
+	entry["shard_spins"] = shard_spins
+
+	var crack_dirs: Array = []
+	var crack_dists := PackedFloat32Array()
+	var base_cang := PI / 6.0
+	for j in 6:
+		var cpiv: Node3D = crack_pivs[j]
+		var csm: MeshInstance3D = crack_streaks[j]
+		cpiv.visible = true
+		cpiv.position = Vector3.ZERO
+		cpiv.scale = Vector3.ONE
+		csm.scale = Vector3(0.80, 0.104, 0.80)
+		var cang := base_cang + float(j) * (TAU / 6.0) + randf_range(-0.12, 0.12)
+		var cdir := (tangent * cos(cang) + bitangent * sin(cang) + hd * randf_range(-0.10, 0.16)).normalized()
+		var cup := Vector3.UP if absf(cdir.y) < 0.92 else Vector3.RIGHT
+		cpiv.look_at(contact_pos + cdir, cup)
+		var ctip := randf_range(0.198, 0.228)
+		crack_dirs.append(cdir)
+		crack_dists.append(ctip)
+		max_reach_r = maxf(max_reach_r, ctip)
+	entry["crack_dirs"] = crack_dirs
+	entry["crack_dists"] = crack_dists
+
+	var outer_diam := clampf(max_reach_r * 2.0, 0.36, 0.48)
+	root.set_meta("vfx_confirm_kind", "guard_break")
+	root.set_meta("vfx_hit_confirm_diam_m", outer_diam)
+	root.set_meta("vfx_is_non_neon", true)
+	root.set_meta("vfx_max_emission", 1.10)
+
+	_tick_guard_break_impact(0.0, entry)
+	var dur := 0.145
+	var tw := root.create_tween()
+	entry["_tw"] = tw
+	tw.tween_method(Callable(VfxHelper, "_tick_guard_break_impact").bind(entry), 0.0, 1.0, dur)
+	tw.tween_callback(Callable(VfxHelper, "_recycle_parked_entry").bind(root, _pool_guard_break, entry, 16))
 
 
 static func _create_martial_whip_entry() -> Dictionary:

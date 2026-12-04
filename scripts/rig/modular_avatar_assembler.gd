@@ -36,7 +36,7 @@ const RECOMMENDED_PC_MAX_TRIS: int = 45000
 const TARGET_MIN_TRIS: int = 8500
 const MIN_LOWPOLY_REJECT_TRIS: int = 1500
 const MANNEQUIN_MIN_TRIS: int = 4000
-const MANNEQUIN_MAX_TRIS: int = 4900
+const MANNEQUIN_MAX_TRIS: int = 22000
 const UPPER_ARMS_MIN_TRIS: int = 450
 const FOREARMS_MIN_TRIS: int = 350
 const NECK_SEAM_STANDARD_Y: float = 1.38
@@ -46,12 +46,16 @@ const HEAD_WIG_SOCKET_NAME := "Head_Wig_Socket"
 const MODULAR_FEMALE_MANNEQUIN_GLB := "res://assets/models/modular/mannequin_female_base.glb"
 const MODULAR_FEMALE_HEAD_01_GLB := "res://assets/models/modular/head_female_01_anime.glb"
 const MODULAR_WIG_02_BOB_GLB := "res://assets/models/modular/wig_02_twist_bob.glb"
+const MODULAR_FEMALE_WIG_03_GLB := "res://assets/models/modular/wig_female_03_high_ponytail.glb"
 const MODULAR_FEMALE_OUTFIT_01_GLB := "res://assets/models/modular/outfit_female_01_athletic_set.glb"
+const MODULAR_FEMALE_OUTFIT_02_GLB := "res://assets/models/modular/outfit_female_02_track_jacket.glb"
 
 const MODULAR_MALE_MANNEQUIN_GLB := "res://assets/models/modular/mannequin_male_base.glb"
 const MODULAR_MALE_HEAD_01_GLB := "res://assets/models/modular/head_male_01_fighter.glb"
 const MODULAR_MALE_WIG_01_GLB := "res://assets/models/modular/wig_male_01_martial.glb"
+const MODULAR_MALE_WIG_02_GLB := "res://assets/models/modular/wig_male_02_layered_crest.glb"
 const MODULAR_MALE_OUTFIT_01_GLB := "res://assets/models/modular/outfit_male_01_mma_shorts.glb"
+const MODULAR_MALE_OUTFIT_02_GLB := "res://assets/models/modular/outfit_male_02_brawler_vest.glb"
 
 const BASE_FIGHTER_GLB_PATH := "res://assets/models/base_fighter.glb"
 const UAL2_COMBAT_GLB_PATH := "res://assets/models/animations/combat_ual2.glb"
@@ -247,6 +251,8 @@ var _anim_player: AnimationPlayer = null
 var _is_def_remapped: bool = false
 var _loaded_gender: String = ""
 var _loaded_from_glb: bool = false
+var _last_lookdev_body_id: String = ""
+var _last_lookdev_palette: Dictionary = {}
 var _cached_preset_root_scale: Vector3 = Vector3.ONE
 var _cached_preset_bone_scales: Dictionary = {}
 var _active_toon_mats: Array[ShaderMaterial] = []
@@ -339,6 +345,11 @@ func load_mannequin_from_glb(glb_path: String) -> bool:
 	var ok := setup_mannequin_from_node(loaded_root)
 	if ok:
 		_loaded_from_glb = true
+		var low_p := glb_path.to_lower()
+		if low_p.contains("female"):
+			_loaded_gender = "female"
+		elif low_p.contains("male"):
+			_loaded_gender = "male"
 	return ok
 
 
@@ -1232,6 +1243,8 @@ func apply_toon_lookdev_materials() -> int:
 
 
 func apply_body_palette_lookdev(body_id: String, pal: Dictionary = {}, is_male: bool = false) -> Array[ShaderMaterial]:
+	_last_lookdev_body_id = body_id
+	_last_lookdev_palette = pal.duplicate()
 	_active_toon_mats.clear()
 	var cloth_ao_tex: Texture2D = null
 	if ResourceLoader.exists(CLOTH_PAINTERLY_AO_PATH):
@@ -1301,7 +1314,14 @@ func apply_body_palette_lookdev(body_id: String, pal: Dictionary = {}, is_male: 
 				toon.set_shader_parameter("sky_bounce_tint", sb_tint)
 
 				var is_skin: bool = key_l.contains("skin") or key_l.contains("face")
-				var is_hair: bool = key_l.contains("hair") or key_l.contains("wig") or key_l.contains("bob") or key_l.contains("martial")
+				var is_hair: bool = (
+					key_l.contains("hair")
+					or key_l.contains("wig")
+					or key_l.contains("bob")
+					or key_l.contains("martial")
+					or key_l.contains("crest")
+					or key_l.contains("ponytail")
+				)
 				var is_shoe: bool = key_l.contains("sneaker") or key_l.contains("shoe") or key_l.contains("boot")
 
 				var base_alb: Color = HERO_COLOR_SCRIPT.sanitize_painterly_color(bm.albedo_color)
@@ -1527,6 +1547,176 @@ func assemble_male_v3(with_mma_shorts: bool = false) -> Dictionary:
 			return eq
 
 	return validate_assembly()
+
+
+func get_available_wigs(gender: String) -> Array[Dictionary]:
+	var norm_gender := "male" if gender.strip_edges().to_lower() == "male" else "female"
+	var out: Array[Dictionary] = []
+	if norm_gender == "male":
+		out.append({
+			"id": "wig_male_01_martial",
+			"name": "무투가 레이어드 쇼트",
+			"path": MODULAR_MALE_WIG_01_GLB,
+			"gender": "male",
+			"variant": 1,
+			"offset": Vector3.ZERO,
+			"exists": _asset_exists(MODULAR_MALE_WIG_01_GLB),
+		})
+		out.append({
+			"id": "wig_male_02_layered_crest",
+			"name": "와일드 에어로 크레스트",
+			"path": MODULAR_MALE_WIG_02_GLB,
+			"gender": "male",
+			"variant": 2,
+			"offset": Vector3.ZERO,
+			"exists": _asset_exists(MODULAR_MALE_WIG_02_GLB),
+		})
+	else:
+		out.append({
+			"id": "wig_02_twist_bob",
+			"name": "샴페인 트위스트 보브",
+			"path": MODULAR_WIG_02_BOB_GLB,
+			"gender": "female",
+			"variant": 1,
+			"offset": Vector3.ZERO,
+			"exists": _asset_exists(MODULAR_WIG_02_BOB_GLB),
+		})
+		out.append({
+			"id": "wig_female_03_high_ponytail",
+			"name": "네오 하이 포니테일",
+			"path": MODULAR_FEMALE_WIG_03_GLB,
+			"gender": "female",
+			"variant": 2,
+			"offset": Vector3.ZERO,
+			"exists": _asset_exists(MODULAR_FEMALE_WIG_03_GLB),
+		})
+	return out
+
+
+func get_available_outfits(gender: String) -> Array[Dictionary]:
+	var norm_gender := "male" if gender.strip_edges().to_lower() == "male" else "female"
+	var out: Array[Dictionary] = []
+	if norm_gender == "male":
+		out.append({
+			"id": "outfit_male_01_mma_shorts",
+			"name": "MMA 파이트 쇼츠 세트",
+			"path": MODULAR_MALE_OUTFIT_01_GLB,
+			"gender": "male",
+			"variant": 1,
+			"slot": GarmentSlot.BOTTOM,
+			"mask": BodyRegionMask.THIGHS | BodyRegionMask.FEET,
+			"exists": _asset_exists(MODULAR_MALE_OUTFIT_01_GLB),
+		})
+		out.append({
+			"id": "outfit_male_02_brawler_vest",
+			"name": "브롤러 마샬 베스트 세트",
+			"path": MODULAR_MALE_OUTFIT_02_GLB,
+			"gender": "male",
+			"variant": 2,
+			"slot": GarmentSlot.TOP,
+			"mask": (
+				BodyRegionMask.TORSO_INNER
+				| BodyRegionMask.THIGHS
+				| BodyRegionMask.FEET
+			),
+			"exists": _asset_exists(MODULAR_MALE_OUTFIT_02_GLB),
+		})
+	else:
+		out.append({
+			"id": "outfit_female_01_athletic_set",
+			"name": "스트라이커 애슬레틱 세트",
+			"path": MODULAR_FEMALE_OUTFIT_01_GLB,
+			"gender": "female",
+			"variant": 1,
+			"slot": GarmentSlot.TOP,
+			"mask": (
+				BodyRegionMask.UPPER_ARMS
+				| BodyRegionMask.TORSO_INNER
+				| BodyRegionMask.THIGHS
+				| BodyRegionMask.FEET
+			),
+			"exists": _asset_exists(MODULAR_FEMALE_OUTFIT_01_GLB),
+		})
+		out.append({
+			"id": "outfit_female_02_track_jacket",
+			"name": "네오 트랙 재킷 세트",
+			"path": MODULAR_FEMALE_OUTFIT_02_GLB,
+			"gender": "female",
+			"variant": 2,
+			"slot": GarmentSlot.COAT,
+			"mask": (
+				BodyRegionMask.UPPER_ARMS
+				| BodyRegionMask.FOREARMS
+				| BodyRegionMask.TORSO_INNER
+				| BodyRegionMask.THIGHS
+				| BodyRegionMask.CALVES
+				| BodyRegionMask.FEET
+			),
+			"exists": _asset_exists(MODULAR_FEMALE_OUTFIT_02_GLB),
+		})
+	return out
+
+
+func equip_preset_variant(gender: String, wig_idx: int, outfit_idx: int) -> Dictionary:
+	var norm_gender := "male" if gender.strip_edges().to_lower() == "male" else "female"
+	var wigs := get_available_wigs(norm_gender)
+	var outfits := get_available_outfits(norm_gender)
+	if wig_idx < 0 or wig_idx >= wigs.size() or outfit_idx < 0 or outfit_idx >= outfits.size():
+		return {
+			"ok": false,
+			"error": "INVALID_VARIANT_INDEX",
+			"gender": norm_gender,
+			"wig_idx": wig_idx,
+			"outfit_idx": outfit_idx,
+		}
+
+	var had_lookdev := not _active_toon_mats.is_empty()
+	var saved_preset := _active_body_preset
+	var saved_def_remap := _is_def_remapped
+
+	if _skeleton == null or _mannequin_root == null or _loaded_gender != norm_gender:
+		var m_path := MODULAR_MALE_MANNEQUIN_GLB if norm_gender == "male" else MODULAR_FEMALE_MANNEQUIN_GLB
+		var h_path := MODULAR_MALE_HEAD_01_GLB if norm_gender == "male" else MODULAR_FEMALE_HEAD_01_GLB
+		if not load_mannequin_from_glb(m_path):
+			return {"ok": false, "error": "FAILED_MANNEQUIN_LOAD", "gender": norm_gender}
+		_loaded_gender = norm_gender
+		if not swap_head(h_path, "skinned"):
+			return {"ok": false, "error": "FAILED_HEAD_SWAP", "gender": norm_gender}
+		if saved_def_remap:
+			remap_skeleton_to_def_names()
+			_mount_fighter_rig_animation_libraries(_loaded_gender)
+
+	var wig_cfg: Dictionary = wigs[wig_idx]
+	var outfit_cfg: Dictionary = outfits[outfit_idx]
+
+	if not swap_wig(String(wig_cfg.get("path", "")), wig_cfg.get("offset", Vector3.ZERO) as Vector3):
+		return {"ok": false, "error": "FAILED_WIG_SWAP", "wig_id": wig_cfg.get("id", "")}
+
+	for s_val in GarmentSlot.values():
+		unequip_garment(s_val as GarmentSlot)
+
+	var eq_res := equip_garment(
+		int(outfit_cfg.get("slot", GarmentSlot.TOP)) as GarmentSlot,
+		String(outfit_cfg.get("path", "")),
+		int(outfit_cfg.get("mask", 0))
+	)
+	if not bool(eq_res.get("ok", false)):
+		return eq_res
+
+	if saved_preset != BodyPreset.BALANCED:
+		apply_body_preset(saved_preset)
+	if had_lookdev:
+		apply_body_palette_lookdev(_last_lookdev_body_id, _last_lookdev_palette, norm_gender == "male")
+
+	var val := validate_assembly()
+	val["gender"] = norm_gender
+	val["wig_idx"] = wig_idx
+	val["outfit_idx"] = outfit_idx
+	val["wig_id"] = String(wig_cfg.get("id", ""))
+	val["wig_path"] = String(wig_cfg.get("path", ""))
+	val["outfit_id"] = String(outfit_cfg.get("id", ""))
+	val["outfit_path"] = String(outfit_cfg.get("path", ""))
+	return val
 
 
 func can_reuse_for_body(body_id: String) -> bool:

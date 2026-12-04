@@ -43,7 +43,7 @@
 
   <rect x="64" y="296" width="296" height="58" rx="6" fill="#1E293B" stroke="#16A34A" stroke-width="2"/>
   <text x="80" y="320" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12" font-weight="800" fill="#86EFAC">rules/emped_design_context.md</text>
-  <text x="80" y="342" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.5" fill="#E2E8F0">겟앰프드 조작키(Z·X·C·V) + 로사 태그 DNA</text>
+  <text x="80" y="342" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.5" fill="#E2E8F0">단일 파이터 Z·X·C·V 순수 액션 (1100_P0)</text>
 
   <rect x="64" y="368" width="296" height="66" rx="6" fill="#1E293B" stroke="#D97706" stroke-width="2"/>
   <text x="80" y="393" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12" font-weight="800" fill="#FCD34D">skills/emped-agent-team/SKILL.md</text>
@@ -71,8 +71,8 @@
   <!-- Right Bottom: Hook / QA Script Equivalent -->
   <rect x="466" y="330" width="450" height="126" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2.5"/>
   <text x="490" y="362" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="800" fill="#B45309">🚨 BioForge의 자동 경보장치 (검증 스크립트 훅)</text>
-  <text x="490" y="390" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" fill="#14151A">• tools/run_qa_parallel.ps1 → 18종+ 자동 테스트 전부 EXIT=0 필수</text>
-  <text x="490" y="414" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" fill="#14151A">• 배포 스크립트(deploy_web.ps1) → 3곳 동시 배포 + 안전 점검</text>
+  <text x="490" y="390" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" fill="#14151A">• tools/run_qa_parallel.ps1 → 27종+ 자동 테스트 전부 EXIT=0 필수</text>
+  <text x="490" y="414" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" fill="#14151A">• build_windows.ps1 (PC .exe) + deploy_web.ps1 (공식 포털/스튜디오)</text>
   <text x="490" y="438" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#E5392D">→ 통과 못 하면 배포 버튼 자체가 안 눌려요!</text>
 
   <!-- Footer -->

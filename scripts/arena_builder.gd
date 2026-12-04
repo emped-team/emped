@@ -80,9 +80,9 @@ static func _build_environment(parent: Node3D, sunset: bool) -> void:
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 44.0 if is_light else 64.0
-	sun.shadow_bias = 0.03
-	sun.shadow_normal_bias = 1.2
-	sun.shadow_blur = 0.0 if is_light else 0.85
+	sun.shadow_bias = 0.03 if is_light else 0.018
+	sun.shadow_normal_bias = 1.2 if is_light else 0.85
+	sun.shadow_blur = 0.0 if is_light else 0.65
 	parent.add_child(sun)
 
 	if not is_light:
@@ -131,16 +131,22 @@ static func _build_environment(parent: Node3D, sunset: bool) -> void:
 		env.tonemap_mode = Environment.TONE_MAPPER_ACES
 		env.tonemap_exposure = 0.90 if is_light else 0.92
 		env.fog_enabled = true
-		env.fog_light_color = Color(0.16, 0.14, 0.25) if sunset else Color(0.66, 0.78, 0.88)
-		env.fog_density = 0.0036 if sunset else 0.0022
-		env.fog_aerial_perspective = 0.0 if is_light else 0.42
-		env.fog_sky_affect = 0.28
 
 		if not is_light:
-			# PC Forward+ (D3D12/Vulkan): crisp SSAO + restrained selective bloom + balanced filmic tone
+			# PC Forward+ (D3D12/Vulkan): crisp contact SSAO + horizon-only (>38m) depth fog + restrained selective bloom
+			env.fog_mode = Environment.FOG_MODE_DEPTH
+			env.fog_light_color = Color(0.24, 0.18, 0.30) if sunset else Color(0.68, 0.80, 0.90)
+			env.fog_depth_begin = 40.0 if sunset else 42.0
+			env.fog_depth_end = 130.0 if sunset else 175.0
+			env.fog_depth_curve = 1.05 if sunset else 1.12
+			env.fog_density = 0.68 if sunset else 0.56
+			env.fog_aerial_perspective = 0.52 if sunset else 0.58
+			env.fog_sun_scatter = 0.10 if sunset else 0.14
+			env.fog_sky_affect = 0.26 if sunset else 0.24
 			env.ssao_enabled = true
-			env.ssao_radius = 1.0
-			env.ssao_intensity = 1.25
+			env.ssao_radius = 0.85
+			env.ssao_intensity = 1.15
+			env.ssao_light_affect = 0.25
 			env.ssao_power = 1.5
 			env.ssao_detail = 0.5
 			env.glow_enabled = true
@@ -154,6 +160,11 @@ static func _build_environment(parent: Node3D, sunset: bool) -> void:
 			env.adjustment_brightness = 1.0
 		else:
 			# WebGL2 (gl_compatibility): fast single-pass lighting budget without post-FX overhead
+			env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+			env.fog_light_color = Color(0.16, 0.14, 0.25) if sunset else Color(0.66, 0.78, 0.88)
+			env.fog_density = 0.0036 if sunset else 0.0022
+			env.fog_aerial_perspective = 0.0
+			env.fog_sky_affect = 0.28
 			env.ssao_enabled = false
 			env.glow_enabled = false
 			env.adjustment_enabled = false
@@ -175,9 +186,9 @@ static func _build_closed_environment(parent: Node3D) -> void:
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 44.0 if is_light else 64.0
-	sun.shadow_bias = 0.03
-	sun.shadow_normal_bias = 1.2
-	sun.shadow_blur = 0.0 if is_light else 0.85
+	sun.shadow_bias = 0.03 if is_light else 0.018
+	sun.shadow_normal_bias = 1.2 if is_light else 0.85
+	sun.shadow_blur = 0.0 if is_light else 0.65
 	parent.add_child(sun)
 
 	if not is_light:
@@ -215,15 +226,22 @@ static func _build_closed_environment(parent: Node3D) -> void:
 		env.tonemap_mode = Environment.TONE_MAPPER_ACES
 		env.tonemap_exposure = 0.90 if is_light else 0.92
 		env.fog_enabled = true
-		env.fog_light_color = Color(0.64, 0.72, 0.80)
-		env.fog_density = 0.0020
-		env.fog_aerial_perspective = 0.0 if is_light else 0.38
-		env.fog_sky_affect = 0.24
 
 		if not is_light:
+			# PC Forward+ (D3D12/Vulkan): crisp contact SSAO + horizon-only (>38m) depth fog (0% fog inside arena/stands!)
+			env.fog_mode = Environment.FOG_MODE_DEPTH
+			env.fog_light_color = Color(0.66, 0.74, 0.82)
+			env.fog_depth_begin = 44.0
+			env.fog_depth_end = 190.0
+			env.fog_depth_curve = 1.15
+			env.fog_density = 0.48
+			env.fog_aerial_perspective = 0.48
+			env.fog_sun_scatter = 0.12
+			env.fog_sky_affect = 0.22
 			env.ssao_enabled = true
-			env.ssao_radius = 1.0
-			env.ssao_intensity = 1.25
+			env.ssao_radius = 0.85
+			env.ssao_intensity = 1.15
+			env.ssao_light_affect = 0.25
 			env.ssao_power = 1.5
 			env.ssao_detail = 0.5
 			env.glow_enabled = true
@@ -236,6 +254,11 @@ static func _build_closed_environment(parent: Node3D) -> void:
 			env.adjustment_saturation = 0.98
 			env.adjustment_brightness = 1.0
 		else:
+			env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+			env.fog_light_color = Color(0.64, 0.72, 0.80)
+			env.fog_density = 0.0020
+			env.fog_aerial_perspective = 0.0
+			env.fog_sky_affect = 0.24
 			env.ssao_enabled = false
 			env.glow_enabled = false
 			env.adjustment_enabled = false
@@ -258,7 +281,7 @@ static func _build_sky_colosseum(parent: Node3D) -> void:
 	var dais_stone_mat := _get_pillar_shader_mat("col_dais", 0.10, 10.0, 0.68, 0.24, Color(0.58, 0.53, 0.45), Color(0.39, 0.35, 0.30))
 	var dais_step_mat := _get_pillar_shader_mat("col_dais_step", 0.0, 10.0, 0.0, 0.22, Color(0.61, 0.56, 0.47), Color(0.42, 0.38, 0.32))
 	var ruin_stone_mat := _get_pillar_shader_mat("col_ruin", 0.65, 12.0, 0.42, 0.52, Color(0.56, 0.51, 0.43), Color(0.38, 0.34, 0.29))
-	var gold_mat := _get_cached_metal_mat("col_gold", Color(0.74, 0.59, 0.28), 0.72, 0.32, Color(0.70, 0.56, 0.24), 0.03)
+	var gold_mat := _get_cached_metal_mat("col_gold", Color(0.74, 0.59, 0.28), 0.58, 0.48, Color(0.70, 0.56, 0.24), 0.02)
 	var bronze_mat := _get_cached_metal_mat("col_bronze", Color(0.48, 0.36, 0.22), 0.64, 0.40, Color(-1.0, 0.0, 0.0), 0.0)
 	var center_slate_mat := _get_cached_toon_mat("center_slate_inlay", Color(0.30, 0.40, 0.48), Color(0.42, 0.52, 0.58), 0.06)
 	var floor_pad_mat := _get_cached_toon_mat("floor_contact_pad", Color(0.24, 0.22, 0.20), Color(0.28, 0.26, 0.24), 0.0)
@@ -732,7 +755,7 @@ static func _build_closed_arena(parent: Node3D) -> void:
 	var dark_stone_mat := _get_cached_toon_mat("closed_dark_stone", Color(0.25, 0.26, 0.30), Color(0.35, 0.37, 0.43), 0.06)
 	var crowd_mat := _get_cached_toon_mat("closed_crowd_silhouette", Color(0.16, 0.18, 0.26), Color(0.24, 0.27, 0.36), 0.05)
 	var crowd_warm_mat := _get_cached_toon_mat("closed_crowd_warm", Color(0.23, 0.20, 0.23), Color(0.31, 0.28, 0.32), 0.05)
-	var gold_mat := _get_cached_metal_mat("col_gold", Color(0.74, 0.59, 0.28), 0.72, 0.32, Color(0.70, 0.56, 0.24), 0.03)
+	var gold_mat := _get_cached_metal_mat("col_gold", Color(0.74, 0.59, 0.28), 0.58, 0.48, Color(0.70, 0.56, 0.24), 0.02)
 	var bronze_mat := _get_cached_metal_mat("col_bronze", Color(0.48, 0.36, 0.22), 0.64, 0.40, Color(-1.0, 0.0, 0.0), 0.0)
 	var barrier_crystal_mat := _get_cached_glow_mat("closed_barrier_crystal", Color(0.30, 0.74, 0.90), 0.42)
 	var banner_indigo_mat := _get_banner_shader_mat(
@@ -1428,6 +1451,10 @@ static func _get_floor_shader_mat(stage_mode: float, half_x: float, half_z: floa
 		if stone_nrm != null:
 			m.set_shader_parameter("stone_normal_tex", stone_nrm)
 			m.set_shader_parameter("use_stone_normal_tex", 1.0)
+		var stone_rgh := _load_optional_tex("res://assets/textures/arena/colosseum_stone_roughness.png")
+		if stone_rgh != null:
+			m.set_shader_parameter("stone_roughness_tex", stone_rgh)
+			m.set_shader_parameter("use_stone_roughness_tex", 1.0)
 	else:
 		var roof_alb := _load_optional_tex("res://assets/textures/arena/rooftop_neon_concrete_albedo.png")
 		if roof_alb != null:
@@ -1466,6 +1493,10 @@ static func _get_closed_floor_shader_mat(medallion_tier: float = 0.0) -> ShaderM
 	if stone_nrm != null:
 		m.set_shader_parameter("stone_normal_tex", stone_nrm)
 		m.set_shader_parameter("use_stone_normal_tex", 1.0)
+	var stone_rgh := _load_optional_tex("res://assets/textures/arena/colosseum_stone_roughness.png")
+	if stone_rgh != null:
+		m.set_shader_parameter("stone_roughness_tex", stone_rgh)
+		m.set_shader_parameter("use_stone_roughness_tex", 1.0)
 	_mat_cache[key] = m
 	return m
 
@@ -1582,14 +1613,28 @@ static func _get_pillar_shader_mat(
 	m.set_shader_parameter("fluting_count", flute_cnt)
 	m.set_shader_parameter("rune_band_strength", rune_str)
 	m.set_shader_parameter("moss_amount", moss_amt)
-	var pil_alb := _load_optional_tex("res://assets/textures/arena/pillar_marble_albedo.png")
-	if pil_alb != null:
-		m.set_shader_parameter("pillar_albedo_tex", pil_alb)
-		m.set_shader_parameter("use_pillar_albedo_tex", 1.0)
-	var pil_nrm := _load_optional_tex("res://assets/textures/arena/colosseum_stone_normal.png")
-	if pil_nrm != null:
-		m.set_shader_parameter("stone_normal_tex", pil_nrm)
-		m.set_shader_parameter("use_stone_normal_tex", 1.0)
+	if flute_str >= 0.40:
+		var pil_alb := _load_optional_tex("res://assets/textures/arena/pillar_marble_albedo.png")
+		if pil_alb != null:
+			m.set_shader_parameter("pillar_albedo_tex", pil_alb)
+			m.set_shader_parameter("use_pillar_albedo_tex", 1.0)
+		var pil_nrm := _load_optional_tex("res://assets/textures/arena/pillar_marble_normal.png")
+		if pil_nrm != null:
+			m.set_shader_parameter("stone_normal_tex", pil_nrm)
+			m.set_shader_parameter("use_stone_normal_tex", 1.0)
+	else:
+		var wall_alb := _load_optional_tex("res://assets/textures/arena/colosseum_stone_albedo.png")
+		if wall_alb != null:
+			m.set_shader_parameter("pillar_albedo_tex", wall_alb)
+			m.set_shader_parameter("use_pillar_albedo_tex", 1.0)
+		var wall_nrm := _load_optional_tex("res://assets/textures/arena/colosseum_stone_normal.png")
+		if wall_nrm != null:
+			m.set_shader_parameter("stone_normal_tex", wall_nrm)
+			m.set_shader_parameter("use_stone_normal_tex", 1.0)
+		var wall_rgh := _load_optional_tex("res://assets/textures/arena/colosseum_stone_roughness.png")
+		if wall_rgh != null:
+			m.set_shader_parameter("stone_roughness_tex", wall_rgh)
+			m.set_shader_parameter("use_stone_roughness_tex", 1.0)
 	_mat_cache[key] = m
 	return m
 

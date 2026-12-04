@@ -580,6 +580,161 @@ func _run_all() -> void:
 		"glb_gone=%s flag_off=%s p1_clean=%s p2_clean=%s tel_theme=%s clean=%s" % [str(naginata_quarantined), str(boss_rig_gated_off), str(wb_parts_p1_quarantined), str(wb_parts_p2_quarantined), str(tel_theme_ok), str(wb_cleanup_ok)]
 	)
 
+	# ------------------------------------------------------------------
+	# 4F) PVE / 3-Body Zero Third-Party IP Callout Leak Gate (W35B P2 Regression):
+	#     Exercises PVE '공간 전술가' (OP_LAW), '천공 질풍 검객' (WIND_KATANA), and '[BOSS] 진홍 검제' (OP_SHANKS)
+	#     across basic chains, specials, Shambles room-swap, awakening activation, awakened skills,
+	#     _end_awakening() rig-morph retention, combo_updated HUD tags, and 3D Label3D popups!
+	# ------------------------------------------------------------------
+	var ip_leaks: Array[String] = []
+	var captured_texts: Array[String] = []
+	var rig_morph_preserved := true
+	var tested_targets := {"OP_LAW": false, "WIND_KATANA": false, "OP_SHANKS": false}
+	var required_tokens := ["ROOM", "샴블즈", "감마 나이프", "삼도류", "카무사리", "패왕"]
+	var token_list_ok := true
+	for req_t in required_tokens:
+		if not FighterBase._RIG_MORPH_FORBIDDEN_IP_TOKENS.has(req_t):
+			token_list_ok = false
+			ip_leaks.append("missing_token:%s" % req_t)
+
+	var scan_text := func(ctx_tag: String, txt: String) -> void:
+		if txt.strip_edges() == "":
+			return
+		captured_texts.append(txt)
+		for tok in FighterBase._RIG_MORPH_FORBIDDEN_IP_TOKENS:
+			if txt.contains(tok):
+				ip_leaks.append("%s->'%s'(tok=%s)" % [ctx_tag, txt, tok])
+				break
+
+	var scan_live_label3ds := func(ctx_tag: String) -> void:
+		for ch in main.effects_node.get_children():
+			if ch is Label3D:
+				scan_text.call(ctx_tag + "/Label3D", (ch as Label3D).text)
+
+	var exercise_pve_enemy := func(ef: EnemyAIFighter, tag_name: String) -> void:
+		if not is_instance_valid(ef):
+			ip_leaks.append("invalid_enemy:%s" % tag_name)
+			return
+		var want_bm := str(ef.get_meta("pve_vis_bm", ""))
+		if want_bm == "" or not ef._has_rig_body_morph() or str(ef.sd_rig.get("_body_morph_id")) != want_bm:
+			rig_morph_preserved = false
+			ip_leaks.append("%s:spawn_rig_morph_lost(meta=%s rig=%s)" % [tag_name, want_bm, str(ef.sd_rig.get("_body_morph_id"))])
+
+		var combo_cb := func(_cnt: int, ctag: String) -> void:
+			scan_text.call(tag_name + "/combo_updated", ctag)
+		var awk_cb := func(_ftr: FighterBase, _slot: String, _mid: String, mlbl: String) -> void:
+			scan_text.call(tag_name + "/awakened_sig", mlbl)
+		ef.combo_updated.connect(combo_cb)
+		ef.awakened_skill_triggered.connect(awk_cb)
+
+		# 1) Normal basic moves (C1..C5, X1..X3, cx_branch, dash_c, dash_x, air_c, air_x)
+		for pass_awk in [false, true]:
+			if pass_awk:
+				ef.state = FighterBase.State.IDLE
+				ef.awakening_used_this_round = false
+				ef.awakening_gauge = 100.0
+				ef.try_activate_awakening()
+				await process_frame
+				scan_live_label3ds.call(tag_name + "/awaken_activate")
+				if str(ef.sd_rig.get("_awakening_form")) != "core_aura":
+					rig_morph_preserved = false
+					ip_leaks.append("%s:awk_form_not_core_aura(%s)" % [tag_name, str(ef.sd_rig.get("_awakening_form"))])
+
+			for mv in ef._get_c_combo_chain():
+				ef._start_move(mv, "ground_c")
+				scan_text.call(tag_name + "/basic_c", str(ef._active_move.get("label", "")))
+				ef.on_attack_landed(false, main.player, false)
+			for mv in ef._get_x_combo_chain():
+				ef._start_move(mv, "ground_x")
+				scan_text.call(tag_name + "/basic_x", str(ef._active_move.get("label", "")))
+				ef.on_attack_landed(true, main.player, false)
+			var cx_mv := ef._get_cx_branch_move(1)
+			if not cx_mv.is_empty():
+				ef._start_move(cx_mv, "ground_x")
+				scan_text.call(tag_name + "/basic_cx", str(ef._active_move.get("label", "")))
+				ef.on_attack_landed(true, main.player, false)
+			var basic_pairs := [["dash_c", "d_c", "dash_c"], ["dash_x", "d_x", "dash_x"], ["air_c", "air_c", "air_c"], ["air_x", "air_x", "air_x"]]
+			for bp in basic_pairs:
+				var cfg_k: String = bp[0]
+				var slot_b: String = bp[1]
+				var kind_t: String = bp[2]
+				if ef.style_cfg.has(cfg_k):
+					var bmv := ef._get_accessory_basic_move(ef.style_cfg[cfg_k], slot_b, 0)
+					if not bmv.is_empty():
+						ef._start_move(bmv, kind_t)
+						scan_text.call(tag_name + "/basic_" + slot_b, str(ef._active_move.get("label", "")))
+						ef.on_attack_landed(false, main.player, false)
+
+			# 2) All 5 Special / Awakened Special slots (a_s, a_b, a_x, d_x, j_x) + OP_LAW active ROOM swap!
+			for sp_slot in ["a_s", "a_b", "a_x", "d_x", "j_x"]:
+				ef.mp = ef.max_mp
+				ef._air_special_used = false
+				if not pass_awk and sp_slot == "a_b" and int(ef.accessory_id) == int(CharacterStyleData.AccessoryId.OP_LAW):
+					ef.challenge_fair_kit_enabled = false
+					ef.global_position = Vector3(2.5, 0.25, 0.0)
+					main.player.global_position = Vector3(-0.5, 0.25, 0.0)
+					ef.active_law_room_pos = Vector3(1.0, 0.25, 0.0)
+					ef.active_law_room_radius = 6.0
+					ef.active_law_room_timer = 4.0
+				ef.state = FighterBase.State.DASH if sp_slot == "d_x" else FighterBase.State.IDLE
+				if sp_slot == "j_x":
+					ef.global_position.y = 2.2
+					ef.velocity.y = 2.0
+				if sp_slot == "a_s":
+					ef.try_aim_weak()
+				elif sp_slot == "a_b":
+					ef.try_aim_strong()
+				else:
+					ef.try_special_skill()
+				scan_text.call(tag_name + "/sp_" + sp_slot, str(ef._active_move.get("label", "")))
+				if pass_awk:
+					scan_text.call(tag_name + "/awk_evt_" + sp_slot, str(ef.last_awakened_skill_event.get("label", "")))
+				await _tick_physics(6)
+				scan_live_label3ds.call(tag_name + "/sp_fx_" + sp_slot)
+
+			if pass_awk:
+				ef._end_awakening()
+				if str(ef.sd_rig.get("_body_morph_id")) != want_bm or not ef._has_rig_body_morph():
+					rig_morph_preserved = false
+					ip_leaks.append("%s:end_awk_lost_rig_morph(got=%s want=%s)" % [tag_name, str(ef.sd_rig.get("_body_morph_id")), want_bm])
+
+		ef.combo_updated.disconnect(combo_cb)
+		ef.awakened_skill_triggered.disconnect(awk_cb)
+
+	# Spawn Ch1 Wave 2 ('천공 질풍 검객' WIND_KATANA + '공간 전술가' OP_LAW) & Ch2 Wave 2 ('공간 전술가' OP_LAW)
+	main.start_story_chapter("ch1_pirate_raid", -1)
+	main.pve.advance_story_wave() # -> Wave 2
+	main._spawn_current_pve_wave()
+	await _tick_physics(3)
+	for f in main._all_fighters:
+		if f is EnemyAIFighter and is_instance_valid(f) and f.team_id == 1:
+			var ef := f as EnemyAIFighter
+			if int(ef.accessory_id) == int(CharacterStyleData.AccessoryId.OP_LAW):
+				tested_targets["OP_LAW"] = true
+				await exercise_pve_enemy.call(ef, "공간전술가_OP_LAW")
+			elif int(ef.accessory_id) == int(CharacterStyleData.AccessoryId.WIND_KATANA):
+				tested_targets["WIND_KATANA"] = true
+				await exercise_pve_enemy.call(ef, "천공질풍검객_WIND_KATANA")
+
+	# Spawn Ch1 Wave 4 ('[BOSS] 진홍 검제' OP_SHANKS)
+	main.pve.advance_story_wave() # -> Wave 3
+	main.pve.advance_story_wave() # -> Wave 4 (Giant Boss OP_SHANKS)
+	main._spawn_current_pve_wave()
+	await _tick_physics(3)
+	for f in main._all_fighters:
+		if f is EnemyAIFighter and is_instance_valid(f) and f.team_id == 1:
+			var ef := f as EnemyAIFighter
+			if int(ef.accessory_id) == int(CharacterStyleData.AccessoryId.OP_SHANKS):
+				tested_targets["OP_SHANKS"] = true
+				await exercise_pve_enemy.call(ef, "진홍검제_OP_SHANKS")
+
+	var all_targets_covered := bool(tested_targets["OP_LAW"]) and bool(tested_targets["WIND_KATANA"]) and bool(tested_targets["OP_SHANKS"])
+	_assert(
+		token_list_ok and all_targets_covered and rig_morph_preserved and captured_texts.size() >= 60 and ip_leaks.is_empty(),
+		"pve_zero_ip_callout_leak_across_op_law_wind_katana_op_shanks_and_label3d",
+		"targets=%s rig_ok=%s checked=%d leaks=%s" % [str(tested_targets), str(rig_morph_preserved), captured_texts.size(), str(ip_leaks.slice(0, 6))]
+	)
+
 	LabGate.clear_test_override()
 	vp.queue_free()
 	await process_frame

@@ -518,12 +518,19 @@ func _on_effects_child_entered_tree(child: Node) -> void:
 			lbl.text = "⚡ 코어 오버드라이브!!"
 		else:
 			lbl.text = "⚡ 코어 오의 발동!"
+		return
 	elif t.contains("연쇄 충돌!"):
 		lbl.text = "충격파 연쇄 폭발!"
+		return
 	elif t.begins_with("Q2 "):
 		lbl.text = "질풍 검기 장전!"
+		return
 	elif t.contains("재입력)"):
 		lbl.text = "추격 표식 각인!"
+		return
+	var sanitized_lbl := FighterBase._sanitize_rig_morph_callout(lbl.text, "", lbl.text.contains("[각성]"))
+	if sanitized_lbl != lbl.text:
+		lbl.text = sanitized_lbl
 
 func _enforce_pve_enemy_core_aura(f: FighterBase) -> void:
 	if not _is_pve_mode() or not is_instance_valid(f) or f == player or not f.is_awakened or f.sd_rig == null:
@@ -672,6 +679,11 @@ func start_mode(mode: GameMode) -> void:
 
 	_ensure_arena_built()
 	_clear_match_entities()
+	if is_instance_valid(enemy_ai):
+		if enemy_ai.has_meta("pve_vis_bm"):
+			enemy_ai.remove_meta("pve_vis_bm")
+		if enemy_ai.has_meta("pve_vis_bw"):
+			enemy_ai.remove_meta("pve_vis_bw")
 
 	_all_fighters.append(player)
 	_all_fighters.append(enemy_ai)
@@ -852,6 +864,11 @@ func _apply_online_start(pkt: Dictionary, host_authority: bool) -> void:
 
 	_ensure_arena_built()
 	_clear_match_entities()
+	if is_instance_valid(enemy_ai):
+		if enemy_ai.has_meta("pve_vis_bm"):
+			enemy_ai.remove_meta("pve_vis_bm")
+		if enemy_ai.has_meta("pve_vis_bw"):
+			enemy_ai.remove_meta("pve_vis_bw")
 
 	# Hide unused scene EnemyAI node during online roster spawning (we instantiate exact slots cleanly)
 	enemy_ai.visible = false
@@ -1411,23 +1428,23 @@ func _spawn_current_pve_wave() -> void:
 		else:
 			ai_f = _spawn_bot(e_name, st_id, ac_id, 1)
 			_all_fighters.append(ai_f)
+		var vis_bm: String = BodyMorphData.BODY_BALANCED
+		var vis_bw: String = BodyMorphData.WEAPON_GLOVES
+		if is_boss or sc_mult >= 1.4:
+			vis_bm = BodyMorphData.BODY_HEAVY
+			vis_bw = BodyMorphData.WEAPON_SWORD if st_id == CharacterStyleData.StyleId.WIND_SAMURAI else BodyMorphData.WEAPON_GLOVES
+		elif st_id == CharacterStyleData.StyleId.SPY:
+			vis_bm = BodyMorphData.BODY_AGILE
+			vis_bw = BodyMorphData.WEAPON_GLOVES
+		elif st_id == CharacterStyleData.StyleId.WIND_SAMURAI:
+			vis_bm = BodyMorphData.BODY_BALANCED
+			vis_bw = BodyMorphData.WEAPON_SWORD
+		elif st_id == CharacterStyleData.StyleId.ESPER:
+			vis_bm = BodyMorphData.BODY_AGILE
+			vis_bw = BodyMorphData.WEAPON_BARE
+		ai_f.set_meta("pve_vis_bm", vis_bm)
+		ai_f.set_meta("pve_vis_bw", vis_bw)
 		if ai_f.sd_rig != null and ai_f.sd_rig.has_method("apply_body_morph_visuals"):
-			var vis_bm: String = BodyMorphData.BODY_BALANCED
-			var vis_bw: String = BodyMorphData.WEAPON_GLOVES
-			if is_boss or sc_mult >= 1.4:
-				vis_bm = BodyMorphData.BODY_HEAVY
-				vis_bw = BodyMorphData.WEAPON_SWORD if st_id == CharacterStyleData.StyleId.WIND_SAMURAI else BodyMorphData.WEAPON_GLOVES
-			elif st_id == CharacterStyleData.StyleId.SPY:
-				vis_bm = BodyMorphData.BODY_AGILE
-				vis_bw = BodyMorphData.WEAPON_GLOVES
-			elif st_id == CharacterStyleData.StyleId.WIND_SAMURAI:
-				vis_bm = BodyMorphData.BODY_BALANCED
-				vis_bw = BodyMorphData.WEAPON_SWORD
-			elif st_id == CharacterStyleData.StyleId.ESPER:
-				vis_bm = BodyMorphData.BODY_AGILE
-				vis_bw = BodyMorphData.WEAPON_BARE
-			ai_f.set_meta("pve_vis_bm", vis_bm)
-			ai_f.set_meta("pve_vis_bw", vis_bw)
 			ai_f.sd_rig.apply_body_morph_visuals(vis_bm, ai_f.held_item_visual, vis_bw)
 
 		ai_f.team_id = 1
@@ -1449,6 +1466,10 @@ func _spawn_current_pve_wave() -> void:
 			ai_f.set_reaction_speed(1.0)
 		ai_f.set_boss_wave(3 if (is_boss or is_escort) else (2 if e_diff_str == "HARD" else 1))
 		ai_f.reset_for_match(spawn_pos, Vector3.LEFT)
+		if ai_f.sd_rig != null and ai_f.sd_rig.has_method("apply_body_morph_visuals"):
+			if str(ai_f.sd_rig.get("_body_morph_id")) != vis_bm or str(ai_f.sd_rig.get("_body_weapon_id")) != vis_bw:
+				ai_f.sd_rig.apply_body_morph_visuals(vis_bm, ai_f.held_item_visual, vis_bw)
+				ai_f._reset_rig_neutral_pose()
 		ai_f._ai_stage2_awakened_this_stock = true
 		_reset_node_physics_interp(ai_f)
 		ai_f.scale = Vector3.ONE

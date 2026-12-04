@@ -490,8 +490,8 @@
             "alt": "3종 보정과 피격자 주도권 요약 도식",
             "caption": "아래 지시어와 미니 사전 3개를 챙기고 Step 4(애니 같은 그래픽과 성능)로 넘어가세요!"
           },
-          "body": "공격자는 체형별 대표 연장기 1회로 시원하게 콤보를 완주하고, 피격자는 +3.5 MP 충전·VV 탈출·3종 보정으로 끝까지 싸울 의욕을 지키는 황금 균형을 완성했어요. 다음 Step 4에서는 어떻게 3D 게임을 일본 애니메이션처럼 예쁘고 가볍게 그리는지 살펴볼게요!",
-          "speech": "연장기 1회 절제 + 피격자 VV 탈출 + 3종 보정 + 정원 모델 비교 = 질리지 않는 격투 밸런스!",
+          "body": "공격자는 단일 파이터 순수 액션(1100_P0 — 복잡한 경기 중 캐릭터 전환 없이 내 파이터 1명의 Z·X·C·V 손맛에 100% 집중) 위에서 체형별 대표 연장기 1회로 시원하게 콤보를 완주하고, 피격자는 +3.5 MP 충전·VV 탈출·3종 보정으로 끝까지 싸울 의욕을 지키는 황금 균형을 완성했어요. 다음 Step 4-A에서는 Windows PC 네이티브 Forward+ 그래픽과 애니 VFX 비밀을 살펴볼게요!",
+          "speech": "단일 파이터 순수 액션 + 연장기 1회 절제 + 피격자 VV 탈출 + 3종 보정 = 질리지 않는 격투 밸런스!",
           "is_summary": true
         }
       ],
@@ -505,41 +505,41 @@
       "order": 5,
       "category": "hanjum",
       "category_label": "게임개발 Step 4-A",
-      "badge": "Step 4-A · 한줌 #05",
-      "episode_num": 5,
-      "date": "2026-12-03",
+      "badge": "Step 4-A · 한줌 #05·#10",
+      "episode_num": 10,
+      "date": "2026-12-04",
       "read_minutes": 3,
-      "title": "애니 같은 그래픽과 성능 — 셰이더 요리사와 VFX 다이어트",
-      "subtitle": "셰이더 · 3단 셀셰이딩 · 먹선 외곽선 · 코랄 SSS · VFX C등급 21종 OFF · 드로우콜 · PC vs WebGL2",
-      "why_know": "왜 어색한 이펙트 21종을 과감히 뺐더니 오히려 애니처럼 멋져졌는지, 그리고 왜 PC와 웹 브라우저 화면을 따로 챙겨야 하는지 한눈에 이해해요!",
-      "cover_image": "./gamedev/assets/fig_step4_shader_chef_cel.svg",
-      "cover_alt": "생 찰흙에서 3단 셀셰이딩, 피부 코랄 SSS, 먹선 잉크 외곽선으로 변신하는 4단계 도식",
+      "title": "PC 네이티브 Forward+ vs 웹 WebGL2 — 65,000 폴리곤과 4096px 그림자 해방",
+      "subtitle": "3단 셀셰이딩 · VFX 다이어트 · Direct3D12 직통 도로 · SSAO · 4096px 그림자(16배) · LOD0 65K",
+      "why_know": "테스트용 웹(WebGL2) 족쇄를 풀고 Windows PC 네이티브 Forward+(Direct3D12)로 전환하자마자 왜 65,000 폴리곤·4096px 그림자·SSAO가 60fps로 살아나는지 3분 만에 이해해요!",
+      "cover_image": "./gamedev/assets/fig_step4_forward_vs_webgl2.svg",
+      "cover_alt": "Windows PC 네이티브 Forward+ Direct3D12 주력 엔진과 선택적 브라우저 WebGL2 간편 체크 비교 도식",
       "tags": [
         "Step 4",
-        "셀셰이딩",
-        "VFX 애니 등급제",
-        "드로우콜",
-        "WebGL2"
+        "Forward+ · Direct3D12",
+        "SSAO · 4096px 그림자",
+        "LOD0 65K",
+        "셀셰이딩 · VFX"
       ],
       "department": "[EDU-1] 게임개발 커리큘럼팀 · #5 아레나 · #6 VFX · #8 최적화 · #16 색감",
       "next_id": "gamedev-step4b-modular-avatar",
-      "director_prompt": "신규 이펙트나 맵을 추가할 때도 먹선·3단 셀 애니 기준을 지키고, 어색한 C등급은 플래그로 빼며 PC Forward+와 웹 WebGL2 둘 다 60fps 오류 0건을 유지해 줘.",
+      "director_prompt": "신규 이펙트·맵·아바타는 Windows PC 네이티브 Forward+(Direct3D12 · 4× MSAA · SSAO · 4096px 그림자 · LOD0 최대 65,000 tris) 60fps 풀화질을 주력 기준으로 설계하고, 웹 /preview/ 때문에 PC 품질을 절대 낮추지 말아 줘.",
       "source_paper": null,
       "glossary": [
         {
-          "term": "셰이더 & 3단 셀셰이딩",
-          "icon": "🎨",
-          "desc": "그래픽카드에 내리는 초고속 물감 레시피(셰이더)로 명암을 만화처럼 3단계로 딱 끊어 칠하는 기법이에요"
+          "term": "Forward+ & Direct3D12",
+          "icon": "🛣️",
+          "desc": "브라우저 통역층(WebGL2) 없이 Windows PC 그래픽카드(GPU)를 8차선 직통으로 구동하는 주력 렌더링 고속도로예요"
         },
         {
-          "term": "코랄 SSS & 먹선 외곽선",
-          "icon": "🖋️",
-          "desc": "피부 그림자 경계에 따뜻한 혈색을 넣는 코랄 SSS와, 캐릭터를 배경에서 또렷이 살리는 만화 펜선이에요"
+          "term": "SSAO & 4096px 소프트 그림자",
+          "icon": "🌤️",
+          "desc": "옷 주름·발밑의 입체 구석 음영(SSAO)과 웹 1024px 대비 면적 16배 정밀한 4096×4096 그림자 도화지예요"
         },
         {
-          "term": "드로우콜 & WebGL2",
-          "icon": "📦",
-          "desc": "드로우콜은 그래픽카드에 그림 시키는 택배 횟수, WebGL2는 설치 없이 브라우저에서 3D를 돌리는 엔진이에요"
+          "term": "LOD0 (최상위 풀디테일) & 셀셰이딩",
+          "icon": "💎",
+          "desc": "주연 캐릭터를 최대 65,000 삼각형·2K PBR로 깎고 3단 만화 명암과 먹선 외곽선을 입히는 PC 고화질 기준이에요"
         }
       ],
       "slides": [
@@ -580,40 +580,40 @@
           "speech": "적은 색 수 + 굵은 먹선 + 1~2프레임 흑백 임팩트 = 진짜 일본 애니 한 장면 같은 타격 연출!"
         },
         {
-          "kicker": "04 / 60fps 성능을 지키는 2가지 비결",
-          "title": "드로우콜(택배 묶음 배송) & PC Forward+ vs 웹 WebGL2",
+          "kicker": "04 / 1055_P0 대전환 · 왜 웹 족쇄를 풀었을까?",
+          "title": "PC 네이티브 Forward+(Direct3D12) vs 브라우저 WebGL2 — 16배 그림자와 65K 해방!",
           "visual": {
             "type": "image",
             "src": "./gamedev/assets/fig_step4_forward_vs_webgl2.svg",
-            "alt": "드로우콜 택배 묶음 배송 비유와 F1 경주차(PC Forward+) vs 전동킥보드(웹 WebGL2) 듀얼 엔진 비교",
-            "caption": "4인 난투에서도 60fps 유지! 자주 쓰는 이펙트는 매번 새로 안 만들고 재활용(풀링)해요"
+            "alt": "드로우콜 묶음 배송과 Windows PC 네이티브 Forward+(Direct3D12) 주력 타깃 vs 선택적 브라우저 WebGL2 비교 도식",
+            "caption": "project.godot 실측 비교: PC는 Direct3D12 · 4× MSAA · SSAO · 4096px 그림자(면적 16배!) · LOD0 최대 65,000 tris!"
           },
-          "body": "드로우콜(중앙처리장치 CPU가 그래픽카드 GPU에게 그림 한 번 그려 달라고 부르는 택배 호출)을 줄이고 이펙트를 재활용(풀링)해야 4인 난투도 안 끊겨요. 또 고사양 PC용 Forward+(F1 경주차급 고화질 엔진)와 설치 0초 브라우저용 WebGL2(가벼운 웹 호환 엔진, gl_compatibility) 둘 다 통과해야 합격이에요!",
-          "speech": "PC는 F1 경주차(Forward+), 웹은 접이식 킥보드(WebGL2) — 두 도로 모두 60fps로 쌩쌩!"
+          "body": "브라우저 WebGL2(gl_compatibility)는 보안 통역층 때문에 MSAA 끄기·0.85배 해상도 축소·1024px 그림자·옛 14,500 삼각형 다이어트를 강요했어요. 1055_P0 전환으로 Windows PC 네이티브 Forward+(Direct3D12 직통 도로)를 유일한 주력 타깃으로 삼자마자 4096px 소프트 그림자(면적 16배!), 4× MSAA, SSAO 입체 음영, LOD0 최대 65,000 폴리곤이 60fps로 깨어났답니다!",
+          "speech": "1차선 브라우저 통역 골목(WebGL2)에서 8차선 Direct3D12 고속도로(Forward+)로 옮기자 65K 폴리곤과 16배 그림자가 살아났어요!"
         },
         {
-          "kicker": "05 / PC와 웹 둘 다 눈이 편한 시인성",
-          "title": "네온 타워 옥상도 형광을 빼고 셰이더 25종+ 웹 0오류!",
+          "kicker": "05 / 본편은 HeroCraft.exe · 웹은 선택적 미리보기",
+          "title": "웹 퀄리티 제약 0%! 단일 파이터 순수 액션 풀옵션 직진",
           "visual": {
             "type": "image",
             "src": "../assets/rooftop_phase2.jpg",
-            "alt": "HeroCraft 네온 타워 옥상 스테이지 2페이즈 실전 스크린샷",
-            "caption": "HeroCraft 네온 타워 옥상 실전 화면 — 과한 형광을 덜어내 브라우저에서도 캐릭터가 또렷하게 보여요"
+            "alt": "HeroCraft 네온 타워 옥상 스테이지 2페이즈 Forward+ 실전 스크린샷",
+            "caption": "HeroCraft Windows PC 네이티브(HeroCraft.exe · HeroCraft-win64.zip) 풀옵션 화면 — 웹 /preview/는 비차단 간편 체크 전용!"
           },
-          "body": "PC에서 은은하게 예쁜 빛 번짐(블룸)이 웹 브라우저(WebGL2)로 넘어가면 눈부신 형광으로 번지곤 해요. HeroCraft는 25종 넘는 셰이더를 매번 웹 호환 모드로 자동 검사해 오류 0건과 눈 편한 색감을 동시에 지켜요!",
-          "speech": "설치 없이 링크만 눌러 들어온 친구 화면에서도 눈 안 아프고 또렷하게 보이는 게 실력이에요!"
+          "body": "이제 HeroCraft 본편은 에셋을 통째로 묶은 Windows PC 단일 실행파일(HeroCraft.exe · HeroCraft-win64.zip, Steam 지향)로 출하해요! 브라우저 /preview/는 PC 셰이더·폴리곤·모캡을 절대 깎지 않는 선택적 간편 확인 채널로 분리해, 드로우콜(그림 호출 횟수) 묶음 배송과 풀링 위에서 단일 파이터 순수 액션(1100_P0)을 60fps 풀화질로 즐길 수 있어요.",
+          "speech": "웹 미리보기 때문에 PC 본편 퀄리티를 깎는 일은 0%! 본편은 HeroCraft.exe 풀옵션으로 직진해요!"
         },
         {
           "kicker": "06 / Step 4-A 마무리 & 미니 사전",
-          "title": "멋지고 빠르게 그렸어요! 이제 Step 4-B '레고형 3D 아바타'로",
+          "title": "PC Forward+ 족쇄 해방 완료! 이제 Step 4-B '65K 레고형 3D 아바타'로",
           "visual": {
             "type": "image",
             "src": "./gamedev/assets/fig_step4_vfx_grade_filter.svg",
-            "alt": "애니 VFX 등급제 및 듀얼 렌더러 핵심 요약 도식",
-            "caption": "아래 지시어와 미니 사전 3개를 복습하고 Step 4-B(레고 인형 모듈형 3D 아바타 · 노말 전사)로 넘어가세요!"
+            "alt": "애니 VFX 등급제 및 PC Forward+ 핵심 요약 도식",
+            "caption": "아래 지시어와 미니 사전 3개를 복습하고 Step 4-B(레고 인형 모듈형 3D 아바타 · 65K LOD0 예산 · 노말 전사)로 넘어가세요!"
           },
-          "body": "이제 그래픽 피드백도 프로처럼 하실 수 있어요! '형광 셰이더가 눈부셔 / C등급 뿌연 이펙트 꺼 줘 / WebGL2에서도 60fps 나오나 봐 줘!' 다음 Step 4-B에서는 이 셀셰이딩과 WebGL2 예산 위에서 레고처럼 머리·가발·의상을 갈아 끼우는 모듈형 3D 아바타와 노말 전사 비밀을 열어 볼게요!",
-          "speech": "3단 셀셰이딩 + 먹선 + C등급 VFX 과감히 OFF + WebGL2 호환 = 애니 감성 60fps!",
+          "body": "이제 그래픽 디렉팅도 프로처럼 하실 수 있어요! 'PC Forward+ 4096px 그림자랑 SSAO 살아 있나 봐 줘 / C등급 잡티 VFX 꺼 줘 / LOD0 15K~45K 예산 지켜 줘!' 다음 Step 4-B에서는 이 해방된 PC 65,000 삼각형 예산 위에서 레고처럼 머리·가발·의상을 갈아 끼우는 모듈형 3D 아바타와 노말 전사 비밀을 열어 볼게요!",
+          "speech": "Direct3D12 + 4× MSAA + SSAO + 4096px 그림자 + 65K LOD0 해방 = 진짜 PC 애니 액션 60fps!",
           "is_summary": true
         }
       ],
@@ -844,15 +844,15 @@
         },
         {
           "kicker": "05 / 우리 HeroCraft에서는 이거예요",
-          "title": "링크 열고 방코드 4글자만 부르면 설치 0초 서울 쾌속 대전!",
+          "title": "PC 실행파일(HeroCraft.exe)에서 방코드 4글자만 부르면 서울 8.9ms 쾌속 대전!",
           "visual": {
             "type": "image",
             "src": "../assets/combat_lockon.jpg",
             "alt": "HeroCraft 1:1 온라인 대전 실전 스크린샷",
             "caption": "HeroCraft 온라인 대전 — 기본 서울 8.9ms 서버 연결 + 혹시 장애 시 기존 싱가포르 백업 자동 전환"
           },
-          "body": "이제 복잡한 서버 설정 없이 방코드 4글자만 카톡으로 보내면 서울 실서버로 31.6ms 만에 초고속 입장해요. 혹시 쪽지가 2% 사라져도 최근 6개 입력을 겹쳐 보내 0.02초 만에 복구하고, 기존 싱가포르 서버도 예비 백업으로 안전하게 살려 뒀답니다!",
-          "speech": "서울 8.9ms 실서버 + 150ms 랙 방어 넷코드 = 어디서나 쾌적한 설치 0초 멀티플레이!"
+          "body": "복잡한 서버 설정 없이 방코드 4글자만 카톡으로 보내면 PC 본편(HeroCraft.exe)이든 간편 웹 프리뷰든 서울 실서버로 31.6ms 만에 초고속 입장해요. 혹시 쪽지가 2% 사라져도 최근 6개 입력을 겹쳐 보내 0.02초 만에 복구하고, 기존 싱가포르 서버도 예비 백업으로 안전하게 살려 뒀답니다!",
+          "speech": "서울 8.9ms 실서버 + 150ms 랙 방어 넷코드 = PC 네이티브와 간편 체크 모두 쾌적한 멀티플레이!"
         },
         {
           "kicker": "06 / Step 5 마무리 & 미니 사전",
@@ -958,15 +958,15 @@
         },
         {
           "kicker": "04 / 보스전 앞 세이브 슬롯 = Git",
-          "title": "Git 안전 체크포인트 커밋·브랜치 & 하루 3회 3곳 웹 배포",
+          "title": "Git 안전 체크포인트 커밋·브랜치 & 하루 3회 PC .exe + /studio/ 포털 출하",
           "visual": {
             "type": "image",
             "src": "./gamedev/assets/fig_step6_git_and_3deploy.svg",
-            "alt": "Git 세이브 슬롯 커밋·실험 브랜치 비유와 3곳 동시 웹 배포 및 AI 하네스 트랙 연결 도식",
-            "caption": "매일 07:30 · 12:30 · 19:30 정시 납품! 공식 웹 주소(URL) + 백업 미러 2곳까지 버튼 한 번으로 동시 출하해요"
+            "alt": "Git 세이브 슬롯 커밋·실험 브랜치 비유와 Windows PC 주력 출하 + /studio/ 포털 배포 및 AI 하네스 트랙 연결 도식",
+            "caption": "매일 07:30 · 12:30 · 19:30 정시 납품! Windows PC HeroCraft-win64.zip 주력 출하 + /studio/ 포털 동시 갱신!"
           },
-          "body": "Git(게임 세이브 파일처럼 코드 역사를 기록하는 도구)에서 검증 끝난 버전을 커밋(세이브 저장)해 두고, 새 기능은 브랜치(실험용 평행우주 복사본)에서 시험해 망가짐 0%를 지켜요! 통과하면 하루 3번(07:30·12:30·19:30) 게임과 /studio/ 보고서를 3개 라이브 웹 주소로 동시 배포한답니다.",
-          "speech": "RPG 보스전 앞 세이브처럼 안전한 버전을 묶어 두고 실험하니, 큰 패치를 해도 안 무너져요!"
+          "body": "Git(게임 세이브 파일처럼 코드 역사를 기록하는 도구)에서 검증 끝난 버전을 커밋(세이브 저장)해 두고, 새 기능은 브랜치(실험용 평행우주 복사본)에서 시험해 망가짐 0%를 지켜요! 통과하면 하루 3번(07:30·12:30·19:30) Windows PC 실행파일(HeroCraft-win64.zip)과 공식 포털·/studio/ 보고서를 깔끔하게 동시 출하한답니다.",
+          "speech": "RPG 보스전 앞 세이브처럼 안전한 버전을 묶어 두고, Windows PC .exe와 /studio/ 포털을 매일 3회 정시 출하해요!"
         },
         {
           "kicker": "05 / 우리 BioForge 스튜디오의 하루",
@@ -1123,5 +1123,5 @@
       ]
     }
   ],
-  "updated_at": "2026-12-04 12:30 KST"
+  "updated_at": "2026-12-04 19:30 KST"
 }

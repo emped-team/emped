@@ -21,7 +21,9 @@ const UAL2_GLB_PATH := "res://assets/models/animations/combat_ual2.glb"
 const MIXAMO_CORE_GLB_PATH := "res://assets/models/animations/mixamo/mixamo_core_combat.glb"
 const MIXAMO_CAPOEIRA_GLB_PATH := "res://assets/models/animations/mixamo/mixamo_capoeira.glb"
 const MIXAMO_AA_GLB_PATH := "res://assets/models/animations/mixamo/mixamo_action_adventure.glb"
-const MIXAMO_CORE_LOOP_CLIPS: PackedStringArray = ["Fighting_Idle", "Bouncing_Fight_Idle"]
+const MIXAMO_CORE_LOOP_CLIPS: PackedStringArray = [
+	"Fighting_Idle", "Bouncing_Fight_Idle", "Dizzy_Idle", "Stunned", "Standing_Block_Idle",
+]
 const MIXAMO_CAPOEIRA_LOOP_CLIPS: PackedStringArray = [
 	"ginga_variation_1", "ginga_variation_2", "ginga_variation_3",
 	"ginga_forward", "ginga_backward", "ginga_sideways_1", "ginga_sideways_2",
@@ -29,6 +31,7 @@ const MIXAMO_CAPOEIRA_LOOP_CLIPS: PackedStringArray = [
 const MIXAMO_FLOOR_CLIPS: PackedStringArray = [
 	"mixamo/Knocked_Down", "mixamo/Falling_Back_Death", "mixamo/Flying_Back_Death",
 	"mixamo/Sweep_Fall", "mixamo/Getting_Up", "mixamo/Kip_Up",
+	"mixamo/Dying", "mixamo/Fall_Flat", "mixamo/Tripping", "mixamo/Shoulder_Hit_And_Fall",
 	"mixamo_action_adventure/falling_to_roll",
 ]
 const CLOTH_PAINTERLY_AO_PATH := "res://assets/textures/char/cloth_painterly_ao.png"
@@ -167,6 +170,8 @@ var _hit_flash_timer: float = 0.0
 var _hit_reaction_timer: float = 0.0
 var _hit_reaction_duration: float = 0.0
 var _hit_reaction_kind: String = ""
+var _hit_reaction_variant: String = ""
+var _guard_recoil_timer: float = 0.0
 var _hit_reaction_dir: Vector3 = Vector3(0.0, 0.0, -1.0)
 var _hit_reaction_intensity: float = 1.0
 var _hit_reaction_restart: bool = false
@@ -213,6 +218,7 @@ var _hero_gimmick_rig: HeroGimmickRig = null
 var _fighter_owner: Node = null
 var _invincible_alpha_last: float = 1.0
 var _last_synced_fighter_hit_kind: String = ""
+var _last_synced_fighter_hit_variant: String = ""
 var _last_synced_fighter_hit_seq: int = -1
 var _floor_foot_bone_ids: PackedInt32Array = PackedInt32Array()
 # Wave 27 (#7 Rig/Motion): ground-contact leg solver (planted feet / kneel knee contact / low sweep height)
@@ -1695,14 +1701,19 @@ func _update_face_expression(state: int, active_hit_kind: String, attack_phase: 
 	if _face_patch_mesh_inst == null or _is_vroid_or_external_mesh:
 		return
 	var target_expr := "neutral"
-	if state == 10 or state == 13 or active_hit_kind == "downed":
+	var eff_hv := _hit_reaction_variant
+	if state == 10 or state == 13 or active_hit_kind in ["downed", "hit_downed_otg"] or eff_hv == "hit_downed_otg":
 		target_expr = "downed"
-	elif active_hit_kind in ["kneel", "wall_splat", "ground_bounce"]:
+	elif active_hit_kind in ["kneel", "wall_splat", "ground_bounce", "hit_kneel", "hit_wall_splat", "hit_bounce", "hit_guard_break", "hit_heavy_head"] or eff_hv in ["hit_kneel", "hit_wall_splat", "hit_bounce", "hit_guard_break", "hit_heavy_head"]:
 		target_expr = "stun"
-	elif state == 9 or active_hit_kind in ["light", "heavy", "body_crumple", "low_stagger", "air_hit", "launch", "knockback"]:
+	elif state == 9 or active_hit_kind in [
+		"light", "heavy", "body_crumple", "low_stagger", "air_hit", "launch", "knockback",
+		"hit_light_l", "hit_light_r", "hit_body_l", "hit_body_r", "hit_back", "hit_side_heavy",
+		"hit_crumple", "hit_low_trip", "hit_launch", "hit_air_juggle", "hit_knockback",
+	]:
 		target_expr = "hit"
 	elif state == 8:
-		target_expr = "guard"
+		target_expr = "hit" if _guard_recoil_timer > 0.14 else "guard"
 	elif state == 11 or (state == 4 and attack_phase in ["active", "windup"]):
 		target_expr = "attack"
 	if target_expr == _cur_face_expr:
@@ -1867,27 +1878,35 @@ func set_hit_reaction(kind: String, local_hit_dir: Vector3 = Vector3(0.0, 0.0, -
 
 	_hit_reaction_kind = norm_kind
 	match norm_kind:
-		"light":
+		"light", "hit_light_l", "hit_light_r":
 			_hit_reaction_duration = 0.24
-		"body_crumple":
+		"body_crumple", "hit_crumple", "hit_body_l", "hit_body_r":
 			_hit_reaction_duration = 0.42
-		"low_stagger":
-			_hit_reaction_duration = 0.36
-		"air_hit":
+		"low_stagger", "hit_low_trip":
 			_hit_reaction_duration = 0.38
-		"heavy":
+		"air_hit", "hit_air_juggle":
+			_hit_reaction_duration = 0.38
+		"heavy", "hit_heavy_head", "hit_back", "hit_side_heavy":
 			_hit_reaction_duration = 0.46
-		"kneel":
+		"hit_guard_block":
+			_hit_reaction_duration = 0.28
+		"hit_guard_break":
+			_hit_reaction_duration = 1.35
+		"kneel", "hit_kneel":
 			_hit_reaction_duration = 0.78
 		"downed":
 			_hit_reaction_duration = 0.90
-		"launch":
+		"hit_downed_otg":
+			_hit_reaction_duration = 0.38
+		"getup":
+			_hit_reaction_duration = 0.34
+		"launch", "hit_launch":
 			_hit_reaction_duration = 0.72
-		"knockback":
+		"knockback", "hit_knockback":
 			_hit_reaction_duration = 0.62
-		"wall_splat":
+		"wall_splat", "hit_wall_splat":
 			_hit_reaction_duration = 0.56
-		"ground_bounce":
+		"ground_bounce", "hit_bounce":
 			_hit_reaction_duration = 0.54
 		"screw_spin":
 			_hit_reaction_duration = 0.44
@@ -2431,6 +2450,7 @@ func _sync_bone_attachments() -> void:
 func sync_hit_seq(seq: int) -> void:
 	_last_synced_fighter_hit_seq = seq
 	_last_synced_fighter_hit_kind = _hit_reaction_kind
+	_last_synced_fighter_hit_variant = _hit_reaction_variant
 
 func apply_active_emote(emote_id: String, elapsed: float, delta: float = 0.016) -> Dictionary:
 	if body_pivot == null:
@@ -2477,15 +2497,36 @@ func update_pose(
 	var eff_attack_phase: String = attack_phase
 	var eff_phase_prog: float = phase_progress
 	var tel_hit_kind: String = ""
+	var tel_hit_variant: String = ""
 	var tel_hit_seq: int = -1
+	var tel_guard_recoil: float = 0.0
+	var tel_vel_y: float = 0.0
+	var tel_is_heavy: bool = false
 	var tel_wakeup_invul: bool = (_invincible_alpha_last < 0.96)
 	if fighter != null:
 		var t_hk: Variant = fighter.get("hit_reaction_kind")
 		if t_hk is String:
 			tel_hit_kind = String(t_hk)
+		var t_hkv: Variant = fighter.get("hit_reaction_variant")
+		if t_hkv is String:
+			tel_hit_variant = String(t_hkv)
 		var t_hs: Variant = fighter.get("hit_reaction_seq")
 		if t_hs is int:
 			tel_hit_seq = int(t_hs)
+		var t_grt: Variant = fighter.get("guard_recoil_timer")
+		if t_grt is float or t_grt is int:
+			tel_guard_recoil = float(t_grt)
+		var t_vel: Variant = fighter.get("velocity")
+		if t_vel is Vector3:
+			tel_vel_y = (t_vel as Vector3).y
+		var t_hvy: Variant = fighter.get("_last_hit_was_heavy")
+		if t_hvy is bool:
+			tel_is_heavy = bool(t_hvy)
+		var t_hdir: Variant = fighter.get("hit_reaction_dir")
+		if t_hdir is Vector3 and (t_hdir as Vector3).length_squared() > 0.001:
+			var ldir: Vector3 = global_transform.basis.inverse() * (t_hdir as Vector3).normalized()
+			if ldir.length_squared() > 0.0001:
+				_hit_reaction_dir = ldir.normalized()
 		var t_ap: Variant = fighter.get("attack_phase_name")
 		if t_ap is String and String(t_ap) != "" and eff_attack_phase == "":
 			eff_attack_phase = String(t_ap)
@@ -2496,12 +2537,27 @@ func update_pose(
 		if (t_winv is float or t_winv is int) and float(t_winv) > 0.0:
 			tel_wakeup_invul = true
 
+	_guard_recoil_timer = tel_guard_recoil
+	if tel_hit_variant != "":
+		_hit_reaction_variant = tel_hit_variant
+	elif fighter != null and state != 10:
+		_hit_reaction_variant = ""
+
 	if state == 4:
 		if _hit_reaction_timer > 0.0:
 			_hit_reaction_timer = 0.0
 			_hit_reaction_kind = ""
+			_hit_reaction_variant = ""
 			_hit_reaction_restart = false
 		_last_synced_fighter_hit_kind = ""
+		_last_synced_fighter_hit_variant = ""
+	elif state == 8 and tel_guard_recoil > 0.001:
+		_hit_reaction_variant = "hit_guard_block"
+		if tel_hit_seq > 0 and tel_hit_seq != _last_synced_fighter_hit_seq:
+			_last_synced_fighter_hit_seq = tel_hit_seq
+			_hit_reaction_restart = true
+			if _choreographer != null:
+				_choreographer.notify_hit_reaction()
 	elif state == 10:
 		# Guaranteed flat ground KO sprawl with X X face while DOWNED
 		if _hit_reaction_kind != "downed":
@@ -2510,30 +2566,34 @@ func update_pose(
 		_last_synced_fighter_hit_kind = "downed"
 	elif tel_hit_kind != "":
 		var seq_advanced: bool = (tel_hit_seq > 0 and tel_hit_seq != _last_synced_fighter_hit_seq)
-		if seq_advanced or (tel_hit_kind != _last_synced_fighter_hit_kind and tel_hit_kind != _hit_reaction_kind):
+		var var_changed: bool = (tel_hit_variant != "" and tel_hit_variant != _last_synced_fighter_hit_variant)
+		if seq_advanced or var_changed or (tel_hit_kind != _last_synced_fighter_hit_kind and tel_hit_kind != _hit_reaction_kind):
 			_last_synced_fighter_hit_kind = tel_hit_kind
+			_last_synced_fighter_hit_variant = tel_hit_variant
 			if tel_hit_seq > 0:
 				_last_synced_fighter_hit_seq = tel_hit_seq
-			set_hit_reaction(tel_hit_kind, _hit_reaction_dir, 1.0)
+			set_hit_reaction(tel_hit_kind, _hit_reaction_dir, 1.15 if tel_is_heavy else 0.90)
 		elif state == 9:
 			# Advance hit-reaction timer smoothly so recoil/spin/kneel animates, then hold posture until stun ends (never snap bolt-upright!)
 			if not _hit_reaction_restart:
 				var min_hold := 0.02 * _hit_reaction_duration if tel_hit_kind in ["screw_spin", "screw_slide"] else 0.10 * _hit_reaction_duration
 				_hit_reaction_timer = maxf(min_hold, _hit_reaction_timer - delta)
-			_hit_reaction_restart = false
 		elif tel_hit_kind in ["escape_backflip", "escape_tech_stand"]:
 			if not _hit_reaction_restart:
 				_hit_reaction_timer = maxf(0.0, _hit_reaction_timer - delta)
 				if _hit_reaction_timer <= 0.0:
 					_hit_reaction_kind = ""
+					_hit_reaction_variant = ""
 					if body_pivot != null:
 						body_pivot.rotation.x = wrapf(body_pivot.rotation.x, -PI, PI)
 						body_pivot.rotation.z = wrapf(body_pivot.rotation.z, -PI, PI)
-			_hit_reaction_restart = false
 	elif _last_synced_fighter_hit_kind != "":
 		_last_synced_fighter_hit_kind = ""
+		_last_synced_fighter_hit_variant = ""
 		_hit_reaction_timer = 0.0
 		_hit_reaction_kind = ""
+		if state != 8 or tel_guard_recoil <= 0.001:
+			_hit_reaction_variant = ""
 		_hit_reaction_restart = false
 		if body_pivot != null:
 			body_pivot.rotation.x = wrapf(body_pivot.rotation.x, -PI, PI)
@@ -2545,9 +2605,18 @@ func update_pose(
 				_hit_reaction_timer = maxf(_hit_reaction_timer, 0.12)
 			elif _hit_reaction_timer <= 0.0:
 				_hit_reaction_kind = ""
+				_hit_reaction_variant = ""
 	else:
 		if state == 9 and _prev_state != 9:
 			set_hit_reaction("light" if is_on_floor else "launch", Vector3(0.0, 0.0, -1.0), 0.90)
+
+	if _choreographer != null:
+		_choreographer.active_hit_variant = _hit_reaction_variant
+		_choreographer.active_hit_seq = maxi(_last_synced_fighter_hit_seq, 0)
+		_choreographer.active_guard_recoil = _guard_recoil_timer
+		_choreographer.active_vel_y = tel_vel_y
+		_choreographer.active_hit_dir_local = _hit_reaction_dir
+		_choreographer.active_is_heavy_hit = tel_is_heavy or _hit_reaction_intensity >= 0.85 or _hit_reaction_kind in ["heavy", "knockback", "launch", "hit_heavy_head", "hit_side_heavy", "hit_knockback"]
 
 	if _use_glb_model:
 		_update_glb_pose(
@@ -2666,6 +2735,8 @@ func _update_glb_pose(
 			hit_prog = clampf(1.0 - (float(wr_t) / 0.36), 0.0, 1.0)
 		else:
 			hit_prog = 0.65
+	if _choreographer != null:
+		_choreographer.active_hit_prog_hint = hit_prog
 	if active_hit_kind != "":
 		var use_mixamo_getup := false
 		if active_hit_kind == "downed" and _body_morph_id != "" and state == 10 and _fighter_owner != null:
@@ -2674,16 +2745,21 @@ func _update_glb_pose(
 			if not is_otg_rec and (rem_dn is float or rem_dn is int) and float(rem_dn) > 0.0 and float(rem_dn) <= 0.34:
 				use_mixamo_getup = true
 				hit_prog = clampf(1.0 - (float(rem_dn) / 0.34), 0.0, 1.0)
+				_hit_reaction_variant = "getup"
+				if _choreographer != null:
+					_choreographer.active_hit_variant = "getup"
+					_choreographer.active_hit_prog_hint = hit_prog
+				_fighter_owner.set("hit_reaction_variant", "getup")
 		if use_mixamo_getup:
 			if _body_morph_id == BODY_MORPH.BODY_AGILE:
 				clip_name = _pick_anim(PackedStringArray(["mixamo/Kip_Up", "mixamo/Getting_Up", "mixamo/Knocked_Down", "Idle"]))
 			else:
 				clip_name = _pick_anim(PackedStringArray(["mixamo/Getting_Up", "mixamo/Knocked_Down", "Idle"]))
 		elif _choreographer != null:
-			clip_name = _pick_anim(_choreographer.pick_base_clip_candidates(state, attack_phase, resolved_style, weapon_archetype, active_hit_kind))
+			clip_name = _pick_anim(_choreographer.pick_base_clip_candidates(state, attack_phase, resolved_style, weapon_archetype, active_hit_kind, is_on_floor))
 		else:
 			clip_name = _pick_anim(ANIM_STUN, "stun")
-		blend = 0.05
+		blend = 0.0
 		speed = 1.35
 		restart = _hit_reaction_restart
 	else:
@@ -2795,10 +2871,16 @@ func _update_glb_pose(
 				restart = (_prev_state != 3)
 			8: # GUARD
 				if _body_morph_id != "":
-					clip_name = _pick_anim(PackedStringArray(["mixamo/Center_Block", "ual2/Sword_Block", "Crouch_Idle", "Idle"]))
+					if _guard_recoil_timer > 0.001 or _hit_reaction_variant == "hit_guard_block":
+						clip_name = _pick_anim(PackedStringArray(["mixamo/Standing_Block_React_Large", "mixamo/Center_Block", "ual2/Sword_Block", "Idle"]))
+						blend = 0.0
+						restart = _hit_reaction_restart
+					else:
+						clip_name = _pick_anim(PackedStringArray(["mixamo/Center_Block", "mixamo/Standing_Block_Idle", "ual2/Sword_Block", "Crouch_Idle", "Idle"]))
+						blend = 0.06
 				else:
 					clip_name = _pick_anim(ANIM_GUARD, "guard")
-				blend = 0.06
+					blend = 0.06
 				speed = 1.0
 			9: # STUNNED
 				if _body_morph_id != "" and _choreographer != null:
@@ -2902,7 +2984,7 @@ func _update_glb_pose(
 			body_pivot.position = Vector3.ZERO
 			body_pivot.rotation = Vector3.ZERO
 	elif next_is_mixamo:
-		blend = 0.0 if (restart or was_downed_or_getup or not _was_mixamo_clip_active) else 0.04
+		blend = 0.0 if (restart or active_hit_kind != "" or _guard_recoil_timer > 0.001 or was_downed_or_getup or not _was_mixamo_clip_active) else 0.04
 		speed = 0.001
 
 	if _was_mixamo_clip_active and not next_is_mixamo and _skeleton != null:

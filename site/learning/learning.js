@@ -31,8 +31,8 @@
       stages: [
         { stage: 1, code: 'Step 1', title: '뼈대 · 리깅', desc: '씬 · 53본 리깅 · 히트박스 · 3박자 프레임' },
         { stage: 2, code: 'Step 2', title: '손맛 · 상태머신', desc: '상태머신 · 입력 버퍼 · 워치독 · 타격감' },
-        { stage: 3, code: 'Step 3', title: '콤보 · VV 탈출', desc: '런처 · 바운드 · 스크류 · OTG · 낙법 · IPS' },
-        { stage: 4, code: 'Step 4', title: '그래픽 · 3D 아바타', desc: '셀셰이딩 · 모듈형 아바타 · 노말 전사 · WebGL2' },
+        { stage: 3, code: 'Step 3', title: '콤보 · VV 탈출', desc: '단일 파이터 · 바운드 · 스크류 · VV 탈출 · IPS' },
+        { stage: 4, code: 'Step 4', title: 'PC Forward+ · 65K 아바타', desc: 'Direct3D12 · SSAO · 4096px 그림자 · 모듈형 아바타' },
         { stage: 5, code: 'Step 5', title: '네트워크 · 서울 8.9ms', desc: '핑 · 서울 릴레이 · 예측 · 보간 · 롤백' },
         { stage: 6, code: 'Step 6', title: 'QA · 리타게팅 · 훅', desc: '병렬 QA · 캐시 버스팅 · 리타게팅 · Pre-Flight 훅' },
       ],
@@ -465,6 +465,7 @@
       ['hanjum-09', 'gamedev-step4b-modular-avatar'],
       ['hanjum-09-avatar', 'gamedev-step4b-modular-avatar'],
       ['hanjum-09-aside', 'harness-h6b-profile-isolation-gates'],
+      ['hanjum-10', 'gamedev-step4-graphics'],
       ['ax-entry-01', 'harness-h5-multi-agent-ops'],
       ['paper-2026-contact-physics', 'paper-b1-contact-motion'],
       ['paper-2022-latency-rollback', 'paper-b2-rollback-seoul'],

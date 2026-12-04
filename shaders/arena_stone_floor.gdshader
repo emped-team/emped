@@ -32,11 +32,13 @@ uniform sampler2D stone_albedo_tex : source_color, filter_linear_mipmap, repeat_
 uniform float use_stone_albedo_tex : hint_range(0.0, 1.0) = 0.0;
 uniform sampler2D stone_normal_tex : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform float use_stone_normal_tex : hint_range(0.0, 1.0) = 0.0;
+uniform sampler2D stone_roughness_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform float use_stone_roughness_tex : hint_range(0.0, 1.0) = 0.0;
 uniform sampler2D roof_albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform float use_roof_albedo_tex : hint_range(0.0, 1.0) = 0.0;
 uniform sampler2D roof_normal_tex : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform float use_roof_normal_tex : hint_range(0.0, 1.0) = 0.0;
-uniform float tex_uv_scale : hint_range(0.05, 1.0) = 0.22;
+uniform float tex_uv_scale : hint_range(0.05, 1.0) = 0.18;
 uniform float roof_tex_uv_scale : hint_range(0.05, 1.0) = 0.25;
 
 varying vec3 v_world_pos;
@@ -91,7 +93,7 @@ void fragment() {
 			float ang_norm = (ang + 3.14159265) / 6.2831853;
 
 			// 1) Concentric radial flagstones (tighter refined masonry for CenterRingInner / Outer)
-			float ring_step = (medallion_tier > 1.5) ? 1.28 : 1.72;
+			float ring_step = (medallion_tier > 1.5) ? 1.32 : 1.76;
 			float ring_idx = floor(r / ring_step);
 			float r_local = fract(r / ring_step);
 			float segs = max(8.0, floor((ring_idx + 1.5) * 8.0));
@@ -100,13 +102,18 @@ void fragment() {
 			float seg_idx = floor(a_scaled);
 			float a_local = fract(a_scaled);
 
-			float seam_r = 1.0 - smoothstep(0.025, 0.072, min(r_local, 1.0 - r_local));
-			float seam_a = 1.0 - smoothstep(0.020, 0.058, min(a_local, 1.0 - a_local));
+			float r_edge = min(r_local, 1.0 - r_local);
+			float a_edge = min(a_local, 1.0 - a_local);
+			float seam_r = 1.0 - smoothstep(0.018, 0.055, r_edge);
+			float seam_a = 1.0 - smoothstep(0.015, 0.046, a_edge);
 			float radial_seam = max(seam_r, seam_a);
-			float radial_bevel = smoothstep(0.06, 0.16, r_local) * (1.0 - smoothstep(0.84, 0.94, r_local));
+			float radial_bevel = smoothstep(0.045, 0.145, r_edge) * smoothstep(0.038, 0.125, a_edge);
+			float radial_edge_min = min(r_edge, a_edge);
+			float radial_chamfer = smoothstep(0.025, 0.062, radial_edge_min) * (1.0 - smoothstep(0.072, 0.150, radial_edge_min));
 			float radial_id = hash21(vec2(ring_idx * 7.3, seg_idx * 3.1));
 
-			// 2) Running-bond ashlar flagstones for outer colosseum deck
+			// 2) Running-bond ashlar flagstones for outer colosseum deck (aligned to texture when present)
+			vec2 stone_uv = xz * tex_uv_scale;
 			vec2 grid_uv = xz * vec2(0.48, 0.64);
 			float row_id = floor(grid_uv.y);
 			grid_uv.x += mod(row_id, 2.0) * 0.5;
@@ -114,13 +121,25 @@ void fragment() {
 			vec2 cell_f = fract(grid_uv);
 			float gx = min(cell_f.x, 1.0 - cell_f.x);
 			float gy = min(cell_f.y, 1.0 - cell_f.y);
-			float ashlar_seam = 1.0 - smoothstep(0.028, 0.075, min(gx, gy));
-			float ashlar_bevel = smoothstep(0.06, 0.18, min(gx, gy));
+			float edge_min = min(gx, gy);
+			float proc_ashlar_seam = 1.0 - smoothstep(0.024, 0.068, edge_min);
+			float proc_ashlar_bevel = smoothstep(0.055, 0.175, edge_min);
+			float proc_ashlar_chamfer = smoothstep(0.032, 0.072, edge_min) * (1.0 - smoothstep(0.085, 0.175, edge_min));
 			float ashlar_id = hash21(cell_id + vec2(11.3, 5.7));
 
-			float use_radial = (medallion_tier > 0.5) ? 1.0 : (1.0 - smoothstep(8.8, 10.6, r));
+			float tex_rough_sample = (use_stone_roughness_tex > 0.5) ? texture(stone_roughness_tex, stone_uv).r : 0.68;
+			float tex_mortar = (use_stone_roughness_tex > 0.5) ? smoothstep(0.80, 0.94, tex_rough_sample) : 0.0;
+			float tex_chamfer = (use_stone_roughness_tex > 0.5) ? smoothstep(0.64, 0.79, tex_rough_sample) * (1.0 - tex_mortar) : 0.0;
+
+			float has_tex_grid = step(0.5, use_stone_albedo_tex);
+			float ashlar_seam = mix(proc_ashlar_seam, tex_mortar * 0.92, has_tex_grid);
+			float ashlar_bevel = mix(proc_ashlar_bevel, 1.0 - tex_mortar * 0.78, has_tex_grid);
+			float ashlar_chamfer = mix(proc_ashlar_chamfer, tex_chamfer, has_tex_grid);
+
+			float use_radial = (medallion_tier > 0.5) ? 1.0 : (1.0 - smoothstep(8.2, 10.4, r));
 			float seam = mix(ashlar_seam, radial_seam, use_radial);
 			float bevel = mix(ashlar_bevel, radial_bevel, use_radial);
+			float chamfer = mix(ashlar_chamfer, radial_chamfer, use_radial);
 			float tile_rnd = mix(ashlar_id, radial_id, use_radial);
 
 			// Travertine porous grain & balanced mid-value stone variation
@@ -132,39 +151,49 @@ void fragment() {
 			vec3 base_a = stone_mid.rgb;
 			vec3 base_b = stone_light.rgb;
 			if (medallion_tier > 1.5) {
-				// CenterRingInner: slightly darker slate-travertine center court so characters pop!
-				base_a = stone_mid.rgb * 0.84;
-				base_b = stone_warm.rgb * 0.92;
+				// CenterRingInner: calm slightly darker slate-travertine center court so fighter silhouettes pop!
+				base_a = stone_mid.rgb * 0.86;
+				base_b = stone_warm.rgb * 0.94;
 			} else if (medallion_tier > 0.5) {
 				// CenterRingOuter: warm weathered travertine step ring
-				base_a = stone_mid.rgb * 0.90;
-				base_b = stone_light.rgb * 0.94;
+				base_a = stone_mid.rgb * 0.91;
+				base_b = stone_light.rgb * 0.95;
 			}
 
-			vec3 tile_col = mix(base_a, base_b, tile_rnd * 0.68 + grain * 0.32);
-			tile_col = mix(tile_col, stone_warm.rgb * 0.94, smoothstep(0.42, 0.84, grain) * 0.34);
-			tile_col *= mix(0.88, 1.06, bevel);
-			tile_col *= mix(0.95, 1.04, fine);
+			vec3 tile_col = mix(base_a, base_b, tile_rnd * 0.62 + grain * 0.38);
+			tile_col = mix(tile_col, stone_warm.rgb * 0.95, smoothstep(0.42, 0.84, grain) * 0.30);
+			tile_col *= mix(0.90, 1.05, bevel);
+			tile_col *= mix(0.96, 1.04, fine);
 
-			// Blend optional generated albedo texture while strictly capping mid-value brightness
+			// Blend optional generated albedo texture cleanly (outer ashlar full detail, inner radial softened to prevent brick clash)
 			if (use_stone_albedo_tex > 0.5) {
-				vec3 tex_col = texture(stone_albedo_tex, xz * tex_uv_scale).rgb;
-				vec3 graded_tex = clamp(tex_col * 0.82, vec3(0.08), vec3(0.34));
-				tile_col = mix(tile_col, graded_tex * mix(0.86, 1.10, tile_rnd), 0.65);
+				vec3 tex_col = texture(stone_albedo_tex, stone_uv).rgb;
+				float tex_luma = dot(tex_col, vec3(0.299, 0.587, 0.114));
+				vec3 stone_ref = mix(base_a, base_b, 0.52);
+				vec3 graded_tex = clamp(mix(tex_col * 0.82, stone_ref * clamp(tex_luma * 1.95, 0.52, 1.20), 0.44), vec3(0.08), vec3(0.36));
+				float tex_blend = mix(0.76, 0.18, use_radial);
+				tile_col = mix(tile_col, graded_tex * mix(0.90, 1.08, tile_rnd), tex_blend);
 			}
 
-			// Subtle weathered hairline cracks & corner edge patina
-			float cr_n = vnoise(xz * 0.92 + vec2(19.2, -7.4));
-			float crack = 1.0 - smoothstep(0.0, 0.032, abs(cr_n - 0.5));
-			crack *= smoothstep(0.40, 0.76, vnoise(xz * 0.44 + vec2(3.1, 8.2)));
-			tile_col = mix(tile_col, mortar_color.rgb * 0.85, crack * 0.64);
+			// Subtle sunlit micro-bevel lip catch on stone slab edges
+			tile_col *= (1.0 + chamfer * 0.065);
+
+			// Weathered hairline stone cracks & porous patina (matte recessed crevices)
+			float cr_n = vnoise(xz * 0.94 + vec2(19.2, -7.4));
+			float cr_branch = vnoise(xz * 2.45 + vec2(-6.1, 13.8));
+			float crack_primary = 1.0 - smoothstep(0.0, 0.026, abs(cr_n - 0.5));
+			float crack_fine = (1.0 - smoothstep(0.0, 0.020, abs(cr_branch - 0.5))) * 0.55;
+			float crack_patch = smoothstep(0.44, 0.78, vnoise(xz * 0.44 + vec2(3.1, 8.2)));
+			float crack = clamp(max(crack_primary, crack_fine) * crack_patch, 0.0, 1.0);
+			tile_col = mix(tile_col, mortar_color.rgb * 0.86, crack * 0.58);
 
 			// Subtle ambient contact darkening near North Colosseum Wall
 			float north_ao = smoothstep(-half_z + 2.4, -half_z + 0.35, wp.z);
-			tile_col *= mix(1.0, 0.72, north_ao * (1.0 - step(0.5, medallion_tier)));
+			tile_col *= mix(1.0, 0.74, north_ao * (1.0 - step(0.5, medallion_tier)));
 
-			// Apply crisp recessed mortar joints
-			vec3 col = mix(tile_col, mortar_color.rgb, seam * 0.88);
+			// Apply crisp recessed mortar joints (balanced contrast so fighters pop effortlessly)
+			float seam_darken = mix(0.68, 0.62, use_radial);
+			vec3 col = mix(tile_col, mortar_color.rgb, seam * seam_darken);
 
 			// 3) Ornate Gold & Aged Bronze Medallion Inlays
 			float band_center = 1.0 - smoothstep(0.04, 0.11, abs(r - 1.25));
@@ -188,7 +217,7 @@ void fragment() {
 			float rosette_mask = (1.0 - smoothstep(1.10, 1.24, r)) * step(1.5, medallion_tier);
 			float rosette_petal = abs(sin(ang_norm * 6.2831853 * 4.0)) * 0.35 + 0.65;
 			float rosette_ring = 1.0 - smoothstep(0.05, 0.12, abs(r - 0.82 * rosette_petal));
-			col = mix(col, stone_mid.rgb * 0.62, rosette_mask * 0.65);
+			col = mix(col, stone_mid.rgb * 0.64, rosette_mask * 0.60);
 
 			float bronze_band = clamp(max(band_outer * 1.15, max(minor_spokes * 0.85, rune_glyph * 0.72)), 0.0, 1.0);
 			float gold_mask = clamp(max(max(band_center, band_inner), max(band_mid, max(band_court, max(spokes * 0.88, rosette_ring * rosette_mask)))), 0.0, 1.0);
@@ -216,18 +245,29 @@ void fragment() {
 			}
 
 			float metal_mask = clamp(max(max(gold_mask, bronze_band * 0.75), cliff_zone * clamp(gold_frame, 0.0, 1.0)), 0.0, 1.0);
+			// Tactile stone roughness contrast: smooth worn travertine & bevel lips vs dead-matte cracks & mortar
+			float base_stone_rough = mix(0.60, 0.75, grain * 0.65 + fine * 0.35);
+			if (use_stone_roughness_tex > 0.5) {
+				float mapped_r = clamp(mix(0.54, 0.90, tex_rough_sample), 0.50, 0.94);
+				base_stone_rough = mix(base_stone_rough, mapped_r, mix(0.75, 0.30, use_radial));
+			}
+			base_stone_rough = clamp(base_stone_rough - chamfer * 0.10, 0.48, 0.94);
+			float crevice_mask = clamp(max(seam, crack * 0.92), 0.0, 1.0);
+			float stone_rough = mix(base_stone_rough, 0.94, crevice_mask);
+
 			final_albedo = col;
-			final_rough = mix(0.72, 0.32, metal_mask);
-			final_metal = mix(0.04, 0.52, metal_mask);
+			final_rough = mix(stone_rough, 0.30, metal_mask);
+			final_metal = mix(0.04, 0.54, metal_mask);
 			// Restrained warm sheen on gold inlays (zero floor glare)
-			final_emit = gold_inlay.rgb * (gold_mask * 0.012 + cliff_zone * clamp(gold_frame, 0.0, 1.0) * 0.025);
+			final_emit = gold_inlay.rgb * (gold_mask * 0.010 + cliff_zone * clamp(gold_frame, 0.0, 1.0) * 0.022);
 
 			if (use_stone_normal_tex > 0.5) {
-				final_nrm = texture(stone_normal_tex, xz * tex_uv_scale).rgb;
-				final_nrm_depth = 0.75;
+				final_nrm = texture(stone_normal_tex, stone_uv).rgb;
+				float nrm_strength = mix(0.82, 0.36, use_radial) * (1.0 - metal_mask * 0.68);
+				final_nrm_depth = nrm_strength * (1.0 - crack * 0.35);
 			} else {
-				final_nrm = vec3(0.5 + grain_dx * 0.22, 0.5 + grain_dy * 0.22, 1.0);
-				final_nrm_depth = 0.48 * (1.0 - seam * 0.5);
+				final_nrm = vec3(0.5 + grain_dx * 0.24, 0.5 + grain_dy * 0.24, 1.0);
+				final_nrm_depth = 0.52 * (1.0 - seam * 0.45) * (1.0 - metal_mask * 0.65);
 			}
 		} else {
 			// Carved Colosseum Retaining Wall Side Rim (and 6mm medallion chamfer rim)
@@ -254,12 +294,18 @@ void fragment() {
 			float r = length(xz);
 			float ang_norm = (atan(xz.y, xz.x) + 3.14159265) / 6.2831853;
 
-			vec2 guv = xz * 0.52;
-			float row_id = floor(guv.y);
-			guv.x += mod(row_id, 2.0) * 0.5;
+			// Align concrete slab bevel/seam grid cleanly to bolted 4x4 panel texture (zero colliding grid!)
+			float roof_grid_scale = (use_roof_albedo_tex > 0.5) ? (roof_tex_uv_scale * 4.0) : 0.52;
+			vec2 guv = xz * roof_grid_scale;
+			if (use_roof_albedo_tex < 0.5) {
+				float row_id = floor(guv.y);
+				guv.x += mod(row_id, 2.0) * 0.5;
+			}
 			vec2 cid = floor(guv);
 			vec2 cf = fract(guv);
-			float seam = 1.0 - smoothstep(0.02, 0.055, min(min(cf.x, 1.0 - cf.x), min(cf.y, 1.0 - cf.y)));
+			float edge_min = min(min(cf.x, 1.0 - cf.x), min(cf.y, 1.0 - cf.y));
+			float seam = 1.0 - smoothstep(0.018, 0.048, edge_min);
+			float panel_chamfer = smoothstep(0.024, 0.058, edge_min) * (1.0 - smoothstep(0.068, 0.135, edge_min));
 			float rnd = hash21(cid + vec2(3.7, 9.1));
 
 			float wet_n = fbm2(xz * 0.25 + vec2(2.1, -3.4));
@@ -267,16 +313,21 @@ void fragment() {
 			float damp = smoothstep(0.32, 0.56, wet_n);
 			float grit = vnoise(xz * 4.2);
 
-			vec3 tile_col = mix(roof_slate_b.rgb, roof_slate_a.rgb, rnd * 0.72 + 0.28);
+			// Subtle weathered hairline concrete stress cracks (matte recessed crevices)
+			float r_cr = vnoise(xz * 1.12 + vec2(-11.4, 7.8));
+			float r_crack = (1.0 - smoothstep(0.0, 0.022, abs(r_cr - 0.5))) * smoothstep(0.50, 0.80, vnoise(xz * 0.48 + vec2(5.2, -3.1))) * (1.0 - puddle * 0.85);
+
+			vec3 tile_col = mix(roof_slate_b.rgb, roof_slate_a.rgb, rnd * 0.70 + 0.30);
 			if (use_roof_albedo_tex > 0.5) {
 				vec3 rtex = texture(roof_albedo_tex, xz * roof_tex_uv_scale).rgb;
-				tile_col = mix(tile_col, clamp(rtex * 1.15, vec3(0.03), vec3(0.28)) * mix(0.88, 1.12, rnd), 0.74);
+				tile_col = mix(tile_col, clamp(rtex * 1.18, vec3(0.03), vec3(0.28)) * mix(0.90, 1.10, rnd), 0.74);
 			}
 			tile_col *= mix(0.94, 1.05, grit);
+			tile_col *= (1.0 + panel_chamfer * 0.075);
 			// Calm wet slate rain sheen without jarring neon cyan puddles
 			tile_col = mix(tile_col, tile_col * 0.86 + vec3(0.010, 0.016, 0.028), damp * 0.38);
 			tile_col = mix(tile_col, tile_col * 0.74 + vec3(0.016, 0.028, 0.048), puddle * 0.50);
-			tile_col = mix(tile_col, roof_mortar.rgb, seam * 0.82);
+			tile_col = mix(tile_col, roof_mortar.rgb, clamp(max(seam * 0.78, r_crack * 0.55), 0.0, 1.0));
 
 			// Subtle architectural conduit lines
 			float tech_line = (1.0 - smoothstep(0.018, 0.045, abs(fract(xz.x * 0.25) - 0.5)))
@@ -306,7 +357,7 @@ void fragment() {
 				tile_col = mix(tile_col, hazard_yellow.rgb * paint_wear, yellow_paint * 0.84);
 				tile_col = mix(tile_col, neon_cyan.rgb, clamp(max(cyan_ring, minor_ticks * 0.58), 0.0, 1.0) * 0.80);
 				painted_mask = clamp(max(yellow_paint, cyan_ring), 0.0, 1.0);
-				neon_col_emit = hazard_yellow.rgb * yellow_paint * 0.04 + neon_cyan.rgb * cyan_ring * 0.12;
+				neon_col_emit = hazard_yellow.rgb * yellow_paint * 0.035 + neon_cyan.rgb * cyan_ring * 0.10;
 			} else {
 				// MainFloor: calm helipad approach markers + weathered Ring-Out chevrons + muted rim trim
 				float ex = half_x - abs(wp.x);
@@ -344,21 +395,25 @@ void fragment() {
 				vec3 refl_tint = mix(neon_cyan.rgb, neon_magenta.rgb, 0.40 + 0.40 * sin(xz.x * 0.35 + xz.y * 0.25));
 
 				painted_mask = clamp(max(safety_band, approach_yellow), 0.0, 1.0);
-				neon_col_emit = outer_neon_col * outer_strip * 0.26 * pulse
-					+ inner_neon_col * inner_strip * 0.16 * pulse
+				neon_col_emit = outer_neon_col * outer_strip * 0.24 * pulse
+					+ inner_neon_col * inner_strip * 0.15 * pulse
 					+ neon_cyan.rgb * tech_line * 0.04
 					+ hazard_yellow.rgb * safety_band * chev * 0.02
-					+ refl_tint * puddle_shimmer * 0.04;
+					+ refl_tint * puddle_shimmer * 0.035;
 			}
 
+			// Dry concrete & cracked seams = matte (0.72..0.92), chamfer & damp = satin (0.44..0.54), rain puddles = glossy (0.15)
+			float dry_rough = clamp(mix(0.66, 0.78, grit) - panel_chamfer * 0.10 - damp * 0.16, 0.42, 0.86);
+			float r_crevice = clamp(max(seam * 0.90, r_crack * 0.95), 0.0, 1.0);
+			dry_rough = mix(dry_rough, 0.92, r_crevice);
 			final_albedo = tile_col;
-			final_rough = mix(mix(0.64, 0.40, painted_mask), 0.16, puddle * (1.0 - neon_mask));
-			final_metal = mix(0.16, 0.40, puddle);
+			final_rough = mix(mix(dry_rough, 0.42, painted_mask), 0.15, puddle * (1.0 - neon_mask) * (1.0 - r_crevice * 0.5));
+			final_metal = mix(0.14, 0.42, puddle);
 			final_emit = neon_col_emit;
 
 			if (use_roof_normal_tex > 0.5) {
 				final_nrm = texture(roof_normal_tex, xz * roof_tex_uv_scale).rgb;
-				final_nrm_depth = mix(0.84, 0.14, puddle);
+				final_nrm_depth = mix(0.86, 0.14, puddle);
 			}
 		} else {
 			// Rooftop Slab Vertical Retaining Edge: Concrete Panels + Caution Lip + Muted Teal/Rose Trim
@@ -377,7 +432,7 @@ void fragment() {
 			final_albedo = side_col;
 			final_rough = 0.48;
 			final_metal = 0.36;
-			final_emit = neon_cyan.rgb * strip_cyan * 0.24 + neon_magenta.rgb * strip_mag * 0.18 + hazard_yellow.rgb * top_caution * 0.03;
+			final_emit = neon_cyan.rgb * strip_cyan * 0.22 + neon_magenta.rgb * strip_mag * 0.16 + hazard_yellow.rgb * top_caution * 0.03;
 		}
 	}
 
@@ -406,11 +461,17 @@ void light() {
 	vec3 lit_tint = mix(shadow_tint, key_col, band_lit);
 	DIFFUSE_LIGHT += (LIGHT_COLOR / PI) * cel * lit_tint;
 
-	// Subtle crisp specular highlight on inlaid bronze/gold and wet rooftop rain puddles
+	// Tactile stone micro-bevel satin sheen (suppressed to 0 in cracks/mortar where ROUGHNESS >= 0.88)
+	// + crisp specular highlight on inlaid bronze/gold and wet rooftop rain puddles
 	vec3 half_vec = normalize(LIGHT + VIEW);
 	float ndh = max(dot(NORMAL, half_vec), 0.0);
-	float wet_or_metal = smoothstep(0.48, 0.14, ROUGHNESS);
-	float spec_band = smoothstep(0.84, 0.92, ndh) * band_lit * shadow_cut * wet_or_metal;
-	vec3 spec_tint = (stage_mode < 0.5) ? gold_inlay.rgb : vec3(0.44, 0.64, 0.76);
-	SPECULAR_LIGHT += spec_tint * (LIGHT_COLOR / PI) * spec_band * ((stage_mode < 0.5) ? 0.16 : 0.18);
+	float wet_or_metal = smoothstep(0.46, 0.14, ROUGHNESS);
+	float stone_satin = smoothstep(0.88, 0.50, ROUGHNESS) * (1.0 - wet_or_metal);
+	float stone_spec = smoothstep(0.62, 0.90, ndh) * band_lit * shadow_cut * stone_satin;
+	vec3 stone_spec_tint = (stage_mode < 0.5) ? vec3(0.96, 0.91, 0.82) : vec3(0.62, 0.70, 0.82);
+	SPECULAR_LIGHT += stone_spec_tint * (LIGHT_COLOR / PI) * stone_spec * ((stage_mode < 0.5) ? 0.068 : 0.055);
+
+	float spec_band = smoothstep(0.83, 0.92, ndh) * band_lit * shadow_cut * wet_or_metal;
+	vec3 spec_tint = (stage_mode < 0.5) ? gold_inlay.rgb : vec3(0.48, 0.68, 0.80);
+	SPECULAR_LIGHT += spec_tint * (LIGHT_COLOR / PI) * spec_band * ((stage_mode < 0.5) ? 0.20 : 0.24);
 }

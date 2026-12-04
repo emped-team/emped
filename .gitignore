@@ -12,3 +12,8 @@ site/reports/*/media/
 
 # Ephemeral web PCK build stamp generated & cleaned during deploy_web.ps1
 /build_stamp.txt
+
+# Python bytecode caches
+__pycache__/
+*.pyc
+

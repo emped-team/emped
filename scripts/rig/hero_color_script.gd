@@ -537,6 +537,13 @@ static func get_custom_fighter_palette(top_id: String, bottom_id: String, head_i
 	var skin_col := Color(0.93, 0.74, 0.60)
 	var hair_col := Color(0.12, 0.12, 0.17)
 	var hair_hi := Color(0.48, 0.52, 0.72)
+	match head_id:
+		"layered_crest", "wig_male_02_layered_crest":
+			hair_col = Color(0.60, 0.65, 0.76)
+			hair_hi = Color(0.84, 0.88, 0.92)
+		"high_ponytail", "wig_female_03_high_ponytail":
+			hair_col = Color(0.24, 0.20, 0.38)
+			hair_hi = Color(0.56, 0.44, 0.72)
 
 	var pants_col := Color(0.22, 0.25, 0.31)
 	var shoe_col := skin_col
@@ -550,6 +557,12 @@ static func get_custom_fighter_palette(top_id: String, bottom_id: String, head_i
 		"combat_boots":
 			pants_col = Color(0.14, 0.15, 0.21)
 			shoe_col = Color(0.12, 0.13, 0.18)
+		"striker_pants", "outfit_male_02_brawler_vest":
+			pants_col = Color(0.16, 0.18, 0.26)
+			shoe_col = Color(0.14, 0.15, 0.20)
+		"track_pants", "outfit_female_02_track_jacket":
+			pants_col = Color(0.14, 0.17, 0.27)
+			shoe_col = Color(0.15, 0.19, 0.30)
 
 	var primary_col := skin_col
 	var secondary_col := Color(0.86, 0.67, 0.53)
@@ -595,6 +608,28 @@ static func get_custom_fighter_palette(top_id: String, bottom_id: String, head_i
 			bare_chest = false
 			trim_col = Color(0.28, 0.74, 0.90)
 			shadow_tint = Color(0.48, 0.52, 0.74)
+			outline_ink = CLOTH_INDIGO_INK
+		"brawler_vest", "outfit_male_02_brawler_vest":
+			primary_col = Color(0.18, 0.28, 0.50)
+			secondary_col = Color(0.74, 0.20, 0.21)
+			rim_col = Color(0.92, 0.72, 0.38)
+			glove_col = skin_col
+			forearm_skin = 1.0
+			collar_skin = 1.0
+			bare_chest = false
+			trim_col = Color(0.85, 0.67, 0.24)
+			shadow_tint = Color(0.48, 0.50, 0.74)
+			outline_ink = CLOTH_INDIGO_INK
+		"track_jacket", "outfit_female_02_track_jacket":
+			primary_col = Color(0.16, 0.49, 0.63)
+			secondary_col = Color(0.84, 0.86, 0.89)
+			rim_col = Color(0.48, 0.88, 0.96)
+			glove_col = skin_col
+			forearm_skin = 0.0
+			collar_skin = 0.0
+			bare_chest = false
+			trim_col = Color(0.88, 0.44, 0.24)
+			shadow_tint = Color(0.48, 0.54, 0.76)
 			outline_ink = CLOTH_INDIGO_INK
 
 	var entry := _make_entry({
@@ -679,7 +714,7 @@ static func _build_challenge_character_palette(char_id: String) -> Dictionary:
 static func classify_surface_type(node_name: String, ancestor_names: String, mat_albedo: Color, has_metal_hint: bool = false) -> float:
 	var combined := (ancestor_names + " " + node_name).to_lower()
 	# 1. Hair takes precedence if inside hair group or hair keyword (before "spike")
-	if combined.contains("hair") or combined.contains("styleornaments") or combined.contains("mane") or combined.contains("bang") or combined.contains("ponytail") or combined.contains("topknot") or combined.contains("braid") or combined.contains("sideburn") or combined.contains("mustache") or combined.contains("brow"):
+	if combined.contains("hair") or combined.contains("wig") or combined.contains("crest") or combined.contains("styleornaments") or combined.contains("mane") or combined.contains("bang") or combined.contains("ponytail") or combined.contains("topknot") or combined.contains("braid") or combined.contains("sideburn") or combined.contains("mustache") or combined.contains("brow"):
 		return SURFACE_HAIR
 	# 2. Explicit Skin parts
 	if combined.contains("skin") or combined.contains("neck") or combined.contains("sternum") or combined.contains("barechest") or combined.contains("bare_chest") or combined.contains("face") or combined.contains("ear"):

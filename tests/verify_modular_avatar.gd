@@ -582,7 +582,7 @@ func _run_production_female_v3_and_mixamo_suite() -> void:
 	var fem_verts: int = assembler.get_mannequin_vertex_count()
 	_assert(
 		fem_tris >= ASSEMBLER_SCRIPT.MANNEQUIN_MIN_TRIS and fem_tris <= ASSEMBLER_SCRIPT.MANNEQUIN_MAX_TRIS,
-		"v3_female_mannequin_tris_within_4000_to_4900",
+		"v3_female_mannequin_tris_within_4000_to_22000",
 		"tris=%d" % fem_tris
 	)
 	_assert(
@@ -720,11 +720,163 @@ func _run_production_female_v3_and_mixamo_suite() -> void:
 	await _step(2)
 
 
+func _run_production_male_v32_and_variant_02_pc_gate() -> void:
+	print("=== [5/5] Production Male v3.2 & Variant 02 PC High-Detail (15,000..45,000 tris) Gate ===")
+	_assert(
+		ASSEMBLER_SCRIPT.MANNEQUIN_MIN_TRIS == 4000 and ASSEMBLER_SCRIPT.MANNEQUIN_MAX_TRIS == 22000,
+		"v32_mannequin_budget_constants_4000_to_22000",
+		"min=%d max=%d" % [ASSEMBLER_SCRIPT.MANNEQUIN_MIN_TRIS, ASSEMBLER_SCRIPT.MANNEQUIN_MAX_TRIS]
+	)
+
+	var assembler: Node3D = ASSEMBLER_SCRIPT.new()
+	root.add_child(assembler)
+	await _step(2)
+
+	# 1. Male Mannequin v3.2 density, limb floors, 30 finger joints, +Z orientation & grounded feet
+	_assert(
+		FileAccess.file_exists(ASSEMBLER_SCRIPT.MODULAR_MALE_MANNEQUIN_GLB),
+		"v32_male_mannequin_asset_exists",
+		ASSEMBLER_SCRIPT.MODULAR_MALE_MANNEQUIN_GLB
+	)
+	_assert(
+		bool(assembler.load_mannequin_from_glb(ASSEMBLER_SCRIPT.MODULAR_MALE_MANNEQUIN_GLB)),
+		"v32_male_mannequin_loaded"
+	)
+	_assert(
+		int(assembler.get_registered_body_region_count()) == 6,
+		"v32_male_mannequin_has_all_6_body_regions",
+		"count=%d" % int(assembler.get_registered_body_region_count())
+	)
+
+	var male_tris: int = assembler.get_visible_triangle_count()
+	var male_verts: int = assembler.get_mannequin_vertex_count()
+	_assert(
+		male_tris >= ASSEMBLER_SCRIPT.MANNEQUIN_MIN_TRIS and male_tris <= ASSEMBLER_SCRIPT.MANNEQUIN_MAX_TRIS,
+		"v32_male_mannequin_tris_within_4000_to_22000",
+		"tris=%d" % male_tris
+	)
+	_assert(male_verts >= 3500, "v32_male_mannequin_vertices_clear_3500_gate", "verts=%d" % male_verts)
+
+	var m_sub: Dictionary = assembler.get_mannequin_submesh_triangle_counts()
+	_assert(
+		int(m_sub.get("mannequin_upper_arms", 0)) >= ASSEMBLER_SCRIPT.UPPER_ARMS_MIN_TRIS,
+		"v32_male_upper_arms_above_450_tris_floor",
+		"tris=%d" % int(m_sub.get("mannequin_upper_arms", 0))
+	)
+	_assert(
+		int(m_sub.get("mannequin_forearms", 0)) >= ASSEMBLER_SCRIPT.FOREARMS_MIN_TRIS,
+		"v32_male_forearms_above_350_tris_floor",
+		"tris=%d" % int(m_sub.get("mannequin_forearms", 0))
+	)
+	_assert(
+		int(m_sub.get("mannequin_hands", 0)) >= 950,
+		"v32_male_5finger_hands_above_950_tris_floor",
+		"tris=%d" % int(m_sub.get("mannequin_hands", 0))
+	)
+
+	var m_fingers: Dictionary = assembler.get_finger_bone_counts()
+	_assert(
+		int(m_fingers.get("left", 0)) >= 15 and int(m_fingers.get("right", 0)) >= 15,
+		"v32_male_skeleton_has_30_five_finger_joints",
+		str(m_fingers)
+	)
+	var m_sil: Dictionary = assembler.compute_posed_silhouette_metrics()
+	_assert(float(m_sil.get("forward_z_sign", 0.0)) > 0.0, "v32_male_mannequin_faces_plus_z_forward", str(m_sil))
+	_assert(absf(float(m_sil.get("rest_min_y", 1.0))) <= 0.035, "v32_male_feet_grounded_at_y_zero", str(m_sil))
+
+	# 2. Catalog API verification (get_available_wigs / get_available_outfits)
+	var m_wigs: Array[Dictionary] = assembler.get_available_wigs("male")
+	var m_outfits: Array[Dictionary] = assembler.get_available_outfits("male")
+	var f_wigs: Array[Dictionary] = assembler.get_available_wigs("female")
+	var f_outfits: Array[Dictionary] = assembler.get_available_outfits("female")
+	_assert(m_wigs.size() >= 2 and bool(m_wigs[0].get("exists", false)) and bool(m_wigs[1].get("exists", false)), "v32_catalog_male_wigs_2plus_exist", str(m_wigs))
+	_assert(m_outfits.size() >= 2 and bool(m_outfits[0].get("exists", false)) and bool(m_outfits[1].get("exists", false)), "v32_catalog_male_outfits_2plus_exist", str(m_outfits))
+	_assert(f_wigs.size() >= 2 and bool(f_wigs[0].get("exists", false)) and bool(f_wigs[1].get("exists", false)), "v32_catalog_female_wigs_2plus_exist", str(f_wigs))
+	_assert(f_outfits.size() >= 2 and bool(f_outfits[0].get("exists", false)) and bool(f_outfits[1].get("exists", false)), "v32_catalog_female_outfits_2plus_exist", str(f_outfits))
+
+	# 3. Male v3.2 Preset 01 & Variant 02 (wig_male_02_layered_crest + outfit_male_02_brawler_vest) PC High-Detail Gate
+	var mv1: Dictionary = assembler.equip_preset_variant("male", 0, 0)
+	var mv1_tris := int(mv1.get("visible_triangles", 0))
+	_assert(bool(mv1.get("ok", false)) and bool(mv1.get("within_recommended_pc_band", false)), "v32_male_preset01_within_15k_45k_pc_band", str(mv1))
+	_assert(mv1_tris >= 16000 and mv1_tris <= 32000, "v32_male_preset01_within_16k_32k_sweetspot", "tris=%d" % mv1_tris)
+
+	var mv2: Dictionary = assembler.equip_preset_variant("male", 1, 1)
+	var mv2_tris := int(mv2.get("visible_triangles", 0))
+	_assert(
+		bool(mv2.get("ok", false))
+		and String(mv2.get("wig_id", "")) == "wig_male_02_layered_crest"
+		and String(mv2.get("outfit_id", "")) == "outfit_male_02_brawler_vest"
+		and bool(mv2.get("within_recommended_pc_band", false)),
+		"v32_male_variant02_crest_and_brawler_vest_valid",
+		str(mv2)
+	)
+	_assert(mv2_tris >= 16000 and mv2_tris <= 32000, "v32_male_variant02_within_16k_32k_sweetspot", "tris=%d" % mv2_tris)
+	_assert(
+		not bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.TORSO_INNER))
+		and not bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.THIGHS))
+		and bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.CALVES))
+		and bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.UPPER_ARMS))
+		and bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.FOREARMS)),
+		"v32_male_variant02_sleeveless_vest_mask_occlusion_exact"
+	)
+
+	assembler.apply_body_preset(ASSEMBLER_SCRIPT.BodyPreset.HEAVY)
+	assembler.apply_test_bend_pose(115.0, 95.0)
+	await _step(2)
+	_assert(bool(assembler.validate_assembly().get("ok", false)), "v32_male_variant02_heavy_115_elbow_95_knee_valid")
+	assembler.apply_body_preset(ASSEMBLER_SCRIPT.BodyPreset.BALANCED)
+
+	# 4. Female v3.2 Preset 01 & Variant 02 (wig_female_03_high_ponytail + outfit_female_02_track_jacket) PC High-Detail Gate
+	var fv1: Dictionary = assembler.equip_preset_variant("female", 0, 0)
+	var fv1_tris := int(fv1.get("visible_triangles", 0))
+	_assert(bool(fv1.get("ok", false)) and bool(fv1.get("within_recommended_pc_band", false)), "v32_female_preset01_within_15k_45k_pc_band", str(fv1))
+	_assert(fv1_tris >= 16000 and fv1_tris <= 32000, "v32_female_preset01_within_16k_32k_sweetspot", "tris=%d" % fv1_tris)
+
+	var fv2: Dictionary = assembler.equip_preset_variant("female", 1, 1)
+	var fv2_tris := int(fv2.get("visible_triangles", 0))
+	_assert(
+		bool(fv2.get("ok", false))
+		and String(fv2.get("wig_id", "")) == "wig_female_03_high_ponytail"
+		and String(fv2.get("outfit_id", "")) == "outfit_female_02_track_jacket"
+		and bool(fv2.get("within_recommended_pc_band", false)),
+		"v32_female_variant02_ponytail_and_track_jacket_valid",
+		str(fv2)
+	)
+	_assert(fv2_tris >= 16000 and fv2_tris <= 32000, "v32_female_variant02_within_16k_32k_sweetspot", "tris=%d" % fv2_tris)
+
+	assembler.apply_body_preset(ASSEMBLER_SCRIPT.BodyPreset.AGILE)
+	assembler.apply_test_bend_pose(115.0, 95.0)
+	await _step(2)
+	_assert(
+		not bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.FOREARMS))
+		and not bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.CALVES))
+		and bool(assembler.validate_assembly().get("ok", false)),
+		"v32_female_variant02_track_jacket_hides_all_inner_limbs_at_115_95_bend"
+	)
+
+	# 5. Backward compatibility check on assemble_for_fighter_rig(body_id, pal) across all 3 bodies
+	for body_id in ["body_balanced", "body_heavy", "body_agile"]:
+		var rig_res: Dictionary = assembler.assemble_for_fighter_rig(body_id, {})
+		var rig_val: Dictionary = assembler.validate_assembly()
+		var r_tris := int(rig_val.get("visible_triangles", 0))
+		_assert(
+			bool(rig_res.get("ok", false))
+			and bool(rig_val.get("ok", false))
+			and r_tris >= 16000 and r_tris <= 32000,
+			"v32_fighter_rig_compat_%s_within_16k_32k" % body_id,
+			"tris=%d" % r_tris
+		)
+
+	assembler.queue_free()
+	await _step(2)
+
+
 func _run_all() -> void:
 	await _run_synthetic_suite()
 	await _run_real_cc0_pilot_suite_if_present()
 	await _run_real_cc0_pilot_v2_suite_if_present()
 	await _run_production_female_v3_and_mixamo_suite()
+	await _run_production_male_v32_and_variant_02_pc_gate()
 
 	print("--------------------------------------------------")
 	print("Modular Avatar QA Summary: passed=%d failed=%d" % [_passed, _failed])

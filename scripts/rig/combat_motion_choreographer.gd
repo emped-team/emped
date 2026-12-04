@@ -110,6 +110,25 @@ const HIT_KINDS: PackedStringArray = [
 	"screw_slide",
 	"escape_backflip",
 	"escape_tech_stand",
+	"hit_light_l",
+	"hit_light_r",
+	"hit_body_l",
+	"hit_body_r",
+	"hit_heavy_head",
+	"hit_back",
+	"hit_side_heavy",
+	"hit_guard_block",
+	"hit_guard_break",
+	"hit_crumple",
+	"hit_kneel",
+	"hit_low_trip",
+	"hit_launch",
+	"hit_air_juggle",
+	"hit_knockback",
+	"hit_wall_splat",
+	"hit_bounce",
+	"hit_downed_otg",
+	"getup",
 ]
 
 const SWORD_ARCHETYPES: PackedStringArray = ["sword", "dual_sword", "heavy"]
@@ -198,16 +217,34 @@ const _CLIPS_MOCAP_TKD_SPIN_COMBO: PackedStringArray = ["cmu/tkd_spin_kick_combo
 const _CLIPS_MOCAP_ACCAD_AXE_KICK: PackedStringArray = ["ext/accad_axe_kick", "mixamo_capoeira/chapa_2", "Idle"]
 const _CLIPS_MOCAP_ACCAD_BODY_HOOK: PackedStringArray = ["ext/accad_body_hook_left", "mixamo/Body_Jab_Cross", "Idle"]
 const _CLIPS_MOCAP_M2M_GROUND_POUND: PackedStringArray = ["ext/m2m_attack_ground_pound", "mixamo/Mutant_Swiping", "Idle"]
-const _CLIPS_MIXAMO_GUARD: PackedStringArray = ["mixamo/Center_Block", "ual2/Sword_Block", "Crouch_Idle", "Idle"]
-const _CLIPS_MIXAMO_HIT_HEAD: PackedStringArray = ["mixamo/Head_Hit", "Hit_Head", "Hit_Chest"]
-const _CLIPS_MIXAMO_HIT_BODY: PackedStringArray = ["mixamo/Standing_React_Large_From_Front", "mixamo/Hit_To_Body", "mixamo/Stomach_Hit", "Hit_Chest"]
+const _CLIPS_MIXAMO_GUARD: PackedStringArray = ["mixamo/Center_Block", "mixamo/Standing_Block_Idle", "ual2/Sword_Block", "Crouch_Idle", "Idle"]
+const _CLIPS_MIXAMO_GUARD_IDLE: PackedStringArray = ["mixamo/Standing_Block_Idle", "mixamo/Center_Block", "ual2/Sword_Block", "Idle"]
+const _CLIPS_MIXAMO_GUARD_BLOCK_REACT: PackedStringArray = ["mixamo/Standing_Block_React_Large", "mixamo/Center_Block", "ual2/Sword_Block"]
+const _CLIPS_MIXAMO_GUARD_BREAK_START: PackedStringArray = ["mixamo/Stunned", "mixamo/Dizzy_Idle", "Hit_Head"]
+const _CLIPS_MIXAMO_GUARD_BREAK_LOOP: PackedStringArray = ["mixamo/Dizzy_Idle", "mixamo/Stunned", "Hit_Head"]
+const _CLIPS_MIXAMO_HIT_HEAD: PackedStringArray = ["mixamo/Head_Hit", "mixamo/Standing_React_Small_From_Front", "Hit_Head", "Hit_Chest"]
+const _CLIPS_MIXAMO_HIT_LIGHT_FRONT: PackedStringArray = ["mixamo/Standing_React_Small_From_Front", "mixamo/Head_Hit", "Hit_Head"]
+const _CLIPS_MIXAMO_HIT_LIGHT_SIDE: PackedStringArray = ["mixamo/Hit_On_Side_Of_Head", "mixamo/Head_Hit", "Hit_Head"]
+const _CLIPS_MIXAMO_HIT_HEAVY_HEAD: PackedStringArray = ["mixamo/Big_Hit_To_Head", "mixamo/Head_Hit", "Hit_Head"]
+const _CLIPS_MIXAMO_HIT_BODY: PackedStringArray = ["mixamo/Hit_To_Body", "mixamo/Hit_On_Side_Of_Body", "mixamo/Rib_Hit", "mixamo/Stomach_Hit", "Hit_Chest"]
+const _CLIPS_MIXAMO_HIT_BODY_LEFT: PackedStringArray = ["mixamo/Hit_On_Side_Of_Body", "mixamo/Hit_To_Body", "mixamo/Stomach_Hit", "Hit_Chest"]
+const _CLIPS_MIXAMO_HIT_BODY_RIGHT: PackedStringArray = ["mixamo/Rib_Hit", "mixamo/Stomach_Hit", "mixamo/Hit_To_Body", "Hit_Chest"]
+const _CLIPS_MIXAMO_HIT_BACK_HEAVY: PackedStringArray = ["mixamo/Standing_React_Large_From_Back", "mixamo/Hit_On_Back_Of_Head", "Hit_Chest"]
+const _CLIPS_MIXAMO_HIT_BACK_LIGHT: PackedStringArray = ["mixamo/Hit_On_Back_Of_Head", "mixamo/Standing_React_Large_From_Back", "Hit_Head"]
+const _CLIPS_MIXAMO_HIT_SIDE_LEFT: PackedStringArray = ["mixamo/Standing_React_Large_From_Left", "mixamo/Hit_On_Side_Of_Body", "Hit_Chest"]
+const _CLIPS_MIXAMO_HIT_SIDE_RIGHT: PackedStringArray = ["mixamo/Standing_React_Large_From_Right", "mixamo/Rib_Hit", "Hit_Chest"]
 const _CLIPS_MIXAMO_HIT_STOMACH: PackedStringArray = ["mixamo/Stomach_Hit", "mixamo/Kidney_Hit", "mixamo/Hit_To_Body", "Hit_Chest"]
 const _CLIPS_MIXAMO_HIT_CRUMPLE: PackedStringArray = ["mixamo/Kidney_Hit", "mixamo/Stomach_Hit", "mixamo/Hit_To_Body", "Hit_Chest"]
-const _CLIPS_MIXAMO_HIT_KNEEL: PackedStringArray = ["mixamo/Standing_React_Large_From_Front", "mixamo/Hit_To_Body", "Idle"]
-const _CLIPS_MIXAMO_HIT_KNOCKBACK: PackedStringArray = ["mixamo/Flying_Back_Death", "mixamo/Knocked_Down", "mixamo/Hit_To_Body"]
+const _CLIPS_MIXAMO_HIT_CRUMPLE_ALT: PackedStringArray = ["mixamo/Stomach_Hit", "mixamo/Kidney_Hit", "mixamo/Hit_To_Body", "Hit_Chest"]
+const _CLIPS_MIXAMO_HIT_KNEEL: PackedStringArray = ["mixamo/Dying", "mixamo/Hit_To_Body", "Idle"]
+const _CLIPS_MIXAMO_HIT_LOW_TRIP: PackedStringArray = ["mixamo/Tripping", "mixamo/Sweep_Fall", "Hit_Chest"]
+const _CLIPS_MIXAMO_HIT_KNOCKBACK: PackedStringArray = ["mixamo/Flying_Back_Death", "mixamo/Shoulder_Hit_And_Fall", "mixamo/Knocked_Down"]
+const _CLIPS_MIXAMO_HIT_KNOCKBACK_ALT: PackedStringArray = ["mixamo/Shoulder_Hit_And_Fall", "mixamo/Flying_Back_Death", "mixamo/Knocked_Down"]
 const _CLIPS_MIXAMO_HIT_LAUNCH: PackedStringArray = ["mixamo/Receive_Uppercut_To_The_Face", "mixamo_action_adventure/falling_idle", "Jump"]
-const _CLIPS_MIXAMO_HIT_AIR: PackedStringArray = ["mixamo/Receive_Uppercut_To_The_Face", "mixamo_action_adventure/falling_idle", "mixamo/Head_Hit"]
-const _CLIPS_MIXAMO_HIT_BOUNCE: PackedStringArray = ["mixamo/Sweep_Fall", "mixamo_action_adventure/hard_landing", "mixamo/Knocked_Down"]
+const _CLIPS_MIXAMO_HIT_AIR: PackedStringArray = ["mixamo/Flying_Back_Death", "mixamo_action_adventure/falling_idle", "Jump"]
+const _CLIPS_MIXAMO_HIT_BOUNCE: PackedStringArray = ["mixamo/Fall_Flat", "mixamo/Sweep_Fall", "mixamo_action_adventure/hard_landing"]
+const _CLIPS_MIXAMO_HIT_BOUNCE_RISE: PackedStringArray = ["mixamo/Sweep_Fall", "mixamo_action_adventure/falling_idle", "mixamo/Fall_Flat"]
+const _CLIPS_MIXAMO_HIT_DOWNED_OTG: PackedStringArray = ["mixamo/Fall_Flat", "mixamo/Knocked_Down", "Idle"]
 const _CLIPS_MIXAMO_HIT_WALL: PackedStringArray = ["mixamo/Standing_React_Large_From_Front", "mixamo/Hit_To_Body", "mixamo/Head_Hit"]
 const _CLIPS_MIXAMO_HIT_SCREW_SPIN: PackedStringArray = ["mixamo_capoeira/au_to_role", "mixamo_capoeira/chapa_giratoria_2", "mixamo_action_adventure/falling_idle"]
 const _CLIPS_MIXAMO_ESCAPE_BACKFLIP: PackedStringArray = ["mixamo_capoeira/macaco_side", "mixamo_capoeira/au", "mixamo/Kip_Up"]
@@ -379,6 +416,14 @@ var _hit_alt_sign: float = 1.0
 var _anim_player: AnimationPlayer = null
 var _last_mixamo_clip: String = ""
 var _mixamo_clip_elapsed: float = 0.0
+var active_hit_variant: String = ""
+var active_hit_seq: int = 0
+var active_guard_recoil: float = 0.0
+var active_vel_y: float = 0.0
+var active_is_heavy_hit: bool = false
+var active_hit_dir_local: Vector3 = Vector3.BACK
+var active_hit_prog_hint: float = 0.0
+var _last_eval_hit_seq: int = -1
 
 func _init() -> void:
 	_bone_idx.resize(BoneSlot.COUNT)
@@ -771,6 +816,7 @@ func bind_skeleton(skel: Skeleton3D) -> void:
 	_anim_player = _resolve_bound_anim_player(skel)
 	if _anim_player != null and skel.find_bone("DEF-hips") >= 0:
 		_ensure_mixamo_packs_for_bound_skeleton(_anim_player, skel)
+		_enforce_mixamo_core_loop_modes(_anim_player)
 	var hba := skel.get_node_or_null("HeadBoneAttach")
 	if hba != null:
 		_acc_head_attach = hba.get_node_or_null("AccessoryHeadAttach") as Node3D
@@ -802,6 +848,30 @@ func bind_skeleton(skel: Skeleton3D) -> void:
 			_parent_rest_g_inv[slot] = p_g.inverse()
 			_local_rest_rot[slot] = b_rest.basis.orthonormalized().get_rotation_quaternion()
 			_local_rest_pos[slot] = b_rest.origin
+
+static func _enforce_mixamo_core_loop_modes(ap: AnimationPlayer) -> void:
+	if ap == null or not is_instance_valid(ap):
+		return
+	for lc in ["mixamo/Fighting_Idle", "mixamo/Bouncing_Fight_Idle", "mixamo/Dizzy_Idle", "mixamo/Stunned", "mixamo/Standing_Block_Idle"]:
+		if ap.has_animation(lc):
+			var anim_l: Animation = ap.get_animation(lc)
+			if anim_l != null:
+				anim_l.loop_mode = Animation.LOOP_LINEAR
+	for oc in [
+		"mixamo/Hit_On_Side_Of_Head", "mixamo/Hit_On_Side_Of_Body", "mixamo/Big_Hit_To_Head",
+		"mixamo/Hit_On_Back_Of_Head", "mixamo/Standing_React_Small_From_Front",
+		"mixamo/Standing_React_Large_From_Back", "mixamo/Standing_React_Large_From_Left",
+		"mixamo/Standing_React_Large_From_Right", "mixamo/Rib_Hit", "mixamo/Shoulder_Hit_And_Fall",
+		"mixamo/Standing_Block_React_Large", "mixamo/Dying", "mixamo/Fall_Flat", "mixamo/Tripping",
+		"mixamo/Head_Hit", "mixamo/Hit_To_Body", "mixamo/Stomach_Hit", "mixamo/Kidney_Hit",
+		"mixamo/Standing_React_Large_From_Front", "mixamo/Receive_Uppercut_To_The_Face",
+		"mixamo/Flying_Back_Death", "mixamo/Sweep_Fall", "mixamo/Knocked_Down",
+		"mixamo/Getting_Up", "mixamo/Kip_Up",
+	]:
+		if ap.has_animation(oc):
+			var anim_o: Animation = ap.get_animation(oc)
+			if anim_o != null:
+				anim_o.loop_mode = Animation.LOOP_NONE
 
 func notify_hit_reaction() -> void:
 	_hit_snap_pending = true
@@ -851,6 +921,10 @@ func reset_pose() -> void:
 	_last_phase = ""
 	_last_mixamo_clip = ""
 	_mixamo_clip_elapsed = 0.0
+	active_hit_variant = ""
+	active_guard_recoil = 0.0
+	active_hit_prog_hint = 0.0
+	_last_eval_hit_seq = -1
 	if _skeleton != null:
 		var hips_i: int = _bone_idx[BoneSlot.HIPS]
 		if hips_i >= 0:
@@ -1050,6 +1124,148 @@ static func _pick_mixamo_style_clips(low_style: String) -> PackedStringArray:
 			return _CLIPS_MOCAP_M2M_GROUND_POUND
 	return _CLIPS_MIXAMO_CROSS_PUNCH
 
+func _resolve_effective_hit_variant(hit_kind: String, is_on_floor: bool, state: int = 9) -> String:
+	var hk: String = hit_kind.to_lower()
+	var hv: String = active_hit_variant.to_lower()
+	if hk in ["screw_spin", "screw_slide", "escape_backflip", "escape_tech_stand"]:
+		return hk
+	if state == 8 and (active_guard_recoil > 0.001 or hv == "hit_guard_block" or hk == "hit_guard_block"):
+		return "hit_guard_block"
+	if state == 10 or hk in ["downed", "hit_downed_otg", "getup"]:
+		if hv == "getup" or hk == "getup":
+			return "getup"
+		if hv == "hit_downed_otg" or hk == "hit_downed_otg":
+			return "hit_downed_otg"
+		return "downed"
+	var chosen: String = hv if hv != "" else hk
+	if chosen in [
+		"hit_light_l", "hit_light_r", "hit_body_l", "hit_body_r", "hit_heavy_head",
+		"hit_back", "hit_side_heavy", "hit_guard_block", "hit_guard_break",
+		"hit_crumple", "hit_kneel", "hit_low_trip", "hit_launch", "hit_air_juggle",
+		"hit_knockback", "hit_wall_splat", "hit_bounce", "hit_downed_otg", "getup",
+	]:
+		# 1255_P0 §3.1 Victim State-First Override: airborne victims NEVER play standing clips!
+		if not is_on_floor and chosen in [
+			"hit_light_l", "hit_light_r", "hit_body_l", "hit_body_r", "hit_heavy_head",
+			"hit_back", "hit_side_heavy", "hit_guard_break", "hit_crumple", "hit_kneel", "hit_low_trip",
+		]:
+			if hk == "ground_bounce":
+				return "hit_bounce"
+			if hk == "launch":
+				return "hit_launch"
+			if hk == "knockback":
+				return "hit_knockback"
+			return "hit_air_juggle"
+		return chosen
+	if not is_on_floor:
+		match hk:
+			"ground_bounce":
+				return "hit_bounce"
+			"launch":
+				return "hit_launch"
+			"knockback":
+				return "hit_knockback"
+			"wall_splat":
+				return "hit_wall_splat"
+			_:
+				return "hit_air_juggle"
+	match hk:
+		"light":
+			return "hit_light_l" if _hit_alt_sign >= 0.0 else "hit_light_r"
+		"body_crumple":
+			return "hit_crumple"
+		"low_stagger":
+			return "hit_low_trip"
+		"heavy":
+			return "hit_heavy_head"
+		"kneel":
+			return "hit_kneel"
+		"launch":
+			return "hit_launch"
+		"air_hit":
+			return "hit_air_juggle"
+		"knockback":
+			return "hit_knockback"
+		"ground_bounce":
+			return "hit_bounce"
+		"wall_splat":
+			return "hit_wall_splat"
+	return "hit_light_l"
+
+func _pick_mixamo_hit_variant_clips(eff_var: String) -> PackedStringArray:
+	var seq_idx: int = maxi(active_hit_seq, 0)
+	match eff_var:
+		"hit_light_l":
+			if seq_idx > 0:
+				match posmod(seq_idx - 1, 3):
+					0:
+						return _CLIPS_MIXAMO_HIT_LIGHT_FRONT
+					1:
+						return _CLIPS_MIXAMO_HIT_HEAD
+					_:
+						return _CLIPS_MIXAMO_HIT_LIGHT_SIDE
+			return _CLIPS_MIXAMO_HIT_LIGHT_FRONT
+		"hit_light_r":
+			if seq_idx > 0:
+				match posmod(seq_idx - 1, 3):
+					0:
+						return _CLIPS_MIXAMO_HIT_LIGHT_SIDE
+					1:
+						return _CLIPS_MIXAMO_HIT_HEAD
+					_:
+						return _CLIPS_MIXAMO_HIT_LIGHT_FRONT
+			return _CLIPS_MIXAMO_HIT_LIGHT_SIDE
+		"hit_body_l":
+			if absf(active_hit_dir_local.x) < 0.25 and seq_idx > 0:
+				return _CLIPS_MIXAMO_HIT_BODY if (seq_idx % 2 == 1) else _CLIPS_MIXAMO_HIT_BODY_LEFT
+			return _CLIPS_MIXAMO_HIT_BODY_LEFT
+		"hit_body_r":
+			if absf(active_hit_dir_local.x) < 0.25 and seq_idx > 0:
+				return _CLIPS_MIXAMO_HIT_STOMACH if (seq_idx % 2 == 1) else _CLIPS_MIXAMO_HIT_BODY_RIGHT
+			return _CLIPS_MIXAMO_HIT_BODY_RIGHT
+		"hit_heavy_head":
+			return _CLIPS_MIXAMO_HIT_HEAVY_HEAD
+		"hit_back":
+			return _CLIPS_MIXAMO_HIT_BACK_HEAVY if active_is_heavy_hit else _CLIPS_MIXAMO_HIT_BACK_LIGHT
+		"hit_side_heavy":
+			# Character local +X = Left, -X = Right. Hit pushing toward Right (local.x <= 0) came from Left!
+			return _CLIPS_MIXAMO_HIT_SIDE_LEFT if active_hit_dir_local.x <= 0.0 else _CLIPS_MIXAMO_HIT_SIDE_RIGHT
+		"hit_guard_block":
+			return _CLIPS_MIXAMO_GUARD_BLOCK_REACT
+		"hit_guard_break":
+			return _CLIPS_MIXAMO_GUARD_BREAK_START if active_hit_prog_hint < 0.42 else _CLIPS_MIXAMO_GUARD_BREAK_LOOP
+		"hit_crumple":
+			return _CLIPS_MIXAMO_HIT_CRUMPLE_ALT if (seq_idx > 0 and seq_idx % 2 == 0) else _CLIPS_MIXAMO_HIT_CRUMPLE
+		"hit_kneel":
+			return _CLIPS_MIXAMO_HIT_KNEEL
+		"hit_low_trip":
+			return _CLIPS_MIXAMO_HIT_LOW_TRIP
+		"hit_launch":
+			if active_vel_y <= 0.5 and active_hit_prog_hint >= 0.48:
+				return _CLIPS_MIXAMO_FALL_AIR
+			return _CLIPS_MIXAMO_HIT_LAUNCH
+		"hit_air_juggle":
+			return _CLIPS_MIXAMO_HIT_AIR if active_hit_prog_hint < 0.55 else _CLIPS_MIXAMO_FALL_AIR
+		"hit_knockback":
+			return _CLIPS_MIXAMO_HIT_KNOCKBACK_ALT if (seq_idx > 0 and seq_idx % 2 == 0) else _CLIPS_MIXAMO_HIT_KNOCKBACK
+		"hit_wall_splat":
+			return _CLIPS_MIXAMO_HIT_WALL
+		"hit_bounce":
+			return _CLIPS_MIXAMO_HIT_BOUNCE if active_hit_prog_hint < 0.45 else _CLIPS_MIXAMO_HIT_BOUNCE_RISE
+		"hit_downed_otg":
+			return _CLIPS_MIXAMO_HIT_DOWNED_OTG
+		"downed":
+			return _CLIPS_MIXAMO_DOWNED_ALT if _hit_alt_sign < 0.0 else _CLIPS_MIXAMO_DOWNED
+		"getup":
+			return _CLIPS_MIXAMO_KIP_UP if body_morph_profile == "body_agile" else _CLIPS_MIXAMO_GETUP
+		"screw_spin":
+			return _CLIPS_MIXAMO_HIT_SCREW_SPIN
+		"escape_backflip":
+			return _CLIPS_MIXAMO_ESCAPE_BACKFLIP
+		"escape_tech_stand":
+			return _CLIPS_MIXAMO_ESCAPE_TECH_STAND
+	return _CLIPS_MIXAMO_HIT_LIGHT_FRONT
+
 func pick_base_clip_candidates(
 	state: int,
 	attack_phase: String,
@@ -1059,54 +1275,29 @@ func pick_base_clip_candidates(
 	is_on_floor: bool = true,
 	move_speed_ratio: float = 1.0
 ) -> PackedStringArray:
-	if hit_kind != "":
-		if body_morph_profile != "":
-			match hit_kind:
-				"light":
-					return _CLIPS_MIXAMO_HIT_HEAD
-				"body_crumple":
-					return _CLIPS_MIXAMO_HIT_CRUMPLE
-				"low_stagger":
-					return _CLIPS_MIXAMO_HIT_STOMACH
-				"heavy":
-					return _CLIPS_MIXAMO_HIT_BODY
-				"kneel":
-					return _CLIPS_MIXAMO_HIT_KNEEL
-				"knockback":
-					return _CLIPS_MIXAMO_HIT_KNOCKBACK
-				"launch":
-					return _CLIPS_MIXAMO_HIT_LAUNCH
-				"air_hit":
-					return _CLIPS_MIXAMO_HIT_AIR
-				"ground_bounce":
-					return _CLIPS_MIXAMO_HIT_BOUNCE
-				"wall_splat":
-					return _CLIPS_MIXAMO_HIT_WALL
-				"screw_spin":
-					return _CLIPS_MIXAMO_HIT_SCREW_SPIN
-				"escape_backflip":
-					return _CLIPS_MIXAMO_ESCAPE_BACKFLIP
-				"escape_tech_stand":
-					return _CLIPS_MIXAMO_ESCAPE_TECH_STAND
-				"downed":
-					return _CLIPS_MIXAMO_DOWNED_ALT if _hit_alt_sign < 0.0 else _CLIPS_MIXAMO_DOWNED
-		match hit_kind:
-			"light", "body_crumple", "low_stagger":
-				return _CLIPS_HIT_LIGHT
-			"heavy":
-				return _CLIPS_HIT_HEAVY
-			"kneel":
-				return _CLIPS_HIT_KNEEL
-			"downed", "screw_slide":
-				return _CLIPS_HIT_DOWNED
-			"launch", "knockback", "air_hit", "screw_spin", "escape_backflip":
-				return _CLIPS_JUMP_HIT
-			"wall_splat", "ground_bounce", "escape_tech_stand":
-				return _CLIPS_IDLE_HIT
-
 	var low_style: String = motion_style.to_lower()
 	if state == 8 and body_morph_profile != "" and low_style != "guard_counter":
+		if active_guard_recoil > 0.001 or active_hit_variant == "hit_guard_block" or hit_kind == "hit_guard_block":
+			return _CLIPS_MIXAMO_GUARD_BLOCK_REACT
 		return _CLIPS_MIXAMO_GUARD
+	if hit_kind != "":
+		if body_morph_profile != "" and hit_kind != "screw_slide":
+			var eff_var: String = _resolve_effective_hit_variant(hit_kind, is_on_floor, state)
+			return _pick_mixamo_hit_variant_clips(eff_var)
+		match hit_kind:
+			"light", "body_crumple", "low_stagger", "hit_light_l", "hit_light_r", "hit_body_l", "hit_body_r", "hit_crumple", "hit_low_trip":
+				return _CLIPS_HIT_LIGHT
+			"heavy", "hit_heavy_head", "hit_back", "hit_side_heavy", "hit_guard_break":
+				return _CLIPS_HIT_HEAVY
+			"kneel", "hit_kneel":
+				return _CLIPS_HIT_KNEEL
+			"downed", "screw_slide", "hit_downed_otg":
+				return _CLIPS_HIT_DOWNED
+			"launch", "knockback", "air_hit", "screw_spin", "escape_backflip", "hit_launch", "hit_air_juggle", "hit_knockback":
+				return _CLIPS_JUMP_HIT
+			"wall_splat", "ground_bounce", "escape_tech_stand", "hit_wall_splat", "hit_bounce", "getup", "hit_guard_block":
+				return _CLIPS_IDLE_HIT
+
 	if state == 8 or low_style == "guard_counter":
 		return _CLIPS_GUARD_COUNTER
 	if body_morph_profile != "":
@@ -1331,6 +1522,7 @@ func _get_active_mixamo_clip() -> String:
 		_anim_player = _resolve_bound_anim_player(_skeleton)
 		if _anim_player != null and _skeleton.find_bone("DEF-hips") >= 0:
 			_ensure_mixamo_packs_for_bound_skeleton(_anim_player, _skeleton)
+			_enforce_mixamo_core_loop_modes(_anim_player)
 	if _anim_player == null or not is_instance_valid(_anim_player):
 		return ""
 	var cur: String = str(_anim_player.current_animation)
@@ -1363,7 +1555,7 @@ static func _get_mixamo_attack_window(clip_name: String) -> PackedFloat32Array:
 		"mixamo/Roundhouse_Kick":
 			return PackedFloat32Array([0.18, 0.38, 0.40, 0.53, 0.88])
 		"mixamo/Mma_Kick":
-			return PackedFloat32Array([0.16, 0.36, 0.38, 0.51, 0.92])
+			return PackedFloat32Array([0.16, 0.37, 0.39, 0.51, 0.92])
 		"mixamo/Chapa_Giratoria_2":
 			return PackedFloat32Array([0.46, 0.69, 0.71, 0.85, 0.99])
 		"mixamo/Flying_Kick":
@@ -1371,7 +1563,7 @@ static func _get_mixamo_attack_window(clip_name: String) -> PackedFloat32Array:
 		"mixamo/Mutant_Swiping":
 			return PackedFloat32Array([0.24, 0.43, 0.44, 0.57, 0.92])
 		"mixamo/Elbow_Punch":
-			return PackedFloat32Array([0.16, 0.37, 0.39, 0.53, 0.94])
+			return PackedFloat32Array([0.16, 0.38, 0.40, 0.53, 0.94])
 		"mixamo/Body_Jab_Cross":
 			return PackedFloat32Array([0.04, 0.18, 0.20, 0.42, 0.94])
 		"mixamo/Side_Kick":
@@ -1387,7 +1579,7 @@ static func _get_mixamo_attack_window(clip_name: String) -> PackedFloat32Array:
 		"mixamo/Shoulder_Throw_Aggressor":
 			return PackedFloat32Array([0.18, 0.40, 0.42, 0.66, 0.94])
 		"mixamo_capoeira/martelo_2":
-			return PackedFloat32Array([0.08, 0.28, 0.32, 0.50, 0.92])
+			return PackedFloat32Array([0.08, 0.28, 0.30, 0.48, 0.92])
 		"mixamo_capoeira/chapa_2":
 			return PackedFloat32Array([0.08, 0.30, 0.34, 0.56, 0.95])
 		"mixamo_capoeira/bencao":
@@ -1438,27 +1630,69 @@ func _sync_mixamo_pose(
 		elif attack_phase == "recovery":
 			var rec_u: float = _recovery_snap_u(pp, 0.12)
 			u = lerpf(mw[3], mw[4], rec_u)
+	elif state == 8 and clip_name == "mixamo/Standing_Block_React_Large":
+		var gr_p: float = clampf(1.0 - (active_guard_recoil / 0.28), 0.0, 1.0) if active_guard_recoil > 0.001 else hp
+		u = lerpf(0.08, 0.86, gr_p)
 	elif state == 8 and clip_name == "mixamo/Center_Block":
 		u = 0.72 + 0.035 * sin(anim_time * 3.2)
+	elif state == 8 and clip_name == "mixamo/Standing_Block_Idle":
+		u = fposmod(anim_time / maxf(anim.length, 0.1), 1.0)
 	elif in_hit or state == 10:
-		# Read-only semantic telemetry (0% procedural bone override on upper body)
-		if hit_kind == "body_crumple":
+		var eff_var: String = _resolve_effective_hit_variant(hit_kind, true, state)
+		# Read-only semantic telemetry (0% procedural bone override; real mocap drives Skeleton3D!)
+		if hit_kind == "body_crumple" or eff_var == "hit_crumple":
 			_tgt_spine.x = 0.62
-		elif hit_kind == "kneel":
+		elif hit_kind == "kneel" or eff_var == "hit_kneel":
 			_tgt_hips_y_offset = -0.34
 			_tgt_th_l.x = -1.20
 			_tgt_sn_r.x = 1.56
-			out_leg_ik_l = LEG_PLANT
-			out_leg_ik_r = LEG_KNEEL
-			out_leg_ik_w = clampf(sin(clampf(hp / 0.94, 0.0, 1.0) * PI) * 1.38, 0.0, 1.0)
-		if hit_kind == "kneel" and clip_name == "mixamo/Standing_React_Large_From_Front":
-			u = lerpf(0.16, 0.88, hp)
-		elif hit_kind == "kneel" and clip_name == "mixamo_action_adventure/falling_to_roll":
-			u = lerpf(0.61, 0.78, pow(hp, 0.55))
-		elif hit_kind == "body_crumple" and clip_name == "mixamo/Kidney_Hit":
+			out_leg_ik_l = LEG_NONE
+			out_leg_ik_r = LEG_NONE
+			out_leg_ik_w = 0.0
+		if clip_name == "mixamo/Dying":
+			out_leg_ik_w = 0.0
+			if hp < 0.24:
+				u = lerpf(0.38, 0.56, hp / 0.24)
+			elif hp < 0.76:
+				u = lerpf(0.56, 0.60, (hp - 0.24) / 0.52)
+			else:
+				u = lerpf(0.60, 0.40, smoothstep(0.76, 1.0, hp))
+		elif clip_name == "mixamo/Standing_Block_React_Large":
+			u = lerpf(0.08, 0.86, hp)
+		elif clip_name == "mixamo/Standing_React_Small_From_Front":
+			u = lerpf(0.06, 0.88, hp)
+		elif clip_name == "mixamo/Hit_On_Side_Of_Head":
+			u = lerpf(0.06, 0.88, hp)
+		elif clip_name == "mixamo/Big_Hit_To_Head":
+			u = lerpf(0.06, 0.88, hp)
+		elif clip_name == "mixamo/Hit_On_Back_Of_Head":
+			u = lerpf(0.06, 0.88, hp)
+		elif clip_name == "mixamo/Standing_React_Large_From_Back":
+			u = lerpf(0.08, 0.88, hp)
+		elif clip_name == "mixamo/Standing_React_Large_From_Left" or clip_name == "mixamo/Standing_React_Large_From_Right":
+			u = lerpf(0.08, 0.88, hp)
+		elif clip_name == "mixamo/Hit_On_Side_Of_Body" or clip_name == "mixamo/Rib_Hit":
+			u = lerpf(0.08, 0.88, hp)
+		elif clip_name == "mixamo/Shoulder_Hit_And_Fall":
+			out_leg_ik_w = 0.0
+			u = lerpf(0.08, 0.76, hp)
+		elif clip_name == "mixamo/Tripping":
+			out_leg_ik_w = 0.0
+			u = lerpf(0.18, 0.76, hp)
+		elif clip_name == "mixamo/Stunned":
+			u = fposmod(0.06 + (_mixamo_clip_elapsed * 0.95) / maxf(anim.length, 0.1), 1.0)
+		elif clip_name == "mixamo/Dizzy_Idle":
+			u = fposmod(_mixamo_clip_elapsed / maxf(anim.length, 0.1), 1.0)
+		elif clip_name == "mixamo/Fall_Flat":
+			out_leg_ik_w = 0.0
+			if eff_var == "hit_downed_otg" or hit_kind == "hit_downed_otg":
+				u = lerpf(0.36, 0.66, hp)
+			else:
+				u = lerpf(0.22, 0.50, clampf(hp / 0.45, 0.0, 1.0))
+		elif (hit_kind == "body_crumple" or eff_var == "hit_crumple") and clip_name == "mixamo/Kidney_Hit":
 			u = lerpf(0.22, 0.84, pow(hp, 0.75))
-		elif hit_kind == "body_crumple" and clip_name == "mixamo/Hit_To_Body":
-			u = lerpf(0.28, 0.76, hp)
+		elif (hit_kind == "body_crumple" or eff_var == "hit_crumple") and clip_name == "mixamo/Stomach_Hit":
+			u = lerpf(0.14, 0.86, pow(hp, 0.75))
 		elif hit_kind == "escape_backflip" and (clip_name == "mixamo_capoeira/macaco_side" or clip_name == "mixamo_capoeira/au"):
 			u = lerpf(0.28, 0.80, hp)
 		elif hit_kind == "escape_tech_stand":
@@ -1478,24 +1712,33 @@ func _sync_mixamo_pose(
 			else:
 				u = fposmod(0.10 + hp * 0.85, 1.0)
 		elif clip_name == "mixamo/Sweep_Fall":
+			out_leg_ik_w = 0.0
 			u = lerpf(0.16, 0.82, hp)
-		elif hit_kind == "ground_bounce" and clip_name == "mixamo_action_adventure/hard_landing":
+		elif (hit_kind == "ground_bounce" or eff_var == "hit_bounce") and clip_name == "mixamo_action_adventure/hard_landing":
+			out_leg_ik_w = 0.0
 			u = lerpf(0.18, 0.74, hp)
 		elif clip_name == "mixamo/Flying_Back_Death":
-			u = lerpf(0.08, 0.74, hp)
+			out_leg_ik_w = 0.0
+			if eff_var == "hit_air_juggle" or hit_kind in ["air_hit", "hit_air_juggle"]:
+				u = lerpf(0.04, 0.22, clampf(hp / 0.55, 0.0, 1.0))
+			else:
+				u = lerpf(0.08, 0.72, hp)
 		elif clip_name == "mixamo/Falling_Back_Death":
 			u = lerpf(0.18, 0.88, hp)
 		elif clip_name == "mixamo/Receive_Uppercut_To_The_Face":
+			out_leg_ik_w = 0.0
 			u = lerpf(0.10, 0.86, hp)
 		elif clip_name == "mixamo/Standing_React_Large_From_Front":
-			u = lerpf(0.14, 0.88, hp)
+			# Strictly dedicated to wall_splat slide-down (zero 3-way reuse!)
+			u = lerpf(0.20, 0.74, hp)
 		elif clip_name == "mixamo/Kidney_Hit":
 			u = lerpf(0.18, 0.86, hp)
-		elif hit_kind == "wall_splat":
+		elif hit_kind == "wall_splat" or eff_var == "hit_wall_splat":
 			u = lerpf(0.22, 0.72, hp)
-		elif hit_kind == "knockback" and clip_name == "mixamo/Knocked_Down":
+		elif (hit_kind == "knockback" or eff_var == "hit_knockback") and clip_name == "mixamo/Knocked_Down":
 			u = lerpf(0.14, 0.56, hp)
 		elif clip_name == "mixamo_action_adventure/falling_idle":
+			out_leg_ik_w = 0.0
 			u = fposmod(0.12 + hp * 0.82, 1.0)
 		elif clip_name == "mixamo/Getting_Up":
 			u = lerpf(0.56, 0.96, hp)
@@ -1525,6 +1768,8 @@ func _sync_mixamo_pose(
 		out_body_pos.y = 0.024
 	elif clip_name == "mixamo/Bouncing_Fight_Idle":
 		u = fposmod((anim_time * 1.06) / maxf(anim.length, 0.1), 1.0)
+	elif clip_name in ["mixamo/Dizzy_Idle", "mixamo/Stunned", "mixamo/Standing_Block_Idle"]:
+		u = fposmod(anim_time / maxf(anim.length, 0.1), 1.0)
 	elif clip_name == "mixamo/Dodging_Back":
 		u = clampf(0.10 + (_mixamo_clip_elapsed / 0.34) * 0.72, 0.10, 0.86)
 	elif clip_name.begins_with("mixamo_action_adventure/"):
@@ -1628,7 +1873,11 @@ func evaluate(
 	out_contact_fit = 0.0
 	out_contact_fit_max = 0.6
 
-	var in_hit: bool = (hit_kind != "" and state != 4)
+	active_hit_prog_hint = clampf(hit_progress, 0.0, 1.0)
+	var in_guard_recoil: bool = (state == 8 and (active_guard_recoil > 0.001 or active_hit_variant == "hit_guard_block" or hit_kind == "hit_guard_block"))
+	var in_hit: bool = (hit_kind != "" and state != 4) or in_guard_recoil
+	if not in_hit:
+		_last_eval_hit_seq = -1
 	var low_eval_style: String = motion_style.to_lower()
 	var allow_mixamo_eval: bool = true
 	if state == 4 and not in_hit:
@@ -1643,12 +1892,16 @@ func evaluate(
 		if _skeleton != null:
 			_skeleton.reset_bone_poses()
 	if mixamo_clip != "":
-		# 2346 §3.2: 0% procedural bone/hips/yaw override when playing real Mixamo mocap!
-		if mixamo_clip != _last_mixamo_clip:
+		# 2346 §3.2 + 1255_P0: 0% procedural bone/hips/yaw override & 0ms retrigger snap on hit_seq advance!
+		var seq_retriggered: bool = in_hit and active_hit_seq > 0 and active_hit_seq != _last_eval_hit_seq
+		if mixamo_clip != _last_mixamo_clip or seq_retriggered:
 			_last_mixamo_clip = mixamo_clip
+			if in_hit:
+				_last_eval_hit_seq = active_hit_seq
 			_mixamo_clip_elapsed = 0.0
 			if _anim_player != null and is_instance_valid(_anim_player) and _anim_player.has_animation(mixamo_clip):
 				_anim_player.play(mixamo_clip, 0.0, 0.001)
+				_anim_player.seek(0.0, true)
 		else:
 			_mixamo_clip_elapsed += maxf(delta, 0.0)
 		last_used_mixamo_clip = true

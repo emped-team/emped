@@ -56,7 +56,7 @@
   <text x="74" y="330" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="13.5" font-weight="800" fill="#B91C1C">왜 소수 정예 팀이 감당 못 할까요?</text>
   <text x="74" y="356" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="12.5" fill="#14151A">• 모자·옷 1개만 바꿔도 전신 모델을 새로 깎음</text>
   <text x="74" y="382" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="12.5" fill="#14151A">• 캐릭터마다 뼈대·손가락 리깅을 매번 다시 함</text>
-  <text x="74" y="408" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="12.5" font-weight="800" fill="#E5392D">→ 파일 용량 폭증 + 웹 로딩 느려짐 + 버그 19배!</text>
+  <text x="74" y="408" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="12.5" font-weight="800" fill="#E5392D">→ 파일 용량 폭증 + 관리 비용·버그 19배!</text>
 
   <!-- RIGHT PANEL: HeroCraft Lego Modular Avatar -->
   <rect x="412" y="84" width="512" height="372" rx="6" fill="#FFFFFF" stroke="#14151A" stroke-width="2.4"/>
@@ -124,7 +124,7 @@
   <!-- Bottom Highlight Strip inside Right Panel -->
   <rect x="630" y="388" width="276" height="48" rx="5" fill="#14151A"/>
   <text x="768" y="409" text-anchor="middle" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="12" font-weight="800" fill="#FDE047">날렵이 · 평범이 · 뚱이 3체형 모두 호환!</text>
-  <text x="768" y="427" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10.0" fill="#F5F3EE">ModularAvatarAssembler · 8,500~14,500 tris</text>
+  <text x="768" y="427" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10.0" fill="#F5F3EE">PC Forward+ · 15K~45K (Max 65K tris)</text>
 
   <!-- Footer -->
   <line x1="36" y1="476" x2="924" y2="476" stroke="#DDD8CE" stroke-width="1.5"/>

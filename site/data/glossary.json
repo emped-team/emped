@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-04 12:30 KST",
+  "updated_at": "2026-12-04 19:30 KST",
   "title": "BioForge · HeroCraft 실전 그림 용어사전",
   "subtitle": "비전공 대표님도 10초 만에 이해하는 게임개발 · 전투 · 그래픽 · 네트워크 · AI 하네싱 필수 사전",
   "categories": [
@@ -23,7 +23,7 @@
       "label": "그래픽·VFX",
       "svg": "./glossary/cat_gfx.svg",
       "accent": "#7C3AED",
-      "desc": "만화풍 명암 레시피, 외곽선, 검기 잔상, PC vs 웹 렌더링"
+      "desc": "만화풍 셀셰이딩, 외곽선, PC Forward+(Direct3D12·SSAO·4096px·LOD0) vs 웹 WebGL2"
     },
     {
       "id": "net",
@@ -585,6 +585,24 @@
       ]
     },
     {
+      "id": "single-fighter-pure-action",
+      "term": "단일 파이터 순수 액션 (1100_P0)",
+      "en": "Single-Fighter Pure Action Identity",
+      "category": "combat",
+      "category_label": "전투·콤보",
+      "icon": "🥊",
+      "analogy": "경기 도중에 선수를 번갈아 교체하느라 정신없이 버튼을 누르는 대신, 내가 끝까지 키운 대표 선수 1명으로 링 위 심리전에 100% 몰입하는 격투 방식이에요.",
+      "meaning": "로비·마이룸에서 내 커스텀 파이터 1명(3체형 + 모듈러 3D 아바타 + 공용 무기 + 기술서)을 조립한 뒤, 대전 중에는 오직 왼손 Z·X·C·V와 오른손 방향키 순수 액션에만 집중하는 전투 정체성이에요.",
+      "herocraft_usage": "HeroCraft는 1100_P0 영구 헌법에 따라 경기 중 캐릭터 전환 입력을 완전히 배제하고, 단일 파이터 1명의 C·X 콤보, X+C 가드, VV 공중 탈출, Z 수동 락온 손맛에 모든 깊이를 집중해요.",
+      "related_deck_id": "gamedev-step3-combo",
+      "keywords": [
+        "단일 파이터 순수 액션",
+        "단일 파이터",
+        "순수 액션",
+        "1100_P0"
+      ]
+    },
+    {
       "id": "shader",
       "term": "셰이더(Shader)",
       "en": "Shader",
@@ -593,7 +611,7 @@
       "icon": "🎨",
       "analogy": "그래픽카드 화가에게 '이 표면은 만화책처럼, 저 물은 반짝이게 칠해!'라고 지시하는 초고속 물감 레시피예요.",
       "meaning": "화면의 수백만 픽셀 색깔과 빛 반사를 그래픽카드(GPU)가 동시에 계산하도록 짜 놓은 짧은 그래픽 프로그램이에요.",
-      "herocraft_usage": "HeroCraft는 캐릭터 툰 셰이더·잉크 외곽선·검기 리본 등 27종 커스텀 셰이더를 PC와 웹 모두 오류 0건으로 컴파일해요.",
+      "herocraft_usage": "HeroCraft는 캐릭터 툰 셰이더·잉크 외곽선·검기 리본 등 27종 커스텀 셰이더를 Windows PC Forward+ 주력 화질로 컴파일하며, 자동 QA에서 셰이더 오류 0건을 검증해요.",
       "related_deck_id": "gamedev-step4-graphics",
       "keywords": [
         "셰이더(Shader)",
@@ -695,8 +713,8 @@
       "category_label": "그래픽·VFX",
       "icon": "📦",
       "analogy": "택배 기사가 물건 100개를 1개씩 100번 왕복하는 대신, 한 상자에 묶어 5번만 배달하면 훨씬 빠른 것과 같아요.",
-      "meaning": "CPU가 그래픽카드에게 '이 물체 하나 그려 줘!'라고 보내는 명령 횟수예요. 횟수가 적을수록 웹과 저사양 PC에서 빨라져요.",
-      "herocraft_usage": "HeroCraft 전담 최적화팀이 verify_performance.gd로 드로우콜·메쉬 예산을 감시해 4인 난전 60FPS를 지켜요.",
+      "meaning": "CPU가 그래픽카드에게 '이 물체 하나 그려 줘!'라고 보내는 명령 횟수예요. 횟수가 적을수록 PC 4인 난전에서도 60fps가 안정적으로 유지돼요.",
+      "herocraft_usage": "HeroCraft 전담 최적화팀이 verify_performance.gd로 드로우콜·메쉬 예산을 감시해 PC Forward+ 65,000 폴리곤 4인 난전 60fps를 지켜요.",
       "related_deck_id": "gamedev-step4-graphics",
       "keywords": [
         "드로우콜(Draw Call)",
@@ -706,19 +724,97 @@
     },
     {
       "id": "webgl2-vs-forward",
-      "term": "WebGL2 vs Forward+",
-      "en": "WebGL2 vs Forward+ Renderer",
+      "term": "Forward+ vs WebGL2 (PC 주력 · 웹 간편체크)",
+      "en": "PC Native Forward+ vs Optional WebGL2",
       "category": "gfx",
       "category_label": "그래픽·VFX",
       "icon": "🖥️",
-      "analogy": "Forward+는 고화질 영화관 스크린이고, WebGL2는 링크만 눌러 0초 만에 여는 가벼운 휴대용 상영관이에요.",
-      "meaning": "Forward+는 PC 그래픽카드 성능을 100% 쓰는 고품질 렌더러, WebGL2는 설치 없이 브라우저에서 바로 도는 경량 렌더러예요.",
-      "herocraft_usage": "HeroCraft는 모든 셰이더를 WebGL2에서도 0에러로 컴파일하고, 웹에서 눈부시지 않게 별도 톤 튜닝을 유지해요.",
+      "diagram_svg": "./gamedev/assets/fig_step4_forward_vs_webgl2.svg",
+      "analogy": "Forward+는 PC 그래픽카드에 8차선 직통 고속도로로 연결한 IMAX 상영관이고, WebGL2는 보안 검문소(통역층)를 거쳐야 하는 가벼운 브라우저 시승용 창구예요.",
+      "meaning": "Forward+는 Direct3D12로 4× MSAA·SSAO·4096px 그림자·65,000 폴리곤을 100% 뽑는 Windows PC 주력 렌더러이고, WebGL2는 PC 퀄리티를 깎지 않는 선택적 브라우저 미리보기용 경량 렌더러예요.",
+      "herocraft_usage": "1055_P0 전환 이후 HeroCraft는 Windows PC 네이티브 Forward+(HeroCraft.exe)를 유일한 주력 타깃으로 삼고, 브라우저 /preview/ WebGL2는 비차단 간편 체크로만 운영해요.",
       "related_deck_id": "gamedev-step4-graphics",
       "keywords": [
+        "Forward+ vs WebGL2",
         "WebGL2 vs Forward+",
+        "Forward+",
         "WebGL2",
-        "Forward+"
+        "1055_P0"
+      ]
+    },
+    {
+      "id": "direct3d12",
+      "term": "Direct3D12 (D3D12)",
+      "en": "Direct3D 12 Graphics API",
+      "category": "gfx",
+      "category_label": "그래픽·VFX",
+      "icon": "🛣️",
+      "diagram_svg": "./gamedev/assets/fig_step4_forward_vs_webgl2.svg",
+      "analogy": "중간 통역 직원을 거쳐 1차선 골목으로 주문하던 방식을 버리고, 게임 엔진에서 그래픽카드(GPU) 코어까지 8차선 직통 고속도로를 뚫는 방식이에요.",
+      "meaning": "Windows PC에서 게임이 그래픽카드 하드웨어 자원을 중간 번역 손실 없이 직접 제어해 고화질과 고프레임을 동시에 뽑아내는 최신 그래픽 드라이버 규격이에요.",
+      "herocraft_usage": "HeroCraft의 project.godot에 driver.windows=\"d3d12\"가 설정되어 Forward+ 4× MSAA·SSAO·4096px 소프트 그림자·65,000 폴리곤을 Windows PC에서 60fps로 직결 구동해요.",
+      "related_deck_id": "gamedev-step4-graphics",
+      "keywords": [
+        "Direct3D12",
+        "D3D12",
+        "Direct3D 12"
+      ]
+    },
+    {
+      "id": "ssao",
+      "term": "SSAO (화면 공간 입체 음영)",
+      "en": "Screen-Space Ambient Occlusion",
+      "category": "gfx",
+      "category_label": "그래픽·VFX",
+      "icon": "🌒",
+      "analogy": "방에 불을 켜도 책상 모서리나 소파 틈새, 옷 주름 안쪽에는 자연스럽게 은은한 그늘이 지는 것처럼 3D 구석에 깊이감을 채워 주는 그림자예요.",
+      "meaning": "화면에서 물체들이 가까이 맞닿은 틈새(발밑·겨드랑이·옷깃·아레나 계단 모서리)에 미세한 환경 그림자를 실시간으로 깔아 입체감과 접지감을 살리는 PC Forward+ 조명 기법이에요.",
+      "herocraft_usage": "HeroCraft Windows PC 네이티브(Forward+)에서 SSAO를 활성화해 천공 콜로세움 바닥 위 캐릭터 발밑과 의상 주름이 종이처럼 붕 뜨지 않고 묵직하게 살아나요.",
+      "related_deck_id": "gamedev-step4-graphics",
+      "keywords": [
+        "SSAO",
+        "입체 음영",
+        "구석 그림자",
+        "Ambient Occlusion"
+      ]
+    },
+    {
+      "id": "lod0",
+      "term": "LOD0 (최상위 풀디테일 단계)",
+      "en": "Level of Detail 0 (Hero Full Detail)",
+      "category": "gfx",
+      "category_label": "그래픽·VFX",
+      "icon": "💎",
+      "diagram_svg": "./gamedev/assets/fig_step4b_summary_budget.svg",
+      "analogy": "무대 맨 앞줄 주연 배우는 실물 의상과 머리카락 한 올까지 정밀하게 꾸미고, 저 멀리 배경 엑스트라는 단순하게 그리는 거리별 정밀도 단계 중 가장 정밀한 0번(주연) 등급이에요.",
+      "meaning": "카메라 가까이에서 보이는 핵심 캐릭터·무기를 삼각형 생략 없이 최고 해상도 메쉬와 2K 텍스처로 렌더링하는 최상위 디테일 단계예요.",
+      "herocraft_usage": "HeroCraft PC Forward+에서는 옛 웹 14,500 삼각형 족쇄를 풀고 모듈러 아바타 LOD0 예산을 권장 15,000~45,000(하드 상한 65,000) 삼각형 · 단일 GLB 15MB · 2K PBR 텍스처로 해방했어요.",
+      "related_deck_id": "gamedev-step4b-modular-avatar",
+      "keywords": [
+        "LOD0",
+        "LOD",
+        "65,000 폴리곤",
+        "65K",
+        "풀디테일"
+      ]
+    },
+    {
+      "id": "shadow-atlas-4096",
+      "term": "4096px 소프트 그림자 (Shadow Map)",
+      "en": "4096px Directional Soft Shadow Map",
+      "category": "gfx",
+      "category_label": "그래픽·VFX",
+      "icon": "🌤️",
+      "analogy": "우표 크기 도화지(1024px)에 그림자를 그리면 확대할 때 계단처럼 뭉개지지만, 가로·세로 4배씩 넓은 A3 대형 포스터 도화지(4096px, 면적 16배!)에 그리면 발끝 그림자까지 칼같이 매끈해요.",
+      "meaning": "태양광이 만드는 실시간 그림자를 4096×4096 고해상도 텍스처와 3단계 부드러운 필터로 계산해 계단 톱니 없이 선명하고 자연스럽게 떨어뜨리는 PC Forward+ 그림자 규격이에요.",
+      "herocraft_usage": "HeroCraft project.godot에서 PC는 directional_shadow/size=4096 · soft_shadow_filter_quality=3을 쓰고, 웹(1024px · filter=0) 대비 면적 16배 정밀도로 대전 시인성을 극대화해요.",
+      "related_deck_id": "gamedev-step4-graphics",
+      "keywords": [
+        "4096px 그림자",
+        "4096px",
+        "소프트 그림자",
+        "Shadow Map",
+        "그림자 도화지"
       ]
     },
     {
@@ -836,7 +932,7 @@
       "category_label": "네트워크·서버",
       "icon": "🗼",
       "analogy": "각자 집 전화기를 직접 잇는 대신, 서울 한복판의 초고속 교환원이 방 참가자 신호를 중계해 주는 방식이에요.",
-      "meaning": "방 코드를 입력한 플레이어들의 패킷을 가운데서 빠르게 전달해 브라우저에서도 방화벽 걱정 없이 멀티를 열어 주는 중계 서버예요.",
+      "meaning": "방 코드를 입력한 플레이어들의 패킷을 가운데서 빠르게 전달해 PC 실행파일과 간편 웹 프리뷰 모두 방화벽 걱정 없이 멀티를 열어 주는 중계 서버예요.",
       "herocraft_usage": "HeroCraft는 AWS Lightsail 서울 리전(ap-northeast-2a)에 relay_server/server.mjs를 띄워 8.9ms 응답을 달성했어요.",
       "related_deck_id": "gamedev-step5-network",
       "keywords": [

@@ -6,7 +6,7 @@
   [switch]$Loop
 )
 
-# BioForge x HeroCraft — Parallel 31-Suite Headless QA Runner (strict suite count, PASS marker + SCRIPT ERROR + per-suite 240s timeout gate, PID-isolated!)
+# BioForge x HeroCraft — Parallel 32-Suite Headless QA Runner (strict suite count, PASS marker + SCRIPT ERROR + per-suite 240s timeout gate, PID-isolated!)
 # Never globally kill unrelated running Godot sessions; only kill processes spawned by this runner.
 
 $parallelSuites = @(
@@ -18,6 +18,7 @@ $parallelSuites = @(
   "tests/verify_host_guest_visual_motion.gd",
   "tests/verify_3body_real_input_qa.gd",
   "tests/verify_signature_combo_trials.gd",
+  "tests/verify_hit_reaction_matrix.gd",
   "tests/verify_combo_extension.gd",
   "tests/verify_jungwon_combo_profile.gd",
   "tests/verify_key_mash_stability.gd",
