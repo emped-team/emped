@@ -789,10 +789,28 @@ func _run_production_male_v32_and_variant_02_pc_gate() -> void:
 	var m_outfits: Array[Dictionary] = assembler.get_available_outfits("male")
 	var f_wigs: Array[Dictionary] = assembler.get_available_wigs("female")
 	var f_outfits: Array[Dictionary] = assembler.get_available_outfits("female")
-	_assert(m_wigs.size() >= 2 and bool(m_wigs[0].get("exists", false)) and bool(m_wigs[1].get("exists", false)), "v32_catalog_male_wigs_2plus_exist", str(m_wigs))
-	_assert(m_outfits.size() >= 2 and bool(m_outfits[0].get("exists", false)) and bool(m_outfits[1].get("exists", false)), "v32_catalog_male_outfits_2plus_exist", str(m_outfits))
-	_assert(f_wigs.size() >= 2 and bool(f_wigs[0].get("exists", false)) and bool(f_wigs[1].get("exists", false)), "v32_catalog_female_wigs_2plus_exist", str(f_wigs))
-	_assert(f_outfits.size() >= 2 and bool(f_outfits[0].get("exists", false)) and bool(f_outfits[1].get("exists", false)), "v32_catalog_female_outfits_2plus_exist", str(f_outfits))
+	var v2_on: bool = ASSEMBLER_SCRIPT.VARIANT02_PARTS_ENABLED
+	if v2_on:
+		_assert(m_wigs.size() >= 2 and bool(m_wigs[0].get("exists", false)) and bool(m_wigs[1].get("exists", false)), "v32_catalog_male_wigs_2plus_exist", str(m_wigs))
+		_assert(m_outfits.size() >= 2 and bool(m_outfits[0].get("exists", false)) and bool(m_outfits[1].get("exists", false)), "v32_catalog_male_outfits_2plus_exist", str(m_outfits))
+		_assert(f_wigs.size() >= 2 and bool(f_wigs[0].get("exists", false)) and bool(f_wigs[1].get("exists", false)), "v32_catalog_female_wigs_2plus_exist", str(f_wigs))
+		_assert(f_outfits.size() >= 2 and bool(f_outfits[0].get("exists", false)) and bool(f_outfits[1].get("exists", false)), "v32_catalog_female_outfits_2plus_exist", str(f_outfits))
+	else:
+		# Variant 02 is switched off (2026-12-04): the catalog must expose preset 01 only and reject index 1.
+		_assert(
+			m_wigs.size() == 1 and m_outfits.size() == 1 and f_wigs.size() == 1 and f_outfits.size() == 1
+			and bool(m_wigs[0].get("exists", false)) and bool(m_outfits[0].get("exists", false))
+			and bool(f_wigs[0].get("exists", false)) and bool(f_outfits[0].get("exists", false)),
+			"variant02_disabled_catalog_exposes_preset01_only",
+			"m_wigs=%d m_outfits=%d f_wigs=%d f_outfits=%d" % [m_wigs.size(), m_outfits.size(), f_wigs.size(), f_outfits.size()]
+		)
+		for v2_gender in ["male", "female"]:
+			var v2_rej: Dictionary = assembler.equip_preset_variant(v2_gender, 1, 1)
+			_assert(
+				not bool(v2_rej.get("ok", false)) and String(v2_rej.get("error", "")) == "INVALID_VARIANT_INDEX",
+				"variant02_disabled_%s_index_1_rejected" % v2_gender,
+				str(v2_rej)
+			)
 
 	# 3. Male v3.2 Preset 01 & Variant 02 (wig_male_02_layered_crest + outfit_male_02_brawler_vest) PC High-Detail Gate
 	var mv1: Dictionary = assembler.equip_preset_variant("male", 0, 0)
@@ -800,70 +818,81 @@ func _run_production_male_v32_and_variant_02_pc_gate() -> void:
 	_assert(bool(mv1.get("ok", false)) and bool(mv1.get("within_recommended_pc_band", false)), "v32_male_preset01_within_15k_45k_pc_band", str(mv1))
 	_assert(mv1_tris >= 16000 and mv1_tris <= 32000, "v32_male_preset01_within_16k_32k_sweetspot", "tris=%d" % mv1_tris)
 
-	var mv2: Dictionary = assembler.equip_preset_variant("male", 1, 1)
-	var mv2_tris := int(mv2.get("visible_triangles", 0))
-	_assert(
-		bool(mv2.get("ok", false))
-		and String(mv2.get("wig_id", "")) == "wig_male_02_layered_crest"
-		and String(mv2.get("outfit_id", "")) == "outfit_male_02_brawler_vest"
-		and bool(mv2.get("within_recommended_pc_band", false)),
-		"v32_male_variant02_crest_and_brawler_vest_valid",
-		str(mv2)
-	)
-	_assert(mv2_tris >= 16000 and mv2_tris <= 32000, "v32_male_variant02_within_16k_32k_sweetspot", "tris=%d" % mv2_tris)
-	_assert(
-		not bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.TORSO_INNER))
-		and not bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.THIGHS))
-		and bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.CALVES))
-		and bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.UPPER_ARMS))
-		and bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.FOREARMS)),
-		"v32_male_variant02_sleeveless_vest_mask_occlusion_exact"
-	)
+	if v2_on:
+		var mv2: Dictionary = assembler.equip_preset_variant("male", 1, 1)
+		var mv2_tris := int(mv2.get("visible_triangles", 0))
+		_assert(
+			bool(mv2.get("ok", false))
+			and String(mv2.get("wig_id", "")) == "wig_male_02_layered_crest"
+			and String(mv2.get("outfit_id", "")) == "outfit_male_02_brawler_vest"
+			and bool(mv2.get("within_recommended_pc_band", false)),
+			"v32_male_variant02_crest_and_brawler_vest_valid",
+			str(mv2)
+		)
+		_assert(mv2_tris >= 16000 and mv2_tris <= 32000, "v32_male_variant02_within_16k_32k_sweetspot", "tris=%d" % mv2_tris)
+		_assert(
+			not bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.TORSO_INNER))
+			and not bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.THIGHS))
+			and bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.CALVES))
+			and bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.UPPER_ARMS))
+			and bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.FOREARMS)),
+			"v32_male_variant02_sleeveless_vest_mask_occlusion_exact"
+		)
 
-	assembler.apply_body_preset(ASSEMBLER_SCRIPT.BodyPreset.HEAVY)
-	assembler.apply_test_bend_pose(115.0, 95.0)
-	await _step(2)
-	_assert(bool(assembler.validate_assembly().get("ok", false)), "v32_male_variant02_heavy_115_elbow_95_knee_valid")
-	assembler.apply_body_preset(ASSEMBLER_SCRIPT.BodyPreset.BALANCED)
+		assembler.apply_body_preset(ASSEMBLER_SCRIPT.BodyPreset.HEAVY)
+		assembler.apply_test_bend_pose(115.0, 95.0)
+		await _step(2)
+		_assert(bool(assembler.validate_assembly().get("ok", false)), "v32_male_variant02_heavy_115_elbow_95_knee_valid")
+		assembler.apply_body_preset(ASSEMBLER_SCRIPT.BodyPreset.BALANCED)
 
 	# 4. Female v3.2 Preset 01 & Variant 02 (wig_female_03_high_ponytail + outfit_female_02_track_jacket) PC High-Detail Gate
 	var fv1: Dictionary = assembler.equip_preset_variant("female", 0, 0)
 	var fv1_tris := int(fv1.get("visible_triangles", 0))
-	_assert(bool(fv1.get("ok", false)) and bool(fv1.get("within_recommended_pc_band", false)), "v32_female_preset01_within_15k_45k_pc_band", str(fv1))
-	_assert(fv1_tris >= 16000 and fv1_tris <= 32000, "v32_female_preset01_within_16k_32k_sweetspot", "tris=%d" % fv1_tris)
-
-	var fv2: Dictionary = assembler.equip_preset_variant("female", 1, 1)
-	var fv2_tris := int(fv2.get("visible_triangles", 0))
+	# Female preset 01 is back on the audited v3.1 set since 2026-12-04 (the v3.2 outfit regressed and the
+	# characters are about to be replaced). v3.1 sits below the 15K PC band, so it is gated on the same
+	# TARGET_MIN_TRIS..MAX_ASSEMBLED_TRIS band that main uses for it.
+	_assert(bool(fv1.get("ok", false)) and bool(fv1.get("within_target_band", false)), "v31_female_preset01_within_target_band", str(fv1))
 	_assert(
-		bool(fv2.get("ok", false))
-		and String(fv2.get("wig_id", "")) == "wig_female_03_high_ponytail"
-		and String(fv2.get("outfit_id", "")) == "outfit_female_02_track_jacket"
-		and bool(fv2.get("within_recommended_pc_band", false)),
-		"v32_female_variant02_ponytail_and_track_jacket_valid",
-		str(fv2)
+		fv1_tris >= ASSEMBLER_SCRIPT.TARGET_MIN_TRIS and fv1_tris <= ASSEMBLER_SCRIPT.MAX_ASSEMBLED_TRIS,
+		"v31_female_preset01_within_target_min_to_max_tris",
+		"tris=%d" % fv1_tris
 	)
-	_assert(fv2_tris >= 16000 and fv2_tris <= 32000, "v32_female_variant02_within_16k_32k_sweetspot", "tris=%d" % fv2_tris)
 
-	assembler.apply_body_preset(ASSEMBLER_SCRIPT.BodyPreset.AGILE)
-	assembler.apply_test_bend_pose(115.0, 95.0)
-	await _step(2)
-	_assert(
-		not bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.FOREARMS))
-		and not bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.CALVES))
-		and bool(assembler.validate_assembly().get("ok", false)),
-		"v32_female_variant02_track_jacket_hides_all_inner_limbs_at_115_95_bend"
-	)
+	if v2_on:
+		var fv2: Dictionary = assembler.equip_preset_variant("female", 1, 1)
+		var fv2_tris := int(fv2.get("visible_triangles", 0))
+		_assert(
+			bool(fv2.get("ok", false))
+			and String(fv2.get("wig_id", "")) == "wig_female_03_high_ponytail"
+			and String(fv2.get("outfit_id", "")) == "outfit_female_02_track_jacket"
+			and bool(fv2.get("within_recommended_pc_band", false)),
+			"v32_female_variant02_ponytail_and_track_jacket_valid",
+			str(fv2)
+		)
+		_assert(fv2_tris >= 16000 and fv2_tris <= 32000, "v32_female_variant02_within_16k_32k_sweetspot", "tris=%d" % fv2_tris)
+
+		assembler.apply_body_preset(ASSEMBLER_SCRIPT.BodyPreset.AGILE)
+		assembler.apply_test_bend_pose(115.0, 95.0)
+		await _step(2)
+		_assert(
+			not bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.FOREARMS))
+			and not bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.CALVES))
+			and bool(assembler.validate_assembly().get("ok", false)),
+			"v32_female_variant02_track_jacket_hides_all_inner_limbs_at_115_95_bend"
+		)
 
 	# 5. Backward compatibility check on assemble_for_fighter_rig(body_id, pal) across all 3 bodies
 	for body_id in ["body_balanced", "body_heavy", "body_agile"]:
 		var rig_res: Dictionary = assembler.assemble_for_fighter_rig(body_id, {})
 		var rig_val: Dictionary = assembler.validate_assembly()
 		var r_tris := int(rig_val.get("visible_triangles", 0))
+		var r_is_male := bool(rig_res.get("is_male", false))
+		var r_lo: int = 16000 if r_is_male else ASSEMBLER_SCRIPT.TARGET_MIN_TRIS  # female = v3.1 set
 		_assert(
 			bool(rig_res.get("ok", false))
 			and bool(rig_val.get("ok", false))
-			and r_tris >= 16000 and r_tris <= 32000,
-			"v32_fighter_rig_compat_%s_within_16k_32k" % body_id,
+			and r_tris >= r_lo and r_tris <= 32000,
+			"fighter_rig_compat_%s_within_%dk_32k" % [body_id, int(r_lo / 1000.0)],
 			"tris=%d" % r_tris
 		)
 

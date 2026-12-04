@@ -43,6 +43,11 @@ const NECK_SEAM_STANDARD_Y: float = 1.38
 const HEAD_WIG_SOCKET_LOCAL_OFFSET := Vector3(0.0, 0.165, 0.0)
 const HEAD_WIG_SOCKET_NAME := "Head_Wig_Socket"
 
+# Variant 02 parts (wig_male_02_layered_crest, wig_female_03_high_ponytail, outfit_male_02_brawler_vest,
+# outfit_female_02_track_jacket) are switched off since 2026-12-04: the art audit rejected them and the
+# characters are about to be replaced by new models. The GLBs stay on disk; set to true to re-enable.
+const VARIANT02_PARTS_ENABLED: bool = false
+
 const MODULAR_FEMALE_MANNEQUIN_GLB := "res://assets/models/modular/mannequin_female_base.glb"
 const MODULAR_FEMALE_HEAD_01_GLB := "res://assets/models/modular/head_female_01_anime.glb"
 const MODULAR_WIG_02_BOB_GLB := "res://assets/models/modular/wig_02_twist_bob.glb"
@@ -1562,15 +1567,16 @@ func get_available_wigs(gender: String) -> Array[Dictionary]:
 			"offset": Vector3.ZERO,
 			"exists": _asset_exists(MODULAR_MALE_WIG_01_GLB),
 		})
-		out.append({
-			"id": "wig_male_02_layered_crest",
-			"name": "와일드 에어로 크레스트",
-			"path": MODULAR_MALE_WIG_02_GLB,
-			"gender": "male",
-			"variant": 2,
-			"offset": Vector3.ZERO,
-			"exists": _asset_exists(MODULAR_MALE_WIG_02_GLB),
-		})
+		if VARIANT02_PARTS_ENABLED:
+			out.append({
+				"id": "wig_male_02_layered_crest",
+				"name": "와일드 에어로 크레스트",
+				"path": MODULAR_MALE_WIG_02_GLB,
+				"gender": "male",
+				"variant": 2,
+				"offset": Vector3.ZERO,
+				"exists": _asset_exists(MODULAR_MALE_WIG_02_GLB),
+			})
 	else:
 		out.append({
 			"id": "wig_02_twist_bob",
@@ -1581,15 +1587,16 @@ func get_available_wigs(gender: String) -> Array[Dictionary]:
 			"offset": Vector3.ZERO,
 			"exists": _asset_exists(MODULAR_WIG_02_BOB_GLB),
 		})
-		out.append({
-			"id": "wig_female_03_high_ponytail",
-			"name": "네오 하이 포니테일",
-			"path": MODULAR_FEMALE_WIG_03_GLB,
-			"gender": "female",
-			"variant": 2,
-			"offset": Vector3.ZERO,
-			"exists": _asset_exists(MODULAR_FEMALE_WIG_03_GLB),
-		})
+		if VARIANT02_PARTS_ENABLED:
+			out.append({
+				"id": "wig_female_03_high_ponytail",
+				"name": "네오 하이 포니테일",
+				"path": MODULAR_FEMALE_WIG_03_GLB,
+				"gender": "female",
+				"variant": 2,
+				"offset": Vector3.ZERO,
+				"exists": _asset_exists(MODULAR_FEMALE_WIG_03_GLB),
+			})
 	return out
 
 
@@ -1607,20 +1614,21 @@ func get_available_outfits(gender: String) -> Array[Dictionary]:
 			"mask": BodyRegionMask.THIGHS | BodyRegionMask.FEET,
 			"exists": _asset_exists(MODULAR_MALE_OUTFIT_01_GLB),
 		})
-		out.append({
-			"id": "outfit_male_02_brawler_vest",
-			"name": "브롤러 마샬 베스트 세트",
-			"path": MODULAR_MALE_OUTFIT_02_GLB,
-			"gender": "male",
-			"variant": 2,
-			"slot": GarmentSlot.TOP,
-			"mask": (
-				BodyRegionMask.TORSO_INNER
-				| BodyRegionMask.THIGHS
-				| BodyRegionMask.FEET
-			),
-			"exists": _asset_exists(MODULAR_MALE_OUTFIT_02_GLB),
-		})
+		if VARIANT02_PARTS_ENABLED:
+			out.append({
+				"id": "outfit_male_02_brawler_vest",
+				"name": "브롤러 마샬 베스트 세트",
+				"path": MODULAR_MALE_OUTFIT_02_GLB,
+				"gender": "male",
+				"variant": 2,
+				"slot": GarmentSlot.TOP,
+				"mask": (
+					BodyRegionMask.TORSO_INNER
+					| BodyRegionMask.THIGHS
+					| BodyRegionMask.FEET
+				),
+				"exists": _asset_exists(MODULAR_MALE_OUTFIT_02_GLB),
+			})
 	else:
 		out.append({
 			"id": "outfit_female_01_athletic_set",
@@ -1637,23 +1645,24 @@ func get_available_outfits(gender: String) -> Array[Dictionary]:
 			),
 			"exists": _asset_exists(MODULAR_FEMALE_OUTFIT_01_GLB),
 		})
-		out.append({
-			"id": "outfit_female_02_track_jacket",
-			"name": "네오 트랙 재킷 세트",
-			"path": MODULAR_FEMALE_OUTFIT_02_GLB,
-			"gender": "female",
-			"variant": 2,
-			"slot": GarmentSlot.COAT,
-			"mask": (
-				BodyRegionMask.UPPER_ARMS
-				| BodyRegionMask.FOREARMS
-				| BodyRegionMask.TORSO_INNER
-				| BodyRegionMask.THIGHS
-				| BodyRegionMask.CALVES
-				| BodyRegionMask.FEET
-			),
-			"exists": _asset_exists(MODULAR_FEMALE_OUTFIT_02_GLB),
-		})
+		if VARIANT02_PARTS_ENABLED:
+			out.append({
+				"id": "outfit_female_02_track_jacket",
+				"name": "네오 트랙 재킷 세트",
+				"path": MODULAR_FEMALE_OUTFIT_02_GLB,
+				"gender": "female",
+				"variant": 2,
+				"slot": GarmentSlot.COAT,
+				"mask": (
+					BodyRegionMask.UPPER_ARMS
+					| BodyRegionMask.FOREARMS
+					| BodyRegionMask.TORSO_INNER
+					| BodyRegionMask.THIGHS
+					| BodyRegionMask.CALVES
+					| BodyRegionMask.FEET
+				),
+				"exists": _asset_exists(MODULAR_FEMALE_OUTFIT_02_GLB),
+			})
 	return out
 
 
