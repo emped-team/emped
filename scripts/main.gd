@@ -387,9 +387,7 @@ func start_tutorial() -> void:
 
 func skip_tutorial(open_lobby: bool = true) -> void:
 	mark_tutorial_done()
-	_tutorial_active = false
-	if tutorial != null and tutorial.active:
-		tutorial.stop_tutorial(false)
+	_end_tutorial_session()
 	if is_instance_valid(enemy_ai) and current_mode == GameMode.HQ_TRAINING:
 		enemy_ai.fighter_name = "연습 샌드백"
 		enemy_ai.set_brain_mode(dummy_mode)
@@ -402,9 +400,18 @@ func _on_tutorial_state_changed(info: Dictionary) -> void:
 	if hud != null and hud.has_method("on_tutorial_state_changed"):
 		hud.on_tutorial_state_changed(info)
 
+# Every way out of the tutorial (skip, completion, another mode started) ends here: the tutorial forced
+# the agile body on the player, so give back the saved My Page body before the lobby or a match reads it.
+func _end_tutorial_session() -> void:
+	_tutorial_active = false
+	if tutorial != null and tutorial.active:
+		tutorial.stop_tutorial(false)
+	if hud != null and hud.has_method("restore_mypage_loadout"):
+		hud.restore_mypage_loadout()
+
 func _on_tutorial_completed(elapsed_sec: float) -> void:
 	mark_tutorial_done()
-	_tutorial_active = false
+	_end_tutorial_session()
 	if hud != null and hud.has_method("on_tutorial_completed"):
 		hud.on_tutorial_completed(elapsed_sec)
 
@@ -647,15 +654,15 @@ func start_custom_lab_test(cfg: Dictionary, mode: GameMode = GameMode.HQ_TRAININ
 	start_mode(target_mode)
 
 func start_mode(mode: GameMode) -> void:
+	# Before the online branch too: the host's roster reads player.accessory_id, and the tutorial must not
+	# keep ticking (infinite MP) inside an online match
+	if not _entering_tutorial and _tutorial_active:
+		_end_tutorial_session()
+
 	# If currently Host of a multi-player room, launch online match for everyone!
 	if not _entering_tutorial and net != null and net.is_host() and net.peers.size() >= 2 and not _is_pve_mode(mode):
 		start_online_match(mode)
 		return
-
-	if not _entering_tutorial and _tutorial_active:
-		_tutorial_active = false
-		if tutorial != null and tutorial.active:
-			tutorial.stop_tutorial(false)
 
 	_pve_awaiting_buff = false
 	_pve_reward_granted = false
@@ -663,6 +670,9 @@ func start_mode(mode: GameMode) -> void:
 	player.input_blocked = _menu_open
 
 	if _is_pve_mode(mode):
+		# Custom Lab is HQ/1v1 only (see below); the HUD bind keeps a still-active lab build, so drop it here
+		if player.custom_lab_active:
+			player.apply_custom_lab_loadout({}, false)
 		_start_pve_mode(mode)
 		return
 
@@ -844,6 +854,8 @@ func start_online_match(mode: GameMode) -> void:
 	_apply_online_start(start_pkt, true)
 
 func _apply_online_start(pkt: Dictionary, host_authority: bool) -> void:
+	if _tutorial_active:
+		_end_tutorial_session()
 	is_online_match = true
 	current_mode = int(pkt.get("mode", int(GameMode.DUEL_1V1))) as GameMode
 	if pkt.has("stage_key"):

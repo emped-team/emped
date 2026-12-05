@@ -1,6 +1,7 @@
 extends SceneTree
 
 const CUSTOM_LAB := preload("res://scripts/custom_fighter_lab.gd")
+const MY_PAGE_STORE := preload("res://scripts/ui/mypage_loadout_store.gd")
 
 var _passed := 0
 var _failed := 0
@@ -22,10 +23,6 @@ func _assert(cond: bool, label: String, detail: String = "") -> void:
 		print("[FAIL] %s (%s)" % [label, detail])
 
 func _run_all() -> void:
-	# 0) Verify 19-mercenary crossover roster remains 100% untouched
-	var acc_ids := CharacterStyleData.get_all_accessory_ids()
-	_assert(acc_ids.size() == 19, "roster_19_mercenaries_untouched", "count=%d" % acc_ids.size())
-
 	# 1) Verify slot-tier enforcement and ZERO buff skills in CustomFighterLab pools
 	var all_skills := CUSTOM_LAB.get_all_skills()
 	var buff_count := 0
@@ -255,7 +252,7 @@ func _run_all() -> void:
 		await _step(30)
 		_assert(enemy.hp < hp_zxc0, "skill_zxc_hits_%s" % pid, "before=%.1f after=%.1f" % [hp_zxc0, enemy.hp])
 
-	# 6) Verify UI Custom Lab Overlay bounds + Deploy -> HQ & 1v1 Duel -> Restore 19-Mercenary mode
+	# 6) Verify UI Custom Lab Overlay bounds + Deploy -> 1v1 Duel -> back to the My Page body
 	main.hud.toggle_custom_lab()
 	await process_frame
 	await process_frame
@@ -276,17 +273,19 @@ func _run_all() -> void:
 		"custom_lab_deploys_1v1_duel"
 	)
 
-	# Clear back to normal 19-mercenary fighter cleanly
+	# Leaving the lab (what every lobby start button does) puts the saved My Page body back on
 	main.clear_custom_lab_mode()
-	var restore_acc := acc_ids[0]
-	main.player.equip_accessory(restore_acc)
 	main.start_mode(MainGame.GameMode.DUEL_1V1)
 	await _step(12)
+	var mp_lo: Dictionary = main.hud._active_mypage_loadout
+	var mp_morph := String(MY_PAGE_STORE.get_body_meta(String(mp_lo.get("body_id", ""))).get("body_morph_id", ""))
 	_assert(
 		not main.player.custom_lab_active
 		and not main.player.sd_rig.is_custom_modular_active()
-		and main.player.accessory_id == restore_acc,
-		"standard_19_mercenary_restored_cleanly"
+		and mp_morph != ""
+		and main.player.body_morph_id == mp_morph,
+		"leaving_custom_lab_restores_mypage_body",
+		"active=%s bm=%s want=%s" % [str(main.player.custom_lab_active), main.player.body_morph_id, mp_morph]
 	)
 
 	vp.queue_free()

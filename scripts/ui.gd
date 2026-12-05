@@ -809,7 +809,9 @@ func bind_fighters_list(player: FighterBase, all_fighters: Array) -> void:
 	_hud_cache_boss_enrage_tenths = -1
 
 	_rebuild_other_cards()
-	if not _active_mypage_loadout.is_empty():
+	# main.start_mode applies a Custom Lab deploy right before this bind; re-equipping the My Page body
+	# here would clear custom_lab_active and silently undo the deploy (start_mode clears the lab otherwise).
+	if not _active_mypage_loadout.is_empty() and is_instance_valid(_player) and not _player.custom_lab_active:
 		_apply_mypage_loadout_to_player(_active_mypage_loadout, false)
 	_refresh_hud()
 	_lobby_dirty = true
@@ -1263,6 +1265,17 @@ func _set_active_mypage_loadout(loadout: Dictionary) -> void:
 	_apply_mypage_loadout_to_player(_active_mypage_loadout, false)
 	if not _lobby_preview.is_empty():
 		_lobby_preview["last_sig"] = ""
+	_sync_net_loadout()
+	_refresh_lobby_loadout_display()
+	_refresh_hud()
+
+# Puts the saved My Page body/weapon back on the player after something forced another body on it (the
+# tutorial equips the agile body). Lobby labels, the net loadout and the next match's opponent pick read
+# the fighter, so they would otherwise show the forced body until the next match start re-binds.
+func restore_mypage_loadout() -> void:
+	if _active_mypage_loadout.is_empty() or not is_instance_valid(_player):
+		return
+	_apply_mypage_loadout_to_player(_active_mypage_loadout, true)
 	_sync_net_loadout()
 	_refresh_lobby_loadout_display()
 	_refresh_hud()

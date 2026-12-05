@@ -2,6 +2,7 @@ extends SceneTree
 
 const UIShonenTheme := preload("res://scripts/ui_shonen_theme.gd")
 const BODY_MORPH := preload("res://scripts/body_morph_data.gd")
+const MY_PAGE_STORE := preload("res://scripts/ui/mypage_loadout_store.gd")
 
 # Wave 7A QA Suite 12: Embedded Font Readability, First-Boot 30s Interactive Tutorial,
 # Beginner EASY AI Separation, Simplified 4-Slot Squad Lobby UX, and 10s Multi UX.
@@ -26,6 +27,11 @@ func _initialize() -> void:
 func _tick_physics(frames: int) -> void:
 	for _i in frames:
 		await physics_frame
+
+
+func _mypage_morph(main: MainGame) -> String:
+	var lo: Dictionary = main.hud._active_mypage_loadout
+	return String(MY_PAGE_STORE.get_body_meta(String(lo.get("body_id", ""))).get("body_morph_id", ""))
 
 
 func _collect_visible_text(node: Node, out: Array[String]) -> void:
@@ -167,6 +173,19 @@ func _run() -> void:
 	# ------------------------------------------------------------------
 	# 3. Playable 30s 6-Step Tutorial against Passive DUMMY_IDLE Dummy (Luffy vs LeeSin)
 	# ------------------------------------------------------------------
+	# The tutorial forces the agile body; skipping it must hand back the saved My Page body
+	var mp_morph := _mypage_morph(main)
+	main.start_tutorial()
+	await _tick_physics(4)
+	main.skip_tutorial(false)
+	await _tick_physics(2)
+	_assert(
+		mp_morph != "" and main.player.body_morph_id == mp_morph
+		and main.hud._lobby_loadout_lbl.text.begins_with(str(BODY_MORPH.get_body_meta(mp_morph).get("short", "?"))),
+		"tutorial_skip_restores_mypage_body",
+		"bm=%s want=%s label=%s" % [main.player.body_morph_id, mp_morph, main.hud._lobby_loadout_lbl.text]
+	)
+
 	main.start_tutorial()
 	await _tick_physics(6)
 	_assert(
@@ -255,6 +274,17 @@ func _run() -> void:
 		and main.hud._tutorial_complete_overlay != null and main.hud._tutorial_complete_overlay.visible,
 		"tutorial_step6_charge_and_awaken_completes_tutorial"
 	)
+	# Completion hands back the My Page body too (forced here so a stuck step above cannot hide it)
+	if not main.tutorial.completed:
+		main.tutorial.active = false
+		main.tutorial.completed = true
+		main.tutorial.tutorial_completed.emit(30.0)
+		await _tick_physics(2)
+	_assert(
+		not main.is_tutorial_active() and main.player.body_morph_id == mp_morph,
+		"tutorial_complete_restores_mypage_body",
+		"bm=%s want=%s" % [main.player.body_morph_id, mp_morph]
+	)
 
 	# ------------------------------------------------------------------
 	# 4. Beginner EASY AI Separation (NORMAL default untouched!)
@@ -275,6 +305,12 @@ func _run() -> void:
 		and main.enemy_ai.difficulty == EnemyAIFighter.Difficulty.EASY,
 		"beginner_duel_uses_easy_ai",
 		"diff=%d" % int(main.enemy_ai.difficulty)
+	)
+	# The opponent is picked from the player's own body, not the tutorial's agile one (no mirror match)
+	_assert(
+		main.player.body_morph_id == mp_morph and main.enemy_ai.body_morph_id != mp_morph,
+		"first_duel_after_tutorial_opponent_not_mirror",
+		"p=%s e=%s" % [main.player.body_morph_id, main.enemy_ai.body_morph_id]
 	)
 
 	# Waiting Room AI difficulty buttons + collapsed advanced URL + cold-start constant
