@@ -68,27 +68,27 @@ const MODULAR_V2_HEADS := {
 }
 
 const MODULAR_V2_WIGS := {
-	"wig_01_spiky_short": "res://assets/models/tripo_v2/03_wigs/wig_01_spiky_short.glb",
-	"wig_02_bob_cut": "res://assets/models/tripo_v2/03_wigs/wig_02_bob_cut.glb",
-	"wig_03_high_ponytail": "res://assets/models/tripo_v2/03_wigs/wig_03_high_ponytail.glb",
-	"wig_04_long_straight": "res://assets/models/tripo_v2/03_wigs/wig_04_long_straight.glb",
-	"wig_05_wavy_medium": "res://assets/models/tripo_v2/03_wigs/wig_05_wavy_medium.glb",
-	"wig_06_wolf_cut": "res://assets/models/tripo_v2/03_wigs/wig_06_wolf_cut.glb",
-	"wig_07_undercut_slick": "res://assets/models/tripo_v2/03_wigs/wig_07_undercut_slick.glb",
-	"wig_08_curly_afro": "res://assets/models/tripo_v2/03_wigs/wig_08_curly_afro.glb",
-	"wig_09_twin_tails": "res://assets/models/tripo_v2/03_wigs/wig_09_twin_tails.glb",
-	"wig_10_messy_bun": "res://assets/models/tripo_v2/03_wigs/wig_10_messy_bun.glb",
+	"wig_01_spiky_short": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_01_spiky_short.glb",
+	"wig_02_bob_cut": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_02_bob_cut.glb",
+	"wig_03_high_ponytail": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_03_high_ponytail.glb",
+	"wig_04_long_straight": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_04_long_straight.glb",
+	"wig_05_wavy_medium": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_05_wavy_medium.glb",
+	"wig_06_wolf_cut": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_06_wolf_cut.glb",
+	"wig_07_undercut_slick": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_07_undercut_slick.glb",
+	"wig_08_curly_afro": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_08_curly_afro.glb",
+	"wig_09_twin_tails": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_09_twin_tails.glb",
+	"wig_10_messy_bun": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_10_messy_bun.glb",
 }
 
-# Backwards-compatible default aliases pointing cleanly to Modular v2 GLBs (zero legacy placeholder paths)
+# Backwards-compatible default aliases pointing cleanly to Modular v2/v3 GLBs (zero legacy placeholder paths)
 const MODULAR_FEMALE_MANNEQUIN_GLB := "res://assets/models/tripo_cartoon_v3/01_bodies/body_female_balanced_v3.glb"
 const MODULAR_FEMALE_HEAD_01_GLB := "res://assets/models/tripo_cartoon_v3/02_heads/head_female_02_balanced_oval_v3.glb"
-const MODULAR_WIG_02_BOB_GLB := "res://assets/models/tripo_v2/03_wigs/wig_02_bob_cut.glb"
+const MODULAR_WIG_02_BOB_GLB := "res://assets/models/tripo_cartoon_v3/03_wigs/wig_02_bob_cut.glb"
 const MODULAR_FEMALE_OUTFIT_01_GLB := ""
 
 const MODULAR_MALE_MANNEQUIN_GLB := "res://assets/models/tripo_v2/01_bodies/body_male_balanced.glb"
 const MODULAR_MALE_HEAD_01_GLB := "res://assets/models/tripo_v2/02_heads/head_male_01_standard.glb"
-const MODULAR_MALE_WIG_01_GLB := "res://assets/models/tripo_v2/03_wigs/wig_01_spiky_short.glb"
+const MODULAR_MALE_WIG_01_GLB := "res://assets/models/tripo_cartoon_v3/03_wigs/wig_01_spiky_short.glb"
 const MODULAR_MALE_OUTFIT_01_GLB := ""
 
 const BASE_FIGHTER_GLB_PATH := "res://assets/models/base_fighter.glb"
