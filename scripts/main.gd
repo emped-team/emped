@@ -335,6 +335,18 @@ func set_menu_open(is_open: bool) -> void:
 	player.input_blocked = is_open
 	_sync_bgm()
 
+func is_menu_open() -> bool:
+	return _menu_open
+
+# 지금 PvE 런의 웨이브 아레나 고정값(-1 = 웨이브마다 원래 아레나). R(start_mode)은 이 값을 그대로 다시 쓰고,
+# PvE 결과 '재도전'도 같은 값을 넘겨서 R과 같은 아레나로 다시 시작한다.
+func get_pve_stage_override() -> int:
+	return _pve_stage_override
+
+# 진행 중(또는 방금 끝난) 경기가 챌린지 캠페인인지. 대기방 초안이 이 경기에서 채워졌을 때 '전투 시작'이 같은 캠페인을 다시 여는 데 쓴다.
+func is_live_challenge_campaign() -> bool:
+	return current_mode == GameMode.CHALLENGE and _challenge_campaign_active
+
 func should_auto_start_tutorial(ignore_headless: bool = false, flag_path: String = TUTORIAL_DONE_FLAG_PATH) -> bool:
 	if not ignore_headless and DisplayServer.get_name() == "headless":
 		return false
@@ -618,7 +630,7 @@ func start_story_chapter(chapter_id: String = "", force_stage: int = -1) -> void
 func is_challenge_lab_unlocked() -> bool:
 	return CHALLENGE_LAB_GATE.is_challenge_unlocked()
 
-func start_challenge_campaign(campaign_id: String = "grand_line", start_stage: int = 1, bypass_gate_for_test: bool = false) -> bool:
+func start_challenge_campaign(campaign_id: String = "grand_line", start_stage: int = 1, bypass_gate_for_test: bool = false, force_stage: int = -1) -> bool:
 	if not bypass_gate_for_test and not CHALLENGE_LAB_GATE.is_challenge_unlocked():
 		return false
 	var camp := CHALLENGE_DATA.get_campaign(campaign_id)
@@ -627,7 +639,7 @@ func start_challenge_campaign(campaign_id: String = "grand_line", start_stage: i
 	selected_challenge_campaign_id = campaign_id
 	selected_challenge_stage_num = clampi(start_stage, 1, maxi(1, int(camp.get("stage_count", 6))))
 	_challenge_campaign_active = true
-	_pve_stage_override = -1
+	_pve_stage_override = force_stage
 	start_mode(GameMode.CHALLENGE)
 	return true
 
@@ -785,6 +797,10 @@ func start_mode(mode: GameMode) -> void:
 func start_online_match(mode: GameMode) -> void:
 	if not net.is_host():
 		return
+	# 온라인 방의 스테이지·스톡·아이템은 대기방 초안(=게스트에게 방송된 방 설정) 하나만 따른다.
+	# '전투 시작'뿐 아니라 R·'다시 하기'·로비/HQ 빠른 시작·연습장 버튼으로 열어도 같은 값이 시작 패킷에 실린다.
+	if is_instance_valid(hud):
+		hud.commit_room_draft_rules_for_online_start()
 	current_mode = mode
 	var roster: Array = []
 	var peer_list: Array = net.peers.duplicate()
@@ -1226,7 +1242,9 @@ func _finish_online_or_local_match(result: Dictionary) -> void:
 		elif bgm != null:
 			bgm.stop_bgm(0.8)
 		if is_online_match and net.is_host():
-			net.update_room_settings("", "", 0, int(selected_stage), 0)
+			# 스테이지는 다시 보내지 않는다: 방 설정의 스테이지는 경기 시작·방장의 대기방 선택 때 이미 방송됐고,
+			# 경기 중에 방장이 대기방에서 바꾼 값을 끝난 경기의 스테이지로 덮으면 게스트 대기방만 되돌아간다.
+			net.update_room_settings("", "", 0, -1, 0)
 			net.send_to_all({"k": "banner", "txt": win_txt, "over": true, "win_peer": win_peer, "win_team": win_team})
 	)
 
