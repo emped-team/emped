@@ -61,7 +61,15 @@ const COL_INVULN_CORE := Color(0.95, 0.98, 1.0, 1.0)
 const COL_DUST_BOUNCE := Color(0.92, 0.88, 0.82, 1.0)
 const COL_DUST_HARD_KD := Color(0.76, 0.78, 0.82, 1.0)
 const COL_SAND_OCHRE := Color(0.86, 0.72, 0.44, 1.0)         # Agile ZC sand kick ochre
+const COL_SAND_GRIT_FAN := Color(0.93, 0.84, 0.62, 1.0)      # Agile ZC sand kick grit needles: a step LIGHTER than the sandstone floor (dark grit vanished on it)
 const COL_HEAVY_CRIMSON := Color(0.94, 0.31, 0.14, 1.0)      # Heavy signature deep amber-crimson
+# Auto reach VFX palette: its OWN hues, never the hit-state cue colours (launch cyan / bounce amber are state
+# signals; a reach ring in the same colour next to them reads as a state). Muted ice teal / cream gold / a
+# desaturated crimson; the dark keyline is derived (HSV value 0.30, warm hues pushed toward red).
+const COL_REACH_AGILE := Color(0.55, 0.84, 0.90, 1.0)
+const COL_REACH_BALANCED := Color(0.96, 0.82, 0.58, 1.0)
+const COL_REACH_HEAVY := Color(0.86, 0.33, 0.22, 1.0)
+const COL_REACH_GRIT := Color(0.24, 0.16, 0.09, 1.0)
 
 # Pool capacities (pre-warmed once, 0 runtime allocations)
 const POOL_SIZE_GPU_SPARKS := 10
@@ -74,7 +82,13 @@ const POOL_SIZE_AIR_STREAKS := 10
 const POOL_SIZE_OTG_RINGS := 4
 const POOL_SIZE_INVULN_RINGS := 4
 const POOL_SIZE_REACH_RINGS := 14  # auto reach VFX: own pools, so long-reach hits never starve the hit-state rings
-const POOL_SIZE_REACH_PUFFS := 12
+const POOL_SIZE_REACH_PUFFS := 8
+const POOL_SIZE_REACH_GRITS := 16
+const REACH_MAX_RINGS_PER_CAST := 5
+const REACH_RING := 0  # reach mark kinds (pool + shader mode)
+const REACH_PUFF := 1
+const REACH_GRIT := 2
+const REACH_TICK := 1.0 / 30.0  # reach marks animate on twos
 
 const PARK_POS := Vector3(0.0, -500.0, 0.0)
 const GPU_SPARK_FIXED_AMOUNT := 16
@@ -135,7 +149,7 @@ var _pool_root: Node3D = null
 var _unit_plane: PlaneMesh = null
 var _unit_quad: QuadMesh = null
 var _spark_needle_mesh: CylinderMesh = null
-var _sand_grain_mesh: SphereMesh = null
+var _sand_grain_mesh: CylinderMesh = null
 var _tex_spark_radial: Texture2D = null
 var _tex_shockwave_ring: Texture2D = null
 var _tex_ground_crater: Texture2D = null
@@ -173,7 +187,9 @@ var _active_invuln_by_id: Dictionary = {}     # int(victim_instance_id) -> Dicti
 
 var _free_reach_rings: Array[Dictionary] = []
 var _free_reach_puffs: Array[Dictionary] = []
+var _free_reach_grits: Array[Dictionary] = []
 var _active_reach: Array[Dictionary] = []
+var _reach_rng := RandomNumberGenerator.new()
 
 # Per-rig shader state tracking (restores original rim/flash cleanly, covers _toon_mats + _modular_toon_mats)
 var _flash_states: Dictionary = {}            # int(rig_instance_id) -> Dictionary
@@ -214,8 +230,6 @@ func prewarm() -> void:
 	_build_shared_meshes()
 	_load_all_textures()
 	if not _is_headless:
-		for i in VfxMaskForge.RING_VARIANTS:
-			VfxMaskForge.pressure_ring(i)
 		for i in VfxMaskForge.PUFF_VARIANTS:
 			VfxMaskForge.grit_puff(i)
 
@@ -238,9 +252,11 @@ func prewarm() -> void:
 	for i in POOL_SIZE_INVULN_RINGS:
 		_free_invuln_rings.append(_create_invuln_ring_entry(i))
 	for i in POOL_SIZE_REACH_RINGS:
-		_free_reach_rings.append(_create_reach_entry(i, false))
+		_free_reach_rings.append(_create_reach_entry(i, REACH_RING))
 	for i in POOL_SIZE_REACH_PUFFS:
-		_free_reach_puffs.append(_create_reach_entry(i, true))
+		_free_reach_puffs.append(_create_reach_entry(i, REACH_PUFF))
+	for i in POOL_SIZE_REACH_GRITS:
+		_free_reach_grits.append(_create_reach_entry(i, REACH_GRIT))
 
 	# Schedule 1-frame minimal D3D12 PSO warmup on non-headless PC Forward+
 	if not _is_headless and not OS.has_feature("web"):
@@ -288,7 +304,7 @@ func reset_all() -> void:
 	_active_invuln_by_id.clear()
 
 	for entry in _active_reach:
-		_park_mesh_entry(entry, _free_reach_puffs if bool(entry["puff"]) else _free_reach_rings)
+		_park_mesh_entry(entry, _reach_pool(int(entry["kind"])))
 	_active_reach.clear()
 
 	for rid in _flash_states.keys():
@@ -369,7 +385,8 @@ func spawn_victim_hit_particles(
 	world_pos: Vector3,
 	hit_normal: Vector3,
 	color: Color = COL_STAGGER_DEFAULT,
-	count: int = 12
+	count: int = 12,
+	with_card: bool = true
 ) -> void:
 	if not _is_prewarmed:
 		prewarm()
@@ -412,7 +429,7 @@ func spawn_victim_hit_particles(
 		_active_gpu_sparks.append(g_entry)
 
 	# 2) Single crisp directional impact spark billboard (restrained scale 0.28..0.42m, alpha <= 0.72)
-	if not _free_hit_cards.is_empty():
+	if with_card and not _free_hit_cards.is_empty():
 		var c_entry: Dictionary = _free_hit_cards.pop_back()
 		var mi: MeshInstance3D = c_entry["node"]
 		var smat: ShaderMaterial = c_entry["mat"]
@@ -744,22 +761,12 @@ func play_archetype_special_vfx(
 
 	match special_mode:
 		"morph_agile_sand_kick":
-			# Agile ZC Sand Kick: 16 fine ochre sand grains fanning 2.6-2.9m forward at ankle/shin height
-			# (Y=0.12..0.42m, alpha<=0.55, 0.24s) + 1 razor-thin low horizontal sweep streak. ZERO opaque clouds!
+			# Agile ZC Sand Kick: 16 fine dark-ochre grit NEEDLES (velocity-aligned, 3.5:1) fanning 2.6-2.9m forward at
+			# ankle/shin height (Y=0.12..0.42m, alpha<=0.55, 0.24s). Same grit vocabulary as the auto reach skim
+			# (play_reach_vfx): one sand language per move, so no round beads and no white sweep line on top of it.
 			var sand_origin := floor_p + Vector3(0.0, 0.22, 0.0) + fwd * 0.45
-			var sand_col := accent_col.lerp(COL_SAND_OCHRE, 0.65) if has_custom_col else COL_SAND_OCHRE
+			var sand_col := accent_col.lerp(COL_SAND_GRIT_FAN, 0.65) if has_custom_col else COL_SAND_GRIT_FAN
 			_spawn_sand_fan_burst(sand_origin, fwd, sand_col, 16, 0.24)
-			_spawn_directed_streak(
-				floor_p + Vector3(0.0, 0.18, 0.0) + fwd * 0.55,
-				fwd,
-				sand_col,
-				0.42,
-				0.20,
-				1.05,
-				0.24,
-				fwd * 1.55,
-				true
-			)
 
 		"morph_bal_duck_hook":
 			# Balanced ZC Ducking Hook: twin thin flanking dash wind streaks (alpha<=0.42) + compact hook spark
@@ -792,7 +799,10 @@ func play_archetype_special_vfx(
 			# Heavy ZC Short-Range Hand Clap: dual hollow translucent sonic shockwave rings traveling forward ~2.1m
 			# (Y=1.15m, alpha<=0.48 — paired forward-pitched + horizontal sonic wave ensures 360-deg quarter-view readability!)
 			var clap_origin := floor_p + Vector3(0.0, 1.15, 0.0) + fwd * 0.55
-			var sonic_norm := (fwd + Vector3(0.0, 0.34, 0.0)).normalized()
+			# tilted toward the camera just enough to stay an ellipse: seen exactly edge-on by a side-on camera
+			# this ring collapsed into a dotted line drawn from the sky to the floor
+			var clap_cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+			var sonic_norm := _ring_normal_for_view((fwd + Vector3(0.0, 0.34, 0.0)).normalized(), clap_origin, clap_cam.global_position if clap_cam != null else Vector3.INF)
 			_spawn_ring_anim(
 				clap_origin,
 				sonic_norm,
@@ -819,7 +829,9 @@ func play_archetype_special_vfx(
 				0.025,
 				fwd * 1.38
 			)
-			spawn_victim_hit_particles(clap_origin + fwd * 0.10, fwd, sig_col, 10)
+			# a few needles only, no radial spark card: the card is the HIT's starburst, and a second one on the
+			# attacker's own hands made the clap look like it landed in two places
+			spawn_victim_hit_particles(clap_origin + fwd * 0.10, fwd, sig_col, 8, false)
 
 		"morph_agile_zx_launch":
 			# Agile ZX Launcher: thin cyan dual rising rings + flanking air streak + upward sparks
@@ -851,9 +863,10 @@ func play_archetype_special_vfx(
 				# 3-Archetype Super Special (*_zxc): unmistakable 3-tier thin focus rings + crisp sparks (ZERO whiteout!)
 				var focus_p := floor_p + fwd * 0.90
 				if is_agile:
-					_spawn_ring_anim(focus_p + Vector3(0.0, 0.14, 0.0), Vector3.UP, sig_col, core_col, 0.50, 0.40, 1.35, 0.28, 1.25, 0.0)
-					_spawn_ring_anim(focus_p + Vector3(0.0, 0.44, 0.0), Vector3.UP, sig_col.lightened(0.18), core_col, 0.42, 0.32, 1.15, 0.26, 1.40, 0.045)
-					_spawn_ring_anim(focus_p + Vector3(0.0, 0.72, 0.0), Vector3.UP, sig_col, core_col, 0.34, 0.26, 0.95, 0.24, 1.50, 0.09)
+					# rises stop at the attacker's head height (<= ~1.7 m), never as a halo floating over it
+					_spawn_ring_anim(focus_p + Vector3(0.0, 0.14, 0.0), Vector3.UP, sig_col, core_col, 0.50, 0.40, 1.35, 0.28, 1.05, 0.0)
+					_spawn_ring_anim(focus_p + Vector3(0.0, 0.44, 0.0), Vector3.UP, sig_col.lightened(0.18), core_col, 0.42, 0.32, 1.15, 0.26, 1.10, 0.045)
+					_spawn_ring_anim(focus_p + Vector3(0.0, 0.72, 0.0), Vector3.UP, sig_col, core_col, 0.34, 0.26, 0.95, 0.24, 0.95, 0.09)
 					_spawn_air_streak(focus_p + Vector3(0.0, 0.55, 0.0) + right * 0.52, sig_col, 0.42, 0.24)
 					_spawn_air_streak(focus_p + Vector3(0.0, 0.65, 0.0) - right * 0.52, sig_col, 0.38, 0.24)
 					spawn_victim_hit_particles(focus_p + Vector3(0.0, 0.95, 0.0), (fwd + Vector3.UP * 0.6).normalized(), sig_col, 14)
@@ -1033,36 +1046,62 @@ func _tick_air_streaks(delta: float) -> void:
 
 
 func _tick_reach_marks(delta: float) -> void:
+	if _active_reach.is_empty():
+		return
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	var cam_pos := cam.global_position if cam != null else Vector3.INF
 	for i in range(_active_reach.size() - 1, -1, -1):
 		var e: Dictionary = _active_reach[i]
-		var elapsed := float(e["elapsed"]) + delta
-		e["elapsed"] = elapsed
-		if elapsed >= float(e["duration"]):
+		var hold := float(e["hold"])
+		if hold > 0.0:
+			e["hold"] = hold - delta  # the arrival ring stands still while the hit is frozen (hitstop)
+		else:
+			e["elapsed"] = float(e["elapsed"]) + delta
+		if float(e["elapsed"]) >= float(e["duration"]):
 			_active_reach.remove_at(i)
-			_park_mesh_entry(e, _free_reach_puffs if bool(e["puff"]) else _free_reach_rings)
+			_park_mesh_entry(e, _reach_pool(int(e["kind"])))
 			continue
-		_pose_reach_mark(e)
+		_pose_reach_mark(e, cam_pos)
 
 
-## One reach mark at its current age: grows (ease-out) while drifting a little along the travel direction.
-## Negative elapsed = not started yet (hidden); positive start = pre-rolled (already travelling at the hit check).
-func _pose_reach_mark(e: Dictionary) -> void:
+## One reach mark at its current age, animated ON TWOS (age snapped to 1/30 s): rings widen and erode in 2-frame
+## cel steps like a hand-timed fighting-game effect instead of a smooth mobile tween.
+## Negative elapsed = not started yet (hidden); positive start = pre-rolled (already ageing at the hit check).
+func _pose_reach_mark(e: Dictionary, cam_pos: Vector3) -> void:
 	var mi: MeshInstance3D = e["node"]
-	var elapsed := float(e["elapsed"])
-	if elapsed < 0.0:
+	var raw := float(e["elapsed"])
+	if raw < 0.0:
 		mi.visible = false
 		return
-	var t := clampf(elapsed / float(e["duration"]), 0.0, 1.0)
-	var ease_t := 1.0 - pow(1.0 - t, 2.4)
-	var s := lerpf(float(e["size0"]), float(e["size1"]), ease_t)
-	var p: Vector3 = (e["base_pos"] as Vector3) + (e["drift"] as Vector3) * ease_t
-	if bool(e["puff"]):
-		var hgt := s * float(VfxMaskForge.PUFF_H) / float(VfxMaskForge.PUFF_W)
-		mi.scale = Vector3(s, hgt, 1.0)
-		p.y += 0.5 * hgt + float(e["rise"]) * ease_t
+	var dur := float(e["duration"])
+	var t := clampf(floorf(raw / REACH_TICK + 0.001) * REACH_TICK / dur, 0.0, 1.0)
+	var kind := int(e["kind"])
+	if kind == REACH_GRIT:
+		# a grit needle on its parabola base_pos -> p1, head along its velocity, flat side to the camera
+		var p0: Vector3 = e["base_pos"]
+		var p1: Vector3 = e["p1"]
+		var apex := float(e["apex"])
+		var pos := p0.lerp(p1, t) + Vector3.UP * (4.0 * apex * t * (1.0 - t))
+		var x := ((p1 - p0) + Vector3.UP * (4.0 * apex * (1.0 - 2.0 * t))).normalized()
+		var view := (cam_pos - pos) if cam_pos.is_finite() else Vector3.BACK
+		var zf := view - x * view.dot(x)
+		zf = zf.normalized() if zf.length_squared() > 0.000001 else x.cross(Vector3.UP).normalized()
+		var ln := float(e["len"])
+		mi.global_transform = Transform3D(Basis(x * ln, zf.cross(x) * (ln / 4.0), zf), pos)
 	else:
-		mi.scale = Vector3(s, 1.0, s)
-	_set_node_pos(mi, p)
+		var ease_t := 1.0 - pow(1.0 - t, 2.4)
+		var pop := float(e["pop"])
+		if pop > 0.0:
+			ease_t = 1.0 - pow(1.0 - clampf(t / pop, 0.0, 1.0), 3.0)  # the arrival ring snaps open, then holds
+		var s := lerpf(float(e["size0"]), float(e["size1"]), ease_t)
+		var p: Vector3 = (e["base_pos"] as Vector3) + (e["drift"] as Vector3) * ease_t
+		if kind == REACH_PUFF:
+			var hgt := s * float(VfxMaskForge.PUFF_H) / float(VfxMaskForge.PUFF_W)
+			mi.scale = Vector3(s, hgt, 1.0)
+			p.y += 0.5 * hgt + float(e["rise"]) * ease_t
+		else:
+			mi.basis = (e["rot"] as Basis) * Basis.from_scale(Vector3(s, 1.0, s))
+		_set_node_pos(mi, p)
 	mi.visible = true
 	(e["mat"] as ShaderMaterial).set_shader_parameter("progress", t)
 
@@ -1368,15 +1407,22 @@ func _spawn_directed_streak(
 	_active_air_streaks.append(e)
 
 
-## Auto reach VFX, drawn at the hit check: a pressure wave that already travelled from the striking limb to the
-## victim's body surface. 2-4 hollow forged rings (vfx_mask_forge) face the travel direction along limb -> contact,
-## growing toward the target; each is pre-rolled by the time the wave took to get there, so at the check frame the
-## limb-side rings are already breaking up and the target-side ring is fresh -- the wave reads as having arrived
-## with the hit (never a projectile landing after it) and then clears limb -> target. Count, spacing, radii, ages,
-## life and pitch all come from the move's own reach, height and direction; nothing is a stretched picture.
-## Low sweeps: a skimming line of grit puffs on the floor instead (cream dust + dark grit = value contrast on sand).
-## follow_up = later hit of the same multi-hit cast (only the target-side marks, fainter); mass = body weight scale.
-func play_reach_vfx(limb: Vector3, tip: Vector3, low_sweep: bool, col: Color, seed: int, follow_up: bool = false, mass: float = 1.0, floor_y: float = NAN) -> void:
+## Auto reach VFX, drawn at the hit check of a LANDED long-reach martial hit (whiffs draw nothing: an air chain
+## with nobody at the end would read as a projectile). The air pressure that already crossed the gap from the
+## striking limb to the victim's body surface: 2-5 hollow broken rings (analytic, shaders/vfx_reach_pressure.gdshader)
+## standing on that path, growing toward the target. The path bends in the vertical plane of the strike by the
+## limb's REAL motion at the check (opts.swing), so an axe kick comes over the top, an uppercut scoops, a thrust
+## stays straight; the move's motion style only decides when the limb is not moving. Each ring is pre-aged by its
+## distance from the target (limb-side rings are half eroded at the check, the arrival ring is fresh), so the wave
+## reads as having arrived WITH the hit and clears limb -> target. The arrival ring stands still through the
+## attacker's hitstop and snaps open when it releases. Count, spacing, radii, ages, pitch all come from the move's
+## own reach / height / direction / body weight; nothing is a stretched picture. Same cast = same picture (the
+## layout is seeded by the cast sequence, not randf).
+## Low sweeps: 2-3 hollow sand puffs skimming the floor + grit needles (light core, dark rim) landing on the shins.
+## opts: hit_index (0 first hit of the cast; later hits draw only the arrival mark, smaller/fainter), mass (body
+## weight scale), floor_y, root (attacker origin: the first ring stays clear of the attacker's own body), swing
+## (limb velocity m/s at the check), hold (attacker hitstop s), motion (motion_style fallback).
+func play_reach_vfx(limb: Vector3, tip: Vector3, low_sweep: bool, col: Color, seed: int, opts: Dictionary = {}) -> void:
 	if not _is_prewarmed:
 		prewarm()
 	if _is_headless:
@@ -1384,64 +1430,174 @@ func play_reach_vfx(limb: Vector3, tip: Vector3, low_sweep: bool, col: Color, se
 	var span := tip - limb
 	if not span.is_finite() or Vector2(span.x, span.z).length() < 0.5:
 		return
-	var n := span.length()
-	var d := span / n
+	var hit_index := int(opts.get("hit_index", 0))
+	_reach_rng.seed = hash(Vector3i(seed, hit_index, 7))
 	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
-	var wave_t := clampf(0.011 * n, 0.03, 0.05)  # how long the front took limb -> target (pre-rolled, not waited)
 	if low_sweep:
-		_play_reach_skim(limb, tip, col, seed, follow_up, floor_y, wave_t, cam)
+		_play_reach_skim(limb, tip, hit_index > 0, float(opts.get("floor_y", NAN)), cam, seed)
 		return
-	var cam_pos := cam.global_position if cam != null else Vector3.INF
-	var k := clampi(int(round(n / 0.95)), 2, 4)
-	var s0 := clampf(0.06 * n, 0.15, 0.28)  # first ring hugs the fist/foot
-	var s1 := n - 0.16  # last ring just in front of the body surface (never on the silhouette)
-	var r0 := 0.125 * mass  # fist-sized at the limb ...
-	var r1 := clampf(0.17 + 0.03 * n, 0.24, 0.32) * mass  # ... chest-sized at the target, never bigger than the body
-	var rim := Color(col.r * 0.26, col.g * 0.26, col.b * 0.26)
-	var core := col.lerp(Color(1.0, 0.97, 0.90), 0.62)
-	for i in range(maxi(0, k - 2) if follow_up else 0, k):
+	_play_reach_rings(limb, tip, col, seed, opts, cam.global_position if cam != null else Vector3.INF)
+
+
+func _play_reach_rings(limb: Vector3, tip: Vector3, col: Color, seq: int, opts: Dictionary, cam_pos: Vector3) -> void:
+	var rng := _reach_rng
+	var n := limb.distance_to(tip)
+	var d := (tip - limb) / n
+	var mass := float(opts.get("mass", 1.0))
+	var hit_index := int(opts.get("hit_index", 0))
+	var follow_up := hit_index > 0
+	var floor_y := float(opts.get("floor_y", NAN))
+	var root: Vector3 = opts.get("root", Vector3.INF)
+	var motion := str(opts.get("motion", ""))
+	# bend only inside the vertical plane through the strike: that is what the side-on camera can read
+	var up_perp := Vector3.UP - d * d.y
+	up_perp = up_perp.normalized() if up_perp.length_squared() > 0.0025 else Vector3.BACK
+	var ctrl := (limb + tip) * 0.5 + up_perp * (_reach_bow(d, up_perp, opts.get("swing", Vector3.ZERO), motion) * n)
+	# body weight -> arrival radius cap and a FIXED world arc width (presence at the far game camera)
+	var heavy := mass > 1.1
+	var light := mass < 0.95
+	var r_arr := 0.26 if heavy else (0.20 if light else 0.23)
+	var arc_w_m := 0.036 if heavy else (0.022 if light else 0.028)
+	var r0 := 0.14 * sqrt(mass)
+	# first ring clear of the fist/foot (and its spark) and of the attacker's own body; last ring 0.28 short of the
+	# victim's surface, so a popped arrival ring never crosses the victim's face or guard
+	var s1 := n - 0.28
+	var s0 := 0.40
+	if root.is_finite():
+		for _i in 8:
+			var q := _bezier2(limb, ctrl, tip, s0 / n)
+			if Vector2(q.x - root.x, q.z - root.z).length() >= 0.40 + r0:
+				break
+			s0 += 0.10
+	if s1 - s0 < 0.5:
+		return
+	var k := mini(clampi(int(round(n / 0.7)), 3, 5), 1 + int((s1 - s0) / 0.45))
+	var live := 0
+	for le in _active_reach:
+		if int(le["kind"]) == REACH_RING and int(le["seq"]) == seq:
+			live += 1
+	var rim := _reach_rim(col)
+	var core := col.lerp(Color(1.0, 0.97, 0.90), 0.75)
+	var spin_move := motion.contains("hurricane") or motion.contains("giratoria") or motion.contains("spin") or motion.contains("tornado")
+	var side := d.cross(Vector3.UP)
+	side = side.normalized() if side.length_squared() > 0.0001 else Vector3.RIGHT
+	var hold := clampf(float(opts.get("hold", 0.0)), 0.0, 0.07)
+	for i in range(k - 1 if follow_up else 0, k):
+		if live >= REACH_MAX_RINGS_PER_CAST:
+			return
 		var f := float(i) / float(k - 1)
-		var sp := lerpf(s0, s1, pow(f, 0.85))
-		var life := lerpf(0.15, 0.21, f) * (1.0 + 0.3 * (mass - 1.0))
-		var alpha := lerpf(0.40, 0.55, f) * (0.8 if follow_up else 1.0)
-		var e := _take_reach_entry(false, VfxMaskForge.pressure_ring((seed + i) % VfxMaskForge.RING_VARIANTS), col, core, rim, alpha, randf_range(-PI, PI), randf_range(-0.8, 0.8))
+		var arrive := i == k - 1
+		var u := lerpf(s0, s1, pow(f, 0.9)) / n
+		var pos := _bezier2(limb, ctrl, tip, u)
+		var r := lerpf(r0, r_arr, pow(f, 0.8)) * (0.8 if follow_up else 1.0)
+		if is_finite(floor_y):
+			pos.y = maxf(pos.y, floor_y + r * 0.8)
+		var face := 2.0 * (1.0 - u) * (ctrl - limb) + 2.0 * u * (tip - ctrl)
+		if spin_move:
+			# a spinning kick: every ring (and every hit of the spin) leans the other way -> a corkscrew, not a tube
+			face = face.rotated(side, 0.30 if (i + hit_index) % 2 == 0 else -0.30)
+		else:
+			face = face.rotated(side, rng.randf_range(-0.07, 0.07)).rotated(Vector3.UP, rng.randf_range(-0.07, 0.07))
+		var nrm := _clamp_normal_pitch(_ring_normal_for_view(face, pos, cam_pos), 0.5)
+		var life := lerpf(0.11, 0.19, f) * (1.0 + 0.25 * (mass - 1.0))
+		var half_m := r * 1.30 + arc_w_m + 0.015  # quad half size: hairlines reach 1.24 r
+		var alpha := lerpf(0.45, 0.55, f) * (0.8 if follow_up else 1.0)
+		var e := _take_reach_entry(REACH_RING, col, core, rim, alpha)
 		if e.is_empty():
 			return
-		var pos := limb + d * sp
-		var size := 2.0 * lerpf(r0, r1, f) / VfxMaskForge.RING_RADIUS
-		# a few degrees of hand-made wobble so the rings never line up like a printed row of hoops
-		var wobble_axis := d.cross(Vector3.UP)
-		wobble_axis = wobble_axis.normalized() if wobble_axis.length_squared() > 0.0001 else Vector3.RIGHT
-		var face := d.rotated(wobble_axis, randf_range(-0.14, 0.14)).rotated(d.cross(wobble_axis).normalized(), randf_range(-0.10, 0.10))
-		(e["node"] as MeshInstance3D).basis = Basis(Quaternion(Vector3.UP, _ring_normal_for_view(face, pos, cam_pos)))
-		# rings on the way only widen a little; the ring arriving at the body pops open (the hit's moment)
-		var pop := smoothstep(0.6, 1.0, f)
-		_launch_reach_mark(e, pos, d * minf(0.10, 0.4 * (n - sp)), size * lerpf(0.84, 0.62, pop), size * lerpf(1.06, 1.10, pop), 0.0, life, (1.0 - sp / n) * wave_t)
+		var smat: ShaderMaterial = e["mat"]
+		smat.set_shader_parameter("ring_frac", r / half_m)
+		smat.set_shader_parameter("arc_w", arc_w_m * lerpf(0.75, 1.15, f) / half_m)  # pressure builds toward the target
+		smat.set_shader_parameter("key_w", maxf(0.016, 0.55 * arc_w_m) / half_m)
+		smat.set_shader_parameter("seed", float((seq * 7 + i * 3 + hit_index * 11) % 97))
+		smat.set_shader_parameter("roll", rng.randf() * TAU)
+		smat.set_shader_parameter("hair_alpha", 0.30 * (0.8 if follow_up else 1.0))
+		e["rot"] = Basis(Quaternion(Vector3.UP, nrm))
+		var size := 2.0 * half_m
+		if arrive:
+			_launch_reach_mark(e, pos, face.normalized() * 0.02, size * 0.80, size * 1.03, 0.0, minf(life, 0.17), 0.0, hold, 0.30, seq)
+		else:
+			_launch_reach_mark(e, pos, face.normalized() * 0.05, size * 0.88, size, 0.0, life, (1.0 - f) * 0.45 * life, 0.0, 0.0, seq)
+		live += 1
 
 
-func _play_reach_skim(limb: Vector3, tip: Vector3, col: Color, seed: int, follow_up: bool, floor_y: float, wave_t: float, cam: Camera3D) -> void:
+## Control-point offset of the ring path (fraction of the reach, + = arcs over the top), from the limb's real
+## velocity at the check; the motion style only when the limb is (nearly) still, e.g. a clap's chest socket.
+func _reach_bow(d: Vector3, up_perp: Vector3, swing: Vector3, motion: String) -> float:
+	var speed := swing.length()
+	if speed > 0.8 and swing.is_finite():
+		var vh := swing / speed
+		var bow := clampf(vh.dot(up_perp), -0.6, 0.6) * 0.45
+		if vh.dot(d) < -0.25:
+			bow = maxf(absf(bow), 0.16)  # still winding up away from the target: the strike comes over the top
+		return bow
+	if motion.contains("axe") or motion.contains("martelo") or motion.contains("slam"):
+		return 0.20
+	if motion.contains("upper") or motion.contains("launch") or motion.contains("rising"):
+		return -0.10
+	if motion.contains("hook") or motion.contains("roundhouse") or motion.contains("hurricane") or motion.contains("chapa"):
+		return 0.10
+	return 0.03
+
+
+func _bezier2(a: Vector3, c: Vector3, b: Vector3, u: float) -> Vector3:
+	var m := 1.0 - u
+	return a * (m * m) + c * (2.0 * m * u) + b * (u * u)
+
+
+## Keyline colour from the body colour: HSV value 0.30, more saturated, warm hues pushed toward red (a plain
+## multiply turns crimson / gold into muddy brown on sandstone).
+func _reach_rim(c: Color) -> Color:
+	var h := c.h
+	if h < 0.17 or h > 0.92:
+		h = fposmod(h - 0.025, 1.0)
+	return Color.from_hsv(h, clampf(c.s * 1.2 + 0.25, 0.0, 1.0), 0.30)
+
+
+func _play_reach_skim(limb: Vector3, tip: Vector3, follow_up: bool, floor_y: float, cam: Camera3D, seq: int) -> void:
+	var rng := _reach_rng
 	var flat := Vector3(tip.x - limb.x, 0.0, tip.z - limb.z)
 	var dist := flat.length()
 	flat /= dist
 	var fy := floor_y if is_finite(floor_y) else minf(limb.y, tip.y) - 0.15
 	var start := Vector3(limb.x, fy + 0.005, limb.z)
 	var flip := cam != null and flat.dot(cam.global_transform.basis.x) < 0.0
-	# sand-coloured dust a clear step LIGHTER than the floor, grit a clear step DARKER: reads on sand by value
-	var dust := Color(0.90, 0.80, 0.62).lerp(col, 0.10)
+	# sand dust a clear step LIGHTER than the floor with a darker keyline on its lit ridge only; grit clearly DARKER
+	var dust := Color(0.90, 0.80, 0.62)
 	var lit := Color(0.99, 0.94, 0.82)
-	var grit := Color(0.24, 0.16, 0.09)
-	# a dust wake: overlapping puffs every ~0.55m, growing toward the victim's feet, each drifting forward
-	var k := clampi(int(round(dist / 0.55)), 3, 7)
-	var step := (dist - 0.50) / float(k - 1)
-	for i in range(maxi(0, k - 2) if follow_up else 0, k):
+	var key := Color(0.42, 0.30, 0.17)
+	# 2-3 hollow puffs, limb side small -> victim side ~1.8x, uneven spacing, sometimes the middle one skips
+	# (a stone skipping over the floor); the foot-side puff is already half gone at the check
+	var k := clampi(int(round(dist / 1.1)), 2, 3)
+	var skip := k == 3 and rng.randf() < 0.35
+	var step := (dist - 0.65) / float(k - 1)
+	for i in range(k - 1 if follow_up else 0, k):
+		if skip and i == 1:
+			continue
 		var f := float(i) / float(k - 1)
-		var sp := lerpf(0.20, dist - 0.30, pow(f, 0.9)) + (randf_range(-0.12, 0.12) * step if i > 0 and i < k - 1 else 0.0)
-		var w := lerpf(0.42, 0.68, f) * randf_range(0.86, 1.0)  # <= 0.68m wide = 0.24m tall: under the shin line
-		var e := _take_reach_entry(true, VfxMaskForge.grit_puff((seed + i) % VfxMaskForge.PUFF_VARIANTS), dust, lit, grit, lerpf(0.46, 0.55, f) * (0.8 if follow_up else 1.0), 0.0, 0.0)
+		var sp := lerpf(0.35, dist - 0.30, f) + (rng.randf_range(-0.30, 0.30) * step if i > 0 and i < k - 1 else 0.0)
+		var w := lerpf(0.32, 0.58, f) * rng.randf_range(0.84, 1.16)
+		var life := lerpf(0.16, 0.22, f) * rng.randf_range(0.92, 1.08)
+		var e := _take_reach_entry(REACH_PUFF, dust, lit, key, 0.50 * (0.8 if follow_up else 1.0))
 		if e.is_empty():
-			return
-		(e["mat"] as ShaderMaterial).set_shader_parameter("flip_x", 1.0 if flip else 0.0)
-		_launch_reach_mark(e, start + flat * sp, flat * 0.22, w * 0.75, w, 0.015, lerpf(0.22, 0.30, f) * randf_range(0.9, 1.1), (1.0 - sp / dist) * wave_t * 1.3)
+			break
+		var smat: ShaderMaterial = e["mat"]
+		smat.set_shader_parameter("mask_tex", VfxMaskForge.grit_puff(rng.randi() % VfxMaskForge.PUFF_VARIANTS))
+		smat.set_shader_parameter("flip_x", 1.0 if flip else 0.0)
+		_launch_reach_mark(e, start + flat * sp, flat * 0.16, w * 0.80, w, 0.012, life, (1.0 - f) * 0.4 * life, 0.0, 0.0, seq)
+	# grit needles (4:1) flicked along the sweep, arcing (apex ~0.3 m) onto the victim's shins with the hit:
+	# light sand core + dark grit rim, so they read on the mid-brown floor AND on the pale wall behind it
+	var side := flat.cross(Vector3.UP)
+	for j in (3 if follow_up else rng.randi_range(7, 9)):
+		var e := _take_reach_entry(REACH_GRIT, dust, dust, COL_REACH_GRIT, 0.55)
+		if e.is_empty():
+			break
+		var p0 := start + flat * (rng.randf_range(0.30, 0.72) * dist) + side * rng.randf_range(-0.10, 0.10) + Vector3.UP * 0.04
+		e["p1"] = start + flat * (dist + rng.randf_range(-0.12, 0.10)) + side * rng.randf_range(-0.14, 0.14) + Vector3.UP * rng.randf_range(0.10, 0.30)
+		e["apex"] = rng.randf_range(0.26, 0.34)
+		e["len"] = rng.randf_range(0.11, 0.15)
+		var flight := rng.randf_range(0.14, 0.20)
+		_launch_reach_mark(e, p0, Vector3.ZERO, 1.0, 1.0, 0.0, flight, rng.randf_range(0.35, 0.70) * flight, 0.0, 0.0, seq)
 
 
 ## A ring faces its travel direction, but seen exactly side-on it would collapse into a line; tilt it toward the
@@ -1463,32 +1619,50 @@ func _ring_normal_for_view(travel: Vector3, pos: Vector3, cam_pos: Vector3) -> V
 	return -n if n.y < 0.0 else n
 
 
-func _take_reach_entry(puff: bool, mask: Texture2D, primary: Color, core: Color, rim: Color, alpha: float, spin: float, spin_speed: float) -> Dictionary:
-	var pool := _free_reach_puffs if puff else _free_reach_rings
+## |n.y| <= max_y: a reach ring always STANDS on its path, never lies flat like the floor hit-state rings.
+func _clamp_normal_pitch(n: Vector3, max_y: float) -> Vector3:
+	if absf(n.y) <= max_y:
+		return n
+	var h := Vector3(n.x, 0.0, n.z)
+	if h.length_squared() < 0.000001:
+		h = Vector3.FORWARD
+	return (h.normalized() * sqrt(1.0 - max_y * max_y) + Vector3.UP * (max_y * signf(n.y))).normalized()
+
+
+func _reach_pool(kind: int) -> Array[Dictionary]:
+	if kind == REACH_PUFF:
+		return _free_reach_puffs
+	if kind == REACH_GRIT:
+		return _free_reach_grits
+	return _free_reach_rings
+
+
+func _take_reach_entry(kind: int, primary: Color, core: Color, rim: Color, alpha: float) -> Dictionary:
+	var pool := _reach_pool(kind)
 	if pool.is_empty():
 		return {}
 	var e: Dictionary = pool.pop_back()
 	var smat: ShaderMaterial = e["mat"]
-	smat.set_shader_parameter("mask_tex", mask)
 	smat.set_shader_parameter("primary_color", primary)
 	smat.set_shader_parameter("core_color", core)
 	smat.set_shader_parameter("rim_color", rim)
 	smat.set_shader_parameter("alpha_max", clampf(alpha, 0.0, 0.55))
-	smat.set_shader_parameter("spin_angle", spin)
-	smat.set_shader_parameter("spin_speed", spin_speed)
 	smat.set_shader_parameter("progress", 0.0)
 	return e
 
 
-func _launch_reach_mark(e: Dictionary, pos: Vector3, drift: Vector3, size0: float, size1: float, rise: float, life: float, preroll: float) -> void:
+func _launch_reach_mark(e: Dictionary, pos: Vector3, drift: Vector3, size0: float, size1: float, rise: float, life: float, preroll: float, hold: float, pop: float, seq: int) -> void:
 	e["base_pos"] = pos
 	e["drift"] = drift
 	e["size0"] = size0
 	e["size1"] = size1
 	e["rise"] = rise
-	e["duration"] = maxf(0.08, life)
-	e["elapsed"] = clampf(preroll, -0.2, life * 0.6)
-	_pose_reach_mark(e)
+	e["pop"] = pop
+	e["hold"] = hold
+	e["seq"] = seq
+	e["duration"] = maxf(0.06, life)
+	e["elapsed"] = clampf(preroll, -0.2, life * 0.8)
+	_pose_reach_mark(e, Vector3.INF)
 	_active_reach.append(e)
 
 
@@ -1778,12 +1952,15 @@ func _build_shared_meshes() -> void:
 	_spark_needle_mesh.cap_top = false
 	_spark_needle_mesh.cap_bottom = false
 
-	# Fine low-poly sand grain pebble (strictly small, zero opaque dust cloud!)
-	_sand_grain_mesh = SphereMesh.new()
-	_sand_grain_mesh.radius = 0.026
-	_sand_grain_mesh.height = 0.044
-	_sand_grain_mesh.radial_segments = 5
-	_sand_grain_mesh.rings = 3
+	# Fine grit needle (3.5:1, tapered, flown head-first along its velocity): reads as kicked sand, never as beads
+	_sand_grain_mesh = CylinderMesh.new()
+	_sand_grain_mesh.top_radius = 0.0
+	_sand_grain_mesh.bottom_radius = 0.011
+	_sand_grain_mesh.height = 0.078
+	_sand_grain_mesh.radial_segments = 4
+	_sand_grain_mesh.rings = 1
+	_sand_grain_mesh.cap_top = false
+	_sand_grain_mesh.cap_bottom = false
 
 
 func _make_mesh_node(node_name: String, mesh_res: Mesh, mat: Material) -> MeshInstance3D:
@@ -1873,6 +2050,7 @@ func _create_sand_fan_entry(idx: int) -> Dictionary:
 	pm.damping_max = 2.6
 	pm.scale_min = 0.65
 	pm.scale_max = 1.15
+	pm.particle_flag_align_y = true
 
 	var grad := Gradient.new()
 	grad.set_color(0, Color(1.0, 1.0, 1.0, 0.92))
@@ -1959,15 +2137,18 @@ func _create_air_streak_entry(idx: int) -> Dictionary:
 	return {"node": mi, "mat": smat, "elapsed": 0.0, "duration": 0.22, "base_pos": PARK_POS, "travel_vec": Vector3(0.0, 0.85, 0.0)}
 
 
-func _create_reach_entry(idx: int, puff: bool) -> Dictionary:
+func _create_reach_entry(idx: int, kind: int) -> Dictionary:
 	var smat := ShaderMaterial.new()
 	smat.shader = SHADER_REACH_PRESSURE
-	smat.set_shader_parameter("billboard_mode", 1.0 if puff else 0.0)
-	smat.set_shader_parameter("erode_from", 0.40)
-	var mi := _make_mesh_node(("ReachGritPuff_%d" if puff else "ReachPressureRing_%d") % idx, _unit_quad if puff else _unit_plane, smat)
+	smat.set_shader_parameter("mode", kind)
+	smat.set_shader_parameter("billboard_mode", 1.0 if kind == REACH_PUFF else 0.0)
+	smat.set_shader_parameter("erode_from", 0.70 if kind == REACH_GRIT else 0.22)
+	var names := ["ReachPressureRing_%d", "ReachGritPuff_%d", "ReachGritNeedle_%d"]
+	var mi := _make_mesh_node(str(names[kind]) % idx, _unit_plane if kind == REACH_RING else _unit_quad, smat)
 	return {
-		"node": mi, "mat": smat, "puff": puff, "elapsed": 0.0, "duration": 0.2,
-		"base_pos": PARK_POS, "drift": Vector3.ZERO, "size0": 0.3, "size1": 0.4, "rise": 0.0,
+		"node": mi, "mat": smat, "kind": kind, "elapsed": 0.0, "duration": 0.2, "hold": 0.0, "seq": -1,
+		"base_pos": PARK_POS, "drift": Vector3.ZERO, "size0": 0.3, "size1": 0.4, "rise": 0.0, "pop": 0.0,
+		"rot": Basis.IDENTITY, "p1": Vector3.ZERO, "apex": 0.0, "len": 0.06,
 	}
 
 
@@ -2038,7 +2219,7 @@ func _begin_pso_warmup() -> void:
 	_pso_warmup_frames_left = 2
 	var warm_p := Vector3(0.0, -40.0, 0.0)
 	var warm_s := Vector3.ONE * 0.001
-	for arr in [_free_hit_cards, _free_rings, _free_craters, _free_dust_rings, _free_air_streaks, _free_otg_rings, _free_reach_rings, _free_reach_puffs]:
+	for arr in [_free_hit_cards, _free_rings, _free_craters, _free_dust_rings, _free_air_streaks, _free_otg_rings, _free_reach_rings, _free_reach_puffs, _free_reach_grits]:
 		if not (arr as Array).is_empty():
 			var mi: MeshInstance3D = (arr as Array)[0]["node"]
 			_set_node_pos(mi, warm_p)
@@ -2057,7 +2238,7 @@ func _begin_pso_warmup() -> void:
 
 
 func _end_pso_warmup() -> void:
-	for arr in [_free_hit_cards, _free_rings, _free_craters, _free_dust_rings, _free_air_streaks, _free_otg_rings, _free_reach_rings, _free_reach_puffs]:
+	for arr in [_free_hit_cards, _free_rings, _free_craters, _free_dust_rings, _free_air_streaks, _free_otg_rings, _free_reach_rings, _free_reach_puffs, _free_reach_grits]:
 		if not (arr as Array).is_empty():
 			var mi: MeshInstance3D = (arr as Array)[0]["node"]
 			mi.visible = false
