@@ -89,7 +89,6 @@ static var _martial_whip_ribbon_cache: ArrayMesh = null
 static var _hit_confirm_cross_cache: ArrayMesh = null
 static var _guard_hex_ring_cache: TorusMesh = null
 static var _guard_break_shard_cache: ArrayMesh = null
-static var _dust_wisp_tex_cache: Texture2D = null
 static var _prim_mesh_cache: Dictionary = {}
 static var _static_mat_cache: Dictionary = {}
 static var _template_shader_cache: Dictionary = {}
@@ -104,8 +103,6 @@ const GUARD_CONFIRM_CHALK := Color(0.9098, 0.9294, 0.9490, 1.0)      # #E8EDF2
 const GUARD_CONFIRM_STEEL := Color(0.4157, 0.5098, 0.6078, 1.0)      # #6A829B
 const BOUNCE_RING_TERRACOTTA := Color(0.7843, 0.4784, 0.2431, 1.0)   # #C87A3E
 const BOUNCE_RING_IVORY := Color(0.9176, 0.8784, 0.8157, 1.0)        # #EAE0D0
-const DUST_SANDSTONE_TAUPE := Color(0.6588, 0.6196, 0.5569, 1.0)     # #A89E8E
-const DUST_STREAK_IVORY := Color(0.7686, 0.7255, 0.6549, 1.0)        # #C4B9A7
 
 static var _pool_janitor: _VfxPoolJanitor = null
 static var _pool_burst: Array[Dictionary] = []
@@ -186,7 +183,7 @@ static func cleanup_pools(from_tree_exit: bool = false) -> void:
 	_free_pool_list(_pool_hit_sparks, "root", from_tree_exit)
 	_free_pool_list(_pool_ring, "mi", from_tree_exit)
 	_free_pool_list(_pool_slash, "root", from_tree_exit)
-	_free_pool_list(_pool_dust, "root", from_tree_exit)
+	_free_pool_list(_pool_dust, "puff", from_tree_exit)
 	_free_pool_list(_pool_afterimage, "mi", from_tree_exit)
 	_free_pool_list(_pool_dash_ghost, "root", from_tree_exit)
 	_free_pool_list(_pool_telegraph, "mi", from_tree_exit)
@@ -384,7 +381,6 @@ static func prewarm(parent: Node) -> void:
 	var _hc := _get_hit_confirm_cross_mesh()
 	var _gh := _get_guard_hex_ring_mesh()
 	var _gbs := _get_guard_break_hex_shard_mesh()
-	var _dw := _get_soft_dust_wisp_tex()
 	var _hr := _get_helix_ribbon_mesh()
 	var _fp := _get_flame_plume_mesh()
 	var _tf := _get_tornado_funnel_mesh()
@@ -1794,81 +1790,10 @@ static func spawn_directional_impact(
 	if is_heavy or is_guard_broken:
 		spawn_shockwave_ring(parent, hit_pos, col, 0.38 if is_guard_broken else 0.30, 3.6 if is_guard_broken else 2.8, 0.22, hd)
 
-static func _get_soft_dust_wisp_tex() -> Texture2D:
-	if _dust_wisp_tex_cache != null:
-		return _dust_wisp_tex_cache
-	var sz := 64
-	var img := Image.create(sz, sz, false, Image.FORMAT_RGBA8)
-	for py in sz:
-		var ny := ((float(py) + 0.5) / float(sz) - 0.5) * 2.0
-		for px in sz:
-			var nx := ((float(px) + 0.5) / float(sz) - 0.5) * 2.0
-			# Tapered elongated wisp feather along local Z/Y with guaranteed 0.0 alpha before quad border
-			var ell_r := sqrt(nx * nx * 1.45 + ny * ny * 0.92)
-			var outer_fade := 1.0 - smoothstep(0.28, 0.92, ell_r)
-			var crescent := smoothstep(-0.65, 0.35, ny) * (1.0 - smoothstep(0.45, 0.92, absf(ny)))
-			var wisp_a := clampf(outer_fade * (0.52 + 0.48 * crescent), 0.0, 1.0)
-			img.set_pixel(px, py, Color(1.0, 1.0, 1.0, wisp_a * wisp_a))
-	img.generate_mipmaps()
-	_dust_wisp_tex_cache = ImageTexture.create_from_image(img)
-	return _dust_wisp_tex_cache
-
 static func _create_dust_entry() -> Dictionary:
-	var root := Node3D.new()
-	root.name = "FlatRadialDustWisp"
-
-	# 1) Ground-parallel soft-feathered QuadMesh wisp card (0% SphereMesh, 0% pole normal shading!)
-	var card_mat := StandardMaterial3D.new()
-	card_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	card_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	card_mat.blend_mode = BaseMaterial3D.BLEND_MODE_MIX
-	card_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
-	card_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	card_mat.emission_enabled = false
-	card_mat.render_priority = 1
-	card_mat.albedo_texture = _get_soft_dust_wisp_tex()
-	card_mat.albedo_color = Color(DUST_SANDSTONE_TAUPE.r, DUST_SANDSTONE_TAUPE.g, DUST_SANDSTONE_TAUPE.b, 0.34)
-	var card := _make_vfx_mesh(_get_unit_quad(), card_mat)
-	card.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
-	root.add_child(card)
-
-	# 2) Slender razor-tapered radial dust streak (0.22..0.42m along floor, warm sandstone-ivory, alpha <= 0.42)
-	var streak_mat := _make_non_neon_hit_mat(DUST_STREAK_IVORY, 0.38, 1, 1.00)
-	var streak_piv := Node3D.new()
-	streak_piv.position = Vector3(0.0, 0.012, 0.0)
-	var streak := _make_vfx_mesh(_get_spark_streak_mesh(), streak_mat)
-	streak.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
-	streak_piv.add_child(streak)
-	root.add_child(streak_piv)
-
-	return {
-		"root": root,
-		"card": card,
-		"card_mat": card_mat,
-		"streak_piv": streak_piv,
-		"streak": streak,
-		"streak_mat": streak_mat,
-		"card_a0": 0.34,
-		"streak_a0": 0.38,
-		"card_w0": 0.14,
-		"card_w1": 0.28,
-		"streak_len0": 0.30,
-		"streak_w0": 0.72,
-	}
-
-static func _tick_dust_wisp(v: float, entry: Dictionary) -> void:
-	var ease_out := 1.0 - pow(1.0 - v, 2.6)
-	var cw := lerpf(float(entry["card_w0"]), float(entry["card_w1"]), ease_out)
-	var card: MeshInstance3D = entry["card"]
-	card.scale = Vector3(cw * 0.72, cw * 1.18, 1.0)
-	var fade := 1.0 - smoothstep(0.18, 1.0, v)
-	(entry["card_mat"] as StandardMaterial3D).albedo_color.a = minf(0.42, float(entry["card_a0"]) * fade)
-
-	var slen := lerpf(float(entry["streak_len0"]), float(entry["streak_len0"]) * 0.34, v)
-	var sw := lerpf(float(entry["streak_w0"]), float(entry["streak_w0"]) * 0.22, v)
-	var streak: MeshInstance3D = entry["streak"]
-	streak.scale = Vector3(sw, slen, sw)
-	(entry["streak_mat"] as StandardMaterial3D).albedo_color.a = minf(0.42, float(entry["streak_a0"]) * (1.0 - smoothstep(0.14, 0.94, v)))
+	var mat := _make_cel_smoke_mat(Color(0.78, 0.74, 0.68), Color(0.44, 0.43, 0.48), Color(0.84, 0.81, 0.76), 0.06)
+	var puff := _make_vfx_mesh(_get_unit_sphere(), mat)
+	return { "puff": puff, "mat": mat }
 
 static func spawn_dust(parent: Node, world_pos: Vector3, count: int = 3) -> void:
 	if not VfxQualityFlags.is_enabled("ENABLE_ANIME_CEL_DUST", VfxQualityFlags.ENABLE_ANIME_CEL_DUST):
@@ -1876,52 +1801,36 @@ static func spawn_dust(parent: Node, world_pos: Vector3, count: int = 3) -> void
 	if parent == null or not is_instance_valid(parent):
 		return
 	_ensure_pool_janitor(parent)
-	var wisp_cnt := clampi(count, 1, 6)
-	var base_ang := randf() * TAU
-	var floor_y := maxf(world_pos.y, 0.0)
-	for i in wisp_cnt:
-		var entry: Dictionary = _pop_pool_entry(_pool_dust, "root", Callable(VfxHelper, "_create_dust_entry"))
-		var root: Node3D = entry["root"]
-		var card_mat: StandardMaterial3D = entry["card_mat"]
-		var streak_mat: StandardMaterial3D = entry["streak_mat"]
+	# #10 Fighting-Game Restraint: cap to <=3 small low-altitude perimeter puffs (center 0.48m clear, Y<=0.22m)
+	# so opaque dust spheres NEVER obscure fighter stances, bounces, or downed silhouettes!
+	var eff_cnt := clampi(count, 1, 3)
+	for i in eff_cnt:
+		var entry: Dictionary = _pop_pool_entry(_pool_dust, "puff", Callable(VfxHelper, "_create_dust_entry"))
+		var puff: MeshInstance3D = entry["puff"]
+		var mat: ShaderMaterial = entry["mat"]
+		mat.set_shader_parameter("lit_color", Color(0.82, 0.79, 0.74))
+		mat.set_shader_parameter("shadow_color", Color(0.56, 0.55, 0.60))
+		mat.set_shader_parameter("rim_color", Color(0.88, 0.85, 0.80))
+		mat.set_shader_parameter("dissolve", 0.36)
+		mat.set_shader_parameter("wobble", 0.04)
 
-		var card_a0 := randf_range(0.26, 0.36)
-		var streak_a0 := randf_range(0.32, 0.40)
-		var card_w0 := randf_range(0.13, 0.18)
-		var card_w1 := randf_range(0.24, 0.34)
-		var streak_len0 := randf_range(0.24, 0.40)
-		var streak_w0 := randf_range(0.62, 0.84)
-		entry["card_a0"] = card_a0
-		entry["streak_a0"] = streak_a0
-		entry["card_w0"] = card_w0
-		entry["card_w1"] = card_w1
-		entry["streak_len0"] = streak_len0
-		entry["streak_w0"] = streak_w0
+		var rad := randf_range(0.085, 0.135)
+		_attach_or_show_pooled(puff, parent, entry)
+		var ang := (TAU * float(i) / float(eff_cnt)) + randf_range(-0.35, 0.35)
+		var r_out := randf_range(0.48, 0.72)
+		var off := Vector3(cos(ang) * r_out, randf_range(0.04, 0.09), sin(ang) * r_out)
+		puff.global_position = world_pos + off
+		puff.rotation = Vector3(randf() * TAU, randf() * TAU, randf() * TAU)
+		puff.scale = Vector3.ONE * (0.48 * rad)
 
-		card_mat.albedo_color = Color(DUST_SANDSTONE_TAUPE.r, DUST_SANDSTONE_TAUPE.g, DUST_SANDSTONE_TAUPE.b, card_a0)
-		streak_mat.albedo_color = Color(DUST_STREAK_IVORY.r, DUST_STREAK_IVORY.g, DUST_STREAK_IVORY.b, streak_a0)
-
-		var ang := base_ang + (TAU * float(i) / float(wisp_cnt)) + randf_range(-0.24, 0.24)
-		var rad_dir := Vector3(cos(ang), 0.0, sin(ang))
-		var start_r := randf_range(0.12, 0.24)
-		var end_r := start_r + randf_range(0.34, 0.56)
-		var start_y := floor_y + randf_range(0.042, 0.062)
-		var end_y := floor_y + randf_range(0.060, 0.094)
-
-		_attach_or_show_pooled(root, parent, entry)
-		root.global_position = Vector3(world_pos.x, start_y, world_pos.z) + rad_dir * start_r
-		root.rotation = Vector3.ZERO
-		root.scale = Vector3.ONE
-		root.look_at(root.global_position + rad_dir, Vector3.UP)
-		_tick_dust_wisp(0.0, entry)
-
-		var dur := randf_range(0.20, 0.28)
-		var tw := root.create_tween()
+		var dur := randf_range(0.22, 0.28)
+		var tw := puff.create_tween()
 		entry["_tw"] = tw
 		tw.set_parallel(true)
-		tw.tween_property(root, "global_position", Vector3(world_pos.x, end_y, world_pos.z) + rad_dir * end_r, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		tw.tween_method(Callable(VfxHelper, "_tick_dust_wisp").bind(entry), 0.0, 1.0, dur)
-		tw.chain().tween_callback(Callable(VfxHelper, "_recycle_parked_entry").bind(root, _pool_dust, entry, 24))
+		tw.tween_property(puff, "global_position", puff.global_position + Vector3(cos(ang) * 0.32, randf_range(0.06, 0.12), sin(ang) * 0.32), dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(puff, "scale", Vector3.ONE * (randf_range(1.20, 1.45) * rad), dur).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		tw.tween_method(func(v: float) -> void: mat.set_shader_parameter("dissolve", v), 0.36, 1.0, dur)
+		tw.chain().tween_callback(Callable(VfxHelper, "_recycle_parked_entry").bind(puff, _pool_dust, entry, 24))
 
 static func spawn_damage_popup(parent: Node, world_pos: Vector3, text: String, color: Color = Color(1.0, 0.92, 0.25)) -> void:
 	if not VfxQualityFlags.is_enabled("ENABLE_COMBAT_TEXT_POPUPS", VfxQualityFlags.ENABLE_COMBAT_TEXT_POPUPS):
@@ -2204,53 +2113,39 @@ static func spawn_anime_impact_frame(
 			_impact_overlay_rect.visible = false
 	)
 
-static func spawn_foot_dust(parent: Node, world_pos: Vector3, color: Color = DUST_SANDSTONE_TAUPE) -> void:
+static func spawn_foot_dust(parent: Node, world_pos: Vector3, color: Color = Color(0.84, 0.82, 0.78)) -> void:
 	if not VfxQualityFlags.is_enabled("ENABLE_ANIME_CEL_DUST", VfxQualityFlags.ENABLE_ANIME_CEL_DUST):
 		return
 	if parent == null or not is_instance_valid(parent):
 		return
 	_ensure_pool_janitor(parent)
-	var safe_c := sanitize_hit_confirm_color(color).lerp(DUST_SANDSTONE_TAUPE, 0.72)
-	var streak_c := safe_c.lerp(DUST_STREAK_IVORY, 0.55)
-	var base_ang := randf() * TAU
-	var floor_y := maxf(world_pos.y - 0.08, 0.0)
-	for i in 2:
-		var entry: Dictionary = _pop_pool_entry(_pool_dust, "root", Callable(VfxHelper, "_create_dust_entry"))
-		var root: Node3D = entry["root"]
-		var card_mat: StandardMaterial3D = entry["card_mat"]
-		var streak_mat: StandardMaterial3D = entry["streak_mat"]
+	# #10 Fighting-Game Restraint: ultra-subtle flat micro foot scuff (<= 0.14m, alpha <= 0.25, zero opaque white eggs!)
+	var lit_c := color.lerp(Color(0.86, 0.84, 0.80), 0.55)
+	var shad_c := color.darkened(0.34)
+	var entry: Dictionary = _pop_pool_entry(_pool_dust, "puff", Callable(VfxHelper, "_create_dust_entry"))
+	var mesh_inst: MeshInstance3D = entry["puff"]
+	var mat: ShaderMaterial = entry["mat"]
+	mat.set_shader_parameter("lit_color", lit_c)
+	mat.set_shader_parameter("shadow_color", shad_c)
+	mat.set_shader_parameter("rim_color", lit_c.lightened(0.08))
+	mat.set_shader_parameter("dissolve", 0.68)
+	mat.set_shader_parameter("wobble", 0.025)
 
-		var card_a0 := 0.30 if i == 0 else 0.24
-		var streak_a0 := 0.34 if i == 0 else 0.28
-		entry["card_a0"] = card_a0
-		entry["streak_a0"] = streak_a0
-		entry["card_w0"] = 0.12 if i == 0 else 0.10
-		entry["card_w1"] = 0.24 if i == 0 else 0.20
-		entry["streak_len0"] = 0.26 if i == 0 else 0.22
-		entry["streak_w0"] = 0.62 if i == 0 else 0.52
+	var r := 0.085
+	_attach_or_show_pooled(mesh_inst, parent, entry)
+	var off := Vector3(randf_range(-0.14, 0.14), 0.03, randf_range(-0.14, 0.14))
+	mesh_inst.global_position = world_pos + off
+	mesh_inst.rotation = Vector3(randf() * TAU, randf() * TAU, randf() * TAU)
+	mesh_inst.scale = Vector3(0.75 * r, 0.34 * r, 0.75 * r)
 
-		card_mat.albedo_color = Color(safe_c.r, safe_c.g, safe_c.b, card_a0)
-		streak_mat.albedo_color = Color(streak_c.r, streak_c.g, streak_c.b, streak_a0)
-
-		var ang := base_ang + float(i) * PI + randf_range(-0.40, 0.40)
-		var rad_dir := Vector3(cos(ang), 0.0, sin(ang))
-		var start_r := 0.06 if i == 0 else 0.12
-		var end_r := start_r + (0.24 if i == 0 else 0.30)
-
-		_attach_or_show_pooled(root, parent, entry)
-		root.global_position = Vector3(world_pos.x, floor_y + 0.045, world_pos.z) + rad_dir * start_r
-		root.rotation = Vector3.ZERO
-		root.scale = Vector3.ONE
-		root.look_at(root.global_position + rad_dir, Vector3.UP)
-		_tick_dust_wisp(0.0, entry)
-
-		var dur := 0.20 if i == 0 else 0.17
-		var tween := root.create_tween()
-		entry["_tw"] = tween
-		tween.set_parallel(true)
-		tween.tween_property(root, "global_position", Vector3(world_pos.x, floor_y + 0.075, world_pos.z) + rad_dir * end_r, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		tween.tween_method(Callable(VfxHelper, "_tick_dust_wisp").bind(entry), 0.0, 1.0, dur)
-		tween.chain().tween_callback(Callable(VfxHelper, "_recycle_parked_entry").bind(root, _pool_dust, entry, 24))
+	var dur := 0.16
+	var tween := mesh_inst.create_tween()
+	entry["_tw"] = tween
+	tween.set_parallel(true)
+	tween.tween_property(mesh_inst, "global_position", mesh_inst.global_position + Vector3(off.x * 0.9, 0.06, off.z * 0.9), dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(mesh_inst, "scale", Vector3(1.50 * r, 0.42 * r, 1.50 * r), dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_method(func(v: float) -> void: mat.set_shader_parameter("dissolve", v), 0.68, 1.0, dur)
+	tween.chain().tween_callback(Callable(VfxHelper, "_recycle_parked_entry").bind(mesh_inst, _pool_dust, entry, 24))
 
 static func spawn_floating_text(parent: Node, world_pos: Vector3, text: String, color: Color = Color(1.0, 0.3, 0.2), duration: float = 1.35) -> void:
 	if not VfxQualityFlags.is_enabled("ENABLE_COMBAT_TEXT_POPUPS", VfxQualityFlags.ENABLE_COMBAT_TEXT_POPUPS):

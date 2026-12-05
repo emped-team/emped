@@ -1019,7 +1019,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("jump", false):
 		try_jump()
-	elif event.is_action_pressed("aim", false):
+	elif InputMap.has_action("aim") and event.is_action_pressed("aim", false):  # no "aim" action in project.godot yet
 		if _xc_pending_key != "":
 			_xc_pending_aim = true
 		elif state == State.ATTACK and _attack_elapsed <= 0.042 and _special_mode == "" and _has_ground_below(0.38):
