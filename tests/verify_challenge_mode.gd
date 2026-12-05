@@ -596,6 +596,12 @@ func _run_all() -> void:
 		if not FighterBase._RIG_MORPH_FORBIDDEN_IP_TOKENS.has(req_t):
 			token_list_ok = false
 			ip_leaks.append("missing_token:%s" % req_t)
+	# The leak scanner below iterates this same list, so a silently shortened list blinds it (d7be20d cut it from 135 to 62 tokens).
+	# Guard the list size instead of duplicating blocked names here.
+	const MIN_FORBIDDEN_TOKENS := 135
+	if FighterBase._RIG_MORPH_FORBIDDEN_IP_TOKENS.size() < MIN_FORBIDDEN_TOKENS:
+		token_list_ok = false
+		ip_leaks.append("token_list_shrunk:%d<%d" % [FighterBase._RIG_MORPH_FORBIDDEN_IP_TOKENS.size(), MIN_FORBIDDEN_TOKENS])
 
 	var scan_text := func(ctx_tag: String, txt: String) -> void:
 		if txt.strip_edges() == "":
