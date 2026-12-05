@@ -54,6 +54,7 @@ var _pred_prev_combo_step: int = 0
 var _pred_prev_is_finisher: bool = false
 var _pred_last_was_cx: bool = false
 var _pred_buffered_kind: String = ""
+var _pred_queued_x_after_c: bool = false  # guest mirror of FighterBase._queued_x_after_c (fast C,C,X)
 var _guest_x_hold_active: bool = false
 var _guest_x_hold_elapsed: float = 0.0
 var _guest_x_charge_sent: bool = false
@@ -131,6 +132,7 @@ func _clear_combat_timers() -> void:
 	_pred_prev_is_finisher = false
 	_pred_last_was_cx = false
 	_pred_buffered_kind = ""
+	_pred_queued_x_after_c = false
 	_guest_x_hold_active = false
 	_guest_x_hold_elapsed = 0.0
 	_guest_x_charge_sent = false
@@ -200,6 +202,7 @@ func touch_press_weak() -> void:
 				_start_client_predicted_attack("c")
 			else:
 				_pred_buffered_kind = "c"
+				_pred_queued_x_after_c = false
 		else:
 			_start_client_predicted_attack("c")
 			_queue_net_act("c")
@@ -679,6 +682,7 @@ func apply_net_snapshot(d: Dictionary) -> void:
 		_pred_combo_reset_timer = 0.0
 		_pred_last_was_cx = false
 		_pred_buffered_kind = ""
+		_pred_queued_x_after_c = false
 		_guest_x_hold_active = false
 		_guest_x_charge_sent = false
 		_pred_vel_y = velocity.y
@@ -785,6 +789,7 @@ func _trigger_xc_chord() -> void:
 		_pred_is_finisher = _pred_prev_is_finisher
 		_pred_last_was_cx = false
 		_pred_buffered_kind = ""
+		_pred_queued_x_after_c = false
 		_guest_x_hold_active = false
 		_guest_x_charge_sent = false
 		if _is_aim_held() or not _is_client_grounded() or state in [State.DASH, State.BRAKE]:
@@ -945,6 +950,7 @@ func _unhandled_input(event: InputEvent) -> void:
 					_start_client_predicted_attack("c")
 				else:
 					_pred_buffered_kind = "c"
+					_pred_queued_x_after_c = false
 			else:
 				if _xc_pending_key == "c":
 					_flush_xc_pending(false)
@@ -970,6 +976,13 @@ func _unhandled_input(event: InputEvent) -> void:
 				if body_morph_id != "" and _pred_combo_kind == "c":
 					var allowed_u: Array = style_cfg.get("cx_allowed_steps", [1]) as Array
 					if not (_pred_combo_step in allowed_u):
+						# Fast C,C,X: the 2nd C is still buffered, so judge against it (step + 1). Send X to the Host
+						# (its try_strong_attack queues it behind that C) and replay it locally once the C starts.
+						if _pred_buffered_kind == "c" and ((_pred_combo_step + 1) in allowed_u):
+							_xc_pending_key = ""
+							_xc_pending_timer = 0.0
+							_queue_net_act("x")
+							_pred_queued_x_after_c = true
 						return
 				_xc_pending_key = ""
 				_xc_pending_timer = 0.0
@@ -1127,14 +1140,19 @@ func _process_online_joiner_prediction(delta: float) -> void:
 						_spawn_puppet_attack_swing_fx()
 				if _pred_buffered_kind != "" and _pred_attack_elapsed >= _pred_min_chain_cancel_sec():
 					var bk := _pred_buffered_kind
+					var carry_x_pred := (_pred_queued_x_after_c and bk == "c")
 					_pred_buffered_kind = ""
+					_pred_queued_x_after_c = false
 					_start_client_predicted_attack(bk)
+					if carry_x_pred and state == State.ATTACK and _pred_combo_kind == "c" and (_pred_combo_step in (style_cfg.get("cx_allowed_steps", [1]) as Array)):
+						_pred_buffered_kind = "x"
 				elif _pred_attack_elapsed >= _pred_attack_dur:
 					state = State.MOVE if is_moving else State.IDLE
 					_attack_phase = ""
 					_active_move = {}
 					_pred_is_finisher = false
 					_pred_buffered_kind = ""
+					_pred_queued_x_after_c = false
 					_puppet_swing_fx_done = false
 					anim_atk_prog = 0.0
 					anim_phase_prog = 0.0

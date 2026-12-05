@@ -263,6 +263,8 @@ var _jw_after_dc_timer: float = 0.0
 var _jw_cmd_grab_bounced_timer: float = 0.0
 var _is_chain_finisher_attack: bool = false
 var _queued_extra_c: bool = false
+# Fast C,C,X: X pressed while the 2nd C still waits in the 1-slot buffer. Re-armed as a buffered X once that C starts.
+var _queued_x_after_c: bool = false
 var _last_c_step_elapsed: float = 99.0
 var _c_neutral_elapsed: float = 99.0
 var _line_pierce_hit_any: bool = false
@@ -2288,6 +2290,7 @@ func _clear_combat_timers() -> void:
 	_jw_cmd_grab_bounced_timer = 0.0
 	_is_chain_finisher_attack = false
 	_queued_extra_c = false
+	_queued_x_after_c = false
 	_last_c_step_elapsed = 99.0
 	_c_neutral_elapsed = 99.0
 	_active_move = {}
@@ -2330,6 +2333,7 @@ func _clear_combat_timers() -> void:
 	_buffer_timer = 0.0
 	_buffered_just_frame = false
 	_queued_extra_c = false
+	_queued_x_after_c = false
 	_just_frame_hit_elapsed = -1.0
 	_bounce_hit_landed_elapsed = -1.0
 	_is_manual_v_air_chase = false
@@ -2821,6 +2825,7 @@ func _force_recover_to_idle(reason: String = "") -> void:
 	_buffer_timer = 0.0
 	_buffered_just_frame = false
 	_queued_extra_c = false
+	_queued_x_after_c = false
 	_just_frame_hit_elapsed = -1.0
 	_bounce_hit_landed_elapsed = -1.0
 	_is_manual_v_air_chase = false
@@ -2982,6 +2987,7 @@ func _physics_process(delta: float) -> void:
 			_buffer_timer = 0.0
 			_buffered_input = ""
 			_buffered_just_frame = false
+			_queued_x_after_c = false
 
 	# Ring-Out detection
 	if global_position.y < ArenaBuilder.RING_OUT_Y:
@@ -5419,6 +5425,7 @@ func try_air_jump_cancel_ext() -> bool:
 	_buffer_timer = 0.0
 	_buffered_just_frame = false
 	_queued_extra_c = false
+	_queued_x_after_c = false
 	state = State.MOVE
 
 	var to_f := target.global_position - global_position
@@ -5804,6 +5811,7 @@ func try_weak_attack() -> void:
 		else:
 			if _buffered_input == "c" and body_morph_id != "" and _combo_kind == "c" and _combo_step == 1 and _get_c_combo_chain().size() >= 3:
 				_queued_extra_c = true
+			_queued_x_after_c = false  # a later C overrides a pending X (last input wins, like the 1-slot buffer)
 			_buffered_input = "c"
 			_buffer_timer = maxf(INPUT_BUFFER_GENEROUS, 0.48)
 			_buffered_just_frame = _is_just_frame_window_open()
@@ -5964,6 +5972,13 @@ func try_strong_attack() -> void:
 		var cur_mv_id := str(_active_move.get("id", ""))
 		if not allow_bounce_cancel_x and body_morph_id != "" and not _is_airborne_now() and (cur_mv_id in ["c1", "c2", "c3"] or (_special_mode == "dash_attack" and cur_mv_id == "d_c")):
 			if not _can_trigger_cx_branch_now():
+				# Fast C,C,X: the 2nd C is still waiting in the buffer behind this C, so judge C->C->X against
+				# that buffered C (step + 1) and fire X right after it starts instead of silently dropping X.
+				# Cancel windows are untouched: the X still has to wait for the buffered C's own chain-cancel point.
+				if _buffered_input == "c" and not _queued_extra_c and cur_mv_id in ["c1", "c2", "c3"] and _combo_kind == "c" and _combo_reset_timer > 0.0:
+					var cx_steps: Array = style_cfg.get("cx_allowed_steps", [1])
+					if (_combo_step + 1) in cx_steps:
+						_queued_x_after_c = true
 				return
 		if _can_chain_cancel_now("x") or _can_bounce_followup_cancel_now():
 			var hit_just := _is_just_frame_window_open()
@@ -7201,6 +7216,7 @@ func _begin_attack_state() -> void:
 	_buffer_timer = 0.0
 	_buffered_just_frame = false
 	_queued_extra_c = false
+	_queued_x_after_c = false
 	_just_frame_hit_elapsed = -1.0
 	_bounce_hit_landed_elapsed = -1.0
 	_just_frame_hit_bonus_consumed = false
@@ -7861,6 +7877,7 @@ func _process_attack(delta: float) -> void:
 		_is_chain_finisher_attack = false
 		if was_fin:
 			_queued_extra_c = false
+			_queued_x_after_c = false
 			if _buffered_input in ["c", "x"]:
 				_buffered_input = ""
 				_buffer_timer = 0.0
@@ -7881,12 +7898,14 @@ func _dispatch_buffered_input(is_special_cancel: bool) -> void:
 	var next_in := _buffered_input
 	var was_buffered_jf := _buffered_just_frame
 	var carry_extra_c := (_queued_extra_c and next_in == "c")
+	var carry_x_after_c := (_queued_x_after_c and next_in == "c")
 	var was_bounce_cancel_disp := _can_bounce_followup_cancel_now()
 	var was_finisher_disp := bool(_active_move.get("chain_finisher", false)) or _is_chain_finisher_attack
 	_buffered_input = ""
 	_buffer_timer = 0.0
 	_buffered_just_frame = false
 	_queued_extra_c = false
+	_queued_x_after_c = false
 	_bounce_hit_landed_elapsed = -1.0
 	if was_bounce_cancel_disp and next_in in ["c", "x"] and (was_finisher_disp or next_in != _combo_kind):
 		_combo_kind = ""
@@ -7915,6 +7934,11 @@ func _dispatch_buffered_input(is_special_cancel: bool) -> void:
 			if carry_extra_c and state == State.ATTACK and not _is_chain_finisher_attack and not bool(_active_move.get("chain_finisher", false)):
 				_buffered_input = "c"
 				_buffer_timer = 0.48
+			elif carry_x_after_c and state == State.ATTACK and _can_trigger_cx_branch_now():
+				# The queued X now sees the C it was meant to follow; it fires at this C's normal chain-cancel point.
+				_buffered_input = "x"
+				_buffer_timer = maxf(INPUT_BUFFER_GENEROUS, 0.44)
+				_buffered_just_frame = false
 		"x":
 			try_strong_attack()
 		"aim_c":
