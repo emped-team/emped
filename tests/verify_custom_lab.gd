@@ -1,6 +1,7 @@
 extends SceneTree
 
 const CUSTOM_LAB := preload("res://scripts/custom_fighter_lab.gd")
+const BODY_MORPH := preload("res://scripts/body_morph_data.gd")
 
 var _passed := 0
 var _failed := 0
@@ -255,7 +256,7 @@ func _run_all() -> void:
 		await _step(30)
 		_assert(enemy.hp < hp_zxc0, "skill_zxc_hits_%s" % pid, "before=%.1f after=%.1f" % [hp_zxc0, enemy.hp])
 
-	# 6) Verify UI Custom Lab Overlay bounds + Deploy -> HQ & 1v1 Duel -> Restore 19-Mercenary mode
+	# 6) Verify UI Custom Lab Overlay bounds + Deploy -> HQ & 1v1 Duel -> Clear back to the 3-body fighter
 	main.hud.toggle_custom_lab()
 	await process_frame
 	await process_frame
@@ -276,17 +277,22 @@ func _run_all() -> void:
 		"custom_lab_deploys_1v1_duel"
 	)
 
-	# Clear back to normal 19-mercenary fighter cleanly
+	# Clear back to a normal 3-body fighter cleanly. The 19-mercenary roster is permanently removed:
+	# start_mode always binds a body morph, whose backing accessory replaces any raw legacy accessory.
 	main.clear_custom_lab_mode()
-	var restore_acc := acc_ids[0]
-	main.player.equip_accessory(restore_acc)
 	main.start_mode(MainGame.GameMode.DUEL_1V1)
 	await _step(12)
+	var restored_bm: String = main.player.body_morph_id
 	_assert(
 		not main.player.custom_lab_active
 		and not main.player.sd_rig.is_custom_modular_active()
-		and main.player.accessory_id == restore_acc,
-		"standard_19_mercenary_restored_cleanly"
+		and BODY_MORPH.is_valid_body_id(restored_bm)
+		and main.player.accessory_id == BODY_MORPH.get_backing_accessory_id(restored_bm),
+		"custom_lab_cleared_back_to_3body_fighter",
+		"lab=%s modular=%s bm=%s acc=%d" % [
+			str(main.player.custom_lab_active), str(main.player.sd_rig.is_custom_modular_active()),
+			restored_bm, int(main.player.accessory_id),
+		]
 	)
 
 	vp.queue_free()

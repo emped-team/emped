@@ -7,6 +7,9 @@ extends RefCounted
 ## to user://emped_mypage_loadout.json.
 
 const SAVE_PATH := "user://emped_mypage_loadout.json"
+## Headless runs (QA suites) save here instead: the exe and headless tests share one user:// folder,
+## so tests must never read or overwrite the player's real My Page save (like main.gd's headless profile).
+const SAVE_PATH_HEADLESS := "user://emped_mypage_loadout_headless_tmp.json"
 const SCHEMA_VERSION := 2
 const LOOK_KEYS := ["head_id", "eye_style", "eye_spacing", "eye_offset_y", "eye_scale", "wig_id", "hair_tint", "skin_tint"]
 
@@ -645,9 +648,13 @@ static func get_loadout_signature(loadout: Dictionary) -> String:
 	]
 
 
-static func save_mypage_loadout(loadout: Dictionary, path: String = SAVE_PATH) -> bool:
+static func get_save_path() -> String:
+	return SAVE_PATH_HEADLESS if DisplayServer.get_name() == "headless" else SAVE_PATH
+
+
+static func save_mypage_loadout(loadout: Dictionary, path: String = "") -> bool:
 	var clean := sanitize_loadout(loadout)
-	var target_path := path if not path.is_empty() else SAVE_PATH
+	var target_path := path if not path.is_empty() else get_save_path()
 	var f := FileAccess.open(target_path, FileAccess.WRITE)
 	if f == null:
 		return false
@@ -657,8 +664,8 @@ static func save_mypage_loadout(loadout: Dictionary, path: String = SAVE_PATH) -
 	return true
 
 
-static func load_mypage_loadout(path: String = SAVE_PATH) -> Dictionary:
-	var target_path := path if not path.is_empty() else SAVE_PATH
+static func load_mypage_loadout(path: String = "") -> Dictionary:
+	var target_path := path if not path.is_empty() else get_save_path()
 	if not FileAccess.file_exists(target_path):
 		return get_default_loadout()
 	var f := FileAccess.open(target_path, FileAccess.READ)

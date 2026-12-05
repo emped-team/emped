@@ -1267,7 +1267,8 @@ func _set_active_mypage_loadout(loadout: Dictionary) -> void:
 	_refresh_hud()
 
 func _load_and_apply_saved_mypage_loadout() -> void:
-	var loaded := MY_PAGE_STORE.load_mypage_loadout()
+	# Headless (QA) boots always start as a fresh install, never with a body saved by the exe or an earlier suite
+	var loaded := MY_PAGE_STORE.get_default_loadout() if DisplayServer.get_name() == "headless" else MY_PAGE_STORE.load_mypage_loadout()
 	if not loaded.is_empty():
 		_active_mypage_loadout = loaded
 		if _main != null and _main.progression != null and _main.progression.has_method("set_mypage_loadout"):

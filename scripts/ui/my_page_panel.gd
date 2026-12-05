@@ -26,7 +26,7 @@ const TAB_DEFS: Array[Dictionary] = [
 var _built: bool = false
 var _active_tab: int = 0
 var _draft_loadout: Dictionary = {}
-var _save_path: String = LOADOUT_STORE.SAVE_PATH
+var _save_path: String = LOADOUT_STORE.get_save_path()
 
 var _tab_btns: Array[Button] = []
 var _header_badge_lbl: Label = null
@@ -76,7 +76,7 @@ func _ready() -> void:
 
 
 func set_save_path(path: String) -> void:
-	_save_path = path if not path.is_empty() else LOADOUT_STORE.SAVE_PATH
+	_save_path = path if not path.is_empty() else LOADOUT_STORE.get_save_path()
 
 
 func get_draft_loadout() -> Dictionary:
