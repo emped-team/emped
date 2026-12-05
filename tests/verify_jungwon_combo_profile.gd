@@ -6,7 +6,7 @@ extends SceneTree
 #  1) Non-destructive "default" <-> "jungwon_mp" toggle + ?profile=jungwon_mp URL query
 #  2) Agile 0-MP basic combo vs MP Air-XC -> 2nd [V] re-jump extension (strictly gated!)
 #  3) Balanced 0-MP 1-bounce combo vs MP 2nd-bounce (Dash XC > Z+X damage) + 3rd bounce blocked
-#  4) Heavy 0-MP Dash-X -> X-Hold vs MP Dash-X -> Guard-Ignoring XC Grab -> Homerun Ring-Out!
+#  4) Heavy Dash-X strong knockback (no bounce) -> 0-MP Dash-X OTG vs MP Z+X OTG pound, no XC command grab
 #  5) Full interop with 1323 Defender Agency (HIT_TAKEN_MP_GAIN=3.5 + VV Escape -28 MP)
 # ==============================================================================
 
@@ -93,6 +93,58 @@ func _reset_jw(main: MainGame, p: PlayerFighter, e: EnemyAIFighter, bm: String, 
 	p.mp = 0.0
 	e.mp = 0.0
 	await _step(5)
+
+# JW-04 route: Heavy Dash X from 2.30m, then dash straight back in and finish the downed foe inside the 0.90s
+# DOWNED_OTG_PICKUP window with Dash X (0 MP) or Z+X (morph_heavy_zx_pound, 18 MP) once the gap is <= 2.85m
+# (probe: Dash X lands the OTG from 2.73..3.18m, Z+X from 2.54..3.00m).
+func _heavy_dx_otg_route(main: MainGame, p: PlayerFighter, e: EnemyAIFighter, use_zx: bool) -> Dictionary:
+	await _reset_jw(main, p, e, BODY_MORPH.BODY_HEAVY, BODY_MORPH.WEAPON_BARE, "jungwon_mp", 2.30)
+	p.mp = 50.0 if use_zx else 0.0
+	var ex0 := e.global_position.x
+	await _dash_right(6)
+	await _tap(KEY_X, 2) # Dash X leaping ground slam (strong knockback)
+	_key(KEY_RIGHT, false)
+	var downed := false
+	for _f in 60:
+		await _step(1)
+		if e.state == FighterBase.State.DOWNED:
+			downed = true
+			break
+	var window_open := downed and e.hit_state == FighterBase.HitState.DOWNED_OTG_PICKUP and e._otg_window_timer > 0.0
+	var bounces := e._victim_jw_bounce_count
+	var hp_down := e.hp
+	var disp := e.global_position.x - ex0
+	await _dash_right(2)
+	var pressed := false
+	var mp_pre := p.mp
+	var otg := false
+	var ids: Dictionary = {}
+	for _f in 60:
+		await _step(1)
+		disp = maxf(disp, e.global_position.x - ex0)
+		if p.state == FighterBase.State.ATTACK:
+			ids[str(p._active_move.get("id", ""))] = true
+		if not pressed and e.global_position.x - p.global_position.x <= 2.85:
+			pressed = true
+			mp_pre = p.mp
+			if use_zx:
+				_key(KEY_RIGHT, false)
+				_key(KEY_Z, true)
+				await _step(2)
+				await _tap(KEY_X, 2)
+				_key(KEY_Z, false)
+			else:
+				await _tap(KEY_X, 2) # X while dashing = Dash X (otg_capable)
+				_key(KEY_RIGHT, false)
+		if e._down_otg_used and e.hp < hp_down - 0.5:
+			otg = true
+			break
+	_key(KEY_RIGHT, false)
+	await _step(30)
+	return {
+		"downed": downed, "window": window_open, "bounces": bounces, "disp": snappedf(disp, 0.01), "otg": otg,
+		"otg_dmg": snappedf(hp_down - e.hp, 0.1), "dmg": snappedf(100.0 - e.hp, 0.1), "mp_spent": snappedf(mp_pre - p.mp, 0.1), "ids": ids.keys(),
+	}
 
 func _run() -> void:
 	var main: MainGame = load("res://main.tscn").instantiate()
@@ -219,6 +271,9 @@ func _run() -> void:
 	# JW-03: BALANCED JUNGWON 0-MP 1-BOUNCE VS MP 2ND-BOUNCE (DASH XC > Z+X) + NO 3RD BOUNCE
 	# ==========================================================================
 	# (a) 0-MP: C -> C -> X (1st Bounce) -> Dash C (Pickup) -> X (Blowback Finish)
+	#   The cx_branch bounce lands ~32f after the X tap: d7be20d (Jungwon Phase 4-6) tripled the cx_branch windup
+	#   (0.250s, jungwon_combo_profile.gd) and the C2 chain cancel now waits windup+active+max(rec*0.22, 0.065).
+	#   Every "wait for the 1st bounce" loop below therefore waits up to 48f instead of the old 22f.
 	await _reset_jw(main, p, e, BODY_MORPH.BODY_BALANCED, BODY_MORPH.WEAPON_GLOVES, "jungwon_mp", 1.38)
 	p.mp = 0.0
 	await _tap(KEY_C, 2)
@@ -226,7 +281,7 @@ func _run() -> void:
 	await _tap(KEY_C, 2)
 	await _step(12)
 	await _tap(KEY_X, 2) # cx_branch 1st Ground Bounce!
-	for _f in 22:
+	for _f in 48:
 		await _step(1)
 		if e._ground_bounce_done:
 			break
@@ -247,7 +302,7 @@ func _run() -> void:
 	await _tap(KEY_C, 2)
 	await _step(12)
 	await _tap(KEY_X, 2)
-	for _f in 22:
+	for _f in 48:
 		await _step(1)
 		if e._ground_bounce_done:
 			break
@@ -264,6 +319,12 @@ func _run() -> void:
 		if e._victim_jw_bounce_count == 2:
 			break
 	var saw_zx_b2 := (e._victim_jw_bounce_count == 2)
+	# Same tempo change: Z+X is still active when its bounce lands, so a fixed-time dash was swallowed and the pickup C
+	# came out as a standing C1. Dash once the move can be dash-cancelled (the same wait (c) uses before Dash XC).
+	for _f in 40:
+		if p._can_dash_cancel_now() or p.state != FighterBase.State.ATTACK:
+			break
+		await _step(1)
 	await _dash_right(2)
 	await _tap(KEY_C, 2)
 	_key(KEY_RIGHT, false)
@@ -280,7 +341,7 @@ func _run() -> void:
 	await _tap(KEY_C, 2)
 	await _step(12)
 	await _tap(KEY_X, 2)
-	for _f in 22:
+	for _f in 48:
 		await _step(1)
 		if e._ground_bounce_done:
 			break
@@ -304,6 +365,10 @@ func _run() -> void:
 		if e._victim_jw_bounce_count == 2:
 			saw_dxc_b2 = true
 			break
+	for _f in 40:
+		if p._can_dash_cancel_now() or p.state != FighterBase.State.ATTACK:
+			break
+		await _step(1)
 	await _dash_right(2)
 	await _tap(KEY_C, 2)
 	_key(KEY_RIGHT, false)
@@ -330,70 +395,38 @@ func _run() -> void:
 	)
 
 	# ==========================================================================
-	# JW-04: HEAVY JUNGWON 0-MP DASH-X->X-HOLD VS MP GUARD-IGNORING XC GRAB -> HOMERUN!
+	# JW-04: HEAVY JUNGWON "땅찍 · OTG": DASH-X STRONG KNOCKBACK -> 0-MP DASH-X OTG VS MP ZX OTG POUND
 	# ==========================================================================
-	# (a) 0-MP Basic: Dash X (Strong Stagger) -> X Hold (Full Charge Knockback)
-	await _reset_jw(main, p, e, BODY_MORPH.BODY_HEAVY, BODY_MORPH.WEAPON_SWORD, "jungwon_mp", 2.30, false)
-	p.mp = 0.0
-	await _dash_right(6)
-	await _tap(KEY_X, 2) # Dash X shoulder ram!
-	_key(KEY_RIGHT, false)
-	for _f in 28:
-		await _step(1)
-		if p._attack_landed_this_move and p.state != FighterBase.State.ATTACK:
-			break
-	var ex_pre_0mp := e.global_position.x
-	_key(KEY_X, true)
-	await _step(26) # >= 0.36s full charge!
-	_key(KEY_X, false)
-	await _step(36)
-	var heavy_0mp_dmg := 100.0 - e.hp
-	var heavy_0mp_disp := e.global_position.x - ex_pre_0mp
-
-	# (b) MP Extension vs GUARDING DUMMY: Dash X -> XC (Guard-Ignoring Command Grab!) -> X Hold (Ring-Out Homerun!)
-	await _reset_jw(main, p, e, BODY_MORPH.BODY_HEAVY, BODY_MORPH.WEAPON_SWORD, "jungwon_mp", 2.30, true)
+	#   d7be20d (Jungwon Phase 5/6) deleted the kit this trial used to cover (Dash-X shoulder-ram stagger -> XC
+	#   guard-ignoring command grab -> full-charge homerun): "뚱이=땅찍기+누운 상대 OTG 전용", "DX 바운드 삭제 -> 3.57m
+	#   강넉백", ".90s DOWNED_OTG_PICKUP 개방 -> X/ZX 땅찍 100% 명중" (docs/jungwon/PATCH_INTEGRATION_GUIDE.md).
+	#   It now covers the current Heavy kit: Dash X knocks the foe far with no bounce and opens the OTG pickup window,
+	#   then a dash-in X (0 MP) or a Z+X ground pound (18 MP) lands the OTG. XC after Dash X must never bring back the
+	#   deleted command grab.
+	# (a) 0-MP: Dash X -> dash in -> Dash X OTG
+	var hv0 := await _heavy_dx_otg_route(main, p, e, false)
+	# (b) MP: Dash X -> dash in -> Z+X ground pound OTG
+	var hvmp := await _heavy_dx_otg_route(main, p, e, true)
+	# (c) XC right after Dash X (with MP, into a guarding foe, as the old grab route did): no command grab
+	await _reset_jw(main, p, e, BODY_MORPH.BODY_HEAVY, BODY_MORPH.WEAPON_BARE, "jungwon_mp", 2.30, true)
 	p.mp = 50.0
 	await _dash_right(6)
-	await _tap(KEY_X, 2) # Dash X into guarding foe -> sets _jw_after_dx_timer!
+	await _tap(KEY_X, 2)
 	_key(KEY_RIGHT, false)
-	for _f in 20:
-		await _step(1)
-		if p._jw_after_dx_timer > 0.0:
-			break
-	await _tap_xc(2) # XC -> jw_heavy_cmd_grab (ignores guard, high bounce!)
-	var grab_bounced_guard := false
-	var peak_grab_y := 0.0
+	await _step(12)
+	await _tap_xc(2)
+	var xc_saw_grab := false
 	for _f in 60:
 		await _step(1)
-		peak_grab_y = maxf(peak_grab_y, e.global_position.y)
-		if e._ground_bounce_done and e.state == FighterBase.State.STUNNED:
-			grab_bounced_guard = true
-		if grab_bounced_guard and p.state != FighterBase.State.ATTACK:
-			break
-	var pst_before_x := int(p.state)
-	var pcan_chg := p.can_start_charge_strong()
-	var ex_pre_hr := e.global_position.x
-	_key(KEY_X, true)
-	await _step(24) # Full charge (0.26s threshold after grab!) while foe descends!
-	var in_chg_before_rel := (p.state == FighterBase.State.CHARGING)
-	var chg_el := p._charge_elapsed
-	_key(KEY_X, false)
-	var hr_mode := ""
-	var max_hr_kb := 0.0
-	for _f in 36:
-		await _step(1)
-		if p.state == FighterBase.State.ATTACK and hr_mode == "":
-			hr_mode = p._special_mode + ":" + str(p._active_move.get("id", ""))
-		peak_grab_y = maxf(peak_grab_y, e.global_position.y)
-		max_hr_kb = maxf(max_hr_kb, e.knockback_vel.length())
-	var heavy_mp_dmg := 100.0 - e.hp
-	var heavy_mp_disp := e.global_position.x - ex_pre_hr
+		if p._special_mode == "jw_heavy_cmd_grab" or (p.state == FighterBase.State.ATTACK and str(p._active_move.get("id", "")) == "jw_heavy_cmd_grab"):
+			xc_saw_grab = true
+	var hv_route_ok := func(r: Dictionary) -> bool:
+		return bool(r["downed"]) and bool(r["window"]) and int(r["bounces"]) == 0 and float(r["disp"]) >= 3.0 and bool(r["otg"]) and float(r["dmg"]) >= 16.0
 	_assert(
-		grab_bounced_guard and peak_grab_y >= 1.50 and max_hr_kb >= 22.0 and heavy_0mp_dmg >= 10.0 and heavy_mp_dmg > heavy_0mp_dmg + 1.5 and heavy_mp_disp > heavy_0mp_disp + 1.5,
-		"JW-04: Heavy Jungwon 0-MP vs Guard-Ignoring XC Grab -> Full-Charge Homerun Ring-Out!",
-		"grabBnc=%s pst=%d canC=%s chg=%s(%.2f) mv=%s peakY=%.2f hrKB=%.1f d0=%.1f dMP=%.1f disp0=%.2f dispMP=%.2f ey=%.2f" % [
-			str(grab_bounced_guard), pst_before_x, str(pcan_chg), str(in_chg_before_rel), chg_el, hr_mode, peak_grab_y, max_hr_kb, heavy_0mp_dmg, heavy_mp_dmg, heavy_0mp_disp, heavy_mp_disp, e.global_position.y
-		]
+		hv_route_ok.call(hv0) and hv_route_ok.call(hvmp) and float(hv0["mp_spent"]) <= 0.01
+		and (hvmp["ids"] as Array).has("morph_heavy_zx_pound") and float(hvmp["mp_spent"]) >= 17.5 and not xc_saw_grab,
+		"JW-04: Heavy Jungwon Dash-X strong knockback (no bounce) -> 0-MP Dash-X OTG vs MP Z+X OTG pound + no XC command grab",
+		"0mp=%s mp=%s xcGrab=%s" % [str(hv0), str(hvmp), str(xc_saw_grab)]
 	)
 
 	# ==========================================================================
