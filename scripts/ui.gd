@@ -437,7 +437,18 @@ var _pending_auto_copy_share: bool = false
 var _room_overlay: ColorRect
 var _room_margin: MarginContainer
 var _room_title_lbl: Label
-var _room_selected_title: String = "[001] 천공 콜로세움 1:1 초보환영"
+const ROOM_DEFAULT_TITLE := "[001] 천공 콜로세움 1:1 초보환영"
+var _room_selected_title: String = ROOM_DEFAULT_TITLE
+# 대기방 초안: 대기방 카드·로비 '대기방 설정'·온라인 방 정보로 고른 모드·스테이지·스톡·아이템·챕터.
+# 메뉴가 열려 있어도 뒤의 경기는 계속 돌기 때문에 _main.current_mode 등(진행 중 경기 규칙)에는
+# '전투 시작'(_commit_room_draft_to_main)에서만 옮긴다. 오프라인에서는 메뉴를 닫고 경기로 돌아가면 버린다.
+var _room_draft_valid: bool = false
+var _room_draft_gen: int = -1  # 초안을 채운 때의 _main._match_generation (그 뒤 새 경기가 시작되면 낡은 초안)
+var _room_draft_mode: MainGame.GameMode = MainGame.GameMode.DUEL_1V1
+var _room_draft_stage: ArenaBuilder.StageId = ArenaBuilder.StageId.SKY_ARENA
+var _room_draft_stocks: int = 3
+var _room_draft_items: bool = true
+var _room_draft_chapter_id: String = ""
 var _room_stage_preview_panel: PanelContainer
 var _room_stage_preview_lbl: Label
 var _room_stage_sub_lbl: Label = null
@@ -661,7 +672,7 @@ func bind_main(main_ref: MainGame) -> void:
 		)
 		_main.net.room_created.connect(func(code: String, _p: Array) -> void:
 			_sync_net_loadout()
-			_apply_room_info_to_main(_main.net.current_room_info, code)
+			_apply_room_info_to_draft(_main.net.current_room_info, code)
 			_refresh_room_overlay()
 			if _pending_auto_copy_share and code != "":
 				_pending_auto_copy_share = false
@@ -674,12 +685,13 @@ func bind_main(main_ref: MainGame) -> void:
 		)
 		_main.net.room_joined.connect(func(code: String, _id: int, _p: Array) -> void:
 			_sync_net_loadout()
-			_apply_room_info_to_main(_main.net.current_room_info, code)
+			_apply_room_info_to_draft(_main.net.current_room_info, code)
 			_refresh_room_overlay()
 		)
 		_main.net.peers_updated.connect(func(_p: Array) -> void: _refresh_room_overlay())
 		_main.net.room_closed.connect(func(_r: String) -> void:
 			_update_ping_display(-1)
+			_room_draft_discard()  # 방이 없어졌으니 다음에 열 때 지금 경기 기준으로 다시 채운다
 			_refresh_room_overlay()
 		)
 		_main.net.room_list_updated.connect(func(_rooms: Array) -> void: _rebuild_lobby_room_list())
@@ -688,7 +700,7 @@ func bind_main(main_ref: MainGame) -> void:
 		_main.net.peer_state_updated.connect(func(_pid: int, _chg: String, _p: Array) -> void: _refresh_room_overlay())
 		_main.net.room_info_updated.connect(func(info: Dictionary) -> void:
 			if _main and _main.net and not _main.net.is_host():
-				_apply_room_info_to_main(info, _main.net.room_code)
+				_apply_room_info_to_draft(info, _main.net.room_code)
 			_refresh_room_overlay()
 		)
 		_main.net.host_migrated.connect(_on_net_host_migrated)
@@ -943,16 +955,62 @@ func _sync_net_loadout() -> void:
 			_player._net_ignore_bw_timer = 1.0
 			_main.net.send_to_host({"k": "wep", "bw": BODY_MORPH.encode_weapon_net_code(_player.body_weapon_id)})
 
-func _apply_room_info_to_main(info: Dictionary, code: String = "") -> void:
+# 온라인 방 정보(방송값)는 대기방 초안에만 반영한다. 지금 하고 있는 로컬 경기 규칙은 그대로 두고,
+# 실제 온라인 경기 규칙은 방장의 시작 패킷(_apply_online_start)이 정한다.
+func _apply_room_info_to_draft(info: Dictionary, code: String = "") -> void:
 	if _main == null or info.is_empty():
 		return
+	_room_draft_ensure()
 	if info.has("mode"):
-		_main.current_mode = _net_str_to_mode(str(info.get("mode", "1v1")))
+		_room_draft_mode = _net_str_to_mode(str(info.get("mode", "1v1")))
 	if info.has("stage"):
-		_main.selected_stage = MainGame.stage_from_any(info.get("stage", int(_main.selected_stage)), _main.selected_stage)
+		_room_draft_stage = MainGame.stage_from_any(info.get("stage", int(_room_draft_stage)), _room_draft_stage)
 	var title := str(info.get("title", "")).strip_edges()
 	if title != "":
 		_room_selected_title = "[%s] %s" % [code, title] if code != "" else title
+
+func _room_draft_ensure() -> void:
+	if _main == null:
+		return
+	if _room_draft_valid and _room_draft_gen != _main._match_generation:
+		# 초안을 잡은 뒤 새 경기가 시작됐다. 오프라인이면 그 경기 기준으로 다시 채운다.
+		# 온라인 방에서는 온라인 경기가 시작됐을 때만(방 설정이 그 경기 값으로 다시 방송됨) 다시 채우고,
+		# 방에서 친구를 기다리며 하는 로컬 연습 경기는 방 설정을 바꾸지 않으므로 초안(=방 설정)을 그대로 둔다.
+		var in_room := _main.net != null and _main.net.is_online()
+		if not in_room:
+			_room_draft_discard()
+		elif _main.is_online_match:
+			_room_draft_valid = false
+	if _room_draft_valid:
+		return
+	_room_draft_valid = true
+	_room_draft_gen = _main._match_generation
+	_room_draft_mode = _main.current_mode
+	_room_draft_stage = _main.selected_stage
+	_room_draft_stocks = _main.match_stocks
+	_room_draft_items = _main.items_enabled
+	_room_draft_chapter_id = _main.selected_pve_chapter_id
+
+func _room_draft_discard_if_offline() -> void:
+	# 온라인 방에 있는 동안은 방 설정이 방 자체의 값이라 유지한다(방이 닫히면 room_closed 에서 버림).
+	if _main != null and _main.net != null and _main.net.is_online():
+		return
+	_room_draft_discard()
+
+func _room_draft_discard() -> void:
+	_room_draft_valid = false
+	_room_selected_title = ROOM_DEFAULT_TITLE  # 로비 카드가 붙인 제목('[스토리] CH.3 …')도 초안과 함께 버린다
+
+func _commit_room_draft_to_main() -> void:
+	if _main == null:
+		return
+	_room_draft_ensure()
+	_main.current_mode = _room_draft_mode
+	_main.selected_stage = _room_draft_stage
+	_main.match_stocks = _room_draft_stocks
+	_main.items_enabled = _room_draft_items
+	if _room_draft_chapter_id != "":
+		_main.selected_pve_chapter_id = _room_draft_chapter_id
 
 func _update_ping_display(ping_ms: int) -> void:
 	if _net_ping_lbl:
@@ -1370,6 +1428,7 @@ func toggle_emote_shop() -> void:
 func close_all_modals() -> void:
 	_modal_return_to_lobby = false
 	_room_return_to_lobby = false
+	_room_draft_discard_if_offline()  # '전투 시작' 없이 경기로 돌아가면 대기방에서 고른 값은 버린다
 	_hide_all_overlay_screens(false)
 	if _hud_layer:
 		_hud_layer.visible = true
@@ -4101,7 +4160,8 @@ func ensure_room_podiums_ready() -> void:
 	if _room_3d_stage.is_empty():
 		return
 	if _room_stage_thumb_rect != null and _room_stage_thumb_rect.texture == null and _main != null:
-		_room_stage_thumb_rect.texture = _make_stage_thumb_texture(_main.selected_stage)
+		_room_draft_ensure()
+		_room_stage_thumb_rect.texture = _make_stage_thumb_texture(_room_draft_stage)
 	if bool(_room_3d_stage.get("slots_ready", false)):
 		return
 	_room_3d_stage["slots_ready"] = true
@@ -5386,7 +5446,8 @@ func _build_lobby_screen(parent: Control) -> void:
 		_pending_auto_copy_share = true
 		if _main and _main.net:
 			var url := _net_url_edit.text if _net_url_edit else NetManager.DEFAULT_RELAY_URL
-			var net_mode := _mode_to_net_str(_main.current_mode)
+			_room_draft_ensure()
+			var net_mode := _mode_to_net_str(_room_draft_mode)
 			var max_p := 2 if net_mode == "1v1" else 4
 			var nick := _get_player_nickname()
 			_main.net.create_room(url, nick, "%s의 대전방" % nick, net_mode, max_p, true)
@@ -5784,8 +5845,9 @@ func _rebuild_lobby_room_list() -> void:
 			r["accent"],
 			func() -> void:
 				if _main:
-					_main.current_mode = r["mode"]
-					_main.selected_stage = r["stage"]
+					_room_draft_ensure()
+					_room_draft_mode = r["mode"]
+					_room_draft_stage = r["stage"]
 				_room_selected_title = "[%s] %s" % [str(r["no"]), str(r["title"])]
 				toggle_waiting_room()
 		))
@@ -6610,7 +6672,8 @@ func _build_waiting_room_screen(parent: Control) -> void:
 			if _main:
 				if _main.net and _main.net.is_online() and not _main.net.is_host():
 					return
-				_main.selected_stage = st_id
+				_room_draft_ensure()
+				_room_draft_stage = st_id
 				if _main.net and _main.net.is_host():
 					_main.net.update_room_settings("", "", 0, int(st_id), -1)
 				_refresh_room_overlay()
@@ -6640,10 +6703,11 @@ func _build_waiting_room_screen(parent: Control) -> void:
 			if _main:
 				if _main.net and _main.net.is_online() and not _main.net.is_host():
 					return
-				_main.current_mode = m_id
+				_room_draft_ensure()
+				_room_draft_mode = m_id
 				if _main.net and _main.net.is_host():
 					var net_m := _mode_to_net_str(m_id)
-					_main.net.update_room_settings("", net_m, 2 if net_m == "1v1" else 4, int(_main.selected_stage), -1)
+					_main.net.update_room_settings("", net_m, 2 if net_m == "1v1" else 4, int(_room_draft_stage), -1)
 				_refresh_room_overlay()
 		)
 		mode_grid.add_child(btn)
@@ -6659,7 +6723,8 @@ func _build_waiting_room_screen(parent: Control) -> void:
 		btn.add_theme_font_size_override("font_size", 12)
 		btn.pressed.connect(func() -> void:
 			if _main:
-				_main.match_stocks = s_val
+				_room_draft_ensure()
+				_room_draft_stocks = s_val
 				_refresh_room_overlay()
 		)
 		rule_row.add_child(btn)
@@ -6669,7 +6734,8 @@ func _build_waiting_room_screen(parent: Control) -> void:
 	_room_item_btn.add_theme_font_size_override("font_size", 12)
 	_room_item_btn.pressed.connect(func() -> void:
 		if _main:
-			_main.items_enabled = not _main.items_enabled
+			_room_draft_ensure()
+			_room_draft_items = not _room_draft_items
 			_refresh_room_overlay()
 	)
 	rule_row.add_child(_room_item_btn)
@@ -6726,7 +6792,8 @@ func _build_waiting_room_screen(parent: Control) -> void:
 		_sync_net_loadout()
 		_pending_auto_copy_share = true
 		if _main and _main.net:
-			var net_mode := _mode_to_net_str(_main.current_mode)
+			_room_draft_ensure()
+			var net_mode := _mode_to_net_str(_room_draft_mode)
 			var max_p := 2 if net_mode == "1v1" else 4
 			var nick := _get_player_nickname()
 			_main.net.create_room(_net_url_edit.text, nick, "%s의 대전방" % nick, net_mode, max_p, true)
@@ -6842,18 +6909,22 @@ func _build_waiting_room_screen(parent: Control) -> void:
 					show_lobby_toast("방장이 전투 시작을 누르면 미준비 상태라도 강제 동기화로 자동 입장합니다!", 2.8)
 					return
 				_sync_net_loadout()
-				var target_m := _main.current_mode
+				_room_draft_ensure()
+				var target_m := _room_draft_mode
 				if _main.net.peers.size() >= 2:
 					# Prevent Challenge/PVE solo fallback from stranding online guests in the waiting room!
 					if target_m in [MainGame.GameMode.CHALLENGE, MainGame.GameMode.TOWER, MainGame.GameMode.RAID]:
 						target_m = MainGame.GameMode.TEAM_2V2 if _main.net.peers.size() >= 3 else MainGame.GameMode.DUEL_1V1
-						_main.current_mode = target_m
+						_room_draft_mode = target_m
 						var net_m := _mode_to_net_str(target_m)
-						_main.net.update_room_settings("", net_m, 2 if net_m == "1v1" else 4, int(_main.selected_stage), 1)
+						_main.net.update_room_settings("", net_m, 2 if net_m == "1v1" else 4, int(_room_draft_stage), 1)
 						show_lobby_toast("멀티 방 인원(%d명) 전원 동시 입장을 위해 온라인 대전(%s)으로 시작합니다!" % [_main.net.peers.size(), _mode_tag_from_net(net_m)], 2.8)
+					_commit_room_draft_to_main()  # 시작 패킷이 _main 의 스테이지·스톡·아이템을 읽는다
 					close_all_modals()
 					_main.start_online_match(target_m)
 					return
+			# '전투 시작'에서만 대기방에서 고른 값이 실제 경기 규칙이 된다
+			_commit_room_draft_to_main()
 			var solo_m := _main.current_mode
 			close_all_modals()
 			if solo_m == MainGame.GameMode.CHALLENGE:
@@ -7082,14 +7153,15 @@ func _refresh_room_overlay() -> void:
 	if not _room_overlay.visible:
 		_room_dirty = true
 		return
+	_room_draft_ensure()  # 대기방은 진행 중 경기 규칙이 아니라 대기방 초안을 보여 준다
 	ensure_room_podiums_ready()
 	_room_dirty = false
 	for m_id in _room_mode_btns.keys():
-		_set_card_btn_active(_room_mode_btns[m_id], m_id == _main.current_mode, COL_CYAN)
+		_set_card_btn_active(_room_mode_btns[m_id], m_id == _room_draft_mode, COL_CYAN)
 	for st_id in _room_stage_btns.keys():
 		var s_btn: Button = _room_stage_btns[st_id]
 		var st_col := COL_CYAN if st_id == ArenaBuilder.StageId.CLOSED_ARENA else COL_GOLD
-		_set_card_btn_active(s_btn, st_id == _main.selected_stage, st_col)
+		_set_card_btn_active(s_btn, st_id == _room_draft_stage, st_col)
 		for sb_name in ["normal", "hover", "pressed", "focus"]:
 			var sb := s_btn.get_theme_stylebox(sb_name)
 			if sb is StyleBoxFlat:
@@ -7097,26 +7169,26 @@ func _refresh_room_overlay() -> void:
 				sbf.content_margin_left = 4
 				sbf.content_margin_right = 4
 	for s_val in _room_stock_btns.keys():
-		_set_card_btn_active(_room_stock_btns[s_val], s_val == _main.match_stocks, COL_GREEN)
+		_set_card_btn_active(_room_stock_btns[s_val], s_val == _room_draft_stocks, COL_GREEN)
 	for d_val in _room_ai_diff_btns.keys():
 		var d_col := COL_GREEN if d_val == EnemyAIFighter.Difficulty.EASY else (COL_CRIMSON if d_val == EnemyAIFighter.Difficulty.HARD else COL_CYAN)
 		_set_card_btn_active(_room_ai_diff_btns[d_val], d_val == _main.selected_ai_difficulty, d_col)
-	_room_item_btn.text = "아이템 ON" if _main.items_enabled else "아이템 OFF"
-	_set_card_btn_active(_room_item_btn, _main.items_enabled, COL_GREEN)
+	_room_item_btn.text = "아이템 ON" if _room_draft_items else "아이템 OFF"
+	_set_card_btn_active(_room_item_btn, _room_draft_items, COL_GREEN)
 
 	if _room_title_lbl:
 		_room_title_lbl.text = _room_selected_title
 
 	if _room_stage_thumb_rect:
-		_room_stage_thumb_rect.texture = _make_stage_thumb_texture(_main.selected_stage)
+		_room_stage_thumb_rect.texture = _make_stage_thumb_texture(_room_draft_stage)
 
 	if _room_stage_preview_lbl:
-		if _main.selected_stage == ArenaBuilder.StageId.SKY_ARENA:
+		if _room_draft_stage == ArenaBuilder.StageId.SKY_ARENA:
 			_room_stage_preview_lbl.text = "천공 콜로세움 — 구름 위 2.4배 결투장"
 			_room_stage_preview_lbl.add_theme_color_override("font_color", COL_GOLD)
 			if _room_stage_sub_lbl:
 				_room_stage_sub_lbl.text = "중앙 광장 + 좌우 부유섬 · 장외 링아웃 활성"
-		elif _main.selected_stage == ArenaBuilder.StageId.CLOSED_ARENA:
+		elif _room_draft_stage == ArenaBuilder.StageId.CLOSED_ARENA:
 			_room_stage_preview_lbl.text = "결계 격투장 (번지 없음 · 벽꽝)"
 			_room_stage_preview_lbl.add_theme_color_override("font_color", COL_CYAN)
 			if _room_stage_sub_lbl:
@@ -7127,12 +7199,12 @@ func _refresh_room_overlay() -> void:
 			if _room_stage_sub_lbl:
 				_room_stage_sub_lbl.text = "사방 난간 번지 주의 · 쾌속 추격 난투장"
 
-	var is_team := (_main.current_mode == MainGame.GameMode.TEAM_2V2)
+	var is_team := (_room_draft_mode == MainGame.GameMode.TEAM_2V2)
 	if _room_left_team_hdr and _room_right_team_hdr:
 		if is_team:
 			_room_left_team_hdr.text = "◆ BLUE TEAM"
 			_room_right_team_hdr.text = "◆ RED TEAM"
-		elif _main.current_mode == MainGame.GameMode.CHALLENGE:
+		elif _room_draft_mode == MainGame.GameMode.CHALLENGE:
 			_room_left_team_hdr.text = "◆ 도전자"
 			_room_right_team_hdr.text = "◆ 3-WAVE 보스"
 		else:
@@ -7140,7 +7212,7 @@ func _refresh_room_overlay() -> void:
 			_room_right_team_hdr.text = "◆ 3P · 4P 포디움"
 
 	var roster_desc := ""
-	match _main.current_mode:
+	match _room_draft_mode:
 		MainGame.GameMode.DUEL_1V1:
 			roster_desc = "1:1 듀얼 — 오리지널 3체형 진검승부!"
 		MainGame.GameMode.FFA_4P:
@@ -7151,7 +7223,7 @@ func _refresh_room_overlay() -> void:
 			roster_desc = "3-WAVE 챌린지 — 거대 보스 레이드 도전!"
 		MainGame.GameMode.HQ_TRAINING:
 			roster_desc = "연습장 — 무한 MP & 3체형 콤보 연습!"
-	_room_summary_lbl.text = "%s  |  %s  |  %d스톡  |  아이템 %s" % [roster_desc, _short_stage_name(_main.selected_stage), _main.match_stocks, "ON" if _main.items_enabled else "OFF"]
+	_room_summary_lbl.text = "%s  |  %s  |  %d스톡  |  아이템 %s" % [roster_desc, _short_stage_name(_room_draft_stage), _room_draft_stocks, "ON" if _room_draft_items else "OFF"]
 
 	var my_style_id := _player.style_id if is_instance_valid(_player) else CharacterStyleData.StyleId.BRAWLER
 	var my_acc_id := _player.accessory_id if is_instance_valid(_player) else CharacterStyleData.AccessoryId.RUBBER_FIST
@@ -7292,7 +7364,7 @@ func _refresh_room_overlay() -> void:
 	else:
 		_net_code_display.text = "로컬 / AI 대기방"
 		_net_copy_btn.visible = false
-		var presets := _get_local_slot_preview(_main.current_mode, my_nick, my_acc, my_style_id, my_acc_id)
+		var presets := _get_local_slot_preview(_room_draft_mode, my_nick, my_acc, my_style_id, my_acc_id)
 		for idx in 4:
 			var sc: Dictionary = _room_slot_cards[idx]
 			var info: Dictionary = presets[idx]
@@ -8350,8 +8422,9 @@ func _rebuild_challenge_pve_list() -> void:
 		"대기방 설정",
 		func() -> void:
 			if _main:
-				_main.current_mode = MainGame.GameMode.HQ_TRAINING
-				_main.selected_stage = _lobby_challenge_stage
+				_room_draft_ensure()
+				_room_draft_mode = MainGame.GameMode.HQ_TRAINING
+				_room_draft_stage = _lobby_challenge_stage
 			_room_selected_title = "[연습장] 자유 훈련 모드"
 			toggle_waiting_room()
 	))
@@ -8414,9 +8487,10 @@ func _rebuild_challenge_pve_list() -> void:
 			"대기방 설정",
 			func() -> void:
 				if _main:
-					_main.current_mode = MainGame.GameMode.CHALLENGE
-					_main.selected_stage = _lobby_challenge_stage
-					_main.selected_pve_chapter_id = captured_id
+					_room_draft_ensure()
+					_room_draft_mode = MainGame.GameMode.CHALLENGE
+					_room_draft_stage = _lobby_challenge_stage
+					_room_draft_chapter_id = captured_id
 				_room_selected_title = "[스토리] CH.%d %s" % [ch_num, ch_title]
 				toggle_waiting_room()
 		))

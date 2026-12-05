@@ -161,8 +161,9 @@ func _run() -> void:
 			{"mode": MainGame.GameMode.HQ_TRAINING, "stage": ArenaBuilder.StageId.ROOFTOP_RING, "adv": true, "tag": "WaitingTrainingKaidoOnline"},
 		]
 		for rm in room_modes:
-			main.current_mode = rm["mode"]
-			main.selected_stage = rm["stage"]
+			# 대기방은 진행 중 경기 규칙이 아니라 대기방 초안을 보여 주므로, 대기방 카드를 눌러서 고른다
+			main.hud._room_mode_btns[rm["mode"]].pressed.emit()
+			main.hud._room_stage_btns[rm["stage"]].pressed.emit()
 			if main.hud._room_net_adv_box != null:
 				main.hud._room_net_adv_box.visible = bool(rm["adv"])
 			main.hud._refresh_room_overlay()

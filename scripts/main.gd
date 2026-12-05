@@ -68,10 +68,6 @@ var _peer_to_fighter: Dictionary = {} # peer_id -> FighterBase (Host side)
 var _match_generation: int = 0
 var _match_over: bool = false
 var _menu_open: bool = false
-# 메뉴(로비·대기방 등)를 경기 도중 열 때 그 경기의 규칙을 기억해 둔다.
-# 대기방 카드는 current_mode 등을 곧바로 바꾸므로, 새 경기 시작 없이 메뉴를 닫고 같은 경기로
-# 돌아가면 이 값으로 되돌려 진행 중 경기의 규칙(KO 처리·승패 판정·보상)이 바뀌지 않게 한다.
-var _menu_live_rules: Dictionary = {}
 var _snap_accum: float = 0.0
 var _last_snap_hp_sig: float = -1.0
 var _built_stage_id: int = -1
@@ -326,7 +322,6 @@ func _physics_process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("restart") and not player.input_blocked and not _pve_awaiting_buff:
-		_settle_menu_live_rules()
 		if is_online_match and net.is_host():
 			start_online_match(current_mode)
 		elif not is_online_match:
@@ -336,39 +331,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			hud.toggle_waiting_room()
 
 func set_menu_open(is_open: bool) -> void:
-	if is_open and not _menu_open and _menu_live_rules.is_empty():
-		_menu_live_rules = {
-			"gen": _match_generation,
-			"mode": current_mode,
-			"stage": selected_stage,
-			"stocks": match_stocks,
-			"chapter": selected_pve_chapter_id,
-		}
-	elif not is_open and _menu_open and not _menu_live_rules.is_empty():
-		# '값 설정 → close_all_modals() → start_*()' 순서로 부르는 곳이 많아서 바로 되돌리면 안 된다.
-		# 이번 호출이 끝난 뒤 확인해서, 그 사이 새 경기가 시작됐으면(세대 증가) 새 설정을 그대로 둔다.
-		call_deferred("_settle_menu_live_rules")
 	_menu_open = is_open
 	player.input_blocked = is_open
 	_sync_bgm()
-
-func _settle_menu_live_rules() -> void:
-	if _menu_open or _menu_live_rules.is_empty():
-		return
-	var snap := _menu_live_rules
-	_menu_live_rules = {}
-	if int(snap["gen"]) != _match_generation:
-		return
-	# 온라인 방에서는 대기방 설정이 다른 플레이어에게 이미 방송됐으므로 기존 동작을 유지한다.
-	if net != null and net.is_online():
-		return
-	current_mode = snap["mode"]
-	selected_stage = snap["stage"]
-	match_stocks = int(snap["stocks"])
-	selected_pve_chapter_id = str(snap["chapter"])
-	_sync_bgm()
-	if hud != null:
-		hud.refresh_mode_ui()
 
 func should_auto_start_tutorial(ignore_headless: bool = false, flag_path: String = TUTORIAL_DONE_FLAG_PATH) -> bool:
 	if not ignore_headless and DisplayServer.get_name() == "headless":
@@ -1254,7 +1219,6 @@ func _finish_online_or_local_match(result: Dictionary) -> void:
 	)
 
 func _on_fighter_ko_or_ringout(fighter: FighterBase, reason: String) -> void:
-	_settle_menu_live_rules()
 	if _match_over:
 		return
 	if is_online_match and not net.is_host():
@@ -1397,8 +1361,6 @@ func _spawn_current_pve_wave() -> void:
 		selected_stage = _pve_stage_override as ArenaBuilder.StageId
 	else:
 		selected_stage = stage_from_any(stage_str)
-	if not _menu_live_rules.is_empty():
-		_menu_live_rules["stage"] = selected_stage  # 메뉴가 열린 사이 다음 웨이브로 넘어가도 실제 경기장 기준 유지
 	_ensure_arena_built()
 
 	for p in projectiles_node.get_children():
