@@ -142,7 +142,17 @@ func _sample_chain_state(p: PlayerFighter, e: EnemyAIFighter, st: Dictionary, al
 		var mid := str(p._active_move.get("id", ""))
 		if p._attack_cast_seq != int(st["last_seq"]):
 			st["last_seq"] = p._attack_cast_seq
-			(st["cast_moves"] as Array).append(mid)
+			var cast_hist: Array = st["cast_moves"]
+			var prev_mid := str(cast_hist[cast_hist.size() - 1]) if not cast_hist.is_empty() else ""
+			cast_hist.append(mid)
+			var restart_id := str(st.get("restart_id", ""))
+			if restart_id != "" and mid == restart_id and int(st["cur_chain"]) > 0 and prev_mid == finisher_id:
+				# A fresh chain opener straight out of the bounce finisher (no neutral frame in
+				# between) = bounce follow-up cancel restart (fighter_base _can_bounce_followup_cancel_now,
+				# BOUNCE_FOLLOWUP_CANCEL_DELAY, Jungwon kit d7be20d). Any other restart still counts
+				# toward the chain length cap.
+				st["restarts"] = int(st.get("restarts", 0)) + 1
+				st["cur_chain"] = 0
 			st["cur_chain"] = int(st["cur_chain"]) + 1
 			st["max_chain"] = maxi(int(st["max_chain"]), int(st["cur_chain"]))
 			if not allowed_ids.is_empty() and not (mid in allowed_ids):
@@ -161,13 +171,26 @@ func _sample_chain_state(p: PlayerFighter, e: EnemyAIFighter, st: Dictionary, al
 		st["consec_busy"] = 0
 
 	st["max_vic_hits"] = maxi(int(st["max_vic_hits"]), e._victim_combo_hits)
+	# Bounce EVENTS per victim combo (rising edge of the 2-stage bound / airborne pending bounce).
+	# _victim_jw_bounce_count alone is re-set to 1 by every 0-MP bounce, so it cannot see repeats.
+	var bnc_now := e._bound_rebound_pending or e._pending_ground_bounce
+	if e._victim_combo_hits == 0:
+		st["combo_bounces"] = 0
+	if bnc_now and not bool(st.get("bnc_prev", false)):
+		st["combo_bounces"] = int(st.get("combo_bounces", 0)) + 1
+		st["bounce_events"] = int(st.get("bounce_events", 0)) + 1
+	st["bnc_prev"] = bnc_now
+	st["max_bounces"] = maxi(int(st.get("max_bounces", 0)), maxi(int(st.get("combo_bounces", 0)), e._victim_jw_bounce_count))
 	if e.state == FighterBase.State.DOWNED or e._pending_knockdown:
 		st["saw_kd"] = true
 	if e._ground_bounce_done:
 		st["saw_bounce"] = true
 
-func _new_chain_tracker(initial_seq: int) -> Dictionary:
+func _new_chain_tracker(initial_seq: int, restart_id: String = "") -> Dictionary:
 	return {
+		"restart_id": restart_id,
+		"restarts": 0,
+		"max_bounces": 0,
 		"last_seq": initial_seq,
 		"cast_moves": [],
 		"bad_moves": [],
@@ -261,7 +284,8 @@ func _run() -> void:
 			x_allowed_ids.append(str((mv_d as Dictionary).get("id", "")))
 			x_cfg_total_hits += maxi(1, int((mv_d as Dictionary).get("hits", 1)))
 	var x_finisher_id: String = x_allowed_ids[x_allowed_ids.size() - 1] if not x_allowed_ids.is_empty() else "x2"
-	var fz2_st := _new_chain_tracker(p._attack_cast_seq)
+	var x_opener_id: String = x_allowed_ids[0] if not x_allowed_ids.is_empty() else "x1"
+	var fz2_st := _new_chain_tracker(p._attack_cast_seq, x_opener_id)
 	var fz2_gaps: Array[int] = [3, 4, 3, 5, 4, 3, 4, 5, 3, 4, 3, 5, 4, 3, 4, 5, 3, 4, 3, 4]
 
 	for i in 20:
@@ -294,6 +318,35 @@ func _run() -> void:
 	var fz2_recovered := p.state in [FighterBase.State.IDLE, FighterBase.State.MOVE]
 	var x_fin_bounces: bool = (not x_chain_cfg.is_empty() and x_chain_cfg[x_chain_cfg.size() - 1] is Dictionary and bool((x_chain_cfg[x_chain_cfg.size() - 1] as Dictionary).get("causes_bounce", false)))
 	var max_allowed_x_vic_hits: int = (x_cfg_total_hits * 2 + 1) if x_fin_bounces else x_cfg_total_hits
+	# Jungwon kit (d7be20d): Balanced X->X(bounce) may restart a new chain through the bounce
+	# follow-up cancel (BOUNCE_FOLLOWUP_CANCEL_DELAY 0.12s, "X->X(bounce) -> C / DC / DXC"), so
+	# the per-chain cap is measured per restart. The anti-infinite guards stay: restarts only
+	# out of a bouncing X finisher, <= 1 bounce on a 0-MP mash (the 2nd bounce needs
+	# jw_mp_second_bounce), the victim hit cap, and the busy cap covers the slower Jungwon frame
+	# data (x1 -> x2(bounce) -> x1 restart measured at 142f busy; was 140f before the restart
+	# existed) while still catching a lock for the whole ~215f mash.
+	var fz2_restarts: int = int(fz2_st["restarts"])
+	# The mash itself never lands a 2nd X2 (the restarted X1 juggles and the victim is DOWNED
+	# before X2 is active), so the "<= 1 bounce on 0 MP" guard is also pinned directly: a 0-MP
+	# bouncing X finisher on a victim whose ground_bound extension is already spent must turn
+	# into a knockdown, never a 2nd bounce (fighter_base receive_hit, 3-body bounce gate).
+	await _reset_pair(p, e, BODY_MORPH.BODY_BALANCED, BODY_MORPH.WEAPON_BARE, 1.45, false)
+	var fz2_fin_cfg: Dictionary = (x_chain_cfg[x_chain_cfg.size() - 1] as Dictionary).duplicate() if x_fin_bounces else {}
+	var fz2_gate_ok := true
+	if x_fin_bounces:
+		e._victim_combo_ext_used = true
+		e._victim_combo_ext_kind = "ground_bound"
+		e._victim_jw_bounce_count = 1
+		p._active_move = fz2_fin_cfg
+		e.receive_hit(p, float(fz2_fin_cfg.get("damage", 4.0)), Vector3.RIGHT, float(fz2_fin_cfg.get("kb_horiz", 1.0)), float(fz2_fin_cfg.get("kb_vert", 0.0)), float(fz2_fin_cfg.get("hitstun", 0.6)), Color.ORANGE, false, true, false, true, float(fz2_fin_cfg.get("bounce_vy", 9.4)))
+		fz2_gate_ok = (
+			not bool(fz2_fin_cfg.get("jw_mp_second_bounce", false))
+			and e._victim_jw_bounce_count == 1
+			and e._pending_knockdown
+			and not e._bound_rebound_pending
+			and not e._pending_ground_bounce
+		)
+		p._active_move = {}
 	var fz2_ok := (
 		x_cfg_len >= 2 and x_cfg_len <= 3
 		and fz2_bad.is_empty()
@@ -302,17 +355,20 @@ func _run() -> void:
 		and bool(fz2_st["saw_finisher"])
 		and bool(fz2_st["fin_reset_ok"])
 		and int(fz2_st["max_chain"]) <= x_cfg_len
+		and (fz2_restarts == 0 or x_fin_bounces)
+		and int(fz2_st["max_bounces"]) <= 1
+		and fz2_gate_ok
 		and int(fz2_st["max_vic_hits"]) <= max_allowed_x_vic_hits
 		and int(fz2_st["max_vic_hits"]) <= 12
 		and int(fz2_st["max_consec_chg"]) <= 12
-		and int(fz2_st["max_busy"]) <= 140
+		and int(fz2_st["max_busy"]) <= 160
 		and fz2_recovered
 	)
 	_assert(
 		fz2_ok,
-		"FZ-02: Balanced X x 20 mash caps at x_chain (%d hits) + hard reset, 0 CHARGING lock" % x_cfg_len,
-		"cfgLen=%d moves=%s bad=%s maxChain=%d maxVicHits=%d finReset=%s maxChgF=%d maxBusy=%d endSt=%d" % [
-			x_cfg_len, str(fz2_moves), str(fz2_bad), int(fz2_st["max_chain"]), int(fz2_st["max_vic_hits"]),
+		"FZ-02: Balanced X x 20 mash caps at x_chain (%d hits) per bounce follow-up restart + <=1 bounce, 0 CHARGING lock" % x_cfg_len,
+		"cfgLen=%d moves=%s bad=%s maxChain=%d restarts=%d bounces=%d(events=%d) gate2nd=%s(jwb=%d kd=%s) maxVicHits=%d finReset=%s maxChgF=%d maxBusy=%d endSt=%d" % [
+			x_cfg_len, str(fz2_moves), str(fz2_bad), int(fz2_st["max_chain"]), fz2_restarts, int(fz2_st["max_bounces"]), int(fz2_st.get("bounce_events", 0)), str(fz2_gate_ok), e._victim_jw_bounce_count, str(e._pending_knockdown), int(fz2_st["max_vic_hits"]),
 			str(fz2_st["fin_reset_ok"]), int(fz2_st["max_consec_chg"]), int(fz2_st["max_busy"]), int(p.state)
 		]
 	)
@@ -322,11 +378,14 @@ func _run() -> void:
 	#        -> 0 unspecified combo / infinite extension, clean KD & IPS <= 12
 	# ==========================================================================
 	var fz3_errs: Array[String] = []
+	# Jungwon kit (d7be20d): Agile cx_allowed_steps [1] -> [1, 2], so a fast Agile mash whose X
+	# lands during C2 is a legal C->C->X branch (same as bal_fast4f). A cx_branch after C3,
+	# a C4/C5 or an endless extension is still an error on every cadence.
 	for cadence_cfg in [
 		{"tag": "bal_med6f", "bm": BODY_MORPH.BODY_BALANCED, "hold": 2, "gap": 4, "forbid_cx": true},
 		{"tag": "bal_slow8f", "bm": BODY_MORPH.BODY_BALANCED, "hold": 2, "gap": 6, "forbid_cx": true},
 		{"tag": "bal_fast4f", "bm": BODY_MORPH.BODY_BALANCED, "hold": 1, "gap": 3, "forbid_cx": false},
-		{"tag": "agi_fast4f", "bm": BODY_MORPH.BODY_AGILE, "hold": 1, "gap": 3, "forbid_cx": true},
+		{"tag": "agi_fast4f", "bm": BODY_MORPH.BODY_AGILE, "hold": 1, "gap": 3, "forbid_cx": false},
 	]:
 		var tag := str(cadence_cfg["tag"])
 		var bm := str(cadence_cfg["bm"])

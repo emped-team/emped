@@ -570,16 +570,30 @@ func _run_all() -> void:
 		and FighterBase.HITSTOP_HEAVY < FighterBase.HITSTOP_FINISHER
 		and FighterBase.HITSTOP_FINISHER < FighterBase.HITSTOP_ULTIMATE
 	)
+	# Every fighter is a 3-body morph now (match start re-applies the My Page body); pin it so the
+	# 3-body bounce/wall rules below are exercised deterministically.
+	player.equip_body_morph(BodyMorphData.BODY_BALANCED, true)
 	player.reset_for_match(Vector3(-1.5, 0.05, 0.0), Vector3.RIGHT)
 	enemy.reset_for_match(Vector3(0.5, 0.05, 0.0), Vector3.LEFT)
 	enemy._ai_attack_cooldown = 99.0
 	await _step(6)
 	enemy.receive_hit(player, 16.0, Vector3.RIGHT, 12.0, -5.5, 0.85, Color.ORANGE, false, true, false, true, 8.2)
 	var shake_armed: bool = enemy._hitstop_shake_amp > 0.02 and enemy._hitstop_timer >= FighterBase.HITSTOP_HEAVY
-	var bounce_ok: bool = enemy._ground_bounce_done and enemy.velocity.y >= 6.0 and enemy._airborne_chase_grace_timer > 0.0
+	# d7be20d 2-stage ground bound: Phase A holds velocity.y = 0 on the floor for
+	# BOUND_COMPRESS_HOLD_SEC, Phase B rebounds at clamp(bounce_vy, 9.0, 11.8).
+	var bounce_phase_a: bool = enemy._ground_bounce_done and enemy._bound_rebound_pending and absf(enemy.velocity.y) < 0.01 and enemy._airborne_chase_grace_timer > 0.0
+	var bounce_rebound_vy := 0.0
+	for _bf in 30:
+		await _step(1)
+		bounce_rebound_vy = maxf(bounce_rebound_vy, enemy.velocity.y)
+		if bounce_rebound_vy > 0.5 and not enemy._bound_rebound_pending:
+			break
+	var bounce_ok: bool = bounce_phase_a and bounce_rebound_vy >= 9.0 and bounce_rebound_vy <= 11.8
 	await _step(12)
 	var shake_reset_ok: bool = enemy.visual_root.position.length() < 0.001
-	# Wall Bounce against NorthRailWall (dynamic ArenaBuilder.ARENA_HALF_Z)
+	# Wall hit against NorthRailWall (dynamic ArenaBuilder.ARENA_HALF_Z). d7be20d: a 3-body
+	# attacker's wall hit is a WALL SPLAT (stick 0.16s at zero velocity, then peel off the wall
+	# with velocity.y 5.4 into a knockdown), not the old instant wall-bounce rebound.
 	var north_wall_z := -ArenaBuilder.ARENA_HALF_Z + 0.35
 	player.reset_for_match(Vector3(0.0, 0.05, north_wall_z + 2.95), Vector3.FORWARD)
 	enemy.reset_for_match(Vector3(0.0, 0.05, north_wall_z + 1.35), Vector3.BACK)
@@ -587,12 +601,28 @@ func _run_all() -> void:
 	await _step(6)
 	var wb_hp_pre: float = enemy.hp
 	enemy.receive_hit(player, 18.0, Vector3.FORWARD, 18.0, 4.0, 0.90, Color.ORANGE, false, true)
-	await _step(18)
-	var wb_ok: bool = enemy._wall_bounce_cd > 0.0 and enemy.knockback_vel.z > 4.0 and enemy.velocity.y > 3.5 and enemy.hp < wb_hp_pre
+	var ws_stuck := false
+	var ws_peeled := false
+	var ws_peel_kz := 0.0
+	var ws_peel_vy := 0.0
+	for _wf in 48:
+		await _step(1)
+		if enemy._wall_splat_stick_timer > 0.0 and enemy.velocity.length() < 0.01 and enemy.knockback_vel.length() < 0.01:
+			ws_stuck = true
+		elif ws_stuck and enemy._wall_splat_stick_timer <= 0.0:
+			ws_peeled = true
+			ws_peel_kz = enemy.knockback_vel.z
+			ws_peel_vy = enemy.velocity.y
+			break
+	var wb_ok: bool = (
+		enemy._wall_bounce_cd > 0.0 and enemy._victim_combo_ext_kind == "wall_splat"
+		and ws_stuck and ws_peeled and ws_peel_kz >= 2.5 and ws_peel_vy > 3.5
+		and enemy._pending_knockdown and enemy.hp < wb_hp_pre
+	)
 	_assert(
 		hs_order_ok and shake_armed and bounce_ok and shake_reset_ok and wb_ok,
-		"hitstop_tiers_bounce_and_wall_bounce",
-		"hs=%s shake=%s bounce=%s reset=%s wb=%s(cd=%.2f kz=%.2f vy=%.2f)" % [str(hs_order_ok), str(shake_armed), str(bounce_ok), str(shake_reset_ok), str(wb_ok), enemy._wall_bounce_cd, enemy.knockback_vel.z, enemy.velocity.y]
+		"hitstop_tiers_2stage_bounce_and_wall_splat",
+		"hs=%s shake=%s bounce=%s(A=%s vyB=%.2f) reset=%s ws=%s(cd=%.2f kind=%s stuck=%s peel=%s kz=%.2f vy=%.2f)" % [str(hs_order_ok), str(shake_armed), str(bounce_ok), str(bounce_phase_a), bounce_rebound_vy, str(shake_reset_ok), str(wb_ok), enemy._wall_bounce_cd, enemy._victim_combo_ext_kind, str(ws_stuck), str(ws_peeled), ws_peel_kz, ws_peel_vy]
 	)
 
 	# 36) Flagship 5 (Kaido, Luffy, Naruto, Itachi, Yasuo): C->C->C->X, cx->Z+XC cancel, D+C->X, V+X->Z+XC
@@ -927,24 +957,33 @@ func _run_all() -> void:
 	)
 
 	# 42) Strict 1-hit OTG down-hit limit (no infinite OTG loops!)
+	# d7be20d strict OTG gate: only a DOWNED victim in hit_state DOWNED_OTG_PICKUP with an open
+	# _otg_window_timer takes ONE hit, and only from an otg_capable/hits_downed move (Heavy C3 etc).
+	# So knock down through the real _enter_downed_state path (heavy attacker -> 0.90s window).
+	player.equip_body_morph(BodyMorphData.BODY_HEAVY, true)
 	player.reset_for_match(Vector3(-1.0, 0.05, 0.0), Vector3.RIGHT)
 	enemy.reset_for_match(Vector3(0.5, 0.05, 0.0), Vector3.LEFT)
+	enemy._ai_attack_cooldown = 99.0
 	await _step(6)
-	enemy.state = FighterBase.State.DOWNED
-	enemy._hitstun_timer = 1.0
-	enemy._ukemi_timer = 0.0
-	enemy._down_otg_used = false
-	enemy._down_hit_recovery = false
-	enemy.wakeup_invincible_timer = 0.0
+	var otg_c_chain: Array = player._get_c_combo_chain()
+	var otg_plain_mv: Dictionary = otg_c_chain[0]
+	var otg_move: Dictionary = otg_c_chain[2]
 	enemy.hp = 100.0
+	enemy._last_attacker = player
+	enemy._enter_downed_state(false, enemy.global_position)
+	var otg_gate_open: bool = enemy.state == FighterBase.State.DOWNED and enemy.hit_state == FighterBase.HitState.DOWNED_OTG_PICKUP and is_equal_approx(enemy._otg_window_timer, FighterBase.HEAVY_OTG_PICKUP_WINDOW_SEC)
+	player._active_move = otg_plain_mv
+	var otg0_plain := enemy.receive_hit(player, 10.0, Vector3.RIGHT, 4.0, 2.0, 0.4, Color.RED)
+	player._active_move = otg_move
 	var otg1 := enemy.receive_hit(player, 10.0, Vector3.RIGHT, 4.0, 2.0, 0.4, Color.RED)
 	var otg2_imm := enemy.receive_hit(player, 10.0, Vector3.RIGHT, 4.0, 2.0, 0.4, Color.RED)
 	await _step(28)
 	var otg3_after := enemy.receive_hit(player, 10.0, Vector3.RIGHT, 4.0, 2.0, 0.4, Color.RED)
+	player._active_move = {}
 	_assert(
-		otg1 and not otg2_imm and not otg3_after,
+		otg_gate_open and bool(otg_move.get("otg_capable", false) or otg_move.get("hits_downed", false)) and not otg0_plain and otg1 and not otg2_imm and not otg3_after,
 		"strict_single_hit_otg_limit",
-		"h1=%s h2=%s h3=%s state=%d" % [str(otg1), str(otg2_imm), str(otg3_after), enemy.state]
+		"gate=%s(hs=%d win=%.2f) plain=%s h1=%s h2=%s h3=%s state=%d" % [str(otg_gate_open), int(enemy.hit_state), enemy._otg_window_timer, str(otg0_plain), str(otg1), str(otg2_imm), str(otg3_after), enemy.state]
 	)
 
 	# 43) Void Ukemi blocked & blink cliff clamp keeps blinker over ground
@@ -1080,6 +1119,12 @@ func _run_all() -> void:
 	# 47) Enhancement + PVE bonus vs PVP 1.0x Fair Play neutralization
 	var mg: MainGame = main as MainGame
 	mg.progression.add_currencies({"gold": 5000, "enhance_stones": 50, "boss_cores": 20}, false)
+	# Match start re-applies the My Page 3-body loadout (7dbce76 / ui.gd bind_fighters_list), so the
+	# gear that counts in a match is that body's backing accessory, not the legacy roster accessory
+	# the earlier cases left equipped. Start the duel first and enhance what the fighter carries.
+	mg.start_mode(MainGame.GameMode.DUEL_1V1)
+	await _step(2)
+	var enh_body_ok: bool = player.body_morph_id != ""
 	var acc_for_enh := int(player.accessory_id)
 	while mg.progression.get_enhance_level(acc_for_enh) < 4:
 		var er: Dictionary = mg.progression.try_enhance_accessory(acc_for_enh, 0.0, false)
@@ -1089,14 +1134,14 @@ func _run_all() -> void:
 	mg.start_mode(MainGame.GameMode.DUEL_1V1)
 	await _step(2)
 	var base_duel_hp := player.max_hp
-	var pvp_fair_ok: bool = (enh_lv == 4 and is_equal_approx(player.pve_atk_mult, 1.0) and is_equal_approx(player.pve_incoming_dmg_mult, 1.0))
-	mg.start_story_chapter("ch1_pirate_raid")
+	var pvp_fair_ok: bool = (enh_body_ok and enh_lv == 4 and int(player.accessory_id) == acc_for_enh and is_equal_approx(player.pve_atk_mult, 1.0) and is_equal_approx(player.pve_incoming_dmg_mult, 1.0))
+	mg.start_story_chapter(PveManager.get_chapter_ids()[0])
 	await _step(2)
-	var pve_boost_ok: bool = (mg.pve.run_active and player.pve_atk_mult > 1.08 and player.max_hp > base_duel_hp)
+	var pve_boost_ok: bool = (mg.pve.run_active and int(player.accessory_id) == acc_for_enh and player.pve_atk_mult > 1.08 and player.max_hp > base_duel_hp)
 	_assert(
 		pvp_fair_ok and pve_boost_ok,
 		"pve_enhancement_and_pvp_fair_play_contract",
-		"enh=%d fair=%s atk=%.2f hp=%.1f>%.1f" % [enh_lv, str(pvp_fair_ok), player.pve_atk_mult, player.max_hp, base_duel_hp]
+		"body=%s acc=%d->%d enh=%d fair=%s atk=%.2f hp=%.1f>%.1f" % [player.body_morph_id, acc_for_enh, int(player.accessory_id), enh_lv, str(pvp_fair_ok), player.pve_atk_mult, player.max_hp, base_duel_hp]
 	)
 
 	# 48) All 4 story chapters spawn Wave 4 Boss + Phase 2 transition + stagger cleanly
@@ -1559,48 +1604,74 @@ func _run_all() -> void:
 		(enemy as EnemyAIFighter)._ai_attack_cooldown = 999.0
 	player.training_infinite_mp = false
 	enemy.training_infinite_mp = false
+	# The per-accessory 1.5~3.0 / 4.0~6.5 bands and the 16~20 accessory ult described the removed
+	# 19-mercenary roster. Every fighter is now a Jungwon 3-body kit (3 bodies x 3 weapons) whose
+	# damage scales with the body, so the contract is: tempo constants unchanged, HP = the body
+	# config HP, C1 < C2 < C3 inside the 3-hit chain, C2 below X1, the ZXC ult (specials.a_x) is
+	# the biggest move of the kit, and per weapon C1 and HP grow agile < balanced < heavy.
 	var tempo_ok: bool = (
 		is_equal_approx(FighterBase.BASE_SPEED, 4.65)
 		and is_equal_approx(FighterBase.DASH_SPEED_MULT, 1.38)
-		and is_equal_approx(player.max_hp, CharacterStyleData.get_mercenary_archetype_hp(int(player.accessory_id)))
+		and player.body_morph_id != ""
+		and is_equal_approx(player.max_hp, float(BodyMorphData.get_body_weapon_config(player.body_morph_id, player.body_weapon_id)["max_hp"]))
 	)
 	var band_failures := []
-	player.apply_style(CharacterStyleData.StyleId.BRAWLER, true)
-	for band_acc in CharacterStyleData.AccessoryId.values():
-		player.equip_accessory(band_acc)
-		var cc_band: Array = player._get_c_combo_chain()
-		for ci in cc_band.size():
-			var cdmg: float = float(cc_band[ci].get("damage", 0.0))
-			var cmax: float = 3.5 if ci == cc_band.size() - 1 else 3.05
-			if cdmg < 1.5 or cdmg > cmax:
-				band_failures.append("acc%d:c%d=%.2f" % [int(band_acc), ci + 1, cdmg])
-		var dc_mv: Dictionary = player._get_accessory_basic_move(player.style_cfg["d_c"], "d_c", 0)
-		var ac_mv: Dictionary = player._get_accessory_basic_move(player.style_cfg["air_c"], "air_c", 0)
-		if float(dc_mv.get("damage", 0.0)) < 1.5 or float(dc_mv.get("damage", 0.0)) > 3.05:
-			band_failures.append("acc%d:dc=%.2f" % [int(band_acc), float(dc_mv.get("damage", 0.0))])
-		if float(ac_mv.get("damage", 0.0)) < 1.5 or float(ac_mv.get("damage", 0.0)) > 3.05:
-			band_failures.append("acc%d:ac=%.2f" % [int(band_acc), float(ac_mv.get("damage", 0.0))])
-		var xc_band: Array = player._get_x_combo_chain()
-		if xc_band.size() > 0:
-			var x1dmg: float = float(xc_band[0].get("damage", 0.0))
-			if x1dmg < 4.0 or x1dmg > 6.5:
-				band_failures.append("acc%d:x1=%.2f" % [int(band_acc), x1dmg])
-		var dx_mv: Dictionary = player._get_accessory_basic_move(player.style_cfg["d_x"], "d_x", 0)
-		var ax_mv: Dictionary = player._get_accessory_basic_move(player.style_cfg["air_x"], "air_x", 0)
-		if float(dx_mv.get("damage", 0.0)) < 4.0 or float(dx_mv.get("damage", 0.0)) > 6.5:
-			band_failures.append("acc%d:dx=%.2f" % [int(band_acc), float(dx_mv.get("damage", 0.0))])
-		if float(ax_mv.get("damage", 0.0)) < 4.0 or float(ax_mv.get("damage", 0.0)) > 6.5:
-			band_failures.append("acc%d:ax=%.2f" % [int(band_acc), float(ax_mv.get("damage", 0.0))])
-	# Verify live Z+XC ground ultimate sits cleanly inside V2 16.0~20.0 return range!
+	var band_c1 := {}
+	for band_bm in BodyMorphData.BODY_ORDER:
+		for band_w in BodyMorphData.WEAPON_ORDER:
+			player.equip_body_morph(band_bm, true)
+			player.equip_body_weapon(band_w, true)
+			var band_tag := "%s/%s" % [band_bm, band_w]
+			var cc_band: Array = player._get_c_combo_chain()
+			var xc_band: Array = player._get_x_combo_chain()
+			var sp_band: Dictionary = player.style_cfg.get("specials", {})
+			if cc_band.size() != 3 or xc_band.is_empty() or not sp_band.has("a_x"):
+				band_failures.append("%s:shape(c=%d x=%d)" % [band_tag, cc_band.size(), xc_band.size()])
+				continue
+			var c1d := float(cc_band[0].get("damage", 0.0))
+			var c2d := float(cc_band[1].get("damage", 0.0))
+			var c3d := float(cc_band[2].get("damage", 0.0))
+			var x1d := float(xc_band[0].get("damage", 0.0))
+			if not (c1d > 0.0 and c1d < c2d and c2d < c3d and c2d < x1d):
+				band_failures.append("%s:c=%.2f/%.2f/%.2f x1=%.2f" % [band_tag, c1d, c2d, c3d, x1d])
+			var kit_moves: Array = cc_band + xc_band
+			for band_k in ["cx_branch", "d_c", "d_x", "air_c", "air_x"]:
+				if player.style_cfg.get(band_k) is Dictionary:
+					kit_moves.append(player.style_cfg[band_k])
+			for band_sk in sp_band.keys():
+				if band_sk != "a_x" and sp_band[band_sk] is Dictionary:
+					kit_moves.append(sp_band[band_sk])
+			var kit_max := 0.0
+			for band_mv in kit_moves:
+				kit_max = maxf(kit_max, float((band_mv as Dictionary).get("damage", 0.0)))
+			var ult_cfg_dmg := float((sp_band["a_x"] as Dictionary).get("damage", 0.0))
+			if ult_cfg_dmg <= kit_max:
+				band_failures.append("%s:ult=%.2f<=kit_max=%.2f" % [band_tag, ult_cfg_dmg, kit_max])
+			band_c1[band_tag] = c1d
+	for band_w in BodyMorphData.WEAPON_ORDER:
+		var c1_ag := float(band_c1.get("%s/%s" % [BodyMorphData.BODY_AGILE, band_w], 0.0))
+		var c1_bl := float(band_c1.get("%s/%s" % [BodyMorphData.BODY_BALANCED, band_w], 0.0))
+		var c1_hv := float(band_c1.get("%s/%s" % [BodyMorphData.BODY_HEAVY, band_w], 0.0))
+		if not (c1_ag < c1_bl and c1_bl < c1_hv):
+			band_failures.append("%s:c1_order=%.2f/%.2f/%.2f" % [band_w, c1_ag, c1_bl, c1_hv])
+	var hp_ag := float(BodyMorphData.get_body_weapon_config(BodyMorphData.BODY_AGILE, BodyMorphData.WEAPON_BARE)["max_hp"])
+	var hp_bl := float(BodyMorphData.get_body_weapon_config(BodyMorphData.BODY_BALANCED, BodyMorphData.WEAPON_BARE)["max_hp"])
+	var hp_hv := float(BodyMorphData.get_body_weapon_config(BodyMorphData.BODY_HEAVY, BodyMorphData.WEAPON_BARE)["max_hp"])
+	if not (hp_ag < hp_bl and hp_bl < hp_hv):
+		band_failures.append("hp_order=%.0f/%.0f/%.0f" % [hp_ag, hp_bl, hp_hv])
+	# Live grounded Z+XC fires the body's ZXC ult (specials.a_x) at ultimate-class damage (>= 10.5,
+	# the receive_hit is_ultimate_move threshold).
+	player.equip_body_morph(BodyMorphData.BODY_BALANCED, true)
+	player.equip_body_weapon(BodyMorphData.WEAPON_BARE, true)
 	player.reset_for_match(Vector3(-1.0, 0.05, 0.0), Vector3.RIGHT)
 	enemy.reset_for_match(Vector3(0.5, 0.05, 0.0), Vector3.LEFT)
 	enemy._ai_attack_cooldown = 999.0
-	player.equip_accessory(CharacterStyleData.AccessoryId.OP_KAIDO)
 	player.mp = 100.0
 	await _step(4)
+	var ult_cfg_id := str(((player.style_cfg["specials"] as Dictionary)["a_x"] as Dictionary).get("id", ""))
 	player.try_special_skill()
 	var ult_move_dmg: float = float(player._active_move.get("damage", 0.0))
-	var ult_band_ok: bool = ult_move_dmg >= 16.0 and ult_move_dmg <= 20.0
+	var ult_band_ok: bool = str(player._active_move.get("id", "")) == ult_cfg_id and ult_move_dmg >= 10.5
 	await _step(25)
 	_assert(
 		tempo_ok and band_failures.is_empty() and ult_band_ok,
@@ -1914,18 +1985,23 @@ func _run_all() -> void:
 		]
 	)
 
-	# 62) Wave 19: 3-Body Morph Roster (날렵이/평범이/뚱이) × Universal Skill Morphing + 19 Internal Preserved
+	# 62) Wave 19: 3-Body Morph Roster (날렵이/평범이/뚱이) × Universal ZC Poke Morphing
 	const BODY_MORPH := preload("res://scripts/body_morph_data.gd")
+	# The old "19 internal accessories preserved" pin belonged to the removed 19-mercenary roster, so
+	# only the 3 playable body ids are pinned now.
 	var w15_playable := CharacterStyleData.get_playable_roster_ids()
-	var w15_all := CharacterStyleData.get_all_accessory_ids()
 	var w15_ids: Array[int] = []
 	for aid in w15_playable:
 		w15_ids.append(int(aid))
-	# Live test: SAME skill input (Z+C 발차기 & Z+XC 슬램) morphs distinctly across Agile / Balanced / Heavy!
+	# Live test: SAME Z+C input morphs into each body's own ZC poke. d7be20d redesigned ZC from
+	# launcher / bounce / knockback into low-damage pokes (PATCH_INTEGRATION_GUIDE Phase 5 "ZC 견제기
+	# 3종": agile sand kick 2.2, balanced duck hook 2.6, heavy hand clap 2.8): weak-band damage, light
+	# stagger only (no launch, no bounce, no knockdown, the target stays in place) and a short
+	# recovery (_get_attack_timings keeps the 3 pokes on the non-strong clamps; measured free at
+	# 30 / 32 / 41 frames, a strong-clamped heavy special is ~55+).
 	var morph_dmg_by_body := {}
-	var morph_bounce_bal := false
-	var morph_launch_agile := false
-	var morph_heavy_kb := 0.0
+	var w19_errs: Array[String] = []
+	var w19_poke_ids: Array[String] = []
 	for bm_id in BODY_MORPH.BODY_ORDER:
 		player.equip_body_morph(bm_id, true)
 		enemy.equip_body_morph(BODY_MORPH.BODY_BALANCED, true)
@@ -1937,35 +2013,39 @@ func _run_all() -> void:
 		enemy.max_hp = 300.0
 		enemy.hp = 300.0
 		await _step(4)
-		player.try_aim_weak() # Universal A. 발차기 (Z+C)
+		var poke_cfg: Dictionary = (player.style_cfg["specials"] as Dictionary)["a_s"]
+		var poke_cfg_dmg := float(poke_cfg.get("damage", 0.0))
+		var poke_ex0 := enemy.global_position.x
+		player.try_aim_weak() # Universal ZC poke (Z+C)
+		var poke_id := str(player._active_move.get("id", ""))
 		var peak_vy := 0.0
+		var poke_push := 0.0
+		var poke_free_f := -1
 		var saw_bounce := false
-		for _mf in 40:
+		var saw_down := false
+		for _mf in 56:
 			await _step(1)
 			peak_vy = maxf(peak_vy, enemy.velocity.y)
+			poke_push = maxf(poke_push, absf(enemy.global_position.x - poke_ex0))
+			if poke_free_f < 0 and player.state in [FighterBase.State.IDLE, FighterBase.State.MOVE]:
+				poke_free_f = _mf + 1
 			if enemy.hit_reaction_kind == "ground_bounce" or enemy._ground_bounce_done:
 				saw_bounce = true
-		morph_dmg_by_body[bm_id] = 300.0 - enemy.hp
-		if bm_id == BODY_MORPH.BODY_AGILE and peak_vy >= 4.0:
-			morph_launch_agile = true
-		elif bm_id == BODY_MORPH.BODY_BALANCED and saw_bounce:
-			morph_bounce_bal = true
-		elif bm_id == BODY_MORPH.BODY_HEAVY:
-			morph_heavy_kb = enemy.global_position.x - 0.7
-	var w19_morph_ok: bool = (
-		morph_launch_agile
-		and morph_bounce_bal
-		and float(morph_dmg_by_body.get(BODY_MORPH.BODY_HEAVY, 0.0)) > float(morph_dmg_by_body.get(BODY_MORPH.BODY_AGILE, 0.0)) * 1.35
-		and morph_heavy_kb >= 1.2
-	)
+			if enemy._pending_knockdown or enemy.state == FighterBase.State.DOWNED:
+				saw_down = true
+		var poke_dealt := 300.0 - enemy.hp
+		morph_dmg_by_body[bm_id] = poke_dealt
+		w19_poke_ids.append(poke_id)
+		if poke_id != str(poke_cfg.get("id", "")) or poke_cfg_dmg > 3.0 or poke_dealt < poke_cfg_dmg * 0.8 or poke_dealt > poke_cfg_dmg + 0.05 or peak_vy >= 1.5 or poke_push > 0.6 or poke_free_f < 0 or poke_free_f > 48 or saw_bounce or saw_down:
+			w19_errs.append("%s(id=%s dmg=%.2f/%.2f vy=%.2f push=%.2f free=%df bnc=%s kd=%s)" % [bm_id, poke_id, poke_dealt, poke_cfg_dmg, peak_vy, poke_push, poke_free_f, str(saw_bounce), str(saw_down)])
+	var w19_distinct := w19_poke_ids.size() == 3 and w19_poke_ids[0] != w19_poke_ids[1] and w19_poke_ids[1] != w19_poke_ids[2] and w19_poke_ids[0] != w19_poke_ids[2]
 	_assert(
 		w15_ids == [15, 5, 18]
-		and w15_all.size() == 19
-		and w19_morph_ok,
-		"wave19_3body_morph_roster_and_universal_skill_morphing",
-		"playable=%s all=%d agile_vy=%s bal_bnc=%s hvy_kb=%.2f dmgs=%s" % [
-			str(w15_ids), w15_all.size(),
-			str(morph_launch_agile), str(morph_bounce_bal), morph_heavy_kb, str(morph_dmg_by_body)
+		and w19_distinct
+		and w19_errs.is_empty(),
+		"wave19_3body_morph_roster_and_universal_zc_poke_morphing",
+		"playable=%s ids=%s errs=%s dmgs=%s" % [
+			str(w15_ids), str(w19_poke_ids), " | ".join(w19_errs), str(morph_dmg_by_body)
 		]
 	)
 
@@ -2054,7 +2134,7 @@ func _run_all() -> void:
 		and bool(gloves_agile_c3.get("causes_knockdown", false))
 		and gloves_agile_launch_style == "sky_kick_launch"
 		and gloves_bal_style == "bounce_axe_slam"
-		and gloves_hvy_style == "savage_ground_slam"
+		and gloves_hvy_style == "heavy_ground_pound" # d7be20d renamed heavy C3 savage_ground_slam -> heavy_ground_pound
 		and sword_hvy_arch == "heavy"
 	)
 	player.start_charge_strong()
@@ -2222,7 +2302,9 @@ func _run_all() -> void:
 				if (hg._luffy_root != null and hg._luffy_root.visible) or (hg._gear2_root != null and hg._gear2_root.visible):
 					rubber_arm_leaked = true
 	player.try_strong_attack()
-	for _bf3 in 28:
+	# Jungwon tempo (d7be20d): the buffered X dispatches at the C2 cancel and the cx_branch bound lands
+	# ~0.95s + hitstop after the first C, past the old 28f window; watch 44f like TC-03 / Trial 3.
+	for _bf3 in 44:
 		await _step(1)
 		if player.sd_rig != null and player.sd_rig._hero_gimmick_rig != null:
 			var hg2 = player.sd_rig._hero_gimmick_rig
@@ -2299,9 +2381,14 @@ func _run_all() -> void:
 	await _step(15)
 	player.try_weak_attack() # C2 Paladin Kneel!
 	var paladin_c2_kneel := false
-	for _pk in 24:
+	# d7be20d: a 3-body kneel_stagger hit reports the standing "body_crumple" reaction (receive_hit:
+	# "3-Body Mode uses crisp standing body_crumple"), not the old LEG_KNEEL "kneel"; it must stay a
+	# stagger (no knockdown). Window widened for the slower Jungwon heavy tempo (the buffered C2 starts at
+	# the C1 hit-cancel ~29f after C1 and lands ~16f later). C2 itself must have landed, so a reaction left
+	# over from C1 cannot satisfy it.
+	for _pk in 44:
 		await _step(1)
-		if enemy.hit_reaction_kind == "kneel":
+		if enemy.hit_reaction_kind == "body_crumple" and str(player._active_move.get("id", "")) == "c2" and player._attack_landed_this_move and bool(player._active_move.get("kneel_stagger", false)) and not enemy._pending_knockdown and enemy.state == FighterBase.State.STUNNED:
 			paladin_c2_kneel = true
 			break
 	_assert(
@@ -2310,12 +2397,15 @@ func _run_all() -> void:
 		"air=%s(%s) paladin_c2_kneel=%s" % [str(air_cap_all_ok), air_cap_dbg, str(paladin_c2_kneel)]
 	)
 
-	# 63) Wave 15A: Kneel Stagger (x1, charge_break, Shanks Z+X) + Crisp 3-Beat Phase Telemetry
+	# 63) Wave 15A: Kneel Stagger (balanced X1) + Crisp 3-Beat Phase Telemetry
+	# Ported off a removed IP accessory (its Z+X kneel sub-check is deleted with it) onto the
+	# Jungwon balanced X1 ("kneel_stagger": true). d7be20d: 3-body kneel hits report "body_crumple".
+	player.equip_body_morph(BODY_MORPH.BODY_BALANCED, true)
+	player.equip_body_weapon(BODY_MORPH.WEAPON_BARE, true)
 	player.reset_for_match(Vector3(-0.7, 0.05, 0.0), Vector3.RIGHT)
 	enemy.reset_for_match(Vector3(0.7, 0.05, 0.0), Vector3.LEFT)
 	(enemy as EnemyAIFighter).set_brain_mode(EnemyAIFighter.BrainMode.DUMMY_IDLE)
 	enemy._ai_attack_cooldown = 999.0
-	player.equip_accessory(CharacterStyleData.AccessoryId.OP_SHANKS)
 	player.mp = 100.0
 	enemy.max_hp = 300.0
 	enemy.hp = 300.0
@@ -2324,6 +2414,7 @@ func _run_all() -> void:
 	var saw_active := false
 	var saw_recovery := false
 	player.try_strong_attack() # X1 (kneel)
+	var x1_is_kneel_move := false
 	for _f in 45:
 		await _step(1)
 		if player.attack_phase_name == "windup":
@@ -2332,11 +2423,14 @@ func _run_all() -> void:
 			saw_active = true
 		elif player.attack_phase_name == "recovery":
 			saw_recovery = true
-		if enemy.state == FighterBase.State.STUNNED and enemy.hit_reaction_kind == "kneel":
+		if str(player._active_move.get("id", "")) == "x1" and bool(player._active_move.get("kneel_stagger", false)):
+			x1_is_kneel_move = true
+		if enemy.state == FighterBase.State.STUNNED and enemy.hit_reaction_kind == "body_crumple":
 			break
 	var x1_kneel_ok := (
-		enemy.state == FighterBase.State.STUNNED
-		and enemy.hit_reaction_kind == "kneel"
+		x1_is_kneel_move
+		and enemy.state == FighterBase.State.STUNNED
+		and enemy.hit_reaction_kind == "body_crumple"
 		and not enemy._pending_knockdown
 		and enemy._hitstun_timer >= 0.65
 		and enemy._hitstun_timer <= 0.90
@@ -2349,20 +2443,12 @@ func _run_all() -> void:
 		if player.state == FighterBase.State.IDLE:
 			break
 	var phase_idle_clear := (player.state == FighterBase.State.IDLE and player.attack_phase_name == "")
-	# Shanks Z+X Conqueror pressure forces in-place kneel!
-	player.reset_for_match(Vector3(-0.8, 0.05, 0.0), Vector3.RIGHT)
-	enemy.reset_for_match(Vector3(0.8, 0.05, 0.0), Vector3.LEFT)
-	await _step(3)
-	player.mp = 100.0
-	player.try_aim_strong()
-	await _step(20)
-	var shanks_haki_kneel := (enemy.hit_reaction_kind == "kneel" and not enemy._pending_knockdown and enemy.knockback_vel.length() <= 0.65)
 	_assert(
-		x1_kneel_ok and saw_windup and saw_active and saw_recovery and phase_idle_clear and shanks_haki_kneel,
+		x1_kneel_ok and saw_windup and saw_active and saw_recovery and phase_idle_clear,
 		"kneel_stagger_and_three_beat_phase_telemetry",
-		"x1=%s(%s,st=%.2f,kb=%.2f) ph=%s/%s/%s clr=%s haki=%s" % [
-			str(x1_kneel_ok), enemy.hit_reaction_kind, enemy._hitstun_timer, enemy.knockback_vel.length(),
-			str(saw_windup), str(saw_active), str(saw_recovery), str(phase_idle_clear), str(shanks_haki_kneel)
+		"x1=%s(mv=%s %s,st=%.2f,kb=%.2f) ph=%s/%s/%s clr=%s" % [
+			str(x1_kneel_ok), str(x1_is_kneel_move), enemy.hit_reaction_kind, enemy._hitstun_timer, enemy.knockback_vel.length(),
+			str(saw_windup), str(saw_active), str(saw_recovery), str(phase_idle_clear)
 		]
 	)
 
