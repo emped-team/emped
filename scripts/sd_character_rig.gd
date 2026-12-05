@@ -2979,13 +2979,16 @@ func _update_glb_pose(
 				speed = 1.10
 				restart = (_prev_state != 12)
 			6, 7: # THROW_WINDUP / THROW_RECOVERY
-				if _body_morph_id == BODY_MORPH.BODY_HEAVY:
-					clip_name = _pick_anim(PackedStringArray(["mixamo_overhaul/heavy_slam", "mixamo_overhaul/mutant_punch", "ual2/OverhandThrow", "Punch_Cross"]))
-				else:
-					clip_name = _pick_anim(ANIM_THROW, "throw")
 				blend = 0.10
 				speed = 1.18
-				restart = (_prev_state != state)
+				if _body_morph_id == BODY_MORPH.BODY_HEAVY:
+					clip_name = _pick_anim(PackedStringArray(["mixamo_overhaul/heavy_slam", "mixamo_overhaul/mutant_punch", "ual2/OverhandThrow", "Punch_Cross"]))
+					# One clip across 6 -> 7 (the choreographer phases it on the throw clock). Re-playing the same mixamo clip
+					# at 6 -> 7 left an AnimationPlayer crossfade that runs at the 0.001 mixamo speed, freezing the recovery pose.
+					restart = (_prev_state != 6 and _prev_state != 7)
+				else:
+					clip_name = _pick_anim(ANIM_THROW, "throw")
+					restart = (_prev_state != state)
 			14: # WAKEUP_ROLL (NEVER Roll_RM or 8.33s Getting_Up!)
 				if _body_morph_id == BODY_MORPH.BODY_AGILE:
 					clip_name = _pick_anim(PackedStringArray(["mixamo/Kip_Up", "mixamo_action_adventure/falling_to_roll", "Roll"]))

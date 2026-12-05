@@ -392,6 +392,8 @@ const DUCK_HOOK_SWING_PP := 0.55  # windup share spent ducking before the hook s
 var _duck_was_in_hook: bool = false
 var air_vy: float = 0.0  # owner's vertical speed (rig sets it every frame); drives the jump takeoff/descent clip phase
 var _air_vy_peak: float = 0.0  # launch speed of the current jump
+const THROW_CLIP_SPAN := 0.30  # fighter_base THROW_BRAKE_TIME (0.15, item leaves at its end) + THROW_RECOVERY_TIME (0.15)
+var _throw_elapsed: float = 0.0  # time since the current THROW_WINDUP started (states 6/7); drives the throw clip phase
 var active_move_id: String = ""
 var direct_track_assembler: Object = null
 var active_contact_limb: String = ""
@@ -1845,6 +1847,17 @@ func _sync_mixamo_pose(
 				u = lerpf(0.56, 0.76, rec_u)
 			else:
 				u = lerpf(mw[3], mw[4], rec_u)
+	elif (state == 6 or state == 7) and not in_hit:
+		# Item throw (THROW_WINDUP 6 -> THROW_RECOVERY 7; Heavy plays the one-shot heavy_slam here): run the clip's strike on the
+		# throw's own clock instead of the free-running global one, so every throw shows the same motion.
+		# One strike-length of lead-in, strike starts when the item leaves (end of state 6), strike ends with the throw (~1.5x).
+		if _last_eval_state != 6 and _last_eval_state != 7:
+			_throw_elapsed = 0.0
+		else:
+			_throw_elapsed += safe_dt
+		var tw: PackedFloat32Array = _get_mixamo_attack_window(clip_name)
+		var strike_u: float = tw[3] - tw[2]
+		u = lerpf(tw[2] - strike_u, tw[3], clampf(_throw_elapsed / THROW_CLIP_SPAN, 0.0, 1.0))
 	elif state == 8 and clip_name == "mixamo/Center_Block":
 		u = 0.72 + 0.035 * sin(anim_time * 3.2)
 	elif in_hit or state == 10:

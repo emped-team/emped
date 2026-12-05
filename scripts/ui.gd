@@ -1780,7 +1780,8 @@ func _refresh_command_sheet() -> void:
 		var wmeta := BODY_MORPH.get_weapon_meta(bw_id)
 		var w_short: String = str(wmeta.get("name", "맨손 타격"))
 		var bcol: Color = bmeta.get("color", COL_CYAN) as Color
-		var cmv := BODY_MORPH.get_charge_move(_player.body_morph_id, bw_id)
+		# Same source as fighter_base release_charge_strong() (Heavy's X hold is the Jungwon full-charge swing, not the base slam)
+		var cmv := JUNGWON_PROFILE.get_jungwon_charge_move(_player.body_morph_id, bw_id)
 		var ch_lbl := str(cmv.get("label", "체형 D꾹!!"))
 		if ch_lbl.contains("] "):
 			ch_lbl = ch_lbl.split("] ", false, 1)[1]
@@ -1797,12 +1798,12 @@ func _refresh_command_sheet() -> void:
 			]
 		elif _player.body_morph_id == BODY_MORPH.BODY_HEAVY:
 			rows = [
-				{"key": "0MP 기본 콤보", "move": "대시 X(강경직) → 제자리 X 홀드 넉백!", "col": COL_TEXT},
-				{"key": "대시X → XC(MP)", "move": "뚱이 유일 가드무시 패대기 잡기! (고바운드)", "col": COL_ORANGE},
-				{"key": "잡기 후 X 홀드", "move": "풀차지 홈런 스윙! (장외 넉백!)", "col": COL_GOLD},
-				{"key": "C → C → C", "move": "래리어트 → 무꿇 해머 → 대지 땅찍(3타 다운)", "col": COL_CRIMSON},
+				{"key": "0MP 기본 콤보", "move": "X(땅찍 바운드) → X(대지 분쇄 다운)", "col": COL_TEXT},
+				{"key": "누운 상대 OTG", "move": "X / C3 / Z+X 땅찍기 추가타!", "col": COL_ORANGE},
+				{"key": "X (꾹 · D꾹)", "move": ch_lbl, "col": COL_GOLD},
+				{"key": "C → C → C", "move": "강타 → 강경직 → 대지 땅찍(3타 다운)", "col": COL_CRIMSON},
 				{"key": "피격 중 V·V", "move": "공중/바운드 능동 탈출 (-28 MP)", "col": bcol},
-				{"key": "Z+C / Z+X", "move": "대지 파동 / 돌격 기술 (MP)", "col": Color(0.76, 0.88, 1.0)},
+				{"key": "Z+C / Z+X", "move": "핸드 클랩 충격파 / 대지 강타 OTG (MP)", "col": Color(0.76, 0.88, 1.0)},
 			]
 		else:
 			rows = [
