@@ -6570,7 +6570,8 @@ func _find_magnet_target(cursor: Vector3, max_dist: float, snap_radius: float = 
 			best = f
 	return best
 
-func _find_enemy_in_direction(dir_n: Vector3, max_dist: float, exclude: FighterBase = null) -> FighterBase:
+func _find_enemy_in_direction(dir_n: Vector3, max_dist: float, exclude: FighterBase = null, range_3d: bool = false) -> FighterBase:
+	# range_3d: gate max_dist on true 3D distance (same reach as _find_nearest_enemy) instead of flat distance.
 	var best: FighterBase = null
 	var best_score := -1.0
 	for node in get_tree().get_nodes_in_group("fighters"):
@@ -6578,6 +6579,8 @@ func _find_enemy_in_direction(dir_n: Vector3, max_dist: float, exclude: FighterB
 			continue
 		var f := node as FighterBase
 		if f == null or f.is_dead_or_respawning:
+			continue
+		if range_3d and global_position.distance_to(f.global_position) > max_dist:
 			continue
 		var to_f := f.global_position - global_position
 		to_f.y = 0.0
@@ -7091,7 +7094,13 @@ func try_special_skill() -> void:
 			_active_move = bm_sp.duplicate(true)
 			if _special_mode in ["jw_bal_dash_xc_hook", "morph_bal_dxc_extend", "morph_bal_vxc_extend", "morph_heavy_dxc_lockon", "morph_heavy_vxc_slam", "morph_agile_rush"]:
 				var lock_r := 2.65 if _special_mode == "morph_heavy_dxc_lockon" else 3.8
-				var near_hk := _find_nearest_enemy(lock_r)
+				# Front-only lock (same rule as Z aim, 8644464): never spin 180 to an enemy behind.
+				# A live Z lock target keeps priority; otherwise pick from the front cone of the current facing.
+				var near_hk: FighterBase = null
+				if was_aiming and is_instance_valid(_aim_locked_target) and not _aim_locked_target.is_dead_or_respawning and global_position.distance_to(_aim_locked_target.global_position) <= lock_r:
+					near_hk = _aim_locked_target
+				if near_hk == null:
+					near_hk = _find_enemy_in_direction(facing_dir, lock_r, null, true)
 				if is_instance_valid(near_hk):
 					var to_hk := near_hk.global_position - global_position
 					to_hk.y = 0.0
@@ -7640,7 +7649,8 @@ func _process_attack(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, knockback_vel.z, GROUND_STOP_DECEL * 0.35 * delta)
 	elif _special_mode in ["morph_bal_vxc_extend", "morph_heavy_vxc_slam"]:
 		if _attack_elapsed >= windup:
-			var lock_vxc := _find_nearest_enemy(3.4)
+			# Front cone only (same rule as Z aim): the per-frame dive re-lock never turns you to an enemy behind.
+			var lock_vxc := _find_enemy_in_direction(facing_dir, 3.4, null, true)
 			var dive_fwd := 4.4
 			if is_instance_valid(lock_vxc):
 				var to_vxc := lock_vxc.global_position - global_position
@@ -7650,6 +7660,11 @@ func _process_attack(delta: float) -> void:
 					facing_dir = to_vxc / vxc_d
 					_update_visual_facing()
 				dive_fwd = clampf((vxc_d - 0.75) * 6.0, 0.0, 6.2)
+			else:
+				# A foe practically under your feet (any side) still gets the old straight drop (dive_fwd 0), without turning.
+				var under_vxc := _find_nearest_enemy(3.4)
+				if is_instance_valid(under_vxc) and Vector2(under_vxc.global_position.x - global_position.x, under_vxc.global_position.z - global_position.z).length() <= 0.75:
+					dive_fwd = 0.0
 			velocity.x = facing_dir.x * dive_fwd
 			velocity.z = facing_dir.z * dive_fwd
 			velocity.y = -18.5
