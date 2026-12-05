@@ -926,7 +926,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if net_client_puppet:
 		if event.is_action_pressed("jump", false):
 			_start_client_predicted_jump()
-			_queue_net_act("aim_jump" if (_is_aim_held() and not (state in [State.STUNNED, State.DOWNED])) else "jump")
+			# Z+V is a plain jump, same as the local path below (Jungwon Phase 5 removed the Z+V aqua launch).
+			_queue_net_act("jump")
 		elif event.is_action_pressed("grab"):
 			if body_morph_id == "":
 				_start_client_predicted_attack("grab")
