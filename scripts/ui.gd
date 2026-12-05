@@ -78,59 +78,6 @@ static func _get_elite_hero_meta(acc_id: int) -> Dictionary:
 		"body_id": fallback_bid,
 	}
 
-const PRESET_ROOMS: Array[Dictionary] = [
-	{
-		"no": "001",
-		"title": "천공 콜로세움 1:1 초보환영",
-		"mode": MainGame.GameMode.DUEL_1V1,
-		"mode_tag": "1:1 듀얼",
-		"stage": ArenaBuilder.StageId.SKY_ARENA,
-		"players": "1/2",
-		"status": "대기중",
-		"accent": UIShonenTheme.COL_VERMILION,
-	},
-	{
-		"no": "002",
-		"title": "HeroCraft 3체형 올스타 4인 난투",
-		"mode": MainGame.GameMode.FFA_4P,
-		"mode_tag": "4인 난투",
-		"stage": ArenaBuilder.StageId.SKY_ARENA,
-		"players": "3/4",
-		"status": "모집중",
-		"accent": UIShonenTheme.COL_GOLD,
-	},
-	{
-		"no": "003",
-		"title": "2:2 레드 vs 블루 팀전",
-		"mode": MainGame.GameMode.TEAM_2V2,
-		"mode_tag": "2:2 팀전",
-		"stage": ArenaBuilder.StageId.ROOFTOP_RING,
-		"players": "2/4",
-		"status": "대기중",
-		"accent": UIShonenTheme.COL_CRIMSON,
-	},
-	{
-		"no": "004",
-		"title": "네온 옥상 링아웃 1:1 진검승부",
-		"mode": MainGame.GameMode.DUEL_1V1,
-		"mode_tag": "1:1 듀얼",
-		"stage": ArenaBuilder.StageId.ROOFTOP_RING,
-		"players": "1/2",
-		"status": "대기중",
-		"accent": UIShonenTheme.COL_COBALT,
-	},
-	{
-		"no": "005",
-		"title": "결계 격투장 벽꽝 진검승부 (번지 0%)",
-		"mode": MainGame.GameMode.DUEL_1V1,
-		"mode_tag": "1:1 듀얼",
-		"stage": ArenaBuilder.StageId.CLOSED_ARENA,
-		"players": "1/2",
-		"status": "모집중",
-		"accent": UIShonenTheme.COL_EMERALD,
-	},
-]
-
 var _main: MainGame
 var _player: FighterBase
 var _fighters: Array[FighterBase] = []
@@ -227,7 +174,6 @@ var _stock_str_cache: Dictionary = {}
 var _lobby_dirty: bool = true
 var _room_dirty: bool = true
 var _myroom_dirty: bool = true
-var _challenge_list_dirty: bool = true
 
 # Top-Center Mode Pill, HQ Dock, & Boss HP Bar
 var _mode_pill_lbl: Label
@@ -362,9 +308,6 @@ var _lobby_tab_room_btn: Button
 var _lobby_tab_custom_btn: Button
 var _lobby_normal_container: VBoxContainer
 var _lobby_challenge_container: VBoxContainer
-var _lobby_challenge_stage: ArenaBuilder.StageId = ArenaBuilder.StageId.SKY_ARENA
-var _lobby_chal_stage_btns: Dictionary = {}
-var _chal_dynamic_vbox: VBoxContainer
 var _lobby_rank_lbl: Label
 var _lobby_currency_lbl: Label
 var _lobby_enh_title_lbl: Label
@@ -389,9 +332,7 @@ var _lobby_acc_btns: Dictionary = {}
 var _lobby_acc_card_bars: Dictionary = {}
 var _lobby_acc_card_sub_lbls: Dictionary = {}
 var _lobby_active_univ: String = "전체"
-var _lobby_filter_btns: Dictionary = {}
 var _lobby_active_filter: String = "전체"
-var _lobby_room_list_vbox: VBoxContainer
 var _lobby_code_edit: LineEdit
 var _lobby_chat_scroll: ScrollContainer
 var _lobby_chat_vbox: VBoxContainer
@@ -437,11 +378,11 @@ var _pending_auto_copy_share: bool = false
 var _room_overlay: ColorRect
 var _room_margin: MarginContainer
 var _room_title_lbl: Label
-const ROOM_DEFAULT_TITLE := "[001] 천공 콜로세움 1:1 초보환영"
-var _room_selected_title: String = ROOM_DEFAULT_TITLE
-# 대기방 초안: 대기방 카드·로비 '대기방 설정'·온라인 방 정보로 고른 모드·스테이지·스톡·아이템·챕터.
+var _room_selected_title: String = ""  # 온라인 방 제목('[코드] 제목'). 오프라인 대기방 제목은 초안에서 만든다(_room_title_text).
+# 대기방 초안: 대기방 카드·온라인 방 정보로 고른 모드·스테이지·스톡·아이템·챕터.
 # 메뉴가 열려 있어도 뒤의 경기는 계속 돌기 때문에 _main.current_mode 등(진행 중 경기 규칙)에는
 # '전투 시작'(_commit_room_draft_to_main)에서만 옮긴다. 오프라인에서는 메뉴를 닫고 경기로 돌아가면 버린다.
+# 온라인 방장의 경기는 어떤 버튼으로 시작하든 초안(=방 설정)의 스테이지·스톡·아이템을 쓴다(commit_room_draft_rules_for_online_start).
 var _room_draft_valid: bool = false
 var _room_draft_gen: int = -1  # 초안을 채운 때의 _main._match_generation (그 뒤 새 경기가 시작되면 낡은 초안)
 var _room_draft_mode: MainGame.GameMode = MainGame.GameMode.DUEL_1V1
@@ -449,6 +390,12 @@ var _room_draft_stage: ArenaBuilder.StageId = ArenaBuilder.StageId.SKY_ARENA
 var _room_draft_stocks: int = 3
 var _room_draft_items: bool = true
 var _room_draft_chapter_id: String = ""
+# 플레이어가 대기방 카드로 직접 고른 항목("mode"/"stage"/"stocks"/"items"). 로비·HQ 빠른 시작은 이 항목만 가져가고,
+# 챌린지는 스테이지를 직접 골랐을 때만 모든 웨이브를 그 아레나로 고정한다.
+var _room_draft_touched: Dictionary = {}
+# 진행 중 챌린지 캠페인에서 채운 초안이면 그 캠페인(모드 카드를 누르지 않고 '전투 시작'하면 R처럼 같은 캠페인을 다시 연다).
+var _room_draft_campaign_id: String = ""
+var _room_draft_campaign_stage: int = 1
 var _room_stage_preview_panel: PanelContainer
 var _room_stage_preview_lbl: Label
 var _room_stage_sub_lbl: Label = null
@@ -695,7 +642,6 @@ func bind_main(main_ref: MainGame) -> void:
 			_room_draft_discard()  # 방이 없어졌으니 다음에 열 때 지금 경기 기준으로 다시 채운다
 			_refresh_room_overlay()
 		)
-		_main.net.room_list_updated.connect(func(_rooms: Array) -> void: _rebuild_lobby_room_list())
 		_main.net.ping_updated.connect(func(ping_ms: int) -> void: _update_ping_display(ping_ms))
 		_main.net.chat_received.connect(_on_net_chat_received)
 		_main.net.peer_state_updated.connect(func(_pid: int, _chg: String, _p: Array) -> void: _refresh_room_overlay())
@@ -739,7 +685,6 @@ func bind_main(main_ref: MainGame) -> void:
 
 	_refresh_currency_bar()
 	_refresh_enhancement_panels()
-	_rebuild_challenge_pve_list()
 	_load_and_apply_saved_mypage_loadout()
 
 	var q_room := NetManager.get_web_query_param("room").strip_edges().to_upper()
@@ -966,6 +911,7 @@ func _apply_room_info_to_draft(info: Dictionary, code: String = "") -> void:
 	_room_draft_ensure()
 	if info.has("mode"):
 		_room_draft_mode = _net_str_to_mode(str(info.get("mode", "1v1")))
+		_room_draft_campaign_id = ""  # 온라인 방 모드는 대전 모드뿐이다
 	if info.has("stage"):
 		_room_draft_stage = MainGame.stage_from_any(info.get("stage", int(_room_draft_stage)), _room_draft_stage)
 	var title := str(info.get("title", "")).strip_edges()
@@ -993,6 +939,12 @@ func _room_draft_ensure() -> void:
 	_room_draft_stocks = _main.match_stocks
 	_room_draft_items = _main.items_enabled
 	_room_draft_chapter_id = _main.selected_pve_chapter_id
+	_room_draft_touched.clear()
+	_room_draft_campaign_id = ""
+	_room_draft_campaign_stage = 1
+	if _main.is_live_challenge_campaign():
+		_room_draft_campaign_id = _main.selected_challenge_campaign_id
+		_room_draft_campaign_stage = _main.selected_challenge_stage_num
 
 func _room_draft_discard_if_offline() -> void:
 	# 온라인 방에 있는 동안은 방 설정이 방 자체의 값이라 유지한다(방이 닫히면 room_closed 에서 버림).
@@ -1002,7 +954,13 @@ func _room_draft_discard_if_offline() -> void:
 
 func _room_draft_discard() -> void:
 	_room_draft_valid = false
-	_room_selected_title = ROOM_DEFAULT_TITLE  # 로비 카드가 붙인 제목('[스토리] CH.3 …')도 초안과 함께 버린다
+	_room_draft_touched.clear()
+	_room_draft_campaign_id = ""
+	_room_selected_title = ""  # 온라인 방 제목도 방·초안과 함께 버린다
+
+# 대기방 카드로 직접 고른 항목 표시(빠른 시작·챌린지 스테이지 고정 판단용)
+func _room_draft_touch(field: String) -> void:
+	_room_draft_touched[field] = true
 
 func _commit_room_draft_to_main() -> void:
 	if _main == null:
@@ -1014,6 +972,107 @@ func _commit_room_draft_to_main() -> void:
 	_main.items_enabled = _room_draft_items
 	if _room_draft_chapter_id != "":
 		_main.selected_pve_chapter_id = _room_draft_chapter_id
+
+# 로비·HQ 빠른 시작(오프라인): 대기방에서 직접 고른 스테이지·스톡·아이템만 이번 경기 규칙으로 가져간다.
+# 모드는 누른 버튼이 정한다. 손대지 않은 항목은 진행 중 경기 값을 그대로 둔다.
+func _commit_touched_room_draft_rules() -> void:
+	if _main == null or not _room_draft_valid:
+		return
+	_room_draft_ensure()  # 그사이 새 경기가 시작됐으면 낡은 초안을 버리고 다시 채운다(만진 항목도 비워짐)
+	if _room_draft_touched.has("stage"):
+		_main.selected_stage = _room_draft_stage
+	if _room_draft_touched.has("stocks"):
+		_main.match_stocks = _room_draft_stocks
+	if _room_draft_touched.has("items"):
+		_main.items_enabled = _room_draft_items
+
+# 온라인 방장이 경기를 열 때(main.start_online_match) 부른다. 온라인 방의 스테이지·스톡·아이템은 초안(=방 설정)이 유일한 값이다.
+func commit_room_draft_rules_for_online_start() -> void:
+	if _main == null or _main.net == null or not _main.net.is_host():
+		return
+	_room_draft_ensure()
+	_main.selected_stage = _room_draft_stage
+	_main.match_stocks = _room_draft_stocks
+	_main.items_enabled = _room_draft_items
+
+func _room_has_online_guests() -> bool:
+	return _main != null and _main.net != null and _main.net.is_host() and _main.net.peers.size() >= 2
+
+# 로비 '바로 대전'·'연습장 입장', HQ 바 '1:1 대전' 같은 빠른 시작.
+# 온라인 방장이 방에 친구와 함께 있으면 대전 버튼은 대기방 '전투 시작'과 같은 경로(방 설정의 모드·스테이지·스톡·아이템)로 연다.
+func _quick_start_mode(mode: MainGame.GameMode) -> void:
+	if _main == null:
+		return
+	if mode == MainGame.GameMode.DUEL_1V1 and _room_has_online_guests():
+		_room_draft_ensure()
+		if not (_room_draft_mode in [MainGame.GameMode.DUEL_1V1, MainGame.GameMode.FFA_4P, MainGame.GameMode.TEAM_2V2]):
+			# 방 설정이 연습장·챌린지면 '대전' 버튼은 1:1 대전으로 연다(스테이지·스톡·아이템은 방 설정 그대로)
+			_room_draft_mode = mode
+			_room_draft_campaign_id = ""
+		show_lobby_toast("방에 친구가 있어 대기방 설정(%s · %s)으로 전원 대전을 시작합니다!" % [_mode_tag_from_net(_mode_to_net_str(_room_draft_mode)), _short_stage_name(_room_draft_stage)], 2.8)
+		_start_match_from_room_draft()
+		return
+	_commit_touched_room_draft_rules()
+	close_all_modals()
+	_main.start_mode(mode)
+
+# 챌린지 초안에서 실제로 쓰일 아레나: 스테이지 카드를 직접 눌렀으면 그 아레나(모든 웨이브 고정),
+# 아니면 챕터·캠페인 스테이지 원래 아레나.
+func _room_draft_effective_stage() -> ArenaBuilder.StageId:
+	if _room_draft_mode != MainGame.GameMode.CHALLENGE or _room_draft_touched.has("stage"):
+		return _room_draft_stage
+	var wave: Dictionary = {}
+	if _room_draft_campaign_id != "":
+		wave = PveManager.get_challenge_stage(_room_draft_campaign_id, _room_draft_campaign_stage)
+	else:
+		wave = PveManager.get_chapter_wave(_room_draft_story_chapter_id(), 1)
+	return MainGame.stage_from_any(str(wave.get("stage", "")), _room_draft_stage)
+
+func _room_draft_story_chapter_id() -> String:
+	if _room_draft_chapter_id != "":
+		return _room_draft_chapter_id
+	return _main.selected_pve_chapter_id if _main != null else ""
+
+# 챌린지 초안이 여는 내용(대기방 제목·요약·오른쪽 머리글). 대기방 '챌린지' = 스토리 챕터, 진행 중 캠페인에서 채운 그대로면 그 캠페인.
+func _room_challenge_labels() -> Dictionary:
+	if _room_draft_campaign_id != "":
+		var camp := PveManager.get_challenge_campaign(_room_draft_campaign_id)
+		var c_name := str(camp.get("title", "챌린지 캠페인"))
+		var c_total := maxi(1, int(camp.get("stage_count", 6)))
+		return {
+			"title": "[챌린지 캠페인] %s · STAGE %d부터" % [c_name, _room_draft_campaign_stage],
+			"desc": "챌린지 캠페인 %s — STAGE %d부터 (%d-STAGE)" % [c_name, _room_draft_campaign_stage, c_total],
+			"boss_hdr": "◆ %d-STAGE 보스" % c_total,
+		}
+	var ch := PveManager.get_chapter(_room_draft_story_chapter_id())
+	var ch_num := int(ch.get("chapter_num", 1))
+	var ch_title := str(ch.get("title", "")).strip_edges()
+	var ch_prefix := "ch.%d" % ch_num
+	if ch_title.to_lower().begins_with(ch_prefix):
+		ch_title = ch_title.substr(ch_prefix.length()).strip_edges()
+	ch_title = ch_title.get_slice(" — ", 0).strip_edges()
+	var waves := maxi(1, (ch.get("waves", []) as Array).size())
+	return {
+		"title": "[스토리] CH.%d %s" % [ch_num, ch_title],
+		"desc": "스토리 챕터 CH.%d %s — %d-WAVE 보스전" % [ch_num, ch_title, waves],
+		"boss_hdr": "◆ %d-WAVE 보스" % waves,
+	}
+
+# 대기방 제목: 온라인 방이면 방 제목, 오프라인이면 초안(모드·스테이지·챕터)에서 만든다.
+func _room_title_text() -> String:
+	if _room_selected_title != "" and _main != null and _main.net != null and _main.net.is_online():
+		return _room_selected_title
+	var st_name := _short_stage_name(_room_draft_effective_stage())
+	match _room_draft_mode:
+		MainGame.GameMode.CHALLENGE:
+			return str(_room_challenge_labels()["title"])
+		MainGame.GameMode.HQ_TRAINING:
+			return "[연습장] 자유 훈련 · %s" % st_name
+		MainGame.GameMode.TEAM_2V2:
+			return "[2:2 팀전] AI 대전 · %s" % st_name
+		MainGame.GameMode.FFA_4P:
+			return "[4인 난투] AI 대전 · %s" % st_name
+	return "[1:1 듀얼] AI 대전 · %s" % st_name
 
 func _update_ping_display(ping_ms: int) -> void:
 	if _net_ping_lbl:
@@ -2987,11 +3046,7 @@ func _build_in_match_hud(parent: Control) -> void:
 	_hq_bar.add_child(_dummy_btn)
 
 	var btn_quick := _make_compact_pill_btn("1:1 대전", COL_ORANGE)
-	btn_quick.pressed.connect(func() -> void:
-		if _main:
-			close_all_modals()
-			_main.start_mode(MainGame.GameMode.DUEL_1V1)
-	)
+	btn_quick.pressed.connect(func() -> void: _quick_start_mode(MainGame.GameMode.DUEL_1V1))
 	_hq_bar.add_child(btn_quick)
 
 	var btn_chal := _make_compact_pill_btn("보스전", COL_CRIMSON)
@@ -4332,6 +4387,16 @@ func _cycle_player_accessory(step: int) -> void:
 	_refresh_hud()
 	_refresh_room_overlay()
 
+# 대기방 '3체형 · 무기' 줄은 뒤에서 계속 도는 경기의 파이터를 바로 바꾼다. 하단 독처럼 can_swap_loadout()
+# (공격·피격·다운·리스폰 중이 아님)일 때만 바꾸고, 막히면 이유를 알려 준다.
+func _room_gear_swap_allowed() -> bool:
+	if not is_instance_valid(_player):
+		return false
+	if not _player.can_swap_loadout():
+		show_lobby_toast("공격·피격 중에는 체형·무기를 바꿀 수 없습니다. 잠시 후 다시 눌러 주세요.", 2.4)
+		return false
+	return true
+
 func _cycle_player_weapon(step: int) -> void:
 	if not is_instance_valid(_player):
 		return
@@ -4964,8 +5029,6 @@ func _build_lobby_screen(parent: Control) -> void:
 	_lobby_stat_bars.clear()
 	_lobby_stat_vals.clear()
 	_lobby_univ_btns.clear()
-	_lobby_filter_btns.clear()
-	_lobby_room_list_vbox = null
 	_lobby_left_deck_tab_btn = null
 	_lobby_left_enh_tab_btn = null
 	_lobby_left_deck_box = null
@@ -4974,8 +5037,6 @@ func _build_lobby_screen(parent: Control) -> void:
 	_lobby_tab_custom_btn = null
 	_lobby_normal_container = null
 	_lobby_challenge_container = null
-	_lobby_chal_stage_btns.clear()
-	_chal_dynamic_vbox = null
 	_lobby_hero_tut_btn = null
 	_lobby_hero_friend_btn = null
 	_lobby_hero_ai_btn = null
@@ -5100,8 +5161,7 @@ func _build_lobby_screen(parent: Control) -> void:
 	top_prac_btn.pressed.connect(func() -> void:
 		if _main:
 			_main.clear_custom_lab_mode()
-			close_all_modals()
-			_main.start_mode(MainGame.GameMode.HQ_TRAINING)
+			_quick_start_mode(MainGame.GameMode.HQ_TRAINING)
 	)
 	util_row.add_child(top_prac_btn)
 
@@ -5392,8 +5452,7 @@ func _build_lobby_screen(parent: Control) -> void:
 	_lobby_quick_btn.pressed.connect(func() -> void:
 		if _main:
 			_main.clear_custom_lab_mode()
-			close_all_modals()
-			_main.start_mode(MainGame.GameMode.DUEL_1V1)
+			_quick_start_mode(MainGame.GameMode.DUEL_1V1)
 	)
 	cta_v.add_child(_lobby_quick_btn)
 
@@ -5432,8 +5491,7 @@ func _build_lobby_screen(parent: Control) -> void:
 	_lobby_practice_btn.pressed.connect(func() -> void:
 		if _main:
 			_main.clear_custom_lab_mode()
-			close_all_modals()
-			_main.start_mode(MainGame.GameMode.HQ_TRAINING)
+			_quick_start_mode(MainGame.GameMode.HQ_TRAINING)
 	)
 	sec_row.add_child(_lobby_practice_btn)
 
@@ -5548,37 +5606,6 @@ func set_lobby_main_tab(tab_key: String) -> void:
 	if _lobby_tab_room_btn:
 		_style_clean_slate_pill(_lobby_tab_room_btn, false, COL_BLUE)
 
-func _refresh_challenge_stage_btns() -> void:
-	for st_id in _lobby_chal_stage_btns.keys():
-		_set_card_btn_active(_lobby_chal_stage_btns[st_id], st_id == _lobby_challenge_stage, COL_GOLD)
-
-func _make_challenge_card(title_txt: String, badge_txt: String, desc_txt: String, accent: Color, primary_lbl: String, primary_cb: Callable, secondary_lbl: String, secondary_cb: Callable) -> PanelContainer:
-	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", UIShonenTheme.make_panel_box(accent, 9, 12, 10))
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	card.add_child(row)
-	var left_v := VBoxContainer.new()
-	left_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left_v.add_theme_constant_override("separation", 4)
-	row.add_child(left_v)
-	var t_lbl := Label.new()
-	t_lbl.text = title_txt
-	left_v.add_child(t_lbl)
-	var d_lbl := Label.new()
-	d_lbl.text = desc_txt
-	left_v.add_child(d_lbl)
-	var btn_col := VBoxContainer.new()
-	row.add_child(btn_col)
-	var p_btn := _make_pill_btn(primary_lbl, accent, true)
-	p_btn.pressed.connect(primary_cb)
-	btn_col.add_child(p_btn)
-	if secondary_lbl != "" and secondary_cb.is_valid():
-		var s_btn := _make_compact_pill_btn(secondary_lbl, Color(0.28, 0.23, 0.26))
-		s_btn.pressed.connect(secondary_cb)
-		btn_col.add_child(s_btn)
-	return card
-
 func _rebuild_lobby_accessory_grid() -> void:
 	if _lobby_acc_grid == null:
 		return
@@ -5676,218 +5703,6 @@ func _rebuild_lobby_accessory_grid() -> void:
 		UIShonenTheme.style_regular_label(sub_lbl, 11, Color(0.68, 0.75, 0.88))
 		card_v.add_child(sub_lbl)
 		_lobby_acc_card_sub_lbls[a_id] = sub_lbl
-
-func _add_table_hdr_lbl(parent: HBoxContainer, txt: String, min_w: int, align: HorizontalAlignment, expand: bool = false) -> void:
-	var l := Label.new()
-	l.text = txt
-	l.horizontal_alignment = align
-	if expand:
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	else:
-		l.custom_minimum_size = Vector2(min_w, 0)
-	l.add_theme_font_size_override("font_size", 11)
-	l.add_theme_color_override("font_color", COL_SUBTEXT)
-	parent.add_child(l)
-
-func _make_lobby_room_row(
-	no_txt: String,
-	title_txt: String,
-	m_tag: String,
-	stage_id: ArenaBuilder.StageId,
-	players_txt: String,
-	status_txt: String,
-	status_col: Color,
-	accent: Color,
-	on_press: Callable
-) -> Button:
-	var row_btn := Button.new()
-	row_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row_btn.custom_minimum_size = Vector2(0, 44)
-	row_btn.focus_mode = Control.FOCUS_ALL
-	var st := StyleBoxFlat.new()
-	st.bg_color = Color(0.145, 0.118, 0.136, 0.98)
-	st.border_color = UIShonenTheme.COL_INK_PURE
-	st.border_width_left = 7
-	st.border_width_top = 2
-	st.border_width_right = 2
-	st.border_width_bottom = 3
-	st.set_corner_radius_all(2)
-	st.shadow_color = Color(0.02, 0.01, 0.02, 0.72)
-	st.shadow_size = 2
-	st.shadow_offset = Vector2(2, 2)
-	var hov := st.duplicate()
-	hov.bg_color = Color(0.235, 0.165, 0.155, 0.99)
-	hov.border_color = COL_GOLD
-	var prs := st.duplicate()
-	prs.bg_color = Color(accent.r * 0.42 + 0.08, accent.g * 0.34 + 0.06, accent.b * 0.28 + 0.06, 0.99)
-	prs.border_color = COL_GOLD
-	var foc := hov.duplicate()
-	row_btn.add_theme_stylebox_override("normal", st)
-	row_btn.add_theme_stylebox_override("hover", hov)
-	row_btn.add_theme_stylebox_override("pressed", prs)
-	row_btn.add_theme_stylebox_override("focus", foc)
-
-	var stripe := ColorRect.new()
-	stripe.color = accent
-	stripe.anchor_left = 0.0
-	stripe.anchor_right = 0.0
-	stripe.anchor_top = 0.0
-	stripe.anchor_bottom = 1.0
-	stripe.offset_left = 2
-	stripe.offset_right = 7
-	stripe.offset_top = 2
-	stripe.offset_bottom = -3
-	stripe.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row_btn.add_child(stripe)
-
-	var rh := HBoxContainer.new()
-	rh.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	rh.offset_left = 12
-	rh.offset_right = -10
-	rh.add_theme_constant_override("separation", 8)
-	rh.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row_btn.add_child(rh)
-
-	var no_lbl := Label.new()
-	no_lbl.text = no_txt
-	no_lbl.custom_minimum_size = Vector2(44, 0)
-	no_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	no_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	no_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UIShonenTheme.style_title_label(no_lbl, 13, COL_GOLD, 2)
-	rh.add_child(no_lbl)
-
-	var t_lbl := Label.new()
-	t_lbl.text = title_txt
-	t_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	t_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	t_lbl.clip_text = true
-	t_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	t_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UIShonenTheme.style_bold_label(t_lbl, 13, COL_TEXT, 2)
-	rh.add_child(t_lbl)
-
-	var mode_chip := PanelContainer.new()
-	mode_chip.custom_minimum_size = Vector2(82, 0)
-	mode_chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	mode_chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var mc_st := StyleBoxFlat.new()
-	mc_st.bg_color = Color(accent.r * 0.28 + 0.05, accent.g * 0.24 + 0.04, accent.b * 0.22 + 0.05, 0.96)
-	mc_st.border_color = UIShonenTheme.COL_INK_PURE
-	mc_st.set_border_width_all(1)
-	mc_st.skew = Vector2(-0.14, 0.0)
-	mc_st.content_margin_left = 6
-	mc_st.content_margin_right = 6
-	mc_st.content_margin_top = 2
-	mc_st.content_margin_bottom = 2
-	mode_chip.add_theme_stylebox_override("panel", mc_st)
-	rh.add_child(mode_chip)
-
-	var m_lbl := Label.new()
-	m_lbl.text = m_tag
-	m_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	m_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	m_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UIShonenTheme.style_bold_label(m_lbl, 11, accent.lightened(0.32), 1)
-	mode_chip.add_child(m_lbl)
-
-	var st_lbl := Label.new()
-	st_lbl.text = _short_stage_name(stage_id)
-	st_lbl.custom_minimum_size = Vector2(104, 0)
-	st_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	st_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	st_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	st_lbl.add_theme_font_size_override("font_size", 11)
-	st_lbl.add_theme_color_override("font_color", COL_SUBTEXT)
-	rh.add_child(st_lbl)
-
-	var p_lbl := Label.new()
-	p_lbl.text = players_txt
-	p_lbl.custom_minimum_size = Vector2(46, 0)
-	p_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	p_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	p_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UIShonenTheme.style_bold_label(p_lbl, 12, COL_TEXT, 1)
-	rh.add_child(p_lbl)
-
-	var s_lbl := Label.new()
-	s_lbl.text = status_txt
-	s_lbl.custom_minimum_size = Vector2(64, 0)
-	s_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	s_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	s_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UIShonenTheme.style_bold_label(s_lbl, 11, status_col, 1)
-	rh.add_child(s_lbl)
-
-	row_btn.pressed.connect(on_press)
-	return row_btn
-
-func _rebuild_lobby_room_list() -> void:
-	if _lobby_room_list_vbox == null:
-		return
-	for f_key in _lobby_filter_btns.keys():
-		_set_card_btn_active(_lobby_filter_btns[f_key], f_key == _lobby_active_filter, COL_ORANGE)
-	for c in _lobby_room_list_vbox.get_children():
-		c.queue_free()
-
-	if _main and _main.net:
-		for raw_r in _main.net.public_rooms:
-			if not (raw_r is Dictionary):
-				continue
-			var r: Dictionary = raw_r
-			var r_code := str(r.get("code", "")).strip_edges().to_upper()
-			if r_code == "":
-				continue
-			var m_str := str(r.get("mode", "1v1"))
-			var m_tag := _mode_tag_from_net(m_str)
-			if _lobby_active_filter != "전체" and m_tag != _lobby_active_filter:
-				continue
-			var st_val := int(r.get("stage", 0))
-			var stage_id: ArenaBuilder.StageId = (st_val as ArenaBuilder.StageId) if (st_val in ArenaBuilder.StageId.values()) else ArenaBuilder.StageId.SKY_ARENA
-			var in_game := bool(r.get("in_game", false))
-			var count_txt := str(r.get("count_text", "%d/%d" % [int(r.get("players", 1)), int(r.get("max_players", 4))]))
-			var r_title := str(r.get("title", "%s의 방" % str(r.get("host_name", "Host"))))
-			var accent := COL_BLUE if m_str == "2v2" else (COL_GOLD if m_str == "FFA" else COL_CYAN)
-			_lobby_room_list_vbox.add_child(_make_lobby_room_row(
-				r_code,
-				"[LIVE] %s" % r_title,
-				m_tag,
-				stage_id,
-				count_txt,
-				"대전중" if in_game else "온라인",
-				COL_GOLD if in_game else COL_CYAN,
-				accent,
-				func() -> void:
-					if _net_code_edit:
-						_net_code_edit.text = r_code
-					_sync_net_loadout()
-					if _main and _main.net:
-						var url := _net_url_edit.text if _net_url_edit else NetManager.DEFAULT_RELAY_URL
-						_main.net.join_room(url, r_code, _get_player_nickname())
-					toggle_waiting_room()
-			))
-
-	for r in PRESET_ROOMS:
-		var m_tag := str(r["mode_tag"])
-		if _lobby_active_filter != "전체" and m_tag != _lobby_active_filter:
-			continue
-		_lobby_room_list_vbox.add_child(_make_lobby_room_row(
-			str(r["no"]),
-			str(r["title"]),
-			m_tag,
-			r["stage"],
-			str(r["players"]),
-			str(r["status"]),
-			COL_GREEN,
-			r["accent"],
-			func() -> void:
-				if _main:
-					_room_draft_ensure()
-					_room_draft_mode = r["mode"]
-					_room_draft_stage = r["stage"]
-				_room_selected_title = "[%s] %s" % [str(r["no"]), str(r["title"])]
-				toggle_waiting_room()
-		))
 
 func _on_lobby_chat_submitted(raw_text: String) -> void:
 	var txt := raw_text.strip_edges()
@@ -6504,7 +6319,7 @@ func _build_waiting_room_screen(parent: Control) -> void:
 			if cap_slot >= BODY_MORPH.BODY_ORDER.size():
 				show_lobby_toast("기술서(Skill Tome): 향후 PVE 파밍 스킬 조합 슬롯 예정!", 2.8)
 				return
-			if is_instance_valid(_player):
+			if _room_gear_swap_allowed():
 				_equip_player_body(BODY_MORPH.get_body_id_by_slot(cap_slot))
 				_sync_net_loadout()
 				_refresh_room_overlay()
@@ -6522,7 +6337,10 @@ func _build_waiting_room_screen(parent: Control) -> void:
 	gear_h.add_child(_room_quick_role_lbl)
 
 	var acc_prev := _make_compact_pill_btn("◀", Color(0.26, 0.21, 0.24))
-	acc_prev.pressed.connect(func() -> void: _cycle_player_weapon(-1))
+	acc_prev.pressed.connect(func() -> void:
+		if _room_gear_swap_allowed():
+			_cycle_player_weapon(-1)
+	)
 	gear_h.add_child(acc_prev)
 
 	_room_quick_acc_lbl = Label.new()
@@ -6535,7 +6353,10 @@ func _build_waiting_room_screen(parent: Control) -> void:
 	gear_h.add_child(_room_quick_acc_lbl)
 
 	var acc_next := _make_compact_pill_btn("▶", Color(0.26, 0.21, 0.24))
-	acc_next.pressed.connect(func() -> void: _cycle_player_weapon(1))
+	acc_next.pressed.connect(func() -> void:
+		if _room_gear_swap_allowed():
+			_cycle_player_weapon(1)
+	)
 	gear_h.add_child(acc_next)
 
 	var lobby_gear_btn := _make_compact_pill_btn("체형 · 상점", COL_BLUE)
@@ -6711,6 +6532,7 @@ func _build_waiting_room_screen(parent: Control) -> void:
 					return
 				_room_draft_ensure()
 				_room_draft_stage = st_id
+				_room_draft_touch("stage")
 				if _main.net and _main.net.is_host():
 					_main.net.update_room_settings("", "", 0, int(st_id), -1)
 				_refresh_room_overlay()
@@ -6742,6 +6564,8 @@ func _build_waiting_room_screen(parent: Control) -> void:
 					return
 				_room_draft_ensure()
 				_room_draft_mode = m_id
+				_room_draft_touch("mode")
+				_room_draft_campaign_id = ""  # 대기방에서 고른 '챌린지'는 스토리 챕터다(진행 중 캠페인 다시 열기는 손대지 않았을 때만)
 				if _main.net and _main.net.is_host():
 					var net_m := _mode_to_net_str(m_id)
 					_main.net.update_room_settings("", net_m, 2 if net_m == "1v1" else 4, int(_room_draft_stage), -1)
@@ -6762,6 +6586,7 @@ func _build_waiting_room_screen(parent: Control) -> void:
 			if _main:
 				_room_draft_ensure()
 				_room_draft_stocks = s_val
+				_room_draft_touch("stocks")
 				_refresh_room_overlay()
 		)
 		rule_row.add_child(btn)
@@ -6773,6 +6598,7 @@ func _build_waiting_room_screen(parent: Control) -> void:
 		if _main:
 			_room_draft_ensure()
 			_room_draft_items = not _room_draft_items
+			_room_draft_touch("items")
 			_refresh_room_overlay()
 	)
 	rule_row.add_child(_room_item_btn)
@@ -6939,38 +6765,49 @@ func _build_waiting_room_screen(parent: Control) -> void:
 	_net_start_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_net_start_btn.custom_minimum_size = Vector2(0, 46)
 	UIShonenTheme.style_button_font(_net_start_btn, 17, true, 1)
-	_net_start_btn.pressed.connect(func() -> void:
-		if _main:
-			if _main.net and _main.net.is_online():
-				if not _main.net.is_host():
-					show_lobby_toast("방장이 전투 시작을 누르면 미준비 상태라도 강제 동기화로 자동 입장합니다!", 2.8)
-					return
-				_sync_net_loadout()
-				_room_draft_ensure()
-				var target_m := _room_draft_mode
-				if _main.net.peers.size() >= 2:
-					# Prevent Challenge/PVE solo fallback from stranding online guests in the waiting room!
-					if target_m in [MainGame.GameMode.CHALLENGE, MainGame.GameMode.TOWER, MainGame.GameMode.RAID]:
-						target_m = MainGame.GameMode.TEAM_2V2 if _main.net.peers.size() >= 3 else MainGame.GameMode.DUEL_1V1
-						_room_draft_mode = target_m
-						var net_m := _mode_to_net_str(target_m)
-						_main.net.update_room_settings("", net_m, 2 if net_m == "1v1" else 4, int(_room_draft_stage), 1)
-						show_lobby_toast("멀티 방 인원(%d명) 전원 동시 입장을 위해 온라인 대전(%s)으로 시작합니다!" % [_main.net.peers.size(), _mode_tag_from_net(net_m)], 2.8)
-					_commit_room_draft_to_main()  # 시작 패킷이 _main 의 스테이지·스톡·아이템을 읽는다
-					close_all_modals()
-					_main.start_online_match(target_m)
-					return
-			# '전투 시작'에서만 대기방에서 고른 값이 실제 경기 규칙이 된다
-			_commit_room_draft_to_main()
-			var solo_m := _main.current_mode
-			close_all_modals()
-			if solo_m == MainGame.GameMode.CHALLENGE:
-				# 대기방 '챌린지' = 스토리 챕터. 지난 캠페인 플래그를 끊고, 방에서 고른 스테이지로 연다.
-				_main.start_story_chapter("", int(_main.selected_stage))
-			else:
-				_main.start_mode(solo_m)
-	)
+	_net_start_btn.pressed.connect(_start_match_from_room_draft)
 	rv_outer.add_child(_net_start_btn)
+
+# 대기방 '전투 시작'. 로비 '바로 대전'·HQ '1:1 대전'도 온라인 방장이 친구와 방에 있으면 이 경로로 연다.
+func _start_match_from_room_draft() -> void:
+	if _main == null:
+		return
+	if _main.net and _main.net.is_online():
+		if not _main.net.is_host():
+			show_lobby_toast("방장이 전투 시작을 누르면 미준비 상태라도 강제 동기화로 자동 입장합니다!", 2.8)
+			return
+		_sync_net_loadout()
+		_room_draft_ensure()
+		var target_m := _room_draft_mode
+		if _main.net.peers.size() >= 2:
+			# Prevent Challenge/PVE solo fallback from stranding online guests in the waiting room!
+			if target_m in [MainGame.GameMode.CHALLENGE, MainGame.GameMode.TOWER, MainGame.GameMode.RAID]:
+				target_m = MainGame.GameMode.TEAM_2V2 if _main.net.peers.size() >= 3 else MainGame.GameMode.DUEL_1V1
+				_room_draft_mode = target_m
+				_room_draft_campaign_id = ""
+				var net_m := _mode_to_net_str(target_m)
+				_main.net.update_room_settings("", net_m, 2 if net_m == "1v1" else 4, int(_room_draft_stage), 1)
+				show_lobby_toast("멀티 방 인원(%d명) 전원 동시 입장을 위해 온라인 대전(%s)으로 시작합니다!" % [_main.net.peers.size(), _mode_tag_from_net(net_m)], 2.8)
+			_commit_room_draft_to_main()  # 시작 패킷이 _main 의 스테이지·스톡·아이템을 읽는다
+			close_all_modals()
+			_main.start_online_match(target_m)
+			return
+	# '전투 시작'에서만 대기방에서 고른 값이 실제 경기 규칙이 된다
+	_room_draft_ensure()
+	var stage_pin := int(_room_draft_stage) if _room_draft_touched.has("stage") else -1
+	var camp_id := _room_draft_campaign_id if _room_draft_mode == MainGame.GameMode.CHALLENGE else ""
+	var camp_stage := _room_draft_campaign_stage
+	_commit_room_draft_to_main()
+	var solo_m := _main.current_mode
+	close_all_modals()
+	if solo_m == MainGame.GameMode.CHALLENGE:
+		# 진행 중 캠페인에서 연 대기방을 모드 그대로 시작하면 R처럼 그 캠페인을 다시 연다.
+		if camp_id != "" and _main.start_challenge_campaign(camp_id, camp_stage, false, stage_pin):
+			return
+		# 그 밖의 대기방 '챌린지' = 스토리 챕터(지난 캠페인 플래그를 끊는다). 스테이지를 직접 골랐을 때만 그 아레나로 고정.
+		_main.start_story_chapter("", stage_pin)
+	else:
+		_main.start_mode(solo_m)
 
 func _on_room_chat_submitted(raw_text: String) -> void:
 	var txt := raw_text.strip_edges()
@@ -7193,12 +7030,14 @@ func _refresh_room_overlay() -> void:
 	_room_draft_ensure()  # 대기방은 진행 중 경기 규칙이 아니라 대기방 초안을 보여 준다
 	ensure_room_podiums_ready()
 	_room_dirty = false
+	# 챌린지에서 스테이지를 직접 고르지 않았으면 챕터·캠페인 원래 아레나로 진행하므로 그 아레나를 보여 준다
+	var shown_stage := _room_draft_effective_stage()
 	for m_id in _room_mode_btns.keys():
 		_set_card_btn_active(_room_mode_btns[m_id], m_id == _room_draft_mode, COL_CYAN)
 	for st_id in _room_stage_btns.keys():
 		var s_btn: Button = _room_stage_btns[st_id]
 		var st_col := COL_CYAN if st_id == ArenaBuilder.StageId.CLOSED_ARENA else COL_GOLD
-		_set_card_btn_active(s_btn, st_id == _room_draft_stage, st_col)
+		_set_card_btn_active(s_btn, st_id == shown_stage, st_col)
 		for sb_name in ["normal", "hover", "pressed", "focus"]:
 			var sb := s_btn.get_theme_stylebox(sb_name)
 			if sb is StyleBoxFlat:
@@ -7214,18 +7053,18 @@ func _refresh_room_overlay() -> void:
 	_set_card_btn_active(_room_item_btn, _room_draft_items, COL_GREEN)
 
 	if _room_title_lbl:
-		_room_title_lbl.text = _room_selected_title
+		_room_title_lbl.text = _room_title_text()
 
 	if _room_stage_thumb_rect:
-		_room_stage_thumb_rect.texture = _make_stage_thumb_texture(_room_draft_stage)
+		_room_stage_thumb_rect.texture = _make_stage_thumb_texture(shown_stage)
 
 	if _room_stage_preview_lbl:
-		if _room_draft_stage == ArenaBuilder.StageId.SKY_ARENA:
+		if shown_stage == ArenaBuilder.StageId.SKY_ARENA:
 			_room_stage_preview_lbl.text = "천공 콜로세움 — 구름 위 2.4배 결투장"
 			_room_stage_preview_lbl.add_theme_color_override("font_color", COL_GOLD)
 			if _room_stage_sub_lbl:
 				_room_stage_sub_lbl.text = "중앙 광장 + 좌우 부유섬 · 장외 링아웃 활성"
-		elif _room_draft_stage == ArenaBuilder.StageId.CLOSED_ARENA:
+		elif shown_stage == ArenaBuilder.StageId.CLOSED_ARENA:
 			_room_stage_preview_lbl.text = "결계 격투장 (번지 없음 · 벽꽝)"
 			_room_stage_preview_lbl.add_theme_color_override("font_color", COL_CYAN)
 			if _room_stage_sub_lbl:
@@ -7237,13 +7076,14 @@ func _refresh_room_overlay() -> void:
 				_room_stage_sub_lbl.text = "사방 난간 번지 주의 · 쾌속 추격 난투장"
 
 	var is_team := (_room_draft_mode == MainGame.GameMode.TEAM_2V2)
+	var chal_lbls: Dictionary = _room_challenge_labels() if _room_draft_mode == MainGame.GameMode.CHALLENGE else {}
 	if _room_left_team_hdr and _room_right_team_hdr:
 		if is_team:
 			_room_left_team_hdr.text = "◆ BLUE TEAM"
 			_room_right_team_hdr.text = "◆ RED TEAM"
 		elif _room_draft_mode == MainGame.GameMode.CHALLENGE:
 			_room_left_team_hdr.text = "◆ 도전자"
-			_room_right_team_hdr.text = "◆ 3-WAVE 보스"
+			_room_right_team_hdr.text = str(chal_lbls.get("boss_hdr", "◆ 보스"))
 		else:
 			_room_left_team_hdr.text = "◆ 1P · 2P 포디움"
 			_room_right_team_hdr.text = "◆ 3P · 4P 포디움"
@@ -7257,10 +7097,13 @@ func _refresh_room_overlay() -> void:
 		MainGame.GameMode.TEAM_2V2:
 			roster_desc = "2:2 팀전 — BLUE vs RED 협동전!"
 		MainGame.GameMode.CHALLENGE:
-			roster_desc = "3-WAVE 챌린지 — 거대 보스 레이드 도전!"
+			roster_desc = str(chal_lbls.get("desc", "스토리 챕터"))
 		MainGame.GameMode.HQ_TRAINING:
 			roster_desc = "연습장 — 무한 MP & 3체형 콤보 연습!"
-	_room_summary_lbl.text = "%s  |  %s  |  %d스톡  |  아이템 %s" % [roster_desc, _short_stage_name(_room_draft_stage), _room_draft_stocks, "ON" if _room_draft_items else "OFF"]
+	var stage_desc := _short_stage_name(shown_stage)
+	if _room_draft_mode == MainGame.GameMode.CHALLENGE and _room_draft_campaign_id != "" and not _room_draft_touched.has("stage"):
+		stage_desc = "스테이지별 아레나"  # 캠페인은 스테이지마다 아레나가 다르다
+	_room_summary_lbl.text = "%s  |  %s  |  %d스톡  |  아이템 %s" % [roster_desc, stage_desc, _room_draft_stocks, "ON" if _room_draft_items else "OFF"]
 
 	var my_style_id := _player.style_id if is_instance_valid(_player) else CharacterStyleData.StyleId.BRAWLER
 	var my_acc_id := _player.accessory_id if is_instance_valid(_player) else CharacterStyleData.AccessoryId.RUBBER_FIST
@@ -8273,29 +8116,20 @@ func _on_progression_accessory_enhanced(_acc_id: int, _res: Dictionary) -> void:
 		_refresh_enhancement_panels()
 
 func _on_progression_mission_event(_mission_id: String, _prog: int, _target: int) -> void:
-	_challenge_list_dirty = true
 	_lobby_dirty = true
-	if _lobby_overlay != null and _lobby_overlay.visible and _lobby_main_tab == "challenge":
-		_rebuild_challenge_pve_list()
 
 func _on_progression_mission_claimed(_mission_id: String, _rw: Dictionary) -> void:
-	_challenge_list_dirty = true
 	_lobby_dirty = true
 	_myroom_dirty = true
 	if (_lobby_overlay != null and _lobby_overlay.visible) or (_myroom_overlay != null and _myroom_overlay.visible):
 		_refresh_currency_bar()
-	if _lobby_overlay != null and _lobby_overlay.visible and _lobby_main_tab == "challenge":
-		_rebuild_challenge_pve_list()
 
 func _on_progression_profile_loaded() -> void:
-	_challenge_list_dirty = true
 	_lobby_dirty = true
 	_myroom_dirty = true
 	if (_lobby_overlay != null and _lobby_overlay.visible) or (_myroom_overlay != null and _myroom_overlay.visible):
 		_refresh_currency_bar()
 		_refresh_enhancement_panels()
-	if _lobby_overlay != null and _lobby_overlay.visible and _lobby_main_tab == "challenge":
-		_rebuild_challenge_pve_list()
 
 func _on_pve_buff_applied_refresh(_buff_id: String, _stacks: int, _modifiers: Dictionary = {}) -> void:
 	_refresh_hud()
@@ -8432,172 +8266,6 @@ func _on_enhance_pressed(from_myroom: bool) -> void:
 		_sync_preview_rig(_myroom_preview)
 	else:
 		_sync_preview_rig(_lobby_preview)
-
-func _rebuild_challenge_pve_list() -> void:
-	if _chal_dynamic_vbox == null:
-		return
-	_challenge_list_dirty = false
-	for c in _chal_dynamic_vbox.get_children():
-		_chal_dynamic_vbox.remove_child(c)
-		c.queue_free()
-
-	var prog := _main.progression if _main else null
-	var best_floor := prog.best_tower_floor if prog else 0
-
-	# 1) Practice Arena Card (No "3D 연습장" wording)
-	_chal_dynamic_vbox.add_child(_make_challenge_card(
-		"연습장  (자유 훈련 모드)",
-		"[연습모드 · 무한 MP]",
-		"무한 MP · 연습 샌드백(대기/가드/반격 전환) · 3체형 × 공용 무기 × 모듈러 아바타 콤보 자유 테스트!",
-		COL_GREEN,
-		"연습장 입장",
-		func() -> void:
-			if _main:
-				_main.selected_stage = _lobby_challenge_stage
-				close_all_modals()
-				_main.start_mode(MainGame.GameMode.HQ_TRAINING),
-		"대기방 설정",
-		func() -> void:
-			if _main:
-				_room_draft_ensure()
-				_room_draft_mode = MainGame.GameMode.HQ_TRAINING
-				_room_draft_stage = _lobby_challenge_stage
-			_room_selected_title = "[연습장] 자유 훈련 모드"
-			toggle_waiting_room()
-	))
-
-	# 2) Endless Tower Card
-	_chal_dynamic_vbox.add_child(_make_challenge_card(
-		"무한의 탑 · 로그라이트 무한 챌린지",
-		"[최고 기록 %d층]" % best_floor,
-		"매 층 돌파 후 3택1 로그라이트 버프 선택! 3층마다 보스 격파 + 크리스탈/보스코어 마일스톤 보상!",
-		COL_PURPLE,
-		"무한의 탑 도전",
-		func() -> void:
-			if _main:
-				_main.selected_stage = _lobby_challenge_stage
-				close_all_modals()
-				_main.start_endless_tower(1),
-		"",
-		Callable()
-	))
-
-	# 3) 4 Story Chapters
-	_chal_dynamic_vbox.add_child(_make_panel_header_strip("스토리 챌린지 4대 챕터 (4-WAVE 보스전)", "최초 클리어 보너스", COL_GOLD))
-	var ch_colors: Array[Color] = [COL_ORANGE, COL_CRIMSON, COL_CYAN, COL_PURPLE]
-	var chapters := PveManager.get_all_chapters()
-	for idx in chapters.size():
-		var ch: Dictionary = chapters[idx]
-		var ch_id := str(ch.get("id", ""))
-		var ch_num := int(ch.get("chapter_num", idx + 1))
-		var ch_title := str(ch.get("title", ""))
-		var ch_sub := str(ch.get("subtitle", ""))
-		var rec_pw := int(ch.get("recommended_power", 100))
-		var par_s := int(ch.get("par_time_sec", 90))
-		var accent: Color = ch_colors[idx % ch_colors.size()]
-
-		var rec_badge := "[미클리어 · 권장 %d]" % rec_pw
-		if prog and prog.chapter_clears.has(ch_id):
-			var rec: Dictionary = prog.chapter_clears[ch_id]
-			var clears := int(rec.get("clears", 0))
-			var brank := str(rec.get("best_rank", "-"))
-			if clears > 0:
-				rec_badge = "[클리어 %d회 · 최고 %s]" % [clears, brank]
-
-		var clean_title := ch_title.strip_edges()
-		var ch_prefix := "ch.%d" % ch_num
-		if clean_title.to_lower().begins_with(ch_prefix):
-			clean_title = clean_title.substr(ch_prefix.length()).strip_edges()
-		var desc_line := "%s (권장 전투력 %d · 기준 %d초 · 4-WAVE 보스 토벌 + 3택1 버프)" % [ch_sub, rec_pw, par_s]
-		var captured_id := ch_id
-		_chal_dynamic_vbox.add_child(_make_challenge_card(
-			"CH.%d  %s" % [ch_num, clean_title],
-			rec_badge,
-			desc_line,
-			accent,
-			"챕터 도전",
-			func() -> void:
-				if _main:
-					_main.selected_stage = _lobby_challenge_stage
-					close_all_modals()
-					_main.start_story_chapter(captured_id, int(_lobby_challenge_stage)),
-			"대기방 설정",
-			func() -> void:
-				if _main:
-					_room_draft_ensure()
-					_room_draft_mode = MainGame.GameMode.CHALLENGE
-					_room_draft_stage = _lobby_challenge_stage
-					_room_draft_chapter_id = captured_id
-				_room_selected_title = "[스토리] CH.%d %s" % [ch_num, ch_title]
-				toggle_waiting_room()
-		))
-
-	# 4) Daily Missions 4종
-	_chal_dynamic_vbox.add_child(_make_panel_header_strip("일일 미션 4종 (보상 획득)", "일일 보상", COL_CYAN))
-	var missions: Array = prog.get_daily_missions() if prog != null else []
-	for m in missions:
-		var m_id := str(m.get("id", ""))
-		var m_title := str(m.get("title", ""))
-		var m_desc := str(m.get("desc", ""))
-		var cur_p := int(m.get("progress", 0))
-		var tgt_p := maxi(1, int(m.get("target", 1)))
-		var claimed := bool(m.get("claimed", false))
-		var claimable := bool(m.get("claimable", false))
-		var rw: Dictionary = m.get("rewards", {})
-		var rw_parts: Array[String] = []
-		if int(rw.get("gold", 0)) > 0:
-			rw_parts.append("%d GM" % int(rw.get("gold", 0)))
-		if int(rw.get("enhance_stones", 0)) > 0:
-			rw_parts.append("강화석 %d" % int(rw.get("enhance_stones", 0)))
-		if int(rw.get("boss_cores", 0)) > 0:
-			rw_parts.append("코어 %d" % int(rw.get("boss_cores", 0)))
-		if int(rw.get("crystals", 0)) > 0:
-			rw_parts.append("크리스탈 %d" % int(rw.get("crystals", 0)))
-		if int(rw.get("xp", 0)) > 0:
-			rw_parts.append("%d XP" % int(rw.get("xp", 0)))
-
-		var m_card := _make_sub_panel(COL_GREEN if claimable else (COL_BORDER if claimed else COL_CYAN))
-		var m_row := HBoxContainer.new()
-		m_row.add_theme_constant_override("separation", 8)
-		m_card.add_child(m_row)
-
-		var m_info_v := VBoxContainer.new()
-		m_info_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		m_info_v.add_theme_constant_override("separation", 2)
-		m_row.add_child(m_info_v)
-
-		var m_head_h := HBoxContainer.new()
-		m_head_h.add_theme_constant_override("separation", 6)
-		m_info_v.add_child(m_head_h)
-		var mt_lbl := Label.new()
-		mt_lbl.text = "%s (%d / %d)" % [m_title, mini(cur_p, tgt_p), tgt_p]
-		mt_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		mt_lbl.clip_text = true
-		UIShonenTheme.style_bold_label(mt_lbl, 12, COL_GOLD if claimable else COL_TEXT, 1)
-		m_head_h.add_child(mt_lbl)
-
-		var md_lbl := Label.new()
-		md_lbl.text = "%s  |  보상: %s" % [m_desc, ", ".join(rw_parts)]
-		md_lbl.clip_text = true
-		md_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		UIShonenTheme.style_bold_label(md_lbl, 10, COL_SUBTEXT, 1)
-		m_info_v.add_child(md_lbl)
-
-		var btn_txt := "수령 완료" if claimed else ("보상 수령!" if claimable else "진행 중")
-		var btn_col := Color(0.24, 0.22, 0.24) if not claimable else COL_GREEN
-		var claim_btn := _make_compact_pill_btn(btn_txt, btn_col)
-		claim_btn.custom_minimum_size = Vector2(96, 30)
-		claim_btn.disabled = not claimable
-		var cap_mid := m_id
-		claim_btn.pressed.connect(func() -> void:
-			if _main and _main.progression:
-				_main.progression.claim_mission(cap_mid)
-				_refresh_currency_bar()
-				_refresh_enhancement_panels()
-				_rebuild_challenge_pve_list()
-		)
-		m_row.add_child(claim_btn)
-		_chal_dynamic_vbox.add_child(m_card)
 
 # ==============================================================================
 # SCREEN 4: PVE 3-CHOICE ROGUELITE BUFF MODAL (_pve_buff_overlay)
@@ -8786,6 +8454,12 @@ func show_pve_buff_modal(choices: Array, is_tower: bool, floor_num: int, wave_nu
 
 	if _pve_buff_cashout_btn:
 		_pve_buff_cashout_btn.visible = is_tower and floor_num >= 1
+	# 대기방·로비 같은 메뉴가 열린 채 웨이브가 끝나면(Esc 직후 등) 메뉴를 정식으로 닫고 띄운다.
+	# 숨기기만 하면 버프를 고른 뒤 화면엔 아무 창도 없는데 HUD는 꺼지고 메뉴 열림·입력 차단이 남아 다음 웨이브 내내 멈춘다.
+	if _main != null and _main.is_menu_open():
+		close_all_modals()
+		if is_instance_valid(_main.player):
+			_main.player.input_blocked = true  # 버프 고르는 동안은 원래처럼 막고, 고르면 select_pve_buff 가 풀어 준다
 	_hide_all_overlay_screens(false)
 	_pve_buff_overlay.visible = true
 	_sync_touch_pad_visibility()
@@ -9062,6 +8736,8 @@ func _build_pve_result_modal(parent: Control) -> void:
 		if _main:
 			var md := int(_last_pve_summary.get("mode", PveManager.PveMode.STORY_CHALLENGE))
 			var rid := str(_last_pve_summary.get("run_id", "ch1_pirate_raid"))
+			# 재도전은 R과 같은 아레나로: 방금 런의 웨이브 아레나 고정값(대기방에서 스테이지를 직접 골랐을 때만 있음)을 그대로 넘긴다
+			var stage_pin := _main.get_pve_stage_override()
 			if md == PveManager.PveMode.ENDLESS_TOWER:
 				_main.start_endless_tower(1)
 			elif md == PveManager.PveMode.BOSS_RAID:
@@ -9069,9 +8745,9 @@ func _build_pve_result_modal(parent: Control) -> void:
 			elif md == PveManager.PveMode.CHALLENGE_CAMPAIGN:
 				# 재도전 = 방금 시작했던 스테이지부터 (최종 보스·스테이지 바로가기로 들어온 경우 포함)
 				var retry_stage: int = _main.selected_challenge_stage_num if rid == _main.selected_challenge_campaign_id else 1
-				_main.start_challenge_campaign(rid, retry_stage)
+				_main.start_challenge_campaign(rid, retry_stage, false, stage_pin)
 			else:
-				_main.start_story_chapter(rid)
+				_main.start_story_chapter(rid, stage_pin)
 	)
 	btn_row.add_child(_pve_res_retry_btn)
 
@@ -9329,7 +9005,6 @@ func show_pve_result_modal(summary: Dictionary, reward_res: Dictionary) -> void:
 	_pve_result_overlay.visible = true
 	_sync_touch_pad_visibility()
 	_sync_preview_viewports()
-	_challenge_list_dirty = true
 	_lobby_dirty = true
 	_myroom_dirty = true
 	_refresh_currency_bar()
