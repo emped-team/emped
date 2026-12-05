@@ -2902,7 +2902,8 @@ func _build_in_match_hud(parent: Control) -> void:
 	btn_chal.pressed.connect(func() -> void:
 		if _main:
 			close_all_modals()
-			_main.start_mode(MainGame.GameMode.CHALLENGE)
+			# start_mode(CHALLENGE) 는 직전에 한 챌린지 캠페인 플래그를 그대로 물려받으므로 스토리 챕터로 명시 시작
+			_main.start_story_chapter()
 	)
 	_hq_bar.add_child(btn_chal)
 
@@ -6855,7 +6856,11 @@ func _build_waiting_room_screen(parent: Control) -> void:
 					return
 			var solo_m := _main.current_mode
 			close_all_modals()
-			_main.start_mode(solo_m)
+			if solo_m == MainGame.GameMode.CHALLENGE:
+				# 대기방 '챌린지' = 스토리 챕터. 지난 캠페인 플래그를 끊고, 방에서 고른 스테이지로 연다.
+				_main.start_story_chapter("", int(_main.selected_stage))
+			else:
+				_main.start_mode(solo_m)
 	)
 	rv_outer.add_child(_net_start_btn)
 
@@ -8411,6 +8416,7 @@ func _rebuild_challenge_pve_list() -> void:
 				if _main:
 					_main.current_mode = MainGame.GameMode.CHALLENGE
 					_main.selected_stage = _lobby_challenge_stage
+					_main.selected_pve_chapter_id = captured_id
 				_room_selected_title = "[스토리] CH.%d %s" % [ch_num, ch_title]
 				toggle_waiting_room()
 		))
@@ -8950,7 +8956,9 @@ func _build_pve_result_modal(parent: Control) -> void:
 			elif md == PveManager.PveMode.BOSS_RAID:
 				_main.start_boss_raid(rid)
 			elif md == PveManager.PveMode.CHALLENGE_CAMPAIGN:
-				_main.start_challenge_campaign(rid, 1)
+				# 재도전 = 방금 시작했던 스테이지부터 (최종 보스·스테이지 바로가기로 들어온 경우 포함)
+				var retry_stage: int = _main.selected_challenge_stage_num if rid == _main.selected_challenge_campaign_id else 1
+				_main.start_challenge_campaign(rid, retry_stage)
 			else:
 				_main.start_story_chapter(rid)
 	)
