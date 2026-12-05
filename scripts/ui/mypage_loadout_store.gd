@@ -103,11 +103,11 @@ const HEAD_CATALOG: Array[Dictionary] = [
 	{"id": "head_male_03_broad", "label": "남성 03 · 강인형", "gender": "male", "tag": "굵직한 골격"},
 	{"id": "head_male_04_mature", "label": "남성 04 · 성숙형", "gender": "male", "tag": "중후한 인상"},
 	{"id": "head_male_05_youth", "label": "남성 05 · 소년형", "gender": "male", "tag": "경쾌한 윤곽"},
-	{"id": "head_female_01_standard", "label": "여성 01 · 표준형", "gender": "female", "tag": "균형 두상"},
-	{"id": "head_female_02_soft", "label": "여성 02 · 소프트형", "gender": "female", "tag": "부드러운 곡선"},
-	{"id": "head_female_03_sharp", "label": "여성 03 · 샤프형", "gender": "female", "tag": "시크한 윤곽"},
-	{"id": "head_female_04_mature", "label": "여성 04 · 성숙형", "gender": "female", "tag": "단아한 비율"},
-	{"id": "head_female_05_cute", "label": "여성 05 · 큐트형", "gender": "female", "tag": "생기있는 윤곽"},
+	{"id": "head_female_01_standard", "label": "여성 01 · 계란형 (표준)", "gender": "female", "tag": "카툰 계란형"},
+	{"id": "head_female_02_soft", "label": "여성 02 · 통통 볼살 (뚱이)", "gender": "female", "tag": "통통한 볼살"},
+	{"id": "head_female_03_sharp", "label": "여성 03 · 날렵 V라인", "gender": "female", "tag": "얄쌍한 턱선"},
+	{"id": "head_female_04_mature", "label": "여성 04 · 시크 도도형", "gender": "female", "tag": "세련된 윤곽"},
+	{"id": "head_female_05_cute", "label": "여성 05 · 큐트 베이비페이스", "gender": "female", "tag": "발랄 베이비"},
 ]
 
 const EYE_STYLE_CATALOG: Array[Dictionary] = [
@@ -425,9 +425,9 @@ static func get_default_loadout() -> Dictionary:
 
 static func get_eye_transform(loadout: Dictionary) -> Dictionary:
 	return {
-		"spacing": clampf(float(loadout.get("eye_spacing", 0.0)), -0.35, 0.35),
-		"offset_y": clampf(float(loadout.get("eye_offset_y", 0.0)), -0.12, 0.12),
-		"scale": clampf(float(loadout.get("eye_scale", 1.0)), 0.75, 1.30),
+		"spacing": snappedf(clampf(float(loadout.get("eye_spacing", 0.0)), -0.35, 0.35), 0.01),
+		"offset_y": snappedf(clampf(float(loadout.get("eye_offset_y", 0.0)), -0.20, 0.20), 0.01),
+		"scale": snappedf(clampf(float(loadout.get("eye_scale", 1.0)), 0.75, 1.30), 0.01),
 	}
 
 
@@ -513,9 +513,9 @@ static func sanitize_loadout(raw: Dictionary) -> Dictionary:
 		var b_gender := "female" if String(out["body_id"]).contains("_female_") else "male"
 		out["eye_style"] = get_default_eye_for_gender(b_gender)
 
-	out["eye_spacing"] = clampf(float(raw.get("eye_spacing", 0.0)), -0.35, 0.35)
-	out["eye_offset_y"] = clampf(float(raw.get("eye_offset_y", 0.0)), -0.12, 0.12)
-	out["eye_scale"] = clampf(float(raw.get("eye_scale", 1.0)), 0.75, 1.30)
+	out["eye_spacing"] = snappedf(clampf(float(raw.get("eye_spacing", 0.0)), -0.35, 0.35), 0.01)
+	out["eye_offset_y"] = snappedf(clampf(float(raw.get("eye_offset_y", 0.0)), -0.20, 0.20), 0.01)
+	out["eye_scale"] = snappedf(clampf(float(raw.get("eye_scale", 1.0)), 0.75, 1.30), 0.01)
 
 	var wig_id := String(raw.get("wig_id", out["wig_id"])).strip_edges()
 	if wig_id == "" or (wig_id in valid_wigs and _has_id(WIG_CATALOG, wig_id)):

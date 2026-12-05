@@ -166,7 +166,7 @@ static func apply_jungwon_overrides(base_cfg: Dictionary, body_id: String, weapo
 					"slot": "d_x", "mp_cost": 20.0, "special_mode": "morph_bal_dxc_extend",
 					"causes_bounce": true, "bounce_vy": 9.4, "causes_knockdown": false, "opens_chase": false,
 					"jw_mp_second_bounce": true, "combo_ext_type": "ground_bound", "dash_lunge_dist": 2.30,
-					"motion_style": "bounce_axe_slam" if is_bal_sw else "mixamo_chapa_giratoria",
+					"motion_style": "bounce_axe_slam" if is_bal_sw else "bal_roundhouse_ext",
 					"emit_socket": sock_slam, "step_in_impulse": 8.2,
 					"hit_zone": "slam", "ground_reaction": "ground_bounce", "air_reaction": "air_hit",
 					"vfx_element": "flame", "hitstop_bonus": 0.022,
@@ -180,7 +180,7 @@ static func apply_jungwon_overrides(base_cfg: Dictionary, body_id: String, weapo
 					"slot": "a_b", "mp_cost": 16.0, "special_mode": "morph_bal_zx_bounce",
 					"causes_bounce": true, "bounce_vy": 9.4, "causes_knockdown": false, "opens_chase": false,
 					"jw_mp_second_bounce": true, "combo_ext_type": "ground_bound",
-					"motion_style": "bounce_axe_slam" if is_bal_sw else "mixamo_roundhouse_kick",
+					"motion_style": "bounce_axe_slam" if is_bal_sw else "bal_push_kick",
 					"emit_socket": sock_hand, "step_in_impulse": 6.4,
 					"hit_zone": "slam", "ground_reaction": "ground_bounce", "air_reaction": "air_hit",
 					"vfx_element": "flame", "hitstop_bonus": 0.020,
@@ -199,14 +199,14 @@ static func apply_jungwon_overrides(base_cfg: Dictionary, body_id: String, weapo
 			]
 			var slam_dx_mv := BODY_MORPH._make_move(
 				"d_x",
-				"도약 돌진 대지강타!! (강넉백 → OTG!)",
+				"돌파 숄더 브리치!! (강넉백 → OTG!)",
 				8.4, 0.190, 0.140, 0.350, 11.8, 4.0, 1.04, 1.02, col_p,
 				{
 					"is_strong_mp": true, "breaks_guard": true, "causes_knockdown": true, "causes_bounce": false,
 					"opens_chase": false, "hyper_armor": true,
 					"ground_slam_crush": true, "hits_downed": true, "otg_capable": true, "otg_mode": "crush",
 					"dash_lunge_dist": 1.85, "melee_reach": 1.80, "melee_width": 0.82,
-					"motion_style": "mixamo_heavy_slam", "emit_socket": _wep_socket(w_id, "right_hand"), "step_in_impulse": 11.4,
+					"motion_style": "heavy_breach_charge", "emit_socket": _wep_socket(w_id, "right_hand"), "step_in_impulse": 11.4,
 					"hit_zone": "slam", "ground_reaction": "knockback", "air_reaction": "knockback",
 					"vfx_element": "magma", "hitstop_bonus": 0.028,
 				}
@@ -227,9 +227,9 @@ static func get_jungwon_air_chain_move(step_name: String, weapon_id: String) -> 
 	var sock := "weapon_tip" if is_sw else "right_foot"
 	match step_name:
 		"air_c1":
-			return BODY_MORPH._make_move("air_c", "공중 플라잉 1타", 3.6, 0.056, 0.12, 0.15, 0.20, 5.4, 0.86, 2.55, col_c, {
+			return BODY_MORPH._make_move("air_c", "공중 프론트 1타", 3.6, 0.056, 0.12, 0.15, 0.20, 5.4, 0.86, 2.55, col_c, {
 				"opens_chase": true,
-				"motion_style": "sword_slash_right" if is_sw else "mixamo_flying_kick",
+				"motion_style": "sword_slash_right" if is_sw else "agile_air_front_kick",
 				"emit_socket": "weapon_tip" if is_sw else "left_foot", "step_in_impulse": 3.4,
 				"hit_zone": "body", "ground_reaction": "light", "air_reaction": "air_hit",
 				"vfx_element": "lightning_haki", "hitstop_bonus": 0.010,
@@ -258,7 +258,7 @@ static func get_jungwon_air_chain_move(step_name: String, weapon_id: String) -> 
 				{
 					"is_strong_mp": true, "causes_knockdown": false, "causes_bounce": false, "hits": 1,
 					"chain_finisher": true, "self_lift_vy": -6.5,
-					"motion_style": "bounce_axe_slam", "emit_socket": sock, "step_in_impulse": 4.8,
+					"motion_style": "mocap_accad_axe_kick", "emit_socket": sock, "step_in_impulse": 4.8,
 					"hit_zone": "slam", "ground_reaction": "knockback", "air_reaction": "knockback",
 					"vfx_element": "lightning_haki", "hitstop_bonus": 0.018,
 				}

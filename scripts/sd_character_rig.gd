@@ -176,6 +176,7 @@ var _hit_reaction_restart: bool = false
 var _bound_compress_ratio: float = 0.0
 var _hit_state_id: int = 0
 var _active_move_id: String = ""
+var _prev_move_id: String = ""
 var _prev_attack_phase: String = ""
 var _prev_state: int = 0
 var _awakening_form: String = ""
@@ -2657,6 +2658,7 @@ func update_pose(
 	_hit_reaction_restart = false
 	_prev_attack_phase = eff_attack_phase
 	_prev_attack_id = attack_id
+	_prev_move_id = _active_move_id
 	_prev_state = state
 	_was_airborne = not is_on_floor
 
@@ -3007,7 +3009,7 @@ func _update_glb_pose(
 					clip_name = _pick_anim(ANIM_ATK_CROSS, "atk_cross")
 				blend = 0.10
 				speed = 1.08 if (resolved_style == "jab_left" or resolved_style == "cross_right") else 1.00
-				restart = (_prev_state != 4 or _prev_attack_id != attack_id)
+				restart = (_prev_state != 4 or _prev_attack_id != attack_id or _prev_move_id != _active_move_id or (_prev_attack_phase != "" and _prev_attack_phase != "windup" and attack_phase == "windup"))
 			_:
 				clip_name = _pick_anim(ANIM_IDLE_DEFAULT, "idle")
 				blend = 0.16
