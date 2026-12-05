@@ -5,10 +5,23 @@ extends SceneTree
 # '대기방 설정'·온라인 방 정보로 고른 모드·스테이지·스톡·아이템은 대기방 초안에만 담기고,
 # '전투 시작'을 눌렀을 때만 실제 경기 규칙(main.current_mode 등)이 된다.
 # 같이 확인: HQ '보스전'·대기방 챌린지가 지난 캠페인을 다시 열지 않는지, 캠페인 '재도전'이 시작 스테이지로 돌아가는지.
+# 같이 확인: 대기방 단상에 내 마이페이지 외형은 내 단상에만 나오는지(11번).
 # 실행: godot --headless --rendering-method gl_compatibility --path <emped> -s tests/verify_room_live_rules.gd
+
+const BODY_MORPH := preload("res://scripts/body_morph_data.gd")
+const MY_PAGE_STORE := preload("res://scripts/ui/mypage_loadout_store.gd")
 
 var _passed: int = 0
 var _failed: int = 0
+
+
+# 릴레이 없이 '코드로 들어간 온라인 방'을 흉내 낸다. 대기방이 읽는 is_online/is_host 만 바꾸고 소켓은 열지 않는다.
+class FakeOnlineNet extends NetManager:
+	func is_online() -> bool:
+		return true
+
+	func is_host() -> bool:
+		return my_peer_id == host_peer_id
 
 
 func _assert(cond: bool, label: String, detail: String = "") -> void:
@@ -45,6 +58,49 @@ func _find_btn(node: Node, txt: String) -> Button:
 	var found: Array = []
 	_find_btns(node, txt, found)
 	return found[0] as Button if not found.is_empty() else null
+
+
+func _mypage_look(body_id: String, wig_id: String) -> Dictionary:
+	var lo := MY_PAGE_STORE.switch_body(MY_PAGE_STORE.get_default_loadout(), body_id)
+	lo["wig_id"] = wig_id
+	lo["hair_tint"] = "silver"
+	lo["weapon_id"] = BODY_MORPH.WEAPON_GLOVES
+	return MY_PAGE_STORE.sanitize_loadout(lo)
+
+
+func _look_of_loadout(lo: Dictionary) -> String:
+	return "%s|%s|%s" % [lo["body_id"], lo["head_id"], lo["wig_id"]]
+
+
+# 마이페이지 '저장 및 장착'과 같은 적용(플레이어 리그에 입힘). 저장 파일은 건드리지 않는다.
+func _wear_mypage(hud, lo: Dictionary) -> void:
+	hud._active_mypage_loadout = lo.duplicate(true)
+	hud._apply_mypage_loadout_to_player(hud._active_mypage_loadout, false)
+
+
+func _rig_look(rig) -> String:
+	if rig == null or not is_instance_valid(rig):
+		return "<no rig>"
+	var asm = rig.get_modular_assembler()
+	if asm == null or not is_instance_valid(asm):
+		return "<no v2 body>"
+	return "%s|%s|%s" % [asm._loaded_v2_body_id, asm._loaded_v2_head_id, asm._loaded_v2_wig_id]
+
+
+func _slot_rig(hud, idx: int):
+	var slots: Array = hud._room_3d_stage.get("slots", [])
+	return (slots[idx] as Dictionary).get("rig", null) if idx < slots.size() else null
+
+
+func _slot_look(hud, idx: int) -> String:
+	return _rig_look(_slot_rig(hud, idx))
+
+
+# 단상 리그에 마이페이지에서 고른 피부·머리색이 남아 있는지
+func _slot_has_picked_tints(hud, idx: int) -> bool:
+	var rig = _slot_rig(hud, idx)
+	var asm = rig.get_modular_assembler() if rig != null else null
+	return asm != null and not (asm._picked_tints as Dictionary).is_empty()
 
 
 func _start_offline(main: MainGame, mode: MainGame.GameMode) -> void:
@@ -334,6 +390,67 @@ func _run() -> void:
 		await _frames(3)
 		_assert(main.pve.is_challenge_campaign_mode() and main.pve.current_wave == last_s, "campaign_retry_restarts_same_stage",
 			"wave=%d expected=%d" % [main.pve.current_wave, last_s])
+
+	# ------------------------------------------------------------------
+	# 11. 대기방 단상 외형: 내 마이페이지 외형(몸·머리·가발·머리색)은 내 단상에만 나온다.
+	#     단상 리그는 같은 체형의 몸이 이미 있으면 그대로 다시 쓰기 때문에, 내 외형을 그렸던 단상이
+	#     다른 사람(온라인 방장·로컬 AI)을 그릴 때 내 외형이 남으면 안 된다.
+	#     튜토리얼처럼 다른 체형을 강제로 입은 동안에는 1P 단상도 실제로 싸우는 몸을 그린다.
+	# ------------------------------------------------------------------
+	var saved_mp: Dictionary = hud._active_mypage_loadout.duplicate(true)
+	var dflt_heavy := _look_of_loadout(ModularAvatarAssembler._default_v2_loadout_for_body_morph(BODY_MORPH.BODY_HEAVY))
+	var dflt_bal := _look_of_loadout(ModularAvatarAssembler._default_v2_loadout_for_body_morph(BODY_MORPH.BODY_BALANCED))
+	var mp_heavy := _mypage_look("body_female_heavy", "wig_06_wolf_cut")
+	var mp_bal := _mypage_look("body_female_balanced", "wig_06_wolf_cut")
+	await _start_offline(main, DUEL)
+	_wear_mypage(hud, mp_heavy)
+	hud.toggle_waiting_room()
+	await _frames(2)
+	_assert(_slot_look(hud, 0) == _look_of_loadout(mp_heavy) and _rig_look(main.player.sd_rig) == _look_of_loadout(mp_heavy),
+		"local_1p_podium_shows_my_mypage_look", "podium=%s player=%s" % [_slot_look(hud, 0), _rig_look(main.player.sd_rig)])
+
+	# 코드로 들어간 온라인 방(로컬 대기방을 거쳐 들어가므로 0번 단상에는 이미 내 외형이 있다): 0번 = 방장(뚱이), 1번 = 나
+	var real_net: NetManager = main.net
+	var fake := FakeOnlineNet.new()
+	fake.room_code = "TEST"
+	fake.host_peer_id = 1
+	fake.my_peer_id = 2
+	var heavy_acc := int(BODY_MORPH.get_backing_accessory_id(BODY_MORPH.BODY_HEAVY))
+	fake.peers = [
+		{"peer_id": 1, "is_host": true, "name": "방장", "acc": heavy_acc},
+		{"peer_id": 2, "is_host": false, "name": "나", "acc": heavy_acc},
+	]
+	main.net = fake
+	hud._refresh_room_overlay()
+	_assert(_slot_look(hud, 0) == dflt_heavy and not _slot_has_picked_tints(hud, 0), "online_host_podium_is_not_my_look",
+		"host=%s want=%s my_tints_left=%s" % [_slot_look(hud, 0), dflt_heavy, str(_slot_has_picked_tints(hud, 0))])
+	_assert(_slot_look(hud, 1) == _look_of_loadout(mp_heavy) and _slot_has_picked_tints(hud, 1), "online_guest_podium_is_my_look",
+		"me=%s" % _slot_look(hud, 1))
+
+	# 반대로: 온라인에서 1번(나)에 앉았다가 로컬 난투 대기방으로 → 1번 = AI 평범이. 내 마이페이지가 평범이 체형이어도 AI는 기본 외형
+	_wear_mypage(hud, mp_bal)
+	hud._refresh_room_overlay()
+	_assert(_slot_look(hud, 1) == _look_of_loadout(mp_bal), "online_guest_podium_follows_my_new_look", "me=%s" % _slot_look(hud, 1))
+	main.net = real_net
+	fake.free()
+	hud._room_mode_btns[MainGame.GameMode.FFA_4P].pressed.emit()
+	await _frames(2)
+	_assert(_slot_look(hud, 1) == dflt_bal and not _slot_has_picked_tints(hud, 1), "local_ai_podium_after_online_is_not_my_look",
+		"ai=%s want=%s my_tints_left=%s" % [_slot_look(hud, 1), dflt_bal, str(_slot_has_picked_tints(hud, 1))])
+	_assert(_slot_look(hud, 0) == _look_of_loadout(mp_bal), "local_1p_podium_back_to_my_look", "1p=%s" % _slot_look(hud, 0))
+
+	# 튜토리얼처럼 날렵이를 강제로 입으면(마이페이지는 뚱이) 1P 단상 = 실제로 싸우는 날렵이
+	_wear_mypage(hud, mp_heavy)
+	hud._refresh_room_overlay()
+	main.player.equip_body_morph(BODY_MORPH.BODY_AGILE, true)
+	hud._refresh_room_overlay()
+	var fighter_look := _rig_look(main.player.sd_rig)
+	_assert(main.player.body_morph_id == BODY_MORPH.BODY_AGILE and _slot_look(hud, 0) == fighter_look,
+		"forced_body_podium_matches_fighter", "podium=%s fighter=%s" % [_slot_look(hud, 0), fighter_look])
+
+	hud.close_all_modals()
+	await _frames(2)
+	_wear_mypage(hud, saved_mp)
 
 	main.hud.close_all_modals()
 	main.selected_stage = ArenaBuilder.StageId.SKY_ARENA

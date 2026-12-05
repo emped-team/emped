@@ -4476,6 +4476,20 @@ func _create_waiting_room_3d_stage() -> Dictionary:
 		"drag_slot": -1,
 	}
 
+# The player fights in the My Page body (same build as the fighter), so the My Page look is what they look like
+func _mypage_body_is_on_player() -> bool:
+	if _active_mypage_loadout.is_empty() or not is_instance_valid(_player) or _player.body_morph_id == "":
+		return false
+	var mp_body := String(_active_mypage_loadout.get("body_id", ""))
+	return String(MY_PAGE_STORE.get_body_meta(mp_body).get("body_morph_id", "")) == _player.body_morph_id
+
+# Mounts the build's default v2 body/head/wig (the look every non-My Page fighter has). assemble_modular_v2 also
+# drops the picked skin/hair tints; the body-morph pass after this reuses the body and applies the build palette.
+func _reset_room_slot_rig_to_default_look(rig: SDCharacterRig, body_morph_id: String) -> void:
+	var dflt := ModularAvatarAssembler._default_v2_loadout_for_body_morph(body_morph_id)
+	dflt["apply_toon"] = false
+	rig.apply_modular_v2_loadout(dflt)
+
 func _sync_waiting_room_3d_slot(idx: int, active: bool, style_id: CharacterStyleData.StyleId, acc_id: CharacterStyleData.AccessoryId, accent: Color, is_awakened: bool) -> void:
 	if _room_3d_stage.is_empty():
 		return
@@ -4506,9 +4520,9 @@ func _sync_waiting_room_3d_slot(idx: int, active: bool, style_id: CharacterStyle
 	if _main != null and _main.net != null and _main.net.is_online():
 		is_self_slot = idx < _main.net.peers.size() and int((_main.net.peers[idx] as Dictionary).get("peer_id", -1)) == _main.net.my_peer_id
 	var slot_bw: String = _player.body_weapon_id if (is_self_slot and is_instance_valid(_player) and "body_weapon_id" in _player) else BODY_MORPH.WEAPON_BARE
-	# Only while I fight as a body-morph build (an old accessory loadout keeps its own podium look)
-	var use_mp := is_self_slot and not _active_mypage_loadout.is_empty() and rig.has_method("apply_modular_v2_loadout") \
-		and is_instance_valid(_player) and _player.body_morph_id != ""
+	# Only while I fight in my My Page body: an old accessory loadout keeps its own podium look, and a body forced on
+	# me (the tutorial equips agile) is drawn as that fighter, not as my My Page body of another build
+	var use_mp := is_self_slot and _mypage_body_is_on_player() and rig.has_method("apply_modular_v2_loadout")
 	var mp_sig := MY_PAGE_STORE.get_loadout_signature(_active_mypage_loadout) if use_mp else ""
 	var sig := "%s:%s:%s:%d:%d:%s:%s" % [mp_sig, str(active), slot_bw, int(style_id), int(acc_id), str(is_awakened), ring_col.to_html()]
 	var changed := (_room_slot_last_sig[idx] != sig)
@@ -4536,7 +4550,14 @@ func _sync_waiting_room_3d_slot(idx: int, active: bool, style_id: CharacterStyle
 					String(_active_mypage_loadout.get("eye_style", "eye_male_01_hero")),
 					MY_PAGE_STORE.get_eye_transform(_active_mypage_loadout)
 				)
+				sl["mp_look"] = true
 			elif use_bm:
+				# If this rig last held my My Page look, the body-morph pass would reuse that body of the same build
+				# (can_reuse_for_body) and put my body, head, wig and colours on someone else's podium
+				# (online: the host's slot after I join; locally: the AI slot I sat in online). Put the default back first.
+				if bool(sl.get("mp_look", false)):
+					_reset_room_slot_rig_to_default_look(rig, slot_bid)
+					sl["mp_look"] = false
 				var bm_col: Color = BODY_MORPH.get_body_meta(slot_bid).get("color", accent) as Color
 				rig.apply_body_morph_visuals(slot_bid, null, slot_bw)
 				if is_awakened:
