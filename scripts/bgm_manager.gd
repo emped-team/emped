@@ -114,7 +114,7 @@ var _active_bgm_id: String = ""
 var _volume_db: float = DEFAULT_VOLUME_DB
 var _bgm_volume_linear: float = DEFAULT_LINEAR_VOLUME
 var _sfx_volume_linear: float = DEFAULT_LINEAR_VOLUME
-var _muted: bool = false
+var _muted: bool = true  # BGM starts off (too loud as a default); players can turn it on in settings
 var _sfx_muted: bool = false
 
 var _gain_a: float = 0.0
@@ -529,7 +529,7 @@ func load_audio_settings() -> bool:
 	selected_bgm_id = saved_id if _is_valid_selectable_id(saved_id) else "auto"
 	_bgm_volume_linear = clampf(float(data.get("bgm_volume_linear", DEFAULT_LINEAR_VOLUME)), 0.0, 1.0)
 	_sfx_volume_linear = clampf(float(data.get("sfx_volume_linear", DEFAULT_LINEAR_VOLUME)), 0.0, 1.0)
-	_muted = bool(data.get("bgm_muted", false))
+	_muted = bool(data.get("bgm_muted", true))
 	_sfx_muted = bool(data.get("sfx_muted", false))
 
 	_apply_player_volumes()

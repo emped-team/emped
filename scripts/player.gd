@@ -319,9 +319,9 @@ func touch_press_skill(slot: String) -> void:
 			_start_client_predicted_attack("special")
 			_queue_net_act("special")
 		return
-	# Mobile 1-tap skills: gently orient toward nearest enemy (same as tapping Z+C / Z+X / Z+XC on keyboard!)
-	var near_t := _find_nearest_enemy(12.0)
-	if is_instance_valid(near_t) and not near_t.is_dead_or_respawning:
+	# Mobile 1-tap skills: lock an enemy in front only, like keyboard Z (never turn around to one behind)
+	var near_t := _find_enemy_in_direction(facing_dir, 12.0)
+	if is_instance_valid(near_t):
 		var to_n := near_t.global_position - global_position
 		to_n.y = 0.0
 		if to_n.length_squared() > 0.01:

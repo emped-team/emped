@@ -1989,7 +1989,8 @@ func _sync_mixamo_pose(
 		if clip_name == "mixamo/Kip_Up":
 			u = lerpf(0.22, 0.88, hp if hp > 0.001 else clampf(_mixamo_clip_elapsed / 0.85, 0.0, 1.0))
 		elif clip_name == "mixamo_action_adventure/falling_to_roll":
-			u = lerpf(0.42, 0.92, hp if hp > 0.001 else clampf(_mixamo_clip_elapsed / 0.45, 0.0, 1.0))
+			# u=0.18..0.86 keeps the head-tucked shoulder roll (0.25..0.55); 0.42+ only showed sitting up while sliding
+			u = lerpf(0.18, 0.86, hp if hp > 0.001 else clampf(_mixamo_clip_elapsed / 0.45, 0.0, 1.0))
 		elif clip_name == "mixamo/Getting_Up":
 			u = lerpf(0.68, 0.88, hp if hp > 0.001 else clampf(_mixamo_clip_elapsed / 0.85, 0.0, 1.0))
 		else:

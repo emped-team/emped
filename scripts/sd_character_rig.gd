@@ -3118,6 +3118,17 @@ func _update_glb_pose(
 		lerp_angle(body_pivot.rotation.z, target_body_rot.z, body_blend)
 	)
 	body_pivot.scale = body_pivot.scale.lerp(target_body_scale, body_blend)
+	if state == 14 and _skeleton != null:
+		# Ukemi roll: the blend out of the lying pose sank head/shoulders up to 0.45m into the floor; lift by the deficit.
+		# ponytail: scans every DEF- bone (~150) only during the 0.42s roll; cache indices if this ever spreads to other states
+		var floor_y: float = global_position.y + body_pivot.position.y
+		var low_y: float = INF
+		for bi in _skeleton.get_bone_count():
+			var bn: String = _skeleton.get_bone_name(bi)
+			if bn.begins_with("DEF-") and not (bn.contains("f_") or bn.contains("toe") or bn.contains("thumb") or bn.contains("palm")):
+				low_y = minf(low_y, (_skeleton.global_transform * _skeleton.get_bone_global_pose(bi).origin).y - floor_y)
+		if low_y < 0.06:
+			body_pivot.position.y = maxf(body_pivot.position.y, 0.06 - low_y)
 	# Universal ALL-HERO Attack HIPS Yaw Stabilizer (restored pre-dd1a3d0 MOT-05 baseline):
 	# Guarantees NO attack clip or procedural strike ever leaves the character twisted sideways/backward!
 	if state == 4 and _skeleton != null and not is_mixamo_clip(_current_anim) and resolved_style != "spin_slash_360" and resolved_style != "aqua_rising_launch" and not _awakening_replace_human and not _awakening_hide_human:

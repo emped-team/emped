@@ -134,23 +134,11 @@ func select_tab(tab_idx: int, grab_item_focus: bool = true) -> void:
 
 
 func apply_part_selection(field_key: String, value: String) -> void:
-	_draft_loadout[field_key] = value
-	# Keep head & default eye gently synced only if user switches body gender and still uses opposite default
 	if field_key == "body_id":
-		var bmeta := LOADOUT_STORE.get_body_meta(value)
-		var g := String(bmeta.get("gender", "male"))
-		var cur_head := String(_draft_loadout.get("head_id", ""))
-		var cur_eye := String(_draft_loadout.get("eye_style", ""))
-		if g == "female":
-			if cur_head == "head_male_01_standard":
-				_draft_loadout["head_id"] = "head_female_01_standard"
-			if cur_eye == "eye_male_01_hero":
-				_draft_loadout["eye_style"] = "eye_female_01_anime"
-		elif g == "male":
-			if cur_head == "head_female_01_standard":
-				_draft_loadout["head_id"] = "head_male_01_standard"
-			if cur_eye == "eye_female_01_anime":
-				_draft_loadout["eye_style"] = "eye_male_01_hero"
+		# Each body keeps its own face/hair/eyes: 날렵이 -> 뚱이 must not carry the look over
+		_draft_loadout = LOADOUT_STORE.switch_body(_draft_loadout, value)
+	else:
+		_draft_loadout[field_key] = value
 	_draft_loadout = LOADOUT_STORE.sanitize_loadout(_draft_loadout)
 	var need_full_rebuild := (field_key != "eye_style")
 	_refresh_all_ui(need_full_rebuild)
