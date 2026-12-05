@@ -86,6 +86,7 @@ const CHARGE_MAX_TIME := 0.85
 const DOWNED_DURATION := 1.58
 const UKEMI_WINDOW := 0.42
 const START_MP_RATIO := 0.0
+const BODY_MORPH_START_MP_RATIO := 0.35
 const PASSIVE_MP_REGEN := 0.0
 const HIT_TAKEN_MP_GAIN := 3.5
 const HIT_TAKEN_SUBHIT_MP_MULT := 0.35
@@ -362,7 +363,8 @@ var _special_mode: String = "" # "", "flame_rush", "flame_eruption", "flame_mete
 var _combo_step: int = 0
 var _combo_kind: String = "" # "c", "x"
 var _combo_reset_timer: float = 0.0
-var _buffered_input: String = "" # "", "c", "x", "aim_c", "aim_x", "special", "jump"
+var _buffered_input: String = "" # "", "c", "x", "aim_c", "aim_x", "special", "ultimate", "jump"
+var _buffered_special_slot: String = "" # "", "a_x", "d_x", "j_x"
 var _buffer_timer: float = 0.0
 var _locked_aim_point: Vector3 = Vector3.ZERO
 var _has_locked_aim_point: bool = false
@@ -654,6 +656,11 @@ func reset_pve_modifiers(preserve_ratios: bool = true) -> void:
 	damage_taken_hook = Callable()
 	recompute_resource_caps(not preserve_ratios, preserve_ratios)
 
+func _get_start_mp() -> float:
+	if training_infinite_mp:
+		return max_mp
+	return max_mp * (BODY_MORPH_START_MP_RATIO if body_morph_id != "" else START_MP_RATIO)
+
 func recompute_resource_caps(reset_resources: bool = false, preserve_ratios: bool = true) -> void:
 	if style_cfg.is_empty():
 		return
@@ -668,7 +675,7 @@ func recompute_resource_caps(reset_resources: bool = false, preserve_ratios: boo
 	max_guard_hp = MAX_GUARD_HP + pve_guard_hp_bonus
 	if reset_resources:
 		hp = max_hp
-		mp = max_mp if training_infinite_mp else max_mp * START_MP_RATIO
+		mp = _get_start_mp()
 		mp_noncombat_idle_sec = 0.0
 		is_mp_decaying = false
 		guard_hp = max_guard_hp
@@ -2163,7 +2170,7 @@ func _rebuild_held_item_visual() -> void:
 func reset_for_match(spawn_pos: Vector3, face_dir: Vector3) -> void:
 	stocks = 3
 	hp = max_hp
-	mp = max_mp if training_infinite_mp else max_mp * START_MP_RATIO
+	mp = _get_start_mp()
 	mp_noncombat_idle_sec = 0.0
 	is_mp_decaying = false
 	guard_hp = max_guard_hp
@@ -2198,7 +2205,7 @@ func reset_for_match(spawn_pos: Vector3, face_dir: Vector3) -> void:
 
 func respawn_at_center(spawn_pos: Vector3) -> void:
 	hp = max_hp
-	mp = max_mp if training_infinite_mp else max_mp * START_MP_RATIO
+	mp = _get_start_mp()
 	mp_noncombat_idle_sec = 0.0
 	is_mp_decaying = false
 	guard_hp = max_guard_hp
@@ -2327,6 +2334,7 @@ func _clear_combat_timers() -> void:
 	_combo_kind = ""
 	_combo_reset_timer = 0.0
 	_buffered_input = ""
+	_buffered_special_slot = ""
 	_buffer_timer = 0.0
 	_buffered_just_frame = false
 	_queued_extra_c = false
@@ -2818,6 +2826,7 @@ func _force_recover_to_idle(reason: String = "") -> void:
 	_active_move = {}
 	_special_mode = ""
 	_buffered_input = ""
+	_buffered_special_slot = ""
 	_buffer_timer = 0.0
 	_buffered_just_frame = false
 	_queued_extra_c = false
@@ -2981,6 +2990,7 @@ func _physics_process(delta: float) -> void:
 		if _buffer_timer <= 0.0:
 			_buffer_timer = 0.0
 			_buffered_input = ""
+			_buffered_special_slot = ""
 			_buffered_just_frame = false
 
 	# Ring-Out detection
@@ -5405,6 +5415,7 @@ func try_air_jump_cancel_ext() -> bool:
 	_active_move = {}
 	_special_mode = ""
 	_buffered_input = ""
+	_buffered_special_slot = ""
 	_buffer_timer = 0.0
 	_buffered_just_frame = false
 	_queued_extra_c = false
@@ -6262,6 +6273,8 @@ func _is_cancelable_for_special(is_ultimate_special: bool) -> bool:
 		var cur_id := str(_active_move.get("id", ""))
 		if cur_id in ["c1", "c2", "c3", "x1", "x2", "cx_branch", "d_c", "d_x"]:
 			return true
+		if is_ultimate_special and _special_mode.begins_with("morph_") and not _special_mode.ends_with("_zxc"):
+			return true
 		if _special_mode in [
 			"morph_agile_kick", "morph_agile_rush", "morph_agile_upper", "morph_agile_sand_kick", "morph_agile_zx_launch",
 			"morph_bal_kick", "morph_bal_rush", "morph_bal_upper", "morph_bal_duck_hook", "morph_bal_zx_bounce", "morph_bal_dxc_extend", "morph_bal_vxc_extend",
@@ -6412,6 +6425,8 @@ func _can_special_cancel_now(is_ultimate_special: bool) -> bool:
 		if body_morph_id != "" and _can_bounce_followup_cancel_now():
 			return true
 		var hits_finished := (_attack_hit_done if total_hits <= 1 else (_multi_hit_stage >= total_hits))
+		if body_morph_id != "" and is_ultimate_special and hits_finished and _attack_elapsed >= windup + active * 0.45:
+			return true
 		if hits_finished and _is_just_frame_window_open():
 			return true
 		if _is_cancelable_basic_attack() and _attack_elapsed >= windup + active * 0.62:
@@ -6984,19 +6999,35 @@ func try_aim_strong() -> void:
 	_active_move = mv
 	_begin_attack_state()
 
-func try_special_skill() -> void:
+func try_ultimate_special() -> void:
 	if active_emote_id != "" and not active_emote_is_victory:
 		cancel_emote()
 	if is_dead_or_respawning:
 		return
-	var aiming_now := (state == State.AIMING) or _is_aiming()
 	var is_air := _is_airborne_now() or _recent_jump_timer > 0.0 or velocity.y > 1.5
+	if is_air:
+		try_special_skill(false, "j_x")
+		return
+	var dash_now := (state in [State.DASH, State.BRAKE]) or _is_dash_held() or (state == State.ATTACK and _special_mode == "dash_attack")
+	if dash_now:
+		try_special_skill(false, "d_x")
+		return
+	try_special_skill(true, "a_x")
+
+func try_special_skill(force_ultimate: bool = false, forced_slot: String = "") -> void:
+	if active_emote_id != "" and not active_emote_is_victory:
+		cancel_emote()
+	if is_dead_or_respawning:
+		return
+	var aiming_now := force_ultimate or (forced_slot == "a_x") or (state == State.AIMING) or _is_aiming()
+	var is_air := false if (force_ultimate or forced_slot in ["a_x", "d_x"]) else ((forced_slot == "j_x") or _is_airborne_now() or _recent_jump_timer > 0.0 or velocity.y > 1.5)
 	if is_air and _air_special_used:
 		return
-	var dash_held_now := _is_dash_held()
-	var cancel_dash_atk := (state == State.ATTACK and (_special_mode == "dash_attack" or dash_held_now) and not aiming_now and not is_air)
-	var pre_was_dashing := (state in [State.DASH, State.BRAKE] or cancel_dash_atk or dash_held_now) and not is_air and not aiming_now
-	var cost := _get_special_cost(pre_was_dashing, is_air)
+	var dash_held_now := (forced_slot == "d_x") or (not force_ultimate and forced_slot != "a_x" and _is_dash_held())
+	var cancel_dash_atk := (not force_ultimate and forced_slot != "a_x") and ((forced_slot == "d_x") or (state == State.ATTACK and (_special_mode == "dash_attack" or dash_held_now) and not aiming_now and not is_air))
+	var pre_was_dashing := (forced_slot == "d_x") or ((state in [State.DASH, State.BRAKE] or cancel_dash_atk or dash_held_now) and not is_air and not aiming_now)
+	var intended_slot := forced_slot if forced_slot != "" else ("j_x" if is_air else ("d_x" if pre_was_dashing else ("a_x" if (aiming_now or body_morph_id != "") else "")))
+	var cost := _get_special_cost(intended_slot == "d_x", intended_slot == "j_x")
 	if state == State.ATTACK:
 		if not _has_enough_mp(cost):
 			_notify_insufficient_mp(cost)
@@ -7006,6 +7037,7 @@ func try_special_skill() -> void:
 				var hit_just := _is_just_frame_window_open()
 				_combo_cancel_chain = true
 				_buffered_input = ""
+				_buffered_special_slot = ""
 				_buffer_timer = 0.0
 				_buffered_just_frame = false
 				_bounce_hit_landed_elapsed = -1.0
@@ -7016,15 +7048,17 @@ func try_special_skill() -> void:
 				else:
 					_just_frame_hit_elapsed = -1.0
 				_trigger_cancel_flash()
-				if aiming_now:
+				if intended_slot == "a_x" or aiming_now:
 					state = State.AIMING
-				elif cancel_dash_atk:
+				elif intended_slot == "d_x" or cancel_dash_atk:
 					state = State.DASH
 				else:
 					state = State.IDLE
 			else:
-				_buffered_input = "special"
-				_buffer_timer = maxf(INPUT_BUFFER_GENEROUS, 0.30)
+				# 0.55s buffer survives Heavy's 0.36~0.42s C1/X1/X2 windup AND preserves intended_slot even if Z is released!
+				_buffered_input = "ultimate" if intended_slot == "a_x" else "special"
+				_buffered_special_slot = intended_slot
+				_buffer_timer = 0.55
 				_buffered_just_frame = _is_just_frame_window_open()
 				return
 		else:
@@ -7034,8 +7068,8 @@ func try_special_skill() -> void:
 	if state == State.CHASE_DASH:
 		_is_manual_v_air_chase = false
 		_chase_target = null
-	var was_aiming := (state == State.AIMING) or _is_aiming()
-	var was_dashing := (state in [State.DASH, State.BRAKE] or dash_held_now) and (not is_air) and not was_aiming
+	var was_aiming := (intended_slot == "a_x") or (state == State.AIMING) or _is_aiming()
+	var was_dashing := (intended_slot == "d_x") or ((state in [State.DASH, State.BRAKE] or dash_held_now) and (not is_air) and not was_aiming)
 	cost = _get_special_cost(was_dashing, is_air)
 	if not _consume_mp(cost):
 		_trigger_mp_misfire(cost)
@@ -7178,6 +7212,7 @@ func _begin_attack_state() -> void:
 	_has_locked_aim_point = false
 	_multi_hit_stage = 0
 	_buffered_input = ""
+	_buffered_special_slot = ""
 	_buffer_timer = 0.0
 	_buffered_just_frame = false
 	_queued_extra_c = false
@@ -7796,7 +7831,7 @@ func _process_attack(delta: float) -> void:
 				velocity.y = minf(velocity.y, -15.5)
 		_handle_active_frames(windup, active)
 		if _buffered_input != "":
-			if _buffered_input in ["special", "aim_c", "aim_x"] and _can_special_cancel_now(_buffered_input == "special"):
+			if _buffered_input in ["special", "ultimate", "aim_c", "aim_x"] and _can_special_cancel_now(_buffered_input in ["special", "ultimate"]):
 				_dispatch_buffered_input(true)
 				return
 			elif _buffered_input in ["c", "x"] and _can_chain_cancel_now(_buffered_input):
@@ -7819,7 +7854,7 @@ func _process_attack(delta: float) -> void:
 				_dispatch_buffered_input(false)
 			return
 		if _buffered_input != "":
-			if _buffered_input in ["special", "aim_c", "aim_x"] and _can_special_cancel_now(_buffered_input == "special"):
+			if _buffered_input in ["special", "ultimate", "aim_c", "aim_x"] and _can_special_cancel_now(_buffered_input in ["special", "ultimate"]):
 				_dispatch_buffered_input(true)
 				return
 			elif _buffered_input in ["c", "x"] and _can_chain_cancel_now(_buffered_input):
@@ -7853,11 +7888,13 @@ func _process_attack(delta: float) -> void:
 
 func _dispatch_buffered_input(is_special_cancel: bool) -> void:
 	var next_in := _buffered_input
+	var buffered_slot := _buffered_special_slot
 	var was_buffered_jf := _buffered_just_frame
 	var carry_extra_c := (_queued_extra_c and next_in == "c")
 	var was_bounce_cancel_disp := _can_bounce_followup_cancel_now()
 	var was_finisher_disp := bool(_active_move.get("chain_finisher", false)) or _is_chain_finisher_attack
 	_buffered_input = ""
+	_buffered_special_slot = ""
 	_buffer_timer = 0.0
 	_buffered_just_frame = false
 	_queued_extra_c = false
@@ -7870,14 +7907,14 @@ func _dispatch_buffered_input(is_special_cancel: bool) -> void:
 		_trigger_just_frame_cancel()
 	else:
 		_just_frame_hit_elapsed = -1.0
-	var keep_dash := (next_in == "special" and (_special_mode == "dash_attack" or _is_dash_held()) and not _is_aiming() and not _is_airborne_now())
+	var keep_dash := (next_in == "special" and (buffered_slot == "d_x" or _special_mode == "dash_attack" or _is_dash_held()) and buffered_slot != "a_x" and not _is_aiming() and not _is_airborne_now())
 	if is_special_cancel:
 		_combo_cancel_chain = true
 		_trigger_cancel_flash()
 	if next_in in ["c", "x"] and _started_attack_on_floor and float(_active_move.get("self_lift_vy", 0.0)) <= 0.1 and global_position.y < 0.72:
 		# Keep cosmetic slam/step-in hops cleanly grounded when chaining ground C/X combos!
 		velocity.y = minf(velocity.y, 0.0)
-	if next_in in ["aim_c", "aim_x", "special"] and _is_aiming():
+	if next_in == "ultimate" or buffered_slot == "a_x" or (next_in in ["aim_c", "aim_x", "special"] and _is_aiming()):
 		state = State.AIMING
 	elif keep_dash:
 		state = State.DASH
@@ -7895,8 +7932,10 @@ func _dispatch_buffered_input(is_special_cancel: bool) -> void:
 			try_aim_weak()
 		"aim_x":
 			try_aim_strong()
+		"ultimate":
+			try_special_skill(true, "a_x")
 		"special":
-			try_special_skill()
+			try_special_skill(buffered_slot == "a_x", buffered_slot)
 		"jump":
 			try_jump()
 
@@ -9909,7 +9948,7 @@ func _spawn_attack_vfx() -> void:
 
 	if _is_martial_diet_basic_move(_active_move, _special_mode):
 		var diet_ms := str(_active_move.get("motion_style", ""))
-		var skip_horiz_whip := (diet_ms == "heavy_ground_pound" or _special_mode in ["morph_heavy_zx_pound", "morph_heavy_zxc"])
+		var skip_horiz_whip := (diet_ms in ["heavy_ground_pound", "heavy_two_hand_overhead", "heavy_quake_burst"] or _special_mode in ["morph_heavy_zx_pound", "morph_heavy_zxc"])
 		if not skip_horiz_whip:
 			var sock_name := str(_active_move.get("emit_socket", "right_hand"))
 			var limb_pos := _get_attack_emit_transform(sock_name).origin

@@ -1736,41 +1736,75 @@ func apply_body_palette_lookdev(body_id: String, pal: Dictionary = {}, is_male: 
 					)
 
 				toon.set_shader_parameter("albedo_color", final_alb)
+				toon.set_shader_parameter("cel_sharpness", 0.86)
 				var eff_rim: Color = rim_col_override if rim_col_override.r >= 0.0 else final_alb.lightened(0.28)
+				var is_head_mesh: bool = is_v2_head_mi or key_l.contains("face")
 				if is_skin:
 					toon.set_shader_parameter("material_surface_type", HERO_COLOR_SCRIPT.SURFACE_SKIN)
 					toon.set_shader_parameter("specular_strength", 0.0)
-					toon.set_shader_parameter("rim_strength", 0.08)
-					toon.set_shader_parameter("rim_color", final_alb.lightened(0.22))
-					toon.set_shader_parameter("sss_strength", 0.22)
+					toon.set_shader_parameter("rim_strength", 0.16 if is_head_mesh else 0.11)
+					toon.set_shader_parameter("rim_color", final_alb.lightened(0.24))
+					toon.set_shader_parameter("sss_strength", 0.24)
+					if is_head_mesh:
+						var is_male_hd: bool = _loaded_gender == "male" or _loaded_v2_head_id.begins_with("head_male_")
+						toon.set_shader_parameter("face_normal_smooth", 0.45 if is_male_hd else 0.64)
+						toon.set_shader_parameter("face_center_local", Vector3(0.0, 0.148, 0.006) if is_male_hd else Vector3(0.0, 0.098, -0.008))
+					else:
+						toon.set_shader_parameter("face_normal_smooth", 0.0)
 				elif is_hair:
 					toon.set_shader_parameter("material_surface_type", HERO_COLOR_SCRIPT.SURFACE_HAIR)
 					toon.set_shader_parameter("specular_strength", 0.0)
-					toon.set_shader_parameter("hair_angel_ring_strength", 0.50)
+					toon.set_shader_parameter("hair_angel_ring_strength", 0.92)
 					toon.set_shader_parameter("hair_highlight_tint", hair_ring_col)
 					toon.set_shader_parameter("rim_color", hair_ring_col)
-					toon.set_shader_parameter("rim_strength", 0.14)
+					toon.set_shader_parameter("rim_strength", 0.24)
 				else:
 					toon.set_shader_parameter("material_surface_type", HERO_COLOR_SCRIPT.SURFACE_CLOTH)
 					toon.set_shader_parameter("specular_strength", 0.04)
 					toon.set_shader_parameter("rim_color", eff_rim)
-					toon.set_shader_parameter("rim_strength", 0.13)
+					toon.set_shader_parameter("rim_strength", 0.18)
 					if cloth_ao_tex != null:
 						toon.set_shader_parameter("cloth_ao_tex", cloth_ao_tex)
 						toon.set_shader_parameter("use_cloth_ao", 1.0)
 				if bm.albedo_texture != null:
 					toon.set_shader_parameter("albedo_tex", bm.albedo_texture)
 					toon.set_shader_parameter("use_albedo_tex", 1.0)
-				# F1 Guard: Omit backface-extruded outline on face/head & thin hair cards so zero jagged dark shards appear
-				if not is_v2_head_mi and not key_l.contains("face") and not is_hair:
+				# Full-Body + Head + Hair Crack-Free Anime Ink Outlines (v4: UV2 smooth normals + per-part thickness + z-bias)
+				var has_uv2: bool = false
+				if mi.mesh != null and s_idx < mi.mesh.get_surface_count():
+					var surf_arr := mi.mesh.surface_get_arrays(s_idx)
+					if surf_arr.size() > Mesh.ARRAY_TEX_UV2 and surf_arr[Mesh.ARRAY_TEX_UV2] != null:
+						has_uv2 = true
+				var out_mat := ShaderMaterial.new()
+				out_mat.shader = OUTLINE_SHADER
+				out_mat.set_shader_parameter("use_region_palette", 0.0)
+				if is_head_mesh:
+					out_mat.set_shader_parameter("outline_color", Color(0.24, 0.12, 0.11, 1.0))
+					out_mat.set_shader_parameter("outline_width", 0.0085)
+					out_mat.set_shader_parameter("use_smooth_normal_uv2", 1.0 if has_uv2 else 0.0)
+					out_mat.set_shader_parameter("z_bias", 0.0018)
+					out_mat.set_shader_parameter("face_feature_thin", 1.0)
+				elif is_hair:
+					var hair_ink := Color(
+						clampf(final_alb.r * 0.22, 0.04, 0.16),
+						clampf(final_alb.g * 0.18, 0.03, 0.13),
+						clampf(final_alb.b * 0.24, 0.05, 0.18),
+						1.0
+					)
+					out_mat.set_shader_parameter("outline_color", hair_ink)
+					out_mat.set_shader_parameter("outline_width", 0.010)
+					out_mat.set_shader_parameter("use_smooth_normal_uv2", 1.0 if has_uv2 else 0.0)
+					out_mat.set_shader_parameter("z_bias", 0.0032)
+					out_mat.set_shader_parameter("face_feature_thin", 0.0)
+				else:
 					var stype := HERO_COLOR_SCRIPT.SURFACE_SKIN if is_skin else HERO_COLOR_SCRIPT.SURFACE_CLOTH
 					var ink := HERO_COLOR_SCRIPT.pick_outline_ink_for_color(final_alb, stype, pal)
-					var out_mat := ShaderMaterial.new()
-					out_mat.shader = OUTLINE_SHADER
 					out_mat.set_shader_parameter("outline_color", ink)
-					out_mat.set_shader_parameter("outline_width", 0.011)
-					out_mat.set_shader_parameter("use_region_palette", 0.0)
-					toon.next_pass = out_mat
+					out_mat.set_shader_parameter("outline_width", 0.013)
+					out_mat.set_shader_parameter("use_smooth_normal_uv2", 0.0)
+					out_mat.set_shader_parameter("z_bias", 0.0012)
+					out_mat.set_shader_parameter("face_feature_thin", 0.0)
+				toon.next_pass = out_mat
 				mi.set_surface_override_material(s_idx, toon)
 				_active_toon_mats.append(toon)
 	return _active_toon_mats

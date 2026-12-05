@@ -88,6 +88,19 @@ const MOTION_STYLES: PackedStringArray = [
 	"heavy_hand_clap",
 	"heavy_ground_pound",
 	"heavy_air_slam",
+	"heavy_two_hand_overhead",
+	"heavy_two_hand_swing",
+	"heavy_breach_charge",
+	"heavy_quake_burst",
+	"heavy_backfist_air",
+	"heavy_hook_dash",
+	"heavy_upper_rush",
+	"agile_double_kick",
+	"agile_air_front_kick",
+	"bal_spin_kick",
+	"bal_push_kick",
+	"bal_roundhouse_ext",
+	"bal_air_side_kick",
 ]
 
 const PROCEDURAL_SIGNATURE_STYLES: PackedStringArray = [
@@ -192,10 +205,10 @@ const _CLIPS_MIXAMO_MUTANT_SWIPING: PackedStringArray = ["mixamo/Mutant_Swiping"
 const _CLIPS_MIXAMO_ELBOW_PUNCH: PackedStringArray = ["mixamo/Elbow_Punch", "mixamo/Cross_Punch", "Idle"]
 const _CLIPS_MIXAMO_BODY_JAB_CROSS: PackedStringArray = ["mixamo/Body_Jab_Cross", "mixamo/Cross_Punch", "Idle"]
 const _CLIPS_MIXAMO_SIDE_KICK: PackedStringArray = ["mixamo/Side_Kick", "mixamo/Roundhouse_Kick", "Idle"]
-const _CLIPS_MIXAMO_SPINNING_BACK_KICK: PackedStringArray = ["mixamo/Kicking", "mixamo/Chapa_Giratoria_2", "Idle"]
+const _CLIPS_MIXAMO_SPINNING_BACK_KICK: PackedStringArray = ["ext/accad_spinning_back_kick", "mixamo/Kicking", "mixamo/Chapa_Giratoria_2", "Idle"]
 const _CLIPS_MIXAMO_DROP_KICK: PackedStringArray = ["mixamo/Drop_Kick", "mixamo/Flying_Kick", "Idle"]
 const _CLIPS_MIXAMO_HURRICANE_KICK: PackedStringArray = ["mixamo/Hurricane_Kick", "mixamo/Flying_Kick", "Idle"]
-const _CLIPS_MIXAMO_KNEE_JABS_UPPERCUT: PackedStringArray = ["mixamo/Uppercut", "mixamo/Mma_Kick", "Idle"]
+const _CLIPS_MIXAMO_KNEE_JABS_UPPERCUT: PackedStringArray = ["mixamo/Knee_Jabs_To_Uppercut", "mixamo/Uppercut", "mixamo/Mma_Kick", "Idle"]
 const _CLIPS_MIXAMO_SHOULDER_THROW: PackedStringArray = ["mixamo_overhaul/heavy_slam", "mixamo_overhaul/mutant_punch", "ual2/OverhandThrow", "Idle"]
 const _CLIPS_MIXAMO_HEAVY_SLAM: PackedStringArray = ["mixamo_overhaul/heavy_slam", "mixamo_overhaul/mutant_punch", "mixamo/Hook_Punch", "Idle"]
 const _CLIPS_MIXAMO_MUTANT_PUNCH: PackedStringArray = ["mixamo_overhaul/mutant_punch", "mixamo/Hook_Punch", "Idle"]
@@ -213,6 +226,19 @@ const _CLIPS_MOCAP_M2M_JUMP_SLAM: PackedStringArray = ["ext/m2m_jump_attack_slam
 const _CLIPS_MIXAMO_SAND_KICK: PackedStringArray = ["mixamo_capoeira/rasteira_1", "mixamo/Side_Kick", "Idle"]
 const _CLIPS_MIXAMO_DUCK_EVADE: PackedStringArray = ["ext/accad_duck_evade_left", "mixamo/Hook_Punch", "Idle"]
 const _CLIPS_MIXAMO_HAND_CLAP: PackedStringArray = ["mixamo/Fighting_Idle", "Idle"]
+const _CLIPS_HEAVY_TWO_HAND_OVERHEAD: PackedStringArray = ["ext/m2m_two_hand_overhead_slam", "mixamo_overhaul/heavy_slam", "Idle"]
+const _CLIPS_HEAVY_TWO_HAND_SWING: PackedStringArray = ["ext/m2m_two_hand_horiz_swing", "mixamo/Mutant_Swiping", "Idle"]
+const _CLIPS_HEAVY_BREACH_CHARGE: PackedStringArray = ["ext/m2m_kick_breach", "mixamo/Mutant_Swiping", "Idle"]
+const _CLIPS_HEAVY_QUAKE_BURST: PackedStringArray = ["ext/m2m_power_burst_awaken", "ext/m2m_jump_attack_slam", "Idle"]
+const _CLIPS_HEAVY_BACKFIST_AIR: PackedStringArray = ["ext/accad_backfist_right", "mixamo/Hook_Punch", "Idle"]
+const _CLIPS_HEAVY_HOOK_DASH: PackedStringArray = ["ext/accad_hook_right", "mixamo/Hook_Punch", "Idle"]
+const _CLIPS_HEAVY_UPPER_RUSH: PackedStringArray = ["ext/accad_uppercut_right", "mixamo/Uppercut", "Idle"]
+const _CLIPS_AGILE_DOUBLE_KICK: PackedStringArray = ["ext/accad_double_kick", "cmu/tkd_spin_kick_combo", "Idle"]
+const _CLIPS_AGILE_AIR_FRONT_KICK: PackedStringArray = ["ext/m2m_kick_front", "mixamo/Flying_Kick", "Idle"]
+const _CLIPS_BAL_SPIN_KICK: PackedStringArray = ["ext/m2m_kick_spin", "mixamo_capoeira/meia_lua_de_compasso", "Idle"]
+const _CLIPS_BAL_PUSH_KICK: PackedStringArray = ["ext/accad_push_kick_right", "ext/m2m_kick_roundhouse", "Idle"]
+const _CLIPS_BAL_ROUNDHOUSE_EXT: PackedStringArray = ["ext/accad_roundhouse_right", "mixamo/Roundhouse_Kick", "Idle"]
+const _CLIPS_BAL_AIR_SIDE_KICK: PackedStringArray = ["ext/m2m_kick_side", "mixamo_capoeira/martelo_2", "Idle"]
 const _CLIPS_MIXAMO_GUARD: PackedStringArray = ["mixamo/Center_Block", "ual2/Sword_Block", "Crouch_Idle", "Idle"]
 const _CLIPS_MIXAMO_HIT_HEAD: PackedStringArray = ["mixamo/Head_Hit", "Hit_Head", "Hit_Chest"]
 const _CLIPS_MIXAMO_HIT_BODY: PackedStringArray = ["mixamo/Standing_React_Large_From_Front", "mixamo/Hit_To_Body", "mixamo/Stomach_Hit", "Hit_Chest"]
@@ -800,6 +826,13 @@ func _get_part_half_life(mode: int, part_group: int) -> float:
 	match mode:
 		3: # Bounce Phase A floor slam compression
 			hl = 0.024
+		5: # Same-clip consecutive attack restart: crisp <= 0.045s all-part inertialization (0% rewind freeze!)
+			if part_group == 2:
+				hl = 0.026
+			elif part_group == 1:
+				hl = 0.036
+			else:
+				hl = 0.044
 		1: # Attack entry / combo chain: crisp limb snap + smooth spine/hips C1 carry!
 			if part_group == 2:
 				hl = 0.030
@@ -847,11 +880,12 @@ func _capture_inertialization_offsets(mode: int) -> void:
 		if q_off.w < 0.0:
 			q_off = -q_off
 		_off_rot_vec[bi] = _quat_to_scaled_axis(q_off)
+		var vel_damp: float = 0.45 if mode == 5 else 0.72
 		var av: Vector3 = _prev_ang_vel[bi]
 		var av_len: float = av.length()
 		if av_len > 10.0:
 			av = av * (10.0 / av_len)
-		_off_ang_vel[bi] = av * 0.72
+		_off_ang_vel[bi] = av * vel_damp
 
 		var cur_p: Vector3 = _prev_frame_pos[bi]
 		var tgt_p: Vector3 = _skeleton.get_bone_pose_position(bi)
@@ -860,7 +894,7 @@ func _capture_inertialization_offsets(mode: int) -> void:
 		var lv_len: float = lv.length()
 		if lv_len > 6.0:
 			lv = lv * (6.0 / lv_len)
-		_off_lin_vel[bi] = lv * 0.72
+		_off_lin_vel[bi] = lv * vel_damp
 	_inert_mode = mode
 	_inert_active = true
 	_xfade_active = true
@@ -1029,23 +1063,28 @@ static func resolve_body_morph_attack_style(
 ) -> String:
 	if body_morph_id == "" or weapon_archetype == "sword" or weapon_archetype == "dual_sword":
 		return resolved_style
-	# Authoritative 3-Body × 2 (6 Dash Attacks) + Agile Air Combo Mixamo mocap routing (0% awkward Idle-procedural fallback!)
+	# Authoritative 3-Body × 2 (6 Dash Attacks) + Agile Air Combo Mixamo mocap routing:
+	# Respect any unique Mixamo/mocap resolved_style assigned by BodyMorphData; only replace legacy non-Mixamo fallbacks!
 	if attack_id == "d_c" or attack_id == "dash_c":
+		if is_mixamo_style(resolved_style):
+			return resolved_style
 		match body_morph_id:
 			"body_agile":
 				return "mixamo_flying_kick"
 			"body_balanced":
-				return resolved_style if is_mixamo_style(resolved_style) else "mixamo_cross_punch"
+				return "mixamo_cross_punch"
 			"body_heavy":
-				return "mixamo_mutant_punch"
+				return "heavy_hook_dash"
 	elif attack_id == "d_x" or attack_id == "dash_x":
+		if is_mixamo_style(resolved_style):
+			return resolved_style
 		match body_morph_id:
 			"body_agile":
 				return "mixamo_chapa_kick"
 			"body_balanced":
-				return "mixamo_roundhouse_kick"
+				return "mixamo_drop_kick"
 			"body_heavy":
-				return "mixamo_heavy_slam"
+				return "heavy_breach_charge"
 	elif body_morph_id == "body_agile":
 		if (attack_id == "air_x" or attack_id == "x_chase" or attack_id == "air_c_ext2") and not is_mixamo_style(resolved_style):
 			return "mocap_accad_axe_kick"
@@ -1180,11 +1219,9 @@ static func is_mixamo_style(style_name: String) -> bool:
 	return (
 		style_name.begins_with("mixamo_")
 		or style_name.begins_with("mocap_")
-		or style_name == "agile_sand_kick"
-		or style_name == "bal_duck_hook"
-		or style_name == "heavy_hand_clap"
-		or style_name == "heavy_ground_pound"
-		or style_name == "heavy_air_slam"
+		or style_name.begins_with("agile_")
+		or style_name.begins_with("bal_")
+		or style_name.begins_with("heavy_")
 	)
 
 static func is_mixamo_clip_name(clip_name: String) -> bool:
@@ -1266,6 +1303,32 @@ static func _pick_mixamo_style_clips(low_style: String) -> PackedStringArray:
 			return _CLIPS_MIXAMO_HOOK_PUNCH
 		"heavy_hand_clap":
 			return _CLIPS_MIXAMO_HAND_CLAP
+		"heavy_two_hand_overhead":
+			return _CLIPS_HEAVY_TWO_HAND_OVERHEAD
+		"heavy_two_hand_swing":
+			return _CLIPS_HEAVY_TWO_HAND_SWING
+		"heavy_breach_charge":
+			return _CLIPS_HEAVY_BREACH_CHARGE
+		"heavy_quake_burst":
+			return _CLIPS_HEAVY_QUAKE_BURST
+		"heavy_backfist_air":
+			return _CLIPS_HEAVY_BACKFIST_AIR
+		"heavy_hook_dash":
+			return _CLIPS_HEAVY_HOOK_DASH
+		"heavy_upper_rush":
+			return _CLIPS_HEAVY_UPPER_RUSH
+		"agile_double_kick":
+			return _CLIPS_AGILE_DOUBLE_KICK
+		"agile_air_front_kick":
+			return _CLIPS_AGILE_AIR_FRONT_KICK
+		"bal_spin_kick":
+			return _CLIPS_BAL_SPIN_KICK
+		"bal_push_kick":
+			return _CLIPS_BAL_PUSH_KICK
+		"bal_roundhouse_ext":
+			return _CLIPS_BAL_ROUNDHOUSE_EXT
+		"bal_air_side_kick":
+			return _CLIPS_BAL_AIR_SIDE_KICK
 	return _CLIPS_MIXAMO_CROSS_PUNCH
 
 func pick_base_clip_candidates(
@@ -1605,7 +1668,7 @@ static var _MIXAMO_ATTACK_WINDOWS: Dictionary = {
 	"mixamo/Kicking": PackedFloat32Array([0.36, 0.48, 0.48, 0.55, 0.71]),
 	"mixamo/Drop_Kick": PackedFloat32Array([0.28, 0.41, 0.41, 0.48, 0.66]),
 	"mixamo/Hurricane_Kick": PackedFloat32Array([0.36, 0.45, 0.45, 0.53, 0.65]),
-	"mixamo/Knee_Jabs_To_Uppercut": PackedFloat32Array([0.08, 0.15, 0.15, 0.19, 0.30]),
+	"mixamo/Knee_Jabs_To_Uppercut": PackedFloat32Array([0.545, 0.605, 0.605, 0.647, 0.735]),
 	"mixamo/Shoulder_Throw_Aggressor": PackedFloat32Array([0.26, 0.33, 0.33, 0.37, 0.47]),
 	"mixamo_capoeira/martelo_2": PackedFloat32Array([0.18, 0.31, 0.31, 0.42, 0.65]),
 	"mixamo_capoeira/chapa_2": PackedFloat32Array([0.18, 0.34, 0.34, 0.48, 0.74]),
@@ -1618,8 +1681,22 @@ static var _MIXAMO_ATTACK_WINDOWS: Dictionary = {
 	"ext/accad_axe_kick": PackedFloat32Array([0.32, 0.48, 0.48, 0.62, 0.78]),
 	"ext/accad_body_hook_left": PackedFloat32Array([0.12, 0.26, 0.26, 0.38, 0.68]),
 	"ext/accad_duck_evade_left": PackedFloat32Array([0.20, 0.44, 0.44, 0.54, 0.72]),
-	"ext/m2m_attack_ground_pound": PackedFloat32Array([0.02, 0.12, 0.12, 0.20, 0.34]),
+	"ext/m2m_attack_ground_pound": PackedFloat32Array([0.02, 0.175, 0.175, 0.245, 0.335]),
 	"ext/m2m_jump_attack_slam": PackedFloat32Array([0.28, 0.42, 0.42, 0.53, 0.71]),
+	"ext/m2m_two_hand_overhead_slam": PackedFloat32Array([0.08, 0.33, 0.33, 0.45, 0.78]),
+	"ext/m2m_two_hand_horiz_swing": PackedFloat32Array([0.04, 0.26, 0.26, 0.39, 0.80]),
+	"ext/m2m_kick_breach": PackedFloat32Array([0.14, 0.34, 0.34, 0.45, 0.68]),
+	"ext/m2m_power_burst_awaken": PackedFloat32Array([0.08, 0.19, 0.37, 0.425, 0.56]),
+	"ext/accad_backfist_right": PackedFloat32Array([0.16, 0.30, 0.30, 0.41, 0.62]),
+	"ext/accad_hook_right": PackedFloat32Array([0.16, 0.33, 0.33, 0.45, 0.76]),
+	"ext/accad_uppercut_right": PackedFloat32Array([0.16, 0.36, 0.36, 0.50, 0.88]),
+	"ext/accad_double_kick": PackedFloat32Array([0.14, 0.30, 0.30, 0.44, 0.74]),
+	"ext/m2m_kick_front": PackedFloat32Array([0.14, 0.25, 0.25, 0.36, 0.60]),
+	"ext/m2m_kick_spin": PackedFloat32Array([0.04, 0.24, 0.24, 0.35, 0.62]),
+	"ext/accad_push_kick_right": PackedFloat32Array([0.18, 0.42, 0.42, 0.58, 0.90]),
+	"ext/accad_roundhouse_right": PackedFloat32Array([0.01, 0.17, 0.17, 0.32, 0.66]),
+	"ext/m2m_kick_side": PackedFloat32Array([0.10, 0.24, 0.24, 0.36, 0.62]),
+	"ext/accad_spinning_back_kick": PackedFloat32Array([0.16, 0.35, 0.35, 0.48, 0.74]),
 }
 
 static func _is_locomotion_cycle_clip(c: String) -> bool:
@@ -2176,15 +2253,17 @@ func evaluate(
 		# Real Mixamo mocap playback with 54-bone Hybrid Dead-Blending Inertialization (C1 velocity-continuous!)
 		var entered_new_clip: bool = (mixamo_clip != _last_mixamo_clip or not last_used_mixamo_clip)
 		var move_id_changed: bool = (state == 4 and not in_hit and active_move_id != "" and active_move_id != _last_move_id_eval)
-		var state_attack_restarted: bool = (state == 4 and not in_hit and (_last_attack_id != attack_id or _last_attack_style != motion_style or move_id_changed))
+		var phase_restarted: bool = (state == 4 and not in_hit and _last_phase != "" and _last_phase != "windup" and attack_phase == "windup")
+		var state_attack_restarted: bool = (state == 4 and not in_hit and (_last_attack_id != attack_id or _last_attack_style != motion_style or move_id_changed or phase_restarted))
+		var same_clip_attack_restart: bool = (state_attack_restarted and mixamo_clip == _last_mixamo_clip and last_used_mixamo_clip)
 		var state_changed: bool = (prev_eval_state >= 0 and prev_eval_state != state)
 		var hit_changed: bool = (in_hit and hit_kind != _last_hit_kind_eval)
 		var duck_phase_snap: bool = (state == 4 and not in_hit and low_eval_style == "bal_duck_hook" and _last_phase == "windup" and attack_phase == "active")
 		var is_dash_atk_id: bool = (attack_id == "d_c" or attack_id == "dash_c" or attack_id == "d_x" or attack_id == "dash_x")
-		var dash_brake_snap: bool = (state == 4 and not in_hit and is_on_floor and is_dash_atk_id and _last_phase == "active" and attack_phase == "recovery" and (mixamo_clip == "mixamo/Flying_Kick" or mixamo_clip == "mixamo_capoeira/chapa_2" or mixamo_clip == "mixamo/Roundhouse_Kick"))
+		var dash_brake_snap: bool = (state == 4 and not in_hit and is_on_floor and is_dash_atk_id and _last_phase == "active" and attack_phase == "recovery" and (mixamo_clip == "mixamo/Flying_Kick" or mixamo_clip == "mixamo_capoeira/chapa_2" or mixamo_clip == "mixamo/Roundhouse_Kick" or mixamo_clip == "mixamo/Drop_Kick" or mixamo_clip == "ext/m2m_kick_breach"))
 		var need_inert: bool = (entered_new_clip or state_attack_restarted or state_changed or hit_changed or duck_phase_snap or dash_brake_snap)
-		var inert_mode: int = _pick_inert_mode(prev_eval_state, state, in_hit, hit_kind)
-		if mixamo_clip != _last_mixamo_clip:
+		var inert_mode: int = 5 if same_clip_attack_restart else _pick_inert_mode(prev_eval_state, state, in_hit, hit_kind)
+		if mixamo_clip != _last_mixamo_clip or state_attack_restarted:
 			_last_mixamo_clip = mixamo_clip
 			_mixamo_clip_elapsed = 0.0
 			if not _is_locomotion_cycle_clip(mixamo_clip):

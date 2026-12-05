@@ -17,8 +17,8 @@ const EYE_ASPECT_H_OVER_W := 384.0 / 1024.0
 
 const SPACING_MIN := -0.35
 const SPACING_MAX := 0.35
-const OFFSET_Y_MIN := -0.12
-const OFFSET_Y_MAX := 0.12
+const OFFSET_Y_MIN := -0.20
+const OFFSET_Y_MAX := 0.20
 const SCALE_MIN := 0.75
 const SCALE_MAX := 1.30
 
@@ -64,7 +64,12 @@ varying vec3 v_face_pos;
 varying vec3 v_face_nrm;
 
 void vertex() {
-	vec3 pushed = VERTEX + NORMAL * local_surface_push;
+	float eff_scale_v = clamp(eye_scale, 0.75, 1.30);
+	float face_y_v = dot(align_row1, VERTEX);
+	float v_est = 0.5 - ((face_y_v - eye_center_y) / max(eye_span_y * eff_scale_v, 0.0001));
+	// Smoothly lift upper brow region (v < 0.35) by +2.2mm along normal so bald-head eyebrow arches never z-fight!
+	float brow_lift = (1.0 - smoothstep(0.14, 0.36, v_est)) * 0.0022;
+	vec3 pushed = VERTEX + NORMAL * (local_surface_push + brow_lift);
 	v_face_pos = vec3(
 		dot(align_row0, pushed),
 		dot(align_row1, pushed),

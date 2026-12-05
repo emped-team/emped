@@ -425,9 +425,9 @@ static func get_default_loadout() -> Dictionary:
 
 static func get_eye_transform(loadout: Dictionary) -> Dictionary:
 	return {
-		"spacing": clampf(float(loadout.get("eye_spacing", 0.0)), -0.35, 0.35),
-		"offset_y": clampf(float(loadout.get("eye_offset_y", 0.0)), -0.12, 0.12),
-		"scale": clampf(float(loadout.get("eye_scale", 1.0)), 0.75, 1.30),
+		"spacing": snappedf(clampf(float(loadout.get("eye_spacing", 0.0)), -0.35, 0.35), 0.01),
+		"offset_y": snappedf(clampf(float(loadout.get("eye_offset_y", 0.0)), -0.20, 0.20), 0.01),
+		"scale": snappedf(clampf(float(loadout.get("eye_scale", 1.0)), 0.75, 1.30), 0.01),
 	}
 
 
@@ -513,9 +513,9 @@ static func sanitize_loadout(raw: Dictionary) -> Dictionary:
 		var b_gender := "female" if String(out["body_id"]).contains("_female_") else "male"
 		out["eye_style"] = get_default_eye_for_gender(b_gender)
 
-	out["eye_spacing"] = clampf(float(raw.get("eye_spacing", 0.0)), -0.35, 0.35)
-	out["eye_offset_y"] = clampf(float(raw.get("eye_offset_y", 0.0)), -0.12, 0.12)
-	out["eye_scale"] = clampf(float(raw.get("eye_scale", 1.0)), 0.75, 1.30)
+	out["eye_spacing"] = snappedf(clampf(float(raw.get("eye_spacing", 0.0)), -0.35, 0.35), 0.01)
+	out["eye_offset_y"] = snappedf(clampf(float(raw.get("eye_offset_y", 0.0)), -0.20, 0.20), 0.01)
+	out["eye_scale"] = snappedf(clampf(float(raw.get("eye_scale", 1.0)), 0.75, 1.30), 0.01)
 
 	var wig_id := String(raw.get("wig_id", out["wig_id"])).strip_edges()
 	if wig_id == "" or (wig_id in valid_wigs and _has_id(WIG_CATALOG, wig_id)):
