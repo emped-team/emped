@@ -492,8 +492,7 @@ func on_hit_state_entered(
 				1.22,
 				0.045
 			)
-			# Subtle flanking vertical air streak offset cleanly outside fighter torso/face!
-			_spawn_air_streak(floor_pos + Vector3(0.52, 0.48, -0.14), launch_col, 0.38, 0.22)
+			# #10 Polish: Removed stray vertical cyan air streak behind victim heels (dual hollow rising rings own AIRBORNE_LAUNCH!)
 
 		HitState.GROUND_BOUNCE:
 			# 3) GROUND_BOUNCE: Amber-Gold thin shockwave + crater decal + low outer ring dust (Y <= 0.24m)

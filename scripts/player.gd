@@ -1026,7 +1026,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif (InputMap.has_action("ultimate_skill") and event.is_action_pressed("ultimate_skill", false)) or (event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_E or event.physical_keycode == KEY_E)):
 			_start_client_predicted_attack("special")
 			_queue_net_act("special")
-		elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_Q:
+		elif event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_Q or event.physical_keycode == KEY_Q):
 			if body_morph_id != "":
 				_start_client_predicted_attack("special")
 				_queue_net_act("special")
@@ -1037,9 +1037,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if (InputMap.has_action("ultimate_skill") and event.is_action_pressed("ultimate_skill", false)) or (event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_E or event.physical_keycode == KEY_E)):
 		try_ultimate_special()
 		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_Q:
+	if event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_Q or event.physical_keycode == KEY_Q):
 		if not try_activate_awakening() and body_morph_id != "":
-			try_special_skill(true, "a_x")
+			try_ultimate_special()
 		return
 	if event.is_action_pressed("jump", false):
 		try_jump()

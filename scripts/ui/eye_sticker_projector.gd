@@ -317,30 +317,30 @@ static func _get_head_tuning(gender: String, head_id: String) -> Dictionary:
 			base_spacing = 0.0
 			base_scale = 1.00
 		"head_female_01_standard":
-			y_ratio = 0.476
-			x_span_ratio = 0.76
-			base_spacing = -0.15
-			base_scale = 1.13
-		"head_female_02_soft":
-			y_ratio = 0.474
-			x_span_ratio = 0.74
+			y_ratio = 0.452
+			x_span_ratio = 0.78
 			base_spacing = -0.14
-			base_scale = 1.03
+			base_scale = 1.12
+		"head_female_02_soft":
+			y_ratio = 0.462
+			x_span_ratio = 0.76
+			base_spacing = -0.13
+			base_scale = 1.10
 		"head_female_03_sharp":
-			y_ratio = 0.480
-			x_span_ratio = 0.75
-			base_spacing = -0.15
-			base_scale = 1.11
+			y_ratio = 0.464
+			x_span_ratio = 0.78
+			base_spacing = -0.14
+			base_scale = 1.10
 		"head_female_04_mature":
-			y_ratio = 0.478
-			x_span_ratio = 0.74
-			base_spacing = -0.15
-			base_scale = 1.11
-		"head_female_05_cute":
-			y_ratio = 0.472
+			y_ratio = 0.464
 			x_span_ratio = 0.77
 			base_spacing = -0.14
-			base_scale = 1.15
+			base_scale = 1.10
+		"head_female_05_cute":
+			y_ratio = 0.448
+			x_span_ratio = 0.76
+			base_spacing = -0.13
+			base_scale = 1.14
 
 	return {
 		"y_ratio": y_ratio,

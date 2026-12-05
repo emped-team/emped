@@ -329,6 +329,20 @@ var _cutin_char_lbl: Label
 var _cutin_title_lbl: Label
 var _cutin_timer: float = 0.0
 
+# Dedicated Sleek Upper-Band [Z+XC / E] Ultimate Special Cut-In (0.36s total: 0.06s in -> 0.18s hold -> 0.12s out)
+const ULT_CUTIN_DURATION := 0.36
+const ULT_CUTIN_IN := 0.06
+const ULT_CUTIN_HOLD := 0.18
+const ULT_CUTIN_OUT := 0.12
+var _ult_cutin_root: Control = null
+var _ult_cutin_banner: PanelContainer = null
+var _ult_cutin_style: StyleBoxFlat = null
+var _ult_cutin_tag_style: StyleBoxFlat = null
+var _ult_cutin_tag_lbl: Label = null
+var _ult_cutin_title_lbl: Label = null
+var _ult_cutin_timer: float = 0.0
+var _ult_cutin_font: Font = null
+
 # Arcade K.O.!! / FINISH!! Impact Stamp
 var _ko_root: Control
 var _ko_burst_bg: ColorRect
@@ -1122,6 +1136,10 @@ func _hide_all_overlay_screens(clear_match_banners: bool = false) -> void:
 		if _cutin_root:
 			_cutin_root.visible = false
 			_cutin_root.modulate.a = 1.0
+		_ult_cutin_timer = 0.0
+		if _ult_cutin_root:
+			_ult_cutin_root.visible = false
+			_ult_cutin_root.modulate.a = 1.0
 		_ko_timer = 0.0
 		if _ko_root:
 			_ko_root.visible = false
@@ -1726,6 +1744,50 @@ func show_awakening_cutin(title: String, accent_col: Color = COL_GOLD, fighter_l
 	_cutin_root.modulate = Color(1.0, 1.0, 1.0, 1.0)
 	_cutin_timer = CUTIN_DURATION
 
+func _get_ultimate_cutin_font() -> Font:
+	if _ult_cutin_font != null:
+		return _ult_cutin_font
+	for candidate in [
+		"res://assets/fonts/Pretendard-Bold.ttf",
+		"res://assets/fonts/Pretendard-Bold.otf",
+		"res://assets/fonts/PretendardVariable.ttf",
+	]:
+		if ResourceLoader.exists(candidate):
+			var loaded := load(candidate) as Font
+			if loaded != null:
+				_ult_cutin_font = loaded
+				return _ult_cutin_font
+	_ult_cutin_font = UIShonenTheme.get_display_font()
+	return _ult_cutin_font
+
+func show_ultimate_cutin(title: String, accent_col: Color = COL_GOLD, fighter_label: String = "") -> void:
+	if _ult_cutin_root == null or _ult_cutin_banner == null:
+		return
+	var who := fighter_label.strip_edges()
+	if who == "" and is_instance_valid(_player):
+		who = _player.fighter_name
+	var clean_title := title.strip_edges()
+	if clean_title == "":
+		clean_title = "초필살기 발동!!"
+	_ult_cutin_tag_lbl.text = "ULTIMATE  //  %s" % (who if who != "" else "초필살기")
+	_ult_cutin_title_lbl.text = clean_title
+	_ult_cutin_title_lbl.add_theme_color_override("font_color", accent_col.lightened(0.30))
+	if _ult_cutin_style != null:
+		_ult_cutin_style.bg_color = Color(0.042, 0.032, 0.056, 0.76)
+		_ult_cutin_style.border_color = accent_col
+		_ult_cutin_style.shadow_color = Color(accent_col.r, accent_col.g, accent_col.b, 0.42)
+	if _ult_cutin_tag_style != null:
+		_ult_cutin_tag_style.bg_color = Color(accent_col.r * 0.28 + 0.04, accent_col.g * 0.24 + 0.03, accent_col.b * 0.28 + 0.05, 0.92)
+		_ult_cutin_tag_style.border_color = accent_col.lightened(0.24)
+	var vp := get_viewport()
+	var vp_w := vp.get_visible_rect().size.x if vp else 1280.0
+	UIShonenTheme.autofit_label_font(_ult_cutin_title_lbl, 24, 15, maxf(240.0, vp_w * 0.50))
+	_ult_cutin_banner.offset_left = -120.0
+	_ult_cutin_banner.offset_right = -120.0
+	_ult_cutin_root.modulate = Color(1.0, 1.0, 1.0, 0.0)
+	_ult_cutin_root.visible = true
+	_ult_cutin_timer = ULT_CUTIN_DURATION
+
 func show_ko_stamp(stamp_text: String = "K.O.!!", accent_col: Color = COL_CRIMSON, sub_text: String = "ROUND FINISH", duration: float = 1.35) -> void:
 	if _ko_root == null:
 		return
@@ -1821,7 +1883,7 @@ func _refresh_command_sheet() -> void:
 			rows = [
 				{"key": "0MP 콤보", "move": "C·C·X(1차바운드)→대시C→X · X꾹 %s" % ch_lbl, "col": COL_TEXT},
 				{"key": "Z+C", "move": "더킹 훅 (회피 반격 · MP)", "col": COL_CYAN},
-				{"key": "Z+X", "move": "확정 바운드 킥 (안정 2차 바운드 · MP)", "col": bcol},
+				{"key": "Z+X", "move": "확정 바운드 스매시 (안정 2차 바운드 · MP)", "col": bcol},
 				{"key": "D+XC", "move": "마나 바운드 연장 (고숙련 대시 훅 · MP)", "col": COL_ORANGE},
 				{"key": "V+XC", "move": "공중 바운드 (공중 콤보 연결 · MP)", "col": Color(0.76, 0.88, 1.0)},
 				{"key": ult_key, "move": "크림슨 2연격 초필살기!! (30MP)", "col": COL_GOLD},
@@ -1939,6 +2001,34 @@ func _process(delta: float) -> void:
 		if _cutin_timer <= 0.0:
 			_cutin_root.visible = false
 			_cutin_root.modulate.a = 1.0
+
+	# Tick Sleek Upper-Band Ultimate Cut-In (0.36s total: 0.06s slide-in -> 0.18s hold -> 0.12s slide/fade out)
+	if _ult_cutin_timer > 0.0 and _ult_cutin_root != null and _ult_cutin_banner != null:
+		_ult_cutin_timer = maxf(0.0, _ult_cutin_timer - delta)
+		var u_elapsed := ULT_CUTIN_DURATION - _ult_cutin_timer
+		var slide_x := 0.0
+		var u_alpha := 1.0
+		if u_elapsed < ULT_CUTIN_IN:
+			var t_in := clampf(u_elapsed / ULT_CUTIN_IN, 0.0, 1.0)
+			var ease_out := 1.0 - pow(1.0 - t_in, 3.0)
+			slide_x = lerpf(-120.0, 0.0, ease_out)
+			u_alpha = ease_out
+		elif u_elapsed < (ULT_CUTIN_IN + ULT_CUTIN_HOLD):
+			slide_x = 0.0
+			u_alpha = 1.0
+		else:
+			var t_out := clampf((u_elapsed - ULT_CUTIN_IN - ULT_CUTIN_HOLD) / ULT_CUTIN_OUT, 0.0, 1.0)
+			var ease_in := t_out * t_out
+			slide_x = lerpf(0.0, 96.0, ease_in)
+			u_alpha = 1.0 - ease_in
+		_ult_cutin_banner.offset_left = slide_x
+		_ult_cutin_banner.offset_right = slide_x
+		_ult_cutin_root.modulate.a = clampf(u_alpha, 0.0, 1.0)
+		if _ult_cutin_timer <= 0.0:
+			_ult_cutin_root.visible = false
+			_ult_cutin_root.modulate.a = 1.0
+			_ult_cutin_banner.offset_left = 0.0
+			_ult_cutin_banner.offset_right = 0.0
 
 	# Tick Arcade K.O.!! / FINISH!! Stamp Burst
 	if _ko_timer > 0.0 and _ko_root != null:
@@ -2069,6 +2159,10 @@ func reset_banners() -> void:
 	if _cutin_root:
 		_cutin_root.visible = false
 		_cutin_root.modulate.a = 1.0
+	_ult_cutin_timer = 0.0
+	if _ult_cutin_root:
+		_ult_cutin_root.visible = false
+		_ult_cutin_root.modulate.a = 1.0
 	_ko_timer = 0.0
 	if _ko_root:
 		_ko_root.visible = false
@@ -3503,6 +3597,89 @@ func _build_in_match_hud(parent: Control) -> void:
 	_cutin_title_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UIShonenTheme.style_title_label(_cutin_title_lbl, 36, UIShonenTheme.COL_IVORY, 8)
 	_cutin_content.add_child(_cutin_title_lbl)
+
+	# 5C-2) Dedicated Sleek Upper-Band Ultimate Special Cut-In (Y = 12%~21%, central combat 25%~82% 100% clear)
+	_ult_cutin_root = Control.new()
+	_ult_cutin_root.name = "UltimateCutInBand"
+	_ult_cutin_root.anchor_left = 0.0
+	_ult_cutin_root.anchor_right = 1.0
+	_ult_cutin_root.anchor_top = 0.12
+	_ult_cutin_root.anchor_bottom = 0.21
+	_ult_cutin_root.clip_contents = true
+	_ult_cutin_root.visible = false
+	_ult_cutin_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(_ult_cutin_root)
+
+	_ult_cutin_banner = PanelContainer.new()
+	_ult_cutin_banner.name = "UltimateCutInBanner"
+	_ult_cutin_banner.anchor_left = 0.14
+	_ult_cutin_banner.anchor_right = 0.86
+	_ult_cutin_banner.anchor_top = 0.04
+	_ult_cutin_banner.anchor_bottom = 0.96
+	_ult_cutin_banner.clip_contents = true
+	_ult_cutin_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ult_cutin_style = StyleBoxFlat.new()
+	_ult_cutin_style.bg_color = Color(0.042, 0.032, 0.056, 0.76)
+	_ult_cutin_style.border_color = COL_GOLD
+	_ult_cutin_style.border_width_left = 6
+	_ult_cutin_style.border_width_top = 2
+	_ult_cutin_style.border_width_right = 6
+	_ult_cutin_style.border_width_bottom = 2
+	_ult_cutin_style.set_corner_radius_all(3)
+	_ult_cutin_style.skew = Vector2(-0.14, 0.0)
+	_ult_cutin_style.shadow_color = Color(COL_GOLD.r, COL_GOLD.g, COL_GOLD.b, 0.42)
+	_ult_cutin_style.shadow_size = 6
+	_ult_cutin_style.shadow_offset = Vector2(0, 2)
+	_ult_cutin_style.content_margin_left = 22
+	_ult_cutin_style.content_margin_right = 22
+	_ult_cutin_style.content_margin_top = 4
+	_ult_cutin_style.content_margin_bottom = 4
+	_ult_cutin_banner.add_theme_stylebox_override("panel", _ult_cutin_style)
+	_ult_cutin_root.add_child(_ult_cutin_banner)
+
+	var ult_row := HBoxContainer.new()
+	ult_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	ult_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ult_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	ult_row.add_theme_constant_override("separation", 14)
+	ult_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ult_cutin_banner.add_child(ult_row)
+
+	var ult_tag_pill := PanelContainer.new()
+	ult_tag_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ult_tag_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ult_cutin_tag_style = StyleBoxFlat.new()
+	_ult_cutin_tag_style.bg_color = Color(0.18, 0.12, 0.06, 0.92)
+	_ult_cutin_tag_style.border_color = COL_GOLD
+	_ult_cutin_tag_style.set_border_width_all(1)
+	_ult_cutin_tag_style.set_corner_radius_all(2)
+	_ult_cutin_tag_style.skew = Vector2(-0.14, 0.0)
+	_ult_cutin_tag_style.content_margin_left = 10
+	_ult_cutin_tag_style.content_margin_right = 10
+	_ult_cutin_tag_style.content_margin_top = 2
+	_ult_cutin_tag_style.content_margin_bottom = 2
+	ult_tag_pill.add_theme_stylebox_override("panel", _ult_cutin_tag_style)
+	ult_row.add_child(ult_tag_pill)
+
+	_ult_cutin_tag_lbl = Label.new()
+	_ult_cutin_tag_lbl.text = "ULTIMATE  //  초필살기"
+	_ult_cutin_tag_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UIShonenTheme.style_bold_label(_ult_cutin_tag_lbl, 12, Color.WHITE, 1)
+	ult_tag_pill.add_child(_ult_cutin_tag_lbl)
+
+	_ult_cutin_title_lbl = Label.new()
+	_ult_cutin_title_lbl.text = "초필살기 발동!!"
+	_ult_cutin_title_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_ult_cutin_title_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ult_cutin_title_lbl.add_theme_font_override("font", _get_ultimate_cutin_font())
+	_ult_cutin_title_lbl.add_theme_font_size_override("font_size", 24)
+	_ult_cutin_title_lbl.add_theme_color_override("font_color", COL_GOLD)
+	_ult_cutin_title_lbl.add_theme_color_override("font_outline_color", UIShonenTheme.COL_INK_PURE)
+	_ult_cutin_title_lbl.add_theme_constant_override("outline_size", 3)
+	_ult_cutin_title_lbl.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.80))
+	_ult_cutin_title_lbl.add_theme_constant_override("shadow_offset_x", 2)
+	_ult_cutin_title_lbl.add_theme_constant_override("shadow_offset_y", 2)
+	ult_row.add_child(_ult_cutin_title_lbl)
 
 	# 5D) Arcade K.O.!! / FINISH!! Impact Starburst Stamp
 	_ko_root = Control.new()

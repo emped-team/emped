@@ -108,7 +108,7 @@ static func apply_jungwon_overrides(base_cfg: Dictionary, body_id: String, weapo
 					"opens_chase": true, "causes_bounce": false, "causes_knockdown": false,
 					"motion_style": "sky_upper_launch",
 					"emit_socket": _wep_socket(w_id, "right_hand"),
-					"step_in_impulse": 3.8,
+					"step_in_impulse": 3.8, "impact_progress": 0.32,
 					"hit_zone": "launcher", "ground_reaction": "launch", "air_reaction": "launch",
 					"vfx_element": "lightning_haki", "hitstop_bonus": 0.020,
 				}
@@ -130,13 +130,13 @@ static func apply_jungwon_overrides(base_cfg: Dictionary, body_id: String, weapo
 			var sock_pickup := "weapon_tip" if is_bal_sw else "left_hand"
 			cfg["cx_branch"] = BODY_MORPH._make_move(
 				"cx_branch",
-				"투구깨기 1차 바운딩! (→대시 C / DXC!)" if is_bal_sw else "샤파 지라토리아 1차 바운딩! (→대시 C / DXC!)",
+				"투구깨기 1차 바운딩! (→대시 C / DXC!)" if is_bal_sw else "수직 도끼찍기 1차 바운딩! (→대시 C / DXC!)",
 				4.4, 0.250, 0.140, 0.375, 0.62, -6.0, 1.06, 2.28, col_p,
 				{
 					"is_strong_mp": true, "causes_bounce": true, "bounce_vy": 9.4, "opens_chase": false,
 					"chain_finisher": true, "combo_ext_type": "ground_bound",
-					"motion_style": "bounce_axe_slam" if is_bal_sw else "mixamo_chapa_giratoria",
-					"emit_socket": sock_slam, "step_in_impulse": 5.4,
+					"motion_style": "bounce_axe_slam" if is_bal_sw else "mocap_accad_axe_kick",
+					"emit_socket": sock_slam, "step_in_impulse": 5.4, "impact_progress": 0.45,
 					"hit_zone": "slam", "ground_reaction": "ground_bounce", "air_reaction": "air_hit",
 					"vfx_element": "flame", "hitstop_bonus": 0.022,
 				}
@@ -157,31 +157,31 @@ static func apply_jungwon_overrides(base_cfg: Dictionary, body_id: String, weapo
 			)
 			cfg["dash_c"] = pickup_mv
 			cfg["d_c"] = pickup_mv
-			# Phase 5: Balanced DXC & ZX preserve pure Ground Bounce + MP Extension with weapon-adapted sockets!
+			# Phase 5/8: Balanced DXC & ZX preserve pure Ground Bounce with physically honest downward slams!
 			specials["d_x"] = BODY_MORPH._make_move(
 				"morph_bal_dxc_extend",
-				"[보통·DXC] 마나 바운드 연장 킥!!",
+				"[보통·DXC] 도약 바운드 내려찍기!!",
 				6.8, 0.120, 0.180, 0.220, 0.48, -6.8, 1.12, 2.65, col_p,
 				{
 					"slot": "d_x", "mp_cost": 20.0, "special_mode": "morph_bal_dxc_extend",
 					"causes_bounce": true, "bounce_vy": 9.4, "causes_knockdown": false, "opens_chase": false,
 					"jw_mp_second_bounce": true, "combo_ext_type": "ground_bound", "dash_lunge_dist": 2.30,
-					"motion_style": "bounce_axe_slam" if is_bal_sw else "bal_roundhouse_ext",
-					"emit_socket": sock_slam, "step_in_impulse": 8.2,
+					"motion_style": "bounce_axe_slam" if is_bal_sw else "bal_dive_axe_slam",
+					"emit_socket": sock_slam, "step_in_impulse": 8.2, "impact_progress": 0.38,
 					"hit_zone": "slam", "ground_reaction": "ground_bounce", "air_reaction": "air_hit",
 					"vfx_element": "flame", "hitstop_bonus": 0.022,
 				}
 			)
 			specials["a_b"] = BODY_MORPH._make_move(
 				"morph_bal_zx_bounce",
-				"[보통·ZX] 확정 바운드 킥!",
+				"[보통·ZX] 확정 바운드 스매시!",
 				5.4, 0.150, 0.160, 0.240, 0.55, -6.0, 1.08, 2.45, col_a,
 				{
 					"slot": "a_b", "mp_cost": 16.0, "special_mode": "morph_bal_zx_bounce",
 					"causes_bounce": true, "bounce_vy": 9.4, "causes_knockdown": false, "opens_chase": false,
 					"jw_mp_second_bounce": true, "combo_ext_type": "ground_bound",
-					"motion_style": "bounce_axe_slam" if is_bal_sw else "bal_push_kick",
-					"emit_socket": sock_hand, "step_in_impulse": 6.4,
+					"motion_style": "bounce_axe_slam" if is_bal_sw else "bal_overhead_smash",
+					"emit_socket": sock_hand, "step_in_impulse": 6.4, "impact_progress": 0.40,
 					"hit_zone": "slam", "ground_reaction": "ground_bounce", "air_reaction": "air_hit",
 					"vfx_element": "flame", "hitstop_bonus": 0.020,
 				}
@@ -206,7 +206,7 @@ static func apply_jungwon_overrides(base_cfg: Dictionary, body_id: String, weapo
 					"opens_chase": false, "hyper_armor": true,
 					"ground_slam_crush": true, "hits_downed": true, "otg_capable": true, "otg_mode": "crush",
 					"dash_lunge_dist": 1.85, "melee_reach": 1.80, "melee_width": 0.82,
-					"motion_style": "heavy_breach_charge", "emit_socket": _wep_socket(w_id, "right_hand"), "step_in_impulse": 11.4,
+					"motion_style": "heavy_breach_charge", "emit_socket": _wep_socket(w_id, "right_hand"), "step_in_impulse": 11.4, "impact_progress": 0.32,
 					"hit_zone": "slam", "ground_reaction": "knockback", "air_reaction": "knockback",
 					"vfx_element": "magma", "hitstop_bonus": 0.028,
 				}
@@ -297,7 +297,7 @@ static func get_jungwon_heavy_cmd_grab_move(weapon_id: String, col: Color = Colo
 			"combo_ext_type": "ground_bound", "hyper_armor": true,
 			"motion_style": "mixamo_heavy_slam",
 			"emit_socket": _wep_socket(w_id, "right_hand"),
-			"step_in_impulse": 4.8,
+			"step_in_impulse": 4.8, "impact_progress": 0.42,
 			"hit_zone": "slam", "ground_reaction": "ground_bounce", "air_reaction": "ground_bounce",
 			"vfx_element": "magma", "hitstop_bonus": 0.030,
 		}

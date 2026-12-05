@@ -200,34 +200,34 @@ void light() {
 	float ndl_raw = dot(NORMAL, LIGHT);
 	float shadow_cut = smoothstep(0.22, 0.44, ATTENUATION);
 
-	// Crisp Anime Cel-Shading 2~3 step bands (sharp Guilty Gear / Genshin graphic cel terminator!)
-	float edge_half = mix(0.065, 0.018, clamp(cel_sharpness, 0.0, 1.0));
-	float skin_edge = mix(0.075, 0.026, clamp(cel_sharpness, 0.0, 1.0));
+	// Crisp Strinova / Genshin / ZZZ Cel-Shading 2~3 step bands (unmistakable graphic anime terminator at 2m & 8m!)
+	float edge_half = mix(0.055, 0.012, clamp(cel_sharpness, 0.0, 1.0));
+	float skin_edge = mix(0.060, 0.016, clamp(cel_sharpness, 0.0, 1.0));
 	float eff_half = mix(edge_half, skin_edge, w_skin);
-	// Face lit threshold slightly biased (-0.06) so front-lit anime faces stay bright & luminous like 2D illustrations
-	float lit_center = mix(0.03, -0.06, f_smooth);
+	// Face lit threshold slightly biased (-0.05) so front-lit anime faces stay bright & luminous like 2D illustrations
+	float lit_center = mix(0.04, -0.05, f_smooth);
 	float band_lit = smoothstep(lit_center - eff_half, lit_center + eff_half, ndl) * shadow_cut;
 	// Second bright cel tier (crisp anime key highlight step on cloth/hair/skin)
 	float key_center = mix(0.42, 0.36, w_skin);
-	float band_key = smoothstep(key_center - eff_half * 1.4, key_center + eff_half * 1.4, ndl) * shadow_cut;
+	float band_key = smoothstep(key_center - eff_half * 1.3, key_center + eff_half * 1.3, ndl) * shadow_cut;
 	// Deep ambient-occlusion 3rd shadow accent on deep dark undersides (adds graphic comic punch!)
-	float band_deep = 1.0 - smoothstep(-0.46, -0.26, ndl);
+	float band_deep = 1.0 - smoothstep(-0.44, -0.26, ndl);
 
 	// Normalize light intensity smoothly across Forward+ and WebGL2 (gl_compatibility pre-multiplies LIGHT_COLOR)
 	vec3 l_raw = LIGHT_COLOR / PI;
 	float l_lum = dot(l_raw, vec3(0.299, 0.587, 0.114));
 	vec3 l_col = l_raw * (1.0 / (1.0 + max(l_lum - 0.38, 0.0) * 1.18));
 
-	// Hue-shifted crisp anime cel shadows per material (warm peach-rose on skin, cool indigo on cloth, rich plum/navy on hair)
-	vec3 cloth_shadow = mix(shadow_tint.rgb * 0.90, shadow_tint.rgb * 0.72, band_deep * 0.45);
-	vec3 skin_shadow = mix(vec3(0.76, 0.54, 0.58), vec3(0.84, 0.62, 0.65), f_smooth * 0.65);
-	vec3 hair_shadow = mix(shadow_tint.rgb * vec3(0.68, 0.70, 0.88), shadow_tint.rgb * vec3(0.50, 0.52, 0.72), band_deep * 0.5);
-	vec3 metal_shadow = shadow_tint.rgb * vec3(0.62, 0.68, 0.90);
+	// Hue-shifted crisp Strinova/Genshin/ZZZ cel shadows per material (never muddy gray!)
+	vec3 cloth_shadow = mix(shadow_tint.rgb * 0.84, shadow_tint.rgb * 0.64, band_deep * 0.50);
+	vec3 skin_shadow = mix(vec3(0.74, 0.50, 0.56), vec3(0.82, 0.56, 0.62), f_smooth * 0.65);
+	vec3 hair_shadow = mix(shadow_tint.rgb * vec3(0.58, 0.60, 0.80), shadow_tint.rgb * vec3(0.42, 0.44, 0.66), band_deep * 0.55);
+	vec3 metal_shadow = shadow_tint.rgb * vec3(0.58, 0.64, 0.88);
 	vec3 effective_shadow = cloth_shadow * w_cloth + skin_shadow * w_skin + hair_shadow * w_hair + metal_shadow * w_metal;
 
-	// Luminous porcelain skin + clean anime mid/key steps (high graphic contrast between shadow & lit!)
-	vec3 mid_tint = w_skin * vec3(0.92, 0.88, 0.86) + w_hair * vec3(0.86, 0.85, 0.90) + (w_cloth + w_metal) * vec3(0.86, 0.85, 0.89);
-	vec3 key_tint = w_skin * vec3(1.00, 0.97, 0.94) + (1.0 - w_skin) * (key_warm_tint.rgb * 1.02);
+	// Luminous porcelain skin + punchy anime mid/key steps (crisp graphic contrast at both 2m closeup & 8m battle!)
+	vec3 mid_tint = w_skin * vec3(0.94, 0.90, 0.88) + w_hair * vec3(0.88, 0.87, 0.92) + (w_cloth + w_metal) * vec3(0.88, 0.87, 0.91);
+	vec3 key_tint = w_skin * vec3(1.02, 0.99, 0.96) + (1.0 - w_skin) * (key_warm_tint.rgb * 1.05);
 
 	vec3 cel_col = mix(effective_shadow, mid_tint, band_lit);
 	cel_col = mix(cel_col, key_tint, band_key * mix(0.82, 0.55, w_skin));
@@ -259,14 +259,14 @@ void light() {
 
 	// 2) Skin: specular = 0.0 (only luminous cel + warm rose SSS above)
 
-	// 3) Hair: Crisp Graphic Anime Horizontal Angel-Ring Ribbon (sharp stepped cel highlight band, zero blurry plastic!)
-	float strand_jag = 0.032 * cos(v_obj_norm.x * 13.5 + v_obj_norm.z * 5.0) + 0.016 * sin(v_obj_norm.x * 23.0);
+	// 3) Hair: Punchy Strinova / ZZZ Stepped Horizontal Angel-Ring Ribbon (crisp graphic anime highlight at 2m & 8m!)
+	float strand_jag = 0.036 * cos(v_obj_norm.x * 14.0 + v_obj_norm.z * 5.0) + 0.018 * sin(v_obj_norm.x * 24.0);
 	float ring_wave = 0.72 + strand_jag;
-	float ring_outer = smoothstep(ring_wave - 0.044, ring_wave - 0.034, v_world_up) * (1.0 - smoothstep(ring_wave + 0.034, ring_wave + 0.044, v_world_up));
-	float ring_inner = smoothstep(ring_wave - 0.017, ring_wave - 0.010, v_world_up) * (1.0 - smoothstep(ring_wave + 0.010, ring_wave + 0.017, v_world_up));
-	float ring_dir = smoothstep(0.42, 0.50, ndh) * smoothstep(0.02, 0.12, ndl_raw);
-	float angel_ring = (ring_outer * 0.22 + ring_inner * 0.48) * ring_dir * shadow_cut;
-	vec3 hair_hi_col = mix(ALBEDO * 1.72 + vec3(0.16), hair_highlight_tint.rgb, 0.34);
+	float ring_outer = smoothstep(ring_wave - 0.044, ring_wave - 0.036, v_world_up) * (1.0 - smoothstep(ring_wave + 0.036, ring_wave + 0.044, v_world_up));
+	float ring_inner = smoothstep(ring_wave - 0.018, ring_wave - 0.012, v_world_up) * (1.0 - smoothstep(ring_wave + 0.012, ring_wave + 0.018, v_world_up));
+	float ring_dir = smoothstep(0.38, 0.45, ndh) * smoothstep(0.00, 0.10, ndl_raw);
+	float angel_ring = (ring_outer * 0.28 + ring_inner * 0.64) * ring_dir * shadow_cut;
+	vec3 hair_hi_col = mix(ALBEDO * 1.85 + vec3(0.20), hair_highlight_tint.rgb, 0.38);
 	SPECULAR_LIGHT += hair_hi_col * l_col * angel_ring * hair_angel_ring_strength * w_hair;
 
 	// 4) Metal / Armor / Blade: razor-crisp 2-step anime metallic specular
@@ -276,12 +276,12 @@ void light() {
 	vec3 metal_spec_col = mix(vec3(0.95, 0.97, 1.0), ALBEDO * 0.55 + vec3(0.48), 0.35);
 	SPECULAR_LIGHT += metal_spec_col * l_col * metal_mask * max(specular_strength, 0.75) * w_metal;
 
-	// Crisp Anime Back-Rim Kick (graphic step edge — subtle on face, crisp on cloth/hair/metal)
+	// Crisp Anime Back-Rim Kick (graphic step edge — pops character silhouettes unmistakably at 8m battle range!)
 	float ndv_light = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	float fres = pow(1.0 - ndv_light, rim_power);
-	float rim_step = smoothstep(0.52, 0.62, fres);
-	float dir_gate = smoothstep(-0.18, 0.24, ndl) * shadow_cut;
-	float rim_mat_gate = w_cloth * 0.32 + w_skin * mix(0.12, 0.18, f_smooth) + w_hair * 0.46 + w_metal * 0.68;
+	float rim_step = smoothstep(0.50, 0.58, fres);
+	float dir_gate = smoothstep(-0.18, 0.22, ndl) * shadow_cut;
+	float rim_mat_gate = w_cloth * 0.40 + w_skin * mix(0.14, 0.22, f_smooth) + w_hair * 0.56 + w_metal * 0.72;
 	SPECULAR_LIGHT += rim_color.rgb * l_col * rim_step * dir_gate * rim_strength * rim_mat_gate;
 	// Crisp thin Fresnel hit-feedback rim kick preserving full interior cel shading
 	float hit_rim_spec = smoothstep(0.62, 0.88, pow(1.0 - ndv_light, 4.6));
