@@ -508,6 +508,102 @@ func _run() -> void:
 		]
 	)
 
+	# =========================================================================
+	# GM-06: Z(hold)+V parity — offline/host local input, online joiner (its own client AND the
+	#        host's authoritative copy) and a legacy "aim_jump" packet all do the SAME plain jump.
+	#        (Jungwon Phase 5 removed the Z+V aqua_v_launch from the local path; the joiner path
+	#        used to still send "aim_jump" -> host try_aqua_rising_launch, so only joiners got it.)
+	# =========================================================================
+	var zv_acts: Array[String] = []
+	var zv_seen_ids: Dictionary = {}
+	guest_p2.net_input_packet.connect(func(pkt: Dictionary) -> void:
+		# Same rule as RemotePlayerFighter.apply_remote_input: redundant "alog" (deduped by id) wins over "acts"
+		if pkt.has("alog"):
+			for it in (pkt.get("alog", []) as Array):
+				if it is Dictionary:
+					var aid := int((it as Dictionary).get("i", 0))
+					if not zv_seen_ids.has(aid):
+						zv_seen_ids[aid] = true
+						zv_acts.append(str((it as Dictionary).get("a", "")))
+		else:
+			for a_raw in (pkt.get("acts", []) as Array):
+				zv_acts.append(str(a_raw))
+	)
+	# Track rise / aqua_v_launch / ATTACK per fighter; releases V at frame `release_v_at` (-1 = never pressed by us)
+	var zv_track := func(fs: Array, frames: int, release_v_at: int) -> Array:
+		var rows: Array = []
+		for f in fs:
+			rows.append({"y0": (f as FighterBase).global_position.y, "peak": 0.0, "aqua": false, "atk": false})
+		for fr in frames:
+			if fr == release_v_at:
+				_send_key(KEY_V, false)
+			await tick_relay.call(1)
+			for idx in fs.size():
+				var ff := fs[idx] as FighterBase
+				var row: Dictionary = rows[idx]
+				row["peak"] = maxf(float(row["peak"]), ff.global_position.y - float(row["y0"]))
+				if ff._special_mode == "aqua_v_launch" or str(ff._active_move.get("id", "")) == "aqua_v_launch":
+					row["aqua"] = true
+				if ff.state == FighterBase.State.ATTACK:
+					row["atk"] = true
+		return rows
+	var zv_row_ok := func(row: Dictionary) -> bool:
+		return (not bool(row["aqua"])) and (not bool(row["atk"])) and float(row["peak"]) >= 0.8
+	var zv_row_str := func(tag: String, row: Dictionary) -> String:
+		return "%s(rise=%.2f aqua=%s atk=%s)" % [tag, float(row["peak"]), str(row["aqua"]), str(row["atk"])]
+
+	# (a) Online joiner: real Z hold + V tap on the guest client, relayed to the host over 2-frame one-way lag
+	host_p1.reset_for_match(Vector3(-8.0, 0.05, 0.0), Vector3.RIGHT)
+	host_guest_auth.reset_for_match(Vector3(8.0, 0.05, 0.0), Vector3.LEFT)
+	guest_host_puppet.reset_for_match(Vector3(-8.0, 0.05, 0.0), Vector3.RIGHT)
+	guest_p2.reset_for_match(Vector3(8.0, 0.05, 0.0), Vector3.LEFT)
+	await tick_relay.call(16)
+	zv_acts.clear()
+	_send_key(KEY_Z, true)
+	await tick_relay.call(4)
+	_send_key(KEY_V, true)
+	var zv_guest_rows: Array = await zv_track.call([guest_p2, host_guest_auth], 40, 3)
+	_send_key(KEY_Z, false)
+	await tick_relay.call(40)
+	var zv_sent_jump := ("jump" in zv_acts) and not ("aim_jump" in zv_acts)
+
+	# (b) Offline / host local player: same real Z hold + V tap on a non-puppet PlayerFighter
+	guest_p2.input_blocked = true
+	host_p1.input_blocked = false
+	host_p1.reset_for_match(Vector3(-8.0, 0.05, 0.0), Vector3.RIGHT)
+	await tick_relay.call(12)
+	_send_key(KEY_Z, true)
+	await tick_relay.call(4)
+	_send_key(KEY_V, true)
+	var zv_local_rows: Array = await zv_track.call([host_p1], 40, 3)
+	_send_key(KEY_Z, false)
+	host_p1.input_blocked = true
+	guest_p2.input_blocked = false
+	await tick_relay.call(30)
+
+	# (c) Host receiving a legacy "aim_jump" act (joiner on an older build) must also just jump
+	host_guest_auth.reset_for_match(Vector3(8.0, 0.05, 0.0), Vector3.LEFT)
+	await tick_relay.call(12)
+	host_guest_auth._dispatch_remote_action("aim_jump")
+	var zv_legacy_rows: Array = await zv_track.call([host_guest_auth], 40, -1)
+	await tick_relay.call(30)
+
+	var zv_guest_self_ok: bool = zv_row_ok.call(zv_guest_rows[0])
+	var zv_host_view_ok: bool = zv_row_ok.call(zv_guest_rows[1])
+	var zv_local_ok: bool = zv_row_ok.call(zv_local_rows[0])
+	var zv_legacy_ok: bool = zv_row_ok.call(zv_legacy_rows[0])
+	_assert(
+		zv_sent_jump and zv_guest_self_ok and zv_host_view_ok and zv_local_ok and zv_legacy_ok,
+		"GM-06: Z(hold)+V is the same plain jump offline/host, online joiner (self + host copy) and legacy aim_jump packet",
+		"sent=%s %s %s %s %s" % [
+			str(zv_acts),
+			zv_row_str.call("joinerSelf", zv_guest_rows[0]),
+			zv_row_str.call("hostViewOfJoiner", zv_guest_rows[1]),
+			zv_row_str.call("offlineLocal", zv_local_rows[0]),
+			zv_row_str.call("legacyAimJump", zv_legacy_rows[0]),
+		]
+	)
+
 	print("=== VERIFY_GUEST_MOTION_AND_NET_SYNC SUMMARY: %d passed, %d failed ===" % [_passed, _failed])
 	if _failed == 0:
 		print("VERIFY_GUEST_MOTION_AND_NET_SYNC_PASS")
