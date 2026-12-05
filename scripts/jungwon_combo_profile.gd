@@ -181,7 +181,7 @@ static func apply_jungwon_overrides(base_cfg: Dictionary, body_id: String, weapo
 					"causes_bounce": true, "bounce_vy": 9.4, "causes_knockdown": false, "opens_chase": false,
 					"jw_mp_second_bounce": true, "combo_ext_type": "ground_bound",
 					"motion_style": "bounce_axe_slam" if is_bal_sw else "mixamo_roundhouse_kick",
-					"emit_socket": sock_hand, "step_in_impulse": 6.4,
+					"emit_socket": sock_slam, "step_in_impulse": 6.4,
 					"hit_zone": "slam", "ground_reaction": "ground_bounce", "air_reaction": "air_hit",
 					"vfx_element": "flame", "hitstop_bonus": 0.020,
 				}

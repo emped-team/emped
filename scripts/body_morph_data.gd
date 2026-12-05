@@ -689,7 +689,7 @@ static func _build_agile() -> Dictionary:
 			"kneel_stagger": true, "fighter_hit_reaction": "body_crumple",
 			"otg_capable": false, "causes_bounce": false,
 			"dash_lunge_dist": 1.95,
-			"motion_style": "low_sweep_kick", "emit_socket": "right_foot", "step_in_impulse": 13.6,
+			"motion_style": "low_sweep_kick", "emit_socket": "left_foot", "step_in_impulse": 13.6,
 			"hit_zone": "low", "ground_reaction": "body_crumple", "air_reaction": "air_hit",
 		}),
 		"dash_x": _make_move("d_x", "질주 수직 올려차기!! (→[V] 추격!)", 4.6, 0.078, 0.19, 0.24, 0.36, 12.6, 1.24, 2.26, col_s, {
@@ -717,7 +717,7 @@ static func _build_agile() -> Dictionary:
 				"slot": "a_s", "mp_cost": 8.0, "special_mode": "morph_agile_sand_kick",
 				"opens_chase": false, "causes_bounce": false, "causes_knockdown": false, "otg_capable": false,
 				"melee_reach": 2.85, "melee_width": 0.72, "melee_arc_dot": 0.20,
-				"motion_style": "agile_sand_kick", "emit_socket": "right_foot", "step_in_impulse": 2.4,
+				"motion_style": "agile_sand_kick", "emit_socket": "left_foot", "step_in_impulse": 2.4,
 				"hit_zone": "low", "ground_reaction": "light", "air_reaction": "air_hit",
 				"vfx_element": "martial_impact", "hitstop_bonus": 0.008,
 			}),
@@ -743,7 +743,7 @@ static func _build_agile() -> Dictionary:
 			"a_x": _make_move("morph_agile_zxc", "[날렵·ZXC] 질풍 3연섬 피니시!!", 11.4, 0.115, 0.300, 0.280, 7.2, 6.2, 0.96, 2.50, Color(0.24, 0.90, 1.0), {
 				"slot": "a_x", "mp_cost": 30.0, "special_mode": "morph_agile_zxc",
 				"breaks_guard": true, "causes_knockdown": true, "causes_bounce": false, "otg_capable": false, "hits": 3, "hyper_armor": true,
-				"motion_style": "mixamo_hurricane_kick", "emit_socket": "right_foot", "step_in_impulse": 7.0,
+				"motion_style": "mixamo_hurricane_kick", "emit_socket": "left_foot", "step_in_impulse": 7.0,
 				"vfx_element": "martial_impact", "hitstop_bonus": 0.022,
 			}),
 			# VXC: 공중 연장 어퍼컷 (→2차 [V] 추격!)
@@ -1216,7 +1216,7 @@ static func _apply_weapon_morph(cfg: Dictionary, body_id: String, weapon_id: Str
 						"hit_zone": "head", "ground_reaction": "light", "air_reaction": "air_hit",
 					}),
 					_make_move("c2", "바디 잽 라이트 크로스", 2.4, 0.052, 0.12, 0.230, 0.26, 0.0, 0.40, 2.02, col_a, {
-						"motion_style": "mixamo_body_jab_cross", "emit_socket": "right_hand", "step_in_impulse": 5.2, "melee_reach": 2.00, "impact_progress": 0.34,
+						"motion_style": "mixamo_body_jab_cross", "emit_socket": "left_hand", "step_in_impulse": 5.2, "melee_reach": 2.00, "impact_progress": 0.34,
 						"hit_zone": "body", "ground_reaction": "body_crumple", "air_reaction": "air_hit",
 					}),
 					_make_move("c3", "챔피언 어크로스 훅 (다운 피니시)", 4.0, 0.056, 0.15, 0.296, 8.4, 3.8, 0.80, 2.22, col_p, {
@@ -1249,7 +1249,7 @@ static func _apply_weapon_morph(cfg: Dictionary, body_id: String, weapon_id: Str
 				]
 				cfg["air_x"] = _make_move("air_x", "공중 수직 해머 찍기!!", 4.8, 0.084, 0.16, 0.23, 5.8, -7.2, 0.88, 2.34, col_p, {
 					"is_strong_mp": true, "causes_bounce": false, "causes_knockdown": true, "chain_finisher": true,
-					"motion_style": "bounce_axe_slam", "emit_socket": "right_hand", "step_in_impulse": 3.4,
+					"motion_style": "bounce_axe_slam", "emit_socket": "right_foot", "step_in_impulse": 3.4,
 					"vfx_element": "flame", "hitstop_bonus": 0.024,
 				})
 

@@ -2732,6 +2732,8 @@ func _update_glb_pose(
 		_choreographer.body_morph_profile = _body_morph_id
 		_choreographer.bound_compress_ratio = _bound_compress_ratio
 		_choreographer.hit_state_id = _hit_state_id
+		var owner_vel: Variant = _fighter_owner.get("velocity") if _fighter_owner != null else null
+		_choreographer.air_vy = (owner_vel as Vector3).y if owner_vel is Vector3 else 0.0
 	var resolved_style: String = ""
 	if state == 4:
 		resolved_style = MOTION_CHOREOGRAPHER.resolve_motion_style(motion_style, attack_id, weapon_archetype, combo_step, state)
@@ -2741,7 +2743,8 @@ func _update_glb_pose(
 
 	var active_hit_kind: String = _hit_reaction_kind if (_hit_reaction_timer > 0.0 and state != 4) else ""
 	var hit_prog: float = 0.0
-	var was_downed_or_getup: bool = (_prev_state == 10 or _prev_state == 14 or MIXAMO_FLOOR_CLIPS.has(_current_anim))
+	# falling_to_roll also plays as the plain jump's descent (state 0/1 in the air); that is not a floor clip yet
+	var was_downed_or_getup: bool = (_prev_state == 10 or _prev_state == 14 or (MIXAMO_FLOOR_CLIPS.has(_current_anim) and (is_on_floor or state > 1)))
 	if active_hit_kind != "":
 		if (active_hit_kind == "downed" or active_hit_kind == "hard_knockdown") and state == 10:
 			hit_prog = clampf(_downed_elapsed / 0.72, 0.0, 1.0)
@@ -2790,12 +2793,13 @@ func _update_glb_pose(
 							blend = 0.08
 							speed = 1.0
 							restart = true
-						elif _current_anim == "mixamo_action_adventure/jumping_up" and _choreographer != null and _choreographer._mixamo_clip_elapsed < 0.25:
+						elif _current_anim == "mixamo_action_adventure/jumping_up" and _choreographer != null and (_choreographer._mixamo_clip_elapsed < 0.25 or _choreographer.air_vy > 0.0):
 							clip_name = _current_anim
 							blend = 0.08
 							speed = 1.0
 						else:
-							clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/falling_idle", "ual2/NinjaJump_Idle", "Jump"]))
+							# falling_idle barely moves (<20 deg over its loop) and read as a frozen pose; the start of falling_to_roll reaches the legs down for the landing
+							clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/falling_to_roll", "mixamo_action_adventure/falling_idle", "ual2/NinjaJump_Idle", "Jump"]))
 							blend = 0.14
 							speed = 0.95
 					elif _landing_timer > 0.0:
@@ -2841,12 +2845,13 @@ func _update_glb_pose(
 							blend = 0.08
 							speed = 1.0
 							restart = true
-						elif _current_anim == "mixamo_action_adventure/jumping_up" and _choreographer != null and _choreographer._mixamo_clip_elapsed < 0.25:
+						elif _current_anim == "mixamo_action_adventure/jumping_up" and _choreographer != null and (_choreographer._mixamo_clip_elapsed < 0.25 or _choreographer.air_vy > 0.0):
 							clip_name = _current_anim
 							blend = 0.08
 							speed = 1.0
 						else:
-							clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/falling_idle", "ual2/NinjaJump_Idle", "Jump"]))
+							# falling_idle barely moves (<20 deg over its loop) and read as a frozen pose; the start of falling_to_roll reaches the legs down for the landing
+							clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/falling_to_roll", "mixamo_action_adventure/falling_idle", "ual2/NinjaJump_Idle", "Jump"]))
 							blend = 0.14
 							speed = 0.95
 					elif _landing_timer > 0.0:

@@ -388,6 +388,10 @@ var body_morph_profile: String = ""
 var hit_duration: float = 0.36
 var bound_compress_ratio: float = 0.0
 var hit_state_id: int = 0
+const DUCK_HOOK_SWING_PP := 0.55  # windup share spent ducking before the hook swing starts
+var _duck_was_in_hook: bool = false
+var air_vy: float = 0.0  # owner's vertical speed (rig sets it every frame); drives the jump takeoff/descent clip phase
+var _air_vy_peak: float = 0.0  # launch speed of the current jump
 var active_move_id: String = ""
 var direct_track_assembler: Object = null
 var active_contact_limb: String = ""
@@ -1604,7 +1608,8 @@ static var _MIXAMO_ATTACK_WINDOWS: Dictionary = {
 	"mixamo/Side_Kick": PackedFloat32Array([0.16, 0.29, 0.29, 0.38, 0.62]),
 	"mixamo/Kicking": PackedFloat32Array([0.36, 0.48, 0.48, 0.55, 0.71]),
 	"mixamo/Drop_Kick": PackedFloat32Array([0.28, 0.41, 0.41, 0.48, 0.66]),
-	"mixamo/Hurricane_Kick": PackedFloat32Array([0.36, 0.45, 0.45, 0.53, 0.65]),
+	# leg sweeps out front at u~0.50; the first hit checks at active start, so windup ends there (was 0.45: hit landed mid-spin)
+	"mixamo/Hurricane_Kick": PackedFloat32Array([0.40, 0.50, 0.50, 0.58, 0.70]),
 	"mixamo/Knee_Jabs_To_Uppercut": PackedFloat32Array([0.08, 0.15, 0.15, 0.19, 0.30]),
 	"mixamo/Shoulder_Throw_Aggressor": PackedFloat32Array([0.26, 0.33, 0.33, 0.37, 0.47]),
 	"mixamo_capoeira/martelo_2": PackedFloat32Array([0.18, 0.31, 0.31, 0.42, 0.65]),
@@ -1618,7 +1623,8 @@ static var _MIXAMO_ATTACK_WINDOWS: Dictionary = {
 	"ext/accad_axe_kick": PackedFloat32Array([0.32, 0.48, 0.48, 0.62, 0.78]),
 	"ext/accad_body_hook_left": PackedFloat32Array([0.12, 0.26, 0.26, 0.38, 0.68]),
 	"ext/accad_duck_evade_left": PackedFloat32Array([0.20, 0.44, 0.44, 0.54, 0.72]),
-	"ext/m2m_attack_ground_pound": PackedFloat32Array([0.02, 0.12, 0.12, 0.20, 0.34]),
+	# fists reach the floor at u~0.24 (was checked at 0.12 with the arms still overhead); 0.34+ starts a second pound
+	"ext/m2m_attack_ground_pound": PackedFloat32Array([0.07, 0.225, 0.225, 0.265, 0.34]),
 	"ext/m2m_jump_attack_slam": PackedFloat32Array([0.28, 0.42, 0.42, 0.53, 0.71]),
 }
 
@@ -1802,7 +1808,12 @@ func _sync_mixamo_pose(
 		if attack_phase == "windup":
 			# Anticipation coil build: smooth ease-in-out so shoulder twist / knee chamber reads crisply
 			var w_ease: float = lerpf(pp, pp * pp * (3.0 - 2.0 * pp), 0.38)
-			u = lerpf(0.04, 0.14, w_ease) if is_duck_hook else lerpf(mw[0], mw[1], w_ease)
+			if is_duck_hook:
+				# Duck (the dip itself is _apply_bal_duck_hook_overlay), then the hook starts swinging out of the duck late in windup
+				# so the dead-blend has ~60ms to bring the arm out before the hit check at active start
+				u = lerpf(0.06, 0.11, pp / DUCK_HOOK_SWING_PP) if pp < DUCK_HOOK_SWING_PP else lerpf(0.45, 0.49, (pp - DUCK_HOOK_SWING_PP) / (1.0 - DUCK_HOOK_SWING_PP))
+			else:
+				u = lerpf(mw[0], mw[1], w_ease)
 			out_contact_fit = 0.34 * w_ease
 			out_contact_fit_max = 0.28
 		elif attack_phase == "active":
@@ -1815,14 +1826,14 @@ func _sync_mixamo_pose(
 				a_ease = lerpf(0.72, 0.88, (pp - 0.55) / 0.30)
 			else:
 				a_ease = lerpf(0.88, 1.0, (pp - 0.85) / 0.15)
-			u = lerpf(0.44, 0.55, a_ease) if is_duck_hook else lerpf(mw[2], mw[3], a_ease)
+			u = lerpf(0.49, 0.57, a_ease) if is_duck_hook else lerpf(mw[2], mw[3], a_ease)  # hook arm is out at u~0.49
 			out_contact_fit = 0.94
 			out_contact_fit_max = 0.52
 		elif attack_phase == "recovery":
 			var rec_u: float = _recovery_snap_u(pp, 0.14)
 			var is_grounded_dash_atk: bool = (is_on_floor and (_last_attack_id == "d_c" or _last_attack_id == "dash_c" or _last_attack_id == "d_x" or _last_attack_id == "dash_x"))
 			if is_duck_hook:
-				u = lerpf(0.55, 0.72, rec_u)
+				u = lerpf(0.57, 0.72, rec_u)
 			elif is_grounded_dash_atk and clip_name == "mixamo/Flying_Kick":
 				# Grounded Agile DC brake-plant: rapid touchdown on right plant foot (u=0.45) -> both feet planted (u=0.59, <=1.50x)!
 				u = lerpf(0.35, 0.59, rec_u)
@@ -2059,8 +2070,12 @@ func _sync_mixamo_pose(
 			"mixamo_action_adventure/falling_idle":
 				u = fposmod((anim_time * 0.95) / maxf(anim.length, 0.1), 1.0)
 			"mixamo_action_adventure/jumping_up":
-				# Native 0.233s clip played over 0.26s (~0.90x near-native takeoff speed!)
+				# Phase = share of the launch speed already spent, so the arm swing / knee tuck keeps going until the apex
+				# (stepping off a ledge has no launch speed: native 0.233s clip over 0.26s instead)
+				_air_vy_peak = air_vy if _mixamo_clip_elapsed <= 0.0 else maxf(_air_vy_peak, air_vy)
 				var jt: float = clampf(_mixamo_clip_elapsed / 0.26, 0.0, 1.0)
+				if _air_vy_peak > 2.0:
+					jt = clampf(1.0 - air_vy / _air_vy_peak, 0.0, 1.0)
 				u = clampf(1.0 - pow(1.0 - jt, 1.30), 0.0, 0.99)
 			"mixamo_action_adventure/run_to_stop":
 				# Crisp 0.18s..0.32s brake deceleration window (u=0.18..0.52 = 0.29s span -> ~1.5x at 0.18s)
@@ -2070,8 +2085,12 @@ func _sync_mixamo_pose(
 				var hl_t: float = clampf(_mixamo_clip_elapsed / 0.24, 0.0, 1.0)
 				u = clampf(0.10 + (1.0 - pow(1.0 - hl_t, 1.40)) * 0.20, 0.10, 0.34)
 			"mixamo_action_adventure/falling_to_roll":
-				var ftr_t: float = clampf(_mixamo_clip_elapsed / 0.52, 0.0, 1.0)
-				u = clampf(0.42 + (1.0 - pow(1.0 - ftr_t, 1.30)) * 0.50, 0.42, 0.94)
+				if not is_on_floor:
+					# Jump descent: tucked knees (u=0) open toward the floor as the fall speeds up; feet touch at u~0.10
+					u = 0.085 * clampf(-air_vy / maxf(_air_vy_peak, 6.0), 0.0, 1.0)
+				else:
+					var ftr_t: float = clampf(_mixamo_clip_elapsed / 0.52, 0.0, 1.0)
+					u = clampf(0.42 + (1.0 - pow(1.0 - ftr_t, 1.30)) * 0.50, 0.42, 0.94)
 			_:
 				u = fposmod(anim_time / maxf(anim.length, 0.1), 1.0)
 	elif clip_name == "mixamo/Getting_Up":
@@ -2179,7 +2198,9 @@ func evaluate(
 		var state_attack_restarted: bool = (state == 4 and not in_hit and (_last_attack_id != attack_id or _last_attack_style != motion_style or move_id_changed))
 		var state_changed: bool = (prev_eval_state >= 0 and prev_eval_state != state)
 		var hit_changed: bool = (in_hit and hit_kind != _last_hit_kind_eval)
-		var duck_phase_snap: bool = (state == 4 and not in_hit and low_eval_style == "bal_duck_hook" and _last_phase == "windup" and attack_phase == "active")
+		var duck_in_hook: bool = (state == 4 and not in_hit and low_eval_style == "bal_duck_hook" and (attack_phase != "windup" or phase_progress >= DUCK_HOOK_SWING_PP))
+		var duck_phase_snap: bool = duck_in_hook and not _duck_was_in_hook
+		_duck_was_in_hook = duck_in_hook
 		var is_dash_atk_id: bool = (attack_id == "d_c" or attack_id == "dash_c" or attack_id == "d_x" or attack_id == "dash_x")
 		var dash_brake_snap: bool = (state == 4 and not in_hit and is_on_floor and is_dash_atk_id and _last_phase == "active" and attack_phase == "recovery" and (mixamo_clip == "mixamo/Flying_Kick" or mixamo_clip == "mixamo_capoeira/chapa_2" or mixamo_clip == "mixamo/Roundhouse_Kick"))
 		var need_inert: bool = (entered_new_clip or state_attack_restarted or state_changed or hit_changed or duck_phase_snap or dash_brake_snap)
