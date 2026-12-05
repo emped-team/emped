@@ -8,6 +8,13 @@ render_mode unshaded, cull_disabled, blend_mix, depth_draw_never;
 //            arcs with needle-tapered ends (gaps >= 30 deg, so it never closes into a hit-state ring) + hairline
 //            arcs. Widths are floored in screen pixels, so a ring 20-40 px wide at the game camera keeps a crisp
 //            2-3 px arc and a 1-2 px keyline instead of a mip-blurred smudge. Layout comes from `seed`.
+//            Per-move look (set per ring by hit_state_vfx_controller._reach_ring from the move's data):
+//              gap_at / gap_open  the widest gap faces where the pressure goes (up = launch / OTG scoop, down =
+//                                 chop / slam / dive, forward = shove, a pinwheel over a spin's hits) and opens wider
+//              tip_sharp          arc-end taper: bare fist needle ends (> 1) vs gloves blunt round ends (< 1)
+//              hair_len           hairline span: bare long sharp barbs vs gloves short stubs
+//              hair_style         the move's element: 1 lightning zigzag hairlines, 2 flame-curl hairlines, 3 magma
+//                                 (bare only: the main arcs break into embers once they start eroding)
 //   mode 1 = grit puff, a forged mask (scripts/vfx_readability/vfx_mask_forge.gd). Channels are DATA:
 //            A coverage, R tone, G erosion order, B alpha weight (hollow body ~0.4, lit ridge 1.0).
 //   mode 2 = grit needle (tapered both ends, widest at 35%), oriented along its flight on the CPU; light core with
@@ -133,9 +140,10 @@ void fragment() {
 			}
 		}
 		float keep_m = smoothstep(e - 0.03, e + 0.03, M.w + 0.02);
-		if (hair_style == 3) {
-			// magma: the main arcs come apart into short thick embers
-			keep_m *= step(0.17, fract(a * 7.0 + hash11(seed * 2.2)));
+		if (hair_style == 3 && tip_sharp >= 0.8) {
+			// magma (bare): once the erosion starts the main arcs come apart into short thick embers; a fresh ring
+			// stays whole (cut from frame 0 every magma ring read as the same segmented sausage), gloves never cut
+			keep_m *= mix(1.0, step(0.17, fract(a * 7.0 + hash11(seed * 2.2))), smoothstep(0.35, 0.60, e));
 		}
 		float keep_h = smoothstep(e - 0.03, e + 0.03, hord + 0.02);
 		vec3 body = mix(primary_color.rgb, core_color.rgb, smoothstep(0.66, 0.96, M.z) * 0.80);

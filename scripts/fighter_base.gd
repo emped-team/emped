@@ -9917,17 +9917,18 @@ func _spawn_attack_vfx() -> void:
 			var limb_pos := _get_attack_emit_transform(sock_name).origin
 			if not limb_pos.is_finite() or limb_pos.distance_to(waist_pos) > 2.2:
 				limb_pos = waist_pos + facing_dir * 0.28
-			if absf(tilt) <= 25.0:
-				# a near-flat whip lies over the first stretch of the reach path: the auto reach rings step aside
-				_reach_whip_seq = _attack_cast_seq
-				_reach_whip_at = _attack_elapsed
-				_reach_whip_end = (limb_pos - global_position).dot(facing_dir) + clampf(reach_len * 0.72, 0.95, 1.60)
-				_reach_whip_dur = 0.135 if is_heavy else 0.105
+			var whip_len := clampf(reach_len * 0.72, 0.95, 1.60)
+			# every whip (flat or standing) sits over the limb end for its life: the auto reach rings step aside from
+			# its REAL extent (the crescent's outer radius ahead of the limb, same formula as spawn_martial_limb_whip)
+			_reach_whip_seq = _reach_cast_key()
+			_reach_whip_at = _attack_elapsed
+			_reach_whip_end = (limb_pos - global_position).dot(facing_dir) + clampf(maxf(whip_len, 0.8) * (0.25 if is_heavy else 0.21), 0.24, 0.48 if is_heavy else 0.38)
+			_reach_whip_dur = 0.135 if is_heavy else 0.105
 			VfxHelper.spawn_martial_limb_whip(
 				vfx_parent,
 				limb_pos,
 				facing_dir,
-				clampf(reach_len * 0.72, 0.95, 1.60),
+				whip_len,
 				tilt,
 				is_heavy
 			)
@@ -10157,7 +10158,11 @@ const REACH_STYLE_KIND := {
 	"low_sweep_kick": "sweep", "agile_sand_kick": "sweep",
 	"heavy_hand_clap": "push",
 }
-const REACH_NO_AUTO_MODES: PackedStringArray = ["bat_swing", "guard_counter", "charge_break"]
+# Styles whose rig strikes with a different limb than the data socket names (balanced gloves X-hold says right_hand
+# but plays the same leg axe kick as bare): the reach effect starts from the limb that really strikes.
+const REACH_STYLE_SOCKET := {"bounce_axe_slam": "right_foot", "mocap_accad_axe_kick": "right_foot"}
+# jw_agile_air_upper: Jungwon's 2.65 m slash arc + vortex swallow the whole span (an arrival inside it never reads)
+const REACH_NO_AUTO_MODES: PackedStringArray = ["bat_swing", "guard_counter", "charge_break", "jw_agile_air_upper"]
 # Where Jungwon's own special effect already draws, the auto rings step aside. special_mode: [x_min, floor_x,
 # drop_release, drop_rings]; x_min / floor_x = horizontal distance ahead of the attacker below which mid rings /
 # floor marks are skipped; drop_release: the special owns the limb end too (and a contact inside its span draws
@@ -10171,7 +10176,7 @@ const REACH_JW_COVER := {
 	"morph_heavy_dxc_lockon": [1.90, 2.90, true, true],  # chest-high ring 0.45 -> 1.65 m + floor ring / crater
 	"morph_agile_zxc": [2.20, 2.30, false, false],       # 3 focus rings at 0.9 m + side air lines
 	"morph_bal_zxc": [2.20, 2.80, true, false],          # floor ring + 2 chest rings + streak ~2.0 m
-	"jw_agile_air_upper": [0.00, 2.10, false, true],     # 2.65 m vertical slash arc + rising vortex
+	"morph_bal_charge_bounce": [0.00, 3.60, false, false], # X-hold MAX: the red charge disc covers the floor to the victim
 }
 const REACH_JW_FALLBACK := [0.00, 2.10, false, false]   # any other morph_ / jw_ mode: Jungwon's fallback floor ring
 const REACH_JW_NONE := [0.00, 0.00, false, false]
@@ -10339,20 +10344,25 @@ func _draw_reach_vfx(origin_pos: Vector3, dir_use: Vector3, victim: FighterBase,
 	if hits <= 1 and key == _reach_streak_seq:
 		return false  # one wave per cast: a dive / air kick checks every tick until it connects
 	var waist := origin_pos + Vector3(0.0, 0.95, 0.0)
-	# the striking limb: the move's socket, unless its mirror is clearly the limb out front and moving
+	var rs := _reach_resolved_style()
+	# the striking limb: the move's socket (or the limb the played style really strikes with), unless its mirror is
+	# clearly the limb out front: well ahead and out, or ahead and moving faster (a flying kick's folded leg vs the
+	# extended one both move at the body's speed)
 	var sock := str(mv.get("emit_socket", "right_hand"))
+	if sock.ends_with("hand") and REACH_STYLE_SOCKET.has(rs):
+		sock = str(REACH_STYLE_SOCKET[rs])
 	var limb := _reach_socket_pos(sock, waist, dir_use)
 	var limb_vel := _reach_sock_velocity(sock, limb)
 	var mirror := str(REACH_MIRROR.get(sock, ""))
 	if mirror != "":
 		var m_pos := _reach_socket_pos(mirror, waist, dir_use)
 		var m_vel := _reach_sock_velocity(mirror, m_pos)
-		if (m_pos - limb).dot(dir_use) > 0.30 and m_vel.length() > maxf(3.0, 1.2 * limb_vel.length()):
+		var ahead := (m_pos - limb).dot(dir_use)
+		if (ahead > 0.45 and (m_pos - origin_pos).dot(dir_use) >= 0.50) or (ahead > 0.30 and m_vel.length() > maxf(3.0, 1.2 * limb_vel.length())):
 			sock = mirror
 			limb = m_pos
 			limb_vel = m_vel
 	limb.y = clampf(limb.y, origin_pos.y + 0.15, origin_pos.y + 2.0)
-	var rs := _reach_resolved_style()
 	var kind := _reach_classify(rs, sock, limb, limb_vel, dir_use, grounded)
 	if kind == "":
 		return false
@@ -10365,12 +10375,18 @@ func _draw_reach_vfx(origin_pos: Vector3, dir_use: Vector3, victim: FighterBase,
 	elif tstate == "ground" and center.y < feet.y + 0.6:
 		tstate = "downed"
 	var zone := str(mv.get("hit_zone", ""))
+	if zone == "low" and limb.y - feet.y > 0.90:
+		zone = ""  # the data says sliding kick but the rig plays a high flying kick: the limb's own height wins
 	var crumple := bool(mv.get("kneel_stagger", false)) or "body_crumple" in [str(mv.get("ground_reaction", "")), str(mv.get("fighter_hit_reaction", ""))]
 	var flat_in := Vector3(center.x - limb.x, 0.0, center.z - limb.z)
 	if flat_in.dot(dir_use) < 1.20:
 		return false  # the limb is already at the victim: nothing crossed a gap
 	var d_flat := flat_in.normalized()
 	var surf := Vector3(center.x, 0.0, center.z) - d_flat * 0.28
+	# early check (the limb not out yet, e.g. a spin kick's foot still behind): the wave starts at the hip and its
+	# height says nothing about where the strike lands
+	var limb_fwd := (limb - origin_pos).dot(dir_use)
+	var early := limb_fwd < 0.50 and not kind in ["sweep", "pound", "dive", "push"]
 	# the struck zone is a height BAND the limb's own height is kept inside (the wave arrives along the limb line)
 	var band := Vector2(0.55, 1.15)
 	match zone:
@@ -10382,26 +10398,44 @@ func _draw_reach_vfx(origin_pos: Vector3, dir_use: Vector3, victim: FighterBase,
 			band = Vector2(0.30, 0.60)
 		"launcher":
 			band = Vector2(0.60, 0.88)  # under the chest: Jungwon's launch rings keep the body
+		"slam":
+			band = Vector2(0.95, 1.30)
 	var ty := clampf(limb.y, feet.y + band.x, feet.y + band.y)
-	ty = clampf(ty, limb.y - 0.45, limb.y + 0.45)  # the zone bends the line, it never snaps it (a high flying kick tagged "low")
+	if early:
+		ty = feet.y + (band.x + band.y) * 0.5
+	elif not kind in ["chop", "dive"]:
+		ty = clampf(ty, limb.y - 0.45, limb.y + 0.45)  # the zone bends the line, it never snaps it
 	if crumple:
 		ty -= 0.08
+	var standing := tstate == "ground"
+	if standing and kind == "rise":
+		ty = clampf(feet.y + maxf(band.y, 0.80), limb.y, limb.y + 0.80)  # a launch lands at the belly, not the knee the foot starts from
+	elif standing and kind in ["chop", "dive"]:
+		ty = clampf(ty, feet.y + 0.95, feet.y + 1.15)  # dropped onto the shoulder line, not over the head the raised limb points at
 	if tstate == "downed" or tstate == "juggle":
 		ty = center.y
 	if kind == "sweep":
 		ty = feet.y + 0.12
+	elif standing:
+		ty = clampf(ty, feet.y + 0.25, center.y + 0.50)
+	ty = minf(ty, feet.y + 1.45)
 	var tip := Vector3(surf.x, ty, surf.z)
-	# early check (the limb not out yet, e.g. a spin kick's foot still behind): the wave starts at the hip
-	var limb_fwd := (limb - origin_pos).dot(dir_use)
-	var early := limb_fwd < 0.50 and not kind in ["sweep", "pound", "dive", "push"]
 	var path_from := (waist.lerp(limb, 0.5) + dir_use * 0.20) if early else limb
 	# Jungwon's own special effect keeps its span; so does the basic-move limb whip while it is still on screen
 	var cover: Array = REACH_JW_COVER.get(_special_mode, REACH_JW_FALLBACK if (_special_mode.begins_with("morph_") or _special_mode.begins_with("jw_")) else REACH_JW_NONE)
 	var x_min := float(cover[0])
-	if _reach_whip_seq == key and _attack_elapsed - _reach_whip_at < _reach_whip_dur:
-		x_min = maxf(x_min, _reach_whip_end - 0.30)
-	if bool(cover[2]) and (tip - origin_pos).dot(dir_use) < x_min - 0.20:
+	var whip := _reach_whip_seq == key and _attack_elapsed - _reach_whip_at < _reach_whip_dur
+	if whip:
+		x_min = maxf(x_min, _reach_whip_end + 0.05)
+	# a contact inside Jungwon's own special / the whip draws nothing: that effect already draws the hit there
+	var tip_fwd := (tip - origin_pos).dot(dir_use)
+	if float(cover[0]) > 0.0 and tip_fwd < float(cover[0]) - 0.20:
 		return false
+	if whip and tip_fwd - 0.26 < _reach_whip_end + 0.15:
+		return false
+	var body_r := 0.40
+	if collision_shape and collision_shape.shape is CapsuleShape3D:
+		body_r = (collision_shape.shape as CapsuleShape3D).radius
 	var vfx_ctrl := _get_hit_state_vfx_controller()
 	if vfx_ctrl == null:
 		return false
@@ -10422,12 +10456,13 @@ func _draw_reach_vfx(origin_pos: Vector3, dir_use: Vector3, victim: FighterBase,
 	var air := not grounded
 	vfx_ctrl.call("play_reach_vfx", path_from, tip, kind == "sweep", col, key, {
 		"kind": kind, "body": body, "gloves": body_weapon_id == BODY_MORPH.WEAPON_GLOVES,
-		"side": 1 if sock.begins_with("right") else (-1 if sock.begins_with("left") else 0), "hand": not sock.ends_with("foot"),
+		"side": 1 if sock.begins_with("right") else (-1 if sock.begins_with("left") else 0), "hand": sock.ends_with("hand"),  # chest (belly press / shoulder ram) is neither
 		"hit_index": idx, "hits": hits, "last": last,
 		"floor_y": minf(origin_pos.y, feet.y), "root": origin_pos, "fwd": dir_use, "feet": feet,
 		"swing": limb_vel, "body_vel": velocity, "hold": hold, "motion": rs, "tstate": tstate,
 		"early": early, "air": air, "falling": air and velocity.y < -3.0,
-		"dash": _special_mode == "dash_attack" or mv.has("dash_lunge_dist") or Vector2(velocity.x, velocity.z).length() >= 6.0,
+		# a real rush only: combo step-ins (agile C3 / sky kicks, 6-7.4 m/s) are not dashes
+		"dash": _special_mode == "dash_attack" or mv.has("dash_lunge_dist") or float(mv.get("step_in_impulse", 0.0)) >= 10.0,
 		"strong": bool(hit.get("strong", false)) or bool(mv.get("is_strong_mp", false)) or bool(mv.get("hyper_armor", false)),
 		"finisher": last and (bool(mv.get("chain_finisher", false)) or bool(hit.get("knockdown", mv.get("causes_knockdown", false))) or hits > 1),
 		"guard_break": last and (bool(hit.get("breaks_guard", false)) or bool(mv.get("breaks_guard", false))),
@@ -10441,7 +10476,8 @@ func _draw_reach_vfx(origin_pos: Vector3, dir_use: Vector3, victim: FighterBase,
 		"elem": str(mv.get("vfx_element", "")), "fx_color": mv.get("fx_color", col),
 		"sand": rs == "agile_sand_kick", "beat": beat, "move_hash": hash(mid + rs), "damage": float(mv.get("damage", 4.0)),
 		"kb_h": kb_h, "kb_v": kb_v,
-		"cover_x": x_min, "floor_x": float(cover[1]), "drop_release": bool(cover[2]), "drop_rings": bool(cover[3]),
+		"cover_x": x_min, "cover_x_jw": float(cover[0]), "floor_x": float(cover[1]), "whip": whip,
+		"drop_release": bool(cover[2]) or whip, "drop_rings": bool(cover[3]), "body_r": body_r,
 	})
 	return true
 
