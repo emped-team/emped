@@ -1234,6 +1234,28 @@ func _on_mypage_closed() -> void:
 		close_all_modals()
 
 func _on_mypage_loadout_saved(loadout: Dictionary) -> void:
+	_set_active_mypage_loadout(loadout)
+	show_lobby_toast("마이페이지 커스텀 아바타 저장 및 장착 완료!", 3.2)
+
+# Lobby/room build buttons go through the My Page loadout: each body keeps its own look, and the pick
+# survives match start (bind_fighters_list re-applies the saved loadout, which used to undo lobby picks).
+func _equip_player_body(morph_id: String) -> void:
+	if _active_mypage_loadout.is_empty():
+		_player.equip_body_morph(morph_id, false)
+		return
+	var nxt := MY_PAGE_STORE.switch_body(_active_mypage_loadout, MY_PAGE_STORE.body_for_morph(_active_mypage_loadout, morph_id))
+	MY_PAGE_STORE.save_mypage_loadout(nxt)
+	_set_active_mypage_loadout(nxt)
+
+func _equip_player_weapon(weapon_id: String) -> void:
+	if not _active_mypage_loadout.is_empty():
+		_active_mypage_loadout["weapon_id"] = weapon_id
+		MY_PAGE_STORE.save_mypage_loadout(_active_mypage_loadout)
+		if _main != null and _main.progression != null and _main.progression.has_method("set_mypage_loadout"):
+			_main.progression.set_mypage_loadout(_active_mypage_loadout, true)
+	_player.equip_body_weapon(weapon_id, false)
+
+func _set_active_mypage_loadout(loadout: Dictionary) -> void:
 	_active_mypage_loadout = MY_PAGE_STORE.sanitize_loadout(loadout)
 	if _main != null and _main.progression != null and _main.progression.has_method("set_mypage_loadout"):
 		_main.progression.set_mypage_loadout(_active_mypage_loadout, true)
@@ -1243,7 +1265,6 @@ func _on_mypage_loadout_saved(loadout: Dictionary) -> void:
 	_sync_net_loadout()
 	_refresh_lobby_loadout_display()
 	_refresh_hud()
-	show_lobby_toast("마이페이지 커스텀 아바타 저장 및 장착 완료!", 3.2)
 
 func _load_and_apply_saved_mypage_loadout() -> void:
 	var loaded := MY_PAGE_STORE.load_mypage_loadout()
@@ -3666,7 +3687,7 @@ func _rebuild_dock_accessories() -> void:
 		b.pressed.connect(func() -> void:
 			if is_instance_valid(_player) and _player.can_swap_loadout():
 				if bid != "":
-					_player.equip_body_morph(bid, false)
+					_equip_player_body(bid)
 				else:
 					_player.equip_accessory(a_id)
 		)
@@ -3686,7 +3707,7 @@ func _rebuild_dock_accessories() -> void:
 		var cap_w := w_id
 		wb.pressed.connect(func() -> void:
 			if is_instance_valid(_player) and _player.can_swap_loadout():
-				_player.equip_body_weapon(cap_w, false)
+				_equip_player_weapon(cap_w)
 				_sync_net_loadout()
 		)
 		_dock_acc_container.add_child(wb)
@@ -4229,7 +4250,7 @@ func _cycle_player_accessory(step: int) -> void:
 	if cur_i < 0:
 		cur_i = 0
 	var next_i := posmod(cur_i + step, bodies.size())
-	_player.equip_body_morph(bodies[next_i], false)
+	_equip_player_body(bodies[next_i])
 	_sync_net_loadout()
 	_refresh_hud()
 	_refresh_room_overlay()
@@ -4245,7 +4266,7 @@ func _cycle_player_weapon(step: int) -> void:
 	if cur_i < 0:
 		cur_i = 0
 	var next_i := posmod(cur_i + step, weps.size())
-	_player.equip_body_weapon(weps[next_i], false)
+	_equip_player_weapon(weps[next_i])
 	_sync_net_loadout()
 	_refresh_hud()
 	_refresh_room_overlay()
@@ -5169,7 +5190,7 @@ func _build_lobby_screen(parent: Control) -> void:
 				show_lobby_toast("기술서(Skill Tome) 슬롯: 향후 PVE 던전 파밍 스킬 조합이 추가됩니다!", 3.0)
 				return
 			if is_instance_valid(_player):
-				_player.equip_body_weapon(BODY_MORPH.get_weapon_id_by_slot(cap_slot), false)
+				_equip_player_weapon(BODY_MORPH.get_weapon_id_by_slot(cap_slot))
 				_sync_net_loadout()
 				_refresh_lobby_loadout_display()
 		)
@@ -5510,7 +5531,7 @@ func _rebuild_lobby_accessory_grid() -> void:
 		btn.pressed.connect(func() -> void:
 			if is_instance_valid(_player):
 				if bid != "":
-					_player.equip_body_morph(bid, false)
+					_equip_player_body(bid)
 				else:
 					_player.equip_accessory(a_id)
 				_refresh_lobby_loadout_display()
@@ -6405,7 +6426,7 @@ func _build_waiting_room_screen(parent: Control) -> void:
 				show_lobby_toast("기술서(Skill Tome): 향후 PVE 파밍 스킬 조합 슬롯 예정!", 2.8)
 				return
 			if is_instance_valid(_player):
-				_player.equip_body_morph(BODY_MORPH.get_body_id_by_slot(cap_slot), false)
+				_equip_player_body(BODY_MORPH.get_body_id_by_slot(cap_slot))
 				_sync_net_loadout()
 				_refresh_room_overlay()
 		)
@@ -7540,7 +7561,7 @@ func _build_myroom_screen(parent: Control) -> void:
 				return
 			_myroom_selected_squad_slot = cap_slot
 			if is_instance_valid(_player):
-				_player.equip_body_weapon(BODY_MORPH.get_weapon_id_by_slot(cap_slot), false)
+				_equip_player_weapon(BODY_MORPH.get_weapon_id_by_slot(cap_slot))
 				_sync_net_loadout()
 				_refresh_myroom_overlay()
 		)
@@ -7611,7 +7632,7 @@ func _rebuild_myroom_accessory_grid() -> void:
 		btn.pressed.connect(func() -> void:
 			if is_instance_valid(_player):
 				if bid != "":
-					_player.equip_body_morph(bid, false)
+					_equip_player_body(bid)
 					_sync_net_loadout()
 				_refresh_myroom_overlay()
 		)

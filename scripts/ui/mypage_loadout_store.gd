@@ -8,6 +8,7 @@ extends RefCounted
 
 const SAVE_PATH := "user://emped_mypage_loadout.json"
 const SCHEMA_VERSION := 2
+const LOOK_KEYS := ["head_id", "eye_style", "eye_spacing", "eye_offset_y", "eye_scale", "wig_id", "hair_tint", "skin_tint"]
 
 const BODY_CATALOG: Array[Dictionary] = [
 	{
@@ -544,8 +545,66 @@ static func sanitize_loadout(raw: Dictionary) -> Dictionary:
 	if _has_id(SKILL_ZXC_CATALOG, skill_zxc):
 		out["skill_zxc"] = skill_zxc
 
+	var looks_out := {}
+	var raw_looks: Variant = raw.get("looks", {})
+	if raw_looks is Dictionary:
+		for b in raw_looks:
+			if raw_looks[b] is Dictionary and _has_id(BODY_CATALOG, String(b)):
+				var l := sanitize_loadout((raw_looks[b] as Dictionary).merged({"body_id": String(b)}, true))
+				var keep := {}
+				for k in LOOK_KEYS:
+					keep[k] = l[k]
+				looks_out[String(b)] = keep
+	out["looks"] = looks_out
+
 	out["version"] = SCHEMA_VERSION
 	return out
+
+
+# Face/hair/eyes of a body nobody has styled yet (same as that build's in-game default avatar)
+static func default_look_for_body(body_id: String) -> Dictionary:
+	var female := body_id.contains("_female_")
+	var male_heavy := body_id == "body_male_heavy"
+	return {
+		"head_id": "head_female_01_standard" if female else ("head_male_03_broad" if male_heavy else "head_male_01_standard"),
+		"eye_style": get_default_eye_for_gender("female" if female else "male"),
+		"eye_spacing": 0.0,
+		"eye_offset_y": 0.0,
+		"eye_scale": 1.0,
+		"wig_id": "wig_02_bob_cut" if female else ("wig_07_undercut_slick" if male_heavy else "wig_01_spiky_short"),
+		"hair_tint": "natural",
+		"skin_tint": "natural",
+	}
+
+
+# Each body keeps its own face/hair/eyes: park the current look under the old body, bring back the new body's own.
+static func switch_body(loadout: Dictionary, new_body_id: String) -> Dictionary:
+	var out := sanitize_loadout(loadout)
+	var old_body := String(out["body_id"])
+	if new_body_id == old_body or not _has_id(BODY_CATALOG, new_body_id):
+		return out
+	var looks: Dictionary = out["looks"]
+	var cur := {}
+	for k in LOOK_KEYS:
+		cur[k] = out[k]
+	looks[old_body] = cur
+	var nxt: Dictionary = looks.get(new_body_id, default_look_for_body(new_body_id))
+	for k in LOOK_KEYS:
+		out[k] = nxt[k]
+	out["body_id"] = new_body_id
+	return sanitize_loadout(out)
+
+
+# Lobby build buttons (날렵/평범/뚱): the current gender's body of that build, unless only the other one was styled
+static func body_for_morph(loadout: Dictionary, morph_id: String) -> String:
+	var cur := String(loadout.get("body_id", ""))
+	if String(get_body_meta(cur).get("body_morph_id", "")) == morph_id:
+		return cur
+	var build := morph_id.trim_prefix("body_")
+	var mine := "body_%s_%s" % ["female" if cur.contains("_female_") else "male", build]
+	var other := "body_%s_%s" % ["male" if cur.contains("_female_") else "female", build]
+	var looks: Dictionary = loadout.get("looks", {}) as Dictionary
+	return other if (looks.has(other) and not looks.has(mine)) else mine
 
 
 static func to_assembler_config(loadout: Dictionary) -> Dictionary:
