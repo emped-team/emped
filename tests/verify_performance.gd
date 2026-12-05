@@ -7,8 +7,26 @@ extends SceneTree
 #  3) ui.gd _process() & _refresh_hud() 60-frame CPU cost + object allocation delta
 #  4) Arena build & VFX spawn burst timings
 
+var _fails: Array[String] = []
+
 func _init() -> void:
 	call_deferred("_run")
+
+# Bare assert() in a headless SceneTree script stops _run before quit(), so a failure used to idle until the
+# QA runner killed it at 240 s. Record failures instead and quit(1) right after the gate block.
+func _check(cond: bool, msg: String) -> void:
+	if not cond:
+		_fails.append(msg)
+		printerr("[FAIL] %s" % msg)
+
+func _quit_if_failed() -> bool:
+	if _fails.is_empty():
+		return false
+	print("=== VERIFY_PERFORMANCE_FAIL: %d gate(s) failed ===" % _fails.size())
+	for f in _fails:
+		print("[FAIL] %s" % f)
+	quit(1)
+	return true
 
 func _count_tree_stats(node: Node, in_subviewport: bool = false) -> Dictionary:
 	var stats := {
@@ -17,6 +35,7 @@ func _count_tree_stats(node: Node, in_subviewport: bool = false) -> Dictionary:
 		"shadow_meshes": 0,
 		"subviewport_meshes": 0,
 		"omni_lights": 0,
+		"isolated_omni_lights": 0,
 		"dir_lights": 0,
 		"spot_lights": 0,
 		"subviewports": 0,
@@ -43,7 +62,12 @@ func _walk_stats(node: Node, in_subviewport: bool, stats: Dictionary) -> void:
 		if now_in_vp:
 			stats["subviewport_meshes"] = int(stats["subviewport_meshes"]) + 1
 	elif node is OmniLight3D:
-		stats["omni_lights"] = int(stats["omni_lights"]) + 1
+		# Only lights in the combat World3D count. A preview SubViewport with own_world_3d (My Page studio rig)
+		# renders a separate world, so its fill light never lights or costs the combat view.
+		if (node as OmniLight3D).get_world_3d() == root.find_world_3d():
+			stats["omni_lights"] = int(stats["omni_lights"]) + 1
+		else:
+			stats["isolated_omni_lights"] = int(stats["isolated_omni_lights"]) + 1
 	elif node is DirectionalLight3D:
 		stats["dir_lights"] = int(stats["dir_lights"]) + 1
 	elif node is SpotLight3D:
@@ -157,7 +181,7 @@ func _run() -> void:
 	var t0 := Time.get_ticks_usec()
 	var ok_sus_cold := p.try_activate_awakening()
 	var sus_cold_ms := float(Time.get_ticks_usec() - t0) / 1000.0
-	assert(ok_sus_cold, "Susanoo cold activation failed")
+	_check(ok_sus_cold, "Susanoo cold activation failed")
 	p._end_awakening()
 	await process_frame
 
@@ -165,7 +189,7 @@ func _run() -> void:
 	t0 = Time.get_ticks_usec()
 	var ok_sus_warm := p.try_activate_awakening()
 	var sus_warm_ms := float(Time.get_ticks_usec() - t0) / 1000.0
-	assert(ok_sus_warm, "Susanoo warm activation failed")
+	_check(ok_sus_warm, "Susanoo warm activation failed")
 	p._end_awakening()
 	await process_frame
 
@@ -176,13 +200,13 @@ func _run() -> void:
 	t0 = Time.get_ticks_usec()
 	var ok_kd_cold := p.try_activate_awakening()
 	var kd_cold_ms := float(Time.get_ticks_usec() - t0) / 1000.0
-	assert(ok_kd_cold, "Kaido Dragon cold activation failed")
+	_check(ok_kd_cold, "Kaido Dragon cold activation failed")
 
 	p._awakening_stage_lock = 0.0
 	t0 = Time.get_ticks_usec()
 	var ok_kh_cold := p.try_activate_awakening()
 	var kh_cold_ms := float(Time.get_ticks_usec() - t0) / 1000.0
-	assert(ok_kh_cold, "Kaido Hybrid cold activation failed")
+	_check(ok_kh_cold, "Kaido Hybrid cold activation failed")
 	p._end_awakening()
 	await process_frame
 
@@ -212,7 +236,7 @@ func _run() -> void:
 	# ------------------------------------------------------------------
 	var combat_stats := _count_tree_stats(main)
 	# Also verify Lobby / WaitingRoom / MyRoom SubViewport gating in non-combat vs combat
-	assert(combat_stats["active_subviewports"] == 0, "Expected 0 active SubViewports during combat, got %d" % combat_stats["active_subviewports"])
+	_check(combat_stats["active_subviewports"] == 0, "Expected 0 active SubViewports during combat, got %d" % combat_stats["active_subviewports"])
 
 	# ------------------------------------------------------------------
 	# 3. 120-Frame 4P FFA Awakened Combat + VFX Frame Time Benchmark
@@ -320,16 +344,18 @@ func _run() -> void:
 	main.hud.close_all_modals()
 	await process_frame
 	var combat_after_modals := _count_tree_stats(main)
-	assert(combat_after_modals["active_subviewports"] == 0, "Combat must have 0 active SubViewports after closing modals")
-	assert(room_lobby_vp_mode == SubViewport.UPDATE_DISABLED and myroom_lobby_vp_mode == SubViewport.UPDATE_DISABLED, "Hidden Lobby SubViewport must be disabled")
-	assert(combat_stats["omni_lights"] == 0, "Expected 0 OmniLight3D nodes during combat")
-	assert((obj_after_idle - obj_before_idle) == 0, "ui._process() must allocate 0 objects per 60 idle frames")
-	assert(sky_stats["meshes"] <= 60 and roof_stats["meshes"] <= 40, "Merged arena decor meshes exceeded budget")
-	assert(sky_stats["shadow_meshes"] <= 6 and roof_stats["shadow_meshes"] <= 6, "Arena shadow-casting meshes exceeded budget")
-	assert(sus_warm_ms < 25.0 and kd_warm_ms < 25.0 and kh_warm_ms < 25.0, "Warm awakening activation exceeded regression budget")
-	assert(vfx_obj_delta < 250, "Pooled VFX burst object allocation exceeded budget")
-	assert(ui_refresh_idle_60_ms < 3.0, "Idle _refresh_hud() 60x cost exceeded budget")
+	_check(combat_after_modals["active_subviewports"] == 0, "Combat must have 0 active SubViewports after closing modals")
+	_check(room_lobby_vp_mode == SubViewport.UPDATE_DISABLED and myroom_lobby_vp_mode == SubViewport.UPDATE_DISABLED, "Hidden Lobby SubViewport must be disabled")
+	_check(combat_stats["omni_lights"] == 0, "Expected 0 OmniLight3D nodes in the combat world during combat, got %d (isolated preview-world lights=%d)" % [combat_stats["omni_lights"], combat_stats["isolated_omni_lights"]])
+	_check((obj_after_idle - obj_before_idle) == 0, "ui._process() must allocate 0 objects per 60 idle frames")
+	_check(sky_stats["meshes"] <= 60 and roof_stats["meshes"] <= 40, "Merged arena decor meshes exceeded budget")
+	_check(sky_stats["shadow_meshes"] <= 6 and roof_stats["shadow_meshes"] <= 6, "Arena shadow-casting meshes exceeded budget")
+	_check(sus_warm_ms < 25.0 and kd_warm_ms < 25.0 and kh_warm_ms < 25.0, "Warm awakening activation exceeded regression budget")
+	_check(vfx_obj_delta < 250, "Pooled VFX burst object allocation exceeded budget")
+	_check(ui_refresh_idle_60_ms < 3.0, "Idle _refresh_hud() 60x cost exceeded budget")
 	var _unused_lobby_mode := lobby_vp_mode
+	if _quit_if_failed():
+		return
 
 	# ------------------------------------------------------------------
 	# 7. Physics Interpolation, Shader Warmup & 300-Frame Stress QA
@@ -450,9 +476,9 @@ func _run() -> void:
 	print("vfx_10burst_ms=%.2f vfx_obj_delta=%d vfx_meshes=%d vfx_gpu_particles=%d" % [vfx_burst_ms, vfx_obj_delta, vfx_stats["meshes"], vfx_stats["gpu_particles"]])
 	print("arena_sky_ms=%.2f sky_meshes=%d sky_shadow_meshes=%d" % [arena_sky_ms, sky_stats["meshes"], sky_stats["shadow_meshes"]])
 	print("arena_roof_ms=%.2f roof_meshes=%d roof_shadow_meshes=%d" % [arena_roof_ms, roof_stats["meshes"], roof_stats["shadow_meshes"]])
-	print("scene_nodes=%d meshes=%d shadow_meshes=%d subvp_meshes=%d omni=%d dir=%d subvp=%d active_subvp=%d" % [
+	print("scene_nodes=%d meshes=%d shadow_meshes=%d subvp_meshes=%d omni=%d isolated_omni=%d dir=%d subvp=%d active_subvp=%d" % [
 		combat_stats["nodes"], combat_stats["meshes"], combat_stats["shadow_meshes"],
-		combat_stats["subviewport_meshes"], combat_stats["omni_lights"],
+		combat_stats["subviewport_meshes"], combat_stats["omni_lights"], combat_stats["isolated_omni_lights"],
 		combat_stats["dir_lights"], combat_stats["subviewports"], combat_stats["active_subviewports"]
 	])
 	print("ui_process_60f_ms=%.3f obj_delta=%d ui_refresh_idle_60_ms=%.3f ui_refresh_active_60_ms=%.3f" % [

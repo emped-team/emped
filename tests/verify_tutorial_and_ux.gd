@@ -224,8 +224,17 @@ func _run() -> void:
 	for _h in 3:
 		main.player.try_weak_attack()
 		await _tick_physics(12)
-	await _tick_physics(40)
-	_assert(main.tutorial.current_step == 2, "tutorial_step2_to_step3_weak_combo_3hits", "step=%d" % main.tutorial.current_step)
+	# Poll instead of a fixed budget: the step clears on the 3rd landed C, then the 0.45 s CLEAR banner
+	# runs before the index advances, and the C1-C3 tempo (Jungwon timings) decides when that lands.
+	var step2_wait := 0
+	while main.tutorial.current_step < 2 and step2_wait < 120:
+		await physics_frame
+		step2_wait += 1
+	_assert(
+		main.tutorial.current_step == 2,
+		"tutorial_step2_to_step3_weak_combo_3hits",
+		"step=%d waited=%df after the 3rd C press" % [main.tutorial.current_step, step2_wait]
+	)
 
 	# Step 3 -> 4: Real Strong X hit on DUMMY_IDLE
 	main.player.state = FighterBase.State.IDLE

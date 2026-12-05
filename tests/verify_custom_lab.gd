@@ -2,6 +2,7 @@ extends SceneTree
 
 const CUSTOM_LAB := preload("res://scripts/custom_fighter_lab.gd")
 const MY_PAGE_STORE := preload("res://scripts/ui/mypage_loadout_store.gd")
+const BODY_MORPH := preload("res://scripts/body_morph_data.gd")
 
 var _passed := 0
 var _failed := 0
@@ -286,6 +287,13 @@ func _run_all() -> void:
 		and main.player.body_morph_id == mp_morph,
 		"leaving_custom_lab_restores_mypage_body",
 		"active=%s bm=%s want=%s" % [str(main.player.custom_lab_active), main.player.body_morph_id, mp_morph]
+	)
+	# The 19-mercenary roster is permanently removed: the restored body morph must carry its own backing accessory.
+	var restored_bm: String = main.player.body_morph_id
+	_assert(
+		BODY_MORPH.is_valid_body_id(restored_bm) and main.player.accessory_id == BODY_MORPH.get_backing_accessory_id(restored_bm),
+		"custom_lab_cleared_back_to_3body_fighter",
+		"bm=%s acc=%d" % [restored_bm, int(main.player.accessory_id)]
 	)
 
 	vp.queue_free()
