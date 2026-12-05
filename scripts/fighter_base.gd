@@ -10621,6 +10621,12 @@ func receive_hit(
 	if active_emote_id != "":
 		cancel_emote()
 
+	# The move that caused this hit. A ranged/AoE hit (projectile, thrown bomb/bat, boss telegraph) can land after the
+	# attacker's attack already ended; attacker._active_move then only holds the last finished melee move, so ignore it.
+	var atk_mv_live := is_instance_valid(attacker) and (attacker.state == State.ATTACK or not is_ranged_or_aoe)
+	var atk_mv: Dictionary = attacker._active_move if atk_mv_live else {}
+	var atk_sm: String = attacker._special_mode if atk_mv_live else ""
+
 	# Strict 5-State OTG Pickup Gate: ONLY allow 1 OTG hit during DOWNED_OTG_PICKUP from an otg_capable move!
 	# HARD_KNOCKDOWN is 100% OTG-immune and transitions cleanly to invulnerable wakeup.
 	var is_down_hit := false
@@ -10629,9 +10635,9 @@ func receive_hit(
 		if state != State.DOWNED or hit_state != HitState.DOWNED_OTG_PICKUP or _down_otg_used or _otg_window_timer <= 0.0 or _down_hit_recovery:
 			return false
 		var atk_otg_ok := false
-		if is_instance_valid(attacker) and not attacker._active_move.is_empty():
-			atk_otg_ok = bool(attacker._active_move.get("otg_capable", false)) or bool(attacker._active_move.get("hits_downed", false))
-			down_otg_mode = str(attacker._active_move.get("otg_mode", "crush" if bool(attacker._active_move.get("ground_slam_crush", false)) else "lift"))
+		if is_instance_valid(attacker) and not atk_mv.is_empty():
+			atk_otg_ok = bool(atk_mv.get("otg_capable", false)) or bool(atk_mv.get("hits_downed", false))
+			down_otg_mode = str(atk_mv.get("otg_mode", "crush" if bool(atk_mv.get("ground_slam_crush", false)) else "lift"))
 		elif is_ranged_or_aoe:
 			atk_otg_ok = true
 			down_otg_mode = "crush"
@@ -10655,7 +10661,7 @@ func receive_hit(
 		flat_dir = Vector3.FORWARD
 
 	# Directional front-180 guard check (back attacks & Guard Break shatter guard; command grabs bypass guard!)
-	var atk_ignores_guard := is_instance_valid(attacker) and bool(attacker._active_move.get("ignores_guard", false))
+	var atk_ignores_guard := is_instance_valid(attacker) and bool(atk_mv.get("ignores_guard", false))
 	var was_guard_state := (state == State.GUARD) and (not atk_ignores_guard)
 	if atk_ignores_guard and state == State.GUARD:
 		guard_shield.visible = false
@@ -10681,7 +10687,7 @@ func receive_hit(
 			is_guarding = true
 
 	var atk_id_now := attacker.get_instance_id() if is_instance_valid(attacker) else -1
-	var atk_seq_now := attacker._attack_cast_seq if (is_instance_valid(attacker) and attacker.state == State.ATTACK and not attacker._active_move.is_empty()) else -1
+	var atk_seq_now := attacker._attack_cast_seq if (is_instance_valid(attacker) and attacker.state == State.ATTACK and not atk_mv.is_empty()) else -1
 	var same_cast_subhit := false
 	if not is_guarding and not is_down_hit and atk_id_now != -1 and atk_seq_now > 0:
 		same_cast_subhit = (_last_ips_attacker_id == atk_id_now and _last_ips_cast_seq == atk_seq_now)
@@ -10721,7 +10727,7 @@ func receive_hit(
 	elif training_infinite_mp:
 		mp = max_mp
 	else:
-		var is_legacy_ult_no_def_mp := is_instance_valid(attacker) and attacker.body_morph_id == "" and (attacker._special_mode == "flame_rush" or str(attacker._active_move.get("id", "")).begins_with("z_"))
+		var is_legacy_ult_no_def_mp := is_instance_valid(attacker) and attacker.body_morph_id == "" and (atk_sm == "flame_rush" or str(atk_mv.get("id", "")).begins_with("z_"))
 		var def_mp_gain := 0.0 if is_legacy_ult_no_def_mp else HIT_TAKEN_MP_GAIN
 		if same_cast_subhit:
 			def_mp_gain = minf(def_mp_gain * HIT_TAKEN_SUBHIT_MP_MULT, maxf(0.0, HIT_TAKEN_MAX_MP_PER_CAST - _victim_cast_mp_gain_accum))
@@ -10730,15 +10736,15 @@ func receive_hit(
 		_victim_cast_mp_gain_accum += def_mp_gain
 		mp = minf(max_mp, mp + def_mp_gain)
 
-	var atk_move_id: String = str(attacker._active_move.get("id", "")) if is_instance_valid(attacker) else ""
-	var is_awk_atk: bool = is_instance_valid(attacker) and bool(attacker._active_move.get("awakened_skill", false))
-	var atk_hitstop_bonus: float = float(attacker._active_move.get("hitstop_bonus", 0.0)) if is_instance_valid(attacker) else 0.0
+	var atk_move_id: String = str(atk_mv.get("id", "")) if is_instance_valid(attacker) else ""
+	var is_awk_atk: bool = is_instance_valid(attacker) and bool(atk_mv.get("awakened_skill", false))
+	var atk_hitstop_bonus: float = float(atk_mv.get("hitstop_bonus", 0.0)) if is_instance_valid(attacker) else 0.0
 	var is_finisher_move: bool = atk_move_id in ["c5", "x3", "c_chase", "x_chase", "x_chase_2", "charge_break"] or (atk_move_id == "c4" and is_instance_valid(attacker) and attacker.accessory_id < 0 and attacker.style_cfg.get("c_combo", []).size() == 4)
-	var is_ultimate_move: bool = atk_move_id.begins_with("z_") or atk_move_id.begins_with("awk_z_") or (is_awk_atk and str(attacker._active_move.get("awakened_slot", "")) == "a_x") or damage >= 10.5
+	var is_ultimate_move: bool = atk_move_id.begins_with("z_") or atk_move_id.begins_with("awk_z_") or (is_awk_atk and str(atk_mv.get("awakened_slot", "")) == "a_x") or damage >= 10.5
 	var is_heavy: bool = is_guard_broken or causes_knockdown or is_finisher_move or is_ultimate_move or is_awk_atk or (damage >= 4.0 or kb_horiz >= 10.0 or kb_vert >= 5.0)
 	var is_3body_combo: bool = (attacker.body_morph_id != "") if is_instance_valid(attacker) else (body_morph_id != "")
-	var atk_causes_screw: bool = is_instance_valid(attacker) and bool(attacker._active_move.get("causes_screw", false))
-	var atk_can_wall_splat: bool = is_instance_valid(attacker) and bool(attacker._active_move.get("can_wall_splat", false))
+	var atk_causes_screw: bool = is_instance_valid(attacker) and bool(atk_mv.get("causes_screw", false))
+	var atk_can_wall_splat: bool = is_instance_valid(attacker) and bool(atk_mv.get("can_wall_splat", false))
 	_can_wall_splat_this_hit = atk_can_wall_splat
 
 	var was_frozen := false
@@ -10767,15 +10773,15 @@ func receive_hit(
 			was_freeze_chip = true
 	var is_critical: bool = is_guard_broken or is_back_hit or was_frozen or (is_instance_valid(attacker) and attacker.is_awakened and (is_finisher_move or is_ultimate_move or damage >= 9.5))
 
-	var dmg_mult := 0.2 if is_guarding else (1.15 if is_back_hit else ((1.0 if (is_instance_valid(attacker) and bool(attacker._active_move.get("hits_downed", false))) else 0.75) if is_down_hit else 1.0))
-	if is_down_hit and not is_guarding and is_instance_valid(attacker) and bool(attacker._active_move.get("hits_downed", false)):
+	var dmg_mult := 0.2 if is_guarding else (1.15 if is_back_hit else ((1.0 if (is_instance_valid(attacker) and bool(atk_mv.get("hits_downed", false))) else 0.75) if is_down_hit else 1.0))
+	if is_down_hit and not is_guarding and is_instance_valid(attacker) and bool(atk_mv.get("hits_downed", false)):
 		VfxHelper.spawn_floating_text(vfx_parent, global_position + Vector3(0.0, 2.15, 0.0), "땅긁!! (OTG SLAM!)", Color(1.0, 0.62, 0.14), 0.95)
 	if was_frozen:
 		dmg_mult *= 1.15
 	var stat_scale := (attacker.get_str_mult() if is_instance_valid(attacker) else 1.0) * get_def_mult()
 	var jf_empowered := false
 	var jf_bonus_dmg := 0.0
-	if not is_guarding and is_instance_valid(attacker) and bool(attacker._active_move.get("_just_frame_empowered", false)):
+	if not is_guarding and is_instance_valid(attacker) and bool(atk_mv.get("_just_frame_empowered", false)):
 		jf_empowered = true
 		if not attacker._just_frame_hit_bonus_consumed:
 			attacker._just_frame_hit_bonus_consumed = true
@@ -10807,9 +10813,9 @@ func receive_hit(
 	var ips_stun_scale := 1.0
 	if not is_guarding and not is_down_hit:
 		if is_instance_valid(attacker):
-			var mv_mp_cost := float(attacker._active_move.get("mp_cost", 0.0))
+			var mv_mp_cost := float(atk_mv.get("mp_cost", 0.0))
 			var is_true_ult := is_awk_atk or atk_move_id.begins_with("z_") or atk_move_id.begins_with("awk_z_") or mv_mp_cost >= 28.0
-			var spent_mp := is_true_ult or bool(attacker._active_move.get("is_special_skill", false)) or mv_mp_cost > 0.0 or attacker._last_mp_spent_amount > 0.0
+			var spent_mp := is_true_ult or bool(atk_mv.get("is_special_skill", false)) or mv_mp_cost > 0.0 or attacker._last_mp_spent_amount > 0.0
 			if is_true_ult:
 				_victim_combo_tier_cap = maxf(_victim_combo_tier_cap, COMBO_MAX_DAMAGE_WITH_ULT)
 				_hit_by_ultimate_lock = true
@@ -10864,7 +10870,7 @@ func receive_hit(
 		and not was_frozen
 		and (
 			override_hit_react == "kneel"
-			or (is_instance_valid(attacker) and (bool(attacker._active_move.get("kneel_stagger", false)) or str(attacker._active_move.get("fighter_hit_reaction", "")) == "kneel" or str(attacker._active_move.get("ground_reaction", "")) == "kneel"))
+			or (is_instance_valid(attacker) and (bool(atk_mv.get("kneel_stagger", false)) or str(atk_mv.get("fighter_hit_reaction", "")) == "kneel" or str(atk_mv.get("ground_reaction", "")) == "kneel"))
 		)
 	)
 	if is_kneel_hit:
@@ -10979,9 +10985,9 @@ func receive_hit(
 	var hit_pos := victim_torso - flat_dir * 0.22
 	var use_martial_diet := false
 	if is_instance_valid(attacker) and not is_ranged_or_aoe:
-		use_martial_diet = (not is_guard_broken) and attacker._is_martial_diet_basic_move(attacker._active_move, attacker._special_mode)
-		var atk_sock := str(attacker._active_move.get("emit_socket", "right_hand"))
-		var atk_zone := str(attacker._active_move.get("hit_zone", "body"))
+		use_martial_diet = (not is_guard_broken) and attacker._is_martial_diet_basic_move(atk_mv, atk_sm)
+		var atk_sock := str(atk_mv.get("emit_socket", "right_hand"))
+		var atk_zone := str(atk_mv.get("hit_zone", "body"))
 		var zone_pt := sd_rig.get_hit_zone_world_point(atk_zone) if (sd_rig != null and sd_rig.has_method("get_hit_zone_world_point")) else victim_torso
 		var atk_emit := attacker._get_attack_emit_transform(atk_sock).origin
 		if atk_emit.is_finite() and atk_emit.distance_to(zone_pt) <= 3.5:
@@ -11013,7 +11019,7 @@ func receive_hit(
 		# #10 Fighting-Game Restraint: HitStateVfxController owns crisp victim hit-flash + tight directional spark burst!
 		pass
 	else:
-		var atk_elem := attacker._resolve_move_vfx_element(attacker._active_move, attacker._special_mode) if is_instance_valid(attacker) else "martial_impact"
+		var atk_elem := attacker._resolve_move_vfx_element(atk_mv, atk_sm) if is_instance_valid(attacker) else "martial_impact"
 		VfxHelper.spawn_elemental_hit_burst(vfx_parent, hit_pos, flat_dir, atk_elem, impact_col, is_heavy, is_guard_broken)
 
 	if is_guarding:
@@ -11040,7 +11046,7 @@ func receive_hit(
 		if ips_forced_kd:
 			raw_stun = clampf(raw_stun, 0.78, 1.05)
 		if is_kneel_hit:
-			var min_kn := float(attacker._active_move.get("min_kneel_stun", 0.88)) if is_instance_valid(attacker) else 0.88
+			var min_kn := float(atk_mv.get("min_kneel_stun", 0.88)) if is_instance_valid(attacker) else 0.88
 			raw_stun = clampf(raw_stun, 0.72, maxf(0.88, min_kn))
 		var standing_guard_crumple := (is_guard_broken and victim_grounded_now and not causes_knockdown and not ips_forced_kd and kb_horiz < 15.0)
 		if standing_guard_crumple:
@@ -11065,7 +11071,7 @@ func receive_hit(
 		# OTG Lift Pickup vs OTG Crush handling
 		var is_otg_lift := (is_down_hit and down_otg_mode == "lift")
 		if is_otg_lift:
-			var lift_vy := clampf(float(attacker._active_move.get("otg_lift_vy", 8.6)) if is_instance_valid(attacker) else 8.6, 7.8, 9.6)
+			var lift_vy := clampf(float(atk_mv.get("otg_lift_vy", 8.6)) if is_instance_valid(attacker) else 8.6, 7.8, 9.6)
 			velocity.y = lift_vy
 			knockback_vel = flat_dir * minf(final_kbh, 1.2)
 			causes_knockdown = false
@@ -11087,7 +11093,7 @@ func receive_hit(
 				and not causes_bounce
 				and (
 					(opens_chase and final_kbv >= 7.0)
-					or (is_instance_valid(attacker) and str(attacker._active_move.get("hit_zone", "")) == "launcher" and final_kbv >= 7.0)
+					or (is_instance_valid(attacker) and str(atk_mv.get("hit_zone", "")) == "launcher" and final_kbv >= 7.0)
 				)
 			)
 			if is_grounded_launcher and victim_grounded_now:
@@ -11143,7 +11149,7 @@ func receive_hit(
 		var triggered_instant_bounce := false
 		if is_3body_combo:
 			var is_jw_atk := is_instance_valid(attacker) and JUNGWON_PROFILE.is_jungwon(attacker)
-			var jw_second_ok := is_jw_atk and _victim_jw_bounce_count == 1 and is_instance_valid(attacker) and bool(attacker._active_move.get("jw_mp_second_bounce", false))
+			var jw_second_ok := is_jw_atk and _victim_jw_bounce_count == 1 and is_instance_valid(attacker) and bool(atk_mv.get("jw_mp_second_bounce", false))
 			var air_d_spike := (not is_jw_atk) and (atk_move_id == "morph_bal_charge_bounce") and (not victim_grounded_now) and (not is_guard_broken) and (final_kbv <= -5.0)
 			var wants_3body_bounce := causes_bounce or air_d_spike
 			var allow_3body_bounce := (
@@ -11254,9 +11260,9 @@ func receive_hit(
 		_guard_counter_timer = 0.0
 		_release_grabbed_stun()
 		# Contract HIT-01/02/03: Strict Grounded vs Airborne Semantic Reaction Mapping!
-		var move_gnd_react := str(attacker._active_move.get("ground_reaction", "")) if is_instance_valid(attacker) else ""
-		var move_air_react := str(attacker._active_move.get("air_reaction", "")) if is_instance_valid(attacker) else ""
-		var move_hit_zone := str(attacker._active_move.get("hit_zone", "")) if is_instance_valid(attacker) else ""
+		var move_gnd_react := str(atk_mv.get("ground_reaction", "")) if is_instance_valid(attacker) else ""
+		var move_air_react := str(atk_mv.get("air_reaction", "")) if is_instance_valid(attacker) else ""
+		var move_hit_zone := str(atk_mv.get("hit_zone", "")) if is_instance_valid(attacker) else ""
 		var react_kind: String
 		if override_hit_react in ["screw_spin", "screw_slide", "escape_backflip", "escape_tech_stand"]:
 			react_kind = override_hit_react
