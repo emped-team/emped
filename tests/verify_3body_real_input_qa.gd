@@ -67,6 +67,32 @@ func _has_legacy_gimmick_leak(f: FighterBase) -> bool:
 		return true
 	return false
 
+# Heavy C2 kneel-stagger as 3-Body plays it since d7be20d (Jungwon patch): no 1-knee "kneel" reaction any more,
+# every kneel_stagger hit is a standing body_crumple (fighter_base.gd is_kneel_hit -> react_kind). Call on the frame
+# hit_reaction_seq changes: C2's kneel_stagger hit landed on a grounded victim without a knockdown.
+func _is_c2_kneel_stagger_hit(p: FighterBase, e: FighterBase) -> bool:
+	return (
+		p.state == FighterBase.State.ATTACK
+		and str(p._active_move.get("id", "")) == "c2"
+		and bool(p._active_move.get("kneel_stagger", false))
+		and e.hit_reaction_kind == "body_crumple"
+		and e.is_grounded_for_hit_reaction()
+		and e.state != FighterBase.State.DOWNED
+		and not e._pending_knockdown
+	)
+
+# Tip range for the C-C-C whiff check: 1.85m, or 0.10m inside the opener's own hitbox reach when the opener cannot
+# reach 1.85m at all. Jungwon Phase 4 (d7be20d) cut Heavy's reach to 1:1 with the fist (c1 melee_reach 1.50~1.54,
+# "1.45m 명중 / 2.40m 100% 헛침" in docs/jungwon/PATCH_INTEGRATION_GUIDE.md), so 1.85m is now a real, visible whiff
+# for Heavy (-> 1.40~1.44m). Agile/Balanced openers reach 1.94~2.30m and keep the 1.85m tip range.
+func _tip_range_for(p: FighterBase) -> float:
+	var cc: Array = p.style_cfg.get("c_combo", [])
+	if cc.is_empty():
+		return 1.85
+	# "qa_plain_c1" has no SPECIAL_HITBOX_SPECS entry, so this is c1's plain melee box whatever _special_mode is left over.
+	var reach_len := float(p._get_move_hitbox_metrics(cc[0] as Dictionary, "qa_plain_c1").get("reach_len", 1.85))
+	return 1.85 if reach_len >= 1.85 else reach_len - 0.10
+
 func _reset_duel(p: FighterBase, e: FighterBase, bm: String, w: String, dist: float = 1.45, e_bm: String = BODY_MORPH.BODY_BALANCED) -> void:
 	_release_all_keys()
 	p.equip_body_morph(bm, true)
@@ -123,6 +149,7 @@ func _run() -> void:
 				var saw_guard := false
 				var saw_leak := false
 				var gap := 9 if mode_i == 0 else (14 if mode_i == 1 else 10)
+				var kneel_seq := e.hit_reaction_seq
 				for _t in expected_len:
 					_key(KEY_C, true)
 					await _step(2)
@@ -138,8 +165,10 @@ func _run() -> void:
 						peak_ey = maxf(peak_ey, e.global_position.y)
 						if e._ground_bounce_done or e._pending_ground_bounce:
 							saw_bounce = true
-						if e.hit_reaction_kind == "kneel":
-							saw_kneel = true
+						if e.hit_reaction_seq != kneel_seq:
+							kneel_seq = e.hit_reaction_seq
+							if _is_c2_kneel_stagger_hit(p, e):
+								saw_kneel = true
 						if _has_legacy_gimmick_leak(p):
 							saw_leak = true
 				# Let final move finish
@@ -152,8 +181,10 @@ func _run() -> void:
 					peak_ey = maxf(peak_ey, e.global_position.y)
 					if e._ground_bounce_done or e._pending_ground_bounce:
 						saw_bounce = true
-					if e.hit_reaction_kind == "kneel":
-						saw_kneel = true
+					if e.hit_reaction_seq != kneel_seq:
+						kneel_seq = e.hit_reaction_seq
+						if _is_c2_kneel_stagger_hit(p, e):
+							saw_kneel = true
 					if _has_legacy_gimmick_leak(p):
 						saw_leak = true
 				_release_all_keys()
@@ -238,8 +269,9 @@ func _run() -> void:
 				cc_deep_ok = false
 				cc_deep_errs.append("%s/%s_whiff(%s st=%d)" % [bm, w, str(w_seq), int(p.state)])
 
-			# (b) Point-blank (0.65m) & Tip-range (1.85m): C-C-C MUST NOT overshoot behind enemy or whiff final hit!
-			for dist_test in [0.65, 1.85]:
+			# (b) Point-blank (0.65m) & Tip-range (1.85m, or just inside a shorter opener reach): C-C-C MUST NOT overshoot behind enemy or whiff final hit!
+			var tip_range := _tip_range_for(p)
+			for dist_test in [0.65, tip_range]:
 				await _reset_duel(p, e, bm, w, dist_test)
 				var hits_landed := 0
 				var prev_hp := 300.0
@@ -608,6 +640,7 @@ func _run() -> void:
 			var max_lock_f := 0
 			var prev_lock_sig := ""
 			var had_chase := false
+			var prev_p_state: int = p.state
 			var had_nan := false
 			var had_awk := false
 			var had_leak := false
@@ -634,8 +667,12 @@ func _run() -> void:
 					had_leak = true
 				if p.body_morph_id != bm:
 					had_swap = true
-				if p.state == FighterBase.State.CHASE_DASH:
-					had_chase = true
+				# d7be20d put the Agile manual [V] air chase on State.CHASE_DASH (_is_manual_v_air_chase); that is the
+				# designed move. Any other CHASE_DASH entry is still the legacy auto-teleport follow-up.
+				if p.state == FighterBase.State.CHASE_DASH and prev_p_state != FighterBase.State.CHASE_DASH:
+					if not p._is_manual_v_air_chase or bm != BODY_MORPH.BODY_AGILE:
+						had_chase = true
+				prev_p_state = p.state
 				if not p.is_on_floor() and p.state != FighterBase.State.STUNNED and not p.is_dead_or_respawning:
 					cont_air += 1
 					max_air = maxi(max_air, cont_air)
