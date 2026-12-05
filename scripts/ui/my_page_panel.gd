@@ -153,7 +153,17 @@ func apply_part_selection(field_key: String, value: String) -> void:
 				_draft_loadout["eye_style"] = "eye_male_01_hero"
 	_draft_loadout = LOADOUT_STORE.sanitize_loadout(_draft_loadout)
 	var need_full_rebuild := (field_key != "eye_style")
+	# 목록을 다시 만들면 방금 누른 카드가 트리에서 빠지면서 포커스가 사라진다.
+	# 키보드 전용 화면이라 같은 순번의 새 카드로 포커스를 되돌려 준다.
+	var focus_idx := -1
+	var vp := get_viewport()
+	if vp != null:
+		var foc := vp.gui_get_focus_owner()
+		if foc is Button:
+			focus_idx = _left_focus_buttons.find(foc as Button)
 	_refresh_all_ui(need_full_rebuild)
+	if visible and focus_idx >= 0 and focus_idx < _left_focus_buttons.size():
+		_left_focus_buttons[focus_idx].grab_focus()
 	if _feedback_lbl != null:
 		_feedback_lbl.text = "미리보기 적용 완료 · [S] 저장 및 장착으로 확정하세요."
 		_feedback_lbl.add_theme_color_override("font_color", UIShonenTheme.COL_GOLD_PALE)
@@ -821,8 +831,13 @@ func _sync_zoom_button_text() -> void:
 func _rebuild_left_category_content() -> void:
 	if _left_content_vbox == null:
 		return
+	# 카드 pressed 핸들러(apply_part_selection)가 이 함수를 동기 호출하므로, 지금 신호를 내보내는
+	# 버튼이 이 자식들 안에 있다. free()로 즉시 지우면 신호 발신 중 삭제가 된다(디버그: 무기 카드는
+	# "locked object"로 재구성이 중단, 나머지는 경고 / 릴리스: 해제된 메모리 접근으로 크래시 위험).
+	# 트리에서 먼저 떼어 내고 삭제는 프레임 끝으로 미룬다. 새 카드는 아래에서 바로 다시 만든다.
 	for ch in _left_content_vbox.get_children():
-		ch.free()
+		_left_content_vbox.remove_child(ch)
+		ch.queue_free()
 	_left_focus_buttons.clear()
 
 	match _active_tab:
