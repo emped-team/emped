@@ -218,7 +218,7 @@ static func get_weapon_morph_summary(body_id: String, weapon_id: String) -> Stri
 				BODY_AGILE:
 					return "[복싱 글러브 × 날렵이] C·C·C 3타 다운 · C→X 서머솔트 띄우기→[V] 공중C·C·X(단타 다운) · 공중XC→2차[V]!"
 				BODY_HEAVY:
-					return "[복싱 글러브 × 뚱이] 대시X 강경직 → X홀드 넉백 / 대시X→XC(유일 가드무시 잡기 고바운드)→풀차지 홈런!"
+					return "[복싱 글러브 × 뚱이] C·C·C 3타 다운(양손 글러브 땅찍) · X→X 땅찍→대지 분쇄 · 누운 상대 X·C3·ZX OTG 땅찍기!"
 				_:
 					return "[복싱 글러브 × 평범이] C·C·C 3타 다운 · C→C→X(1차 바운드)→대시C→X / 대시XC·Z+X 2차 바운드!"
 		WEAPON_SWORD:
@@ -226,7 +226,7 @@ static func get_weapon_morph_summary(body_id: String, weapon_id: String) -> Stri
 				BODY_AGILE:
 					return "[한 자루의 검 × 날렵이] C·C·C 3타 다운 · C→X 띄우기→[V] 공중C·C·X(단타 다운) · 공중XC→2차[V]!"
 				BODY_HEAVY:
-					return "[한 자루의 검 × 뚱이] 대시X 강경직 → X홀드 넉백 / 대시X→XC(유일 가드무시 잡기 고바운드)→풀차지 홈런!"
+					return "[한 자루의 검 × 뚱이] C·C·C 3타 다운(양손 대검 찍기) · X→X 대검 땅찍→대지 분쇄 · 누운 상대 X·C3·ZX OTG 땅찍기!"
 				_:
 					return "[한 자루의 검 × 평범이] C·C·C 3타 다운 · C→C→X(1차 바운드)→대시C→X / 대시XC·Z+X 2차 바운드!"
 		_:
@@ -234,7 +234,7 @@ static func get_weapon_morph_summary(body_id: String, weapon_id: String) -> Stri
 				BODY_AGILE:
 					return "[맨손 × 날렵이] C·C·C 3타 다운 · C→X 서머솔트 띄우기→[V] 공중C·C·X(단타 다운) · 공중XC→2차[V]!"
 				BODY_HEAVY:
-					return "[맨손 × 뚱이] 대시X 강경직 → X홀드 넉백 / 대시X→XC(유일 가드무시 잡기 고바운드)→풀차지 홈런!"
+					return "[맨손 × 뚱이] C·C·C 3타 다운(대지 땅찍) · X→X 땅찍→대지 분쇄 · 누운 상대 X·C3·ZX OTG 땅찍기!"
 				_:
 					return "[맨손 × 평범이] C·C·C 3타 다운 · C→C→X(1차 바운드)→대시C→X / 대시XC·Z+X 2차 바운드!"
 
@@ -939,14 +939,15 @@ static func _build_heavy() -> Dictionary:
 		"rig_scale": Vector3(1.44, 1.06, 1.44),
 		"stats": {"str": 10, "tec": 4, "spd": 3, "jmp": 4, "def": 10},
 		"cx_allowed_steps": [1],
-		"gimmick": "[뚱이] 0MP: 대시X(강경직)→X홀드(넉백) / MP확장: 대시X→XC(유일 가드무시 잡기 고바운드)→풀차지 홈런! / C·C·C 3타 다운",
-		"desc": "초중량 파워 파이터! 대시X 강경직 후 X홀드 넉백 또는 XC 유일 가드무시 패대기 잡기 고바운딩→풀차지 장외 홈런! C·C·C 3타 무꿇→땅찍!",
+		# UI text (lobby/codex via get_body_meta) — keep in sync with the Heavy override in jungwon_combo_profile.gd
+		"gimmick": "[뚱이] 땅찍기 & 누운 상대 OTG 추가타 전용! X→X(대지분쇄) · ZX(대지강타 OTG) · DXC(락온 불도저) · VXC(공중찍기) · ZXC(진동파)!",
+		"desc": "초중량 땅찍 파워 파이터! X→X 땅찍 2연타(바운드→대지 분쇄 다운), C·C·C(브루트 펀치→강경직 훅→대지 땅찍) 3타 다운 후 누운 상대에게 X·C3·ZX로 OTG 땅찍기 추가타!",
 		"awk_title": "버서커 타이탄 각성!!",
 		"awk_color": col_a,
 		"morph_summary": [
-			"0 MP 기본: 대시 X(어깨치기 강경직) → X 홀드(제자리 풀차지 넉백, 2타 완결)!",
-			"MP 확장(22MP): 대시 X → XC(뚱이 유일 가드무시 패대기 고바운드) → 풀차지 홈런!",
-			"지상 평타: C1 래리어트 → C2 무꿇 해머 → C3 대지 땅찍(3타 다운 완결)",
+			"0 MP 기본: X1(땅찍) → X2(대지 분쇄, 저넉백) · 누운 상대 앞 X / C3 / ZX로 OTG 땅찍기!",
+			"필살기 5슬롯: ZC(핸드클랩) · ZX(대지강타 OTG) · DXC(락온 펀치) · VXC(공중찍기) · ZXC(대지분쇄 진동파)!",
+			"지상 평타: C1 브루트 펀치 → C2 강경직 훅 → C3 대지 땅찍(OTG)",
 			"피격 반격(28MP): 공중/바운드 중 [VV] 무적 탈출!",
 		],
 		# Faithful Heavy 3-hit chain with 1:1 honest hitboxes matching punch/slam motion & VFX!
@@ -1127,7 +1128,7 @@ static func _apply_weapon_morph(cfg: Dictionary, body_id: String, weapon_id: Str
 				cfg["dash_c"] = _make_move("d_c", "질풍 슬라이딩 킥 (강경직)", 3.4, 0.076, 0.13, 0.21, 0.24, 0.0, 0.84, 2.16, col_p, {
 					"kneel_stagger": true, "fighter_hit_reaction": "body_crumple",
 					"otg_capable": false, "causes_bounce": false, "dash_lunge_dist": 1.95,
-					"motion_style": "low_sweep_kick", "emit_socket": "right_foot", "step_in_impulse": 13.4,
+					"motion_style": "low_sweep_kick", "emit_socket": "left_foot", "step_in_impulse": 13.4,
 					"hit_zone": "low", "ground_reaction": "body_crumple", "air_reaction": "air_hit",
 				})
 				cfg["dash_x"] = _make_move("d_x", "질풍 대시 올려차기!! (→[V] 추격!)", 4.8, 0.078, 0.19, 0.24, 0.34, 12.6, 1.24, 2.28, col_a, {
@@ -1152,9 +1153,9 @@ static func _apply_weapon_morph(cfg: Dictionary, body_id: String, weapon_id: Str
 			BODY_HEAVY:
 				cfg["reach_mult"] = 1.00
 				cfg["morph_summary"] = [
-					"0 MP 기본: 대시 X(어깨치기 강경직) → X 홀드(제자리 풀차지 넉백, 2타 완결)!",
-					"MP 확장(22MP): 대시 X → XC(뚱이 유일 가드무시 패대기 고바운드) → 풀차지 홈런!",
-					"지상 평타: C1 크로스 훅 → C2 무꿇 보디 → C3 양손 글러브 땅찍(3타 다운 완결)",
+					"0 MP 기본: X1(양손 글러브 땅찍) → X2(대지 분쇄, 저넉백) · 누운 상대 앞 X / C3 / ZX로 OTG 땅찍기!",
+					"필살기 5슬롯: ZC(핸드클랩) · ZX(대지강타 OTG) · DXC(락온 펀치) · VXC(공중찍기) · ZXC(대지분쇄 진동파)!",
+					"지상 평타: C1 브루트 펀치 → C2 강경직 보디 훅 → C3 양손 글러브 땅찍(OTG)",
 					"피격 반격(28MP): 공중/바운드 중 [VV] 무적 탈출!",
 				]
 				cfg["c_combo"] = [
@@ -1329,9 +1330,9 @@ static func _apply_weapon_morph(cfg: Dictionary, body_id: String, weapon_id: Str
 				cfg["weapon_archetype"] = "heavy"
 				cfg["reach_mult"] = 1.05
 				cfg["morph_summary"] = [
-					"0 MP 기본: 대시 X(어깨치기 강경직) → X 홀드(제자리 풀차지 넉백, 2타 완결)!",
-					"MP 확장(22MP): 대시 X → XC(뚱이 유일 가드무시 패대기 고바운드) → 풀차지 홈런!",
-					"지상 평타: C1 대검 횡베기 → C2 무꿇 역강타 → C3 대검 대지 땅찍(3타 다운 완결)",
+					"0 MP 기본: X1(대검 땅찍) → X2(대검 대지 분쇄, 저넉백) · 누운 상대 앞 X / C3 / ZX로 OTG 땅찍기!",
+					"필살기 5슬롯: ZC(핸드클랩) · ZX(대지강타 OTG) · DXC(락온 펀치) · VXC(공중찍기) · ZXC(대지분쇄 진동파)!",
+					"지상 평타: C1 대검 횡베기 → C2 강경직 역강타 → C3 양손 대검 대지 찍기(OTG)",
 					"피격 반격(28MP): 공중/바운드 중 [VV] 무적 탈출!",
 				]
 				cfg["c_combo"] = [
