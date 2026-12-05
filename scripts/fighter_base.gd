@@ -890,7 +890,6 @@ func _ensure_hierarchy() -> void:
 	add_child(visual_root)
 
 	sd_rig = SDCharacterRig.new()
-	sd_rig.use_player_look = self is PlayerFighter
 	_rig_pose_arg_count = -1
 	sd_rig.build()
 	visual_root.add_child(sd_rig)

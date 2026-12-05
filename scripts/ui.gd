@@ -3788,7 +3788,6 @@ func _create_pedestal_viewport_rig(interactive_drag: bool, is_room_slot: bool, b
 	pivot.add_child(rig_pivot)
 
 	var rig := SDCharacterRig.new()
-	rig.use_player_look = not is_room_slot
 	rig_pivot.add_child(rig)
 	rig.build()
 	rig._disable_shadows_recursive(rig)
@@ -4040,7 +4039,7 @@ func _sync_preview_rig(stage: Dictionary) -> void:
 	var awk_st_now: int = _player.awakening_stage if "awakening_stage" in _player else (1 if _player.is_awakened else 0)
 	var bm_now: String = _player.body_morph_id if "body_morph_id" in _player else ""
 	var bw_now: String = _player.body_weapon_id if "body_weapon_id" in _player else BODY_MORPH.WEAPON_BARE
-	var sig := "%s:%s:%d:%d:%s:%d:%s:%d" % [bm_now, bw_now, int(_player.style_id), int(_player.accessory_id), str(_player.is_awakened), awk_st_now, acc_col.to_html(), AVATAR_ASM.player_look_rev]
+	var sig := "%s:%s:%d:%d:%s:%d:%s" % [bm_now, bw_now, int(_player.style_id), int(_player.accessory_id), str(_player.is_awakened), awk_st_now, acc_col.to_html()]
 	if str(stage.get("last_sig", "")) == sig:
 		return
 	stage["last_sig"] = sig
@@ -5148,22 +5147,6 @@ func _build_lobby_screen(parent: Control) -> void:
 	UIShonenTheme.style_bold_label(roster_sub, 11, COL_GOLD_SOFT, 0)
 	roster_hdr.add_child(roster_sub)
 
-	var look_btn := Button.new()
-	look_btn.text = "외형 편집"
-	look_btn.custom_minimum_size = Vector2(96, 30)
-	_style_clean_action_btn(look_btn, COL_CYAN)
-	roster_hdr.add_child(look_btn)
-	_load_player_look()
-	_lobby_look_panel = VBoxContainer.new()
-	_lobby_look_panel.add_theme_constant_override("separation", 10)
-	_lobby_look_panel.visible = false
-	right_panel.add_child(_lobby_look_panel)
-	look_btn.pressed.connect(func() -> void:
-		rv.visible = false
-		_lobby_look_panel.visible = true
-		_rebuild_lobby_look_panel(rv)
-	)
-
 	_lobby_acc_grid = GridContainer.new()
 	_lobby_acc_grid.columns = 1
 	_lobby_acc_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -5372,164 +5355,6 @@ func _make_challenge_card(title_txt: String, badge_txt: String, desc_txt: String
 		s_btn.pressed.connect(secondary_cb)
 		btn_col.add_child(s_btn)
 	return card
-
-# ---- Lobby character creator: gender / face / hair / colours for the local player's own character ----
-const AVATAR_ASM := preload("res://scripts/rig/modular_avatar_assembler.gd")
-const LOOK_SAVE_PATH := "user://emped_avatar_look.json"
-const LOOK_THUMB_DIR := "res://assets/ui/avatar_thumbs/"
-const LOOK_WIG_NAMES: PackedStringArray = ["스파이키", "보브컷", "포니테일", "롱 스트레이트", "웨이브", "울프컷", "언더컷", "컬리 펌", "트윈테일", "번"]
-# "" = keep the model's own texture colour
-const LOOK_HAIR_COLORS: PackedStringArray = ["", "1a1a1e", "5a3a22", "d9b45a", "c9ccd6", "b3261e", "f078b4", "2b6fd6", "2fa35a", "7a45c9"]
-const LOOK_SKIN_COLORS: PackedStringArray = ["", "f1c9a5", "d39a6a", "a96a3f", "6b4226", "5fae4e", "4a86c9", "8a5cc2", "9aa0a8", "c9483e"]
-var _lobby_look_panel: VBoxContainer
-
-func _load_player_look() -> void:
-	if DisplayServer.get_name() == "headless" or not FileAccess.file_exists(LOOK_SAVE_PATH):
-		return
-	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(LOOK_SAVE_PATH))
-	if not (d is Dictionary):
-		return
-	var look := {}
-	if d.has("male"):
-		look["male"] = bool(d["male"])
-	if d.has("head"):
-		look["head"] = clampi(int(d["head"]), 0, 4)
-	if d.has("wig"):
-		look["wig"] = clampi(int(d["wig"]), -1, AVATAR_ASM.TRIPO_WIGS.size() - 1)
-	for k in ["hair", "skin"]:
-		if Color.html_is_valid(str(d.get(k, ""))):
-			look[k] = Color.html(str(d[k]))
-	AVATAR_ASM.player_look = look
-	AVATAR_ASM.player_look_rev += 1
-
-func _set_player_look(key: String, value: Variant) -> void:
-	if value == null:
-		AVATAR_ASM.player_look.erase(key)
-	else:
-		AVATAR_ASM.player_look[key] = value
-	if key == "male":
-		AVATAR_ASM.player_look.erase("head")  # face lists differ per gender
-	AVATAR_ASM.player_look_rev += 1  # part of the preview rigs' signature
-	_sync_preview_rig(_lobby_preview)
-	_sync_preview_rig(_myroom_preview)
-	if is_instance_valid(_player) and _player.sd_rig != null and str(_player.body_morph_id) != "":
-		_player.sd_rig.apply_body_morph_visuals(_player.body_morph_id, _player.held_item_visual if is_instance_valid(_player.held_item_visual) else null, _player.body_weapon_id)
-	if DisplayServer.get_name() != "headless":
-		var out := {}
-		for k in AVATAR_ASM.player_look:
-			var v: Variant = AVATAR_ASM.player_look[k]
-			out[k] = (v as Color).to_html(false) if v is Color else v
-		var f := FileAccess.open(LOOK_SAVE_PATH, FileAccess.WRITE)
-		if f != null:
-			f.store_string(JSON.stringify(out))
-
-func _look_current() -> Dictionary:
-	var bid := str(_player.body_morph_id) if is_instance_valid(_player) else ""
-	var look: Dictionary = (AVATAR_ASM.TRIPO_DEFAULT_LOOKS.get(bid, AVATAR_ASM.TRIPO_DEFAULT_LOOKS["body_balanced"]) as Dictionary).duplicate()
-	look.merge(AVATAR_ASM.player_look, true)
-	return look
-
-func _look_choice_btn(selected: bool, on_pick: Callable, size: Vector2, icon_path: String = "", swatch: Variant = null, label: String = "") -> Button:
-	var b := Button.new()
-	b.custom_minimum_size = size
-	b.focus_mode = Control.FOCUS_ALL
-	b.tooltip_text = label
-	var st := StyleBoxFlat.new()
-	st.set_corner_radius_all(8)
-	st.set_border_width_all(3 if selected else 1)
-	st.border_color = COL_CYAN if selected else Color(0.20, 0.26, 0.40, 0.82)
-	st.bg_color = (swatch as Color) if swatch is Color else COL_SLATE_CARD
-	var hov := st.duplicate()
-	hov.border_color = Color.WHITE
-	for sn in ["normal", "pressed", "focus"]:
-		b.add_theme_stylebox_override(sn, st)
-	b.add_theme_stylebox_override("hover", hov)
-	if icon_path != "" and ResourceLoader.exists(icon_path):
-		b.icon = load(icon_path)
-		b.expand_icon = true
-		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	elif not (swatch is Color):
-		b.text = label
-		b.add_theme_font_size_override("font_size", 11)
-	b.pressed.connect(on_pick)
-	return b
-
-func _rebuild_lobby_look_panel(rv: Control) -> void:
-	for c in _lobby_look_panel.get_children():
-		_lobby_look_panel.remove_child(c)
-		c.queue_free()
-	var look := _look_current()
-	var male := bool(look["male"])
-	var g := "m" if male else "f"
-	var redo := func() -> void: _rebuild_lobby_look_panel(rv)
-
-	var hdr := HBoxContainer.new()
-	_lobby_look_panel.add_child(hdr)
-	var title := Label.new()
-	title.text = "캐릭터 외형"
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	UIShonenTheme.style_bold_label(title, 15, Color.WHITE, 0)
-	hdr.add_child(title)
-	for gi in 2:
-		var gb := Button.new()
-		gb.text = "남성" if gi == 0 else "여성"
-		gb.custom_minimum_size = Vector2(64, 30)
-		_style_clean_action_btn(gb, COL_CYAN, male == (gi == 0))
-		gb.pressed.connect(func() -> void:
-			_set_player_look("male", gi == 0)
-			redo.call()
-		)
-		hdr.add_child(gb)
-
-	var add_section := func(text: String, columns: int) -> GridContainer:
-		var lbl := Label.new()
-		lbl.text = text
-		UIShonenTheme.style_bold_label(lbl, 12, COL_GOLD_SOFT, 0)
-		_lobby_look_panel.add_child(lbl)
-		var grid := GridContainer.new()
-		grid.columns = columns
-		grid.add_theme_constant_override("h_separation", 6)
-		grid.add_theme_constant_override("v_separation", 6)
-		_lobby_look_panel.add_child(grid)
-		return grid
-
-	var faces: GridContainer = add_section.call("얼굴", 6)
-	for i in 5:
-		faces.add_child(_look_choice_btn(int(look["head"]) == i, func() -> void:
-			_set_player_look("head", i)
-			redo.call()
-		, Vector2(62, 62), "%shead_%s_%d.png" % [LOOK_THUMB_DIR, g, i], null, "얼굴 %d" % (i + 1)))
-
-	var wigs: GridContainer = add_section.call("헤어 스타일", 6)
-	for i in range(-1, LOOK_WIG_NAMES.size()):
-		wigs.add_child(_look_choice_btn(int(look["wig"]) == i, func() -> void:
-			_set_player_look("wig", i)
-			redo.call()
-		, Vector2(62, 62), ("%swig_%s_%d.png" % [LOOK_THUMB_DIR, g, i]) if i >= 0 else "", null, LOOK_WIG_NAMES[i] if i >= 0 else "민머리"))
-
-	for row in [["헤어 색상", "hair", LOOK_HAIR_COLORS], ["피부색", "skin", LOOK_SKIN_COLORS]]:
-		var key: String = row[1]
-		var grid: GridContainer = add_section.call(row[0], 10)
-		for hex in (row[2] as PackedStringArray):
-			var cur: Variant = look.get(key)
-			var is_sel: bool = (hex == "" and not (cur is Color)) or (hex != "" and cur is Color and (cur as Color).is_equal_approx(Color.html(hex)))
-			grid.add_child(_look_choice_btn(is_sel, func() -> void:
-				_set_player_look(key, Color.html(hex) if hex != "" else null)
-				redo.call()
-			, Vector2(36, 36), "", Color.html(hex) if hex != "" else null, "원본" if hex == "" else "#" + hex))
-
-	var spacer := Control.new()
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_lobby_look_panel.add_child(spacer)
-	var done := Button.new()
-	done.text = "완료"
-	done.custom_minimum_size = Vector2(0, 44)
-	_style_clean_action_btn(done, COL_GOLD_SOFT, true)
-	done.pressed.connect(func() -> void:
-		_lobby_look_panel.visible = false
-		rv.visible = true
-	)
-	_lobby_look_panel.add_child(done)
 
 func _rebuild_lobby_accessory_grid() -> void:
 	if _lobby_acc_grid == null:
