@@ -10103,6 +10103,45 @@ func _can_hit_target_vertically(
 		return dy_abs <= 0.95 + scale_pad
 	return dy_signed >= -2.85 - scale_pad and dy_signed <= 3.25 + scale_pad
 
+var _reach_streak_seq: int = -1
+var _reach_streak_at: float = 0.0
+
+# Martial bodies (bare/gloves): the limb whip and the special-move effects stop ~1-1.5m out while the hit volume
+# reaches 3-4m, so long hits landed with nothing drawn between limb and target. One thin wind line from the striking
+# limb to whoever got hit (else the volume's far edge), drawn at the check itself so it is there when the hit lands
+# (range/timing untouched). Air kicks hit targets below them, so the line tilts down to the target.
+func _spawn_reach_streak(origin_pos: Vector3, dir_use: Vector3, far_fwd: float, hit_pos: Vector3) -> void:
+	if state != State.ATTACK or not origin_pos.is_equal_approx(global_position):
+		return
+	if not VfxQualityFlags.is_enabled("ENABLE_AUTO_REACH_VFX", VfxQualityFlags.ENABLE_AUTO_REACH_VFX):
+		return
+	if body_morph_id not in [BODY_MORPH.BODY_BALANCED, BODY_MORPH.BODY_AGILE, BODY_MORPH.BODY_HEAVY] or body_weapon_id not in [BODY_MORPH.WEAPON_BARE, BODY_MORPH.WEAPON_GLOVES]:
+		return
+	# dive kicks check every tick; multi-hit specials space their hits >=80ms apart
+	if _attack_cast_seq == _reach_streak_seq and _attack_elapsed - _reach_streak_at < 0.075:
+		return
+	var waist := origin_pos + Vector3(0.0, 0.95, 0.0)
+	var limb := _get_attack_emit_transform(str(_active_move.get("emit_socket", "right_hand"))).origin
+	if not limb.is_finite() or limb.distance_to(waist) > 2.2:
+		limb = waist + dir_use * 0.28
+	limb.y = clampf(limb.y, origin_pos.y + 0.15, origin_pos.y + 2.0)
+	var tip := limb + dir_use * (far_fwd - (limb - origin_pos).dot(dir_use))
+	if hit_pos.is_finite():
+		# keep the limb's height while it is inside the target's body (low sweeps stay low), else aim at the body
+		tip = Vector3(hit_pos.x, clampf(limb.y, hit_pos.y - 0.75, hit_pos.y + 0.75), hit_pos.z)
+	var to_tip := tip - limb
+	if to_tip.dot(dir_use) < 1.2:
+		return
+	var vfx_ctrl := _get_hit_state_vfx_controller()
+	if vfx_ctrl == null:
+		return
+	_reach_streak_seq = _attack_cast_seq
+	_reach_streak_at = _attack_elapsed
+	# body signature colours of hit_state_vfx_controller (agile cyan / balanced amber / heavy crimson), sand kick ochre
+	var col := Color(0.86, 0.72, 0.44) if _special_mode == "morph_agile_sand_kick" else (Color(0.141, 0.902, 1.0) if body_morph_id == BODY_MORPH.BODY_AGILE else (Color(0.94, 0.31, 0.14) if body_morph_id == BODY_MORPH.BODY_HEAVY else Color(1.0, 0.627, 0.118)))
+	var low_sweep := is_on_floor() and limb.y - origin_pos.y < 0.5
+	vfx_ctrl.call("play_reach_vfx", limb, tip, low_sweep, col, _attack_cast_seq)
+
 func _perform_melee_check_origin(
 	origin_pos: Vector3,
 	fwd_dir: Vector3,
@@ -10130,6 +10169,7 @@ func _perform_melee_check_origin(
 	var hit_origin := origin_pos + Vector3(0.0, 0.9, 0.0) + dir_use * center_off
 	var hit_any := false
 	var use_swept_capsule := (capsule_reach_len > 0.0 and capsule_half_width > 0.0 and not allow_360)
+	var first_hit_pos := Vector3.INF
 
 	for node in get_tree().get_nodes_in_group("fighters").duplicate():
 		if node == self or not is_instance_valid(node) or is_allied_with(node):
@@ -10179,10 +10219,13 @@ func _perform_melee_check_origin(
 			var landed := target.receive_hit(self, damage, kb_dir, kb_horiz, kb_vert, hitstun, fx_color, breaks_guard, causes_knockdown, opens_chase, causes_bounce, bounce_vy, false)
 			if landed:
 				hit_any = true
+				if not first_hit_pos.is_finite():
+					first_hit_pos = target.global_position + Vector3(0.0, 0.9, 0.0)
 				var was_blocked := (target.state == State.GUARD)
 				if inflict_freeze > 0.0 and not was_blocked and not target.is_dead_or_respawning:
 					target.apply_freeze(minf(inflict_freeze, FREEZE_MAX_DURATION))
 				on_attack_landed(is_strong_mp, target, opens_chase, true, false, was_blocked, target_was_downed)
+	_spawn_reach_streak(origin_pos, dir_use, capsule_reach_len if use_swept_capsule else center_off + eff_radius, first_hit_pos)
 	return hit_any
 
 func _perform_line_pierce(

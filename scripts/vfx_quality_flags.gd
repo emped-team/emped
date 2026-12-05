@@ -51,6 +51,7 @@ const ENABLE_PVE_TELEGRAPHS: bool = true              # spawn_ground_telegraph, 
 const ENABLE_WHITEBEARD_QUAKE_CRACK: bool = true      # Whitebeard Gura-Gura anime air-fracture crack web + safezone ring detonation
 const ENABLE_ANIME_PROJECTILES: bool = true           # CombatProjectile 3D sculpted cel projectiles
 const ENABLE_COMBAT_TEXT_POPUPS: bool = true          # spawn_damage_popup & spawn_floating_text
+const ENABLE_AUTO_REACH_VFX: bool = true              # pixel-forged strokes limb -> hit point on long-reach martial hits (play_reach_vfx)
 
 static var _runtime_overrides: Dictionary = {}
 
@@ -105,4 +106,5 @@ static func get_all_flags() -> Dictionary:
 		"ENABLE_WHITEBEARD_QUAKE_CRACK": is_enabled("ENABLE_WHITEBEARD_QUAKE_CRACK", ENABLE_WHITEBEARD_QUAKE_CRACK),
 		"ENABLE_ANIME_PROJECTILES": is_enabled("ENABLE_ANIME_PROJECTILES", ENABLE_ANIME_PROJECTILES),
 		"ENABLE_COMBAT_TEXT_POPUPS": is_enabled("ENABLE_COMBAT_TEXT_POPUPS", ENABLE_COMBAT_TEXT_POPUPS),
+		"ENABLE_AUTO_REACH_VFX": is_enabled("ENABLE_AUTO_REACH_VFX", ENABLE_AUTO_REACH_VFX),
 	}

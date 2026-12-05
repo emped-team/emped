@@ -43,6 +43,7 @@ const SHADER_GROUND_CRATER: Shader = preload("res://shaders/jungwon_vfx/vfx_grou
 const SHADER_OTG_PULSE: Shader = preload("res://shaders/jungwon_vfx/vfx_otg_pulse_ring.gdshader")
 const SHADER_DUST_FLIPBOOK: Shader = preload("res://shaders/jungwon_vfx/vfx_dust_flipbook.gdshader")
 const SHADER_AIR_TRAIL: Shader = preload("res://shaders/jungwon_vfx/vfx_air_trail.gdshader")
+const VfxMaskForge := preload("res://scripts/vfx_readability/vfx_mask_forge.gd")
 
 # Signature readability palette (Color + Silhouette + Motion Axis triple coding)
 const COL_STAGGER_DEFAULT := Color(1.0, 0.91, 0.66, 1.0)
@@ -68,7 +69,7 @@ const POOL_SIZE_HIT_CARDS := 10
 const POOL_SIZE_RINGS := 16
 const POOL_SIZE_CRATERS := 6
 const POOL_SIZE_DUST_RINGS := 6
-const POOL_SIZE_AIR_STREAKS := 10
+const POOL_SIZE_AIR_STREAKS := 20  # auto reach VFX draws 3 strokes per long-reach hit
 const POOL_SIZE_OTG_RINGS := 4
 const POOL_SIZE_INVULN_RINGS := 4
 
@@ -205,6 +206,11 @@ func prewarm() -> void:
 
 	_build_shared_meshes()
 	_load_all_textures()
+	if not _is_headless:
+		for i in 4:
+			VfxMaskForge.kinetic_stroke(i)
+		for i in 3:
+			VfxMaskForge.grain_streak(i)
 
 	for i in POOL_SIZE_GPU_SPARKS:
 		_free_gpu_sparks.append(_create_gpu_spark_entry(i))
@@ -1246,6 +1252,7 @@ func _spawn_air_streak(world_pos: Vector3, primary: Color, alpha_max: float, dur
 	var mi: MeshInstance3D = e["node"]
 	var smat: ShaderMaterial = e["mat"]
 
+	smat.set_shader_parameter("mask_tex", _tex_slash_trail)  # pooled entry may still hold a forged mask
 	smat.set_shader_parameter("primary_color", primary)
 	smat.set_shader_parameter("core_color", COL_LAUNCH_CORE)
 	smat.set_shader_parameter("alpha_max", clampf(alpha_max, 0.0, 0.52))
@@ -1273,7 +1280,9 @@ func _spawn_directed_streak(
 	length_m: float,
 	width_m: float,
 	travel_vec: Vector3,
-	flat_horizontal: bool = false
+	flat_horizontal: bool = false,
+	pitch_rad: float = 0.0,
+	mask: Texture2D = null
 ) -> void:
 	if _free_air_streaks.is_empty():
 		return
@@ -1281,6 +1290,7 @@ func _spawn_directed_streak(
 	var mi: MeshInstance3D = e["node"]
 	var smat: ShaderMaterial = e["mat"]
 
+	smat.set_shader_parameter("mask_tex", mask if mask != null else _tex_slash_trail)
 	smat.set_shader_parameter("primary_color", primary)
 	smat.set_shader_parameter("core_color", primary.lerp(Color(1.0, 0.98, 0.92), 0.55))
 	smat.set_shader_parameter("alpha_max", clampf(alpha_max, 0.0, 0.45))
@@ -1294,8 +1304,8 @@ func _spawn_directed_streak(
 		# Lie flat parallel to floor (UV.x points along forward dir d)
 		mi.basis = Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, -PI * 0.5)
 	else:
-		# Vertical wind-ribbon plane aligned along forward travel direction
-		mi.basis = Basis(Vector3.UP, yaw)
+		# Vertical wind-ribbon plane aligned along forward travel direction (pitch tilts the tip up/down inside that plane)
+		mi.basis = Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, pitch_rad)
 	mi.scale = Vector3(maxf(0.25, length_m), maxf(0.08, width_m), 1.0)
 	mi.visible = true
 
@@ -1304,6 +1314,37 @@ func _spawn_directed_streak(
 	e["base_pos"] = world_pos
 	e["travel_vec"] = travel_vec
 	_active_air_streaks.append(e)
+
+
+## Auto reach VFX: pixel-forged strokes (vfx_mask_forge) from the striking limb to the hit point, drawn at the hit
+## check. Length, height and pitch come from that move's own check, so every long-reach move gets its own connection
+## instead of one stretched picture. Low sweeps: grain streaks skimming the floor. Others: one dry-brush stroke plus
+## two thinner staggered strands, so it reads as a brushed air-pressure burst rather than a single laser line.
+func play_reach_vfx(limb: Vector3, tip: Vector3, low_sweep: bool, col: Color, seed: int) -> void:
+	if not _is_prewarmed:
+		prewarm()
+	if _is_headless:
+		return
+	var span := tip - limb
+	if not span.is_finite() or Vector2(span.x, span.z).length() < 0.5:
+		return
+	var d := span.normalized()
+	var n := span.length()
+	var up := Vector3.UP
+	if low_sweep:
+		for i in 2:
+			var lift := up * (0.07 + 0.13 * i)
+			_spawn_forged_stroke(VfxMaskForge.grain_streak((seed + i) % 3), limb + lift + d * (0.10 * i * n), tip + lift - d * (0.06 * i * n), col, 0.50 - 0.10 * i, 0.22 - 0.06 * i, 0.24 - 0.04 * i)
+		_spawn_forged_stroke(VfxMaskForge.kinetic_stroke(seed % 4), limb + up * 0.24 + d * (0.25 * n), tip + up * 0.22, col.lerp(Color.WHITE, 0.40), 0.28, 0.05, 0.16)
+		return
+	_spawn_forged_stroke(VfxMaskForge.kinetic_stroke(seed % 4), limb, tip, col, 0.44, 0.15, 0.20)
+	_spawn_forged_stroke(VfxMaskForge.kinetic_stroke((seed + 1) % 4), limb + d * (0.20 * n) + up * 0.12, tip - d * (0.10 * n) + up * 0.07, col.lerp(Color.WHITE, 0.35), 0.32, 0.06, 0.17)
+	_spawn_forged_stroke(VfxMaskForge.kinetic_stroke((seed + 2) % 4), limb + d * (0.34 * n) - up * 0.10, tip + d * (0.05 * n) - up * 0.06, col.lerp(Color.WHITE, 0.20), 0.28, 0.05, 0.15)
+
+
+func _spawn_forged_stroke(mask: Texture2D, from: Vector3, to: Vector3, col: Color, alpha: float, width: float, dur: float) -> void:
+	var s := to - from
+	_spawn_directed_streak((from + to) * 0.5, s, col, alpha, dur, s.length(), width, s.normalized() * 0.25, false, atan2(s.y, Vector2(s.x, s.z).length()), mask)
 
 
 func _spawn_sand_fan_burst(
