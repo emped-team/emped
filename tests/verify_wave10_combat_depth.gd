@@ -227,20 +227,32 @@ func _run_all() -> void:
 	await _step(30)
 
 	# Down OTG Hit grants STRONG_HIT_MP_GAIN (+3.0 MP)
+	# d7be20d strict OTG gate: only a victim in hit_state DOWNED_OTG_PICKUP (open _otg_window_timer)
+	# takes ONE down hit, and only from an otg_capable/hits_downed move. The old setup (force
+	# State.DOWNED + a plain weak attack) is refused by design, so knock down through
+	# _enter_downed_state and land the Heavy ground-pound C3 (otg_capable).
 	(enemy as EnemyAIFighter).set_brain_mode(EnemyAIFighter.BrainMode.DUMMY_IDLE)
 	enemy.try_guard(false)
+	var otg_prev_acc := player.accessory_id # restored after the OTG check so the later MP cases run unchanged
+	player.equip_body_morph(BodyMorphData.BODY_HEAVY, true)
 	player.reset_for_match(Vector3(-0.7, 0.05, 0.0), Vector3.RIGHT)
 	enemy.equip_accessory(CharacterStyleData.AccessoryId.FLAME_GAUNTLET)
 	enemy.reset_for_match(Vector3(0.7, 0.05, 0.0), Vector3.LEFT)
 	await _step(4)
-	enemy.state = FighterBase.State.DOWNED
-	enemy._hitstun_timer = 1.0
-	enemy._down_otg_used = false
-	enemy._down_hit_recovery = false
-	player.try_weak_attack()
-	var otg_hit := await _wait_for_hit(player)
+	enemy._last_attacker = player
+	enemy._enter_downed_state(false, enemy.global_position)
+	var otg_gate_open := enemy.hit_state == FighterBase.HitState.DOWNED_OTG_PICKUP and enemy._otg_window_timer > 0.0
+	player.mp = 0.0
+	player._combo_kind = "c"
+	player._combo_step = 2
+	player._combo_reset_timer = 0.85
+	player.try_weak_attack() # fires Heavy C3 ground pound directly
+	var otg_mv_ok := str(player._active_move.get("id", "")) == "c3" and bool(player._active_move.get("otg_capable", false))
+	var otg_hit := await _wait_for_hit(player, 60)
+	otg_hit = otg_hit and otg_gate_open and otg_mv_ok and enemy._down_otg_used
 	var mp_after_otg := player.mp
 	await _step(30)
+	player.equip_accessory(otg_prev_acc)
 
 	# Projectile hit grants 0.0 MP even with allow_mp_gain=true
 	player.mp = 25.0
@@ -273,7 +285,7 @@ func _run_all() -> void:
 	_assert(
 		weak_hit and is_equal_approx(mp_after_weak, 2.5) and strong_hit and is_equal_approx(mp_after_strong, 5.5) and gp_hit and is_equal_approx(mp_after_gp, 1.5) and otg_hit and is_equal_approx(mp_after_otg, 3.0) and proj_zero_mp,
 		"mp_basic_hit_only_25_30_15_otg30_proj0",
-		"w=%.2f s=%.2f gp=%.2f otg=%.2f" % [mp_after_weak, mp_after_strong - 2.5, mp_after_gp, mp_after_otg]
+		"w=%.2f s=%.2f gp=%.2f otg=%.2f(hit=%s)" % [mp_after_weak, mp_after_strong - 2.5, mp_after_gp, mp_after_otg, str(otg_hit)]
 	)
 	_assert(
 		zero_decay_ok and post_hit_mp_gain,

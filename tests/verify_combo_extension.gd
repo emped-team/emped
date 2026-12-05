@@ -2,7 +2,7 @@ extends SceneTree
 
 # ==============================================================================
 # EMPED Combo Extension, Defender Agency (VV Escape) & 3-Way Scaling QA Suite
-# Implements TC-01 .. TC-14 + TC-03F Static Restraint Audit from
+# Implements TC-01 .. TC-14 + TC-03F Static Restraint Audit + TC-05W live wall-splat gate from
 # docs/combat/VERIFY_COMBO_EXTENSION_SPEC.md
 # ==============================================================================
 
@@ -102,10 +102,55 @@ func _reset_pair(p: PlayerFighter, e: EnemyAIFighter, bm_p: String, wep_p: Strin
 	e.mp = 0.0
 	await _step(5)
 
+# Balanced DC -> X (jw_bal_blowback) toward a test wall placed `gap` m beyond the victim.
+# Records whether the blowback landed, the victim's flat knockback, the first frame the victim
+# touched the wall (and its knockback right then), and whether a wall splat happened.
+func _tc05w_blowback_into_wall(p: PlayerFighter, e: EnemyAIFighter, wall: StaticBody3D, gap: float = 1.3) -> Dictionary:
+	wall.global_position = Vector3(e.global_position.x + gap, 2.0, 0.0)
+	await _step(1)
+	await _tap(KEY_RIGHT, 2)
+	await _step(2)
+	_key(KEY_RIGHT, true)
+	await _step(2)
+	await _tap(KEY_C, 2)
+	_key(KEY_RIGHT, false)
+	await _step(18)
+	var r := {
+		"kind_before": e._victim_combo_ext_kind, "bb_landed": false, "seq_delta": 0, "max_kb": 0.0,
+		"contact": false, "contact_kb": 0.0, "kind_at_contact": "", "splat": false, "kind_at_splat": "",
+	}
+	var seq0 := e.hit_reaction_seq
+	await _tap(KEY_X, 2)
+	var prev_kb := 0.0
+	for _f in 60:
+		await _step(1)
+		if p.state == FighterBase.State.ATTACK and str(p._active_move.get("id", "")) == "jw_bal_blowback" and p._attack_landed_this_move:
+			r["bb_landed"] = true
+		var kb_now := Vector2(e.knockback_vel.x, e.knockback_vel.z).length()
+		if bool(r["bb_landed"]):
+			r["max_kb"] = maxf(float(r["max_kb"]), kb_now)
+		if not bool(r["splat"]) and (e._victim_combo_ext_kind == "wall_splat" or e._wall_splat_stick_timer > 0.0):
+			r["splat"] = true
+			r["kind_at_splat"] = e._victim_combo_ext_kind
+		if bool(r["bb_landed"]) and not bool(r["contact"]):
+			for i in e.get_slide_collision_count():
+				if e.get_slide_collision(i).get_collider() == wall:
+					r["contact"] = true
+					r["contact_kb"] = maxf(prev_kb, kb_now)
+					r["kind_at_contact"] = e._victim_combo_ext_kind
+					break
+		prev_kb = kb_now
+	r["seq_delta"] = e.hit_reaction_seq - seq0
+	return r
+
 func _run() -> void:
 	# ==========================================================================
 	# TC-03F: STATIC MOVE-TABLE RESTRAINT AUDIT (3 BODIES x 3 WEAPONS)
 	# ==========================================================================
+	# Jungwon kit (d7be20d, PATCH_INTEGRATION_GUIDE "컨셉 순수 분리"): Agile = air only
+	# (no bounce / wall / OTG), Balanced = ground bounce (cx_branch) + MP extensions, Heavy =
+	# ground pound + OTG on downed: X1 is its only bounce, the XC command grab is gone, X2 lost
+	# can_wall_splat (low-knockback ground crush) and DX is a no-bounce slam knockback.
 	var audit_errs: Array[String] = []
 	for bm in BODY_MORPH.BODY_ORDER:
 		for w in BODY_MORPH.WEAPON_ORDER:
@@ -114,6 +159,7 @@ func _run() -> void:
 			var bounce_ids: Array[String] = []
 			var screw_ids: Array[String] = []
 			var wall_ids: Array[String] = []
+			var otg_ids: Array[String] = []
 			var all_moves: Array[Dictionary] = []
 			var c_list: Array = cfg.get("c_combo", [])
 			if c_list.size() != 3:
@@ -138,15 +184,23 @@ func _run() -> void:
 					screw_ids.append(mid)
 				if bool(mv.get("can_wall_splat", false)):
 					wall_ids.append(mid)
+				if bool(mv.get("otg_capable", false)) or bool(mv.get("hits_downed", false)):
+					otg_ids.append(mid)
+			var all_ids: Array[String] = []
+			for mv2 in all_moves:
+				all_ids.append(str(mv2.get("id", "")))
 			if bm == BODY_MORPH.BODY_AGILE:
-				if not bounce_ids.is_empty() or not wall_ids.is_empty():
-					audit_errs.append("%s/%s(b=%s,s=%s,w=%s)" % [bm, w, str(bounce_ids), str(screw_ids), str(wall_ids)])
+				# d7be20d also replaced the agile VXC screw (morph_agile_air_fin) with jw_agile_air_upper.
+				var agile_upper_ok := str((sp_dict.get("j_x", {}) as Dictionary).get("id", "")) == "jw_agile_air_upper"
+				if not bounce_ids.is_empty() or not screw_ids.is_empty() or not wall_ids.is_empty() or not otg_ids.is_empty() or not agile_upper_ok:
+					audit_errs.append("%s/%s(b=%s,s=%s,w=%s,otg=%s)" % [bm, w, str(bounce_ids), str(screw_ids), str(wall_ids), str(otg_ids)])
 			elif bm == BODY_MORPH.BODY_BALANCED:
 				if (not bounce_ids.has("cx_branch")) or bounce_ids.has("c3") or bounce_ids.has("c4") or not screw_ids.is_empty() or not wall_ids.is_empty():
 					audit_errs.append("%s/%s(b=%s,s=%s,w=%s)" % [bm, w, str(bounce_ids), str(screw_ids), str(wall_ids)])
 			elif bm == BODY_MORPH.BODY_HEAVY:
-				if (not bounce_ids.has("x1")) or (not bounce_ids.has("jw_heavy_cmd_grab")) or not screw_ids.is_empty() or wall_ids != ["x2"]:
-					audit_errs.append("%s/%s(b=%s,s=%s,w=%s)" % [bm, w, str(bounce_ids), str(screw_ids), str(wall_ids)])
+				var heavy_otg_ok := otg_ids.has("c3") and otg_ids.has("x2") and otg_ids.has("d_x")
+				if bounce_ids != ["x1"] or all_ids.has("jw_heavy_cmd_grab") or not screw_ids.is_empty() or not wall_ids.is_empty() or not heavy_otg_ok:
+					audit_errs.append("%s/%s(b=%s,s=%s,w=%s,otg=%s)" % [bm, w, str(bounce_ids), str(screw_ids), str(wall_ids), str(otg_ids)])
 	_assert(audit_errs.is_empty(), "TC-03F: Unified Jungwon move-table restraint audit (3 bodies x 3 weapons)", " | ".join(audit_errs))
 
 	# Boot full MainGame scene for live physics, Skeleton3D & input verification
@@ -286,39 +340,50 @@ func _run() -> void:
 	# ==========================================================================
 	# TC-03: BALANCED SOLE 0-MP C->C->X FRONT-OF-FEET GROUND BOUND + DASH C -> X
 	# ==========================================================================
+	# Jungwon kit (d7be20d) slowed the tempo on purpose (C1 hit-cancel now waits windup + active +
+	# max(rec * 0.22, 0.065), balanced cx_branch windup 0.250s) and made the ground bound 2-stage
+	# (Phase A: velocity.y = 0 floor compression for BOUND_COMPRESS_HOLD_SEC, Phase B: rebound at
+	# clamp(bounce_vy, 9.0, 11.8)). The old 12f gaps / 22f watch ended before the bound, and the old
+	# 5.5~7.4 vy band described the removed instant rebound. Cadence below mirrors
+	# verify_signature_combo_trials Trial 3 (C, 16f, C, 16f, X, >= 38f watch).
 	var tc03_errs: Array[String] = []
 	for w in BODY_MORPH.WEAPON_ORDER:
 		await _reset_pair(p, e, BODY_MORPH.BODY_BALANCED, w, 1.38)
 		var saw_cx_bound := false
 		var bound_dist_x := 99.0
-		var bound_vy := 0.0
+		var compress_vy := 99.0
+		var rebound_vy := 0.0
 		var ik_clean := true
 		await _tap(KEY_C, 2)
-		await _step(12)
+		await _step(16)
 		await _tap(KEY_C, 2)
-		await _step(12)
+		await _step(16)
 		await _tap(KEY_X, 2)
-		for _f in 22:
+		for _f in 44:
 			await _step(1)
 			if e._ground_bounce_done and not saw_cx_bound:
 				saw_cx_bound = true
 				bound_dist_x = absf(e.global_position.x - p.global_position.x)
-				bound_vy = e.velocity.y
+				compress_vy = e.velocity.y
+			if saw_cx_bound:
+				rebound_vy = maxf(rebound_vy, e.velocity.y)
 			if e.hit_reaction_kind == "ground_bounce" and e.sd_rig != null and e.sd_rig._choreographer != null and e.sd_rig._choreographer.out_leg_ik_w > 0.01:
 				ik_clean = false
+			if saw_cx_bound and rebound_vy > 0.5 and (p.state in [FighterBase.State.IDLE, FighterBase.State.MOVE] or p._can_dash_cancel_now()):
+				break
 		await _tap(KEY_RIGHT, 2)
 		await _step(2)
 		_key(KEY_RIGHT, true)
 		await _step(2)
 		await _tap(KEY_C, 2)
 		_key(KEY_RIGHT, false)
-		await _step(13)
+		await _step(18)
 		await _tap(KEY_X, 2)
-		await _step(26)
+		await _step(32)
 		var dealt := 100.0 - e.hp
-		if not saw_cx_bound or bound_dist_x > 1.95 or bound_vy < 5.5 or bound_vy > 7.4 or not ik_clean or dealt < 10.0 or dealt > 28.05:
-			tc03_errs.append("%s(bnd=%s dx=%.2f vy=%.2f ik=%s dmg=%.1f)" % [w, str(saw_cx_bound), bound_dist_x, bound_vy, str(ik_clean), dealt])
-	_assert(tc03_errs.is_empty(), "TC-03: Balanced sole 0-MP C->C->X front-of-feet ground bound + Dash C->X followup (3 weapons)", " | ".join(tc03_errs))
+		if not saw_cx_bound or bound_dist_x > 1.95 or compress_vy > 0.5 or rebound_vy < 9.0 or rebound_vy > 11.8 or not ik_clean or dealt < 10.0 or dealt > 28.05:
+			tc03_errs.append("%s(bnd=%s dx=%.2f vyA=%.2f vyB=%.2f ik=%s dmg=%.1f)" % [w, str(saw_cx_bound), bound_dist_x, compress_vy, rebound_vy, str(ik_clean), dealt])
+	_assert(tc03_errs.is_empty(), "TC-03: Balanced sole 0-MP C->C->X front-of-feet 2-stage ground bound + Dash C->X followup (3 weapons)", " | ".join(tc03_errs))
 
 	# ==========================================================================
 	# TC-04: BALANCED D-HOLD GUARD CRUSH = 0 BOUNCE -> C->C->X CONSUMES SOLE BOUND
@@ -342,17 +407,26 @@ func _run() -> void:
 		if absf(e.global_position.x - p.global_position.x) <= 1.38:
 			break
 	_key(KEY_RIGHT, false)
+	# Same Jungwon-tempo cadence as TC-03 (C, 16f, C, 16f, X, watch up to 44f for the bound).
 	await _tap(KEY_C, 2)
-	await _step(12)
+	await _step(16)
 	await _tap(KEY_C, 2)
-	await _step(12)
+	await _step(16)
 	await _tap(KEY_X, 2)
-	await _step(22)
-	var ccx_bounced_after_gb := e._ground_bounce_done and (e._victim_combo_ext_kind == "ground_bound")
+	var ccx_bounced_after_gb := false
+	for _f in 44:
+		await _step(1)
+		if e._ground_bounce_done and (e._victim_combo_ext_kind == "ground_bound"):
+			ccx_bounced_after_gb = true
+			break
 	_assert(no_bounce_on_gb and ccx_bounced_after_gb, "TC-04: Balanced D-Hold guard break does NOT bounce; C->C->X consumes bound afterward", "no_b_gb=%s ccx_after=%s" % [str(no_bounce_on_gb), str(ccx_bounced_after_gb)])
 
 	# ==========================================================================
-	# TC-05: HEAVY X1 GROUND-BOUND + X2 DESIGNATED WALL-SPLAT & 1-EXTENSION GATE
+	# TC-05: HEAVY X1 GROUND-BOUND + X2 GROUND-CRUSH KNOCKDOWN (NO WALL-SPLAT)
+	#   Jungwon kit (d7be20d) turned Heavy X2 into "대지 분쇄 땅찍기 (묵직 약넉백 · OTG 추가타)":
+	#   causes_knockdown + otg_capable, and removed its "can_wall_splat": true. So standalone X2
+	#   into a wall now knocks down without a wall splat. The 1-extension wall gate itself is
+	#   driven live in TC-05W (X2 is too slow to reach the wall-splat speed any more).
 	# ==========================================================================
 	await _reset_pair(p, e, BODY_MORPH.BODY_HEAVY, BODY_MORPH.WEAPON_BARE, 1.45)
 	await _tap(KEY_X, 2)
@@ -376,137 +450,99 @@ func _run() -> void:
 	test_wall.global_position = Vector3(2.15, 2.0, 0.0)
 	await _step(2)
 
-	# Standalone X2 (can_wall_splat = true) into wall -> triggers wall_splat!
+	# Standalone X2 (ground crush, no can_wall_splat) into wall -> knockdown, NO wall_splat!
 	await _reset_pair(p, e, BODY_MORPH.BODY_HEAVY, BODY_MORPH.WEAPON_BARE, 1.45)
 	p.global_position = Vector3(-0.35, 0.05, 0.0)
 	e.global_position = Vector3(1.05, 0.05, 0.0)
 	await _step(3)
+	var x2_cfg: Dictionary = p._get_x_combo_chain()[1]
 	p._combo_kind = "x"
 	p._combo_step = 1
 	p._combo_reset_timer = 0.85
 	await _tap(KEY_X, 2) # Fires x2 directly!
+	var saw_x2 := false
 	var saw_wall_splat := false
-	for _f in 28:
+	var x2_kd := false
+	for _f in 50:
 		await _step(1)
-		if e._victim_combo_ext_kind == "wall_splat":
+		if p.state == FighterBase.State.ATTACK and str(p._active_move.get("id", "")) == "x2":
+			saw_x2 = true
+		if e._victim_combo_ext_kind == "wall_splat" or e._wall_splat_stick_timer > 0.0:
 			saw_wall_splat = true
-			break
-
-	# Mutual exclusion: X1 (bound used!) -> X2 into wall MUST NOT trigger wall_splat!
-	await _reset_pair(p, e, BODY_MORPH.BODY_HEAVY, BODY_MORPH.WEAPON_BARE, 1.45)
-	p.global_position = Vector3(-0.35, 0.05, 0.0)
-	e.global_position = Vector3(1.05, 0.05, 0.0)
-	await _step(3)
-	await _tap(KEY_X, 2) # X1 consumes ground_bound!
-	await _step(10)
-	await _tap(KEY_X, 2) # X2 into wall while _victim_combo_ext_used == true!
-	var illegal_double_ext := false
-	for _f in 28:
-		await _step(1)
-		if e._victim_combo_ext_kind == "wall_splat":
-			illegal_double_ext = true
-	test_wall.queue_free()
-	await _step(2)
-	_assert(heavy_x1_bounced and saw_wall_splat and not illegal_double_ext, "TC-05: Heavy X1 bound + X2 wall-splat + strict mutual exclusion", "x1=%s ws=%s dbl=%s" % [str(heavy_x1_bounced), str(saw_wall_splat), str(illegal_double_ext)])
+		if saw_x2 and (e._pending_knockdown or e.state == FighterBase.State.DOWNED):
+			x2_kd = true
+	var x2_contract := (
+		saw_x2 and x2_kd and not saw_wall_splat
+		and not bool(x2_cfg.get("can_wall_splat", false))
+		and bool(x2_cfg.get("causes_knockdown", false))
+		and bool(x2_cfg.get("otg_capable", false))
+		and not bool(x2_cfg.get("causes_bounce", false))
+	)
+	_assert(heavy_x1_bounced and x2_contract, "TC-05: Heavy X1 ground bound + standalone X2 ground-crush knockdown into a wall (no wall-splat)", "x1=%s x2=%s(hit=%s kd=%s ws=%s)" % [str(heavy_x1_bounced), str(x2_contract), str(saw_x2), str(x2_kd), str(saw_wall_splat)])
 
 	# ==========================================================================
-	# TC-06 & TC-07 (QA-01): SCREW SPIN -> FEET-UP SLIDE BONE CONTRACT -> DASH PICKUP
-	#                        + 2ND EXTENSION DENIAL
+	# TC-05W: 1-EXTENSION GATE ON WALL SPLAT, LIVE (fighter_base _check_wall_bounce)
+	#   A 3-body hit wall-splats only at >= WALL_BOUNCE_MIN_SPEED (11.5 flat) unless the move has
+	#   can_wall_splat (no Jungwon kit move has it, TC-03F). Heavy X2 now flies ~8.9 and heavy DX
+	#   11.8 * 0.84 (knockdown kb scale) * 1.14 = 11.3, so the old "X1 bound -> X2 into the wall"
+	#   leg could never splat even with the gate removed. The live hit that does reach the speed is
+	#   the balanced DC -> X blowback (jw_bal_blowback, kb 13.4 * 0.84) on an agile victim
+	#   (kb_taken_mult 1.14) = ~12.8. Same route and wall gap in both legs:
+	#     control: fresh victim -> blowback into the wall = wall_splat (spends the extension)
+	#     gated:   C,16f,C,16f,X ground bound first -> blowback lands and reaches the wall at
+	#              >= 11.5, but must NOT wall-splat; the extension kind stays ground_bound.
 	# ==========================================================================
-	await _reset_pair(p, e, BODY_MORPH.BODY_AGILE, BODY_MORPH.WEAPON_BARE, 2.20)
-	(p.style_cfg["specials"] as Dictionary)["j_x"] = ((BODY_MORPH._build_agile()["specials"]) as Dictionary)["j_x"].duplicate(true)
-	p.mp = 60.0
-	await _tap(KEY_RIGHT, 2)
-	await _step(2)
-	_key(KEY_RIGHT, true)
-	await _step(6)
-	await _tap(KEY_X, 2) # D+X Launch!
-	_key(KEY_RIGHT, false)
-	for _f in 22:
-		await _step(1)
-		if e.global_position.y >= 1.0 and p._attack_landed_this_move:
-			break
-	await _tap(KEY_V, 2) # [V] Chase
-	await _step(6)
-	await _tap(KEY_C, 2) # Air C1
-	for _ac in 16:
-		await _step(1)
-		if p._attack_landed_this_move and p._can_special_cancel_now(false):
-			break
-	await _tap_xc(2) # V+XC -> morph_agile_air_fin (SCREW, 20 MP)!
+	test_wall.global_position = Vector3(30.0, 2.0, 0.0)
+	await _reset_pair(p, e, BODY_MORPH.BODY_BALANCED, BODY_MORPH.WEAPON_BARE, 1.90, false, BODY_MORPH.BODY_AGILE)
+	var w_ctrl := await _tc05w_blowback_into_wall(p, e, test_wall)
+	var ctrl_ok := (
+		str(w_ctrl["kind_before"]) == ""
+		and bool(w_ctrl["bb_landed"])
+		and float(w_ctrl["max_kb"]) >= FighterBase.WALL_BOUNCE_MIN_SPEED
+		and bool(w_ctrl["splat"])
+		and str(w_ctrl["kind_at_splat"]) == "wall_splat"
+	)
 
-	var saw_screw_spin := false
-	var saw_screw_slide := false
-	var slide_start_x := 0.0
-	var slide_end_x := 0.0
-	var max_lf_y := 0.0
-	var max_rf_y := 0.0
-	var min_head_y_in_slide := 99.0
-	var max_foot_over_head := -99.0
-	var slide_ik_zero := true
-	var slide_samples := 0
-	for _f in 52:
-		await _step(1)
-		if e.hit_reaction_kind == "screw_spin":
-			saw_screw_spin = true
-		if e._screw_slide_timer > 0.0 or e.hit_reaction_kind == "screw_slide":
-			if not saw_screw_slide:
-				saw_screw_slide = true
-				slide_start_x = e.global_position.x
-			slide_end_x = e.global_position.x
-			slide_samples += 1
-			var lfy := _bone_w(e, "DEF-foot.L").y - e.global_position.y
-			var rfy := _bone_w(e, "DEF-foot.R").y - e.global_position.y
-			var hdy := _bone_w(e, "DEF-head").y - e.global_position.y
-			max_lf_y = maxf(max_lf_y, lfy)
-			max_rf_y = maxf(max_rf_y, rfy)
-			min_head_y_in_slide = minf(min_head_y_in_slide, hdy)
-			max_foot_over_head = maxf(max_foot_over_head, minf(lfy, rfy) - hdy)
-			if e.sd_rig != null and e.sd_rig._choreographer != null and e.sd_rig._choreographer.out_leg_ik_w > 0.01:
-				slide_ik_zero = false
-			if slide_samples >= 5 and p.is_on_floor() and p.state in [FighterBase.State.IDLE, FighterBase.State.MOVE]:
-				break
-
-	# Dash in and pick up the feet-up sliding victim with C1 -> C2 -> X!
-	var hp_pre_pickup := e.hp
-	var pre_px := p.global_position.x
-	var pre_ex := e.global_position.x
-	if pre_ex - pre_px > 1.25:
-		await _tap(KEY_RIGHT, 2)
-		await _step(2)
-		_key(KEY_RIGHT, true)
-		for _d in 24:
-			await _step(1)
-			if (e.global_position.x - p.global_position.x) <= 1.15:
-				break
-		_key(KEY_RIGHT, false)
-	elif pre_px - pre_ex > 1.25:
-		await _tap(KEY_LEFT, 2)
-		await _step(2)
-		_key(KEY_LEFT, true)
-		for _dl in 36:
-			await _step(1)
-			if (p.global_position.x - e.global_position.x) <= 1.15:
-				break
-		_key(KEY_LEFT, false)
-	elif pre_px > pre_ex + 0.15:
-		_key(KEY_LEFT, true)
-		await _step(2)
-		_key(KEY_LEFT, false)
+	test_wall.global_position = Vector3(30.0, 2.0, 0.0)
+	await _reset_pair(p, e, BODY_MORPH.BODY_BALANCED, BODY_MORPH.WEAPON_BARE, 1.38, false, BODY_MORPH.BODY_AGILE)
+	await _tap(KEY_C, 2)
+	await _step(16)
 	await _tap(KEY_C, 2)
 	await _step(16)
 	await _tap(KEY_X, 2)
-	await _step(28)
-	var pickup_dmg := hp_pre_pickup - e.hp
-	var slide_dist := absf(slide_end_x - slide_start_x)
-	_assert(
-		saw_screw_spin and saw_screw_slide and max_lf_y >= 0.85 and max_rf_y >= 0.85 and min_head_y_in_slide <= 0.55 and max_foot_over_head >= 0.45 and slide_ik_zero and pickup_dmg >= 1.5,
-		"TC-07 (QA-01): Screw spin -> feet-up slide bone contract -> dash pickup",
-		"spin=%s slide=%s lfy=%.2f rfy=%.2f hdy=%.2f diff=%.2f ik=%s pkDmg=%.1f sd=%.2f px=%.2f->%.2f ex=%.2f->%.2f est=%d" % [
-			str(saw_screw_spin), str(saw_screw_slide), max_lf_y, max_rf_y, min_head_y_in_slide, max_foot_over_head, str(slide_ik_zero), pickup_dmg, slide_dist, pre_px, p.global_position.x, pre_ex, e.global_position.x, int(e.state)
-		]
+	var w_bound := false
+	var w_rebound_vy := 0.0
+	for _f in 44:
+		await _step(1)
+		if e._ground_bounce_done and e._victim_combo_ext_kind == "ground_bound":
+			w_bound = true
+		if w_bound:
+			w_rebound_vy = maxf(w_rebound_vy, e.velocity.y)
+		if w_bound and w_rebound_vy > 0.5 and (p.state in [FighterBase.State.IDLE, FighterBase.State.MOVE] or p._can_dash_cancel_now()):
+			break
+	var w_gate := await _tc05w_blowback_into_wall(p, e, test_wall)
+	var gate_ok := (
+		w_bound
+		and str(w_gate["kind_before"]) == "ground_bound"
+		and bool(w_gate["bb_landed"])
+		and int(w_gate["seq_delta"]) >= 1
+		and bool(w_gate["contact"])
+		and float(w_gate["contact_kb"]) >= FighterBase.WALL_BOUNCE_MIN_SPEED
+		and not bool(w_gate["splat"])
+		and str(w_gate["kind_at_contact"]) == "ground_bound"
 	)
+	test_wall.queue_free()
+	await _step(2)
+	print("  TC-05W ctrl=%s" % str(w_ctrl))
+	print("  TC-05W gate=%s bound=%s" % [str(w_gate), str(w_bound)])
+	_assert(ctrl_ok and gate_ok, "TC-05W: Wall splat obeys the 1-extension gate (live balanced DC->X blowback vs agile: fresh -> splat, after C,C,X bound -> no splat)", "ctrl=%s gate=%s bound=%s" % [str(w_ctrl), str(w_gate), str(w_bound)])
 
+	# ==========================================================================
+	# TC-07 (QA-01 screw spin -> feet-up slide -> dash pickup) REMOVED: Jungwon kit d7be20d replaced
+	# the agile VXC screw (morph_agile_air_fin, causes_screw) with jw_agile_air_upper and no move table
+	# sets causes_screw any more (TC-03F pins that). The live air relaunch is covered by TC-01.
+	# TC-06 below still pins the engine gate: an injected causes_screw hit after an extension is denied.
+	# ==========================================================================
 	# TC-06: Screw attempted AFTER extension already used -> strictly denied!
 	await _reset_pair(p, e, BODY_MORPH.BODY_AGILE, BODY_MORPH.WEAPON_BARE, 1.35)
 	p.mp = 60.0
@@ -765,16 +801,27 @@ func _run() -> void:
 		if absf(e.global_position.x - p.global_position.x) <= 1.42:
 			break
 	_key(KEY_RIGHT, false)
-	for _cc in 4:
-		await _tap(KEY_C, 2)
-		await _step(10)
-	_key(KEY_RIGHT, true)
-	await _step(8)
-	_key(KEY_RIGHT, false)
+	# Counter = the Jungwon balanced 0-MP route (d7be20d: C chain is 3 hits, C3 knocks down, so the
+	# old C1..C4 mash at 12f spacing ended in a knockdown whiff). Same cadence as TC-03:
+	# C, 16f, C, 16f, X (ground bound) -> dash C -> X.
 	await _tap(KEY_C, 2)
-	await _step(9)
+	await _step(16)
+	await _tap(KEY_C, 2)
+	await _step(16)
 	await _tap(KEY_X, 2)
-	await _step(28)
+	for _bw in 44:
+		await _step(1)
+		if e._ground_bounce_done and e.velocity.y > 0.5 and (p.state in [FighterBase.State.IDLE, FighterBase.State.MOVE] or p._can_dash_cancel_now()):
+			break
+	await _tap(KEY_RIGHT, 2)
+	await _step(2)
+	_key(KEY_RIGHT, true)
+	await _step(2)
+	await _tap(KEY_C, 2)
+	_key(KEY_RIGHT, false)
+	await _step(18)
+	await _tap(KEY_X, 2)
+	await _step(32)
 	var tc14_ok := (p.combo_escapes_used == 1 and p.hp >= 80.0 and (100.0 - e.hp) >= 10.0 and p.state != FighterBase.State.STUNNED)
 	_assert(tc14_ok, "TC-14: Two-sided 1v1 sequence (Defender VV escape -> Counter-combo)", "pHP=%.1f eHP=%.1f esc=%d" % [p.hp, e.hp, p.combo_escapes_used])
 
