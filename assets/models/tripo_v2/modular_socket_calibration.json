@@ -29,21 +29,23 @@
       ],
       "head_bone_origin_gltf": null,
       "feet_min_y": 0.0,
-      "neck_cut_y": 1.344,
-      "neck_top_y": 1.402,
+      "clavicle_y": 1.276,
+      "target_neck_len": 0.061,
+      "neck_cut_y": 1.312,
+      "neck_top_y": 1.365,
       "neck_join_center_gltf": [
-        0.0012,
-        1.344,
-        -0.0548
+        0.0026,
+        1.312,
+        -0.058
       ],
-      "neck_join_radius_x": 0.0409,
-      "neck_join_radius_z": 0.0446,
+      "neck_join_radius_x": 0.0395,
+      "neck_join_radius_z": 0.0415,
       "neck_join_mean_radius": 0.0405,
-      "top6_mean_radius": 0.0349,
+      "top6_mean_radius": 0.0631,
       "skin_rgb": [
-        0.9002,
-        0.7398,
-        0.6181
+        0.9076,
+        0.7455,
+        0.6232
       ]
     },
     "body_female_balanced": {
@@ -67,21 +69,23 @@
       ],
       "head_bone_origin_gltf": null,
       "feet_min_y": 0.0,
-      "neck_cut_y": 1.35,
-      "neck_top_y": 1.408,
+      "clavicle_y": 1.28,
+      "target_neck_len": 0.062,
+      "neck_cut_y": 1.316,
+      "neck_top_y": 1.37,
       "neck_join_center_gltf": [
-        -0.0011,
-        1.35,
-        -0.0554
+        0.0012,
+        1.316,
+        -0.0578
       ],
-      "neck_join_radius_x": 0.0457,
-      "neck_join_radius_z": 0.0441,
-      "neck_join_mean_radius": 0.0429,
-      "top6_mean_radius": 0.0383,
+      "neck_join_radius_x": 0.0415,
+      "neck_join_radius_z": 0.0435,
+      "neck_join_mean_radius": 0.0425,
+      "top6_mean_radius": 0.0849,
       "skin_rgb": [
-        0.8795,
-        0.6789,
-        0.5355
+        0.8821,
+        0.6758,
+        0.5333
       ]
     },
     "body_female_heavy": {
@@ -109,21 +113,23 @@
         -0.0845
       ],
       "feet_min_y": 0.0,
-      "neck_cut_y": 1.346,
-      "neck_top_y": 1.404,
+      "clavicle_y": 1.278,
+      "target_neck_len": 0.06,
+      "neck_cut_y": 1.31,
+      "neck_top_y": 1.366,
       "neck_join_center_gltf": [
-        0.0019,
-        1.346,
-        -0.0755
+        0.0055,
+        1.31,
+        -0.082
       ],
-      "neck_join_radius_x": 0.0489,
-      "neck_join_radius_z": 0.0508,
-      "neck_join_mean_radius": 0.0447,
-      "top6_mean_radius": 0.045,
+      "neck_join_radius_x": 0.0435,
+      "neck_join_radius_z": 0.045,
+      "neck_join_mean_radius": 0.0442,
+      "top6_mean_radius": 0.1163,
       "skin_rgb": [
-        0.8858,
-        0.697,
-        0.5589
+        0.8944,
+        0.6937,
+        0.5472
       ]
     },
     "body_male_agile": {
@@ -147,21 +153,23 @@
       ],
       "head_bone_origin_gltf": null,
       "feet_min_y": -0.0,
-      "neck_cut_y": 1.37,
-      "neck_top_y": 1.428,
+      "clavicle_y": 1.282,
+      "target_neck_len": 0.065,
+      "neck_cut_y": 1.318,
+      "neck_top_y": 1.375,
       "neck_join_center_gltf": [
-        -0.0004,
-        1.37,
-        -0.0525
+        0.0012,
+        1.318,
+        -0.0551
       ],
-      "neck_join_radius_x": 0.0465,
-      "neck_join_radius_z": 0.0505,
-      "neck_join_mean_radius": 0.0468,
-      "top6_mean_radius": 0.0412,
+      "neck_join_radius_x": 0.0455,
+      "neck_join_radius_z": 0.0475,
+      "neck_join_mean_radius": 0.0465,
+      "top6_mean_radius": 0.1082,
       "skin_rgb": [
-        0.8641,
-        0.6909,
-        0.5506
+        0.8751,
+        0.7003,
+        0.5598
       ]
     },
     "body_male_balanced": {
@@ -185,21 +193,23 @@
       ],
       "head_bone_origin_gltf": null,
       "feet_min_y": 0.0,
-      "neck_cut_y": 1.376,
-      "neck_top_y": 1.434,
+      "clavicle_y": 1.282,
+      "target_neck_len": 0.064,
+      "neck_cut_y": 1.318,
+      "neck_top_y": 1.374,
       "neck_join_center_gltf": [
-        0.0033,
-        1.376,
-        -0.0579
+        0.0032,
+        1.318,
+        -0.063
       ],
-      "neck_join_radius_x": 0.0489,
-      "neck_join_radius_z": 0.0542,
+      "neck_join_radius_x": 0.0475,
+      "neck_join_radius_z": 0.0495,
       "neck_join_mean_radius": 0.0485,
-      "top6_mean_radius": 0.044,
+      "top6_mean_radius": 0.1758,
       "skin_rgb": [
-        0.8628,
-        0.6627,
-        0.4921
+        0.8682,
+        0.6654,
+        0.4979
       ]
     },
     "body_male_heavy": {
@@ -227,21 +237,23 @@
         -0.0433
       ],
       "feet_min_y": 0.0,
-      "neck_cut_y": 1.382,
-      "neck_top_y": 1.44,
+      "clavicle_y": 1.286,
+      "target_neck_len": 0.053,
+      "neck_cut_y": 1.318,
+      "neck_top_y": 1.3796,
       "neck_join_center_gltf": [
-        -0.0029,
-        1.382,
-        -0.049
+        0.0015,
+        1.318,
+        -0.0684
       ],
-      "neck_join_radius_x": 0.0579,
-      "neck_join_radius_z": 0.0704,
-      "neck_join_mean_radius": 0.0559,
-      "top6_mean_radius": 0.0547,
+      "neck_join_radius_x": 0.0525,
+      "neck_join_radius_z": 0.0545,
+      "neck_join_mean_radius": 0.0535,
+      "top6_mean_radius": 0.1196,
       "skin_rgb": [
-        0.8089,
-        0.5711,
-        0.407
+        0.8218,
+        0.5811,
+        0.4171
       ]
     }
   },
@@ -255,10 +267,11 @@
       "width_x": 0.1516,
       "depth_z": 0.1782,
       "neck_base_y": 0.0,
-      "neck_base_radius_x": 0.0423,
-      "neck_base_radius_z": 0.0561,
-      "neck_base_mean_radius": 0.0387,
-      "neck_outer_radius": 0.0514,
+      "neck_base_radius_x": 0.0421,
+      "neck_base_radius_z": 0.0544,
+      "neck_base_mean_radius": 0.0373,
+      "neck_outer_radius": 0.05,
+      "chin_y_local": 0.048,
       "cranium_center_gltf": [
         -0.0008,
         0.245,
@@ -282,10 +295,11 @@
       "width_x": 0.16,
       "depth_z": 0.1852,
       "neck_base_y": 0.0,
-      "neck_base_radius_x": 0.0424,
-      "neck_base_radius_z": 0.0567,
-      "neck_base_mean_radius": 0.0389,
-      "neck_outer_radius": 0.0509,
+      "neck_base_radius_x": 0.0421,
+      "neck_base_radius_z": 0.055,
+      "neck_base_mean_radius": 0.0375,
+      "neck_outer_radius": 0.0501,
+      "chin_y_local": 0.048,
       "cranium_center_gltf": [
         0.001,
         0.245,
@@ -309,10 +323,11 @@
       "width_x": 0.156,
       "depth_z": 0.1883,
       "neck_base_y": 0.0,
-      "neck_base_radius_x": 0.0415,
-      "neck_base_radius_z": 0.0619,
-      "neck_base_mean_radius": 0.0296,
-      "neck_outer_radius": 0.04,
+      "neck_base_radius_x": 0.0414,
+      "neck_base_radius_z": 0.0602,
+      "neck_base_mean_radius": 0.0281,
+      "neck_outer_radius": 0.0381,
+      "chin_y_local": 0.044,
       "cranium_center_gltf": [
         0.0006,
         0.245,
@@ -336,10 +351,11 @@
       "width_x": 0.1536,
       "depth_z": 0.182,
       "neck_base_y": 0.0,
-      "neck_base_radius_x": 0.0435,
-      "neck_base_radius_z": 0.0529,
-      "neck_base_mean_radius": 0.0404,
-      "neck_outer_radius": 0.048,
+      "neck_base_radius_x": 0.0432,
+      "neck_base_radius_z": 0.052,
+      "neck_base_mean_radius": 0.0393,
+      "neck_outer_radius": 0.0476,
+      "chin_y_local": 0.044,
       "cranium_center_gltf": [
         0.0013,
         0.245,
@@ -363,10 +379,11 @@
       "width_x": 0.1595,
       "depth_z": 0.184,
       "neck_base_y": 0.0,
-      "neck_base_radius_x": 0.0419,
-      "neck_base_radius_z": 0.0474,
-      "neck_base_mean_radius": 0.0418,
-      "neck_outer_radius": 0.0462,
+      "neck_base_radius_x": 0.0416,
+      "neck_base_radius_z": 0.0466,
+      "neck_base_mean_radius": 0.0403,
+      "neck_outer_radius": 0.0448,
+      "chin_y_local": 0.046,
       "cranium_center_gltf": [
         0.0001,
         0.245,
@@ -390,10 +407,11 @@
       "width_x": 0.1701,
       "depth_z": 0.1979,
       "neck_base_y": 0.0,
-      "neck_base_radius_x": 0.0483,
-      "neck_base_radius_z": 0.0616,
-      "neck_base_mean_radius": 0.0459,
-      "neck_outer_radius": 0.0535,
+      "neck_base_radius_x": 0.0482,
+      "neck_base_radius_z": 0.061,
+      "neck_base_mean_radius": 0.0447,
+      "neck_outer_radius": 0.0528,
+      "chin_y_local": 0.042,
       "cranium_center_gltf": [
         -0.0002,
         0.258,
@@ -417,10 +435,11 @@
       "width_x": 0.161,
       "depth_z": 0.1897,
       "neck_base_y": 0.0,
-      "neck_base_radius_x": 0.049,
-      "neck_base_radius_z": 0.0725,
-      "neck_base_mean_radius": 0.0392,
-      "neck_outer_radius": 0.052,
+      "neck_base_radius_x": 0.0488,
+      "neck_base_radius_z": 0.0706,
+      "neck_base_mean_radius": 0.0377,
+      "neck_outer_radius": 0.0508,
+      "chin_y_local": 0.05,
       "cranium_center_gltf": [
         -0.0009,
         0.258,
@@ -444,10 +463,11 @@
       "width_x": 0.156,
       "depth_z": 0.1963,
       "neck_base_y": 0.0,
-      "neck_base_radius_x": 0.052,
-      "neck_base_radius_z": 0.0283,
-      "neck_base_mean_radius": 0.043,
-      "neck_outer_radius": 0.0519,
+      "neck_base_radius_x": 0.0518,
+      "neck_base_radius_z": 0.0287,
+      "neck_base_mean_radius": 0.0415,
+      "neck_outer_radius": 0.051,
+      "chin_y_local": 0.05,
       "cranium_center_gltf": [
         0.0002,
         0.258,
@@ -471,10 +491,11 @@
       "width_x": 0.1546,
       "depth_z": 0.1866,
       "neck_base_y": 0.0,
-      "neck_base_radius_x": 0.0527,
+      "neck_base_radius_x": 0.052,
       "neck_base_radius_z": 0.0525,
-      "neck_base_mean_radius": 0.0469,
-      "neck_outer_radius": 0.0532,
+      "neck_base_mean_radius": 0.0452,
+      "neck_outer_radius": 0.0518,
+      "chin_y_local": 0.05,
       "cranium_center_gltf": [
         -0.003,
         0.258,
@@ -498,10 +519,11 @@
       "width_x": 0.1617,
       "depth_z": 0.1923,
       "neck_base_y": 0.0,
-      "neck_base_radius_x": 0.0487,
-      "neck_base_radius_z": 0.0575,
-      "neck_base_mean_radius": 0.0465,
-      "neck_outer_radius": 0.0568,
+      "neck_base_radius_x": 0.0484,
+      "neck_base_radius_z": 0.0573,
+      "neck_base_mean_radius": 0.0456,
+      "neck_outer_radius": 0.0547,
+      "chin_y_local": 0.048,
       "cranium_center_gltf": [
         -0.0018,
         0.258,
@@ -846,9 +868,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.002,
-        0.0029,
-        0.0103
+        -0.0006,
+        -0.0214,
+        0.0071
       ],
       "rotation_deg": [
         0.0,
@@ -861,11 +883,13 @@
         0.94
       ],
       "head_skin_tint": [
-        1.0127,
-        1.059,
-        1.0231
+        1.0202,
+        1.0664,
+        1.0308
       ],
-      "raw_neck_radius_ratio": 1.1089
+      "raw_neck_radius_ratio": 0.5911,
+      "clavicle_to_chin_cm": 6.1,
+      "seat_drop_m": 0.0223
     },
     "body_female_agile__head_female_02_soft": {
       "body_id": "body_female_agile",
@@ -873,9 +897,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.002,
-        0.0029,
-        0.0103
+        -0.0006,
+        -0.0214,
+        0.0071
       ],
       "rotation_deg": [
         0.0,
@@ -888,11 +912,13 @@
         0.94
       ],
       "head_skin_tint": [
-        0.996,
-        1.0472,
-        0.9977
+        1.0034,
+        1.0545,
+        1.0051
       ],
-      "raw_neck_radius_ratio": 1.1146
+      "raw_neck_radius_ratio": 0.5943,
+      "clavicle_to_chin_cm": 6.1,
+      "seat_drop_m": 0.0223
     },
     "body_female_agile__head_female_03_sharp": {
       "body_id": "body_female_agile",
@@ -900,9 +926,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.002,
-        0.0029,
-        0.0103
+        -0.0006,
+        -0.019,
+        0.0071
       ],
       "rotation_deg": [
         0.0,
@@ -910,16 +936,18 @@
         0.0
       ],
       "scale": [
-        1.032,
-        1.008,
-        1.032
+        1.0795,
+        1.0199,
+        1.0795
       ],
       "head_skin_tint": [
-        1.1609,
-        1.1218,
-        1.0593
+        1.1696,
+        1.1297,
+        1.0672
       ],
-      "raw_neck_radius_ratio": 0.8481
+      "raw_neck_radius_ratio": 0.4453,
+      "clavicle_to_chin_cm": 6.1,
+      "seat_drop_m": 0.0199
     },
     "body_female_agile__head_female_04_mature": {
       "body_id": "body_female_agile",
@@ -927,9 +955,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.002,
-        0.0029,
-        0.0103
+        -0.0006,
+        -0.0174,
+        0.0071
       ],
       "rotation_deg": [
         0.0,
@@ -942,11 +970,13 @@
         0.94
       ],
       "head_skin_tint": [
-        1.1367,
-        1.1582,
-        1.1532
+        1.1452,
+        1.1664,
+        1.1619
       ],
-      "raw_neck_radius_ratio": 1.1576
+      "raw_neck_radius_ratio": 0.6228,
+      "clavicle_to_chin_cm": 6.1,
+      "seat_drop_m": 0.0183
     },
     "body_female_agile__head_female_05_cute": {
       "body_id": "body_female_agile",
@@ -954,9 +984,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.002,
-        0.0029,
-        0.0103
+        -0.0006,
+        -0.0194,
+        0.0071
       ],
       "rotation_deg": [
         0.0,
@@ -969,11 +999,13 @@
         0.94
       ],
       "head_skin_tint": [
-        1.0959,
-        1.1418,
-        1.1441
+        1.1041,
+        1.1498,
+        1.1527
       ],
-      "raw_neck_radius_ratio": 1.1977
+      "raw_neck_radius_ratio": 0.6387,
+      "clavicle_to_chin_cm": 6.1,
+      "seat_drop_m": 0.0203
     },
     "body_female_agile__head_male_01_standard": {
       "body_id": "body_female_agile",
@@ -981,9 +1013,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.002,
-        0.0029,
-        0.0103
+        -0.0006,
+        -0.0149,
+        0.0071
       ],
       "rotation_deg": [
         0.0,
@@ -996,11 +1028,13 @@
         0.89
       ],
       "head_skin_tint": [
-        1.0289,
-        1.0905,
-        1.1392
+        1.0365,
+        1.0981,
+        1.1478
       ],
-      "raw_neck_radius_ratio": 1.3152
+      "raw_neck_radius_ratio": 0.7084,
+      "clavicle_to_chin_cm": 6.1,
+      "seat_drop_m": 0.0158
     },
     "body_female_agile__head_male_02_sharp": {
       "body_id": "body_female_agile",
@@ -1008,9 +1042,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.002,
-        0.0029,
-        0.0103
+        -0.0006,
+        -0.0227,
+        0.0071
       ],
       "rotation_deg": [
         0.0,
@@ -1023,11 +1057,13 @@
         0.89
       ],
       "head_skin_tint": [
-        1.0494,
-        1.0687,
-        1.0441
+        1.0572,
+        1.0762,
+        1.0519
       ],
-      "raw_neck_radius_ratio": 1.1232
+      "raw_neck_radius_ratio": 0.5975,
+      "clavicle_to_chin_cm": 6.1,
+      "seat_drop_m": 0.0236
     },
     "body_female_agile__head_male_03_broad": {
       "body_id": "body_female_agile",
@@ -1035,9 +1071,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.002,
-        -0.0011,
-        0.0103
+        -0.0006,
+        -0.0227,
+        0.0071
       ],
       "rotation_deg": [
         0.0,
@@ -1050,11 +1086,13 @@
         0.89
       ],
       "head_skin_tint": [
-        1.0527,
-        1.152,
+        1.0605,
+        1.1601,
         1.2
       ],
-      "raw_neck_radius_ratio": 1.2321
+      "raw_neck_radius_ratio": 0.6577,
+      "clavicle_to_chin_cm": 6.1,
+      "seat_drop_m": 0.0236
     },
     "body_female_agile__head_male_04_mature": {
       "body_id": "body_female_agile",
@@ -1062,9 +1100,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.002,
-        0.0029,
-        0.0103
+        -0.0006,
+        -0.0227,
+        0.0071
       ],
       "rotation_deg": [
         0.0,
@@ -1077,11 +1115,13 @@
         0.89
       ],
       "head_skin_tint": [
-        1.1507,
+        1.1593,
         1.2,
         1.2
       ],
-      "raw_neck_radius_ratio": 1.3438
+      "raw_neck_radius_ratio": 0.7163,
+      "clavicle_to_chin_cm": 6.1,
+      "seat_drop_m": 0.0236
     },
     "body_female_agile__head_male_05_youth": {
       "body_id": "body_female_agile",
@@ -1089,9 +1129,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.002,
-        0.0029,
-        0.0103
+        -0.0006,
+        -0.0208,
+        0.0071
       ],
       "rotation_deg": [
         0.0,
@@ -1104,11 +1144,13 @@
         0.89
       ],
       "head_skin_tint": [
-        1.169,
-        1.18,
-        1.1762
+        1.1778,
+        1.1883,
+        1.1851
       ],
-      "raw_neck_radius_ratio": 1.3324
+      "raw_neck_radius_ratio": 0.7227,
+      "clavicle_to_chin_cm": 6.1,
+      "seat_drop_m": 0.0217
     },
     "body_female_balanced__head_female_01_standard": {
       "body_id": "body_female_balanced",
@@ -1116,9 +1158,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.0026,
-        -0.0013,
-        0.0004
+        -0.0003,
+        -0.0266,
+        -0.002
       ],
       "rotation_deg": [
         0.0,
@@ -1131,11 +1173,13 @@
         0.94
       ],
       "head_skin_tint": [
-        0.9917,
-        0.98,
-        0.8998
+        0.9943,
+        0.976,
+        0.8965
       ],
-      "raw_neck_radius_ratio": 1.0104
+      "raw_neck_radius_ratio": 0.4393,
+      "clavicle_to_chin_cm": 6.2,
+      "seat_drop_m": 0.0213
     },
     "body_female_balanced__head_female_02_soft": {
       "body_id": "body_female_balanced",
@@ -1143,9 +1187,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.0026,
-        -0.0013,
-        0.0004
+        -0.0003,
+        -0.0266,
+        -0.002
       ],
       "rotation_deg": [
         0.0,
@@ -1158,11 +1202,13 @@
         0.94
       ],
       "head_skin_tint": [
-        0.9754,
-        0.9693,
-        0.8777
+        0.978,
+        0.9653,
+        0.8745
       ],
-      "raw_neck_radius_ratio": 1.0157
+      "raw_neck_radius_ratio": 0.4417,
+      "clavicle_to_chin_cm": 6.2,
+      "seat_drop_m": 0.0213
     },
     "body_female_balanced__head_female_03_sharp": {
       "body_id": "body_female_balanced",
@@ -1170,9 +1216,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.0026,
-        -0.0013,
-        0.0004
+        -0.0003,
+        -0.0246,
+        -0.002
       ],
       "rotation_deg": [
         0.0,
@@ -1180,16 +1226,18 @@
         0.0
       ],
       "scale": [
-        1.0884,
-        1.0221,
-        1.0884
+        1.12,
+        1.03,
+        1.12
       ],
       "head_skin_tint": [
-        1.1365,
-        1.0377,
-        0.9311
+        1.1395,
+        1.0334,
+        0.9277
       ],
-      "raw_neck_radius_ratio": 0.7728
+      "raw_neck_radius_ratio": 0.331,
+      "clavicle_to_chin_cm": 6.2,
+      "seat_drop_m": 0.0193
     },
     "body_female_balanced__head_female_04_mature": {
       "body_id": "body_female_balanced",
@@ -1197,9 +1245,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.0026,
-        -0.0013,
-        0.0004
+        -0.0003,
+        -0.0226,
+        -0.002
       ],
       "rotation_deg": [
         0.0,
@@ -1212,11 +1260,13 @@
         0.94
       ],
       "head_skin_tint": [
-        1.1129,
-        1.0711,
-        1.0124
+        1.1159,
+        1.0667,
+        1.0087
       ],
-      "raw_neck_radius_ratio": 1.0548
+      "raw_neck_radius_ratio": 0.4629,
+      "clavicle_to_chin_cm": 6.2,
+      "seat_drop_m": 0.0173
     },
     "body_female_balanced__head_female_05_cute": {
       "body_id": "body_female_balanced",
@@ -1224,9 +1274,270 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.0026,
-        -0.0013,
-        0.0004
+        -0.0003,
+        -0.025,
+        -0.002
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        0.972,
+        0.993,
+        0.972
+      ],
+      "head_skin_tint": [
+        1.0759,
+        1.0517,
+        1.0008
+      ],
+      "raw_neck_radius_ratio": 0.4747,
+      "clavicle_to_chin_cm": 6.2,
+      "seat_drop_m": 0.0197
+    },
+    "body_female_balanced__head_male_01_standard": {
+      "body_id": "body_female_balanced",
+      "head_id": "head_male_01_standard",
+      "socket_bone": "mixamorig_Neck",
+      "socket_bone_def_alias": "DEF-neck",
+      "position": [
+        -0.0003,
+        -0.0201,
+        -0.002
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        0.89,
+        0.9725,
+        0.89
+      ],
+      "head_skin_tint": [
+        1.0102,
+        1.0048,
+        0.9966
+      ],
+      "raw_neck_radius_ratio": 0.5265,
+      "clavicle_to_chin_cm": 6.2,
+      "seat_drop_m": 0.0148
+    },
+    "body_female_balanced__head_male_02_sharp": {
+      "body_id": "body_female_balanced",
+      "head_id": "head_male_02_sharp",
+      "socket_bone": "mixamorig_Neck",
+      "socket_bone_def_alias": "DEF-neck",
+      "position": [
+        -0.0003,
+        -0.0279,
+        -0.002
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        0.89,
+        0.9725,
+        0.89
+      ],
+      "head_skin_tint": [
+        1.0303,
+        0.9849,
+        0.9146
+      ],
+      "raw_neck_radius_ratio": 0.4441,
+      "clavicle_to_chin_cm": 6.2,
+      "seat_drop_m": 0.0226
+    },
+    "body_female_balanced__head_male_03_broad": {
+      "body_id": "body_female_balanced",
+      "head_id": "head_male_03_broad",
+      "socket_bone": "mixamorig_Neck",
+      "socket_bone_def_alias": "DEF-neck",
+      "position": [
+        -0.0003,
+        -0.0279,
+        -0.002
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        0.89,
+        0.9725,
+        0.89
+      ],
+      "head_skin_tint": [
+        1.0335,
+        1.061,
+        1.071
+      ],
+      "raw_neck_radius_ratio": 0.4888,
+      "clavicle_to_chin_cm": 6.2,
+      "seat_drop_m": 0.0226
+    },
+    "body_female_balanced__head_male_04_mature": {
+      "body_id": "body_female_balanced",
+      "head_id": "head_male_04_mature",
+      "socket_bone": "mixamorig_Neck",
+      "socket_bone_def_alias": "DEF-neck",
+      "position": [
+        -0.0003,
+        -0.0279,
+        -0.002
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        0.89,
+        0.9725,
+        0.89
+      ],
+      "head_skin_tint": [
+        1.1296,
+        1.1281,
+        1.0977
+      ],
+      "raw_neck_radius_ratio": 0.5324,
+      "clavicle_to_chin_cm": 6.2,
+      "seat_drop_m": 0.0226
+    },
+    "body_female_balanced__head_male_05_youth": {
+      "body_id": "body_female_balanced",
+      "head_id": "head_male_05_youth",
+      "socket_bone": "mixamorig_Neck",
+      "socket_bone_def_alias": "DEF-neck",
+      "position": [
+        -0.0003,
+        -0.026,
+        -0.002
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        0.89,
+        0.9725,
+        0.89
+      ],
+      "head_skin_tint": [
+        1.1475,
+        1.0866,
+        1.0286
+      ],
+      "raw_neck_radius_ratio": 0.5371,
+      "clavicle_to_chin_cm": 6.2,
+      "seat_drop_m": 0.0207
+    },
+    "body_female_heavy__head_female_01_standard": {
+      "body_id": "body_female_heavy",
+      "head_id": "head_female_01_standard",
+      "socket_bone": "mixamorig_Neck",
+      "socket_bone_def_alias": "DEF-neck",
+      "position": [
+        0.0019,
+        0.0094,
+        0.0142
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        0.94,
+        0.985,
+        0.94
+      ],
+      "head_skin_tint": [
+        1.0068,
+        0.9992,
+        0.9173
+      ],
+      "raw_neck_radius_ratio": 0.3207,
+      "clavicle_to_chin_cm": 6.0,
+      "seat_drop_m": 0.0193
+    },
+    "body_female_heavy__head_female_02_soft": {
+      "body_id": "body_female_heavy",
+      "head_id": "head_female_02_soft",
+      "socket_bone": "mixamorig_Neck",
+      "socket_bone_def_alias": "DEF-neck",
+      "position": [
+        0.0019,
+        0.0094,
+        0.0142
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        0.94,
+        0.985,
+        0.94
+      ],
+      "head_skin_tint": [
+        0.9902,
+        0.9882,
+        0.8947
+      ],
+      "raw_neck_radius_ratio": 0.3224,
+      "clavicle_to_chin_cm": 6.0,
+      "seat_drop_m": 0.0193
+    },
+    "body_female_heavy__head_female_03_sharp": {
+      "body_id": "body_female_heavy",
+      "head_id": "head_female_03_sharp",
+      "socket_bone": "mixamorig_Neck",
+      "socket_bone_def_alias": "DEF-neck",
+      "position": [
+        0.0019,
+        0.0114,
+        0.0142
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.12,
+        1.03,
+        1.12
+      ],
+      "head_skin_tint": [
+        1.154,
+        1.0581,
+        0.9492
+      ],
+      "raw_neck_radius_ratio": 0.2416,
+      "clavicle_to_chin_cm": 6.0,
+      "seat_drop_m": 0.0173
+    },
+    "body_female_heavy__head_female_04_mature": {
+      "body_id": "body_female_heavy",
+      "head_id": "head_female_04_mature",
+      "socket_bone": "mixamorig_Neck",
+      "socket_bone_def_alias": "DEF-neck",
+      "position": [
+        0.0019,
+        0.0132,
+        0.0142
       ],
       "rotation_deg": [
         0.0,
@@ -1239,254 +1550,13 @@
         0.9531
       ],
       "head_skin_tint": [
-        1.073,
-        1.056,
-        1.0046
-      ],
-      "raw_neck_radius_ratio": 1.0914
-    },
-    "body_female_balanced__head_male_01_standard": {
-      "body_id": "body_female_balanced",
-      "head_id": "head_male_01_standard",
-      "socket_bone": "mixamorig_Neck",
-      "socket_bone_def_alias": "DEF-neck",
-      "position": [
-        -0.0026,
-        -0.0013,
-        0.0004
-      ],
-      "rotation_deg": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "scale": [
-        0.89,
-        0.9725,
-        0.89
-      ],
-      "head_skin_tint": [
-        1.0075,
-        1.009,
-        1.0003
-      ],
-      "raw_neck_radius_ratio": 1.1984
-    },
-    "body_female_balanced__head_male_02_sharp": {
-      "body_id": "body_female_balanced",
-      "head_id": "head_male_02_sharp",
-      "socket_bone": "mixamorig_Neck",
-      "socket_bone_def_alias": "DEF-neck",
-      "position": [
-        -0.0026,
-        -0.0013,
-        0.0004
-      ],
-      "rotation_deg": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "scale": [
-        0.89,
-        0.9725,
-        0.89
-      ],
-      "head_skin_tint": [
-        1.0275,
-        0.989,
-        0.918
-      ],
-      "raw_neck_radius_ratio": 1.0235
-    },
-    "body_female_balanced__head_male_03_broad": {
-      "body_id": "body_female_balanced",
-      "head_id": "head_male_03_broad",
-      "socket_bone": "mixamorig_Neck",
-      "socket_bone_def_alias": "DEF-neck",
-      "position": [
-        -0.0026,
-        -0.0053,
-        0.0004
-      ],
-      "rotation_deg": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "scale": [
-        0.89,
-        0.9725,
-        0.89
-      ],
-      "head_skin_tint": [
-        1.0308,
-        1.0654,
-        1.075
-      ],
-      "raw_neck_radius_ratio": 1.1227
-    },
-    "body_female_balanced__head_male_04_mature": {
-      "body_id": "body_female_balanced",
-      "head_id": "head_male_04_mature",
-      "socket_bone": "mixamorig_Neck",
-      "socket_bone_def_alias": "DEF-neck",
-      "position": [
-        -0.0026,
-        -0.0013,
-        0.0004
-      ],
-      "rotation_deg": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "scale": [
-        0.89,
-        0.9725,
-        0.89
-      ],
-      "head_skin_tint": [
-        1.1265,
-        1.1328,
-        1.1018
-      ],
-      "raw_neck_radius_ratio": 1.2245
-    },
-    "body_female_balanced__head_male_05_youth": {
-      "body_id": "body_female_balanced",
-      "head_id": "head_male_05_youth",
-      "socket_bone": "mixamorig_Neck",
-      "socket_bone_def_alias": "DEF-neck",
-      "position": [
-        -0.0026,
-        -0.0013,
-        0.0004
-      ],
-      "rotation_deg": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "scale": [
-        0.89,
-        0.9725,
-        0.89
-      ],
-      "head_skin_tint": [
-        1.1444,
-        1.0911,
+        1.13,
+        1.0923,
         1.0324
       ],
-      "raw_neck_radius_ratio": 1.2141
-    },
-    "body_female_heavy__head_female_01_standard": {
-      "body_id": "body_female_heavy",
-      "head_id": "head_female_01_standard",
-      "socket_bone": "mixamorig_Neck",
-      "socket_bone_def_alias": "DEF-neck",
-      "position": [
-        -0.0017,
-        0.0307,
-        0.0207
-      ],
-      "rotation_deg": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "scale": [
-        0.94,
-        0.985,
-        0.94
-      ],
-      "head_skin_tint": [
-        0.9981,
-        1.0035,
-        0.9347
-      ],
-      "raw_neck_radius_ratio": 0.86
-    },
-    "body_female_heavy__head_female_02_soft": {
-      "body_id": "body_female_heavy",
-      "head_id": "head_female_02_soft",
-      "socket_bone": "mixamorig_Neck",
-      "socket_bone_def_alias": "DEF-neck",
-      "position": [
-        -0.0017,
-        0.0307,
-        0.0207
-      ],
-      "rotation_deg": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "scale": [
-        0.94,
-        0.985,
-        0.94
-      ],
-      "head_skin_tint": [
-        0.9817,
-        0.9924,
-        0.9117
-      ],
-      "raw_neck_radius_ratio": 0.8644
-    },
-    "body_female_heavy__head_female_03_sharp": {
-      "body_id": "body_female_heavy",
-      "head_id": "head_female_03_sharp",
-      "socket_bone": "mixamorig_Neck",
-      "socket_bone_def_alias": "DEF-neck",
-      "position": [
-        -0.0017,
-        0.0307,
-        0.0207
-      ],
-      "rotation_deg": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "scale": [
-        1.12,
-        1.03,
-        1.12
-      ],
-      "head_skin_tint": [
-        1.1439,
-        1.0627,
-        0.9674
-      ],
-      "raw_neck_radius_ratio": 0.6578
-    },
-    "body_female_heavy__head_female_04_mature": {
-      "body_id": "body_female_heavy",
-      "head_id": "head_female_04_mature",
-      "socket_bone": "mixamorig_Neck",
-      "socket_bone_def_alias": "DEF-neck",
-      "position": [
-        -0.0017,
-        0.0307,
-        0.0207
-      ],
-      "rotation_deg": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "scale": [
-        0.9556,
-        0.9889,
-        0.9556
-      ],
-      "head_skin_tint": [
-        1.1201,
-        1.097,
-        1.0523
-      ],
-      "raw_neck_radius_ratio": 0.8978
+      "raw_neck_radius_ratio": 0.3379,
+      "clavicle_to_chin_cm": 6.0,
+      "seat_drop_m": 0.0155
     },
     "body_female_heavy__head_female_05_cute": {
       "body_id": "body_female_heavy",
@@ -1494,9 +1564,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.0017,
-        0.0307,
-        0.0207
+        0.0019,
+        0.0106,
+        0.0142
       ],
       "rotation_deg": [
         0.0,
@@ -1504,16 +1574,18 @@
         0.0
       ],
       "scale": [
-        0.9897,
-        0.9974,
-        0.9897
+        1.0076,
+        1.0019,
+        1.0076
       ],
       "head_skin_tint": [
-        1.08,
-        1.0815,
-        1.0441
+        1.0895,
+        1.0769,
+        1.0243
       ],
-      "raw_neck_radius_ratio": 0.9289
+      "raw_neck_radius_ratio": 0.3465,
+      "clavicle_to_chin_cm": 6.0,
+      "seat_drop_m": 0.0181
     },
     "body_female_heavy__head_male_01_standard": {
       "body_id": "body_female_heavy",
@@ -1521,9 +1593,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.0017,
-        0.0307,
-        0.0207
+        0.0019,
+        0.0159,
+        0.0142
       ],
       "rotation_deg": [
         0.0,
@@ -1536,11 +1608,13 @@
         0.89
       ],
       "head_skin_tint": [
-        1.014,
-        1.0332,
-        1.0397
+        1.0229,
+        1.0288,
+        1.02
       ],
-      "raw_neck_radius_ratio": 1.02
+      "raw_neck_radius_ratio": 0.3844,
+      "clavicle_to_chin_cm": 6.0,
+      "seat_drop_m": 0.0128
     },
     "body_female_heavy__head_male_02_sharp": {
       "body_id": "body_female_heavy",
@@ -1548,9 +1622,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.0017,
-        0.0307,
-        0.0207
+        0.0019,
+        0.0079,
+        0.0142
       ],
       "rotation_deg": [
         0.0,
@@ -1558,16 +1632,18 @@
         0.0
       ],
       "scale": [
-        0.8931,
-        0.9733,
-        0.8931
+        0.9025,
+        0.9756,
+        0.9025
       ],
       "head_skin_tint": [
-        1.0342,
-        1.0127,
-        0.9537
+        1.0432,
+        1.0084,
+        0.9358
       ],
-      "raw_neck_radius_ratio": 0.8711
+      "raw_neck_radius_ratio": 0.3242,
+      "clavicle_to_chin_cm": 6.0,
+      "seat_drop_m": 0.0208
     },
     "body_female_heavy__head_male_03_broad": {
       "body_id": "body_female_heavy",
@@ -1575,9 +1651,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.0017,
-        0.0267,
-        0.0207
+        0.0019,
+        0.008,
+        0.0142
       ],
       "rotation_deg": [
         0.0,
@@ -1585,16 +1661,18 @@
         0.0
       ],
       "scale": [
-        0.8946,
-        0.9736,
-        0.8946
+        0.8994,
+        0.9749,
+        0.8994
       ],
       "head_skin_tint": [
-        1.0375,
-        1.0912,
-        1.1176
+        1.0466,
+        1.0865,
+        1.0963
       ],
-      "raw_neck_radius_ratio": 0.9556
+      "raw_neck_radius_ratio": 0.3568,
+      "clavicle_to_chin_cm": 6.0,
+      "seat_drop_m": 0.0207
     },
     "body_female_heavy__head_male_04_mature": {
       "body_id": "body_female_heavy",
@@ -1602,9 +1680,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.0017,
-        0.0307,
-        0.0207
+        0.0019,
+        0.0081,
+        0.0142
       ],
       "rotation_deg": [
         0.0,
@@ -1617,11 +1695,13 @@
         0.89
       ],
       "head_skin_tint": [
-        1.1339,
-        1.1603,
-        1.1455
+        1.1439,
+        1.1553,
+        1.1237
       ],
-      "raw_neck_radius_ratio": 1.0422
+      "raw_neck_radius_ratio": 0.3887,
+      "clavicle_to_chin_cm": 6.0,
+      "seat_drop_m": 0.0206
     },
     "body_female_heavy__head_male_05_youth": {
       "body_id": "body_female_heavy",
@@ -1629,9 +1709,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.0017,
-        0.0307,
-        0.0207
+        0.0019,
+        0.01,
+        0.0142
       ],
       "rotation_deg": [
         0.0,
@@ -1644,11 +1724,13 @@
         0.89
       ],
       "head_skin_tint": [
-        1.1519,
-        1.1175,
-        1.0731
+        1.1621,
+        1.1127,
+        1.0528
       ],
-      "raw_neck_radius_ratio": 1.0333
+      "raw_neck_radius_ratio": 0.3921,
+      "clavicle_to_chin_cm": 6.0,
+      "seat_drop_m": 0.0187
     },
     "body_male_agile__head_female_01_standard": {
       "body_id": "body_male_agile",
@@ -1656,9 +1738,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.0025,
-        0.0006,
-        0.0158
+        -0.0009,
+        -0.0349,
+        0.0132
       ],
       "rotation_deg": [
         0.0,
@@ -1666,16 +1748,18 @@
         0.0
       ],
       "scale": [
-        0.9389,
-        0.9847,
-        0.9389
+        0.9564,
+        0.9891,
+        0.9564
       ],
       "head_skin_tint": [
-        0.9761,
-        0.9956,
-        0.9223
+        0.9872,
+        1.0078,
+        0.9361
       ],
-      "raw_neck_radius_ratio": 0.9393
+      "raw_neck_radius_ratio": 0.3447,
+      "clavicle_to_chin_cm": 6.5,
+      "seat_drop_m": 0.0185
     },
     "body_male_agile__head_female_02_soft": {
       "body_id": "body_male_agile",
@@ -1683,9 +1767,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.0025,
-        0.0006,
-        0.0158
+        -0.0009,
+        -0.0349,
+        0.0132
       ],
       "rotation_deg": [
         0.0,
@@ -1693,16 +1777,18 @@
         0.0
       ],
       "scale": [
-        0.9469,
-        0.9867,
-        0.9469
+        0.9547,
+        0.9887,
+        0.9547
       ],
       "head_skin_tint": [
-        0.9601,
-        0.9846,
-        0.8996
+        0.971,
+        0.9967,
+        0.913
       ],
-      "raw_neck_radius_ratio": 0.9442
+      "raw_neck_radius_ratio": 0.3466,
+      "clavicle_to_chin_cm": 6.5,
+      "seat_drop_m": 0.0185
     },
     "body_male_agile__head_female_03_sharp": {
       "body_id": "body_male_agile",
@@ -1710,9 +1796,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.0025,
-        0.0006,
-        0.0158
+        -0.0009,
+        -0.0327,
+        0.0132
       ],
       "rotation_deg": [
         0.0,
@@ -1725,11 +1811,13 @@
         1.12
       ],
       "head_skin_tint": [
-        1.1183,
-        1.0543,
-        0.9545
+        1.1313,
+        1.0673,
+        0.9688
       ],
-      "raw_neck_radius_ratio": 0.7184
+      "raw_neck_radius_ratio": 0.2597,
+      "clavicle_to_chin_cm": 6.5,
+      "seat_drop_m": 0.0163
     },
     "body_male_agile__head_female_04_mature": {
       "body_id": "body_male_agile",
@@ -1737,9 +1825,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.0025,
-        0.0006,
-        0.0158
+        -0.0009,
+        -0.0314,
+        0.0132
       ],
       "rotation_deg": [
         0.0,
@@ -1747,16 +1835,18 @@
         0.0
       ],
       "scale": [
-        0.9969,
-        0.9992,
-        0.9969
+        0.9986,
+        0.9996,
+        0.9986
       ],
       "head_skin_tint": [
-        1.0951,
-        1.0883,
-        1.0382
+        1.1078,
+        1.1017,
+        1.0538
       ],
-      "raw_neck_radius_ratio": 0.9806
+      "raw_neck_radius_ratio": 0.3632,
+      "clavicle_to_chin_cm": 6.5,
+      "seat_drop_m": 0.015
     },
     "body_male_agile__head_female_05_cute": {
       "body_id": "body_male_agile",
@@ -1764,9 +1854,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.0025,
-        0.0006,
-        0.0158
+        -0.0009,
+        -0.034,
+        0.0132
       ],
       "rotation_deg": [
         0.0,
@@ -1774,16 +1864,18 @@
         0.0
       ],
       "scale": [
-        1.031,
-        1.0078,
-        1.031
+        1.0535,
+        1.0134,
+        1.0535
       ],
       "head_skin_tint": [
-        1.056,
-        1.0729,
-        1.0301
+        1.0681,
+        1.0862,
+        1.0456
       ],
-      "raw_neck_radius_ratio": 1.0146
+      "raw_neck_radius_ratio": 0.3725,
+      "clavicle_to_chin_cm": 6.5,
+      "seat_drop_m": 0.0176
     },
     "body_male_agile__head_male_01_standard": {
       "body_id": "body_male_agile",
@@ -1791,9 +1883,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.0025,
-        0.0056,
-        0.0158
+        -0.0009,
+        -0.0288,
+        0.0132
       ],
       "rotation_deg": [
         0.0,
@@ -1806,11 +1898,13 @@
         0.94
       ],
       "head_skin_tint": [
-        0.9916,
-        1.025,
-        1.0257
+        1.003,
+        1.0376,
+        1.0412
       ],
-      "raw_neck_radius_ratio": 1.1141
+      "raw_neck_radius_ratio": 0.4131,
+      "clavicle_to_chin_cm": 6.5,
+      "seat_drop_m": 0.0124
     },
     "body_male_agile__head_male_02_sharp": {
       "body_id": "body_male_agile",
@@ -1818,9 +1912,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.0025,
-        0.0056,
-        0.0158
+        -0.0009,
+        -0.0367,
+        0.0132
       ],
       "rotation_deg": [
         0.0,
@@ -1828,16 +1922,18 @@
         0.0
       ],
       "scale": [
-        0.94,
-        0.985,
-        0.94
+        0.9407,
+        0.9852,
+        0.9407
       ],
       "head_skin_tint": [
-        1.0113,
-        1.0047,
-        0.941
+        1.0229,
+        1.017,
+        0.9551
       ],
-      "raw_neck_radius_ratio": 0.9515
+      "raw_neck_radius_ratio": 0.3484,
+      "clavicle_to_chin_cm": 6.5,
+      "seat_drop_m": 0.0203
     },
     "body_male_agile__head_male_03_broad": {
       "body_id": "body_male_agile",
@@ -1845,9 +1941,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.0025,
-        0.0016,
-        0.0158
+        -0.0009,
+        -0.0367,
+        0.0132
       ],
       "rotation_deg": [
         0.0,
@@ -1860,11 +1956,13 @@
         0.94
       ],
       "head_skin_tint": [
-        1.0145,
-        1.0825,
-        1.1025
+        1.0261,
+        1.0958,
+        1.1193
       ],
-      "raw_neck_radius_ratio": 1.0437
+      "raw_neck_radius_ratio": 0.3835,
+      "clavicle_to_chin_cm": 6.5,
+      "seat_drop_m": 0.0203
     },
     "body_male_agile__head_male_04_mature": {
       "body_id": "body_male_agile",
@@ -1872,9 +1970,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.0025,
-        0.0056,
-        0.0158
+        -0.0009,
+        -0.0367,
+        0.0132
       ],
       "rotation_deg": [
         0.0,
@@ -1887,11 +1985,13 @@
         0.94
       ],
       "head_skin_tint": [
-        1.1085,
-        1.1511,
-        1.13
+        1.1214,
+        1.1654,
+        1.1472
       ],
-      "raw_neck_radius_ratio": 1.1383
+      "raw_neck_radius_ratio": 0.4177,
+      "clavicle_to_chin_cm": 6.5,
+      "seat_drop_m": 0.0203
     },
     "body_male_agile__head_male_05_youth": {
       "body_id": "body_male_agile",
@@ -1899,9 +1999,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.0025,
-        0.0056,
-        0.0158
+        -0.0009,
+        -0.0347,
+        0.0132
       ],
       "rotation_deg": [
         0.0,
@@ -1914,11 +2014,13 @@
         0.94
       ],
       "head_skin_tint": [
-        1.1261,
-        1.1086,
-        1.0587
+        1.1392,
+        1.1223,
+        1.0747
       ],
-      "raw_neck_radius_ratio": 1.1286
+      "raw_neck_radius_ratio": 0.4214,
+      "clavicle_to_chin_cm": 6.5,
+      "seat_drop_m": 0.0183
     },
     "body_male_balanced__head_female_01_standard": {
       "body_id": "body_male_balanced",
@@ -1926,9 +2028,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        0.0002,
-        0.0325,
-        0.0198
+        0.0001,
+        -0.0104,
+        0.0147
       ],
       "rotation_deg": [
         0.0,
@@ -1936,16 +2038,18 @@
         0.0
       ],
       "scale": [
-        0.9686,
-        0.9922,
-        0.9686
+        0.9924,
+        0.9981,
+        0.9924
       ],
       "head_skin_tint": [
-        0.9748,
-        0.959,
-        0.835
+        0.9802,
+        0.9625,
+        0.8436
       ],
-      "raw_neck_radius_ratio": 0.8795
+      "raw_neck_radius_ratio": 0.2122,
+      "clavicle_to_chin_cm": 6.4,
+      "seat_drop_m": 0.0199
     },
     "body_male_balanced__head_female_02_soft": {
       "body_id": "body_male_balanced",
@@ -1953,9 +2057,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        0.0002,
-        0.0325,
-        0.0198
+        0.0001,
+        -0.0104,
+        0.0147
       ],
       "rotation_deg": [
         0.0,
@@ -1963,16 +2067,18 @@
         0.0
       ],
       "scale": [
-        0.977,
-        0.9942,
-        0.977
+        0.9906,
+        0.9977,
+        0.9906
       ],
       "head_skin_tint": [
-        0.9588,
-        0.9485,
-        0.82
+        0.9642,
+        0.952,
+        0.8231
       ],
-      "raw_neck_radius_ratio": 0.8841
+      "raw_neck_radius_ratio": 0.2133,
+      "clavicle_to_chin_cm": 6.4,
+      "seat_drop_m": 0.0199
     },
     "body_male_balanced__head_female_03_sharp": {
       "body_id": "body_male_balanced",
@@ -1980,9 +2086,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        0.0002,
-        0.0325,
-        0.0198
+        0.0001,
+        -0.0078,
+        0.0147
       ],
       "rotation_deg": [
         0.0,
@@ -1995,11 +2101,13 @@
         1.12
       ],
       "head_skin_tint": [
-        1.1168,
-        1.0153,
-        0.8637
+        1.1232,
+        1.0191,
+        0.8727
       ],
-      "raw_neck_radius_ratio": 0.6727
+      "raw_neck_radius_ratio": 0.1598,
+      "clavicle_to_chin_cm": 6.4,
+      "seat_drop_m": 0.0173
     },
     "body_male_balanced__head_female_04_mature": {
       "body_id": "body_male_balanced",
@@ -2007,9 +2115,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        0.0002,
-        0.0325,
-        0.0198
+        0.0001,
+        -0.0069,
+        0.0147
       ],
       "rotation_deg": [
         0.0,
@@ -2017,16 +2125,18 @@
         0.0
       ],
       "scale": [
-        1.0287,
-        1.0072,
-        1.0287
+        1.0364,
+        1.0091,
+        1.0364
       ],
       "head_skin_tint": [
-        1.0936,
-        1.0479,
-        0.9385
+        1.0998,
+        1.0518,
+        0.9484
       ],
-      "raw_neck_radius_ratio": 0.9182
+      "raw_neck_radius_ratio": 0.2235,
+      "clavicle_to_chin_cm": 6.4,
+      "seat_drop_m": 0.0164
     },
     "body_male_balanced__head_female_05_cute": {
       "body_id": "body_male_balanced",
@@ -2034,9 +2144,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        0.0002,
-        0.0325,
-        0.0198
+        0.0001,
+        -0.0096,
+        0.0147
       ],
       "rotation_deg": [
         0.0,
@@ -2044,16 +2154,18 @@
         0.0
       ],
       "scale": [
-        1.0641,
-        1.016,
-        1.0641
+        1.0936,
+        1.0234,
+        1.0936
       ],
       "head_skin_tint": [
-        1.0545,
-        1.0332,
-        0.9312
+        1.0605,
+        1.037,
+        0.941
       ],
-      "raw_neck_radius_ratio": 0.95
+      "raw_neck_radius_ratio": 0.2292,
+      "clavicle_to_chin_cm": 6.4,
+      "seat_drop_m": 0.0191
     },
     "body_male_balanced__head_male_01_standard": {
       "body_id": "body_male_balanced",
@@ -2061,9 +2173,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        0.0002,
-        0.0375,
-        0.0198
+        0.0001,
+        -0.0039,
+        0.0147
       ],
       "rotation_deg": [
         0.0,
@@ -2071,16 +2183,18 @@
         0.0
       ],
       "scale": [
-        0.94,
-        0.985,
-        0.94
+        0.9437,
+        0.9859,
+        0.9437
       ],
       "head_skin_tint": [
-        0.9903,
-        0.9873,
-        0.9274
+        0.9959,
+        0.9909,
+        0.9371
       ],
-      "raw_neck_radius_ratio": 1.0432
+      "raw_neck_radius_ratio": 0.2543,
+      "clavicle_to_chin_cm": 6.4,
+      "seat_drop_m": 0.0134
     },
     "body_male_balanced__head_male_02_sharp": {
       "body_id": "body_male_balanced",
@@ -2088,9 +2202,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        0.0002,
-        0.0375,
-        0.0198
+        0.0001,
+        -0.0122,
+        0.0147
       ],
       "rotation_deg": [
         0.0,
@@ -2098,16 +2212,18 @@
         0.0
       ],
       "scale": [
-        0.957,
-        0.9892,
-        0.957
+        0.9777,
+        0.9944,
+        0.9777
       ],
       "head_skin_tint": [
-        1.0099,
-        0.9678,
-        0.8517
+        1.0156,
+        0.9713,
+        0.8605
       ],
-      "raw_neck_radius_ratio": 0.8909
+      "raw_neck_radius_ratio": 0.2144,
+      "clavicle_to_chin_cm": 6.4,
+      "seat_drop_m": 0.0217
     },
     "body_male_balanced__head_male_03_broad": {
       "body_id": "body_male_balanced",
@@ -2115,9 +2231,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        0.0002,
-        0.0335,
-        0.0198
+        0.0001,
+        -0.0122,
+        0.0147
       ],
       "rotation_deg": [
         0.0,
@@ -2125,16 +2241,18 @@
         0.0
       ],
       "scale": [
-        0.9586,
-        0.9897,
-        0.9586
+        0.9741,
+        0.9935,
+        0.9741
       ],
       "head_skin_tint": [
-        1.0131,
-        1.0424,
-        0.996
+        1.0188,
+        1.0462,
+        1.0066
       ],
-      "raw_neck_radius_ratio": 0.9773
+      "raw_neck_radius_ratio": 0.2361,
+      "clavicle_to_chin_cm": 6.4,
+      "seat_drop_m": 0.0217
     },
     "body_male_balanced__head_male_04_mature": {
       "body_id": "body_male_balanced",
@@ -2142,9 +2260,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        0.0002,
-        0.0375,
-        0.0198
+        0.0001,
+        -0.012,
+        0.0147
       ],
       "rotation_deg": [
         0.0,
@@ -2152,16 +2270,18 @@
         0.0
       ],
       "scale": [
-        0.94,
-        0.985,
-        0.94
+        0.9603,
+        0.9901,
+        0.9603
       ],
       "head_skin_tint": [
-        1.107,
-        1.1082,
-        1.0206
+        1.1133,
+        1.1123,
+        1.0314
       ],
-      "raw_neck_radius_ratio": 1.0659
+      "raw_neck_radius_ratio": 0.2571,
+      "clavicle_to_chin_cm": 6.4,
+      "seat_drop_m": 0.0215
     },
     "body_male_balanced__head_male_05_youth": {
       "body_id": "body_male_balanced",
@@ -2169,9 +2289,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        0.0002,
-        0.0375,
-        0.0198
+        0.0001,
+        -0.0098,
+        0.0147
       ],
       "rotation_deg": [
         0.0,
@@ -2184,11 +2304,13 @@
         0.94
       ],
       "head_skin_tint": [
-        1.1246,
-        1.0674,
-        0.9568
+        1.131,
+        1.0714,
+        0.9669
       ],
-      "raw_neck_radius_ratio": 1.0568
+      "raw_neck_radius_ratio": 0.2594,
+      "clavicle_to_chin_cm": 6.4,
+      "seat_drop_m": 0.0193
     },
     "body_male_heavy__head_female_01_standard": {
       "body_id": "body_male_heavy",
@@ -2196,9 +2318,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.0053,
-        0.0454,
-        0.0307
+        -0.0009,
+        -0.0076,
+        0.0113
       ],
       "rotation_deg": [
         0.0,
@@ -2206,16 +2328,18 @@
         0.0
       ],
       "scale": [
-        1.0981,
-        1.0245,
-        1.0981
+        1.0823,
+        1.0206,
+        1.0823
       ],
       "head_skin_tint": [
-        0.9201,
-        0.8403,
+        0.9332,
+        0.8533,
         0.82
       ],
-      "raw_neck_radius_ratio": 0.7075
+      "raw_neck_radius_ratio": 0.3119,
+      "clavicle_to_chin_cm": 5.3,
+      "seat_drop_m": 0.028
     },
     "body_male_heavy__head_female_02_soft": {
       "body_id": "body_male_heavy",
@@ -2223,9 +2347,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.0053,
-        0.0454,
-        0.0307
+        -0.0009,
+        -0.0076,
+        0.0113
       ],
       "rotation_deg": [
         0.0,
@@ -2233,16 +2357,18 @@
         0.0
       ],
       "scale": [
-        1.1077,
-        1.0269,
-        1.1077
+        1.0804,
+        1.0201,
+        1.0804
       ],
       "head_skin_tint": [
-        0.9051,
-        0.8312,
+        0.918,
+        0.844,
         0.82
       ],
-      "raw_neck_radius_ratio": 0.7112
+      "raw_neck_radius_ratio": 0.3135,
+      "clavicle_to_chin_cm": 5.3,
+      "seat_drop_m": 0.028
     },
     "body_male_heavy__head_female_03_sharp": {
       "body_id": "body_male_heavy",
@@ -2250,9 +2376,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.0053,
-        0.0454,
-        0.0307
+        -0.0009,
+        -0.0039,
+        0.0113
       ],
       "rotation_deg": [
         0.0,
@@ -2265,11 +2391,13 @@
         1.12
       ],
       "head_skin_tint": [
-        1.0533,
-        0.8888,
+        1.0685,
+        0.9026,
         0.82
       ],
-      "raw_neck_radius_ratio": 0.5411
+      "raw_neck_radius_ratio": 0.2349,
+      "clavicle_to_chin_cm": 5.3,
+      "seat_drop_m": 0.0243
     },
     "body_male_heavy__head_female_04_mature": {
       "body_id": "body_male_heavy",
@@ -2277,9 +2405,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.0053,
-        0.0454,
-        0.0307
+        -0.0009,
+        -0.0039,
+        0.0113
       ],
       "rotation_deg": [
         0.0,
@@ -2292,11 +2420,13 @@
         1.12
       ],
       "head_skin_tint": [
-        1.0316,
-        0.9169,
+        1.0464,
+        0.9312,
         0.82
       ],
-      "raw_neck_radius_ratio": 0.7386
+      "raw_neck_radius_ratio": 0.3286,
+      "clavicle_to_chin_cm": 5.3,
+      "seat_drop_m": 0.0243
     },
     "body_male_heavy__head_female_05_cute": {
       "body_id": "body_male_heavy",
@@ -2304,9 +2434,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.0053,
-        0.0454,
-        0.0307
+        -0.0009,
+        -0.006,
+        0.0113
       ],
       "rotation_deg": [
         0.0,
@@ -2319,11 +2449,13 @@
         1.12
       ],
       "head_skin_tint": [
-        0.9949,
-        0.9042,
+        1.0092,
+        0.9183,
         0.82
       ],
-      "raw_neck_radius_ratio": 0.7642
+      "raw_neck_radius_ratio": 0.337,
+      "clavicle_to_chin_cm": 5.3,
+      "seat_drop_m": 0.0264
     },
     "body_male_heavy__head_male_01_standard": {
       "body_id": "body_male_heavy",
@@ -2331,9 +2463,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.0053,
-        0.0504,
-        0.0307
+        -0.0009,
+        -0.0009,
+        0.0113
       ],
       "rotation_deg": [
         0.0,
@@ -2341,16 +2473,18 @@
         0.0
       ],
       "scale": [
-        1.0624,
-        1.0156,
-        1.0624
+        1.0327,
+        1.0082,
+        1.0327
       ],
       "head_skin_tint": [
-        0.9347,
-        0.8646,
+        0.948,
+        0.878,
         0.82
       ],
-      "raw_neck_radius_ratio": 0.8391
+      "raw_neck_radius_ratio": 0.3737,
+      "clavicle_to_chin_cm": 5.3,
+      "seat_drop_m": 0.0213
     },
     "body_male_heavy__head_male_02_sharp": {
       "body_id": "body_male_heavy",
@@ -2358,9 +2492,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.0053,
-        0.0504,
-        0.0307
+        -0.0009,
+        -0.0095,
+        0.0113
       ],
       "rotation_deg": [
         0.0,
@@ -2368,16 +2502,18 @@
         0.0
       ],
       "scale": [
-        1.0908,
-        1.0227,
-        1.0908
+        1.0702,
+        1.0176,
+        1.0702
       ],
       "head_skin_tint": [
-        0.9531,
-        0.8478,
+        0.9667,
+        0.8609,
         0.82
       ],
-      "raw_neck_radius_ratio": 0.7166
+      "raw_neck_radius_ratio": 0.3152,
+      "clavicle_to_chin_cm": 5.3,
+      "seat_drop_m": 0.0299
     },
     "body_male_heavy__head_male_03_broad": {
       "body_id": "body_male_heavy",
@@ -2385,9 +2521,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.0053,
-        0.0464,
-        0.0307
+        -0.0009,
+        -0.0094,
+        0.0113
       ],
       "rotation_deg": [
         0.0,
@@ -2395,16 +2531,18 @@
         0.0
       ],
       "scale": [
-        1.0927,
-        1.0232,
-        1.0927
+        1.0663,
+        1.0166,
+        1.0663
       ],
       "head_skin_tint": [
-        0.9561,
-        0.9121,
-        0.841
+        0.9697,
+        0.9263,
+        0.8594
       ],
-      "raw_neck_radius_ratio": 0.7861
+      "raw_neck_radius_ratio": 0.347,
+      "clavicle_to_chin_cm": 5.3,
+      "seat_drop_m": 0.0298
     },
     "body_male_heavy__head_male_04_mature": {
       "body_id": "body_male_heavy",
@@ -2412,9 +2550,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.0053,
-        0.0504,
-        0.0307
+        -0.0009,
+        -0.0092,
+        0.0113
       ],
       "rotation_deg": [
         0.0,
@@ -2422,16 +2560,18 @@
         0.0
       ],
       "scale": [
-        1.068,
-        1.017,
-        1.068
+        1.0511,
+        1.0128,
+        1.0511
       ],
       "head_skin_tint": [
-        1.0441,
-        0.9688,
-        0.8614
+        1.0592,
+        0.984,
+        0.8803
       ],
-      "raw_neck_radius_ratio": 0.8574
+      "raw_neck_radius_ratio": 0.3779,
+      "clavicle_to_chin_cm": 5.3,
+      "seat_drop_m": 0.0296
     },
     "body_male_heavy__head_male_05_youth": {
       "body_id": "body_male_heavy",
@@ -2439,9 +2579,9 @@
       "socket_bone": "mixamorig_Neck",
       "socket_bone_def_alias": "DEF-neck",
       "position": [
-        -0.0053,
-        0.0504,
-        0.0307
+        -0.0009,
+        -0.0066,
+        0.0113
       ],
       "rotation_deg": [
         0.0,
@@ -2449,16 +2589,18 @@
         0.0
       ],
       "scale": [
-        1.0053,
-        1.0013,
-        1.0053
+        0.9996,
+        0.9999,
+        0.9996
       ],
       "head_skin_tint": [
-        1.0606,
-        0.9337,
-        0.82
+        1.0759,
+        0.9483,
+        0.8262
       ],
-      "raw_neck_radius_ratio": 0.8501
+      "raw_neck_radius_ratio": 0.3813,
+      "clavicle_to_chin_cm": 5.3,
+      "seat_drop_m": 0.027
     }
   },
   "head_wig_pairs": {
