@@ -482,6 +482,14 @@ func _physics_process(delta: float) -> void:
 func _update_ai_brain(delta: float) -> void:
 	# Always reset momentary aim flag so AI never gets trapped in State.AIMING
 	_ai_aim_hold_active = false
+	# Release the Z lock that _execute_aimed_attack faked, once that aimed action is over.
+	# Players drop it every frame Z is up (player.gd / remote_player.gd set_aim_visual(false));
+	# without this the old target stayed "Z-locked" for later plain moves (bomb/bat throws,
+	# special aim points, cancel-flash facing, projectile homing, micro soft-lock).
+	# Kept while ATTACK (aimed move + its buffered aim cancel read it in active frames) and
+	# THROW_WINDUP/RECOVERY (no-MP fallback of an aimed cast can start an item throw).
+	if _aim_was_active and not (state in [State.ATTACK, State.THROW_WINDUP, State.THROW_RECOVERY]):
+		set_aim_visual(false)
 
 	if is_dead_or_respawning or state == State.DEAD:
 		ai_state = AIState.IDLE
