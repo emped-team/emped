@@ -300,19 +300,19 @@ static func _get_head_tuning(gender: String, head_id: String) -> Dictionary:
 			y_ratio = 0.564
 			x_span_ratio = 0.66
 		"head_female_01_standard":
-			y_ratio = 0.574
+			y_ratio = 0.484
 			x_span_ratio = 0.72
 		"head_female_02_soft":
-			y_ratio = 0.570
+			y_ratio = 0.480
 			x_span_ratio = 0.72
 		"head_female_03_sharp":
-			y_ratio = 0.576
+			y_ratio = 0.486
 			x_span_ratio = 0.71
 		"head_female_04_mature":
-			y_ratio = 0.574
+			y_ratio = 0.484
 			x_span_ratio = 0.70
 		"head_female_05_cute":
-			y_ratio = 0.566
+			y_ratio = 0.478
 			x_span_ratio = 0.73
 
 	return {
