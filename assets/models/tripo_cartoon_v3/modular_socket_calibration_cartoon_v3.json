@@ -273,43 +273,53 @@
   "wigs_ref": {
     "wig_01_spiky_short": {
       "id": "wig_01_spiky_short",
-      "path": "res://assets/models/tripo_v2/03_wigs/wig_01_spiky_short.glb"
+      "path": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_01_spiky_short.glb",
+      "triangles": 14755
     },
     "wig_02_bob_cut": {
       "id": "wig_02_bob_cut",
-      "path": "res://assets/models/tripo_v2/03_wigs/wig_02_bob_cut.glb"
+      "path": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_02_bob_cut.glb",
+      "triangles": 19423
     },
     "wig_03_high_ponytail": {
       "id": "wig_03_high_ponytail",
-      "path": "res://assets/models/tripo_v2/03_wigs/wig_03_high_ponytail.glb"
+      "path": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_03_high_ponytail.glb",
+      "triangles": 17544
     },
     "wig_04_long_straight": {
       "id": "wig_04_long_straight",
-      "path": "res://assets/models/tripo_v2/03_wigs/wig_04_long_straight.glb"
+      "path": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_04_long_straight.glb",
+      "triangles": 18062
     },
     "wig_05_wavy_medium": {
       "id": "wig_05_wavy_medium",
-      "path": "res://assets/models/tripo_v2/03_wigs/wig_05_wavy_medium.glb"
+      "path": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_05_wavy_medium.glb",
+      "triangles": 18874
     },
     "wig_06_wolf_cut": {
       "id": "wig_06_wolf_cut",
-      "path": "res://assets/models/tripo_v2/03_wigs/wig_06_wolf_cut.glb"
+      "path": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_06_wolf_cut.glb",
+      "triangles": 16910
     },
     "wig_07_undercut_slick": {
       "id": "wig_07_undercut_slick",
-      "path": "res://assets/models/tripo_v2/03_wigs/wig_07_undercut_slick.glb"
+      "path": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_07_undercut_slick.glb",
+      "triangles": 19294
     },
     "wig_08_curly_afro": {
       "id": "wig_08_curly_afro",
-      "path": "res://assets/models/tripo_v2/03_wigs/wig_08_curly_afro.glb"
+      "path": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_08_curly_afro.glb",
+      "triangles": 17045
     },
     "wig_09_twin_tails": {
       "id": "wig_09_twin_tails",
-      "path": "res://assets/models/tripo_v2/03_wigs/wig_09_twin_tails.glb"
+      "path": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_09_twin_tails.glb",
+      "triangles": 17350
     },
     "wig_10_messy_bun": {
       "id": "wig_10_messy_bun",
-      "path": "res://assets/models/tripo_v2/03_wigs/wig_10_messy_bun.glb"
+      "path": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_10_messy_bun.glb",
+      "triangles": 18062
     }
   },
   "body_head_pairs": {
@@ -755,7 +765,7 @@
       "wig_id": "wig_01_spiky_short",
       "position": [
         0.0001,
-        0.23,
+        0.232,
         -0.0055
       ],
       "rotation_deg": [
@@ -764,9 +774,9 @@
         0.0
       ],
       "scale": [
-        1.2233,
-        1.0971,
-        1.0624
+        1.0193,
+        0.9977,
+        0.9761
       ]
     },
     "head_female_01_agile_sharp_v3__wig_02_bob_cut": {
@@ -774,7 +784,7 @@
       "wig_id": "wig_02_bob_cut",
       "position": [
         0.0001,
-        0.23,
+        0.232,
         -0.0055
       ],
       "rotation_deg": [
@@ -783,9 +793,9 @@
         0.0
       ],
       "scale": [
-        1.2233,
-        1.0971,
-        1.0624
+        1.0193,
+        0.9977,
+        0.9761
       ]
     },
     "head_female_01_agile_sharp_v3__wig_03_high_ponytail": {
@@ -793,7 +803,7 @@
       "wig_id": "wig_03_high_ponytail",
       "position": [
         0.0001,
-        0.23,
+        0.232,
         -0.0055
       ],
       "rotation_deg": [
@@ -802,9 +812,9 @@
         0.0
       ],
       "scale": [
-        1.2233,
-        1.0971,
-        1.0624
+        1.0193,
+        0.9977,
+        0.9761
       ]
     },
     "head_female_01_agile_sharp_v3__wig_04_long_straight": {
@@ -812,7 +822,7 @@
       "wig_id": "wig_04_long_straight",
       "position": [
         0.0001,
-        0.23,
+        0.232,
         -0.0055
       ],
       "rotation_deg": [
@@ -821,9 +831,9 @@
         0.0
       ],
       "scale": [
-        1.2233,
-        1.0971,
-        1.0624
+        1.0193,
+        0.9977,
+        0.9761
       ]
     },
     "head_female_01_agile_sharp_v3__wig_05_wavy_medium": {
@@ -831,7 +841,7 @@
       "wig_id": "wig_05_wavy_medium",
       "position": [
         0.0001,
-        0.23,
+        0.232,
         -0.0055
       ],
       "rotation_deg": [
@@ -840,9 +850,9 @@
         0.0
       ],
       "scale": [
-        1.2233,
-        1.0971,
-        1.0624
+        1.0193,
+        0.9977,
+        0.9761
       ]
     },
     "head_female_01_agile_sharp_v3__wig_06_wolf_cut": {
@@ -850,7 +860,7 @@
       "wig_id": "wig_06_wolf_cut",
       "position": [
         0.0001,
-        0.23,
+        0.232,
         -0.0055
       ],
       "rotation_deg": [
@@ -859,9 +869,9 @@
         0.0
       ],
       "scale": [
-        1.2233,
-        1.0971,
-        1.0624
+        1.0193,
+        0.9977,
+        0.9761
       ]
     },
     "head_female_01_agile_sharp_v3__wig_07_undercut_slick": {
@@ -869,7 +879,7 @@
       "wig_id": "wig_07_undercut_slick",
       "position": [
         0.0001,
-        0.23,
+        0.232,
         -0.0055
       ],
       "rotation_deg": [
@@ -878,9 +888,9 @@
         0.0
       ],
       "scale": [
-        1.2233,
-        1.0971,
-        1.0624
+        1.0193,
+        0.9977,
+        0.9761
       ]
     },
     "head_female_01_agile_sharp_v3__wig_08_curly_afro": {
@@ -888,7 +898,7 @@
       "wig_id": "wig_08_curly_afro",
       "position": [
         0.0001,
-        0.23,
+        0.232,
         -0.0055
       ],
       "rotation_deg": [
@@ -897,9 +907,9 @@
         0.0
       ],
       "scale": [
-        1.2233,
-        1.0971,
-        1.0624
+        1.0193,
+        0.9977,
+        0.9761
       ]
     },
     "head_female_01_agile_sharp_v3__wig_09_twin_tails": {
@@ -907,7 +917,7 @@
       "wig_id": "wig_09_twin_tails",
       "position": [
         0.0001,
-        0.23,
+        0.232,
         -0.0055
       ],
       "rotation_deg": [
@@ -916,9 +926,9 @@
         0.0
       ],
       "scale": [
-        1.2233,
-        1.0971,
-        1.0624
+        1.0193,
+        0.9977,
+        0.9761
       ]
     },
     "head_female_01_agile_sharp_v3__wig_10_messy_bun": {
@@ -926,7 +936,7 @@
       "wig_id": "wig_10_messy_bun",
       "position": [
         0.0001,
-        0.23,
+        0.232,
         -0.0055
       ],
       "rotation_deg": [
@@ -935,9 +945,9 @@
         0.0
       ],
       "scale": [
-        1.2233,
-        1.0971,
-        1.0624
+        1.0193,
+        0.9977,
+        0.9761
       ]
     },
     "head_female_02_balanced_oval_v3__wig_01_spiky_short": {
@@ -945,7 +955,7 @@
       "wig_id": "wig_01_spiky_short",
       "position": [
         0.0003,
-        0.23,
+        0.232,
         -0.0051
       ],
       "rotation_deg": [
@@ -954,9 +964,9 @@
         0.0
       ],
       "scale": [
-        1.2181,
-        1.115,
-        1.1047
+        1.015,
+        1.015,
+        1.015
       ]
     },
     "head_female_02_balanced_oval_v3__wig_02_bob_cut": {
@@ -964,7 +974,7 @@
       "wig_id": "wig_02_bob_cut",
       "position": [
         0.0003,
-        0.23,
+        0.232,
         -0.0051
       ],
       "rotation_deg": [
@@ -973,9 +983,9 @@
         0.0
       ],
       "scale": [
-        1.2181,
-        1.115,
-        1.1047
+        1.015,
+        1.015,
+        1.015
       ]
     },
     "head_female_02_balanced_oval_v3__wig_03_high_ponytail": {
@@ -983,7 +993,7 @@
       "wig_id": "wig_03_high_ponytail",
       "position": [
         0.0003,
-        0.23,
+        0.232,
         -0.0051
       ],
       "rotation_deg": [
@@ -992,9 +1002,9 @@
         0.0
       ],
       "scale": [
-        1.2181,
-        1.115,
-        1.1047
+        1.015,
+        1.015,
+        1.015
       ]
     },
     "head_female_02_balanced_oval_v3__wig_04_long_straight": {
@@ -1002,7 +1012,7 @@
       "wig_id": "wig_04_long_straight",
       "position": [
         0.0003,
-        0.23,
+        0.232,
         -0.0051
       ],
       "rotation_deg": [
@@ -1011,9 +1021,9 @@
         0.0
       ],
       "scale": [
-        1.2181,
-        1.115,
-        1.1047
+        1.015,
+        1.015,
+        1.015
       ]
     },
     "head_female_02_balanced_oval_v3__wig_05_wavy_medium": {
@@ -1021,7 +1031,7 @@
       "wig_id": "wig_05_wavy_medium",
       "position": [
         0.0003,
-        0.23,
+        0.232,
         -0.0051
       ],
       "rotation_deg": [
@@ -1030,9 +1040,9 @@
         0.0
       ],
       "scale": [
-        1.2181,
-        1.115,
-        1.1047
+        1.015,
+        1.015,
+        1.015
       ]
     },
     "head_female_02_balanced_oval_v3__wig_06_wolf_cut": {
@@ -1040,7 +1050,7 @@
       "wig_id": "wig_06_wolf_cut",
       "position": [
         0.0003,
-        0.23,
+        0.232,
         -0.0051
       ],
       "rotation_deg": [
@@ -1049,9 +1059,9 @@
         0.0
       ],
       "scale": [
-        1.2181,
-        1.115,
-        1.1047
+        1.015,
+        1.015,
+        1.015
       ]
     },
     "head_female_02_balanced_oval_v3__wig_07_undercut_slick": {
@@ -1059,7 +1069,7 @@
       "wig_id": "wig_07_undercut_slick",
       "position": [
         0.0003,
-        0.23,
+        0.232,
         -0.0051
       ],
       "rotation_deg": [
@@ -1068,9 +1078,9 @@
         0.0
       ],
       "scale": [
-        1.2181,
-        1.115,
-        1.1047
+        1.015,
+        1.015,
+        1.015
       ]
     },
     "head_female_02_balanced_oval_v3__wig_08_curly_afro": {
@@ -1078,7 +1088,7 @@
       "wig_id": "wig_08_curly_afro",
       "position": [
         0.0003,
-        0.23,
+        0.232,
         -0.0051
       ],
       "rotation_deg": [
@@ -1087,9 +1097,9 @@
         0.0
       ],
       "scale": [
-        1.2181,
-        1.115,
-        1.1047
+        1.015,
+        1.015,
+        1.015
       ]
     },
     "head_female_02_balanced_oval_v3__wig_09_twin_tails": {
@@ -1097,7 +1107,7 @@
       "wig_id": "wig_09_twin_tails",
       "position": [
         0.0003,
-        0.23,
+        0.232,
         -0.0051
       ],
       "rotation_deg": [
@@ -1106,9 +1116,9 @@
         0.0
       ],
       "scale": [
-        1.2181,
-        1.115,
-        1.1047
+        1.015,
+        1.015,
+        1.015
       ]
     },
     "head_female_02_balanced_oval_v3__wig_10_messy_bun": {
@@ -1116,7 +1126,7 @@
       "wig_id": "wig_10_messy_bun",
       "position": [
         0.0003,
-        0.23,
+        0.232,
         -0.0051
       ],
       "rotation_deg": [
@@ -1125,9 +1135,9 @@
         0.0
       ],
       "scale": [
-        1.2181,
-        1.115,
-        1.1047
+        1.015,
+        1.015,
+        1.015
       ]
     },
     "head_female_03_heavy_chubby_v3__wig_01_spiky_short": {
@@ -1135,7 +1145,7 @@
       "wig_id": "wig_01_spiky_short",
       "position": [
         0.0002,
-        0.226,
+        0.228,
         -0.0018
       ],
       "rotation_deg": [
@@ -1144,9 +1154,9 @@
         0.0
       ],
       "scale": [
-        1.3028,
-        1.1444,
-        1.0814
+        1.0856,
+        1.0396,
+        0.9936
       ]
     },
     "head_female_03_heavy_chubby_v3__wig_02_bob_cut": {
@@ -1154,7 +1164,7 @@
       "wig_id": "wig_02_bob_cut",
       "position": [
         0.0002,
-        0.226,
+        0.228,
         -0.0018
       ],
       "rotation_deg": [
@@ -1163,9 +1173,9 @@
         0.0
       ],
       "scale": [
-        1.3028,
-        1.1444,
-        1.0814
+        1.0856,
+        1.0396,
+        0.9936
       ]
     },
     "head_female_03_heavy_chubby_v3__wig_03_high_ponytail": {
@@ -1173,7 +1183,7 @@
       "wig_id": "wig_03_high_ponytail",
       "position": [
         0.0002,
-        0.226,
+        0.228,
         -0.0018
       ],
       "rotation_deg": [
@@ -1182,9 +1192,9 @@
         0.0
       ],
       "scale": [
-        1.3028,
-        1.1444,
-        1.0814
+        1.0856,
+        1.0396,
+        0.9936
       ]
     },
     "head_female_03_heavy_chubby_v3__wig_04_long_straight": {
@@ -1192,7 +1202,7 @@
       "wig_id": "wig_04_long_straight",
       "position": [
         0.0002,
-        0.226,
+        0.228,
         -0.0018
       ],
       "rotation_deg": [
@@ -1201,9 +1211,9 @@
         0.0
       ],
       "scale": [
-        1.3028,
-        1.1444,
-        1.0814
+        1.0856,
+        1.0396,
+        0.9936
       ]
     },
     "head_female_03_heavy_chubby_v3__wig_05_wavy_medium": {
@@ -1211,7 +1221,7 @@
       "wig_id": "wig_05_wavy_medium",
       "position": [
         0.0002,
-        0.226,
+        0.228,
         -0.0018
       ],
       "rotation_deg": [
@@ -1220,9 +1230,9 @@
         0.0
       ],
       "scale": [
-        1.3028,
-        1.1444,
-        1.0814
+        1.0856,
+        1.0396,
+        0.9936
       ]
     },
     "head_female_03_heavy_chubby_v3__wig_06_wolf_cut": {
@@ -1230,7 +1240,7 @@
       "wig_id": "wig_06_wolf_cut",
       "position": [
         0.0002,
-        0.226,
+        0.228,
         -0.0018
       ],
       "rotation_deg": [
@@ -1239,9 +1249,9 @@
         0.0
       ],
       "scale": [
-        1.3028,
-        1.1444,
-        1.0814
+        1.0856,
+        1.0396,
+        0.9936
       ]
     },
     "head_female_03_heavy_chubby_v3__wig_07_undercut_slick": {
@@ -1249,7 +1259,7 @@
       "wig_id": "wig_07_undercut_slick",
       "position": [
         0.0002,
-        0.226,
+        0.228,
         -0.0018
       ],
       "rotation_deg": [
@@ -1258,9 +1268,9 @@
         0.0
       ],
       "scale": [
-        1.3028,
-        1.1444,
-        1.0814
+        1.0856,
+        1.0396,
+        0.9936
       ]
     },
     "head_female_03_heavy_chubby_v3__wig_08_curly_afro": {
@@ -1268,7 +1278,7 @@
       "wig_id": "wig_08_curly_afro",
       "position": [
         0.0002,
-        0.226,
+        0.228,
         -0.0018
       ],
       "rotation_deg": [
@@ -1277,9 +1287,9 @@
         0.0
       ],
       "scale": [
-        1.3028,
-        1.1444,
-        1.0814
+        1.0856,
+        1.0396,
+        0.9936
       ]
     },
     "head_female_03_heavy_chubby_v3__wig_09_twin_tails": {
@@ -1287,7 +1297,7 @@
       "wig_id": "wig_09_twin_tails",
       "position": [
         0.0002,
-        0.226,
+        0.228,
         -0.0018
       ],
       "rotation_deg": [
@@ -1296,9 +1306,9 @@
         0.0
       ],
       "scale": [
-        1.3028,
-        1.1444,
-        1.0814
+        1.0856,
+        1.0396,
+        0.9936
       ]
     },
     "head_female_03_heavy_chubby_v3__wig_10_messy_bun": {
@@ -1306,7 +1316,7 @@
       "wig_id": "wig_10_messy_bun",
       "position": [
         0.0002,
-        0.226,
+        0.228,
         -0.0018
       ],
       "rotation_deg": [
@@ -1315,9 +1325,9 @@
         0.0
       ],
       "scale": [
-        1.3028,
-        1.1444,
-        1.0814
+        1.0856,
+        1.0396,
+        0.9936
       ]
     },
     "head_female_04_chic_cool_v3__wig_01_spiky_short": {
@@ -1325,7 +1335,7 @@
       "wig_id": "wig_01_spiky_short",
       "position": [
         0.0001,
-        0.23,
+        0.232,
         -0.0049
       ],
       "rotation_deg": [
@@ -1334,9 +1344,9 @@
         0.0
       ],
       "scale": [
-        1.1936,
-        1.1121,
-        1.1232
+        0.9946,
+        1.0133,
+        1.032
       ]
     },
     "head_female_04_chic_cool_v3__wig_02_bob_cut": {
@@ -1344,7 +1354,7 @@
       "wig_id": "wig_02_bob_cut",
       "position": [
         0.0001,
-        0.23,
+        0.232,
         -0.0049
       ],
       "rotation_deg": [
@@ -1353,9 +1363,9 @@
         0.0
       ],
       "scale": [
-        1.1936,
-        1.1121,
-        1.1232
+        0.9946,
+        1.0133,
+        1.032
       ]
     },
     "head_female_04_chic_cool_v3__wig_03_high_ponytail": {
@@ -1363,7 +1373,7 @@
       "wig_id": "wig_03_high_ponytail",
       "position": [
         0.0001,
-        0.23,
+        0.232,
         -0.0049
       ],
       "rotation_deg": [
@@ -1372,9 +1382,9 @@
         0.0
       ],
       "scale": [
-        1.1936,
-        1.1121,
-        1.1232
+        0.9946,
+        1.0133,
+        1.032
       ]
     },
     "head_female_04_chic_cool_v3__wig_04_long_straight": {
@@ -1382,7 +1392,7 @@
       "wig_id": "wig_04_long_straight",
       "position": [
         0.0001,
-        0.23,
+        0.232,
         -0.0049
       ],
       "rotation_deg": [
@@ -1391,9 +1401,9 @@
         0.0
       ],
       "scale": [
-        1.1936,
-        1.1121,
-        1.1232
+        0.9946,
+        1.0133,
+        1.032
       ]
     },
     "head_female_04_chic_cool_v3__wig_05_wavy_medium": {
@@ -1401,7 +1411,7 @@
       "wig_id": "wig_05_wavy_medium",
       "position": [
         0.0001,
-        0.23,
+        0.232,
         -0.0049
       ],
       "rotation_deg": [
@@ -1410,9 +1420,9 @@
         0.0
       ],
       "scale": [
-        1.1936,
-        1.1121,
-        1.1232
+        0.9946,
+        1.0133,
+        1.032
       ]
     },
     "head_female_04_chic_cool_v3__wig_06_wolf_cut": {
@@ -1420,7 +1430,7 @@
       "wig_id": "wig_06_wolf_cut",
       "position": [
         0.0001,
-        0.23,
+        0.232,
         -0.0049
       ],
       "rotation_deg": [
@@ -1429,9 +1439,9 @@
         0.0
       ],
       "scale": [
-        1.1936,
-        1.1121,
-        1.1232
+        0.9946,
+        1.0133,
+        1.032
       ]
     },
     "head_female_04_chic_cool_v3__wig_07_undercut_slick": {
@@ -1439,7 +1449,7 @@
       "wig_id": "wig_07_undercut_slick",
       "position": [
         0.0001,
-        0.23,
+        0.232,
         -0.0049
       ],
       "rotation_deg": [
@@ -1448,9 +1458,9 @@
         0.0
       ],
       "scale": [
-        1.1936,
-        1.1121,
-        1.1232
+        0.9946,
+        1.0133,
+        1.032
       ]
     },
     "head_female_04_chic_cool_v3__wig_08_curly_afro": {
@@ -1458,7 +1468,7 @@
       "wig_id": "wig_08_curly_afro",
       "position": [
         0.0001,
-        0.23,
+        0.232,
         -0.0049
       ],
       "rotation_deg": [
@@ -1467,9 +1477,9 @@
         0.0
       ],
       "scale": [
-        1.1936,
-        1.1121,
-        1.1232
+        0.9946,
+        1.0133,
+        1.032
       ]
     },
     "head_female_04_chic_cool_v3__wig_09_twin_tails": {
@@ -1477,7 +1487,7 @@
       "wig_id": "wig_09_twin_tails",
       "position": [
         0.0001,
-        0.23,
+        0.232,
         -0.0049
       ],
       "rotation_deg": [
@@ -1486,9 +1496,9 @@
         0.0
       ],
       "scale": [
-        1.1936,
-        1.1121,
-        1.1232
+        0.9946,
+        1.0133,
+        1.032
       ]
     },
     "head_female_04_chic_cool_v3__wig_10_messy_bun": {
@@ -1496,7 +1506,7 @@
       "wig_id": "wig_10_messy_bun",
       "position": [
         0.0001,
-        0.23,
+        0.232,
         -0.0049
       ],
       "rotation_deg": [
@@ -1505,9 +1515,9 @@
         0.0
       ],
       "scale": [
-        1.1936,
-        1.1121,
-        1.1232
+        0.9946,
+        1.0133,
+        1.032
       ]
     },
     "head_female_05_cute_baby_v3__wig_01_spiky_short": {
@@ -1515,7 +1525,7 @@
       "wig_id": "wig_01_spiky_short",
       "position": [
         0.0001,
-        0.228,
+        0.23,
         -0.0022
       ],
       "rotation_deg": [
@@ -1524,9 +1534,9 @@
         0.0
       ],
       "scale": [
-        1.2864,
-        1.1652,
-        1.1411
+        1.0719,
+        1.06,
+        1.0484
       ]
     },
     "head_female_05_cute_baby_v3__wig_02_bob_cut": {
@@ -1534,7 +1544,7 @@
       "wig_id": "wig_02_bob_cut",
       "position": [
         0.0001,
-        0.228,
+        0.23,
         -0.0022
       ],
       "rotation_deg": [
@@ -1543,9 +1553,9 @@
         0.0
       ],
       "scale": [
-        1.2864,
-        1.1652,
-        1.1411
+        1.0719,
+        1.06,
+        1.0484
       ]
     },
     "head_female_05_cute_baby_v3__wig_03_high_ponytail": {
@@ -1553,7 +1563,7 @@
       "wig_id": "wig_03_high_ponytail",
       "position": [
         0.0001,
-        0.228,
+        0.23,
         -0.0022
       ],
       "rotation_deg": [
@@ -1562,9 +1572,9 @@
         0.0
       ],
       "scale": [
-        1.2864,
-        1.1652,
-        1.1411
+        1.0719,
+        1.06,
+        1.0484
       ]
     },
     "head_female_05_cute_baby_v3__wig_04_long_straight": {
@@ -1572,7 +1582,7 @@
       "wig_id": "wig_04_long_straight",
       "position": [
         0.0001,
-        0.228,
+        0.23,
         -0.0022
       ],
       "rotation_deg": [
@@ -1581,9 +1591,9 @@
         0.0
       ],
       "scale": [
-        1.2864,
-        1.1652,
-        1.1411
+        1.0719,
+        1.06,
+        1.0484
       ]
     },
     "head_female_05_cute_baby_v3__wig_05_wavy_medium": {
@@ -1591,7 +1601,7 @@
       "wig_id": "wig_05_wavy_medium",
       "position": [
         0.0001,
-        0.228,
+        0.23,
         -0.0022
       ],
       "rotation_deg": [
@@ -1600,9 +1610,9 @@
         0.0
       ],
       "scale": [
-        1.2864,
-        1.1652,
-        1.1411
+        1.0719,
+        1.06,
+        1.0484
       ]
     },
     "head_female_05_cute_baby_v3__wig_06_wolf_cut": {
@@ -1610,7 +1620,7 @@
       "wig_id": "wig_06_wolf_cut",
       "position": [
         0.0001,
-        0.228,
+        0.23,
         -0.0022
       ],
       "rotation_deg": [
@@ -1619,9 +1629,9 @@
         0.0
       ],
       "scale": [
-        1.2864,
-        1.1652,
-        1.1411
+        1.0719,
+        1.06,
+        1.0484
       ]
     },
     "head_female_05_cute_baby_v3__wig_07_undercut_slick": {
@@ -1629,7 +1639,7 @@
       "wig_id": "wig_07_undercut_slick",
       "position": [
         0.0001,
-        0.228,
+        0.23,
         -0.0022
       ],
       "rotation_deg": [
@@ -1638,9 +1648,9 @@
         0.0
       ],
       "scale": [
-        1.2864,
-        1.1652,
-        1.1411
+        1.0719,
+        1.06,
+        1.0484
       ]
     },
     "head_female_05_cute_baby_v3__wig_08_curly_afro": {
@@ -1648,7 +1658,7 @@
       "wig_id": "wig_08_curly_afro",
       "position": [
         0.0001,
-        0.228,
+        0.23,
         -0.0022
       ],
       "rotation_deg": [
@@ -1657,9 +1667,9 @@
         0.0
       ],
       "scale": [
-        1.2864,
-        1.1652,
-        1.1411
+        1.0719,
+        1.06,
+        1.0484
       ]
     },
     "head_female_05_cute_baby_v3__wig_09_twin_tails": {
@@ -1667,7 +1677,7 @@
       "wig_id": "wig_09_twin_tails",
       "position": [
         0.0001,
-        0.228,
+        0.23,
         -0.0022
       ],
       "rotation_deg": [
@@ -1676,9 +1686,9 @@
         0.0
       ],
       "scale": [
-        1.2864,
-        1.1652,
-        1.1411
+        1.0719,
+        1.06,
+        1.0484
       ]
     },
     "head_female_05_cute_baby_v3__wig_10_messy_bun": {
@@ -1686,7 +1696,7 @@
       "wig_id": "wig_10_messy_bun",
       "position": [
         0.0001,
-        0.228,
+        0.23,
         -0.0022
       ],
       "rotation_deg": [
@@ -1695,9 +1705,9 @@
         0.0
       ],
       "scale": [
-        1.2864,
-        1.1652,
-        1.1411
+        1.0719,
+        1.06,
+        1.0484
       ]
     }
   }
