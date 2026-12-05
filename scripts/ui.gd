@@ -1260,10 +1260,13 @@ func _apply_mypage_loadout_to_player(loadout: Dictionary, reset_resources: bool 
 	var bmeta := MY_PAGE_STORE.get_body_meta(String(clean["body_id"]))
 	var morph_id := String(bmeta.get("body_morph_id", BODY_MORPH.BODY_BALANCED))
 	var wep_id := String(clean.get("weapon_id", BODY_MORPH.WEAPON_BARE))
+	var has_v2 := is_instance_valid(_player.sd_rig) and _player.sd_rig.has_method("apply_modular_v2_loadout")
+	# My Page body first: equip_body_morph then reuses it instead of building (and throwing away) the default avatar
+	if has_v2:
+		_player.sd_rig.apply_modular_v2_loadout(MY_PAGE_STORE.to_assembler_config(clean))
 	_player.equip_body_morph(morph_id, reset_resources)
 	_player.equip_body_weapon(wep_id, reset_resources)
-	if is_instance_valid(_player.sd_rig) and _player.sd_rig.has_method("apply_modular_v2_loadout"):
-		_player.sd_rig.apply_modular_v2_loadout(MY_PAGE_STORE.to_assembler_config(clean))
+	if has_v2:
 		EYE_PROJECTOR.apply_to_rig(
 			_player.sd_rig,
 			String(clean.get("eye_style", "eye_male_01_hero")),

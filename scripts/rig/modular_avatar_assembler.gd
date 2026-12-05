@@ -352,6 +352,7 @@ var _active_toon_mats: Array[ShaderMaterial] = []
 var _loaded_v2_body_id: String = ""
 var _loaded_v2_head_id: String = ""
 var _loaded_v2_wig_id: String = ""
+var _picked_tints: Dictionary = {}  # My Page skin/hair tint, re-applied when a weapon swap reuses this body
 var _head_skin_tint: Color = Color.WHITE
 var _use_neck_socket_for_head: bool = false
 var _active_head_cal_xform: Transform3D = Transform3D.IDENTITY
@@ -1567,8 +1568,12 @@ func assemble_modular_v2(config: Dictionary = {}) -> Dictionary:
 		remap_skeleton_to_def_names()
 	if bool(config.get("mount_animations", false)):
 		_mount_fighter_rig_animation_libraries(body_id)
+	_picked_tints = {}
 	if bool(config.get("apply_toon", false)):
 		var pal_cfg: Dictionary = config.get("palette", {}) as Dictionary
+		for tk in ["skin_tint_color", "hair_tint_color"]:
+			if pal_cfg.has(tk):
+				_picked_tints[tk] = pal_cfg[tk]
 		var morph_id := "body_%s" % req_arch
 		apply_body_palette_lookdev(morph_id, pal_cfg, inferred_gender == "male")
 
@@ -1973,10 +1978,11 @@ func assemble_male_v3(with_mma_shorts: bool = false) -> Dictionary:
 	return validate_assembly()
 
 
+# Any mounted v2 body of the same build counts (body_female_heavy serves body_heavy). Matching only the default
+# body made every weapon swap of a My Page look rebuild the default avatar: a 1-2s cold-load freeze and the look lost.
 func can_reuse_for_body(body_id: String) -> bool:
-	var loadout := _default_v2_loadout_for_body_morph(body_id)
-	var target_v2_body := String(loadout.get("body_id", ""))
-	return _skeleton != null and _mannequin_root != null and _is_def_remapped and _loaded_v2_body_id == target_v2_body
+	return _skeleton != null and _mannequin_root != null and _is_def_remapped and not _loaded_v2_body_id.is_empty() \
+		and _loaded_v2_body_id.ends_with(body_id.trim_prefix("body"))
 
 
 func assemble_for_fighter_rig(body_id: String, pal: Dictionary = {}) -> Dictionary:
@@ -1986,10 +1992,10 @@ func assemble_for_fighter_rig(body_id: String, pal: Dictionary = {}) -> Dictiona
 	var target_v2_wig := String(loadout.get("wig_id", "wig_01_spiky_short"))
 	var target_preset := _preset_for_body_id(body_id)
 
-	# Fast <0.2ms path when the exact sculpted Modular v2 body is already mounted
-	if _skeleton != null and _mannequin_root != null and _is_def_remapped and _loaded_v2_body_id == target_v2_body:
+	# Fast <0.2ms path when a sculpted Modular v2 body of this build is already mounted
+	if can_reuse_for_body(body_id):
 		apply_body_preset(target_preset)
-		var reused_mats := apply_body_palette_lookdev(body_id, pal, _loaded_gender == "male")
+		var reused_mats := apply_body_palette_lookdev(body_id, pal.merged(_picked_tints), _loaded_gender == "male")
 		return {
 			"ok": true,
 			"reused": true,

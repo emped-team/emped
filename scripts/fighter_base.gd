@@ -3809,10 +3809,17 @@ func _resolve_trail_colors() -> Array[Color]:
 			s_col = Color(1.0, 0.38, 0.22)
 	return [p_col, s_col]
 
+# Bare-handed 뚱이 reports archetype "heavy", which drew a fake 1.15m blade ribbon floating past the fist.
+func _trail_arch() -> String:
+	var arch := get_weapon_archetype()
+	if arch in ["sword", "dual_sword", "heavy"] and body_morph_id != "" and body_weapon_id == BODY_MORPH.WEAPON_BARE and held_item_type != FieldItem.ItemType.POWER_BAT:
+		return "bare_hand"
+	return arch
+
 func _sample_trail_segment(is_secondary: bool) -> Array[Vector3]:
 	var f := Vector3(facing_dir.x, 0.0, facing_dir.z)
 	f = f.normalized() if f.length_squared() > 0.001 else Vector3.FORWARD
-	var arch := get_weapon_archetype()
+	var arch := _trail_arch()
 	var move_id := str(_active_move.get("id", ""))
 	var sock := str(_active_move.get("emit_socket", ""))
 	var mstyle := str(_active_move.get("motion_style", ""))
@@ -3858,7 +3865,7 @@ func _update_blade_trails(delta: float) -> void:
 	var in_active := (state == State.ATTACK and _attack_phase == "active" and not is_dead_or_respawning)
 	var move_id := str(_active_move.get("id", ""))
 	if in_active:
-		var arch := get_weapon_archetype()
+		var arch := _trail_arch()
 		var mstyle := str(_active_move.get("motion_style", ""))
 		var want_dual := (
 			arch == "dual_sword"
@@ -5438,6 +5445,7 @@ func try_jump() -> void:
 	if state == State.DOWNED and _ukemi_timer > 0.0 and _has_ground_below(0.85):
 		var roll_dir := _find_safe_roll_dir(_get_desired_move_vector())
 		state = State.WAKEUP_ROLL
+		hit_reaction_kind = ""  # else the rig keeps replaying the knockdown clip over the whole roll
 		_wakeup_roll_dir = roll_dir
 		_wakeup_roll_timer = WAKEUP_ROLL_DURATION
 		_dash_dust_timer = 0.0
@@ -6236,6 +6244,17 @@ func _is_cancelable_basic_attack() -> bool:
 		"jw_agile_air_upper", "jw_bal_dash_xc_hook", "jw_bal_zx_hook",
 	]
 
+# Re-pressing the same skill mid-motion restarted it before its motion ended (morph Z+C/Z+X were in the cancel list).
+func _is_recasting_current_skill(slot_key: String) -> bool:
+	if _special_mode == "":
+		return false
+	if str(_active_move.get("awakened_slot", "")) == slot_key:
+		return true
+	if body_morph_id != "" and style_cfg.has("specials"):
+		var sp: Dictionary = (style_cfg["specials"] as Dictionary).get(slot_key, {}) as Dictionary
+		return str(sp.get("special_mode", "")) == _special_mode
+	return false
+
 func _is_cancelable_for_special(is_ultimate_special: bool) -> bool:
 	if _is_cancelable_basic_attack():
 		return true
@@ -6479,9 +6498,9 @@ func get_aim_point(default_dist: float = 4.8) -> Vector3:
 			return _aim_locked_target.global_position
 		if _aim_was_active and aim_cursor_pos.is_finite() and not aim_cursor_pos.is_zero_approx():
 			return aim_cursor_pos
-		var near_t := _find_nearest_enemy(maxf(default_dist, 5.5))
-		if is_instance_valid(near_t) and not near_t.is_dead_or_respawning:
-			return near_t.global_position
+		var front_t := _find_enemy_in_direction(facing_dir, maxf(default_dist, 5.5))
+		if is_instance_valid(front_t):
+			return front_t.global_position
 	return global_position + facing_dir * default_dist
 
 func _get_locked_aim_point(default_dist: float = 5.5) -> Vector3:
@@ -6576,7 +6595,7 @@ func update_aim_lock_on(delta: float = 0.016) -> void:
 	if not _aim_was_active:
 		_aim_was_active = true
 		_aim_manual_mode = false
-		_aim_locked_target = _find_nearest_enemy(max_r)
+		_aim_locked_target = _find_enemy_in_direction(facing_dir, max_r)  # front cone only: Z never spins you to an enemy behind
 		if is_instance_valid(_aim_locked_target):
 			aim_cursor_pos = _aim_locked_target.global_position
 		else:
@@ -6630,7 +6649,7 @@ func update_aim_lock_on(delta: float = 0.016) -> void:
 					aim_cursor_pos = m_t.global_position
 			else:
 				_aim_manual_mode = false
-				_aim_locked_target = _find_nearest_enemy(max_r)
+				_aim_locked_target = _find_enemy_in_direction(facing_dir, max_r)  # front cone only: Z never spins you to an enemy behind
 				if is_instance_valid(_aim_locked_target):
 					aim_cursor_pos = _aim_locked_target.global_position
 				else:
@@ -6786,6 +6805,8 @@ func try_aim_weak() -> void:
 	var leesin_q2_now := _is_leesin_q2_ready()
 	var cost := 0.0 if leesin_q2_now else _get_aim_weak_cost()
 	if state == State.ATTACK:
+		if _is_recasting_current_skill("a_s"):
+			return
 		if not _has_enough_mp(cost):
 			_notify_insufficient_mp(cost)
 			return
@@ -6895,6 +6916,8 @@ func try_aim_strong() -> void:
 		return
 	var cost := _get_aim_strong_cost()
 	if state == State.ATTACK:
+		if _is_recasting_current_skill("a_b"):
+			return
 		if not _has_enough_mp(cost):
 			_notify_insufficient_mp(cost)
 			return
