@@ -10,6 +10,9 @@ const CHALLENGE_LAB_GATE := preload("res://scripts/challenge/challenge_lab_gate.
 const CHALLENGE_DATA := preload("res://scripts/challenge/challenge_campaign_data.gd")
 const EMOTE_CATALOG := preload("res://scripts/emote_gacha_catalog.gd")
 const EMOTE_ANIMATOR := preload("res://scripts/rig/emote_animator.gd")
+const MY_PAGE_PANEL := preload("res://scripts/ui/my_page_panel.gd")
+const MY_PAGE_STORE := preload("res://scripts/ui/mypage_loadout_store.gd")
+const EYE_PROJECTOR := preload("res://scripts/ui/eye_sticker_projector.gd")
 
 # HeroCraft (by BioForge) Shonen Fighting Arcade Lobby -> 3D Podium Waiting Room -> 3D My Room
 # + Naruto Storm Angled Shonen In-Match HUD (Godot 4.7 responsive Control layout)
@@ -235,6 +238,11 @@ var _hq_emote_shop_btn: Button = null
 var _hq_settings_btn: Button = null
 var _lobby_profile_btn: Button = null
 var _lobby_emote_shop_btn: Button = null
+var _lobby_mypage_btn: Button = null
+var _hq_mypage_btn: Button = null
+var _my_page_panel: Control = null
+var _active_mypage_loadout: Dictionary = {}
+var _mypage_return_to_lobby: bool = true
 var _lobby_settings_btn: Button = null
 var _dummy_btn: Button
 var _pad_toggle_btn: Button
@@ -719,6 +727,7 @@ func bind_main(main_ref: MainGame) -> void:
 	_refresh_currency_bar()
 	_refresh_enhancement_panels()
 	_rebuild_challenge_pve_list()
+	_load_and_apply_saved_mypage_loadout()
 
 	var q_room := NetManager.get_web_query_param("room").strip_edges().to_upper()
 	if q_room != "":
@@ -799,6 +808,8 @@ func bind_fighters_list(player: FighterBase, all_fighters: Array) -> void:
 	_hud_cache_boss_enrage_tenths = -1
 
 	_rebuild_other_cards()
+	if not _active_mypage_loadout.is_empty():
+		_apply_mypage_loadout_to_player(_active_mypage_loadout, false)
 	_refresh_hud()
 	_lobby_dirty = true
 	_room_dirty = true
@@ -1078,6 +1089,7 @@ func _hide_all_overlay_screens(clear_match_banners: bool = false) -> void:
 		_tutorial_complete_overlay,
 		_settings_overlay,
 		_emote_shop_overlay,
+		_my_page_panel,
 		_lobby_overlay,
 		_room_overlay,
 		_myroom_overlay,
@@ -1091,6 +1103,8 @@ func _hide_all_overlay_screens(clear_match_banners: bool = false) -> void:
 	if _pve_res_anim_tween != null and _pve_res_anim_tween.is_valid():
 		_pve_res_anim_tween.kill()
 		_pve_res_anim_tween = null
+	if _my_page_panel != null and _my_page_panel.get_preview_viewport() != null:
+		_my_page_panel.get_preview_viewport().set_preview_active(false)
 	if _boss_enrage_strip:
 		_boss_enrage_strip.visible = false
 	_hud_cache_boss_enrage_vis = 0
@@ -1184,6 +1198,77 @@ func toggle_waiting_room() -> void:
 			close_all_modals()
 		return
 	open_waiting_room()
+
+func _build_my_page_screen(parent: Control) -> void:
+	_my_page_panel = MY_PAGE_PANEL.new()
+	_my_page_panel.loadout_saved.connect(_on_mypage_loadout_saved)
+	_my_page_panel.closed.connect(_on_mypage_closed)
+	parent.add_child(_my_page_panel)
+
+func open_my_page(initial_tab: int = 0) -> void:
+	if _my_page_panel == null:
+		return
+	_mypage_return_to_lobby = (_lobby_overlay != null and _lobby_overlay.visible)
+	_hide_all_overlay_screens(false)
+	if _hud_layer:
+		_hud_layer.visible = false
+	_sync_touch_pad_visibility()
+	if _main:
+		_main.set_menu_open(true)
+	_my_page_panel.open_panel(_active_mypage_loadout, initial_tab)
+	_sync_preview_viewports()
+
+func toggle_my_page() -> void:
+	if _my_page_panel == null:
+		return
+	if _my_page_panel.visible:
+		_my_page_panel.close_panel()
+		return
+	open_my_page(0)
+
+func _on_mypage_closed() -> void:
+	if _mypage_return_to_lobby:
+		show_lobby()
+		_focus_control(_lobby_mypage_btn)
+	else:
+		close_all_modals()
+
+func _on_mypage_loadout_saved(loadout: Dictionary) -> void:
+	_active_mypage_loadout = MY_PAGE_STORE.sanitize_loadout(loadout)
+	if _main != null and _main.progression != null and _main.progression.has_method("set_mypage_loadout"):
+		_main.progression.set_mypage_loadout(_active_mypage_loadout, true)
+	_apply_mypage_loadout_to_player(_active_mypage_loadout, false)
+	if not _lobby_preview.is_empty():
+		_lobby_preview["last_sig"] = ""
+	_sync_net_loadout()
+	_refresh_lobby_loadout_display()
+	_refresh_hud()
+	show_lobby_toast("마이페이지 커스텀 아바타 저장 및 장착 완료!", 3.2)
+
+func _load_and_apply_saved_mypage_loadout() -> void:
+	var loaded := MY_PAGE_STORE.load_mypage_loadout()
+	if not loaded.is_empty():
+		_active_mypage_loadout = loaded
+		if _main != null and _main.progression != null and _main.progression.has_method("set_mypage_loadout"):
+			_main.progression.set_mypage_loadout(_active_mypage_loadout, false)
+		_apply_mypage_loadout_to_player(_active_mypage_loadout, false)
+
+func _apply_mypage_loadout_to_player(loadout: Dictionary, reset_resources: bool = false) -> void:
+	if not is_instance_valid(_player) or loadout.is_empty():
+		return
+	var clean := MY_PAGE_STORE.sanitize_loadout(loadout)
+	var bmeta := MY_PAGE_STORE.get_body_meta(String(clean["body_id"]))
+	var morph_id := String(bmeta.get("body_morph_id", BODY_MORPH.BODY_BALANCED))
+	var wep_id := String(clean.get("weapon_id", BODY_MORPH.WEAPON_BARE))
+	_player.equip_body_morph(morph_id, reset_resources)
+	_player.equip_body_weapon(wep_id, reset_resources)
+	if is_instance_valid(_player.sd_rig) and _player.sd_rig.has_method("apply_modular_v2_loadout"):
+		_player.sd_rig.apply_modular_v2_loadout(MY_PAGE_STORE.to_assembler_config(clean))
+		EYE_PROJECTOR.apply_to_rig(
+			_player.sd_rig,
+			String(clean.get("eye_style", "eye_male_01_hero")),
+			MY_PAGE_STORE.get_eye_transform(clean)
+		)
 
 func toggle_myroom() -> void:
 	if _myroom_overlay == null:
@@ -1309,6 +1394,9 @@ func handle_escape() -> bool:
 	if _emote_shop_overlay != null and _emote_shop_overlay.visible:
 		toggle_emote_shop()
 		return true
+	if _my_page_panel != null and _my_page_panel.visible:
+		_my_page_panel.close_panel()
+		return true
 	if _tutorial_complete_overlay != null and _tutorial_complete_overlay.visible:
 		show_lobby()
 		return true
@@ -1356,6 +1444,9 @@ func _sync_preview_viewports() -> void:
 	if emote_vp:
 		var want_emote := (not is_headless) and (not any_pve_modal) and _emote_shop_overlay != null and _emote_shop_overlay.visible
 		emote_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if want_emote else SubViewport.UPDATE_DISABLED
+	if _my_page_panel != null and _my_page_panel.get_preview_viewport() != null:
+		var want_mp := (not is_headless) and (not any_pve_modal) and _my_page_panel.visible
+		_my_page_panel.get_preview_viewport().set_preview_active(want_mp)
 	var want_room := (not is_headless) and (not any_pve_modal) and _room_overlay != null and _room_overlay.visible
 	var slots_arr: Array = _room_3d_stage.get("slots", [])
 	for sl_v in slots_arr:
@@ -1930,6 +2021,8 @@ func reset_banners() -> void:
 	if _pve_res_anim_tween != null and _pve_res_anim_tween.is_valid():
 		_pve_res_anim_tween.kill()
 		_pve_res_anim_tween = null
+	if _my_page_panel != null and _my_page_panel.get_preview_viewport() != null:
+		_my_page_panel.get_preview_viewport().set_preview_active(false)
 	if _boss_enrage_strip:
 		_boss_enrage_strip.visible = false
 	_hud_cache_boss_enrage_vis = 0
@@ -2611,6 +2704,7 @@ func _build_ui() -> void:
 	_build_tutorial_complete_modal(_root)
 	_build_settings_modal(_root)
 	_build_emote_shop_screen(_root)
+	_build_my_page_screen(_root)
 	_build_toast_banner(_root)
 
 # ==============================================================================
@@ -2829,6 +2923,10 @@ func _build_in_match_hud(parent: Control) -> void:
 	_hq_emote_shop_btn = _make_compact_pill_btn("★ 비틱 상점", Color(0.42, 0.28, 0.08))
 	_hq_emote_shop_btn.pressed.connect(toggle_emote_shop)
 	_hq_sub_bar.add_child(_hq_emote_shop_btn)
+
+	_hq_mypage_btn = _make_compact_pill_btn("★ 마이페이지", COL_ORANGE)
+	_hq_mypage_btn.pressed.connect(toggle_my_page)
+	_hq_sub_bar.add_child(_hq_mypage_btn)
 
 	_hq_settings_btn = _make_compact_pill_btn("♪ 설정 · BGM", Color(0.16, 0.28, 0.44))
 	_hq_settings_btn.pressed.connect(toggle_settings_modal)
@@ -4039,7 +4137,8 @@ func _sync_preview_rig(stage: Dictionary) -> void:
 	var awk_st_now: int = _player.awakening_stage if "awakening_stage" in _player else (1 if _player.is_awakened else 0)
 	var bm_now: String = _player.body_morph_id if "body_morph_id" in _player else ""
 	var bw_now: String = _player.body_weapon_id if "body_weapon_id" in _player else BODY_MORPH.WEAPON_BARE
-	var sig := "%s:%s:%d:%d:%s:%d:%s" % [bm_now, bw_now, int(_player.style_id), int(_player.accessory_id), str(_player.is_awakened), awk_st_now, acc_col.to_html()]
+	var mp_sig := MY_PAGE_STORE.get_loadout_signature(_active_mypage_loadout) if not _active_mypage_loadout.is_empty() else ""
+	var sig := "%s:%s:%s:%d:%d:%s:%d:%s" % [mp_sig, bm_now, bw_now, int(_player.style_id), int(_player.accessory_id), str(_player.is_awakened), awk_st_now, acc_col.to_html()]
 	if str(stage.get("last_sig", "")) == sig:
 		return
 	stage["last_sig"] = sig
@@ -4050,7 +4149,19 @@ func _sync_preview_rig(stage: Dictionary) -> void:
 	rmat.emission = acc_col
 
 	var aw_form := ""
-	if bm_now != "":
+	if not _active_mypage_loadout.is_empty() and rig.has_method("apply_modular_v2_loadout"):
+		rig.apply_modular_v2_loadout(MY_PAGE_STORE.to_assembler_config(_active_mypage_loadout))
+		EYE_PROJECTOR.apply_to_rig(
+			rig,
+			String(_active_mypage_loadout.get("eye_style", "eye_male_01_hero")),
+			MY_PAGE_STORE.get_eye_transform(_active_mypage_loadout)
+		)
+		if _player.is_awakened:
+			aw_form = "core_aura"
+			rig.set_awakening_form(aw_form, acc_col, int(_player.accessory_id))
+		else:
+			rig.set_awakening_form("", acc_col)
+	elif bm_now != "":
 		rig.apply_body_morph_visuals(bm_now, null, bw_now)
 		if _player.is_awakened:
 			aw_form = "core_aura"
@@ -4813,6 +4924,16 @@ func _build_lobby_screen(parent: Control) -> void:
 	_style_clean_slate_pill(_lobby_tab_normal_btn, true, COL_GOLD_SOFT)
 	_lobby_tab_normal_btn.pressed.connect(func() -> void: set_lobby_main_tab("normal"))
 	nav_row.add_child(_lobby_tab_normal_btn)
+
+	_lobby_mypage_btn = Button.new()
+	_lobby_mypage_btn.name = "LobbyMyPageButton"
+	_lobby_mypage_btn.text = "★ 마이페이지"
+	_lobby_mypage_btn.focus_mode = Control.FOCUS_ALL
+	_lobby_mypage_btn.custom_minimum_size = Vector2(110, 32)
+	UIShonenTheme.style_button_font(_lobby_mypage_btn, 13, false, 0)
+	_style_clean_slate_pill(_lobby_mypage_btn, false, COL_ORANGE)
+	_lobby_mypage_btn.pressed.connect(open_my_page)
+	nav_row.add_child(_lobby_mypage_btn)
 
 	_lobby_tab_challenge_btn = Button.new()
 	_lobby_tab_challenge_btn.text = "챌린지 캠페인"

@@ -243,6 +243,10 @@ static func recycle_children(parent: Node) -> void:
 	if parent == null or not is_instance_valid(parent):
 		return
 	for ch in parent.get_children():
+		if ch.has_meta("_vfx_persistent_controller") and bool(ch.get_meta("_vfx_persistent_controller")):
+			if ch.has_method("reset_all"):
+				ch.call("reset_all")
+			continue
 		if ch.has_meta("_vfx_parked") and bool(ch.get_meta("_vfx_parked")):
 			if ch is Node3D:
 				(ch as Node3D).visible = false
@@ -1742,6 +1746,7 @@ static func spawn_slash_arc_exact(
 	var end_s := maxf(0.32, target_radius / 1.34)
 	arc.scale = Vector3(end_s * 0.48, 1.0, end_s * 0.48)
 	arc.rotation_degrees = Vector3(0.0, -56.0, 0.0)
+	arc2.visible = (target_radius > 1.35)
 	arc2.scale = Vector3(end_s * 0.42, 1.0, end_s * 0.42)
 	arc2.rotation_degrees = Vector3(0.0, -70.0, 5.0)
 
@@ -2173,11 +2178,12 @@ static func spawn_anime_impact_frame(
 	if _impact_overlay_tween != null and _impact_overlay_tween.is_valid():
 		_impact_overlay_tween.kill()
 
-	var dur := clampf(duration, 0.025, 0.055)
+	# #10 Fighting-Game Restraint: subtle 1-frame dramatic accent (zero blinding full-white screen flash!)
+	var dur := clampf(duration, 0.020, 0.036)
 	_impact_overlay_mat.set_shader_parameter("accent_color", accent_color)
-	_impact_overlay_mat.set_shader_parameter("impact_mode", 1)
-	_impact_overlay_mat.set_shader_parameter("flash_alpha", 0.92)
-	_impact_overlay_mat.set_shader_parameter("speedline_alpha", 0.90)
+	_impact_overlay_mat.set_shader_parameter("impact_mode", 0)
+	_impact_overlay_mat.set_shader_parameter("flash_alpha", 0.32)
+	_impact_overlay_mat.set_shader_parameter("speedline_alpha", 0.42)
 	_impact_overlay_rect.visible = true
 
 	var tw := _impact_overlay_layer.create_tween()
@@ -2186,19 +2192,9 @@ static func spawn_anime_impact_frame(
 	tw.tween_method(func(v: float) -> void:
 		if not is_instance_valid(_impact_overlay_mat) or not is_instance_valid(_impact_overlay_rect):
 			return
-		if v < 0.42:
-			_impact_overlay_mat.set_shader_parameter("impact_mode", 1)
-			_impact_overlay_mat.set_shader_parameter("flash_alpha", 0.92)
-			_impact_overlay_mat.set_shader_parameter("speedline_alpha", 0.90)
-		elif v < 0.78:
-			_impact_overlay_mat.set_shader_parameter("impact_mode", 0)
-			_impact_overlay_mat.set_shader_parameter("flash_alpha", 0.84)
-			_impact_overlay_mat.set_shader_parameter("speedline_alpha", 0.82)
-		else:
-			var t_out := clampf((v - 0.78) / 0.22, 0.0, 1.0)
-			_impact_overlay_mat.set_shader_parameter("impact_mode", 0)
-			_impact_overlay_mat.set_shader_parameter("flash_alpha", lerpf(0.70, 0.0, t_out))
-			_impact_overlay_mat.set_shader_parameter("speedline_alpha", lerpf(0.78, 0.0, t_out))
+		var fade := 1.0 - smoothstep(0.30, 1.0, v)
+		_impact_overlay_mat.set_shader_parameter("flash_alpha", 0.32 * fade)
+		_impact_overlay_mat.set_shader_parameter("speedline_alpha", 0.42 * fade)
 	, 0.0, 1.0, dur)
 	tw.tween_callback(func() -> void:
 		if is_instance_valid(_impact_overlay_mat):
@@ -5965,18 +5961,12 @@ static func spawn_ground_slam_impact(
 	fwd = fwd.normalized() if fwd.length_squared() > 0.001 else Vector3.FORWARD
 	var rad := maxf(radius, 1.6)
 
-	# 1) Vertical downward smash arc slicing straight down into the arena floor!
-	spawn_slash_arc_exact(parent, floor_p + Vector3(0.0, 1.25, 0.0), fwd, color, rad * 0.92, 0.28 if is_heavy else 0.22, 88.0, "flame" if is_heavy else "martial_impact")
-	# 2) Glowing floor crater decal + double concentric shockwave ring!
-	spawn_floor_decal(parent, floor_p, rad * 1.05, "magma" if is_heavy else "blast", 2.4 if is_heavy else 1.5, color)
-	spawn_shockwave_ring_exact(parent, floor_p + Vector3(0.0, 0.08, 0.0), color, rad * 1.08, 0.34 if is_heavy else 0.26)
-	spawn_shockwave_ring_exact(parent, floor_p + Vector3(0.0, 0.14, 0.0), Color(1.0, 0.92, 0.48), rad * 0.72, 0.24)
-	spawn_burst(parent, floor_p + Vector3(0.0, 0.48, 0.0), color, 0.68 if is_heavy else 0.46, rad * 0.92, 0.30)
-
-	# 3) Chunky basalt rock debris (BoxMesh bricks gated behind clutter flag -> clean cel dust instead!)
-	if not VfxQualityFlags.is_enabled("ENABLE_CLUTTER_SUBLAYERS", VfxQualityFlags.ENABLE_CLUTTER_SUBLAYERS):
-		spawn_dust(parent, floor_p + Vector3(0.0, 0.16, 0.0), 5 if is_heavy else 3)
-		return
+	# #10 Fighting-Game Restraint: replace giant 2.5m vertical crescent wall & opaque rock chunks
+	# with a compact 0.38x air-whip + subtle low perimeter dust so HitStateVfxController's bounce ring/crater lead!
+	var compact_r := clampf(rad * 0.42, 0.68, 1.25)
+	spawn_martial_limb_whip(parent, floor_p + Vector3(0.0, 0.78, 0.0), fwd, compact_r, 74.0, is_heavy)
+	spawn_dust(parent, floor_p + Vector3(0.0, 0.06, 0.0), 2)
+	return
 	var root := Node3D.new()
 	root.name = "GroundSlamDebris"
 	parent.add_child(root)

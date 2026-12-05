@@ -21,9 +21,7 @@ const UAL2_GLB_PATH := "res://assets/models/animations/combat_ual2.glb"
 const MIXAMO_CORE_GLB_PATH := "res://assets/models/animations/mixamo/mixamo_core_combat.glb"
 const MIXAMO_CAPOEIRA_GLB_PATH := "res://assets/models/animations/mixamo/mixamo_capoeira.glb"
 const MIXAMO_AA_GLB_PATH := "res://assets/models/animations/mixamo/mixamo_action_adventure.glb"
-const MIXAMO_CORE_LOOP_CLIPS: PackedStringArray = [
-	"Fighting_Idle", "Bouncing_Fight_Idle", "Dizzy_Idle", "Stunned", "Standing_Block_Idle",
-]
+const MIXAMO_CORE_LOOP_CLIPS: PackedStringArray = ["Fighting_Idle", "Bouncing_Fight_Idle"]
 const MIXAMO_CAPOEIRA_LOOP_CLIPS: PackedStringArray = [
 	"ginga_variation_1", "ginga_variation_2", "ginga_variation_3",
 	"ginga_forward", "ginga_backward", "ginga_sideways_1", "ginga_sideways_2",
@@ -31,7 +29,6 @@ const MIXAMO_CAPOEIRA_LOOP_CLIPS: PackedStringArray = [
 const MIXAMO_FLOOR_CLIPS: PackedStringArray = [
 	"mixamo/Knocked_Down", "mixamo/Falling_Back_Death", "mixamo/Flying_Back_Death",
 	"mixamo/Sweep_Fall", "mixamo/Getting_Up", "mixamo/Kip_Up",
-	"mixamo/Dying", "mixamo/Fall_Flat", "mixamo/Tripping", "mixamo/Shoulder_Hit_And_Fall",
 	"mixamo_action_adventure/falling_to_roll",
 ]
 const CLOTH_PAINTERLY_AO_PATH := "res://assets/textures/char/cloth_painterly_ao.png"
@@ -68,25 +65,25 @@ const SWORD_ARCHETYPES := ["sword", "dual_sword", "heavy"]
 
 # Universal bone alias candidates (Quaternius / Godot Humanoid / VRoid / Mixamo / Tripo3D drop-in ready)
 const HEAD_BONE_CANDIDATES: PackedStringArray = [
-	"DEF-head", "Head", "J_Bip_C_Head", "mixamorig:Head", "head",
+	"DEF-head", "Head", "J_Bip_C_Head", "mixamorig_Head", "mixamorig:Head", "DEF-neck", "mixamorig_Neck", "mixamorig:Neck", "head",
 ]
 const CHEST_BONE_CANDIDATES: PackedStringArray = [
-	"DEF-spine.003", "UpperChest", "Chest", "J_Bip_C_UpperChest", "J_Bip_C_Chest", "mixamorig:Spine2", "spine.003",
+	"DEF-spine.003", "UpperChest", "Chest", "J_Bip_C_UpperChest", "J_Bip_C_Chest", "mixamorig_Spine2", "mixamorig:Spine2", "spine.003",
 ]
 const HIPS_BONE_CANDIDATES: PackedStringArray = [
-	"DEF-hips", "Hips", "J_Bip_C_Hips", "mixamorig:Hips", "hips",
+	"DEF-hips", "Hips", "J_Bip_C_Hips", "mixamorig_Hips", "mixamorig:Hips", "hips",
 ]
 const RIGHT_HAND_BONE_CANDIDATES: PackedStringArray = [
-	"DEF-hand.R", "RightHand", "J_Bip_R_Hand", "mixamorig:RightHand", "hand.R",
+	"DEF-hand.R", "RightHand", "J_Bip_R_Hand", "mixamorig_RightHand", "mixamorig:RightHand", "hand.R",
 ]
 const LEFT_HAND_BONE_CANDIDATES: PackedStringArray = [
-	"DEF-hand.L", "LeftHand", "J_Bip_L_Hand", "mixamorig:LeftHand", "hand.L",
+	"DEF-hand.L", "LeftHand", "J_Bip_L_Hand", "mixamorig_LeftHand", "mixamorig:LeftHand", "hand.L",
 ]
 const RIGHT_FOOT_BONE_CANDIDATES: PackedStringArray = [
-	"DEF-foot.R", "RightFoot", "J_Bip_R_Foot", "mixamorig:RightFoot", "foot.R",
+	"DEF-foot.R", "RightFoot", "J_Bip_R_Foot", "mixamorig_RightFoot", "mixamorig:RightFoot", "foot.R",
 ]
 const LEFT_FOOT_BONE_CANDIDATES: PackedStringArray = [
-	"DEF-foot.L", "LeftFoot", "J_Bip_L_Foot", "mixamorig:LeftFoot", "foot.L",
+	"DEF-foot.L", "LeftFoot", "J_Bip_L_Foot", "mixamorig_LeftFoot", "mixamorig:LeftFoot", "foot.L",
 ]
 const LOOPING_CLIP_NAMES: PackedStringArray = [
 	"Idle", "Sword_Idle", "Jog_Fwd", "Walk", "Sprint", "Jump", "Crouch_Idle", "Spell_Simple_Idle", "Pistol_Idle",
@@ -164,17 +161,21 @@ var _current_anim: String = ""
 var _prev_attack_id: String = ""
 var _was_airborne: bool = false
 var _was_mixamo_clip_active: bool = false
+var _landing_timer: float = 0.0
+var _downed_elapsed: float = 0.0
+const LANDING_CUSHION_DURATION := 0.22
 
 var _anim_time: float = 0.0
 var _hit_flash_timer: float = 0.0
 var _hit_reaction_timer: float = 0.0
 var _hit_reaction_duration: float = 0.0
 var _hit_reaction_kind: String = ""
-var _hit_reaction_variant: String = ""
-var _guard_recoil_timer: float = 0.0
 var _hit_reaction_dir: Vector3 = Vector3(0.0, 0.0, -1.0)
 var _hit_reaction_intensity: float = 1.0
 var _hit_reaction_restart: bool = false
+var _bound_compress_ratio: float = 0.0
+var _hit_state_id: int = 0
+var _active_move_id: String = ""
 var _prev_attack_phase: String = ""
 var _prev_state: int = 0
 var _awakening_form: String = ""
@@ -218,7 +219,6 @@ var _hero_gimmick_rig: HeroGimmickRig = null
 var _fighter_owner: Node = null
 var _invincible_alpha_last: float = 1.0
 var _last_synced_fighter_hit_kind: String = ""
-var _last_synced_fighter_hit_variant: String = ""
 var _last_synced_fighter_hit_seq: int = -1
 var _floor_foot_bone_ids: PackedInt32Array = PackedInt32Array()
 # Wave 27 (#7 Rig/Motion): ground-contact leg solver (planted feet / kneel knee contact / low sweep height)
@@ -304,6 +304,42 @@ func is_modular_v3_active() -> bool:
 
 func get_modular_assembler() -> ModularAvatarAssembler:
 	return _modular_assembler
+
+
+func apply_modular_v2_loadout(config: Dictionary) -> Dictionary:
+	if body_pivot == null:
+		build()
+	if not is_instance_valid(_modular_assembler) or _modular_assembler.get_parent() != body_pivot:
+		_modular_assembler = MODULAR_ASSEMBLER.new()
+		_modular_assembler.name = "ModularAvatarV3"
+		body_pivot.add_child(_modular_assembler)
+	if _modular_v3_active and _base_skeleton != null:
+		_rebind_bone_attachments_to_skeleton(_base_skeleton, false)
+	var run_cfg := config.duplicate(true)
+	run_cfg["remap_to_def"] = true
+	run_cfg["mount_animations"] = true
+	if not run_cfg.has("apply_toon"):
+		run_cfg["apply_toon"] = true
+	var asm_res: Dictionary = _modular_assembler.assemble_modular_v2(run_cfg)
+	if not bool(asm_res.get("ok", false)):
+		return asm_res
+	var mod_skel: Skeleton3D = _modular_assembler.get_skeleton()
+	var mod_ap: AnimationPlayer = _modular_assembler.get_animation_player()
+	_modular_v3_active = true
+	if _glb_root != null:
+		_glb_root.visible = false
+	if _face_patch_mesh_inst != null:
+		_face_patch_mesh_inst.visible = false
+	if style_ornament_root != null:
+		style_ornament_root.visible = false
+	_modular_assembler.visible = (not _awakening_hide_human and not _awakening_replace_human)
+	_skeleton = mod_skel
+	_anim_player = mod_ap
+	_modular_toon_mats = _modular_assembler.get_active_toon_materials()
+	_rebind_bone_attachments_to_skeleton(_skeleton, true)
+	_refresh_bound_skeleton_caches()
+	_sync_bone_attachments()
+	return asm_res
 
 func build() -> void:
 	if body_pivot != null:
@@ -718,7 +754,6 @@ func _reparent_single_bone_attach(ba: BoneAttachment3D, target_skel: Skeleton3D,
 	if ba.get_parent() != target_skel:
 		if ba.get_parent() != null:
 			ba.get_parent().remove_child(ba)
-		# an index left over from a skeleton with more bones is out of range on the new one until bone_name is set below
 		ba.bone_idx = mini(ba.bone_idx, target_skel.get_bone_count() - 1)
 		target_skel.add_child(ba)
 	if bn != "":
@@ -783,7 +818,7 @@ func _rebind_bone_attachments_to_skeleton(target_skel: Skeleton3D, use_modular_v
 func _refresh_bound_skeleton_caches() -> void:
 	_floor_foot_bone_ids = PackedInt32Array()
 	if _skeleton != null:
-		for fb_name in ["DEF-foot.L", "DEF-foot.R", "DEF-toe.L", "DEF-toe.R", "foot.L", "foot.R", "LeftFoot", "RightFoot"]:
+		for fb_name in ["DEF-foot.L", "DEF-foot.R", "DEF-toe.L", "DEF-toe.R", "mixamorig_LeftFoot", "mixamorig_RightFoot", "mixamorig_LeftToeBase", "mixamorig_RightToeBase", "foot.L", "foot.R", "LeftFoot", "RightFoot"]:
 			var fbi := _skeleton.find_bone(fb_name)
 			if fbi >= 0 and not _floor_foot_bone_ids.has(fbi):
 				_floor_foot_bone_ids.append(fbi)
@@ -1703,19 +1738,14 @@ func _update_face_expression(state: int, active_hit_kind: String, attack_phase: 
 	if _face_patch_mesh_inst == null or _is_vroid_or_external_mesh:
 		return
 	var target_expr := "neutral"
-	var eff_hv := _hit_reaction_variant
-	if state == 10 or state == 13 or active_hit_kind in ["downed", "hit_downed_otg"] or eff_hv == "hit_downed_otg":
+	if state == 10 or state == 13 or active_hit_kind == "downed" or active_hit_kind == "hard_knockdown":
 		target_expr = "downed"
-	elif active_hit_kind in ["kneel", "wall_splat", "ground_bounce", "hit_kneel", "hit_wall_splat", "hit_bounce", "hit_guard_break", "hit_heavy_head"] or eff_hv in ["hit_kneel", "hit_wall_splat", "hit_bounce", "hit_guard_break", "hit_heavy_head"]:
+	elif active_hit_kind in ["kneel", "wall_splat", "ground_bounce"]:
 		target_expr = "stun"
-	elif state == 9 or active_hit_kind in [
-		"light", "heavy", "body_crumple", "low_stagger", "air_hit", "launch", "knockback",
-		"hit_light_l", "hit_light_r", "hit_body_l", "hit_body_r", "hit_back", "hit_side_heavy",
-		"hit_crumple", "hit_low_trip", "hit_launch", "hit_air_juggle", "hit_knockback",
-	]:
+	elif state == 9 or active_hit_kind in ["light", "heavy", "body_crumple", "low_stagger", "air_hit", "launch", "otg_lift", "knockback"]:
 		target_expr = "hit"
 	elif state == 8:
-		target_expr = "hit" if _guard_recoil_timer > 0.14 else "guard"
+		target_expr = "guard"
 	elif state == 11 or (state == 4 and attack_phase in ["active", "windup"]):
 		target_expr = "attack"
 	if target_expr == _cur_face_expr:
@@ -1880,35 +1910,29 @@ func set_hit_reaction(kind: String, local_hit_dir: Vector3 = Vector3(0.0, 0.0, -
 
 	_hit_reaction_kind = norm_kind
 	match norm_kind:
-		"light", "hit_light_l", "hit_light_r":
+		"light":
 			_hit_reaction_duration = 0.24
-		"body_crumple", "hit_crumple", "hit_body_l", "hit_body_r":
+		"body_crumple":
 			_hit_reaction_duration = 0.42
-		"low_stagger", "hit_low_trip":
+		"low_stagger":
+			_hit_reaction_duration = 0.36
+		"air_hit":
 			_hit_reaction_duration = 0.38
-		"air_hit", "hit_air_juggle":
-			_hit_reaction_duration = 0.38
-		"heavy", "hit_heavy_head", "hit_back", "hit_side_heavy":
+		"heavy":
 			_hit_reaction_duration = 0.46
-		"hit_guard_block":
-			_hit_reaction_duration = 0.28
-		"hit_guard_break":
-			_hit_reaction_duration = 1.35
-		"kneel", "hit_kneel":
+		"kneel":
 			_hit_reaction_duration = 0.78
-		"downed":
-			_hit_reaction_duration = 0.90
-		"hit_downed_otg":
-			_hit_reaction_duration = 0.38
-		"getup":
-			_hit_reaction_duration = 0.34
-		"launch", "hit_launch":
+		"downed", "hard_knockdown":
 			_hit_reaction_duration = 0.72
-		"knockback", "hit_knockback":
-			_hit_reaction_duration = 0.62
-		"wall_splat", "hit_wall_splat":
+		"launch":
+			_hit_reaction_duration = 0.72
+		"otg_lift":
 			_hit_reaction_duration = 0.56
-		"ground_bounce", "hit_bounce":
+		"knockback":
+			_hit_reaction_duration = 0.62
+		"wall_splat":
+			_hit_reaction_duration = 0.56
+		"ground_bounce":
 			_hit_reaction_duration = 0.54
 		"screw_spin":
 			_hit_reaction_duration = 0.44
@@ -2452,7 +2476,6 @@ func _sync_bone_attachments() -> void:
 func sync_hit_seq(seq: int) -> void:
 	_last_synced_fighter_hit_seq = seq
 	_last_synced_fighter_hit_kind = _hit_reaction_kind
-	_last_synced_fighter_hit_variant = _hit_reaction_variant
 
 func apply_active_emote(emote_id: String, elapsed: float, delta: float = 0.016) -> Dictionary:
 	if body_pivot == null:
@@ -2499,36 +2522,30 @@ func update_pose(
 	var eff_attack_phase: String = attack_phase
 	var eff_phase_prog: float = phase_progress
 	var tel_hit_kind: String = ""
-	var tel_hit_variant: String = ""
 	var tel_hit_seq: int = -1
-	var tel_guard_recoil: float = 0.0
-	var tel_vel_y: float = 0.0
-	var tel_is_heavy: bool = false
+	var tel_hit_state: int = 0
+	var tel_hit_sub: String = ""
+	var tel_bound_compress: float = 0.0
 	var tel_wakeup_invul: bool = (_invincible_alpha_last < 0.96)
 	if fighter != null:
 		var t_hk: Variant = fighter.get("hit_reaction_kind")
 		if t_hk is String:
 			tel_hit_kind = String(t_hk)
-		var t_hkv: Variant = fighter.get("hit_reaction_variant")
-		if t_hkv is String:
-			tel_hit_variant = String(t_hkv)
 		var t_hs: Variant = fighter.get("hit_reaction_seq")
 		if t_hs is int:
 			tel_hit_seq = int(t_hs)
-		var t_grt: Variant = fighter.get("guard_recoil_timer")
-		if t_grt is float or t_grt is int:
-			tel_guard_recoil = float(t_grt)
-		var t_vel: Variant = fighter.get("velocity")
-		if t_vel is Vector3:
-			tel_vel_y = (t_vel as Vector3).y
-		var t_hvy: Variant = fighter.get("_last_hit_was_heavy")
-		if t_hvy is bool:
-			tel_is_heavy = bool(t_hvy)
-		var t_hdir: Variant = fighter.get("hit_reaction_dir")
-		if t_hdir is Vector3 and (t_hdir as Vector3).length_squared() > 0.001:
-			var ldir: Vector3 = global_transform.basis.inverse() * (t_hdir as Vector3).normalized()
-			if ldir.length_squared() > 0.0001:
-				_hit_reaction_dir = ldir.normalized()
+		var t_hst: Variant = fighter.get("hit_state")
+		if t_hst is int:
+			tel_hit_state = int(t_hst)
+		var t_hsub: Variant = fighter.get("hit_state_sub_kind")
+		if t_hsub is String:
+			tel_hit_sub = String(t_hsub)
+		if fighter.has_method("get_bound_compress_ratio"):
+			tel_bound_compress = clampf(float(fighter.call("get_bound_compress_ratio")), 0.0, 1.0)
+		if tel_hit_sub == "otg_lift" and (tel_hit_kind == "launch" or tel_hit_kind == ""):
+			tel_hit_kind = "otg_lift"
+		elif (tel_hit_state == 5 or tel_hit_sub == "hard_knockdown") and state == 10:
+			tel_hit_kind = "hard_knockdown"
 		var t_ap: Variant = fighter.get("attack_phase_name")
 		if t_ap is String and String(t_ap) != "" and eff_attack_phase == "":
 			eff_attack_phase = String(t_ap)
@@ -2538,64 +2555,61 @@ func update_pose(
 		var t_winv: Variant = fighter.get("wakeup_invincible_timer")
 		if (t_winv is float or t_winv is int) and float(t_winv) > 0.0:
 			tel_wakeup_invul = true
-
-	_guard_recoil_timer = tel_guard_recoil
-	if tel_hit_variant != "":
-		_hit_reaction_variant = tel_hit_variant
-	elif fighter != null and state != 10:
-		_hit_reaction_variant = ""
+	_bound_compress_ratio = tel_bound_compress
+	_hit_state_id = tel_hit_state
+	var tel_move_id: String = attack_id
+	if fighter != null:
+		var t_am: Variant = fighter.get("_active_move")
+		if t_am is Dictionary:
+			var am_id: String = str((t_am as Dictionary).get("id", ""))
+			if am_id != "":
+				tel_move_id = "%s:%d" % [am_id, combo_step]
+	_active_move_id = tel_move_id if state == 4 else ""
 
 	if state == 4:
 		if _hit_reaction_timer > 0.0:
 			_hit_reaction_timer = 0.0
 			_hit_reaction_kind = ""
-			_hit_reaction_variant = ""
 			_hit_reaction_restart = false
 		_last_synced_fighter_hit_kind = ""
-		_last_synced_fighter_hit_variant = ""
-	elif state == 8 and tel_guard_recoil > 0.001:
-		_hit_reaction_variant = "hit_guard_block"
-		if tel_hit_seq > 0 and tel_hit_seq != _last_synced_fighter_hit_seq:
-			_last_synced_fighter_hit_seq = tel_hit_seq
-			_hit_reaction_restart = true
-			if _choreographer != null:
-				_choreographer.notify_hit_reaction()
 	elif state == 10:
-		# Guaranteed flat ground KO sprawl with X X face while DOWNED
-		if _hit_reaction_kind != "downed":
-			set_hit_reaction("downed", Vector3(0.0, 0.0, -1.0), 1.0)
-		_hit_reaction_timer = maxf(_hit_reaction_timer, 0.14)
-		_last_synced_fighter_hit_kind = "downed"
+		# Guaranteed supine flat-on-back sprawl (Falling_Back_Death u=0.64..0.92, hipsY <= 0.16m) for BOTH DOWNED_OTG_PICKUP & HARD_KNOCKDOWN!
+		var desired_down_kind: String = "hard_knockdown" if (tel_hit_state == 5 or tel_hit_sub == "hard_knockdown") else "downed"
+		if (_hit_reaction_kind != "downed" and _hit_reaction_kind != "hard_knockdown") or _prev_state != 10:
+			set_hit_reaction(desired_down_kind, Vector3(0.0, 0.0, -1.0), 1.0)
+			_downed_elapsed = 0.0
+		else:
+			_hit_reaction_kind = desired_down_kind
+			_downed_elapsed += delta
+			_hit_reaction_restart = false
+		_hit_reaction_timer = maxf(0.02, _hit_reaction_timer - delta)
+		_last_synced_fighter_hit_kind = desired_down_kind
 	elif tel_hit_kind != "":
 		var seq_advanced: bool = (tel_hit_seq > 0 and tel_hit_seq != _last_synced_fighter_hit_seq)
-		var var_changed: bool = (tel_hit_variant != "" and tel_hit_variant != _last_synced_fighter_hit_variant)
-		if seq_advanced or var_changed or (tel_hit_kind != _last_synced_fighter_hit_kind and tel_hit_kind != _hit_reaction_kind):
+		if seq_advanced or (tel_hit_kind != _last_synced_fighter_hit_kind and tel_hit_kind != _hit_reaction_kind):
 			_last_synced_fighter_hit_kind = tel_hit_kind
-			_last_synced_fighter_hit_variant = tel_hit_variant
 			if tel_hit_seq > 0:
 				_last_synced_fighter_hit_seq = tel_hit_seq
-			set_hit_reaction(tel_hit_kind, _hit_reaction_dir, 1.15 if tel_is_heavy else 0.90)
+			set_hit_reaction(tel_hit_kind, _hit_reaction_dir, 1.0)
 		elif state == 9:
 			# Advance hit-reaction timer smoothly so recoil/spin/kneel animates, then hold posture until stun ends (never snap bolt-upright!)
 			if not _hit_reaction_restart:
 				var min_hold := 0.02 * _hit_reaction_duration if tel_hit_kind in ["screw_spin", "screw_slide"] else 0.10 * _hit_reaction_duration
 				_hit_reaction_timer = maxf(min_hold, _hit_reaction_timer - delta)
+			_hit_reaction_restart = false
 		elif tel_hit_kind in ["escape_backflip", "escape_tech_stand"]:
 			if not _hit_reaction_restart:
 				_hit_reaction_timer = maxf(0.0, _hit_reaction_timer - delta)
 				if _hit_reaction_timer <= 0.0:
 					_hit_reaction_kind = ""
-					_hit_reaction_variant = ""
 					if body_pivot != null:
 						body_pivot.rotation.x = wrapf(body_pivot.rotation.x, -PI, PI)
 						body_pivot.rotation.z = wrapf(body_pivot.rotation.z, -PI, PI)
+			_hit_reaction_restart = false
 	elif _last_synced_fighter_hit_kind != "":
 		_last_synced_fighter_hit_kind = ""
-		_last_synced_fighter_hit_variant = ""
 		_hit_reaction_timer = 0.0
 		_hit_reaction_kind = ""
-		if state != 8 or tel_guard_recoil <= 0.001:
-			_hit_reaction_variant = ""
 		_hit_reaction_restart = false
 		if body_pivot != null:
 			body_pivot.rotation.x = wrapf(body_pivot.rotation.x, -PI, PI)
@@ -2607,18 +2621,19 @@ func update_pose(
 				_hit_reaction_timer = maxf(_hit_reaction_timer, 0.12)
 			elif _hit_reaction_timer <= 0.0:
 				_hit_reaction_kind = ""
-				_hit_reaction_variant = ""
 	else:
 		if state == 9 and _prev_state != 9:
 			set_hit_reaction("light" if is_on_floor else "launch", Vector3(0.0, 0.0, -1.0), 0.90)
 
-	if _choreographer != null:
-		_choreographer.active_hit_variant = _hit_reaction_variant
-		_choreographer.active_hit_seq = maxi(_last_synced_fighter_hit_seq, 0)
-		_choreographer.active_guard_recoil = _guard_recoil_timer
-		_choreographer.active_vel_y = tel_vel_y
-		_choreographer.active_hit_dir_local = _hit_reaction_dir
-		_choreographer.active_is_heavy_hit = tel_is_heavy or _hit_reaction_intensity >= 0.85 or _hit_reaction_kind in ["heavy", "knockback", "launch", "hit_heavy_head", "hit_side_heavy", "hit_knockback"]
+	if state != 10:
+		_downed_elapsed = 0.0
+	# Landing cushion timer: triggered on airborne -> floor touchdown in BOTH stationary & moving jumps; cancelable on attack/dash/guard/jump/fast-run
+	if _was_airborne and is_on_floor and state in [0, 1, 3] and _hit_reaction_timer <= 0.0:
+		_landing_timer = LANDING_CUSHION_DURATION
+	elif not is_on_floor or state in [2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14] or (state == 1 and move_speed_ratio > 0.72):
+		_landing_timer = 0.0
+	elif _landing_timer > 0.0:
+		_landing_timer = maxf(0.0, _landing_timer - delta)
 
 	if _use_glb_model:
 		_update_glb_pose(
@@ -2715,11 +2730,12 @@ func _update_glb_pose(
 	if _choreographer != null:
 		_choreographer.stance_profile = _resolve_active_stance_profile()
 		_choreographer.body_morph_profile = _body_morph_id
+		_choreographer.bound_compress_ratio = _bound_compress_ratio
+		_choreographer.hit_state_id = _hit_state_id
 	var resolved_style: String = ""
 	if state == 4:
 		resolved_style = MOTION_CHOREOGRAPHER.resolve_motion_style(motion_style, attack_id, weapon_archetype, combo_step, state)
-		if _body_morph_id == BODY_MORPH.BODY_BALANCED and attack_id == "c3" and weapon_archetype == "fist" and resolved_style == "bounce_axe_slam":
-			resolved_style = "mixamo_hook_punch"
+		resolved_style = MOTION_CHOREOGRAPHER.resolve_body_morph_attack_style(_body_morph_id, attack_id, resolved_style, weapon_archetype)
 	elif state == 6 or state == 7 or state == 12:
 		resolved_style = "grab_throw"
 
@@ -2727,117 +2743,163 @@ func _update_glb_pose(
 	var hit_prog: float = 0.0
 	var was_downed_or_getup: bool = (_prev_state == 10 or _prev_state == 14 or MIXAMO_FLOOR_CLIPS.has(_current_anim))
 	if active_hit_kind != "":
-		hit_prog = clampf(1.0 - (_hit_reaction_timer / maxf(_hit_reaction_duration, 0.01)), 0.0, 1.0)
+		if (active_hit_kind == "downed" or active_hit_kind == "hard_knockdown") and state == 10:
+			hit_prog = clampf(_downed_elapsed / 0.72, 0.0, 1.0)
+		else:
+			hit_prog = clampf(1.0 - (_hit_reaction_timer / maxf(_hit_reaction_duration, 0.01)), 0.0, 1.0)
 	elif state == 9:
 		active_hit_kind = _last_synced_fighter_hit_kind if _last_synced_fighter_hit_kind != "" else ("light" if is_on_floor else "launch")
 		hit_prog = 0.85
 	elif state == 14 and _body_morph_id != "" and _fighter_owner != null:
 		var wr_t: Variant = _fighter_owner.get("_wakeup_roll_timer")
 		if wr_t is float or wr_t is int:
-			hit_prog = clampf(1.0 - (float(wr_t) / 0.36), 0.0, 1.0)
+			hit_prog = clampf(1.0 - (float(wr_t) / 0.42), 0.0, 1.0)
 		else:
 			hit_prog = 0.65
-	if _choreographer != null:
-		_choreographer.active_hit_prog_hint = hit_prog
 	if active_hit_kind != "":
 		var use_mixamo_getup := false
-		if active_hit_kind == "downed" and _body_morph_id != "" and state == 10 and _fighter_owner != null:
+		if (active_hit_kind == "downed" or active_hit_kind == "hard_knockdown") and _body_morph_id != "" and state == 10 and _fighter_owner != null:
 			var rem_dn: Variant = _fighter_owner.get("_hitstun_timer")
 			var is_otg_rec: bool = bool(_fighter_owner.get("_down_hit_recovery"))
-			if not is_otg_rec and (rem_dn is float or rem_dn is int) and float(rem_dn) > 0.0 and float(rem_dn) <= 0.34:
+			var f_hit_state: int = int(_fighter_owner.call("get_hit_state")) if _fighter_owner.has_method("get_hit_state") else _hit_state_id
+			var f_otg_ratio: float = float(_fighter_owner.call("get_otg_window_ratio")) if _fighter_owner.has_method("get_otg_window_ratio") else 0.0
+			var otg_window_open: bool = (f_hit_state == 4 or f_otg_ratio > 0.0)
+			# Strict OTG guard: NEVER start Kip_Up while DOWNED_OTG_PICKUP (4) or get_otg_window_ratio() > 0.0;
+			# trigger ONLY during HARD_KNOCKDOWN wakeup (rem_dn <= 0.65s), mapped to u=0.24..0.76 (~1.62x <= 1.65x)!
+			if not is_otg_rec and not otg_window_open and (rem_dn is float or rem_dn is int) and float(rem_dn) > 0.0 and float(rem_dn) <= 0.65:
 				use_mixamo_getup = true
-				hit_prog = clampf(1.0 - (float(rem_dn) / 0.34), 0.0, 1.0)
-				_hit_reaction_variant = "getup"
-				if _choreographer != null:
-					_choreographer.active_hit_variant = "getup"
-					_choreographer.active_hit_prog_hint = hit_prog
-				_fighter_owner.set("hit_reaction_variant", "getup")
+				var wu_raw: float = clampf(1.0 - (float(rem_dn) / 0.65), 0.0, 1.0)
+				hit_prog = lerpf(0.032, 0.845, wu_raw)
 		if use_mixamo_getup:
-			if _body_morph_id == BODY_MORPH.BODY_AGILE:
-				clip_name = _pick_anim(PackedStringArray(["mixamo/Kip_Up", "mixamo/Getting_Up", "mixamo/Knocked_Down", "Idle"]))
-			else:
-				clip_name = _pick_anim(PackedStringArray(["mixamo/Getting_Up", "mixamo/Knocked_Down", "Idle"]))
+			clip_name = _pick_anim(PackedStringArray(["mixamo/Kip_Up", "mixamo_action_adventure/falling_to_roll", "ual2/LayToIdle", "Idle"]))
 		elif _choreographer != null:
 			clip_name = _pick_anim(_choreographer.pick_base_clip_candidates(state, attack_phase, resolved_style, weapon_archetype, active_hit_kind, is_on_floor))
 		else:
 			clip_name = _pick_anim(ANIM_STUN, "stun")
-		blend = 0.0
-		speed = 1.35
+		var is_bounce_compress: bool = (active_hit_kind == "ground_bounce" and _bound_compress_ratio > 0.0)
+		blend = 0.025 if is_bounce_compress else 0.10
+		speed = 1.05
 		restart = _hit_reaction_restart
 	else:
 		match state:
-			0: # IDLE
-				if _body_morph_id != "":
-					if not is_on_floor:
-						clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/falling_idle", "ual2/NinjaJump_Idle", "Jump"]))
-						blend = 0.08
-					elif _body_morph_id == BODY_MORPH.BODY_AGILE:
-						clip_name = _pick_anim(PackedStringArray(["mixamo/Bouncing_Fight_Idle", "mixamo/Fighting_Idle", "Idle"]))
-						blend = 0.10
-					else:
-						clip_name = _pick_anim(PackedStringArray(["mixamo/Fighting_Idle", "mixamo_action_adventure/idle_2", "Idle"]))
-						blend = 0.10
-					speed = 1.0
-				elif not is_on_floor:
-					clip_name = _pick_anim(ANIM_IDLE_AIR, "idle_air")
-					blend = 0.10
-					speed = 1.0
-				elif is_sword_wep:
-					clip_name = _pick_anim(ANIM_IDLE_SWORD, "idle_sword")
-					blend = 0.12
-					speed = 1.0
-				else:
-					clip_name = _pick_anim(ANIM_IDLE_DEFAULT, "idle")
-					blend = 0.12
-					speed = 1.0
-			1: # MOVE
+			0: # IDLE (also handles stationary jump takeoff jumping_up & stationary soft_landing cushion!)
 				if _body_morph_id != "":
 					if not is_on_floor:
 						if not _was_airborne:
 							clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/jumping_up", "mixamo_action_adventure/falling_idle", "Jump_Start"]))
-							blend = 0.06
-							speed = 1.6
+							blend = 0.08
+							speed = 1.0
 							restart = true
-						elif _current_anim == "mixamo_action_adventure/jumping_up" and _choreographer != null and _choreographer._mixamo_clip_elapsed < 0.20:
+						elif _current_anim == "mixamo_action_adventure/jumping_up" and _choreographer != null and _choreographer._mixamo_clip_elapsed < 0.25:
 							clip_name = _current_anim
-							blend = 0.06
-							speed = 1.6
+							blend = 0.08
+							speed = 1.0
 						else:
 							clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/falling_idle", "ual2/NinjaJump_Idle", "Jump"]))
-							blend = 0.10
-							speed = 1.0
-					elif motion_style == "walk" or (move_speed_ratio > 0.0 and move_speed_ratio < 0.58):
-						clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/walking", "mixamo_action_adventure/running", "Walk"]))
-						blend = 0.10
-						speed = clampf(move_speed_ratio * 1.30, 0.85, 1.45)
+							blend = 0.14
+							speed = 0.95
+					elif _landing_timer > 0.0:
+						clip_name = _pick_anim(PackedStringArray(["mixamo_overhaul/soft_landing", "mixamo_action_adventure/hard_landing", "Jump_Land", "Idle"]))
+						blend = 0.08
+						speed = 1.0
+						restart = (_current_anim != clip_name)
+					elif _body_morph_id == BODY_MORPH.BODY_AGILE:
+						clip_name = _pick_anim(PackedStringArray(["mixamo/Bouncing_Fight_Idle", "mixamo/Fighting_Idle", "Idle"]))
+						blend = 0.16
+						speed = 0.88
 					else:
-						clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/running", "mixamo_action_adventure/walking", "Jog_Fwd"]))
-						blend = 0.10
-						speed = clampf(move_speed_ratio * 1.22, 0.95, 1.45)
+						clip_name = _pick_anim(PackedStringArray(["mixamo/Fighting_Idle", "mixamo_action_adventure/idle_2", "Idle"]))
+						blend = 0.16
+						speed = 0.94
 				elif not is_on_floor:
 					if not _was_airborne:
 						clip_name = _pick_anim(ANIM_JUMP_START, "jump_start")
 						blend = 0.08
-						speed = 2.0
+						speed = 1.05
 						restart = true
 					elif (_current_anim == "Jump_Start" or _current_anim == "ual2/NinjaJump_Start") and _anim_player != null and _anim_player.is_playing():
 						clip_name = _current_anim
 						blend = 0.08
-						speed = 2.0
+						speed = 1.05
 					else:
 						clip_name = _pick_anim(ANIM_IDLE_AIR, "idle_air")
-						blend = 0.12
+						blend = 0.14
+						speed = 1.0
+				elif is_sword_wep:
+					clip_name = _pick_anim(ANIM_IDLE_SWORD, "idle_sword")
+					blend = 0.16
+					speed = 1.0
+				else:
+					clip_name = _pick_anim(ANIM_IDLE_DEFAULT, "idle")
+					blend = 0.16
+					speed = 1.0
+			1: # MOVE (3-body run clips + walk acceleration + moving jump & soft_landing cushion!)
+				if _body_morph_id != "":
+					if not is_on_floor:
+						if not _was_airborne:
+							clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/jumping_up", "mixamo_action_adventure/falling_idle", "Jump_Start"]))
+							blend = 0.08
+							speed = 1.0
+							restart = true
+						elif _current_anim == "mixamo_action_adventure/jumping_up" and _choreographer != null and _choreographer._mixamo_clip_elapsed < 0.25:
+							clip_name = _current_anim
+							blend = 0.08
+							speed = 1.0
+						else:
+							clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/falling_idle", "ual2/NinjaJump_Idle", "Jump"]))
+							blend = 0.14
+							speed = 0.95
+					elif _landing_timer > 0.0:
+						clip_name = _pick_anim(PackedStringArray(["mixamo_overhaul/soft_landing", "mixamo_action_adventure/hard_landing", "Jump_Land", "Idle"]))
+						blend = 0.08
+						speed = 1.0
+						restart = (_current_anim != clip_name)
+					elif motion_style == "walk" or (move_speed_ratio > 0.02 and move_speed_ratio < 0.62):
+						clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/walking", "mixamo_action_adventure/running", "Walk"]))
+						blend = 0.14
+						speed = clampf((move_speed_ratio * 4.65) / 1.50, 0.75, 1.45)
+					elif _body_morph_id == BODY_MORPH.BODY_AGILE:
+						clip_name = _pick_anim(PackedStringArray(["mixamo_overhaul/fast_run", "mixamo_action_adventure/running", "Jog_Fwd"]))
+						blend = 0.14
+						speed = clampf((move_speed_ratio * 4.65) / 4.25, 0.75, 1.55)
+					elif _body_morph_id == BODY_MORPH.BODY_HEAVY:
+						clip_name = _pick_anim(PackedStringArray(["mixamo_overhaul/heavy_jog", "mixamo_action_adventure/running", "Jog_Fwd"]))
+						blend = 0.14
+						speed = clampf((move_speed_ratio * 4.65) / 2.25, 0.75, 1.76)
+					else:
+						clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/running", "mixamo_action_adventure/walking", "Jog_Fwd"]))
+						blend = 0.14
+						speed = clampf((move_speed_ratio * 4.65) / 3.35, 0.75, 1.65)
+				elif not is_on_floor:
+					if not _was_airborne:
+						clip_name = _pick_anim(ANIM_JUMP_START, "jump_start")
+						blend = 0.10
+						speed = 1.08
+						restart = true
+					elif (_current_anim == "Jump_Start" or _current_anim == "ual2/NinjaJump_Start") and _anim_player != null and _anim_player.is_playing():
+						clip_name = _current_anim
+						blend = 0.10
+						speed = 1.08
+					else:
+						clip_name = _pick_anim(ANIM_IDLE_AIR, "idle_air")
+						blend = 0.14
 						speed = 1.0
 				else:
 					clip_name = _pick_anim(ANIM_MOVE_GND, "move_gnd")
-					blend = 0.10
-					speed = clampf(move_speed_ratio * 1.25, 0.9, 1.55)
-			2, 5: # DASH / CHASE_DASH
+					blend = 0.14
+					speed = clampf(move_speed_ratio * 1.02, 0.88, 1.16)
+			2, 5: # DASH / CHASE_DASH (3-body separated run/dash + sleek forward aerial chase-rush!)
 				if _body_morph_id != "":
 					if not is_on_floor:
-						clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/falling_idle", "ual2/NinjaJump_Idle", "Jump"]))
-						blend = 0.08
-						speed = 1.15
+						if state == 5:
+							clip_name = _pick_anim(PackedStringArray(["mixamo/Flying_Kick", "mixamo_action_adventure/jumping_up", "mixamo_action_adventure/falling_idle", "Jump"]))
+							blend = 0.06
+							speed = 1.0
+							restart = (_prev_state != 5)
+						else:
+							clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/falling_idle", "ual2/NinjaJump_Idle", "Jump"]))
+							blend = 0.12
+							speed = 1.02
 					else:
 						var is_backdash := (motion_style in ["dodge_backward", "backdash", "dodging_back"])
 						if not is_backdash and _fighter_owner != null:
@@ -2851,93 +2913,91 @@ func _update_glb_pose(
 						if is_backdash:
 							clip_name = _pick_anim(PackedStringArray(["mixamo/Dodging_Back", "mixamo_action_adventure/falling_to_roll", "Roll"]))
 							restart = (_prev_state != state)
+						elif _body_morph_id == BODY_MORPH.BODY_AGILE:
+							clip_name = _pick_anim(PackedStringArray(["mixamo_overhaul/fast_run", "mixamo_action_adventure/running", "Sprint"]))
+						elif _body_morph_id == BODY_MORPH.BODY_HEAVY:
+							clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/running", "mixamo_overhaul/heavy_jog", "Sprint"]))
 						else:
-							clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/running", "Sprint", "Jog_Fwd"]))
-						blend = 0.06
-						speed = 1.35
+							clip_name = _pick_anim(PackedStringArray(["mixamo_overhaul/fast_run", "mixamo_action_adventure/running", "Sprint", "Jog_Fwd"]))
+						blend = 0.11
+						speed = clampf((move_speed_ratio * 4.65) / (3.35 if _body_morph_id == BODY_MORPH.BODY_HEAVY else 4.25), 0.85, 1.65)
 				elif not is_on_floor:
 					clip_name = _pick_anim(ANIM_DASH_AIR, "dash_air")
-					blend = 0.08
-					speed = 1.15
+					blend = 0.12
+					speed = 1.05
 				else:
 					clip_name = _pick_anim(ANIM_DASH_GND, "dash_gnd")
-					blend = 0.08
-					speed = 1.30
+					blend = 0.12
+					speed = 1.15
 			3: # BRAKE
 				if _body_morph_id != "":
 					clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/run_to_stop", "mixamo_action_adventure/hard_landing", "Jump_Land", "Idle"]))
 				else:
 					clip_name = _pick_anim(ANIM_BRAKE, "brake")
-				blend = 0.08
-				speed = 1.40
+				blend = 0.12
+				speed = 1.08
 				restart = (_prev_state != 3)
 			8: # GUARD
 				if _body_morph_id != "":
-					if _guard_recoil_timer > 0.001 or _hit_reaction_variant == "hit_guard_block":
-						clip_name = _pick_anim(PackedStringArray(["mixamo/Standing_Block_React_Large", "mixamo/Center_Block", "ual2/Sword_Block", "Idle"]))
-						blend = 0.0
-						restart = _hit_reaction_restart
-					else:
-						clip_name = _pick_anim(PackedStringArray(["mixamo/Center_Block", "mixamo/Standing_Block_Idle", "ual2/Sword_Block", "Crouch_Idle", "Idle"]))
-						blend = 0.06
+					clip_name = _pick_anim(PackedStringArray(["mixamo/Center_Block", "ual2/Sword_Block", "Crouch_Idle", "Idle"]))
 				else:
 					clip_name = _pick_anim(ANIM_GUARD, "guard")
-					blend = 0.06
-				speed = 1.0
+				blend = 0.12
+				speed = 0.96
 			9: # STUNNED
 				if _body_morph_id != "" and _choreographer != null:
 					clip_name = _pick_anim(_choreographer.pick_base_clip_candidates(9, "", "", weapon_archetype, "light" if is_on_floor else "air_hit", is_on_floor))
 				else:
 					clip_name = _pick_anim(ANIM_STUN, "stun")
-				blend = 0.05
-				speed = 1.25
+				blend = 0.10
+				speed = 1.04
 				restart = (_prev_state != 9)
-			10: # DOWNED
+			10: # DOWNED (100% unified supine Falling_Back_Death sprawl!)
 				if _body_morph_id != "":
 					if _choreographer != null:
 						clip_name = _pick_anim(_choreographer.pick_base_clip_candidates(10, "", "", weapon_archetype, "downed", is_on_floor))
 					else:
-						clip_name = _pick_anim(PackedStringArray(["mixamo/Knocked_Down", "mixamo/Falling_Back_Death", "Death01"]))
+						clip_name = _pick_anim(PackedStringArray(["mixamo/Falling_Back_Death", "Death01"]))
 				else:
 					clip_name = _pick_anim(ANIM_DOWN, "down")
-				blend = 0.06
-				speed = 1.60
+				blend = 0.12
+				speed = 1.12
 				restart = (_prev_state != 10)
 			11: # CHARGING
 				clip_name = _pick_anim(ANIM_IDLE_DEFAULT, "idle") if _body_morph_id != "" else _pick_anim(ANIM_CHARGE, "charge")
-				blend = 0.06
-				speed = 1.15
+				blend = 0.12
+				speed = 1.02
 				restart = (_prev_state != 11)
 			12: # GRAB_HOLD
 				clip_name = _pick_anim(ANIM_GRAB, "grab")
-				blend = 0.08
-				speed = 1.50
+				blend = 0.12
+				speed = 1.10
 				restart = (_prev_state != 12)
 			6, 7: # THROW_WINDUP / THROW_RECOVERY
 				if _body_morph_id == BODY_MORPH.BODY_HEAVY:
-					clip_name = _pick_anim(PackedStringArray(["mixamo/Shoulder_Throw_Aggressor", "ual2/OverhandThrow", "Punch_Cross"]))
+					clip_name = _pick_anim(PackedStringArray(["mixamo_overhaul/heavy_slam", "mixamo_overhaul/mutant_punch", "ual2/OverhandThrow", "Punch_Cross"]))
 				else:
 					clip_name = _pick_anim(ANIM_THROW, "throw")
-				blend = 0.06
-				speed = 2.00
+				blend = 0.10
+				speed = 1.18
 				restart = (_prev_state != state)
-			14: # WAKEUP_ROLL (NEVER Roll_RM!)
+			14: # WAKEUP_ROLL (NEVER Roll_RM or 8.33s Getting_Up!)
 				if _body_morph_id == BODY_MORPH.BODY_AGILE:
-					clip_name = _pick_anim(PackedStringArray(["mixamo/Kip_Up", "mixamo_action_adventure/falling_to_roll", "mixamo/Getting_Up", "Roll"]))
+					clip_name = _pick_anim(PackedStringArray(["mixamo/Kip_Up", "mixamo_action_adventure/falling_to_roll", "Roll"]))
 				elif _body_morph_id != "":
-					clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/falling_to_roll", "mixamo/Getting_Up", "ual2/LayToIdle", "Roll"]))
+					clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/falling_to_roll", "mixamo/Kip_Up", "ual2/LayToIdle", "Roll"]))
 				else:
 					clip_name = _pick_anim(ANIM_ROLL, "roll")
-				blend = 0.05
-				speed = 2.20
+				blend = 0.10
+				speed = 1.16
 				restart = (_prev_state != 14)
 			15: # AIMING
 				if _body_morph_id != "":
 					clip_name = _pick_anim(PackedStringArray(["mixamo/Fighting_Idle", "Spell_Simple_Idle", "Idle"]))
 				else:
 					clip_name = _pick_anim(ANIM_AIM, "aim")
-				blend = 0.10
-				speed = 1.0
+				blend = 0.14
+				speed = 0.96
 			4: # ATTACK (NEVER Sword_Attack_RM!)
 				if _choreographer != null:
 					clip_name = _pick_anim(_choreographer.pick_base_clip_candidates(state, attack_phase, resolved_style, weapon_archetype, ""))
@@ -2945,52 +3005,46 @@ func _update_glb_pose(
 					clip_name = _pick_anim(ANIM_ATK_SWORD, "atk_sword")
 				else:
 					clip_name = _pick_anim(ANIM_ATK_CROSS, "atk_cross")
-				blend = 0.07
-				speed = 1.24 if (resolved_style == "jab_left" or resolved_style == "cross_right") else 1.04
+				blend = 0.10
+				speed = 1.08 if (resolved_style == "jab_left" or resolved_style == "cross_right") else 1.00
 				restart = (_prev_state != 4 or _prev_attack_id != attack_id)
 			_:
 				clip_name = _pick_anim(ANIM_IDLE_DEFAULT, "idle")
-				blend = 0.12
+				blend = 0.16
 				speed = 1.0
 
 	if clip_name.begins_with("ual2/"):
 		match clip_name:
 			"ual2/Sword_Heavy_Combo":
-				speed = 1.65
+				speed = 1.12
 			"ual2/Sword_Regular_C":
-				speed = 1.45
+				speed = 1.10
 			"ual2/Sword_Dash":
-				speed = 2.35
+				speed = 1.18
 			"ual2/OverhandThrow":
-				speed = 2.25
+				speed = 1.16
 			"ual2/LayToIdle":
-				speed = 2.65
+				speed = 1.18
 			"ual2/NinjaJump_Land":
-				speed = 2.10
+				speed = 1.14
 			"ual2/NinjaJump_Start":
-				speed = 1.95
+				speed = 1.15
 			"ual2/Sword_Regular_A", "ual2/Sword_Regular_B":
-				speed = 1.55
+				speed = 1.10
 			"ual2/Melee_Hook":
-				speed = 1.65
+				speed = 1.12
 			"ual2/Hit_Knockback":
-				speed = 1.45
+				speed = 1.08
 			"ual2/Sword_Block":
-				speed = 1.25
+				speed = 1.02
 
 	var next_is_mixamo: bool = is_mixamo_clip(clip_name)
 	if was_downed_or_getup and state != 10 and state != 14 and active_hit_kind == "":
-		blend = 0.0
+		blend = 0.14
 		restart = true
-		if body_pivot != null:
-			body_pivot.position = Vector3.ZERO
-			body_pivot.rotation = Vector3.ZERO
 	elif next_is_mixamo:
-		blend = 0.0 if (restart or active_hit_kind != "" or _guard_recoil_timer > 0.001 or was_downed_or_getup or not _was_mixamo_clip_active) else 0.04
+		blend = 0.025 if (active_hit_kind == "ground_bounce" and _bound_compress_ratio > 0.0) else 0.08
 		speed = 0.001
-
-	if _was_mixamo_clip_active and not next_is_mixamo and _skeleton != null:
-		_skeleton.reset_bone_poses()
 
 	_play_glb_clip(clip_name, blend, speed, restart)
 	if _anim_player != null:
@@ -3007,6 +3061,12 @@ func _update_glb_pose(
 	if _choreographer != null:
 		_choreographer.stance_profile = _resolve_active_stance_profile()
 		_choreographer.body_morph_profile = _body_morph_id
+		_choreographer.bound_compress_ratio = _bound_compress_ratio
+		_choreographer.hit_state_id = _hit_state_id
+		_choreographer.active_move_id = _active_move_id
+		_choreographer.direct_track_assembler = _modular_assembler if _modular_v3_active else null
+		_choreographer._inert_hl_override = 0.024 if (active_hit_kind == "ground_bounce" and _bound_compress_ratio > 0.0) else 0.0
+		_choreographer.hit_duration = 0.65 if (_current_anim == "mixamo/Kip_Up" and state == 10) else (0.72 if ((active_hit_kind == "downed" or active_hit_kind == "hard_knockdown") and state == 10) else maxf(_hit_reaction_duration, 0.20))
 		_choreographer.limb_weight_mult = 0.44 if (state == 4 and _current_anim.begins_with("ual2/")) else 1.0
 		_choreographer.evaluate(
 			delta,
@@ -3028,11 +3088,10 @@ func _update_glb_pose(
 		target_body_pos = _choreographer.out_body_pos
 		target_body_rot = _choreographer.out_body_rot
 		target_body_scale = _choreographer.out_body_scale
-		if _modular_v3_active and _modular_assembler != null and _choreographer.last_used_mixamo_clip and _anim_player != null and not _anim_player.is_inside_tree() and _current_anim != "" and _anim_player.has_animation(_current_anim):
-			_modular_assembler.apply_animation_tracks_direct(_anim_player.get_animation(_current_anim), _anim_player.current_animation_position)
 		if _choreographer.out_wrap_yaw_on_entry:
 			body_pivot.rotation.y = wrapf(body_pivot.rotation.y, -PI, PI)
-		body_blend = (1.0 if active_hit_kind in ["escape_backflip", "screw_spin", "screw_slide"] else 0.90) if _choreographer.out_instant_snap else clampf(delta * _choreographer.out_blend_speed, 0.0, 1.0)
+		var eff_b_spd: float = clampf(_choreographer.out_blend_speed, 8.0, 26.0)
+		body_blend = 1.0 if (_choreographer.out_instant_snap and active_hit_kind in ["escape_backflip", "screw_spin", "screw_slide"]) else (1.0 - exp(-eff_b_spd * maxf(delta, 0.0)))
 
 	# Preserve colossal replacement awakening behavior cleanly (Susanoo / Full Dragon), lowering hover cleanly on DOWNED/STUNNED!
 	var allow_hover: bool = (_awakening_hover_y > 0.001 and state != 10 and state != 9)
@@ -3053,7 +3112,11 @@ func _update_glb_pose(
 		body_pivot.position.y -= _applied_kneel_dy
 		_applied_kneel_dy = 0.0
 	body_pivot.position = body_pivot.position.lerp(target_body_pos, body_blend)
-	body_pivot.rotation = body_pivot.rotation.lerp(target_body_rot, body_blend)
+	body_pivot.rotation = Vector3(
+		lerp_angle(body_pivot.rotation.x, target_body_rot.x, body_blend),
+		lerp_angle(body_pivot.rotation.y, target_body_rot.y, body_blend),
+		lerp_angle(body_pivot.rotation.z, target_body_rot.z, body_blend)
+	)
 	body_pivot.scale = body_pivot.scale.lerp(target_body_scale, body_blend)
 	# Universal ALL-HERO Attack HIPS Yaw Stabilizer (restored pre-dd1a3d0 MOT-05 baseline):
 	# Guarantees NO attack clip or procedural strike ever leaves the character twisted sideways/backward!
@@ -3085,7 +3148,7 @@ func _update_glb_pose(
 			ik_mode_r = _choreographer.out_leg_ik_r
 	if human_ok:
 		var is_mixamo_floor_clip: bool = MIXAMO_FLOOR_CLIPS.has(_current_anim)
-		if (state == 10 or _hit_reaction_kind == "downed" or _hit_reaction_kind == "screw_slide") and not is_mixamo_floor_clip:
+		if (state == 10 or _hit_reaction_kind == "downed" or _hit_reaction_kind == "hard_knockdown" or _hit_reaction_kind == "screw_slide") and not is_mixamo_floor_clip:
 			body_pivot.position.y = maxf(body_pivot.position.y, 0.16)
 		elif is_on_floor and not allow_hover and not is_mixamo_floor_clip:
 			if ik_mode_l != LEG_IK_NONE or ik_mode_r != LEG_IK_NONE:
@@ -3104,6 +3167,12 @@ func _update_glb_pose(
 					body_pivot.position.y += lift_dy
 					if ik_mode_l == LEG_IK_KNEEL or ik_mode_r == LEG_IK_KNEEL:
 						_applied_kneel_dy += lift_dy
+				elif state == 4 and attack_phase == "recovery" and (attack_id == "d_c" or attack_id == "d_x" or attack_id == "dash_c" or attack_id == "dash_x") and min_foot_y > 0.14:
+					# Grounded DC/DX hard-brake foot lock: eliminates any airborne floating residue during Recovery!
+					var drop_w: float = clampf(phase_progress * 1.4, 0.25, 1.0)
+					var drop_dy: float = clampf((min_foot_y - 0.08) * drop_w, 0.0, 0.45)
+					body_pivot.position.y -= drop_dy
+					_applied_kneel_dy -= drop_dy
 	_sync_bone_attachments()
 
 func _update_primitive_pose(

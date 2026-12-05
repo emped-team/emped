@@ -789,7 +789,7 @@ func _run_production_male_v32_and_variant_02_pc_gate() -> void:
 	var m_outfits: Array[Dictionary] = assembler.get_available_outfits("male")
 	var f_wigs: Array[Dictionary] = assembler.get_available_wigs("female")
 	var f_outfits: Array[Dictionary] = assembler.get_available_outfits("female")
-	var v2_on: bool = ASSEMBLER_SCRIPT.VARIANT02_PARTS_ENABLED
+	var v2_on: bool = false  # merged (Jungwon v2) assembler has no Variant02 parts switch: preset 01 only
 	if v2_on:
 		_assert(m_wigs.size() >= 2 and bool(m_wigs[0].get("exists", false)) and bool(m_wigs[1].get("exists", false)), "v32_catalog_male_wigs_2plus_exist", str(m_wigs))
 		_assert(m_outfits.size() >= 2 and bool(m_outfits[0].get("exists", false)) and bool(m_outfits[1].get("exists", false)), "v32_catalog_male_outfits_2plus_exist", str(m_outfits))
@@ -888,8 +888,8 @@ func _run_production_male_v32_and_variant_02_pc_gate() -> void:
 		var r_tris := int(rig_val.get("visible_triangles", 0))
 		var r_is_male := bool(rig_res.get("is_male", false))
 		var r_lo: int = 16000 if r_is_male else ASSEMBLER_SCRIPT.TARGET_MIN_TRIS  # female = v3.1 set
-		# Tripo bodies measure 38K-41K assembled: above the modular 32K sweet spot, inside the 15K-45K PC budget
-		var r_hi: int = 45000 if ASSEMBLER_SCRIPT.TRIPO_BODIES_ENABLED else 32000
+		# tripo_v2 bodies (body+head+wig) assemble above the old modular 32K sweet spot, inside the 15K-45K PC budget
+		var r_hi: int = 45000
 		_assert(
 			bool(rig_res.get("ok", false))
 			and bool(rig_val.get("ok", false))
