@@ -1409,8 +1409,14 @@ func play_reach_vfx(limb: Vector3, tip: Vector3, low_sweep: bool, col: Color, se
 			return
 		var pos := limb + d * sp
 		var size := 2.0 * lerpf(r0, r1, f) / VfxMaskForge.RING_RADIUS
-		(e["node"] as MeshInstance3D).basis = Basis(Quaternion(Vector3.UP, _ring_normal_for_view(d, pos, cam_pos)))
-		_launch_reach_mark(e, pos, d * minf(0.10, 0.4 * (n - sp)), size * 0.78, size * 1.12, 0.0, life, (1.0 - sp / n) * wave_t)
+		# a few degrees of hand-made wobble so the rings never line up like a printed row of hoops
+		var wobble_axis := d.cross(Vector3.UP)
+		wobble_axis = wobble_axis.normalized() if wobble_axis.length_squared() > 0.0001 else Vector3.RIGHT
+		var face := d.rotated(wobble_axis, randf_range(-0.14, 0.14)).rotated(d.cross(wobble_axis).normalized(), randf_range(-0.10, 0.10))
+		(e["node"] as MeshInstance3D).basis = Basis(Quaternion(Vector3.UP, _ring_normal_for_view(face, pos, cam_pos)))
+		# rings on the way only widen a little; the ring arriving at the body pops open (the hit's moment)
+		var pop := smoothstep(0.6, 1.0, f)
+		_launch_reach_mark(e, pos, d * minf(0.10, 0.4 * (n - sp)), size * lerpf(0.84, 0.62, pop), size * lerpf(1.06, 1.10, pop), 0.0, life, (1.0 - sp / n) * wave_t)
 
 
 func _play_reach_skim(limb: Vector3, tip: Vector3, col: Color, seed: int, follow_up: bool, floor_y: float, wave_t: float, cam: Camera3D) -> void:
