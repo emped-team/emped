@@ -10107,9 +10107,10 @@ var _reach_streak_seq: int = -1
 var _reach_streak_at: float = 0.0
 
 # Martial bodies (bare/gloves): the limb whip and the special-move effects stop ~1-1.5m out while the hit volume
-# reaches 3-4m, so long hits landed with nothing drawn between limb and target. One thin wind line from the striking
-# limb to whoever got hit (else the volume's far edge), drawn at the check itself so it is there when the hit lands
-# (range/timing untouched). Air kicks hit targets below them, so the line tilts down to the target.
+# reaches 3-4m, so long hits landed with nothing drawn between limb and target. At the check itself (range/timing
+# untouched) the controller draws the air pressure that crossed that gap: hollow rings from the striking limb to the
+# victim's body surface (else the volume's far edge), or grit puffs skimming the floor for low sweeps. Air kicks hit
+# targets below them, so the path tilts down to the target.
 func _spawn_reach_streak(origin_pos: Vector3, dir_use: Vector3, far_fwd: float, hit_pos: Vector3) -> void:
 	if state != State.ATTACK or not origin_pos.is_equal_approx(global_position):
 		return
@@ -10125,22 +10126,28 @@ func _spawn_reach_streak(origin_pos: Vector3, dir_use: Vector3, far_fwd: float, 
 	if not limb.is_finite() or limb.distance_to(waist) > 2.2:
 		limb = waist + dir_use * 0.28
 	limb.y = clampf(limb.y, origin_pos.y + 0.15, origin_pos.y + 2.0)
+	var low_sweep := is_on_floor() and limb.y - origin_pos.y < 0.5
 	var tip := limb + dir_use * (far_fwd - (limb - origin_pos).dot(dir_use))
 	if hit_pos.is_finite():
-		# keep the limb's height while it is inside the target's body (low sweeps stay low), else aim at the body
-		tip = Vector3(hit_pos.x, clampf(limb.y, hit_pos.y - 0.75, hit_pos.y + 0.75), hit_pos.z)
+		# stop at the victim's body surface (~0.28m capsule), never on/through the silhouette; keep the limb's
+		# height inside the body's span (low sweeps stay at the shins, air kicks land at head height, not above it)
+		var feet_y := hit_pos.y - 0.9
+		var flat_in := Vector3(hit_pos.x - limb.x, 0.0, hit_pos.z - limb.z)
+		var surf := Vector3(hit_pos.x, 0.0, hit_pos.z) - (flat_in.normalized() * 0.28 if flat_in.length_squared() > 0.01 else Vector3.ZERO)
+		tip = Vector3(surf.x, clampf(limb.y, feet_y + (0.12 if low_sweep else 0.35), feet_y + 1.35), surf.z)
 	var to_tip := tip - limb
 	if to_tip.dot(dir_use) < 1.2:
 		return
 	var vfx_ctrl := _get_hit_state_vfx_controller()
 	if vfx_ctrl == null:
 		return
+	var follow_up := _attack_cast_seq == _reach_streak_seq
 	_reach_streak_seq = _attack_cast_seq
 	_reach_streak_at = _attack_elapsed
 	# body signature colours of hit_state_vfx_controller (agile cyan / balanced amber / heavy crimson), sand kick ochre
 	var col := Color(0.86, 0.72, 0.44) if _special_mode == "morph_agile_sand_kick" else (Color(0.141, 0.902, 1.0) if body_morph_id == BODY_MORPH.BODY_AGILE else (Color(0.94, 0.31, 0.14) if body_morph_id == BODY_MORPH.BODY_HEAVY else Color(1.0, 0.627, 0.118)))
-	var low_sweep := is_on_floor() and limb.y - origin_pos.y < 0.5
-	vfx_ctrl.call("play_reach_vfx", limb, tip, low_sweep, col, _attack_cast_seq)
+	var mass := 1.22 if body_morph_id == BODY_MORPH.BODY_HEAVY else (0.9 if body_morph_id == BODY_MORPH.BODY_AGILE else 1.0)
+	vfx_ctrl.call("play_reach_vfx", limb, tip, low_sweep, col, _attack_cast_seq, follow_up, mass, origin_pos.y)
 
 func _perform_melee_check_origin(
 	origin_pos: Vector3,
