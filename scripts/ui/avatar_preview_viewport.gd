@@ -373,7 +373,8 @@ func apply_loadout(loadout: Dictionary, force: bool = false) -> Dictionary:
 	# Start idle pose first, then ground feet cleanly & compute exact Full-Body + Face-Closeup framing
 	_start_preview_idle_animation()
 	_ground_and_frame_assembled_avatar()
-	_apply_hair_tint(String(clean["hair_tint"]))
+	# Hair tint comes from the palette in cfg (assemble_modular_v2 -> apply_body_palette_lookdev), exactly as on the
+	# lobby/match rig. A second multiply here made the preview brighter than the game (silver: near-white vs ash).
 	_apply_eye_print_overlay(eye_id, eye_xf)
 	_apply_weapon_preview_prop(String(clean["weapon_id"]))
 
@@ -470,51 +471,6 @@ func _ground_and_frame_assembled_avatar() -> void:
 	_face_look_at = Vector3(0.0, head_center_y, 0.0)
 	_face_cam_pos = Vector3(0.0, head_center_y + 0.02, face_dist)
 	_apply_camera_transform(_zoom_blend)
-
-
-func _apply_hair_tint(tint_id: String) -> void:
-	if _assembler == null:
-		return
-	var wig_pivot := _assembler.get_wig_mount_pivot()
-	if wig_pivot == null:
-		return
-	var tmeta := LOADOUT_STORE.get_hair_tint_meta(tint_id)
-	var tint_col: Color = tmeta.get("color", Color.WHITE) as Color
-	var swatch_col: Color = tmeta.get("swatch", UIShonenTheme.COL_GOLD) as Color
-	_apply_tint_recursive(wig_pivot, tint_col, swatch_col)
-
-
-func _apply_tint_recursive(node: Node, tint_col: Color, ring_col: Color) -> void:
-	if node is MeshInstance3D:
-		var mi := node as MeshInstance3D
-		if mi.mesh != null:
-			for s_idx in range(mi.mesh.get_surface_count()):
-				var mat := mi.get_surface_override_material(s_idx)
-				if mat == null:
-					mat = mi.mesh.surface_get_material(s_idx)
-				if mat is ShaderMaterial:
-					var sm := (mat as ShaderMaterial).duplicate() as ShaderMaterial
-					var base_alb: Variant = sm.get_shader_parameter("albedo_color")
-					var alb_c: Color = base_alb if base_alb is Color else Color.WHITE
-					sm.set_shader_parameter("albedo_color", Color(
-						clampf(alb_c.r * tint_col.r, 0.05, 1.45),
-						clampf(alb_c.g * tint_col.g, 0.05, 1.45),
-						clampf(alb_c.b * tint_col.b, 0.05, 1.45),
-						1.0
-					))
-					sm.set_shader_parameter("hair_highlight_tint", ring_col.lightened(0.28))
-					mi.set_surface_override_material(s_idx, sm)
-				elif mat is StandardMaterial3D:
-					var bm := (mat as StandardMaterial3D).duplicate() as StandardMaterial3D
-					bm.albedo_color = Color(
-						clampf(bm.albedo_color.r * tint_col.r, 0.05, 1.45),
-						clampf(bm.albedo_color.g * tint_col.g, 0.05, 1.45),
-						clampf(bm.albedo_color.b * tint_col.b, 0.05, 1.45),
-						1.0
-					)
-					mi.set_surface_override_material(s_idx, bm)
-	for child in node.get_children():
-		_apply_tint_recursive(child, tint_col, ring_col)
 
 
 func _apply_eye_print_overlay(eye_style_id: String, eye_xf: Dictionary = {}) -> void:

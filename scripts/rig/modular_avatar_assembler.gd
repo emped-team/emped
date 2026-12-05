@@ -352,7 +352,7 @@ var _active_toon_mats: Array[ShaderMaterial] = []
 var _loaded_v2_body_id: String = ""
 var _loaded_v2_head_id: String = ""
 var _loaded_v2_wig_id: String = ""
-var _picked_tints: Dictionary = {}  # My Page skin/hair tint, re-applied when a weapon swap reuses this body
+var _picked_tints: Dictionary = {}  # My Page skin/hair tint, re-applied on every palette pass over this body
 var _head_skin_tint: Color = Color.WHITE
 var _use_neck_socket_for_head: bool = false
 var _active_head_cal_xform: Transform3D = Transform3D.IDENTITY
@@ -1657,7 +1657,9 @@ func apply_body_palette_lookdev(body_id: String, pal: Dictionary = {}, is_male: 
 			cloth_shoe_mult = Color(0.88, 0.80, 0.72)
 			rim_col_override = Color(1.0, 0.74, 0.22)
 
-	# Colours picked on the My Page (skin and hair tint multipliers); absent for fighters that use the default look
+	# Colours picked on the My Page (skin and hair tint multipliers); absent for fighters that use the default look.
+	# Callers that pass a plain body palette (weapon-swap reuse, awakening end -> set_awakening_form("")) keep the picks.
+	pal = pal.merged(_picked_tints)
 	var pick_skin: Color = pal.get("skin_tint_color", Color.WHITE) as Color
 	var pick_hair: Color = pal.get("hair_tint_color", Color.WHITE) as Color
 	skin_mult = Color(skin_mult.r * pick_skin.r, skin_mult.g * pick_skin.g, skin_mult.b * pick_skin.b)
@@ -1995,7 +1997,7 @@ func assemble_for_fighter_rig(body_id: String, pal: Dictionary = {}) -> Dictiona
 	# Fast <0.2ms path when a sculpted Modular v2 body of this build is already mounted
 	if can_reuse_for_body(body_id):
 		apply_body_preset(target_preset)
-		var reused_mats := apply_body_palette_lookdev(body_id, pal.merged(_picked_tints), _loaded_gender == "male")
+		var reused_mats := apply_body_palette_lookdev(body_id, pal, _loaded_gender == "male")
 		return {
 			"ok": true,
 			"reused": true,
