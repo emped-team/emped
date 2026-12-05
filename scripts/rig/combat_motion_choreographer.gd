@@ -392,7 +392,11 @@ const DUCK_HOOK_SWING_PP := 0.55  # windup share spent ducking before the hook s
 # Procedural strikes whose hit check runs on the first active tick: windup progress at which the strike itself starts.
 # The bones chase the active targets at <=26/s (~0.43 per tick), so starting the swing on that tick left the limb half-way
 # (sky kick toe at 0.24 m, axe-kick heel half down, sweep foot still beside the body) when the hit landed.
-const STRIKE_LEAD_PP := {"sky_kick_launch": 0.68, "bounce_axe_slam": 0.80, "low_sweep_kick": 0.76}
+const STRIKE_LEAD_PP := {"sky_kick_launch": 0.68, "low_sweep_kick": 0.76}
+# The axe slam leads only for the unarmed dive / landing slams (balanced jump X, V+X+C), whose hit lands as the heel reaches the
+# floor. The standing X-hold guard break and every sword chop (blade C3 helm splitter etc.) hit a standing target: there the
+# old one-tick snap onto the body is the contact frame, and a lead would drive the heel / blade through the body first.
+const STRIKE_LEAD_AXE_PP := {"air_x": 0.80, "morph_bal_vxc_extend": 0.80}
 var _duck_was_in_hook: bool = false
 var air_vy: float = 0.0  # owner's vertical speed (rig sets it every frame); drives the jump takeoff/descent clip phase
 var _air_vy_peak: float = 0.0  # launch speed of the current jump
@@ -1604,13 +1608,15 @@ static var _MIXAMO_ATTACK_WINDOWS: Dictionary = {
 	# cross arm is out at u~0.55 (was checked at 0.51 with the fist still 0.45 m out)
 	"mixamo/Cross_Punch": PackedFloat32Array([0.37, 0.492, 0.492, 0.583, 0.72]),
 	"mixamo/Hook_Punch": PackedFloat32Array([0.31, 0.46, 0.46, 0.54, 0.74]),
-	# fist tops out at u~0.34; dash C / ZXC check at active start, so windup ends there and active holds the apex
-	"mixamo/Uppercut": PackedFloat32Array([0.16, 0.333, 0.333, 0.375, 0.72]),
-	# leg is out at u~0.42 (ZX / X1 checked at 0.36-0.38 with only the knee up)
-	"mixamo/Roundhouse_Kick": PackedFloat32Array([0.24, 0.383, 0.383, 0.47, 0.56]),
+	# fist is at the chin at u~0.34 (dash C checks at active start) and keeps rising through the target over active
+	"mixamo/Uppercut": PackedFloat32Array([0.16, 0.333, 0.333, 0.42, 0.72]),
+	# kept as is for balanced X1 / dash X: with a target in front the active contact fit already puts the foot on the head at the
+	# check (u~0.38-0.39 is 89-94% of full extension); Z+X and agile C3 retime through _MIXAMO_MOVE_ATTACK_WINDOWS
+	"mixamo/Roundhouse_Kick": PackedFloat32Array([0.24, 0.34, 0.34, 0.42, 0.56]),
 	"mixamo/Mma_Kick": PackedFloat32Array([0.26, 0.36, 0.36, 0.45, 0.68]),
-	# spin brings the foot out at u~0.75 (C->C->X / dash C+X checked at 0.72 with the foot at knee height)
-	"mixamo/Chapa_Giratoria_2": PackedFloat32Array([0.57, 0.733, 0.733, 0.795, 0.99]),
+	# spin brings the foot out at u~0.75 (C->C->X / dash C+X checked at 0.72 with the foot at knee height). Windup still starts at
+	# 0.54 so the X1 -> X2 cancel keeps the leg fold and wide coil.
+	"mixamo/Chapa_Giratoria_2": PackedFloat32Array([0.54, 0.733, 0.733, 0.795, 0.99]),
 	"mixamo/Flying_Kick": PackedFloat32Array([0.10, 0.19, 0.19, 0.29, 0.48]),
 	"mixamo_overhaul/heavy_slam": PackedFloat32Array([0.16, 0.32, 0.32, 0.42, 0.68]),
 	"mixamo_overhaul/mutant_punch": PackedFloat32Array([0.06, 0.22, 0.22, 0.35, 0.68]),
@@ -1634,8 +1640,8 @@ static var _MIXAMO_ATTACK_WINDOWS: Dictionary = {
 	"mixamo_capoeira/rasteira_1": PackedFloat32Array([0.14, 0.28, 0.28, 0.40, 0.54]),
 	"cmu/tkd_jump_spin_kick": PackedFloat32Array([0.16, 0.32, 0.32, 0.44, 0.72]),
 	"cmu/tkd_spin_kick_combo": PackedFloat32Array([0.16, 0.32, 0.32, 0.44, 0.72]),
-	# heel is overhead at u~0.51 and down at u~0.58-0.61 (jump X was checked at 0.51, before the chop)
-	"ext/accad_axe_kick": PackedFloat32Array([0.37, 0.58, 0.58, 0.72, 0.78]),
+	# kept as is: the air X axe kick hits a launched target above the attacker, where the overhead heel at u~0.51 is the contact
+	"ext/accad_axe_kick": PackedFloat32Array([0.32, 0.48, 0.48, 0.62, 0.78]),
 	# left hook lands at u~0.33-0.40 (was checked at 0.34 with the fist 0.13 m out)
 	"ext/accad_body_hook_left": PackedFloat32Array([0.12, 0.32, 0.32, 0.44, 0.68]),
 	"ext/accad_duck_evade_left": PackedFloat32Array([0.20, 0.44, 0.44, 0.54, 0.72]),
@@ -1649,11 +1655,12 @@ static var _MIXAMO_ATTACK_WINDOWS: Dictionary = {
 # Per-move windows for clips that other moves share (a shared clip window would move those too). Key: clip -> move id -> window.
 # Same 5-point layout as _MIXAMO_ATTACK_WINDOWS; only attack playback (state 4) reads these, item throws keep the clip window.
 static var _MIXAMO_MOVE_ATTACK_WINDOWS: Dictionary = {
-	# Heavy X1 / dash X: the slam lands at u~0.39-0.45 (was checked at 0.33 with the hand still overhead)
+	# Heavy X1 / dash X: the downward blow crosses the target's chest at u~0.355 (was checked at 0.33 with the hand still
+	# overhead); active then crushes on to the floor (u~0.39-0.45), so the blade trail and the floor impact stay in active
 	"mixamo_overhaul/heavy_slam": {
-		"x1": PackedFloat32Array([0.16, 0.39, 0.39, 0.49, 0.68]),
-		"d_x": PackedFloat32Array([0.16, 0.39, 0.39, 0.49, 0.68]),
-		"dash_x": PackedFloat32Array([0.16, 0.39, 0.39, 0.49, 0.68]),
+		"x1": PackedFloat32Array([0.16, 0.355, 0.355, 0.455, 0.68]),
+		"d_x": PackedFloat32Array([0.16, 0.355, 0.355, 0.455, 0.68]),
+		"dash_x": PackedFloat32Array([0.16, 0.355, 0.355, 0.455, 0.68]),
 	},
 	# Heavy dash C / dash C+X check at active start, where the C1 window still has the fist cocked (C1 checks later and is fine)
 	"mixamo_overhaul/mutant_punch": {
@@ -1661,19 +1668,41 @@ static var _MIXAMO_MOVE_ATTACK_WINDOWS: Dictionary = {
 		"dash_c": PackedFloat32Array([0.06, 0.28, 0.28, 0.41, 0.68]),
 		"morph_heavy_dxc_lockon": PackedFloat32Array([0.06, 0.28, 0.28, 0.41, 0.68]),
 	},
-	# Heavy X-hold home run: arm is out at u~0.49 (the duck hook's impact point); C2 / balanced C3 keep the clip window
+	# Heavy X-hold home run: arm is out at u~0.49 (the duck hook's impact point). Windup ends at 0.475 so the fist is still
+	# driving forward into the check instead of parking for 3 ticks. C2 / balanced C3 keep the clip window
 	"mixamo/Hook_Punch": {
-		"jw_heavy_charge_homerun": PackedFloat32Array([0.31, 0.49, 0.49, 0.57, 0.74]),
+		"jw_heavy_charge_homerun": PackedFloat32Array([0.31, 0.475, 0.475, 0.56, 0.74]),
 	},
 	# Balanced dash C -> X blowback: kick is out at u~0.40-0.44 (was checked at 0.38 with the knee still up); Agile C1 checks
 	# later in active and keeps the clip window
 	"mixamo/Mma_Kick": {
 		"jw_bal_blowback": PackedFloat32Array([0.26, 0.38, 0.38, 0.48, 0.68]),
 	},
-	# Heavy V+X+C checks on landing, ~100 ms into active: the old window already put the fists on the floor there, the jump C/X
-	# window above would land them 83 ms early and hold
+	# Heavy V+X+C checks on landing, ~100 ms into active: the old window already put the fists on the floor there, the jump C
+	# window above would land them 83 ms early and hold. Heavy jump X is a chest-first body-press dive checked every tick of
+	# the fall: it keeps the overhead telegraph at the apex and swings the arms down during the dive (the jump C window would
+	# finish the chop at the apex and drop a frozen pose).
 	"ext/m2m_jump_attack_slam": {
 		"morph_heavy_vxc_slam": PackedFloat32Array([0.28, 0.42, 0.42, 0.53, 0.71]),
+		"air_x": PackedFloat32Array([0.28, 0.42, 0.42, 0.53, 0.71]),
+	},
+	# Balanced Z+X+C: second hit at active pp~0.55 rises from the chin towards the forehead (the dash C window would hold the fist
+	# still between the two hits)
+	"mixamo/Uppercut": {
+		"morph_bal_zxc": PackedFloat32Array([0.16, 0.333, 0.333, 0.40, 0.72]),
+	},
+	"mixamo/Roundhouse_Kick": {
+		# Balanced Z+X checks at active start against a target 1.8 m out: the clip window still had only the knee up there
+		# (foot 0.5 m short of the head). The leg is out at u~0.38-0.43; active ends at 0.44, before the leg drops (later u slides
+		# the foot down the target's body and turns the trail into a vertical stripe)
+		"morph_bal_zx_bounce": PackedFloat32Array([0.24, 0.383, 0.383, 0.44, 0.56]),
+		# Agile C3 checks 2 ticks into active: it reaches the head-high apex there and holds it through the hitstop frame
+		"c3": PackedFloat32Array([0.24, 0.375, 0.375, 0.41, 0.56]),
+	},
+	# Agile C2: in a chain the target is crouched in hitstun and the C2 check came with the foot still rising past its head
+	# (h 1.48 m); the head-high strike lands at u~0.33. Balanced / agile jump C keep the clip window.
+	"mixamo_capoeira/martelo_2": {
+		"c2": PackedFloat32Array([0.16, 0.27, 0.27, 0.38, 0.65]),
 	},
 }
 
@@ -3650,8 +3679,12 @@ func _eval_attack(
 	_was_active_spin = is_spin_active
 
 	# Late windup of these strikes already chases the active pose at its start (p=0), so the limb arrives with the hit check;
-	# the coil before STRIKE_LEAD_PP is untouched. Contact fit stays off until the real active phase.
-	var strike_lead: bool = (ph == "windup" and p >= float(STRIKE_LEAD_PP.get(style, 2.0)))
+	# the coil before the lead point (STRIKE_LEAD_PP / STRIKE_LEAD_AXE_PP) is untouched. Contact fit stays off until the real
+	# active phase.
+	var lead_pp: float = float(STRIKE_LEAD_PP.get(style, 2.0))
+	if style == "bounce_axe_slam" and not (weapon_archetype in SWORD_ARCHETYPES):
+		lead_pp = float(STRIKE_LEAD_AXE_PP.get(attack_id, 2.0))
+	var strike_lead: bool = (ph == "windup" and p >= lead_pp)
 	if strike_lead:
 		ph = "active"
 		p = 0.0
