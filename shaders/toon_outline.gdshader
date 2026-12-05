@@ -27,7 +27,8 @@ uniform float collar_skin_mix : hint_range(0.0, 1.0) = 0.0;
 uniform float bare_chest_skin : hint_range(0.0, 1.0) = 0.0;
 
 varying float v_skin_line_w;
-varying float v_face_discard;
+varying float v_face_pos_cut;
+varying vec3 v_smooth_view_nrm;
 
 vec3 _decode_oct_uv2(vec2 uv) {
 	vec2 e = uv * 2.0 - 1.0;
@@ -65,17 +66,18 @@ void vertex() {
 	}
 
 	// Suppress & discard backface outline cleanly on front facial interior (brow ridges/nostrils/eyelids/lips)
-	// while keeping jawline, chin, cheeks, ears, and skull silhouette 100% razor-crisp manga ink!
-	float face_cut = 0.0;
+	// using 3D position + view-facing check so folded brow micro-triangles NEVER dot the bald forehead,
+	// while jawline, chin, cheeks, ears, and 90-deg nose/forehead silhouette stay 100% razor-crisp manga ink!
+	float face_pos_cut = 0.0;
 	if (face_feature_thin > 0.01) {
-		float is_front_face = smoothstep(0.40, 0.72, extrude_norm.z)
-			* (1.0 - smoothstep(0.048, 0.074, abs(VERTEX.x)))
-			* smoothstep(0.016, 0.036, VERTEX.y)
-			* (1.0 - smoothstep(0.155, 0.185, VERTEX.y));
-		face_cut = is_front_face * face_feature_thin;
-		mask_w *= mix(1.0, 0.0, face_cut);
+		float in_x = 1.0 - smoothstep(0.052, 0.076, abs(VERTEX.x));
+		float in_y = smoothstep(0.018, 0.036, VERTEX.y) * (1.0 - smoothstep(0.165, 0.188, VERTEX.y));
+		float in_z = smoothstep(0.022, 0.044, VERTEX.z);
+		face_pos_cut = in_x * in_y * in_z * face_feature_thin;
+		mask_w *= mix(1.0, 0.0, face_pos_cut);
 	}
-	v_face_discard = face_cut;
+	v_face_pos_cut = face_pos_cut;
+	v_smooth_view_nrm = normalize(mat3(MODELVIEW_MATRIX) * extrude_norm);
 
 	vec3 world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 cam_pos = INV_VIEW_MATRIX[3].xyz;
@@ -98,7 +100,9 @@ void vertex() {
 }
 
 void fragment() {
-	if (v_face_discard > 0.45) {
+	// Discard interior front-face brow/crease backface fragments while preserving silhouette outlines (ndv near 0)!
+	float view_facing = abs(dot(normalize(v_smooth_view_nrm), normalize(VIEW)));
+	if (v_face_pos_cut > 0.45 && view_facing > 0.24) {
 		discard;
 	}
 	// Lift near-black legacy caller colors into warm deep ink instead of harsh pitch-black #000000

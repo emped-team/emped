@@ -259,13 +259,14 @@ void light() {
 
 	// 2) Skin: specular = 0.0 (only luminous cel + warm rose SSS above)
 
-	// 3) Hair: Crisp 2-Tier Anime Angel-Ring Highlight (glossy curved halo + sharp inner anime streak!)
-	float ring_wave = 0.66 + 0.052 * cos(v_obj_norm.x * 7.2) + 0.022 * sin(v_obj_norm.z * 9.0);
-	float ring_outer = smoothstep(ring_wave - 0.072, ring_wave - 0.040, v_world_up) * (1.0 - smoothstep(ring_wave + 0.040, ring_wave + 0.072, v_world_up));
-	float ring_inner = smoothstep(ring_wave - 0.026, ring_wave - 0.012, v_world_up) * (1.0 - smoothstep(ring_wave + 0.012, ring_wave + 0.026, v_world_up));
-	float ring_dir = smoothstep(0.46, 0.62, ndh) * smoothstep(-0.02, 0.18, ndl_raw);
-	float angel_ring = (ring_outer * 0.24 + ring_inner * 0.42) * ring_dir * shadow_cut;
-	vec3 hair_hi_col = mix(ALBEDO * 1.65 + vec3(0.14), hair_highlight_tint.rgb, 0.32);
+	// 3) Hair: Crisp Graphic Anime Horizontal Angel-Ring Ribbon (sharp stepped cel highlight band, zero blurry plastic!)
+	float strand_jag = 0.032 * cos(v_obj_norm.x * 13.5 + v_obj_norm.z * 5.0) + 0.016 * sin(v_obj_norm.x * 23.0);
+	float ring_wave = 0.72 + strand_jag;
+	float ring_outer = smoothstep(ring_wave - 0.044, ring_wave - 0.034, v_world_up) * (1.0 - smoothstep(ring_wave + 0.034, ring_wave + 0.044, v_world_up));
+	float ring_inner = smoothstep(ring_wave - 0.017, ring_wave - 0.010, v_world_up) * (1.0 - smoothstep(ring_wave + 0.010, ring_wave + 0.017, v_world_up));
+	float ring_dir = smoothstep(0.42, 0.50, ndh) * smoothstep(0.02, 0.12, ndl_raw);
+	float angel_ring = (ring_outer * 0.22 + ring_inner * 0.48) * ring_dir * shadow_cut;
+	vec3 hair_hi_col = mix(ALBEDO * 1.72 + vec3(0.16), hair_highlight_tint.rgb, 0.34);
 	SPECULAR_LIGHT += hair_hi_col * l_col * angel_ring * hair_angel_ring_strength * w_hair;
 
 	// 4) Metal / Armor / Blade: razor-crisp 2-step anime metallic specular

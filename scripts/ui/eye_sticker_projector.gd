@@ -67,8 +67,8 @@ void vertex() {
 	float eff_scale_v = clamp(eye_scale, 0.75, 1.30);
 	float face_y_v = dot(align_row1, VERTEX);
 	float v_est = 0.5 - ((face_y_v - eye_center_y) / max(eye_span_y * eff_scale_v, 0.0001));
-	// Smoothly lift upper brow region (v < 0.35) by +2.2mm along normal so bald-head eyebrow arches never z-fight!
-	float brow_lift = (1.0 - smoothstep(0.14, 0.36, v_est)) * 0.0022;
+	// Generous smooth brow-arch standoff (+4.2mm on upper v < 0.40) so bald-head eyebrows render 100% solid & continuous!
+	float brow_lift = (1.0 - smoothstep(0.16, 0.42, v_est)) * 0.0042;
 	vec3 pushed = VERTEX + NORMAL * (local_surface_push + brow_lift);
 	v_face_pos = vec3(
 		dot(align_row0, pushed),
@@ -283,47 +283,71 @@ static func _compute_canonical_face_bounds(mesh: Mesh, align_basis: Basis) -> Di
 
 
 static func _get_head_tuning(gender: String, head_id: String) -> Dictionary:
-	# Calibrated for Modular v2 7.5~8 head-ratio bald heads (sits cleanly above nose bridge & beneath brow ridge)
-	var y_ratio := 0.572 if gender == "female" else 0.568
-	var x_span_ratio := 0.71 if gender == "female" else 0.65
-	var y_scale := 1.14 if gender == "female" else 1.04
+	# Calibrated for Modular v2 male & v5 sleek cartoon/anime female heads
+	var y_ratio := 0.478 if gender == "female" else 0.568
+	var x_span_ratio := 0.76 if gender == "female" else 0.65
+	var y_scale := 1.22 if gender == "female" else 1.04
+	var base_spacing := -0.15 if gender == "female" else 0.0
+	var base_scale := 1.12 if gender == "female" else 1.00
 
 	match head_id:
 		"head_male_01_standard":
 			y_ratio = 0.568
 			x_span_ratio = 0.65
+			base_spacing = 0.0
+			base_scale = 1.00
 		"head_male_02_sharp":
 			y_ratio = 0.570
 			x_span_ratio = 0.64
+			base_spacing = 0.0
+			base_scale = 1.00
 		"head_male_03_broad":
 			y_ratio = 0.568
 			x_span_ratio = 0.64
+			base_spacing = 0.0
+			base_scale = 1.00
 		"head_male_04_mature":
 			y_ratio = 0.568
 			x_span_ratio = 0.65
+			base_spacing = 0.0
+			base_scale = 1.00
 		"head_male_05_youth":
 			y_ratio = 0.564
 			x_span_ratio = 0.66
+			base_spacing = 0.0
+			base_scale = 1.00
 		"head_female_01_standard":
-			y_ratio = 0.484
-			x_span_ratio = 0.72
+			y_ratio = 0.476
+			x_span_ratio = 0.76
+			base_spacing = -0.15
+			base_scale = 1.13
 		"head_female_02_soft":
-			y_ratio = 0.480
-			x_span_ratio = 0.72
+			y_ratio = 0.474
+			x_span_ratio = 0.74
+			base_spacing = -0.14
+			base_scale = 1.03
 		"head_female_03_sharp":
-			y_ratio = 0.486
-			x_span_ratio = 0.71
+			y_ratio = 0.480
+			x_span_ratio = 0.75
+			base_spacing = -0.15
+			base_scale = 1.11
 		"head_female_04_mature":
-			y_ratio = 0.484
-			x_span_ratio = 0.70
-		"head_female_05_cute":
 			y_ratio = 0.478
-			x_span_ratio = 0.73
+			x_span_ratio = 0.74
+			base_spacing = -0.15
+			base_scale = 1.11
+		"head_female_05_cute":
+			y_ratio = 0.472
+			x_span_ratio = 0.77
+			base_spacing = -0.14
+			base_scale = 1.15
 
 	return {
 		"y_ratio": y_ratio,
 		"x_span_ratio": x_span_ratio,
 		"y_scale": y_scale,
+		"base_spacing": base_spacing,
+		"base_scale": base_scale,
 	}
 
 
@@ -353,9 +377,12 @@ static func _apply_tampo_to_head_mesh(
 	var eye_span_y := eye_span_x * EYE_ASPECT_H_OVER_W * float(tuning["y_scale"])
 	var face_z_threshold := lerpf(min_p.z, max_p.z, 0.52)
 
-	# Adaptive 1.1mm surface push in mesh-local units: zero Z-fighting, hair bangs still occlude eyes cleanly
+	# Safe 2.4mm surface push for female (1.1mm for male): zero brow z-fighting while bangs still cleanly occlude eyes!
 	var basis_scale := maxf((align_basis.x.length() + align_basis.y.length() + align_basis.z.length()) / 3.0, 0.001)
-	var local_push := 0.0011 / basis_scale
+	var push_m := 0.0026 if gender == "female" else 0.0011
+	var local_push := push_m / basis_scale
+	var eff_spacing := clampf(float(tuning.get("base_spacing", 0.0)) + float(xf["spacing"]), -0.45, 0.35)
+	var eff_eye_scale := clampf(float(tuning.get("base_scale", 1.0)) * float(xf["scale"]), 0.75, 1.35)
 
 	var row0 := Vector3(align_basis.x.x, align_basis.y.x, align_basis.z.x)
 	var row1 := Vector3(align_basis.x.y, align_basis.y.y, align_basis.z.y)
@@ -363,6 +390,7 @@ static func _apply_tampo_to_head_mesh(
 
 	var tampo_mat := ShaderMaterial.new()
 	tampo_mat.shader = _get_tampo_shader()
+	tampo_mat.render_priority = 3
 	tampo_mat.set_meta(EYE_PASS_META_KEY, true)
 	tampo_mat.set_meta(EYE_BASE_Y_META_KEY, base_y_ratio)
 	tampo_mat.set_meta(EYE_MIN_Y_META_KEY, min_p.y)
@@ -375,10 +403,10 @@ static func _apply_tampo_to_head_mesh(
 	tampo_mat.set_shader_parameter("eye_center_y", eye_center_y)
 	tampo_mat.set_shader_parameter("eye_span_x", eye_span_x)
 	tampo_mat.set_shader_parameter("eye_span_y", eye_span_y)
-	tampo_mat.set_shader_parameter("eye_spacing", float(xf["spacing"]))
-	tampo_mat.set_shader_parameter("eye_scale", float(xf["scale"]))
+	tampo_mat.set_shader_parameter("eye_spacing", eff_spacing)
+	tampo_mat.set_shader_parameter("eye_scale", eff_eye_scale)
 	tampo_mat.set_shader_parameter("face_z_threshold", face_z_threshold)
-	tampo_mat.set_shader_parameter("normal_z_threshold", 0.18)
+	tampo_mat.set_shader_parameter("normal_z_threshold", 0.14)
 	tampo_mat.set_shader_parameter("local_surface_push", local_push)
 
 	for s_idx in range(mi.mesh.get_surface_count()):
