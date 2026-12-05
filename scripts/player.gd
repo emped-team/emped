@@ -4,7 +4,7 @@ extends FighterBase
 signal net_input_packet(pkt: Dictionary)
 
 const DOUBLE_TAP_WINDOW := 0.28
-const XC_CHORD_DEBOUNCE := 0.032
+const XC_CHORD_DEBOUNCE := 0.042
 const XC_GUARD_GRACE := 0.08
 const GUEST_X_CHARGE_HOLD_SEC := 0.135
 const NET_INPUT_INTERVAL := 0.030
@@ -756,14 +756,14 @@ func _flush_xc_pending(was_released: bool = false) -> void:
 				_guest_x_charge_sent = false
 		return
 	if key == "c":
-		if use_aim and is_on_floor():
+		if use_aim and _has_ground_below(0.38):
 			try_aim_weak()
 		else:
 			try_weak_attack()
 	elif key == "x":
 		if state == State.CHARGING and not strong_rel:
 			return
-		if use_aim and is_on_floor():
+		if use_aim and _has_ground_below(0.38):
 			try_aim_strong()
 		elif _guard_counter_timer > 0.0 and _has_enough_mp(_get_guard_counter_cost()) and state in [State.GUARD, State.IDLE, State.MOVE]:
 			try_strong_attack()
@@ -805,7 +805,7 @@ func _trigger_xc_chord() -> void:
 			state = State.AIMING if is_on_floor() else State.IDLE
 		try_special_skill()
 		return
-	elif _is_airborne_now():
+	elif _is_airborne_now() or _recent_jump_timer > 0.0 or velocity.y > 1.5:
 		if state == State.ATTACK and _attack_elapsed <= XC_GUARD_GRACE:
 			refund_recent_skew_mp()
 			_active_move = {}
@@ -819,6 +819,17 @@ func _trigger_xc_chord() -> void:
 	elif state in [State.DASH, State.BRAKE]:
 		try_special_skill()
 		return
+	elif _is_dash_held() and not _is_airborne_now():
+		if state == State.ATTACK and _attack_elapsed <= XC_GUARD_GRACE and _special_mode == "dash_attack":
+			refund_recent_skew_mp()
+			_active_move = {}
+			_special_mode = ""
+			_buffered_input = ""
+			_combo_step = 0
+			_combo_kind = ""
+			state = State.DASH
+		try_special_skill()
+		return
 	elif state == State.ATTACK and _attack_elapsed <= XC_GUARD_GRACE and _special_mode == "dash_attack":
 		refund_recent_skew_mp()
 		_active_move = {}
@@ -827,10 +838,6 @@ func _trigger_xc_chord() -> void:
 		_combo_step = 0
 		_combo_kind = ""
 		state = State.DASH
-		try_special_skill()
-		return
-	elif JUNGWON_PROFILE.is_jungwon(self) and body_morph_id == BODY_MORPH.BODY_HEAVY and is_on_floor() and ((state == State.ATTACK and str(_active_move.get("id", "")) == "d_x") or _jw_after_dx_timer > 0.0):
-		_jw_after_dx_timer = 0.0
 		try_special_skill()
 		return
 	else:
@@ -1011,14 +1018,27 @@ func _unhandled_input(event: InputEvent) -> void:
 		try_activate_awakening()
 		return
 	if event.is_action_pressed("jump", false):
-		if _is_aim_held() and body_morph_id != "" and not (state in [State.STUNNED, State.DOWNED]):
-			try_aqua_rising_launch()
-		else:
-			try_jump()
+		try_jump()
+	elif event.is_action_pressed("aim", false):
+		if _xc_pending_key != "":
+			_xc_pending_aim = true
+		elif state == State.ATTACK and _attack_elapsed <= 0.042 and _special_mode == "" and _has_ground_below(0.38):
+			var late_id := str(_active_move.get("id", ""))
+			if late_id in ["c1", "x1"]:
+				_active_move = {}
+				_special_mode = ""
+				_buffered_input = ""
+				_combo_step = 0
+				_combo_kind = ""
+				state = State.AIMING
+				if late_id == "c1":
+					try_aim_weak()
+				else:
+					try_aim_strong()
 	elif event.is_action_pressed("grab"):
 		try_grab()
 	elif event.is_action_pressed("attack_weak"):
-		if state == State.ATTACK and not _is_airborne_now() and not _is_aim_held() and _attack_elapsed > XC_GUARD_GRACE:
+		if state == State.ATTACK and not _is_airborne_now() and not _is_aim_held() and not _is_dash_held() and _recent_jump_timer <= 0.0 and _attack_elapsed > XC_GUARD_GRACE:
 			_xc_pending_key = ""
 			_xc_pending_timer = 0.0
 			try_weak_attack()
@@ -1037,7 +1057,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _xc_pending_key == "c":
 			_flush_xc_pending(true)
 	elif event.is_action_pressed("attack_strong"):
-		if state == State.ATTACK and not _is_airborne_now() and not _is_aim_held() and _attack_elapsed > XC_GUARD_GRACE:
+		if state == State.ATTACK and not _is_airborne_now() and not _is_aim_held() and not _is_dash_held() and _recent_jump_timer <= 0.0 and _attack_elapsed > XC_GUARD_GRACE:
 			_xc_pending_key = ""
 			_xc_pending_timer = 0.0
 			try_strong_attack()
@@ -1200,6 +1220,8 @@ func _physics_process(delta: float) -> void:
 
 	if not is_dead_or_respawning and not input_blocked:
 		if _xc_pending_key != "":
+			if _is_aim_held():
+				_xc_pending_aim = true
 			if _is_xc_chord_held():
 				_trigger_xc_chord()
 			else:
@@ -1319,7 +1341,7 @@ func _is_dash_held() -> bool:
 func _is_guard_held() -> bool:
 	if input_blocked:
 		return false
-	if JUNGWON_PROFILE.is_jungwon(self) and body_morph_id == BODY_MORPH.BODY_HEAVY and _jw_after_dx_timer > 0.0:
+	if _recent_jump_timer > 0.0 or velocity.y > 1.5 or _is_dash_held():
 		return false
 	var grounded := _is_client_grounded() if net_client_puppet else (not _is_airborne_now())
 	return grounded and not _is_aim_held() and not (state in [State.DASH, State.BRAKE]) and (_is_xc_chord_held() or touch_guard_held)

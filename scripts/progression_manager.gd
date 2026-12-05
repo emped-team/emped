@@ -17,6 +17,7 @@ signal weekly_missions_refreshed(week_key: String)
 signal emote_gacha_pulled(results: Array, state: Dictionary)
 signal emote_unlocked(emote_id: String, source: String)
 signal emote_equipped_changed(victory_emote: String, taunt_emotes: Array)
+signal mypage_loadout_changed(loadout: Dictionary)
 
 const EMOTE_CATALOG := preload("res://scripts/emote_gacha_catalog.gd")
 
@@ -362,6 +363,7 @@ var emote_pity_epic: int = 0
 var emote_pity_legendary: int = 0
 var emote_total_pulls: int = 0
 var emote_pull_history: Array[Dictionary] = []
+var mypage_loadout: Dictionary = {}
 
 func _init(custom_save_path: String = DEFAULT_SAVE_PATH, auto_load: bool = true) -> void:
 	_rng.randomize()
@@ -378,6 +380,15 @@ func get_save_path() -> String:
 
 func set_rng_seed(seed_value: int) -> void:
 	_rng.seed = seed_value
+
+func get_mypage_loadout() -> Dictionary:
+	return mypage_loadout.duplicate(true)
+
+func set_mypage_loadout(loadout: Dictionary, save_immediately: bool = true) -> void:
+	mypage_loadout = loadout.duplicate(true)
+	mypage_loadout_changed.emit(mypage_loadout.duplicate(true))
+	if save_immediately:
+		save_profile()
 
 func reset_profile(save_immediately: bool = false) -> void:
 	gold = 500
@@ -543,6 +554,7 @@ func _serialize_profile() -> Dictionary:
 			"emote_total_pulls": emote_total_pulls,
 			"emote_pull_history": emote_pull_history.duplicate(true),
 		},
+		"mypage_loadout": mypage_loadout.duplicate(true),
 	}
 
 func _deserialize_profile(data: Dictionary) -> void:
@@ -672,6 +684,10 @@ func _deserialize_profile(data: Dictionary) -> void:
 				var sanitized := _sanitize_custom_preset(entry as Dictionary)
 				if not sanitized.is_empty():
 					saved_custom_presets.append(sanitized)
+
+	var raw_mp: Variant = data.get("mypage_loadout", {})
+	if typeof(raw_mp) == TYPE_DICTIONARY:
+		mypage_loadout = (raw_mp as Dictionary).duplicate(true)
 
 	var raw_claims: Variant = data.get("custom_milestone_claims", [])
 	if typeof(raw_claims) == TYPE_ARRAY:

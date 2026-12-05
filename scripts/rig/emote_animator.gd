@@ -37,26 +37,26 @@ enum BoneSlot {
 }
 
 const BONE_CANDIDATES := [
-	["DEF-hips", "Hips", "J_Bip_C_Hips", "mixamorig:Hips", "hips"],
-	["DEF-spine.001", "Spine", "J_Bip_C_Spine", "mixamorig:Spine", "spine.001"],
-	["DEF-spine.002", "Chest", "J_Bip_C_Chest", "mixamorig:Spine1", "spine.002"],
-	["DEF-spine.003", "UpperChest", "J_Bip_C_UpperChest", "mixamorig:Spine2", "spine.003"],
-	["DEF-neck", "Neck", "J_Bip_C_Neck", "mixamorig:Neck", "neck"],
-	["DEF-head", "Head", "J_Bip_C_Head", "mixamorig:Head", "head"],
-	["DEF-shoulder.L", "LeftShoulder", "J_Bip_L_Shoulder", "mixamorig:LeftShoulder", "shoulder.L"],
-	["DEF-upper_arm.L", "LeftUpperArm", "J_Bip_L_UpperArm", "mixamorig:LeftArm", "upper_arm.L"],
-	["DEF-forearm.L", "LeftLowerArm", "J_Bip_L_LowerArm", "mixamorig:LeftForeArm", "forearm.L"],
-	["DEF-hand.L", "LeftHand", "J_Bip_L_Hand", "mixamorig:LeftHand", "hand.L"],
-	["DEF-shoulder.R", "RightShoulder", "J_Bip_R_Shoulder", "mixamorig:RightShoulder", "shoulder.R"],
-	["DEF-upper_arm.R", "RightUpperArm", "J_Bip_R_UpperArm", "mixamorig:RightArm", "upper_arm.R"],
-	["DEF-forearm.R", "RightLowerArm", "J_Bip_R_LowerArm", "mixamorig:RightForeArm", "forearm.R"],
-	["DEF-hand.R", "RightHand", "J_Bip_R_Hand", "mixamorig:RightHand", "hand.R"],
-	["DEF-thigh.L", "LeftUpperLeg", "J_Bip_L_UpperLeg", "mixamorig:LeftUpLeg", "thigh.L"],
-	["DEF-shin.L", "LeftLowerLeg", "J_Bip_L_LowerLeg", "mixamorig:LeftLeg", "shin.L"],
-	["DEF-foot.L", "LeftFoot", "J_Bip_L_Foot", "mixamorig:LeftFoot", "foot.L"],
-	["DEF-thigh.R", "RightUpperLeg", "J_Bip_R_UpperLeg", "mixamorig:RightUpLeg", "thigh.R"],
-	["DEF-shin.R", "RightLowerLeg", "J_Bip_R_LowerLeg", "mixamorig:RightLeg", "shin.R"],
-	["DEF-foot.R", "RightFoot", "J_Bip_R_Foot", "mixamorig:RightFoot", "foot.R"],
+	["DEF-hips", "mixamorig_Hips", "mixamorig:Hips", "Hips", "J_Bip_C_Hips", "hips"],
+	["DEF-spine.001", "mixamorig_Spine", "mixamorig:Spine", "Spine", "J_Bip_C_Spine", "spine.001"],
+	["DEF-spine.002", "mixamorig_Spine1", "mixamorig:Spine1", "Chest", "J_Bip_C_Chest", "spine.002"],
+	["DEF-spine.003", "mixamorig_Spine2", "mixamorig:Spine2", "UpperChest", "J_Bip_C_UpperChest", "spine.003"],
+	["DEF-neck", "mixamorig_Neck", "mixamorig:Neck", "Neck", "J_Bip_C_Neck", "neck"],
+	["DEF-head", "mixamorig_Head", "mixamorig:Head", "Head", "J_Bip_C_Head", "head"],
+	["DEF-shoulder.L", "mixamorig_LeftShoulder", "mixamorig:LeftShoulder", "LeftShoulder", "J_Bip_L_Shoulder", "shoulder.L"],
+	["DEF-upper_arm.L", "mixamorig_LeftArm", "mixamorig:LeftArm", "LeftUpperArm", "J_Bip_L_UpperArm", "upper_arm.L"],
+	["DEF-forearm.L", "mixamorig_LeftForeArm", "mixamorig:LeftForeArm", "LeftLowerArm", "J_Bip_L_LowerArm", "forearm.L"],
+	["DEF-hand.L", "mixamorig_LeftHand", "mixamorig:LeftHand", "LeftHand", "J_Bip_L_Hand", "hand.L"],
+	["DEF-shoulder.R", "mixamorig_RightShoulder", "mixamorig:RightShoulder", "RightShoulder", "J_Bip_R_Shoulder", "shoulder.R"],
+	["DEF-upper_arm.R", "mixamorig_RightArm", "mixamorig:RightArm", "RightUpperArm", "J_Bip_R_UpperArm", "upper_arm.R"],
+	["DEF-forearm.R", "mixamorig_RightForeArm", "mixamorig:RightForeArm", "RightLowerArm", "J_Bip_R_LowerArm", "forearm.R"],
+	["DEF-hand.R", "mixamorig_RightHand", "mixamorig:RightHand", "RightHand", "J_Bip_R_Hand", "hand.R"],
+	["DEF-thigh.L", "mixamorig_LeftUpLeg", "mixamorig:LeftUpLeg", "LeftUpperLeg", "J_Bip_L_UpperLeg", "thigh.L"],
+	["DEF-shin.L", "mixamorig_LeftLeg", "mixamorig:LeftLeg", "LeftLowerLeg", "J_Bip_L_LowerLeg", "shin.L"],
+	["DEF-foot.L", "mixamorig_LeftFoot", "mixamorig:LeftFoot", "LeftFoot", "J_Bip_L_Foot", "foot.L"],
+	["DEF-thigh.R", "mixamorig_RightUpLeg", "mixamorig:RightUpLeg", "RightUpperLeg", "J_Bip_R_UpperLeg", "thigh.R"],
+	["DEF-shin.R", "mixamorig_RightLeg", "mixamorig:RightLeg", "RightLowerLeg", "J_Bip_R_LowerLeg", "shin.R"],
+	["DEF-foot.R", "mixamorig_RightFoot", "mixamorig:RightFoot", "RightFoot", "J_Bip_R_Foot", "foot.R"],
 ]
 
 # Static caches (zero per-frame mesh/material rebuilds, WebGL2 safe)
@@ -807,8 +807,11 @@ static func _apply_pose_to_skeleton(skel: Skeleton3D, pose: Dictionary) -> void:
 	_set_bone_euler(skel, cache, BoneSlot.SPINE1, spine_e * 0.26)
 	_set_bone_euler(skel, cache, BoneSlot.SPINE2, spine_e * 0.36)
 	_set_bone_euler(skel, cache, BoneSlot.SPINE3, spine_e * 0.38)
-	_set_bone_euler(skel, cache, BoneSlot.NECK, head_e * 0.35)
-	_set_bone_euler(skel, cache, BoneSlot.HEAD, head_e * 0.65)
+	if b_idx[BoneSlot.HEAD] >= 0:
+		_set_bone_euler(skel, cache, BoneSlot.NECK, head_e * 0.35)
+		_set_bone_euler(skel, cache, BoneSlot.HEAD, head_e * 0.65)
+	else:
+		_set_bone_euler(skel, cache, BoneSlot.NECK, head_e * 0.85)
 	_set_bone_euler(skel, cache, BoneSlot.SHOULDER_L, pose["sh_l"] as Vector3)
 	_set_bone_euler(skel, cache, BoneSlot.UARM_L, pose["ua_l"] as Vector3)
 	_set_bone_euler(skel, cache, BoneSlot.FARM_L, pose["fa_l"] as Vector3)

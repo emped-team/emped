@@ -1,0 +1,587 @@
+class_name MyPageLoadoutStore
+extends RefCounted
+
+## EMPED Modular v2 My Page Loadout Catalog & Persistence Store.
+## Persists player's modular 3D avatar (6 bodies, 10 bald heads + eye printing,
+## 10 unisex wigs + color tint, no-cost weapon, and 3 MP-costed skill tomes)
+## to user://emped_mypage_loadout.json.
+
+const SAVE_PATH := "user://emped_mypage_loadout.json"
+const SCHEMA_VERSION := 2
+
+const BODY_CATALOG: Array[Dictionary] = [
+	{
+		"id": "body_male_agile",
+		"label": "남성 · 날렵이",
+		"short": "남 · 날렵이",
+		"gender": "male",
+		"gender_label": "남성",
+		"archetype": "agile",
+		"body_morph_id": "body_agile",
+		"role": "에어리얼 콤보",
+		"tagline": "지상전 최소화 · 공중 체공 연타 특화",
+		"combo_skeleton": "C→X 띄우기 → [V] 공중연타 → 공중XC 2차 도약",
+		"stats": {"hp": 92, "spd": 95, "atk": 74, "kb": 62},
+		"accent": Color(0.24, 0.82, 0.98),
+	},
+	{
+		"id": "body_male_balanced",
+		"label": "남성 · 평범이",
+		"short": "남 · 평범이",
+		"gender": "male",
+		"gender_label": "남성",
+		"archetype": "balanced",
+		"body_morph_id": "body_balanced",
+		"role": "지상 바운딩",
+		"tagline": "직관적 조작 · 지상 바운딩 & 대시 추격",
+		"combo_skeleton": "C→C→X(1차 바운드) → 대시C→X → Z+X 2차 추격",
+		"stats": {"hp": 100, "spd": 78, "atk": 82, "kb": 78},
+		"accent": Color(0.95, 0.42, 0.16),
+	},
+	{
+		"id": "body_male_heavy",
+		"label": "남성 · 뚱이",
+		"short": "남 · 뚱이",
+		"gender": "male",
+		"gender_label": "남성",
+		"archetype": "heavy",
+		"body_morph_id": "body_heavy",
+		"role": "풀차지 장외",
+		"tagline": "묵직한 한 방 · 강직도 & 장외 홈런 특화",
+		"combo_skeleton": "대시X 강경직 → XC 가드무시 잡기 → X꾹 풀차지 홈런",
+		"stats": {"hp": 116, "spd": 60, "atk": 96, "kb": 98},
+		"accent": Color(0.98, 0.74, 0.14),
+	},
+	{
+		"id": "body_female_agile",
+		"label": "여성 · 날렵이",
+		"short": "여 · 날렵이",
+		"gender": "female",
+		"gender_label": "여성",
+		"archetype": "agile",
+		"body_morph_id": "body_agile",
+		"role": "에어리얼 콤보",
+		"tagline": "초고속 공중 체공 · 고난도 에어리얼 특화",
+		"combo_skeleton": "C→X 띄우기 → [V] 공중연타 → 공중XC 2차 도약",
+		"stats": {"hp": 92, "spd": 95, "atk": 74, "kb": 62},
+		"accent": Color(0.32, 0.88, 1.00),
+	},
+	{
+		"id": "body_female_balanced",
+		"label": "여성 · 평범이",
+		"short": "여 · 평범이",
+		"gender": "female",
+		"gender_label": "여성",
+		"archetype": "balanced",
+		"body_morph_id": "body_balanced",
+		"role": "지상 바운딩",
+		"tagline": "밸런스 인파이팅 · 지상 바운딩 연계 특화",
+		"combo_skeleton": "C→C→X(1차 바운드) → 대시C→X → Z+X 2차 추격",
+		"stats": {"hp": 100, "spd": 78, "atk": 82, "kb": 78},
+		"accent": Color(0.96, 0.46, 0.24),
+	},
+	{
+		"id": "body_female_heavy",
+		"label": "여성 · 뚱이",
+		"short": "여 · 뚱이",
+		"gender": "female",
+		"gender_label": "여성",
+		"archetype": "heavy",
+		"body_morph_id": "body_heavy",
+		"role": "풀차지 장외",
+		"tagline": "파워 슬러거 · 슈퍼아머 & 장외 홈런 특화",
+		"combo_skeleton": "대시X 강경직 → XC 가드무시 잡기 → X꾹 풀차지 홈런",
+		"stats": {"hp": 116, "spd": 60, "atk": 96, "kb": 98},
+		"accent": Color(0.98, 0.78, 0.22),
+	},
+]
+
+const HEAD_CATALOG: Array[Dictionary] = [
+	{"id": "head_male_01_standard", "label": "남성 01 · 표준형", "gender": "male", "tag": "균형 두상"},
+	{"id": "head_male_02_sharp", "label": "남성 02 · 샤프형", "gender": "male", "tag": "날렵한 턱선"},
+	{"id": "head_male_03_broad", "label": "남성 03 · 강인형", "gender": "male", "tag": "굵직한 골격"},
+	{"id": "head_male_04_mature", "label": "남성 04 · 성숙형", "gender": "male", "tag": "중후한 인상"},
+	{"id": "head_male_05_youth", "label": "남성 05 · 소년형", "gender": "male", "tag": "경쾌한 윤곽"},
+	{"id": "head_female_01_standard", "label": "여성 01 · 표준형", "gender": "female", "tag": "균형 두상"},
+	{"id": "head_female_02_soft", "label": "여성 02 · 소프트형", "gender": "female", "tag": "부드러운 곡선"},
+	{"id": "head_female_03_sharp", "label": "여성 03 · 샤프형", "gender": "female", "tag": "시크한 윤곽"},
+	{"id": "head_female_04_mature", "label": "여성 04 · 성숙형", "gender": "female", "tag": "단아한 비율"},
+	{"id": "head_female_05_cute", "label": "여성 05 · 큐트형", "gender": "female", "tag": "생기있는 윤곽"},
+]
+
+const EYE_STYLE_CATALOG: Array[Dictionary] = [
+	{
+		"id": "eye_male_01_hero",
+		"label": "남성 01 · 결의",
+		"gender": "male",
+		"desc": "앰버 브라운 · 강인한 직선 아이라인",
+		"tex_path": "res://assets/textures/eyes/eye_male_01_hero.png",
+		"accent": Color(0.86, 0.56, 0.22),
+	},
+	{
+		"id": "eye_male_02_sharp",
+		"label": "남성 02 · 냉철",
+		"gender": "male",
+		"desc": "아이스 블루 · 날카로운 눈매",
+		"tex_path": "res://assets/textures/eyes/eye_male_02_sharp.png",
+		"accent": Color(0.32, 0.78, 0.98),
+	},
+	{
+		"id": "eye_male_03_fierce",
+		"label": "남성 03 · 맹수",
+		"gender": "male",
+		"desc": "크림슨 골드 · 야성적 투지 눈빛",
+		"tex_path": "res://assets/textures/eyes/eye_male_03_fierce.png",
+		"accent": Color(0.94, 0.26, 0.22),
+	},
+	{
+		"id": "eye_male_04_calm",
+		"label": "남성 04 · 여유",
+		"gender": "male",
+		"desc": "쿨 에메랄드 · 침착한 시선",
+		"tex_path": "res://assets/textures/eyes/eye_male_04_calm.png",
+		"accent": Color(0.20, 0.80, 0.54),
+	},
+	{
+		"id": "eye_male_05_bright",
+		"label": "남성 05 · 소년",
+		"gender": "male",
+		"desc": "코발트 블루 · 생기있는 소년 눈매",
+		"tex_path": "res://assets/textures/eyes/eye_male_05_bright.png",
+		"accent": Color(0.24, 0.58, 0.98),
+	},
+	{
+		"id": "eye_female_01_anime",
+		"label": "여성 01 · 히로인",
+		"gender": "female",
+		"desc": "사파이어 블루 · 풍성한 속눈썹 & 윙",
+		"tex_path": "res://assets/textures/eyes/eye_female_01_anime.png",
+		"accent": Color(0.26, 0.64, 0.98),
+	},
+	{
+		"id": "eye_female_02_soft",
+		"label": "여성 02 · 청순",
+		"gender": "female",
+		"desc": "허니 앰버 · 부드러운 곡선 속눈썹",
+		"tex_path": "res://assets/textures/eyes/eye_female_02_soft.png",
+		"accent": Color(0.96, 0.72, 0.28),
+	},
+	{
+		"id": "eye_female_03_cat",
+		"label": "여성 03 · 캣아이",
+		"gender": "female",
+		"desc": "바이올렛 자수정 · 매혹적 윙 아이라인",
+		"tex_path": "res://assets/textures/eyes/eye_female_03_cat.png",
+		"accent": Color(0.72, 0.38, 0.96),
+	},
+	{
+		"id": "eye_female_04_chic",
+		"label": "여성 04 · 쿨뷰티",
+		"gender": "female",
+		"desc": "루비 로즈 · 시크한 붉은 홍채",
+		"tex_path": "res://assets/textures/eyes/eye_female_04_chic.png",
+		"accent": Color(0.94, 0.28, 0.44),
+	},
+	{
+		"id": "eye_female_05_sparkle",
+		"label": "여성 05 · 큐트",
+		"gender": "female",
+		"desc": "에메랄드 민트 · 반짝이는 큐트 눈매",
+		"tex_path": "res://assets/textures/eyes/eye_female_05_sparkle.png",
+		"accent": Color(0.24, 0.88, 0.68),
+	},
+	{
+		"id": "none",
+		"label": "민얼굴 · 눈 미장착",
+		"gender": "unisex",
+		"desc": "눈 스티커 미적용 (대머리 원본 두상)",
+		"tex_path": "",
+		"accent": Color(0.66, 0.64, 0.68),
+	},
+]
+
+const EYE_PRESETS := EYE_STYLE_CATALOG
+
+const WIG_CATALOG: Array[Dictionary] = [
+	{"id": "wig_01_spiky_short", "label": "01 · 스파이키 숏", "tag": "공용 · 역동적 숏컷"},
+	{"id": "wig_02_bob_cut", "label": "02 · 보브 컷", "tag": "공용 · 깔끔한 단발"},
+	{"id": "wig_03_high_ponytail", "label": "03 · 하이 포니테일", "tag": "공용 · 액션 포니테일"},
+	{"id": "wig_04_long_straight", "label": "04 · 롱 스트레이트", "tag": "공용 · 긴 생머리"},
+	{"id": "wig_05_wavy_medium", "label": "05 · 웨이브 미디엄", "tag": "공용 · 자연 웨이브"},
+	{"id": "wig_06_wolf_cut", "label": "06 · 울프 컷", "tag": "공용 · 거친 레이어드"},
+	{"id": "wig_07_undercut_slick", "label": "07 · 언더컷 슬릭", "tag": "공용 · 올백 언더컷"},
+	{"id": "wig_08_curly_afro", "label": "08 · 컬리 아프로", "tag": "공용 · 풍성한 볼륨"},
+	{"id": "wig_09_twin_tails", "label": "09 · 트윈 테일", "tag": "공용 · 양갈래 액션"},
+	{"id": "wig_10_messy_bun", "label": "10 · 메시 번", "tag": "공용 · 묶음 올림머리"},
+	{"id": "", "label": "민머리 (가발 해제)", "tag": "대머리 두상 그대로"},
+]
+
+const HAIR_TINT_CATALOG: Array[Dictionary] = [
+	{"id": "natural", "label": "내추럴", "color": Color(1.00, 1.00, 1.00), "swatch": Color(0.42, 0.30, 0.22)},
+	{"id": "obsidian", "label": "흑요", "color": Color(0.32, 0.30, 0.36), "swatch": Color(0.14, 0.13, 0.17)},
+	{"id": "silver", "label": "은백", "color": Color(1.38, 1.40, 1.48), "swatch": Color(0.84, 0.86, 0.92)},
+	{"id": "vermilion", "label": "화염", "color": Color(1.35, 0.56, 0.38), "swatch": Color(0.92, 0.30, 0.14)},
+	{"id": "cobalt", "label": "창공", "color": Color(0.46, 0.84, 1.38), "swatch": Color(0.18, 0.54, 0.96)},
+	{"id": "gold", "label": "황금", "color": Color(1.38, 1.12, 0.48), "swatch": Color(0.98, 0.76, 0.18)},
+	{"id": "emerald", "label": "비취", "color": Color(0.44, 1.24, 0.78), "swatch": Color(0.18, 0.78, 0.46)},
+	{"id": "violet", "label": "자수정", "color": Color(1.06, 0.58, 1.38), "swatch": Color(0.64, 0.32, 0.94)},
+]
+
+const WEAPON_CATALOG: Array[Dictionary] = [
+	{
+		"id": "bare_fist",
+		"label": "맨손 타격",
+		"badge": "MP 0 · 기본 체술",
+		"mp_cost": 0,
+		"color": Color(0.98, 0.78, 0.28),
+		"desc": "마나 소모 0. 체형 고유의 순수 격투 피지컬과 심리전(C/X) 중심.",
+	},
+	{
+		"id": "boxing_gloves",
+		"label": "복싱 글러브",
+		"badge": "MP 0 · 근접 러시",
+		"mp_cost": 0,
+		"color": Color(0.96, 0.30, 0.24),
+		"desc": "마나 소모 0. 날렵=어퍼 띄우기 · 평범=오버핸드 바운드 · 뚱이=양손 분쇄.",
+	},
+	{
+		"id": "blade_sword",
+		"label": "한 자루의 검",
+		"badge": "MP 0 · 중거리 참격",
+		"mp_cost": 0,
+		"color": Color(0.32, 0.86, 1.00),
+		"desc": "마나 소모 0. 날렵=발도 올려베기 · 평범=투구깨기 바운드 · 뚱이=대검 땅찍.",
+	},
+]
+
+const SKILL_ZX_CATALOG: Array[Dictionary] = [
+	{
+		"id": "zx_base",
+		"slot": "skill_zx",
+		"input": "Z+X / D+XC",
+		"label": "체형 기본 시동기",
+		"mp_cost": 0,
+		"role": "노장비 Base 체술",
+		"desc": "기술서 미장착 시 발동하는 체형 고유 기본 시동 기술.",
+		"accent": Color(0.66, 0.70, 0.78),
+	},
+	{
+		"id": "zx_rising_drive",
+		"slot": "skill_zx",
+		"input": "Z+X / D+XC",
+		"label": "상승 돌파격",
+		"mp_cost": 25,
+		"role": "타점 상승 · 콤보 시동",
+		"desc": "상대를 높게 띄워 공중/지상 후속 콤보 연결 난이도를 낮춥니다.",
+		"accent": Color(0.24, 0.80, 0.98),
+	},
+	{
+		"id": "zx_chase_rush",
+		"slot": "skill_zx",
+		"input": "Z+X / D+XC",
+		"label": "추격 섬광연타",
+		"mp_cost": 30,
+		"role": "자동 추격 · 콤보 연장",
+		"desc": "밀려난 상대에게 고속 추격해 콤보를 매끄럽게 연장합니다.",
+		"accent": Color(0.96, 0.44, 0.16),
+	},
+	{
+		"id": "zx_bound_crush",
+		"slot": "skill_zx",
+		"input": "Z+X / D+XC",
+		"label": "바운드 강타",
+		"mp_cost": 28,
+		"role": "확정 지상 바운딩",
+		"desc": "상대를 지면에 강하게 내려찍어 안정적인 바운드 추격을 엽니다.",
+		"accent": Color(0.98, 0.74, 0.16),
+	},
+]
+
+const SKILL_ZC_CATALOG: Array[Dictionary] = [
+	{
+		"id": "zc_base",
+		"slot": "skill_zc",
+		"input": "Z+C / V+XC",
+		"label": "체형 기본 견제기",
+		"mp_cost": 0,
+		"role": "노장비 Base 체술",
+		"desc": "기술서 미장착 시 발동하는 체형 고유 기본 견제 기술.",
+		"accent": Color(0.66, 0.70, 0.78),
+	},
+	{
+		"id": "zc_shock_pulse",
+		"slot": "skill_zc",
+		"input": "Z+C / V+XC",
+		"label": "충격 파동탄",
+		"mp_cost": 20,
+		"role": "대시 차단 · 중거리 견제",
+		"desc": "직선 파동을 발사해 돌진하는 상대의 대시를 끊어냅니다.",
+		"accent": Color(0.24, 0.80, 0.98),
+	},
+	{
+		"id": "zc_gravity_field",
+		"slot": "skill_zc",
+		"input": "Z+C / V+XC",
+		"label": "중력 둔화 장판",
+		"mp_cost": 30,
+		"role": "둔화 장판 · 공간 장악",
+		"desc": "전방에 둔화 지대를 전개해 적의 기동과 진입을 억제합니다.",
+		"accent": Color(0.66, 0.38, 0.96),
+	},
+	{
+		"id": "zc_counter_step",
+		"slot": "skill_zc",
+		"input": "Z+C / V+XC",
+		"label": "기습 반격 스텝",
+		"mp_cost": 25,
+		"role": "변수 창출 · 역습",
+		"desc": "짧은 회피 스텝 후 빈틈을 파고드는 역습 일격을 날립니다.",
+		"accent": Color(0.18, 0.80, 0.48),
+	},
+]
+
+const SKILL_ZXC_CATALOG: Array[Dictionary] = [
+	{
+		"id": "zxc_base",
+		"slot": "skill_zxc",
+		"input": "Z+XC",
+		"label": "체형 기본 필살기",
+		"mp_cost": 0,
+		"role": "노장비 Base 체술",
+		"desc": "기술서 미장착 시 발동하는 체형 고유 기본 마무리 기술.",
+		"accent": Color(0.66, 0.70, 0.78),
+	},
+	{
+		"id": "zxc_quake_homerun",
+		"slot": "skill_zxc",
+		"input": "Z+XC",
+		"label": "대지 분쇄 홈런",
+		"mp_cost": 45,
+		"role": "광역 넉백 · 장외 특화",
+		"desc": "강력한 지상 충격파로 상대를 아레나 외곽까지 날려버립니다.",
+		"accent": Color(0.98, 0.74, 0.14),
+	},
+	{
+		"id": "zxc_tempest_burst",
+		"slot": "skill_zxc",
+		"input": "Z+XC",
+		"label": "폭풍 연쇄 폭발",
+		"mp_cost": 50,
+		"role": "다단 피니시 · 광역 제압",
+		"desc": "연속 폭발 충격으로 다수의 적을 동시에 몰아냅니다.",
+		"accent": Color(0.92, 0.24, 0.20),
+	},
+	{
+		"id": "zxc_aegis_breaker",
+		"slot": "skill_zxc",
+		"input": "Z+XC",
+		"label": "파성 강철 일격",
+		"mp_cost": 40,
+		"role": "가드 붕괴 · 고화력 단타",
+		"desc": "상대의 가드를 크게 깎아내며 묵직한 단타 피해를 입힙니다.",
+		"accent": Color(0.95, 0.42, 0.16),
+	},
+]
+
+
+static func get_default_eye_for_gender(gender: String) -> String:
+	return "eye_female_01_anime" if gender.strip_edges().to_lower() == "female" else "eye_male_01_hero"
+
+
+static func get_default_loadout() -> Dictionary:
+	return {
+		"version": SCHEMA_VERSION,
+		"body_id": "body_male_balanced",
+		"head_id": "head_male_01_standard",
+		"eye_style": "eye_male_01_hero",
+		"eye_spacing": 0.0,
+		"eye_offset_y": 0.0,
+		"eye_scale": 1.0,
+		"wig_id": "wig_01_spiky_short",
+		"hair_tint": "natural",
+		"weapon_id": "bare_fist",
+		"skill_zx": "zx_rising_drive",
+		"skill_zc": "zc_shock_pulse",
+		"skill_zxc": "zxc_quake_homerun",
+	}
+
+
+static func get_eye_transform(loadout: Dictionary) -> Dictionary:
+	return {
+		"spacing": clampf(float(loadout.get("eye_spacing", 0.0)), -0.35, 0.35),
+		"offset_y": clampf(float(loadout.get("eye_offset_y", 0.0)), -0.12, 0.12),
+		"scale": clampf(float(loadout.get("eye_scale", 1.0)), 0.75, 1.30),
+	}
+
+
+static func get_modular_v2_catalog() -> Dictionary:
+	return ModularAvatarAssembler.get_modular_v2_catalog()
+
+
+static func find_entry(catalog: Array[Dictionary], entry_id: String) -> Dictionary:
+	for item in catalog:
+		if String(item.get("id", "")) == entry_id:
+			return item
+	return catalog[0] if not catalog.is_empty() else {}
+
+
+static func get_body_meta(body_id: String) -> Dictionary:
+	return find_entry(BODY_CATALOG, body_id)
+
+
+static func get_head_meta(head_id: String) -> Dictionary:
+	return find_entry(HEAD_CATALOG, head_id)
+
+
+static func get_eye_meta(eye_id: String) -> Dictionary:
+	return find_entry(EYE_STYLE_CATALOG, eye_id)
+
+
+static func get_wig_meta(wig_id: String) -> Dictionary:
+	return find_entry(WIG_CATALOG, wig_id)
+
+
+static func get_hair_tint_meta(tint_id: String) -> Dictionary:
+	return find_entry(HAIR_TINT_CATALOG, tint_id)
+
+
+static func get_weapon_meta(weapon_id: String) -> Dictionary:
+	return find_entry(WEAPON_CATALOG, weapon_id)
+
+
+static func get_skill_meta(slot_key: String, skill_id: String) -> Dictionary:
+	match slot_key:
+		"skill_zx":
+			return find_entry(SKILL_ZX_CATALOG, skill_id)
+		"skill_zc":
+			return find_entry(SKILL_ZC_CATALOG, skill_id)
+		"skill_zxc":
+			return find_entry(SKILL_ZXC_CATALOG, skill_id)
+	return {}
+
+
+static func _has_id(catalog: Array[Dictionary], entry_id: String) -> bool:
+	for item in catalog:
+		if String(item.get("id", "")) == entry_id:
+			return true
+	return false
+
+
+static func sanitize_loadout(raw: Dictionary) -> Dictionary:
+	var out := get_default_loadout()
+	if raw.is_empty():
+		return out
+
+	var v2_cat := get_modular_v2_catalog()
+	var valid_bodies: Array = v2_cat.get("bodies", [])
+	var valid_heads: Array = v2_cat.get("heads", [])
+	var valid_wigs: Array = v2_cat.get("wigs", [])
+
+	var body_id := String(raw.get("body_id", out["body_id"])).strip_edges()
+	if body_id in valid_bodies and _has_id(BODY_CATALOG, body_id):
+		out["body_id"] = body_id
+
+	var head_id := String(raw.get("head_id", out["head_id"])).strip_edges()
+	if head_id in valid_heads and _has_id(HEAD_CATALOG, head_id):
+		out["head_id"] = head_id
+
+	var eye_style := String(raw.get("eye_style", out["eye_style"])).strip_edges()
+	if _has_id(EYE_STYLE_CATALOG, eye_style):
+		out["eye_style"] = eye_style
+	else:
+		var b_gender := "female" if String(out["body_id"]).contains("_female_") else "male"
+		out["eye_style"] = get_default_eye_for_gender(b_gender)
+
+	out["eye_spacing"] = clampf(float(raw.get("eye_spacing", 0.0)), -0.35, 0.35)
+	out["eye_offset_y"] = clampf(float(raw.get("eye_offset_y", 0.0)), -0.12, 0.12)
+	out["eye_scale"] = clampf(float(raw.get("eye_scale", 1.0)), 0.75, 1.30)
+
+	var wig_id := String(raw.get("wig_id", out["wig_id"])).strip_edges()
+	if wig_id == "" or (wig_id in valid_wigs and _has_id(WIG_CATALOG, wig_id)):
+		out["wig_id"] = wig_id
+
+	var hair_tint := String(raw.get("hair_tint", out["hair_tint"])).strip_edges()
+	if _has_id(HAIR_TINT_CATALOG, hair_tint):
+		out["hair_tint"] = hair_tint
+
+	var weapon_id := String(raw.get("weapon_id", out["weapon_id"])).strip_edges()
+	if _has_id(WEAPON_CATALOG, weapon_id):
+		out["weapon_id"] = weapon_id
+
+	var skill_zx := String(raw.get("skill_zx", out["skill_zx"])).strip_edges()
+	if _has_id(SKILL_ZX_CATALOG, skill_zx):
+		out["skill_zx"] = skill_zx
+
+	var skill_zc := String(raw.get("skill_zc", out["skill_zc"])).strip_edges()
+	if _has_id(SKILL_ZC_CATALOG, skill_zc):
+		out["skill_zc"] = skill_zc
+
+	var skill_zxc := String(raw.get("skill_zxc", out["skill_zxc"])).strip_edges()
+	if _has_id(SKILL_ZXC_CATALOG, skill_zxc):
+		out["skill_zxc"] = skill_zxc
+
+	out["version"] = SCHEMA_VERSION
+	return out
+
+
+static func to_assembler_config(loadout: Dictionary) -> Dictionary:
+	var clean := sanitize_loadout(loadout)
+	var bmeta := get_body_meta(String(clean["body_id"]))
+	var tmeta := get_hair_tint_meta(String(clean["hair_tint"]))
+	var morph_id := String(bmeta.get("body_morph_id", "body_balanced"))
+	var pal := BodyMorphData.get_body_palette(morph_id).duplicate(true)
+	pal["hair_tint_color"] = tmeta.get("color", Color.WHITE)
+	return {
+		"body_id": String(clean["body_id"]),
+		"head_id": String(clean["head_id"]),
+		"wig_id": String(clean["wig_id"]),
+		"gender": String(bmeta.get("gender", "male")),
+		"archetype": String(bmeta.get("archetype", "balanced")),
+		"eye_style": String(clean["eye_style"]),
+		"eye_spacing": float(clean["eye_spacing"]),
+		"eye_offset_y": float(clean["eye_offset_y"]),
+		"eye_scale": float(clean["eye_scale"]),
+		"hair_tint": String(clean["hair_tint"]),
+		"weapon_id": String(clean["weapon_id"]),
+		"apply_toon": true,
+		"remap_to_def": true,
+		"mount_animations": true,
+		"palette": pal,
+	}
+
+
+static func get_loadout_signature(loadout: Dictionary) -> String:
+	var c := sanitize_loadout(loadout)
+	return "%s|%s|%s|%.3f|%.3f|%.3f|%s|%s|%s|%s|%s|%s" % [
+		c["body_id"], c["head_id"], c["eye_style"],
+		float(c["eye_spacing"]), float(c["eye_offset_y"]), float(c["eye_scale"]),
+		c["wig_id"], c["hair_tint"], c["weapon_id"],
+		c["skill_zx"], c["skill_zc"], c["skill_zxc"],
+	]
+
+
+static func save_mypage_loadout(loadout: Dictionary, path: String = SAVE_PATH) -> bool:
+	var clean := sanitize_loadout(loadout)
+	var target_path := path if not path.is_empty() else SAVE_PATH
+	var f := FileAccess.open(target_path, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(JSON.stringify(clean, "\t"))
+	f.flush()
+	f.close()
+	return true
+
+
+static func load_mypage_loadout(path: String = SAVE_PATH) -> Dictionary:
+	var target_path := path if not path.is_empty() else SAVE_PATH
+	if not FileAccess.file_exists(target_path):
+		return get_default_loadout()
+	var f := FileAccess.open(target_path, FileAccess.READ)
+	if f == null:
+		return get_default_loadout()
+	var txt := f.get_as_text()
+	f.close()
+	var parsed: Variant = JSON.parse_string(txt)
+	if parsed is Dictionary:
+		return sanitize_loadout(parsed as Dictionary)
+	return get_default_loadout()

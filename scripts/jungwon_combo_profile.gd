@@ -78,7 +78,7 @@ static func apply_jungwon_overrides(base_cfg: Dictionary, body_id: String, weapo
 	match body_id:
 		BODY_MORPH.BODY_AGILE:
 			cfg["role_badge"] = "공중 MP연장"
-			cfg["cx_allowed_steps"] = [1]
+			cfg["cx_allowed_steps"] = [1, 2]
 			cfg["gimmick"] = "[날렵이] 0MP: C→X→[V]→공중C·C·X(다운) / MP확장: 공중C·C→공중XC(어퍼)→2차[V]! / C·C·C 3타 다운"
 			cfg["morph_summary"] = [
 				"0 MP 기본: C → X(서머솔트) → [V] 추격 → 공중 C → 공중 C → 공중 X(단타 다운)!",
@@ -89,7 +89,7 @@ static func apply_jungwon_overrides(base_cfg: Dictionary, body_id: String, weapo
 			cfg["cx_branch"] = BODY_MORPH._make_move(
 				"cx_branch",
 				"서머솔트 킥 띄우기! (→[V] 추격)",
-				3.8, 0.072, 0.19, 0.22, 0.28, 14.2, 1.24, 2.28, col_p,
+				3.8, 0.225, 0.145, 0.365, 0.28, 12.6, 1.24, 2.28, col_p,
 				{
 					"is_strong_mp": true, "opens_chase": true, "chain_finisher": true,
 					"motion_style": "sky_kick_launch", "emit_socket": "right_foot", "step_in_impulse": 7.2,
@@ -130,10 +130,10 @@ static func apply_jungwon_overrides(base_cfg: Dictionary, body_id: String, weapo
 			var sock_pickup := "weapon_tip" if is_bal_sw else "left_hand"
 			cfg["cx_branch"] = BODY_MORPH._make_move(
 				"cx_branch",
-				"투구깨기 1차 바운딩! (→대시 C!)" if is_bal_sw else "샤파 지라토리아 1차 바운딩! (→대시 C!)",
-				4.4, 0.082, 0.17, 0.22, 0.62, -6.0, 1.06, 2.28, col_p,
+				"투구깨기 1차 바운딩! (→대시 C / DXC!)" if is_bal_sw else "샤파 지라토리아 1차 바운딩! (→대시 C / DXC!)",
+				4.4, 0.250, 0.140, 0.375, 0.62, -6.0, 1.06, 2.28, col_p,
 				{
-					"is_strong_mp": true, "causes_bounce": true, "bounce_vy": 6.6, "opens_chase": true,
+					"is_strong_mp": true, "causes_bounce": true, "bounce_vy": 9.4, "opens_chase": false,
 					"chain_finisher": true, "combo_ext_type": "ground_bound",
 					"motion_style": "bounce_axe_slam" if is_bal_sw else "mixamo_chapa_giratoria",
 					"emit_socket": sock_slam, "step_in_impulse": 5.4,
@@ -143,77 +143,77 @@ static func apply_jungwon_overrides(base_cfg: Dictionary, body_id: String, weapo
 			)
 			var pickup_mv := BODY_MORPH._make_move(
 				"d_c",
-				"대시 건져올리기! (→X / 대시XC / Z+X)",
-				3.0, 0.070, 0.15, 0.20, 0.36, 8.2, 1.08, 2.55, col_a,
+				"대시 건져올리기! (OTG 픽업 →C / X / DXC)",
+				3.4, 0.140, 0.105, 0.250, 0.36, 8.6, 1.08, 2.35, col_a,
 				{
-					"opens_chase": true, "kneel_stagger": false, "causes_knockdown": false, "causes_bounce": false,
+					"opens_chase": false, "kneel_stagger": false, "causes_knockdown": false, "causes_bounce": false,
+					"otg_capable": true, "otg_mode": "lift", "otg_lift_vy": 8.8, "hits_downed": true,
+					"dash_lunge_dist": 1.85,
 					"motion_style": "sword_slash_left" if is_bal_sw else "mixamo_uppercut",
-					"emit_socket": sock_pickup, "step_in_impulse": 4.8,
+					"emit_socket": sock_pickup, "step_in_impulse": 10.8,
 					"hit_zone": "launcher", "ground_reaction": "launch", "air_reaction": "launch",
 					"vfx_element": "flame", "hitstop_bonus": 0.014,
 				}
 			)
 			cfg["dash_c"] = pickup_mv
 			cfg["d_c"] = pickup_mv
-			# High-skill MP 2nd bounce: Dash XC (strictly higher damage than Z+X!)
+			# Phase 5: Balanced DXC & ZX preserve pure Ground Bounce + MP Extension with weapon-adapted sockets!
 			specials["d_x"] = BODY_MORPH._make_move(
-				"jw_bal_dash_xc_hook",
-				"[고숙련] 대시 하향 훅! (2차 바운드)",
-				9.4, 0.072, 0.19, 0.20, 0.52, -8.6, 1.08, 2.75, col_p,
+				"morph_bal_dxc_extend",
+				"[보통·DXC] 마나 바운드 연장 킥!!",
+				6.8, 0.120, 0.180, 0.220, 0.48, -6.8, 1.12, 2.65, col_p,
 				{
-					"slot": "d_x", "mp_cost": 20.0, "special_mode": "jw_bal_dash_xc_hook",
-					"causes_bounce": true, "bounce_vy": 6.6, "opens_chase": true,
-					"jw_mp_second_bounce": true, "combo_ext_type": "ground_bound",
+					"slot": "d_x", "mp_cost": 20.0, "special_mode": "morph_bal_dxc_extend",
+					"causes_bounce": true, "bounce_vy": 9.4, "causes_knockdown": false, "opens_chase": false,
+					"jw_mp_second_bounce": true, "combo_ext_type": "ground_bound", "dash_lunge_dist": 2.30,
 					"motion_style": "bounce_axe_slam" if is_bal_sw else "mixamo_chapa_giratoria",
-					"emit_socket": sock_slam, "step_in_impulse": 4.6,
+					"emit_socket": sock_slam, "step_in_impulse": 8.2,
 					"hit_zone": "slam", "ground_reaction": "ground_bounce", "air_reaction": "air_hit",
-					"vfx_element": "flame", "hitstop_bonus": 0.024,
+					"vfx_element": "flame", "hitstop_bonus": 0.022,
 				}
 			)
-			# Easy-mode lock-on MP 2nd bounce: Z+X (reliable tracking, lower damage than Dash XC!)
 			specials["a_b"] = BODY_MORPH._make_move(
-				"jw_bal_zx_hook",
-				"[이지] Z+X 하향 훅! (2차 바운드)",
-				5.2, 0.078, 0.19, 0.20, 0.58, -8.6, 1.08, 2.65, col_a,
+				"morph_bal_zx_bounce",
+				"[보통·ZX] 확정 바운드 킥!",
+				5.4, 0.150, 0.160, 0.240, 0.55, -6.0, 1.08, 2.45, col_a,
 				{
-					"slot": "a_b", "mp_cost": 20.0, "special_mode": "jw_bal_zx_hook",
-					"causes_bounce": true, "bounce_vy": 6.6, "opens_chase": true,
+					"slot": "a_b", "mp_cost": 16.0, "special_mode": "morph_bal_zx_bounce",
+					"causes_bounce": true, "bounce_vy": 9.4, "causes_knockdown": false, "opens_chase": false,
 					"jw_mp_second_bounce": true, "combo_ext_type": "ground_bound",
-					"motion_style": "bounce_axe_slam" if is_bal_sw else "mixamo_hook_punch",
-					"emit_socket": sock_hand, "step_in_impulse": 8.4,
+					"motion_style": "bounce_axe_slam" if is_bal_sw else "mixamo_roundhouse_kick",
+					"emit_socket": sock_hand, "step_in_impulse": 6.4,
 					"hit_zone": "slam", "ground_reaction": "ground_bounce", "air_reaction": "air_hit",
 					"vfx_element": "flame", "hitstop_bonus": 0.020,
 				}
 			)
 
 		BODY_MORPH.BODY_HEAVY:
-			cfg["role_badge"] = "잡기 홈런"
+			cfg["role_badge"] = "땅찍 · OTG"
 			cfg["cx_allowed_steps"] = [1]
-			cfg["gimmick"] = "[뚱이] 0MP: 대시X(강경직)→X홀드(넉백) / MP확장: 대시X→XC(유일 가드무시 잡기 고바운딩)→풀차지 홈런!"
+			cfg["gimmick"] = "[뚱이] 땅찍기 & 누운 상대 OTG 추가타 전용! X→X(대지분쇄) · ZX(대지강타 OTG) · DXC(락온 불도저) · VXC(공중찍기) · ZXC(진동파)!"
 			cfg["morph_summary"] = [
-				"0 MP 기본: 대시 X(어깨치기 강경직) → X 홀드(제자리 풀차지 넉백, 2타 완결)!",
-				"MP 확장(22MP): 대시 X → XC(뚱이 유일 가드무시 패대기 고바운드) → 풀차지 홈런!",
-				"지상 평타: C1 래리어트 → C2 무꿇 해머 → C3 대지 땅찍(3타 다운 완결)",
+				"0 MP 기본: X1(땅찍) → X2(대지 분쇄, 저넉백) · 누운 상대 앞 X / C3 / ZX로 OTG 땅찍기!",
+				"필살기 5슬롯: ZC(핸드클랩) · ZX(대지강타 OTG) · DXC(락온 펀치) · VXC(공중찍기) · ZXC(대지분쇄 진동파)!",
+				"지상 평타: C1 브루트 펀치 → C2 강경직 훅 → C3 대지 땅찍(OTG)",
 				"피격 반격(28MP): 공중/바운드 중 [VV] 무적 탈출!",
 			]
-			var shoulder_mv := BODY_MORPH._make_move(
+			var slam_dx_mv := BODY_MORPH._make_move(
 				"d_x",
-				"묵직한 어깨치기! (강한 경직 → X홀드 / XC잡기)",
-				6.0, 0.110, 0.16, 0.20, 0.42, 0.0, 1.04, 2.75, col_p,
+				"도약 돌진 대지강타!! (강넉백 → OTG!)",
+				8.4, 0.190, 0.140, 0.350, 11.8, 4.0, 1.04, 1.02, col_p,
 				{
-					"is_strong_mp": true, "breaks_guard": false, "causes_knockdown": false, "causes_bounce": false,
-					"kneel_stagger": true, "fighter_hit_reaction": "kneel", "min_kneel_stun": 1.04,
-					"hyper_armor": true,
-					"motion_style": "dash_shoulder_ram", "emit_socket": "chest", "step_in_impulse": 12.4,
-					"hit_zone": "body", "ground_reaction": "kneel", "air_reaction": "air_hit",
-					"vfx_element": "magma", "hitstop_bonus": 0.026,
+					"is_strong_mp": true, "breaks_guard": true, "causes_knockdown": true, "causes_bounce": false,
+					"opens_chase": false, "hyper_armor": true,
+					"ground_slam_crush": true, "hits_downed": true, "otg_capable": true, "otg_mode": "crush",
+					"dash_lunge_dist": 1.85, "melee_reach": 1.80, "melee_width": 0.82,
+					"motion_style": "mixamo_heavy_slam", "emit_socket": _wep_socket(w_id, "right_hand"), "step_in_impulse": 11.4,
+					"hit_zone": "slam", "ground_reaction": "knockback", "air_reaction": "knockback",
+					"vfx_element": "magma", "hitstop_bonus": 0.028,
 				}
 			)
-			cfg["dash_x"] = shoulder_mv
-			cfg["d_x"] = shoulder_mv
-			var cmd_grab := get_jungwon_heavy_cmd_grab_move(w_id, col_a)
-			specials["a_x"] = cmd_grab
-			specials["d_x"] = cmd_grab.duplicate(true)
+			cfg["dash_x"] = slam_dx_mv
+			cfg["d_x"] = slam_dx_mv
+			# Phase 5: Do NOT overwrite Heavy specials["a_x"] (ZXC) or specials["d_x"] (DXC) with legacy cmd_grab!
 
 	cfg["specials"] = specials
 	return cfg
@@ -227,7 +227,7 @@ static func get_jungwon_air_chain_move(step_name: String, weapon_id: String) -> 
 	var sock := "weapon_tip" if is_sw else "right_foot"
 	match step_name:
 		"air_c1":
-			return BODY_MORPH._make_move("air_c", "공중 플라잉 1타", 2.5, 0.066, 0.12, 0.16, 0.25, 5.8, 0.80, 2.45, col_c, {
+			return BODY_MORPH._make_move("air_c", "공중 플라잉 1타", 3.6, 0.056, 0.12, 0.15, 0.20, 5.4, 0.86, 2.55, col_c, {
 				"opens_chase": true,
 				"motion_style": "sword_slash_right" if is_sw else "mixamo_flying_kick",
 				"emit_socket": "weapon_tip" if is_sw else "left_foot", "step_in_impulse": 3.4,
@@ -235,7 +235,7 @@ static func get_jungwon_air_chain_move(step_name: String, weapon_id: String) -> 
 				"vfx_element": "lightning_haki", "hitstop_bonus": 0.010,
 			})
 		"air_c2":
-			return BODY_MORPH._make_move("air_c2", "공중 마르텔로 2타", 2.7, 0.066, 0.12, 0.16, 0.26, 6.0, 0.82, 2.48, col_c, {
+			return BODY_MORPH._make_move("air_c2", "공중 마르텔로 2타", 4.0, 0.056, 0.12, 0.15, 0.22, 5.6, 0.88, 2.58, col_c, {
 				"opens_chase": true,
 				"motion_style": "sword_slash_left" if is_sw else "mixamo_martelo_kick",
 				"emit_socket": "weapon_tip" if is_sw else "left_foot", "step_in_impulse": 3.4,
@@ -243,7 +243,7 @@ static func get_jungwon_air_chain_move(step_name: String, weapon_id: String) -> 
 				"vfx_element": "lightning_haki", "hitstop_bonus": 0.012,
 			})
 		"air_c_ext1":
-			return BODY_MORPH._make_move("air_c_ext1", "2차 추격 공중 1타!", 3.4, 0.066, 0.12, 0.16, 0.24, 5.6, 0.80, 2.75, col_s, {
+			return BODY_MORPH._make_move("air_c_ext1", "2차 추격 공중 1타!", 4.2, 0.056, 0.12, 0.15, 0.22, 5.4, 0.86, 2.75, col_s, {
 				"opens_chase": true,
 				"motion_style": "sword_slash_right" if is_sw else "mixamo_roundhouse_kick",
 				"emit_socket": sock, "step_in_impulse": 4.8,
@@ -253,10 +253,10 @@ static func get_jungwon_air_chain_move(step_name: String, weapon_id: String) -> 
 		"air_c_ext2", "air_x_slam":
 			return BODY_MORPH._make_move(
 				"air_x" if step_name == "air_x_slam" else "air_c_ext2",
-				"공중 바닥 내리꽂기 피니시!",
-				4.4 if step_name == "air_x_slam" else 5.2, 0.070, 0.15, 0.22, 6.8, -9.5, 0.88, 2.80, col_s,
+				"공중 바닥 내리꽂기 스파이크!",
+				6.0 if step_name == "air_x_slam" else 6.6, 0.064, 0.15, 0.22, 3.0, -9.5, 0.96, 2.80, col_s,
 				{
-					"is_strong_mp": true, "causes_knockdown": true, "causes_bounce": false, "hits": 1,
+					"is_strong_mp": true, "causes_knockdown": false, "causes_bounce": false, "hits": 1,
 					"chain_finisher": true, "self_lift_vy": -6.5,
 					"motion_style": "bounce_axe_slam", "emit_socket": sock, "step_in_impulse": 4.8,
 					"hit_zone": "slam", "ground_reaction": "knockback", "air_reaction": "knockback",
@@ -289,13 +289,13 @@ static func get_jungwon_heavy_cmd_grab_move(weapon_id: String, col: Color = Colo
 	return BODY_MORPH._make_move(
 		"jw_heavy_cmd_grab",
 		"[정원·뚱이] 방어 무시 패대기 잡기!! (고바운드→X홀드!)",
-		7.6, 0.078, 0.18, 0.16, 0.35, -8.0, 1.56, 2.75, col,
+		7.6, 0.275, 0.140, 0.390, 0.35, -8.0, 1.56, 2.75, col,
 		{
 			"slot": "a_x", "mp_cost": 22.0, "special_mode": "jw_heavy_cmd_grab",
 			"ignores_guard": true, "breaks_guard": true,
-			"causes_bounce": true, "bounce_vy": 12.2, "opens_chase": true,
+			"causes_bounce": true, "bounce_vy": 10.6, "opens_chase": true,
 			"combo_ext_type": "ground_bound", "hyper_armor": true,
-			"motion_style": "savage_ground_slam",
+			"motion_style": "mixamo_heavy_slam",
 			"emit_socket": _wep_socket(w_id, "right_hand"),
 			"step_in_impulse": 4.8,
 			"hit_zone": "slam", "ground_reaction": "ground_bounce", "air_reaction": "ground_bounce",
@@ -315,13 +315,13 @@ static func get_jungwon_charge_move(body_id: String, weapon_id: String, after_cm
 		return BODY_MORPH._make_move(
 			"jw_heavy_charge_homerun",
 			lbl,
-			dmg, 0.125, 0.24, 0.34, kbh, kbv, 1.12, 3.65, Color(1.0, 0.52, 0.12),
+			dmg, 0.290, 0.145, 0.410, kbh, kbv, 1.12, 1.05, Color(1.0, 0.52, 0.12),
 			{
 				"is_strong_mp": true, "breaks_guard": true, "causes_knockdown": true, "causes_bounce": false,
-				"hyper_armor": true, "hits_downed": false,
+				"hyper_armor": true, "hits_downed": false, "melee_reach": 1.85, "melee_width": 0.85,
 				"motion_style": "sword_slash_right" if is_sw else "mixamo_hook_punch",
 				"emit_socket": "weapon_tip" if is_sw else "right_hand",
-				"step_in_impulse": 6.8,
+				"step_in_impulse": 6.0,
 				"hit_zone": "body", "ground_reaction": "knockback", "air_reaction": "knockback",
 				"vfx_element": "magma", "hitstop_bonus": 0.038,
 			}

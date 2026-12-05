@@ -42,16 +42,54 @@ const FOREARMS_MIN_TRIS: int = 350
 const NECK_SEAM_STANDARD_Y: float = 1.38
 const HEAD_WIG_SOCKET_LOCAL_OFFSET := Vector3(0.0, 0.165, 0.0)
 const HEAD_WIG_SOCKET_NAME := "Head_Wig_Socket"
+const MODULAR_SOCKET_CALIBRATION_PATH := "res://assets/models/modular/modular_socket_calibration.json"
 
-const MODULAR_FEMALE_MANNEQUIN_GLB := "res://assets/models/modular/mannequin_female_base.glb"
-const MODULAR_FEMALE_HEAD_01_GLB := "res://assets/models/modular/head_female_01_anime.glb"
-const MODULAR_WIG_02_BOB_GLB := "res://assets/models/modular/wig_02_twist_bob.glb"
-const MODULAR_FEMALE_OUTFIT_01_GLB := "res://assets/models/modular/outfit_female_01_athletic_set.glb"
+# Modular v2 Production 26-Part Catalog (6 Mixamo Bodies x 10 Bald Heads x 10 Unisex Wigs)
+const MODULAR_V2_BODIES := {
+	"body_male_agile": "res://assets/models/modular/01_bodies/body_male_agile.glb",
+	"body_male_balanced": "res://assets/models/modular/01_bodies/body_male_balanced.glb",
+	"body_male_heavy": "res://assets/models/modular/01_bodies/body_male_heavy.glb",
+	"body_female_agile": "res://assets/models/modular/01_bodies/body_female_agile.glb",
+	"body_female_balanced": "res://assets/models/modular/01_bodies/body_female_balanced.glb",
+	"body_female_heavy": "res://assets/models/modular/01_bodies/body_female_heavy.glb",
+}
 
-const MODULAR_MALE_MANNEQUIN_GLB := "res://assets/models/modular/mannequin_male_base.glb"
-const MODULAR_MALE_HEAD_01_GLB := "res://assets/models/modular/head_male_01_fighter.glb"
-const MODULAR_MALE_WIG_01_GLB := "res://assets/models/modular/wig_male_01_martial.glb"
-const MODULAR_MALE_OUTFIT_01_GLB := "res://assets/models/modular/outfit_male_01_mma_shorts.glb"
+const MODULAR_V2_HEADS := {
+	"head_male_01_standard": "res://assets/models/modular/02_heads/head_male_01_standard.glb",
+	"head_male_02_sharp": "res://assets/models/modular/02_heads/head_male_02_sharp.glb",
+	"head_male_03_broad": "res://assets/models/modular/02_heads/head_male_03_broad.glb",
+	"head_male_04_mature": "res://assets/models/modular/02_heads/head_male_04_mature.glb",
+	"head_male_05_youth": "res://assets/models/modular/02_heads/head_male_05_youth.glb",
+	"head_female_01_standard": "res://assets/models/modular/02_heads/head_female_01_standard.glb",
+	"head_female_02_soft": "res://assets/models/modular/02_heads/head_female_02_soft.glb",
+	"head_female_03_sharp": "res://assets/models/modular/02_heads/head_female_03_sharp.glb",
+	"head_female_04_mature": "res://assets/models/modular/02_heads/head_female_04_mature.glb",
+	"head_female_05_cute": "res://assets/models/modular/02_heads/head_female_05_cute.glb",
+}
+
+const MODULAR_V2_WIGS := {
+	"wig_01_spiky_short": "res://assets/models/modular/03_wigs/wig_01_spiky_short.glb",
+	"wig_02_bob_cut": "res://assets/models/modular/03_wigs/wig_02_bob_cut.glb",
+	"wig_03_high_ponytail": "res://assets/models/modular/03_wigs/wig_03_high_ponytail.glb",
+	"wig_04_long_straight": "res://assets/models/modular/03_wigs/wig_04_long_straight.glb",
+	"wig_05_wavy_medium": "res://assets/models/modular/03_wigs/wig_05_wavy_medium.glb",
+	"wig_06_wolf_cut": "res://assets/models/modular/03_wigs/wig_06_wolf_cut.glb",
+	"wig_07_undercut_slick": "res://assets/models/modular/03_wigs/wig_07_undercut_slick.glb",
+	"wig_08_curly_afro": "res://assets/models/modular/03_wigs/wig_08_curly_afro.glb",
+	"wig_09_twin_tails": "res://assets/models/modular/03_wigs/wig_09_twin_tails.glb",
+	"wig_10_messy_bun": "res://assets/models/modular/03_wigs/wig_10_messy_bun.glb",
+}
+
+# Backwards-compatible default aliases pointing cleanly to Modular v2 GLBs (zero legacy placeholder paths)
+const MODULAR_FEMALE_MANNEQUIN_GLB := "res://assets/models/modular/01_bodies/body_female_balanced.glb"
+const MODULAR_FEMALE_HEAD_01_GLB := "res://assets/models/modular/02_heads/head_female_01_standard.glb"
+const MODULAR_WIG_02_BOB_GLB := "res://assets/models/modular/03_wigs/wig_02_bob_cut.glb"
+const MODULAR_FEMALE_OUTFIT_01_GLB := ""
+
+const MODULAR_MALE_MANNEQUIN_GLB := "res://assets/models/modular/01_bodies/body_male_balanced.glb"
+const MODULAR_MALE_HEAD_01_GLB := "res://assets/models/modular/02_heads/head_male_01_standard.glb"
+const MODULAR_MALE_WIG_01_GLB := "res://assets/models/modular/03_wigs/wig_01_spiky_short.glb"
+const MODULAR_MALE_OUTFIT_01_GLB := ""
 
 const BASE_FIGHTER_GLB_PATH := "res://assets/models/base_fighter.glb"
 const UAL2_COMBAT_GLB_PATH := "res://assets/models/animations/combat_ual2.glb"
@@ -163,33 +201,94 @@ const DEF_TO_JBIP_MAP := {
 	"DEF-toe.R": "J_Bip_R_ToeBase",
 }
 
+# 52-bone 1:1 mapping from HeroCraft DEF-* -> Mixamo (Godot imports `mixamorig:` as `mixamorig_`)
+const DEF_TO_MIXAMO_MAP := {
+	"DEF-hips": "mixamorig_Hips",
+	"DEF-spine.001": "mixamorig_Spine",
+	"DEF-spine.002": "mixamorig_Spine1",
+	"DEF-spine.003": "mixamorig_Spine2",
+	"DEF-neck": "mixamorig_Neck",
+	"DEF-head": "mixamorig_Head",
+	"DEF-shoulder.L": "mixamorig_LeftShoulder",
+	"DEF-upper_arm.L": "mixamorig_LeftArm",
+	"DEF-forearm.L": "mixamorig_LeftForeArm",
+	"DEF-hand.L": "mixamorig_LeftHand",
+	"DEF-thumb.01.L": "mixamorig_LeftHandThumb1",
+	"DEF-thumb.02.L": "mixamorig_LeftHandThumb2",
+	"DEF-thumb.03.L": "mixamorig_LeftHandThumb3",
+	"DEF-f_index.01.L": "mixamorig_LeftHandIndex1",
+	"DEF-f_index.02.L": "mixamorig_LeftHandIndex2",
+	"DEF-f_index.03.L": "mixamorig_LeftHandIndex3",
+	"DEF-f_middle.01.L": "mixamorig_LeftHandMiddle1",
+	"DEF-f_middle.02.L": "mixamorig_LeftHandMiddle2",
+	"DEF-f_middle.03.L": "mixamorig_LeftHandMiddle3",
+	"DEF-f_ring.01.L": "mixamorig_LeftHandRing1",
+	"DEF-f_ring.02.L": "mixamorig_LeftHandRing2",
+	"DEF-f_ring.03.L": "mixamorig_LeftHandRing3",
+	"DEF-f_pinky.01.L": "mixamorig_LeftHandPinky1",
+	"DEF-f_pinky.02.L": "mixamorig_LeftHandPinky2",
+	"DEF-f_pinky.03.L": "mixamorig_LeftHandPinky3",
+	"DEF-shoulder.R": "mixamorig_RightShoulder",
+	"DEF-upper_arm.R": "mixamorig_RightArm",
+	"DEF-forearm.R": "mixamorig_RightForeArm",
+	"DEF-hand.R": "mixamorig_RightHand",
+	"DEF-thumb.01.R": "mixamorig_RightHandThumb1",
+	"DEF-thumb.02.R": "mixamorig_RightHandThumb2",
+	"DEF-thumb.03.R": "mixamorig_RightHandThumb3",
+	"DEF-f_index.01.R": "mixamorig_RightHandIndex1",
+	"DEF-f_index.02.R": "mixamorig_RightHandIndex2",
+	"DEF-f_index.03.R": "mixamorig_RightHandIndex3",
+	"DEF-f_middle.01.R": "mixamorig_RightHandMiddle1",
+	"DEF-f_middle.02.R": "mixamorig_RightHandMiddle2",
+	"DEF-f_middle.03.R": "mixamorig_RightHandMiddle3",
+	"DEF-f_ring.01.R": "mixamorig_RightHandRing1",
+	"DEF-f_ring.02.R": "mixamorig_RightHandRing2",
+	"DEF-f_ring.03.R": "mixamorig_RightHandRing3",
+	"DEF-f_pinky.01.R": "mixamorig_RightHandPinky1",
+	"DEF-f_pinky.02.R": "mixamorig_RightHandPinky2",
+	"DEF-f_pinky.03.R": "mixamorig_RightHandPinky3",
+	"DEF-thigh.L": "mixamorig_LeftUpLeg",
+	"DEF-shin.L": "mixamorig_LeftLeg",
+	"DEF-foot.L": "mixamorig_LeftFoot",
+	"DEF-toe.L": "mixamorig_LeftToeBase",
+	"DEF-thigh.R": "mixamorig_RightUpLeg",
+	"DEF-shin.R": "mixamorig_RightLeg",
+	"DEF-foot.R": "mixamorig_RightFoot",
+	"DEF-toe.R": "mixamorig_RightToeBase",
+}
+
 const HEAD_BONE_CANDIDATES: PackedStringArray = [
+	"mixamorig_Head",
+	"mixamorig:Head",
 	"J_Bip_C_Head",
 	"Head",
 	"DEF-spine.006",
 	"DEF-head",
-	"mixamorig:Head",
 	"head",
 ]
 
 const NECK_BONE_CANDIDATES: PackedStringArray = [
+	"mixamorig_Neck",
+	"mixamorig:Neck",
 	"J_Bip_C_Neck",
 	"Neck",
 	"DEF-spine.005",
 	"DEF-neck",
-	"mixamorig:Neck",
 	"neck",
 ]
 
 const HIPS_BONE_CANDIDATES: PackedStringArray = [
+	"mixamorig_Hips",
+	"mixamorig:Hips",
 	"J_Bip_C_Hips",
 	"Hips",
 	"DEF-spine",
 	"DEF-hips",
-	"mixamorig:Hips",
 ]
 
 const UPPER_CHEST_CANDIDATES: PackedStringArray = [
+	"mixamorig_Spine2",
+	"mixamorig:Spine2",
 	"J_Bip_C_UpperChest",
 	"UpperChest",
 	"J_Bip_C_Chest",
@@ -198,14 +297,14 @@ const UPPER_CHEST_CANDIDATES: PackedStringArray = [
 	"DEF-spine.002",
 ]
 
-const LEFT_UPPER_ARM_CANDIDATES: PackedStringArray = ["J_Bip_L_UpperArm", "LeftUpperArm", "DEF-upper_arm.L", "mixamorig:LeftArm"]
-const RIGHT_UPPER_ARM_CANDIDATES: PackedStringArray = ["J_Bip_R_UpperArm", "RightUpperArm", "DEF-upper_arm.R", "mixamorig:RightArm"]
-const LEFT_LOWER_ARM_CANDIDATES: PackedStringArray = ["J_Bip_L_LowerArm", "LeftLowerArm", "DEF-forearm.L", "mixamorig:LeftForeArm"]
-const RIGHT_LOWER_ARM_CANDIDATES: PackedStringArray = ["J_Bip_R_LowerArm", "RightLowerArm", "DEF-forearm.R", "mixamorig:RightForeArm"]
-const LEFT_UPPER_LEG_CANDIDATES: PackedStringArray = ["J_Bip_L_UpperLeg", "LeftUpperLeg", "DEF-thigh.L", "mixamorig:LeftUpLeg"]
-const RIGHT_UPPER_LEG_CANDIDATES: PackedStringArray = ["J_Bip_R_UpperLeg", "RightUpperLeg", "DEF-thigh.R", "mixamorig:RightUpLeg"]
-const LEFT_LOWER_LEG_CANDIDATES: PackedStringArray = ["J_Bip_L_LowerLeg", "LeftLowerLeg", "DEF-shin.L", "mixamorig:LeftLeg"]
-const RIGHT_LOWER_LEG_CANDIDATES: PackedStringArray = ["J_Bip_R_LowerLeg", "RightLowerLeg", "DEF-shin.R", "mixamorig:RightLeg"]
+const LEFT_UPPER_ARM_CANDIDATES: PackedStringArray = ["mixamorig_LeftArm", "mixamorig:LeftArm", "J_Bip_L_UpperArm", "LeftUpperArm", "DEF-upper_arm.L"]
+const RIGHT_UPPER_ARM_CANDIDATES: PackedStringArray = ["mixamorig_RightArm", "mixamorig:RightArm", "J_Bip_R_UpperArm", "RightUpperArm", "DEF-upper_arm.R"]
+const LEFT_LOWER_ARM_CANDIDATES: PackedStringArray = ["mixamorig_LeftForeArm", "mixamorig:LeftForeArm", "J_Bip_L_LowerArm", "LeftLowerArm", "DEF-forearm.L"]
+const RIGHT_LOWER_ARM_CANDIDATES: PackedStringArray = ["mixamorig_RightForeArm", "mixamorig:RightForeArm", "J_Bip_R_LowerArm", "RightLowerArm", "DEF-forearm.R"]
+const LEFT_UPPER_LEG_CANDIDATES: PackedStringArray = ["mixamorig_LeftUpLeg", "mixamorig:LeftUpLeg", "J_Bip_L_UpperLeg", "LeftUpperLeg", "DEF-thigh.L"]
+const RIGHT_UPPER_LEG_CANDIDATES: PackedStringArray = ["mixamorig_RightUpLeg", "mixamorig:RightUpLeg", "J_Bip_R_UpperLeg", "RightUpperLeg", "DEF-thigh.R"]
+const LEFT_LOWER_LEG_CANDIDATES: PackedStringArray = ["mixamorig_LeftLeg", "mixamorig:LeftLeg", "J_Bip_L_LowerLeg", "LeftLowerLeg", "DEF-shin.L"]
+const RIGHT_LOWER_LEG_CANDIDATES: PackedStringArray = ["mixamorig_RightLeg", "mixamorig:RightLeg", "J_Bip_R_LowerLeg", "RightLowerLeg", "DEF-shin.R"]
 
 const REGION_KEYWORDS := {
 	BodyRegionMask.UPPER_ARMS: ["mannequin_upper_arm", "mannequin_upper_arms", "body_upper_arm", "upper_arms", "upperarm"],
@@ -250,8 +349,17 @@ var _loaded_from_glb: bool = false
 var _cached_preset_root_scale: Vector3 = Vector3.ONE
 var _cached_preset_bone_scales: Dictionary = {}
 var _active_toon_mats: Array[ShaderMaterial] = []
+var _loaded_v2_body_id: String = ""
+var _loaded_v2_head_id: String = ""
+var _loaded_v2_wig_id: String = ""
+var _head_skin_tint: Color = Color.WHITE
+var _use_neck_socket_for_head: bool = false
+var _active_head_cal_xform: Transform3D = Transform3D.IDENTITY
+var _active_wig_cal_xform: Transform3D = Transform3D.IDENTITY
 
 static var _jbip_to_def_cache: Dictionary = {}
+static var _mixamo_to_def_cache: Dictionary = {}
+static var _socket_calibration_cache: Dictionary = {}
 static var _shared_fighter_libs_by_gender: Dictionary = {}
 static var _shared_glb_packed_cache: Dictionary = {}
 
@@ -318,6 +426,81 @@ static func _get_jbip_to_def_map() -> Dictionary:
 	return _jbip_to_def_cache
 
 
+static func _get_mixamo_to_def_map() -> Dictionary:
+	if not _mixamo_to_def_cache.is_empty():
+		return _mixamo_to_def_cache
+	for def_k in DEF_TO_MIXAMO_MAP.keys():
+		var mx_v: String = DEF_TO_MIXAMO_MAP[def_k]
+		_mixamo_to_def_cache[mx_v] = def_k
+		_mixamo_to_def_cache[mx_v.replace("mixamorig_", "mixamorig:")] = def_k
+	return _mixamo_to_def_cache
+
+
+static func load_socket_calibration(force_reload: bool = false) -> Dictionary:
+	if not force_reload and not _socket_calibration_cache.is_empty():
+		return _socket_calibration_cache
+	var abs_path := ProjectSettings.globalize_path(MODULAR_SOCKET_CALIBRATION_PATH)
+	if not FileAccess.file_exists(abs_path):
+		return {}
+	var txt := FileAccess.get_file_as_string(abs_path)
+	if txt.is_empty():
+		return {}
+	var parsed: Variant = JSON.parse_string(txt)
+	if parsed is Dictionary:
+		_socket_calibration_cache = parsed as Dictionary
+		return _socket_calibration_cache
+	return {}
+
+
+static func get_modular_v2_catalog() -> Dictionary:
+	return {
+		"version": "2.0.0",
+		"calibration_path": MODULAR_SOCKET_CALIBRATION_PATH,
+		"bodies": MODULAR_V2_BODIES.keys(),
+		"heads": MODULAR_V2_HEADS.keys(),
+		"wigs": MODULAR_V2_WIGS.keys(),
+		"body_paths": MODULAR_V2_BODIES.duplicate(),
+		"head_paths": MODULAR_V2_HEADS.duplicate(),
+		"wig_paths": MODULAR_V2_WIGS.duplicate(),
+	}
+
+
+func get_active_modular_v2_config() -> Dictionary:
+	var arch := "agile" if _loaded_v2_body_id.contains("agile") else ("heavy" if _loaded_v2_body_id.contains("heavy") else "balanced")
+	return {
+		"body_id": _loaded_v2_body_id,
+		"head_id": _loaded_v2_head_id,
+		"wig_id": _loaded_v2_wig_id,
+		"gender": _loaded_gender,
+		"archetype": arch,
+		"head_skin_tint": _head_skin_tint,
+		"socket_bone": _head_wig_socket.bone_name if is_instance_valid(_head_wig_socket) else "",
+	}
+
+
+static func _infer_v2_id_from_path(path_str: String, catalog: Dictionary) -> String:
+	if catalog.has(path_str):
+		return path_str
+	var fname := path_str.get_file().get_basename()
+	if catalog.has(fname):
+		return fname
+	return ""
+
+
+static func _vec3_from_json_arr(arr: Variant, fallback: Vector3) -> Vector3:
+	if arr is Array and (arr as Array).size() >= 3:
+		var a := arr as Array
+		return Vector3(float(a[0]), float(a[1]), float(a[2]))
+	return fallback
+
+
+static func _color_from_json_arr(arr: Variant, fallback: Color) -> Color:
+	if arr is Array and (arr as Array).size() >= 3:
+		var a := arr as Array
+		return Color(float(a[0]), float(a[1]), float(a[2]), 1.0)
+	return fallback
+
+
 static func _asset_exists(res_path: String) -> bool:
 	if res_path.is_empty():
 		return false
@@ -332,13 +515,20 @@ static func has_male_v3_assets() -> bool:
 
 
 func load_mannequin_from_glb(glb_path: String) -> bool:
-	var loaded_root := _instantiate_from_glb_or_scene(glb_path)
+	var resolved_path := String(MODULAR_V2_BODIES.get(glb_path, glb_path))
+	var loaded_root := _instantiate_from_glb_or_scene(resolved_path)
 	if loaded_root == null:
-		push_error("ModularAvatarAssembler: Failed to load mannequin GLB at '%s'" % glb_path)
+		push_error("ModularAvatarAssembler: Failed to load mannequin GLB at '%s'" % resolved_path)
 		return false
 	var ok := setup_mannequin_from_node(loaded_root)
 	if ok:
 		_loaded_from_glb = true
+		var inferred_body := _infer_v2_id_from_path(resolved_path, MODULAR_V2_BODIES)
+		if not inferred_body.is_empty():
+			_loaded_v2_body_id = inferred_body
+			_loaded_gender = "female" if inferred_body.contains("_female_") else "male"
+			_use_neck_socket_for_head = true
+			_ensure_head_and_wig_sockets()
 	return ok
 
 
@@ -384,6 +574,22 @@ func apply_body_preset(preset: BodyPreset) -> Dictionary:
 	_cached_preset_bone_scales.clear()
 	for b_idx in range(_skeleton.get_bone_count()):
 		_skeleton.set_bone_pose_scale(b_idx, Vector3.ONE)
+
+	# Modular v2 sculpted 6-body meshes already carry authentic agile/balanced/heavy anatomy;
+	# preserve 1:1 sculpted proportions & neck-seam integrity instead of bone-stretching.
+	if not _loaded_v2_body_id.is_empty():
+		_cached_preset_root_scale = Vector3.ONE
+		if _mannequin_root != null:
+			_mannequin_root.scale = Vector3.ONE
+		_refresh_wig_socket_alignment()
+		return {
+			"ok": true,
+			"preset": preset,
+			"root_scale": Vector3.ONE,
+			"chest_scale": Vector3.ONE,
+			"sculpted_v2_body": _loaded_v2_body_id,
+			"head_wig_socket_valid": is_instance_valid(_head_wig_socket),
+		}
 
 	var root_scale := Vector3.ONE
 	var chest_world := Vector3.ONE
@@ -469,7 +675,8 @@ func swap_head(head_source: Variant, skin_mode: String = "skinned", neck_seam_y:
 		return false
 	_ensure_head_and_wig_sockets()
 
-	var incoming := _resolve_source_node(head_source)
+	var resolved_head_src: Variant = MODULAR_V2_HEADS.get(String(head_source), head_source) if head_source is String else head_source
+	var incoming := _resolve_source_node(resolved_head_src)
 	if incoming == null:
 		return false
 
@@ -481,6 +688,15 @@ func swap_head(head_source: Variant, skin_mode: String = "skinned", neck_seam_y:
 
 	var target_seam_y := _calibrated_neck_seam_y if neck_seam_y < 0.0 else neck_seam_y
 	var mode_lower := skin_mode.strip_edges().to_lower()
+	var head_id := _infer_v2_id_from_path(String(head_source), MODULAR_V2_HEADS) if head_source is String else ""
+	_loaded_v2_head_id = head_id
+
+	# Auto-select rigid neck-socket mounting when a static Modular v2 head GLB (no Skeleton3D/Skin) is passed
+	if mode_lower == "skinned":
+		var check_skel := _find_first_skeleton(incoming)
+		var check_meshes := _collect_mesh_instances(incoming)
+		if check_skel == null and not _has_skinned_mesh(check_meshes):
+			mode_lower = "rigid"
 
 	if mode_lower == "skinned":
 		var src_skel := _find_first_skeleton(incoming)
@@ -504,16 +720,40 @@ func swap_head(head_source: Variant, skin_mode: String = "skinned", neck_seam_y:
 				rebound.position.y += seam_delta_y
 			_active_head_nodes.append(rebound)
 		_active_head_mode = "skinned"
+		_active_head_cal_xform = Transform3D.IDENTITY
 		if incoming.get_parent() == null and not _active_head_nodes.has(incoming):
 			incoming.free()
 	else:
-		# Rigid helmet / robot head / animal mask mounted onto Head BoneAttachment3D
+		# Rigid Modular v2 Head / helmet mounted onto upright neck-aligned BoneAttachment3D socket
 		if incoming.get_parent() != null:
 			incoming.get_parent().remove_child(incoming)
 		_rigid_head_mount.add_child(incoming)
-		if neck_seam_y >= 0.0 and _head_bone_idx >= 0:
+		incoming.transform = Transform3D.IDENTITY
+		_head_skin_tint = Color.WHITE
+		_active_head_cal_xform = Transform3D.IDENTITY
+
+		var applied_cal := false
+		if not _loaded_v2_body_id.is_empty() and not head_id.is_empty():
+			var cal := load_socket_calibration()
+			var pairs: Dictionary = cal.get("body_head_pairs", {}) as Dictionary
+			var pair_key := "%s__%s" % [_loaded_v2_body_id, head_id]
+			if pairs.has(pair_key):
+				var entry: Dictionary = pairs[pair_key] as Dictionary
+				var pos := _vec3_from_json_arr(entry.get("position"), Vector3.ZERO)
+				var rot_deg := _vec3_from_json_arr(entry.get("rotation_deg"), Vector3.ZERO)
+				var scl := _vec3_from_json_arr(entry.get("scale"), Vector3.ONE)
+				incoming.position = pos
+				incoming.rotation_degrees = rot_deg
+				incoming.scale = scl
+				_active_head_cal_xform = incoming.transform
+				_head_skin_tint = _color_from_json_arr(entry.get("head_skin_tint"), Color.WHITE)
+				_apply_pbr_skin_tint(incoming, _head_skin_tint)
+				applied_cal = true
+
+		if not applied_cal and neck_seam_y >= 0.0 and _head_bone_idx >= 0:
 			var head_y := _skeleton.get_bone_global_rest(_head_bone_idx).origin.y
 			incoming.position.y += (target_seam_y - head_y)
+			_active_head_cal_xform = incoming.transform
 		_active_head_nodes.append(incoming)
 		_active_head_mode = "rigid"
 
@@ -533,22 +773,55 @@ func swap_wig(wig_source: Variant, local_offset: Vector3 = Vector3.ZERO) -> bool
 		_active_wig_node = null
 
 	if wig_source == null or (wig_source is String and String(wig_source).is_empty()):
+		_loaded_v2_wig_id = ""
 		return true
 
-	var incoming := _resolve_source_node(wig_source)
+	var wig_id := _infer_v2_id_from_path(String(wig_source), MODULAR_V2_WIGS) if wig_source is String else ""
+	_loaded_v2_wig_id = wig_id
+	var resolved_wig: Variant = MODULAR_V2_WIGS.get(String(wig_source), wig_source) if wig_source is String else wig_source
+
+	var incoming := _resolve_source_node(resolved_wig)
 	if incoming == null:
 		return false
 
 	# Strip any Skins from magnetic socket wigs so they ride cleanly on Head_Wig_Socket
+	# and guarantee double-sided hair rendering (0% backface-culling holes at 360° grazing angles)
 	for mi in _collect_mesh_instances(incoming):
 		mi.skin = null
 		mi.skeleton = NodePath("")
+		if mi.mesh != null:
+			for s_idx in range(mi.mesh.get_surface_count()):
+				var smat := mi.mesh.surface_get_material(s_idx)
+				if smat is BaseMaterial3D:
+					var bm := (smat as BaseMaterial3D).duplicate() as BaseMaterial3D
+					bm.cull_mode = BaseMaterial3D.CULL_DISABLED
+					mi.set_surface_override_material(s_idx, bm)
 
 	if incoming.get_parent() != null:
 		incoming.get_parent().remove_child(incoming)
 	_wig_mount_pivot.add_child(incoming)
 	incoming.position = local_offset
 	incoming.rotation = Vector3.ZERO
+	incoming.scale = Vector3.ONE
+	_active_wig_cal_xform = Transform3D.IDENTITY
+
+	if not _loaded_v2_head_id.is_empty() and not wig_id.is_empty():
+		var cal := load_socket_calibration()
+		var hw_pairs: Dictionary = cal.get("head_wig_pairs", {}) as Dictionary
+		var hw_key := "%s__%s" % [_loaded_v2_head_id, wig_id]
+		if hw_pairs.has(hw_key):
+			var entry: Dictionary = hw_pairs[hw_key] as Dictionary
+			var w_pos := _vec3_from_json_arr(entry.get("position"), Vector3.ZERO)
+			var w_rot_deg := _vec3_from_json_arr(entry.get("rotation_deg"), Vector3.ZERO)
+			var w_scl := _vec3_from_json_arr(entry.get("scale"), Vector3.ONE)
+			var w_basis := Basis.from_euler(Vector3(
+				deg_to_rad(w_rot_deg.x),
+				deg_to_rad(w_rot_deg.y),
+				deg_to_rad(w_rot_deg.z)
+			)).scaled(w_scl)
+			_active_wig_cal_xform = Transform3D(w_basis, w_pos)
+			_refresh_wig_socket_alignment()
+
 	_active_wig_node = incoming
 	return true
 
@@ -824,14 +1097,14 @@ func _apply_open_five_finger_fan() -> void:
 	if _skeleton == null:
 		return
 	var fwd_z := _detect_character_forward_z()
-	_rotate_bone_model_space(["J_Bip_L_Thumb1", "DEF-thumb.01.L"], Vector3(0.0, 1.0, 0.0), 16.0 * fwd_z)
-	_rotate_bone_model_space(["J_Bip_R_Thumb1", "DEF-thumb.01.R"], Vector3(0.0, -1.0, 0.0), 16.0 * fwd_z)
-	_rotate_bone_model_space(["J_Bip_L_Index1", "DEF-f_index.01.L"], Vector3(0.0, 1.0, 0.0), 8.0 * fwd_z)
-	_rotate_bone_model_space(["J_Bip_L_Ring1", "DEF-f_ring.01.L"], Vector3(0.0, -1.0, 0.0), 7.0 * fwd_z)
-	_rotate_bone_model_space(["J_Bip_L_Little1", "DEF-f_pinky.01.L"], Vector3(0.0, -1.0, 0.0), 14.0 * fwd_z)
-	_rotate_bone_model_space(["J_Bip_R_Index1", "DEF-f_index.01.R"], Vector3(0.0, -1.0, 0.0), 8.0 * fwd_z)
-	_rotate_bone_model_space(["J_Bip_R_Ring1", "DEF-f_ring.01.R"], Vector3(0.0, 1.0, 0.0), 7.0 * fwd_z)
-	_rotate_bone_model_space(["J_Bip_R_Little1", "DEF-f_pinky.01.R"], Vector3(0.0, 1.0, 0.0), 14.0 * fwd_z)
+	_rotate_bone_model_space(["mixamorig_LeftHandThumb1", "J_Bip_L_Thumb1", "DEF-thumb.01.L"], Vector3(0.0, 1.0, 0.0), 16.0 * fwd_z)
+	_rotate_bone_model_space(["mixamorig_RightHandThumb1", "J_Bip_R_Thumb1", "DEF-thumb.01.R"], Vector3(0.0, -1.0, 0.0), 16.0 * fwd_z)
+	_rotate_bone_model_space(["mixamorig_LeftHandIndex1", "J_Bip_L_Index1", "DEF-f_index.01.L"], Vector3(0.0, 1.0, 0.0), 8.0 * fwd_z)
+	_rotate_bone_model_space(["mixamorig_LeftHandRing1", "J_Bip_L_Ring1", "DEF-f_ring.01.L"], Vector3(0.0, -1.0, 0.0), 7.0 * fwd_z)
+	_rotate_bone_model_space(["mixamorig_LeftHandPinky1", "J_Bip_L_Little1", "DEF-f_pinky.01.L"], Vector3(0.0, -1.0, 0.0), 14.0 * fwd_z)
+	_rotate_bone_model_space(["mixamorig_RightHandIndex1", "J_Bip_R_Index1", "DEF-f_index.01.R"], Vector3(0.0, -1.0, 0.0), 8.0 * fwd_z)
+	_rotate_bone_model_space(["mixamorig_RightHandRing1", "J_Bip_R_Ring1", "DEF-f_ring.01.R"], Vector3(0.0, 1.0, 0.0), 7.0 * fwd_z)
+	_rotate_bone_model_space(["mixamorig_RightHandPinky1", "J_Bip_R_Little1", "DEF-f_pinky.01.R"], Vector3(0.0, 1.0, 0.0), 14.0 * fwd_z)
 
 
 func reset_pose() -> void:
@@ -862,6 +1135,13 @@ func _clear_all_state() -> void:
 	_is_def_remapped = false
 	_loaded_gender = ""
 	_loaded_from_glb = false
+	_loaded_v2_body_id = ""
+	_loaded_v2_head_id = ""
+	_loaded_v2_wig_id = ""
+	_head_skin_tint = Color.WHITE
+	_use_neck_socket_for_head = false
+	_active_head_cal_xform = Transform3D.IDENTITY
+	_active_wig_cal_xform = Transform3D.IDENTITY
 	_head_bone_idx = -1
 	_neck_bone_idx = -1
 	if is_instance_valid(_skeleton):
@@ -934,18 +1214,30 @@ func _register_mannequin_region_meshes() -> void:
 			_always_visible_mannequin_meshes.append(mi)
 
 
+func _get_active_socket_bone_idx() -> int:
+	if _use_neck_socket_for_head and _neck_bone_idx >= 0:
+		return _neck_bone_idx
+	if _head_bone_idx >= 0:
+		return _head_bone_idx
+	return _neck_bone_idx
+
+
 func _ensure_head_and_wig_sockets() -> void:
 	if _skeleton == null:
 		return
+	var target_sock_idx := _get_active_socket_bone_idx()
 	if is_instance_valid(_head_wig_socket) and _head_wig_socket.get_parent() == _skeleton:
+		if target_sock_idx >= 0:
+			_head_wig_socket.bone_name = _skeleton.get_bone_name(target_sock_idx)
+			_head_wig_socket.bone_idx = target_sock_idx
 		_refresh_wig_socket_alignment()
 		return
 
 	_head_wig_socket = BoneAttachment3D.new()
 	_head_wig_socket.name = HEAD_WIG_SOCKET_NAME
-	if _head_bone_idx >= 0:
-		_head_wig_socket.bone_name = _skeleton.get_bone_name(_head_bone_idx)
-		_head_wig_socket.bone_idx = _head_bone_idx
+	if target_sock_idx >= 0:
+		_head_wig_socket.bone_name = _skeleton.get_bone_name(target_sock_idx)
+		_head_wig_socket.bone_idx = target_sock_idx
 	_skeleton.add_child(_head_wig_socket)
 
 	_rigid_head_mount = Node3D.new()
@@ -962,18 +1254,45 @@ func _ensure_head_and_wig_sockets() -> void:
 func _refresh_wig_socket_alignment() -> void:
 	if _skeleton == null or not is_instance_valid(_wig_mount_pivot) or not is_instance_valid(_rigid_head_mount):
 		return
-	var inv_head_basis := Basis.IDENTITY
-	if _head_bone_idx >= 0:
-		inv_head_basis = _skeleton.get_bone_global_rest(_head_bone_idx).basis.orthonormalized().inverse()
-	_rigid_head_mount.transform = Transform3D(inv_head_basis, Vector3.ZERO)
-	var crown_offset := HEAD_WIG_SOCKET_LOCAL_OFFSET
-	_wig_mount_pivot.transform = Transform3D(inv_head_basis, inv_head_basis * crown_offset)
+	var sock_idx := _get_active_socket_bone_idx()
+	var inv_sock_basis := Basis.IDENTITY
+	if sock_idx >= 0:
+		inv_sock_basis = _skeleton.get_bone_global_rest(sock_idx).basis.orthonormalized().inverse()
+	_rigid_head_mount.transform = Transform3D(inv_sock_basis, Vector3.ZERO)
+	if not _loaded_v2_head_id.is_empty():
+		# Place WigCrownPivot at the exact calibrated head cranium crown inside upright neck-socket space
+		var upright_wig_xf := _active_head_cal_xform * _active_wig_cal_xform
+		_wig_mount_pivot.transform = Transform3D(inv_sock_basis, Vector3.ZERO) * upright_wig_xf
+	else:
+		var crown_offset := HEAD_WIG_SOCKET_LOCAL_OFFSET
+		_wig_mount_pivot.transform = Transform3D(inv_sock_basis, inv_sock_basis * crown_offset)
+
+
+func _apply_pbr_skin_tint(head_root: Node3D, tint: Color) -> void:
+	if head_root == null:
+		return
+	for mi in _collect_mesh_instances(head_root):
+		if mi.mesh == null:
+			continue
+		for s_idx in range(mi.mesh.get_surface_count()):
+			var base_mat := mi.mesh.surface_get_material(s_idx)
+			if base_mat is BaseMaterial3D:
+				var dup := (base_mat as BaseMaterial3D).duplicate() as BaseMaterial3D
+				var bc := dup.albedo_color
+				dup.albedo_color = Color(
+					clampf(bc.r * tint.r, 0.0, 1.25),
+					clampf(bc.g * tint.g, 0.0, 1.25),
+					clampf(bc.b * tint.b, 0.0, 1.25),
+					bc.a
+				)
+				mi.set_surface_override_material(s_idx, dup)
 
 
 func _rebind_mesh_to_mannequin_skeleton(mesh_inst: MeshInstance3D, src_skel: Skeleton3D) -> MeshInstance3D:
 	var old_skin := mesh_inst.skin
 	if old_skin != null and _skeleton != null:
 		var jbip_to_def := _get_jbip_to_def_map()
+		var mixamo_to_def := _get_mixamo_to_def_map()
 		var remapped := Skin.new()
 		for b_i in range(old_skin.get_bind_count()):
 			var b_name := String(old_skin.get_bind_name(b_i))
@@ -984,8 +1303,12 @@ func _rebind_mesh_to_mannequin_skeleton(mesh_inst: MeshInstance3D, src_skel: Ske
 			if not b_name.is_empty() and _skeleton.find_bone(b_name) < 0:
 				if jbip_to_def.has(b_name) and _skeleton.find_bone(String(jbip_to_def[b_name])) >= 0:
 					b_name = String(jbip_to_def[b_name])
+				elif mixamo_to_def.has(b_name) and _skeleton.find_bone(String(mixamo_to_def[b_name])) >= 0:
+					b_name = String(mixamo_to_def[b_name])
 				elif DEF_TO_JBIP_MAP.has(b_name) and _skeleton.find_bone(String(DEF_TO_JBIP_MAP[b_name])) >= 0:
 					b_name = String(DEF_TO_JBIP_MAP[b_name])
+				elif DEF_TO_MIXAMO_MAP.has(b_name) and _skeleton.find_bone(String(DEF_TO_MIXAMO_MAP[b_name])) >= 0:
+					b_name = String(DEF_TO_MIXAMO_MAP[b_name])
 			var b_pose := old_skin.get_bind_pose(b_i)
 			if not b_name.is_empty():
 				remapped.add_named_bind(b_name, b_pose)
@@ -1204,15 +1527,78 @@ func _count_mesh_vertices(mesh: Mesh) -> int:
 # Modular v3 Production Assembly, Look-Dev, Metrics & Mixamo Retargeting API
 # -----------------------------------------------------------------------------
 
-func assemble_female_v3(with_athletic_outfit: bool = false) -> Dictionary:
-	if not load_mannequin_from_glb(MODULAR_FEMALE_MANNEQUIN_GLB):
-		return {"ok": false, "error": "FAILED_FEMALE_MANNEQUIN_LOAD"}
-	if not swap_head(MODULAR_FEMALE_HEAD_01_GLB, "skinned"):
-		return {"ok": false, "error": "FAILED_FEMALE_HEAD_SWAP"}
-	if not swap_wig(MODULAR_WIG_02_BOB_GLB):
-		return {"ok": false, "error": "FAILED_FEMALE_WIG_SWAP"}
+func assemble_modular_v2(config: Dictionary = {}) -> Dictionary:
+	var req_gender := String(config.get("gender", "")).strip_edges().to_lower()
+	var req_arch := String(config.get("archetype", "balanced")).strip_edges().to_lower()
+	if not (req_arch in ["agile", "balanced", "heavy"]):
+		req_arch = "balanced"
 
-	if with_athletic_outfit:
+	var body_id := String(config.get("body_id", "")).strip_edges()
+	if body_id.is_empty():
+		var g_use := req_gender if (req_gender in ["male", "female"]) else "male"
+		body_id = "body_%s_%s" % [g_use, req_arch]
+	if not MODULAR_V2_BODIES.has(body_id):
+		return {"ok": false, "error": "UNKNOWN_MODULAR_V2_BODY:%s" % body_id}
+
+	var inferred_gender := "female" if body_id.contains("_female_") else "male"
+	var head_id := String(config.get("head_id", "")).strip_edges()
+	if head_id.is_empty():
+		head_id = "head_female_01_standard" if inferred_gender == "female" else "head_male_01_standard"
+	if not MODULAR_V2_HEADS.has(head_id):
+		return {"ok": false, "error": "UNKNOWN_MODULAR_V2_HEAD:%s" % head_id}
+
+	var wig_id := String(config.get("wig_id", "")).strip_edges()
+	if wig_id.is_empty() and not config.has("wig_id"):
+		wig_id = "wig_02_bob_cut" if inferred_gender == "female" else "wig_01_spiky_short"
+	if not wig_id.is_empty() and not MODULAR_V2_WIGS.has(wig_id):
+		return {"ok": false, "error": "UNKNOWN_MODULAR_V2_WIG:%s" % wig_id}
+
+	if not load_mannequin_from_glb(String(MODULAR_V2_BODIES[body_id])):
+		return {"ok": false, "error": "FAILED_BODY_LOAD:%s" % body_id}
+	if not swap_head(String(MODULAR_V2_HEADS[head_id]), "rigid"):
+		return {"ok": false, "error": "FAILED_HEAD_SWAP:%s" % head_id}
+	if not wig_id.is_empty():
+		if not swap_wig(String(MODULAR_V2_WIGS[wig_id])):
+			return {"ok": false, "error": "FAILED_WIG_SWAP:%s" % wig_id}
+	else:
+		swap_wig("")
+
+	if bool(config.get("remap_to_def", false)):
+		remap_skeleton_to_def_names()
+	if bool(config.get("mount_animations", false)):
+		_mount_fighter_rig_animation_libraries(body_id)
+	if bool(config.get("apply_toon", false)):
+		var pal_cfg: Dictionary = config.get("palette", {}) as Dictionary
+		var morph_id := "body_%s" % req_arch
+		apply_body_palette_lookdev(morph_id, pal_cfg, inferred_gender == "male")
+
+	var cal := load_socket_calibration()
+	var bh_pairs: Dictionary = cal.get("body_head_pairs", {}) as Dictionary
+	var hw_pairs: Dictionary = cal.get("head_wig_pairs", {}) as Dictionary
+	var val := validate_assembly()
+	return {
+		"ok": bool(val.get("ok", false)),
+		"body_id": _loaded_v2_body_id,
+		"head_id": _loaded_v2_head_id,
+		"wig_id": _loaded_v2_wig_id,
+		"gender": _loaded_gender,
+		"socket_bone": _head_wig_socket.bone_name if is_instance_valid(_head_wig_socket) else "",
+		"body_head_calibration": bh_pairs.get("%s__%s" % [body_id, head_id], {}),
+		"head_wig_calibration": hw_pairs.get("%s__%s" % [head_id, wig_id], {}) if not wig_id.is_empty() else {},
+		"validation": val,
+		"toon_mats": _active_toon_mats,
+	}
+
+
+func assemble_female_v3(with_athletic_outfit: bool = false) -> Dictionary:
+	var res := assemble_modular_v2({
+		"body_id": "body_female_balanced",
+		"head_id": "head_female_01_standard",
+		"wig_id": "wig_02_bob_cut",
+	})
+	if not bool(res.get("ok", false)):
+		return res
+	if with_athletic_outfit and not MODULAR_FEMALE_OUTFIT_01_GLB.is_empty() and _asset_exists(MODULAR_FEMALE_OUTFIT_01_GLB):
 		var athletic_mask: int = (
 			BodyRegionMask.UPPER_ARMS
 			| BodyRegionMask.TORSO_INNER
@@ -1222,7 +1608,6 @@ func assemble_female_v3(with_athletic_outfit: bool = false) -> Dictionary:
 		var eq := equip_garment(GarmentSlot.TOP, MODULAR_FEMALE_OUTFIT_01_GLB, athletic_mask)
 		if not bool(eq.get("ok", false)):
 			return eq
-
 	return validate_assembly()
 
 
@@ -1271,9 +1656,22 @@ func apply_body_palette_lookdev(body_id: String, pal: Dictionary = {}, is_male: 
 	var kw_tint: Color = pal.get("key_warm_tint", Color(0.98, 0.94, 0.88)) as Color
 	var sb_tint: Color = pal.get("sky_bounce_tint", Color(0.76, 0.86, 1.0)) as Color
 
+	var head_mesh_set: Dictionary = {}
+	for hn in _active_head_nodes:
+		if is_instance_valid(hn):
+			for hm in _collect_mesh_instances(hn):
+				head_mesh_set[hm.get_instance_id()] = true
+	var wig_mesh_set: Dictionary = {}
+	if is_instance_valid(_active_wig_node):
+		for wm in _collect_mesh_instances(_active_wig_node):
+			wig_mesh_set[wm.get_instance_id()] = true
+
 	for mi in _collect_all_avatar_meshes():
 		if not is_instance_valid(mi) or mi.mesh == null:
 			continue
+		var is_v2_head_mi := head_mesh_set.has(mi.get_instance_id())
+		var is_v2_wig_mi := wig_mesh_set.has(mi.get_instance_id())
+		var is_v2_body_mi := (not _loaded_v2_body_id.is_empty()) and (not is_v2_head_mi) and (not is_v2_wig_mi)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		for s_idx in range(mi.mesh.get_surface_count()):
 			var surf_name: String = (mi.mesh as ArrayMesh).surface_get_name(s_idx) if mi.mesh is ArrayMesh else ""
@@ -1300,8 +1698,8 @@ func apply_body_palette_lookdev(body_id: String, pal: Dictionary = {}, is_male: 
 				toon.set_shader_parameter("key_warm_tint", kw_tint)
 				toon.set_shader_parameter("sky_bounce_tint", sb_tint)
 
-				var is_skin: bool = key_l.contains("skin") or key_l.contains("face")
-				var is_hair: bool = key_l.contains("hair") or key_l.contains("wig") or key_l.contains("bob") or key_l.contains("martial")
+				var is_skin: bool = is_v2_head_mi or is_v2_body_mi or key_l.contains("skin") or key_l.contains("face")
+				var is_hair: bool = is_v2_wig_mi or key_l.contains("hair") or key_l.contains("wig") or key_l.contains("bob") or key_l.contains("martial")
 				var is_shoe: bool = key_l.contains("sneaker") or key_l.contains("shoe") or key_l.contains("boot")
 
 				var base_alb: Color = HERO_COLOR_SCRIPT.sanitize_painterly_color(bm.albedo_color)
@@ -1315,6 +1713,13 @@ func apply_body_palette_lookdev(body_id: String, pal: Dictionary = {}, is_male: 
 						final_alb = Color(base_alb.r * cloth_shoe_mult.r, base_alb.g * cloth_shoe_mult.g, base_alb.b * cloth_shoe_mult.b, 1.0)
 					else:
 						final_alb = Color(base_alb.r * cloth_top_mult.r, base_alb.g * cloth_top_mult.g, base_alb.b * cloth_top_mult.b, 1.0)
+				if is_v2_head_mi:
+					final_alb = Color(
+						clampf(final_alb.r * _head_skin_tint.r, 0.0, 1.25),
+						clampf(final_alb.g * _head_skin_tint.g, 0.0, 1.25),
+						clampf(final_alb.b * _head_skin_tint.b, 0.0, 1.25),
+						1.0
+					)
 
 				toon.set_shader_parameter("albedo_color", final_alb)
 				var eff_rim: Color = rim_col_override if rim_col_override.r >= 0.0 else final_alb.lightened(0.28)
@@ -1342,8 +1747,8 @@ func apply_body_palette_lookdev(body_id: String, pal: Dictionary = {}, is_male: 
 				if bm.albedo_texture != null:
 					toon.set_shader_parameter("albedo_tex", bm.albedo_texture)
 					toon.set_shader_parameter("use_albedo_tex", 1.0)
-				# F1 Guard: Omit backface-extruded outline on face & thin hair cards so zero jagged dark shards appear
-				if not key_l.contains("face") and not is_hair:
+				# F1 Guard: Omit backface-extruded outline on face/head & thin hair cards so zero jagged dark shards appear
+				if not is_v2_head_mi and not key_l.contains("face") and not is_hair:
 					var stype := HERO_COLOR_SCRIPT.SURFACE_SKIN if is_skin else HERO_COLOR_SCRIPT.SURFACE_CLOTH
 					var ink := HERO_COLOR_SCRIPT.pick_outline_ink_for_color(final_alb, stype, pal)
 					var out_mat := ShaderMaterial.new()
@@ -1398,9 +1803,9 @@ func get_finger_bone_counts() -> Dictionary:
 				break
 		if not is_f:
 			continue
-		if bn.contains("_l_") or bn.ends_with(".l") or bn.begins_with("left"):
+		if bn.contains("_l_") or bn.ends_with(".l") or bn.begins_with("left") or bn.contains("_left") or bn.contains(":left"):
 			left_c += 1
-		elif bn.contains("_r_") or bn.ends_with(".r") or bn.begins_with("right"):
+		elif bn.contains("_r_") or bn.ends_with(".r") or bn.begins_with("right") or bn.contains("_right") or bn.contains(":right"):
 			right_c += 1
 	return {
 		"left": left_c,
@@ -1433,10 +1838,10 @@ func compute_posed_silhouette_metrics() -> Dictionary:
 				if is_torso and v.y > 1.02 and v.y < 1.28:
 					torso_max_abs_x = maxf(torso_max_abs_x, absf(v.x))
 
-	var l_hand := _skeleton.find_bone("J_Bip_L_Hand") if _skeleton.find_bone("J_Bip_L_Hand") >= 0 else _skeleton.find_bone("DEF-hand.L")
-	var r_hand := _skeleton.find_bone("J_Bip_R_Hand") if _skeleton.find_bone("J_Bip_R_Hand") >= 0 else _skeleton.find_bone("DEF-hand.R")
-	var l_foot := _skeleton.find_bone("J_Bip_L_Foot") if _skeleton.find_bone("J_Bip_L_Foot") >= 0 else _skeleton.find_bone("DEF-foot.L")
-	var r_foot := _skeleton.find_bone("J_Bip_R_Foot") if _skeleton.find_bone("J_Bip_R_Foot") >= 0 else _skeleton.find_bone("DEF-foot.R")
+	var l_hand := _find_bone_by_candidates(_skeleton, PackedStringArray(["mixamorig_LeftHand", "J_Bip_L_Hand", "DEF-hand.L"]))
+	var r_hand := _find_bone_by_candidates(_skeleton, PackedStringArray(["mixamorig_RightHand", "J_Bip_R_Hand", "DEF-hand.R"]))
+	var l_foot := _find_bone_by_candidates(_skeleton, PackedStringArray(["mixamorig_LeftFoot", "J_Bip_L_Foot", "DEF-foot.L"]))
+	var r_foot := _find_bone_by_candidates(_skeleton, PackedStringArray(["mixamorig_RightFoot", "J_Bip_R_Foot", "DEF-foot.R"]))
 	var hips := _find_bone_by_candidates(_skeleton, HIPS_BONE_CANDIDATES)
 
 	return {
@@ -1463,10 +1868,16 @@ func remap_skeleton_to_def_names() -> int:
 	if _skeleton == null:
 		return 0
 	var jbip_to_def := _get_jbip_to_def_map()
+	var mixamo_to_def := _get_mixamo_to_def_map()
 	var renamed := 0
 	for def_b in DEF_TO_JBIP_MAP.keys():
 		var jbip_b: String = DEF_TO_JBIP_MAP[def_b]
 		var bi := _skeleton.find_bone(jbip_b)
+		if bi < 0 and DEF_TO_MIXAMO_MAP.has(def_b):
+			var mx_b: String = DEF_TO_MIXAMO_MAP[def_b]
+			bi = _skeleton.find_bone(mx_b)
+			if bi < 0:
+				bi = _skeleton.find_bone(mx_b.replace("mixamorig_", "mixamorig:"))
 		if bi >= 0:
 			_skeleton.set_bone_name(bi, def_b)
 			renamed += 1
@@ -1485,6 +1896,8 @@ func remap_skeleton_to_def_names() -> int:
 					b_name = _skeleton.get_bone_name(sb)
 			elif jbip_to_def.has(b_name):
 				b_name = String(jbip_to_def[b_name])
+			elif mixamo_to_def.has(b_name):
+				b_name = String(mixamo_to_def[b_name])
 			var b_pose := old_s.get_bind_pose(b_i)
 			if not b_name.is_empty():
 				new_s.add_named_bind(b_name, b_pose)
@@ -1495,9 +1908,10 @@ func remap_skeleton_to_def_names() -> int:
 	_is_def_remapped = true
 	_head_bone_idx = _find_bone_by_candidates(_skeleton, HEAD_BONE_CANDIDATES)
 	_neck_bone_idx = _find_bone_by_candidates(_skeleton, NECK_BONE_CANDIDATES)
-	if is_instance_valid(_head_wig_socket) and _head_bone_idx >= 0:
-		_head_wig_socket.bone_name = _skeleton.get_bone_name(_head_bone_idx)
-		_head_wig_socket.bone_idx = _head_bone_idx
+	var sock_idx := _get_active_socket_bone_idx()
+	if is_instance_valid(_head_wig_socket) and sock_idx >= 0:
+		_head_wig_socket.bone_name = _skeleton.get_bone_name(sock_idx)
+		_head_wig_socket.bone_idx = sock_idx
 		_refresh_wig_socket_alignment()
 	return renamed
 
@@ -1512,83 +1926,95 @@ static func _preset_for_body_id(body_id: String) -> BodyPreset:
 			return BodyPreset.BALANCED
 
 
-func assemble_male_v3(with_mma_shorts: bool = false) -> Dictionary:
-	if not load_mannequin_from_glb(MODULAR_MALE_MANNEQUIN_GLB):
-		return {"ok": false, "error": "FAILED_MALE_MANNEQUIN_LOAD"}
-	if not swap_head(MODULAR_MALE_HEAD_01_GLB, "skinned"):
-		return {"ok": false, "error": "FAILED_MALE_HEAD_SWAP"}
-	if not swap_wig(MODULAR_MALE_WIG_01_GLB):
-		return {"ok": false, "error": "FAILED_MALE_WIG_SWAP"}
+static func _default_v2_loadout_for_body_morph(body_id: String) -> Dictionary:
+	match body_id:
+		"body_agile":
+			return {
+				"body_id": "body_female_agile",
+				"head_id": "head_female_01_standard",
+				"wig_id": "wig_02_bob_cut",
+				"gender": "female",
+			}
+		"body_heavy":
+			return {
+				"body_id": "body_male_heavy",
+				"head_id": "head_male_03_broad",
+				"wig_id": "wig_07_undercut_slick",
+				"gender": "male",
+			}
+		_:
+			return {
+				"body_id": "body_male_balanced",
+				"head_id": "head_male_01_standard",
+				"wig_id": "wig_01_spiky_short",
+				"gender": "male",
+			}
 
-	if with_mma_shorts:
+
+func assemble_male_v3(with_mma_shorts: bool = false) -> Dictionary:
+	var res := assemble_modular_v2({
+		"body_id": "body_male_balanced",
+		"head_id": "head_male_01_standard",
+		"wig_id": "wig_01_spiky_short",
+	})
+	if not bool(res.get("ok", false)):
+		return res
+	if with_mma_shorts and not MODULAR_MALE_OUTFIT_01_GLB.is_empty() and _asset_exists(MODULAR_MALE_OUTFIT_01_GLB):
 		var mma_mask: int = BodyRegionMask.THIGHS | BodyRegionMask.FEET
 		var eq := equip_garment(GarmentSlot.BOTTOM, MODULAR_MALE_OUTFIT_01_GLB, mma_mask)
 		if not bool(eq.get("ok", false)):
 			return eq
-
 	return validate_assembly()
 
 
 func can_reuse_for_body(body_id: String) -> bool:
-	var want_male := (body_id in ["body_balanced", "body_heavy"]) and has_male_v3_assets()
-	var target_gender := "male" if want_male else "female"
-	return _skeleton != null and _mannequin_root != null and _is_def_remapped and _loaded_gender == target_gender
+	var loadout := _default_v2_loadout_for_body_morph(body_id)
+	var target_v2_body := String(loadout.get("body_id", ""))
+	return _skeleton != null and _mannequin_root != null and _is_def_remapped and _loaded_v2_body_id == target_v2_body
 
 
 func assemble_for_fighter_rig(body_id: String, pal: Dictionary = {}) -> Dictionary:
-	var want_male := (body_id in ["body_balanced", "body_heavy"]) and has_male_v3_assets()
-	var target_gender := "male" if want_male else "female"
+	var loadout := _default_v2_loadout_for_body_morph(body_id)
+	var target_v2_body := String(loadout.get("body_id", "body_male_balanced"))
+	var target_v2_head := String(loadout.get("head_id", "head_male_01_standard"))
+	var target_v2_wig := String(loadout.get("wig_id", "wig_01_spiky_short"))
 	var target_preset := _preset_for_body_id(body_id)
 
-	# Fast <0.2ms path when switching body presets on an already-assembled gender mannequin
-	if _skeleton != null and _mannequin_root != null and _is_def_remapped and _loaded_gender == target_gender:
+	# Fast <0.2ms path when the exact sculpted Modular v2 body is already mounted
+	if _skeleton != null and _mannequin_root != null and _is_def_remapped and _loaded_v2_body_id == target_v2_body:
 		apply_body_preset(target_preset)
-		var reused_mats := apply_body_palette_lookdev(body_id, pal, target_gender == "male")
+		var reused_mats := apply_body_palette_lookdev(body_id, pal, _loaded_gender == "male")
 		return {
 			"ok": true,
 			"reused": true,
+			"body_id": _loaded_v2_body_id,
+			"head_id": _loaded_v2_head_id,
+			"wig_id": _loaded_v2_wig_id,
 			"gender": _loaded_gender,
 			"is_male": _loaded_gender == "male",
 			"preset": target_preset,
 			"toon_mats": reused_mats,
 		}
 
-	var loaded_ok := false
-	if want_male:
-		if load_mannequin_from_glb(MODULAR_MALE_MANNEQUIN_GLB):
-			loaded_ok = true
-			_loaded_gender = "male"
-			if _asset_exists(MODULAR_MALE_HEAD_01_GLB):
-				swap_head(MODULAR_MALE_HEAD_01_GLB, "skinned")
-			if _asset_exists(MODULAR_MALE_WIG_01_GLB):
-				swap_wig(MODULAR_MALE_WIG_01_GLB)
-			if _asset_exists(MODULAR_MALE_OUTFIT_01_GLB):
-				var male_mask: int = BodyRegionMask.THIGHS | BodyRegionMask.FEET
-				equip_garment(GarmentSlot.BOTTOM, MODULAR_MALE_OUTFIT_01_GLB, male_mask)
+	var asm := assemble_modular_v2({
+		"body_id": target_v2_body,
+		"head_id": target_v2_head,
+		"wig_id": target_v2_wig,
+		"remap_to_def": true,
+		"mount_animations": true,
+	})
+	if not bool(asm.get("ok", false)):
+		return {"ok": false, "error": String(asm.get("error", "FAILED_MODULAR_V2_LOAD"))}
 
-	if not loaded_ok:
-		if not load_mannequin_from_glb(MODULAR_FEMALE_MANNEQUIN_GLB):
-			return {"ok": false, "error": "FAILED_MODULAR_V3_LOAD"}
-		_loaded_gender = "female"
-		swap_head(MODULAR_FEMALE_HEAD_01_GLB, "skinned")
-		swap_wig(MODULAR_WIG_02_BOB_GLB)
-		if _asset_exists(MODULAR_FEMALE_OUTFIT_01_GLB):
-			var fem_mask: int = (
-				BodyRegionMask.UPPER_ARMS
-				| BodyRegionMask.TORSO_INNER
-				| BodyRegionMask.THIGHS
-				| BodyRegionMask.FEET
-			)
-			equip_garment(GarmentSlot.TOP, MODULAR_FEMALE_OUTFIT_01_GLB, fem_mask)
-
-	remap_skeleton_to_def_names()
-	_mount_fighter_rig_animation_libraries(_loaded_gender)
 	apply_body_preset(target_preset)
 	var mats := apply_body_palette_lookdev(body_id, pal, _loaded_gender == "male")
 
 	return {
 		"ok": true,
 		"reused": false,
+		"body_id": _loaded_v2_body_id,
+		"head_id": _loaded_v2_head_id,
+		"wig_id": _loaded_v2_wig_id,
 		"gender": _loaded_gender,
 		"is_male": _loaded_gender == "male",
 		"preset": target_preset,
@@ -1737,6 +2163,11 @@ static func _retarget_anim_dict_to_library(
 		var t_idx := tgt_skel.find_bone(def_b)
 		if t_idx < 0:
 			t_idx = tgt_skel.find_bone(jbip_b)
+		if t_idx < 0 and DEF_TO_MIXAMO_MAP.has(def_b):
+			var mx_b: String = DEF_TO_MIXAMO_MAP[def_b]
+			t_idx = tgt_skel.find_bone(mx_b)
+			if t_idx < 0:
+				t_idx = tgt_skel.find_bone(mx_b.replace("mixamorig_", "mixamorig:"))
 		if s_idx >= 0 and t_idx >= 0:
 			tgt_to_src[t_idx] = s_idx
 

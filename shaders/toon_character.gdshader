@@ -156,9 +156,8 @@ void fragment() {
 
 	float flash_clamped = clamp(flash_amount, 0.0, 1.0);
 	vec3 base = mix(raw_col, vec3(0.48, 0.82, 0.94), freeze_amount * 0.68);
-	// 0824_P0 §2-②: Keep 3-tier cel shading, dark hair/cloth contrast & crease volume 100% intact on hit!
-	// Proportional warm coral-ivory tint strictly <= 0.15 (never washes dark hair/shorts or pale skin into #FFFFFF).
-	vec3 hit_tinted = clamp(base * vec3(1.14, 1.04, 1.00) + vec3(0.024, 0.015, 0.012), vec3(0.0), vec3(0.92));
+	// #10 Fighting-Game Hit-Flash: crisp 4-5F warm-ivory blink (0.36 lift, zero #FFFFFF whiteout, preserves face/cel creases!)
+	vec3 hit_tinted = mix(base, vec3(1.0, 0.94, 0.86), 0.36);
 	ALBEDO = mix(base, hit_tinted, flash_clamped);
 
 	// Encode surface material type cleanly into ROUGHNESS for light() while keeping METALLIC=0.0 on cloth/skin/hair:
@@ -168,9 +167,9 @@ void fragment() {
 
 	float ndv_frag = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
 	float fres = pow(1.0 - ndv_frag, rim_power);
-	// Razor-thin outer silhouette Fresnel rim kick only (0.0 across interior faces, muscles, folds & bent limbs!)
-	float hit_rim_edge = smoothstep(0.64, 0.90, pow(1.0 - ndv_frag, 4.8));
-	vec3 hit_rim_glow = vec3(1.0, 0.86, 0.76) * hit_rim_edge * (flash_clamped * 0.28);
+	// Crisp silhouette Fresnel hit-flash rim kick (0.58 peak, zero interior washout!)
+	float hit_rim_edge = smoothstep(0.46, 0.82, pow(1.0 - ndv_frag, 3.2));
+	vec3 hit_rim_glow = vec3(1.0, 0.90, 0.78) * hit_rim_edge * (flash_clamped * 0.58);
 	vec3 freeze_glow = vec3(0.32, 0.72, 0.88) * (fres * 0.85 + 0.14) * freeze_amount;
 	EMISSION = hit_rim_glow + freeze_glow;
 	EMISSION += vec3(0.0) * alpha_val;

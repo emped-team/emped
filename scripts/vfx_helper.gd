@@ -221,6 +221,10 @@ static func recycle_children(parent: Node) -> void:
 	if parent == null or not is_instance_valid(parent):
 		return
 	for ch in parent.get_children():
+		if ch.has_meta("_vfx_persistent_controller") and bool(ch.get_meta("_vfx_persistent_controller")):
+			if ch.has_method("reset_all"):
+				ch.call("reset_all")
+			continue
 		if ch.has_meta("_vfx_parked") and bool(ch.get_meta("_vfx_parked")):
 			if ch is Node3D:
 				(ch as Node3D).visible = false
@@ -1710,6 +1714,7 @@ static func spawn_slash_arc_exact(
 	var end_s := maxf(0.32, target_radius / 1.34)
 	arc.scale = Vector3(end_s * 0.48, 1.0, end_s * 0.48)
 	arc.rotation_degrees = Vector3(0.0, -56.0, 0.0)
+	arc2.visible = (target_radius > 1.35)
 	arc2.scale = Vector3(end_s * 0.42, 1.0, end_s * 0.42)
 	arc2.rotation_degrees = Vector3(0.0, -70.0, 5.0)
 
@@ -1768,30 +1773,35 @@ static func spawn_dust(parent: Node, world_pos: Vector3, count: int = 3) -> void
 	if parent == null or not is_instance_valid(parent):
 		return
 	_ensure_pool_janitor(parent)
-	for i in count:
+	# #10 Fighting-Game Restraint: cap to <=3 small low-altitude perimeter puffs (center 0.48m clear, Y<=0.22m)
+	# so opaque dust spheres NEVER obscure fighter stances, bounces, or downed silhouettes!
+	var eff_cnt := clampi(count, 1, 3)
+	for i in eff_cnt:
 		var entry: Dictionary = _pop_pool_entry(_pool_dust, "puff", Callable(VfxHelper, "_create_dust_entry"))
 		var puff: MeshInstance3D = entry["puff"]
 		var mat: ShaderMaterial = entry["mat"]
-		mat.set_shader_parameter("lit_color", Color(0.78, 0.74, 0.68))
-		mat.set_shader_parameter("shadow_color", Color(0.44, 0.43, 0.48))
-		mat.set_shader_parameter("rim_color", Color(0.84, 0.81, 0.76))
-		mat.set_shader_parameter("dissolve", 0.0)
-		mat.set_shader_parameter("wobble", 0.06)
+		mat.set_shader_parameter("lit_color", Color(0.82, 0.79, 0.74))
+		mat.set_shader_parameter("shadow_color", Color(0.56, 0.55, 0.60))
+		mat.set_shader_parameter("rim_color", Color(0.88, 0.85, 0.80))
+		mat.set_shader_parameter("dissolve", 0.36)
+		mat.set_shader_parameter("wobble", 0.04)
 
-		var rad := randf_range(0.15, 0.25)
+		var rad := randf_range(0.085, 0.135)
 		_attach_or_show_pooled(puff, parent, entry)
-		var off := Vector3(randf_range(-0.36, 0.36), randf_range(0.05, 0.22), randf_range(-0.36, 0.36))
+		var ang := (TAU * float(i) / float(eff_cnt)) + randf_range(-0.35, 0.35)
+		var r_out := randf_range(0.48, 0.72)
+		var off := Vector3(cos(ang) * r_out, randf_range(0.04, 0.09), sin(ang) * r_out)
 		puff.global_position = world_pos + off
 		puff.rotation = Vector3(randf() * TAU, randf() * TAU, randf() * TAU)
-		puff.scale = Vector3.ONE * (0.52 * rad)
+		puff.scale = Vector3.ONE * (0.48 * rad)
 
-		var dur := randf_range(0.30, 0.40)
+		var dur := randf_range(0.22, 0.28)
 		var tw := puff.create_tween()
 		entry["_tw"] = tw
 		tw.set_parallel(true)
-		tw.tween_property(puff, "global_position", puff.global_position + Vector3(off.x * 1.10, randf_range(0.40, 0.65), off.z * 1.10), dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		tw.tween_property(puff, "scale", Vector3.ONE * (randf_range(1.65, 2.10) * rad), dur).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-		tw.tween_method(func(v: float) -> void: mat.set_shader_parameter("dissolve", v), 0.0, 1.0, dur)
+		tw.tween_property(puff, "global_position", puff.global_position + Vector3(cos(ang) * 0.32, randf_range(0.06, 0.12), sin(ang) * 0.32), dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(puff, "scale", Vector3.ONE * (randf_range(1.20, 1.45) * rad), dur).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		tw.tween_method(func(v: float) -> void: mat.set_shader_parameter("dissolve", v), 0.36, 1.0, dur)
 		tw.chain().tween_callback(Callable(VfxHelper, "_recycle_parked_entry").bind(puff, _pool_dust, entry, 24))
 
 static func spawn_damage_popup(parent: Node, world_pos: Vector3, text: String, color: Color = Color(1.0, 0.92, 0.25)) -> void:
@@ -2049,11 +2059,12 @@ static func spawn_anime_impact_frame(
 	if _impact_overlay_tween != null and _impact_overlay_tween.is_valid():
 		_impact_overlay_tween.kill()
 
-	var dur := clampf(duration, 0.025, 0.055)
+	# #10 Fighting-Game Restraint: subtle 1-frame dramatic accent (zero blinding full-white screen flash!)
+	var dur := clampf(duration, 0.020, 0.036)
 	_impact_overlay_mat.set_shader_parameter("accent_color", accent_color)
-	_impact_overlay_mat.set_shader_parameter("impact_mode", 1)
-	_impact_overlay_mat.set_shader_parameter("flash_alpha", 0.92)
-	_impact_overlay_mat.set_shader_parameter("speedline_alpha", 0.90)
+	_impact_overlay_mat.set_shader_parameter("impact_mode", 0)
+	_impact_overlay_mat.set_shader_parameter("flash_alpha", 0.32)
+	_impact_overlay_mat.set_shader_parameter("speedline_alpha", 0.42)
 	_impact_overlay_rect.visible = true
 
 	var tw := _impact_overlay_layer.create_tween()
@@ -2062,19 +2073,9 @@ static func spawn_anime_impact_frame(
 	tw.tween_method(func(v: float) -> void:
 		if not is_instance_valid(_impact_overlay_mat) or not is_instance_valid(_impact_overlay_rect):
 			return
-		if v < 0.42:
-			_impact_overlay_mat.set_shader_parameter("impact_mode", 1)
-			_impact_overlay_mat.set_shader_parameter("flash_alpha", 0.92)
-			_impact_overlay_mat.set_shader_parameter("speedline_alpha", 0.90)
-		elif v < 0.78:
-			_impact_overlay_mat.set_shader_parameter("impact_mode", 0)
-			_impact_overlay_mat.set_shader_parameter("flash_alpha", 0.84)
-			_impact_overlay_mat.set_shader_parameter("speedline_alpha", 0.82)
-		else:
-			var t_out := clampf((v - 0.78) / 0.22, 0.0, 1.0)
-			_impact_overlay_mat.set_shader_parameter("impact_mode", 0)
-			_impact_overlay_mat.set_shader_parameter("flash_alpha", lerpf(0.70, 0.0, t_out))
-			_impact_overlay_mat.set_shader_parameter("speedline_alpha", lerpf(0.78, 0.0, t_out))
+		var fade := 1.0 - smoothstep(0.30, 1.0, v)
+		_impact_overlay_mat.set_shader_parameter("flash_alpha", 0.32 * fade)
+		_impact_overlay_mat.set_shader_parameter("speedline_alpha", 0.42 * fade)
 	, 0.0, 1.0, dur)
 	tw.tween_callback(func() -> void:
 		if is_instance_valid(_impact_overlay_mat):
@@ -2090,33 +2091,33 @@ static func spawn_foot_dust(parent: Node, world_pos: Vector3, color: Color = Col
 	if parent == null or not is_instance_valid(parent):
 		return
 	_ensure_pool_janitor(parent)
+	# #10 Fighting-Game Restraint: ultra-subtle flat micro foot scuff (<= 0.14m, alpha <= 0.25, zero opaque white eggs!)
 	var lit_c := color.lerp(Color(0.86, 0.84, 0.80), 0.55)
-	var shad_c := color.darkened(0.38)
-	for i in 2:
-		var entry: Dictionary = _pop_pool_entry(_pool_dust, "puff", Callable(VfxHelper, "_create_dust_entry"))
-		var mesh_inst: MeshInstance3D = entry["puff"]
-		var mat: ShaderMaterial = entry["mat"]
-		mat.set_shader_parameter("lit_color", lit_c)
-		mat.set_shader_parameter("shadow_color", shad_c)
-		mat.set_shader_parameter("rim_color", lit_c.lightened(0.12))
-		mat.set_shader_parameter("dissolve", 0.0)
-		mat.set_shader_parameter("wobble", 0.06)
+	var shad_c := color.darkened(0.34)
+	var entry: Dictionary = _pop_pool_entry(_pool_dust, "puff", Callable(VfxHelper, "_create_dust_entry"))
+	var mesh_inst: MeshInstance3D = entry["puff"]
+	var mat: ShaderMaterial = entry["mat"]
+	mat.set_shader_parameter("lit_color", lit_c)
+	mat.set_shader_parameter("shadow_color", shad_c)
+	mat.set_shader_parameter("rim_color", lit_c.lightened(0.08))
+	mat.set_shader_parameter("dissolve", 0.68)
+	mat.set_shader_parameter("wobble", 0.025)
 
-		var r := 0.22 if i == 0 else 0.14
-		_attach_or_show_pooled(mesh_inst, parent, entry)
-		var off := Vector3.ZERO if i == 0 else Vector3(randf_range(-0.24, 0.24), 0.06, randf_range(-0.24, 0.24))
-		mesh_inst.global_position = world_pos + off
-		mesh_inst.rotation = Vector3(randf() * TAU, randf() * TAU, randf() * TAU)
-		mesh_inst.scale = Vector3(0.65 * r, 0.55 * r * 0.75, 0.65 * r)
+	var r := 0.085
+	_attach_or_show_pooled(mesh_inst, parent, entry)
+	var off := Vector3(randf_range(-0.14, 0.14), 0.03, randf_range(-0.14, 0.14))
+	mesh_inst.global_position = world_pos + off
+	mesh_inst.rotation = Vector3(randf() * TAU, randf() * TAU, randf() * TAU)
+	mesh_inst.scale = Vector3(0.75 * r, 0.34 * r, 0.75 * r)
 
-		var dur := 0.26 if i == 0 else 0.22
-		var tween := mesh_inst.create_tween()
-		entry["_tw"] = tween
-		tween.set_parallel(true)
-		tween.tween_property(mesh_inst, "global_position", mesh_inst.global_position + Vector3(off.x * 1.1, 0.22, off.z * 1.1), dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		tween.tween_property(mesh_inst, "scale", Vector3(1.85 * r, 0.95 * r * 0.75, 1.85 * r), dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		tween.tween_method(func(v: float) -> void: mat.set_shader_parameter("dissolve", v), 0.0, 1.0, dur)
-		tween.chain().tween_callback(Callable(VfxHelper, "_recycle_parked_entry").bind(mesh_inst, _pool_dust, entry, 24))
+	var dur := 0.16
+	var tween := mesh_inst.create_tween()
+	entry["_tw"] = tween
+	tween.set_parallel(true)
+	tween.tween_property(mesh_inst, "global_position", mesh_inst.global_position + Vector3(off.x * 0.9, 0.06, off.z * 0.9), dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(mesh_inst, "scale", Vector3(1.50 * r, 0.42 * r, 1.50 * r), dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_method(func(v: float) -> void: mat.set_shader_parameter("dissolve", v), 0.68, 1.0, dur)
+	tween.chain().tween_callback(Callable(VfxHelper, "_recycle_parked_entry").bind(mesh_inst, _pool_dust, entry, 24))
 
 static func spawn_floating_text(parent: Node, world_pos: Vector3, text: String, color: Color = Color(1.0, 0.3, 0.2), duration: float = 1.35) -> void:
 	if not VfxQualityFlags.is_enabled("ENABLE_COMBAT_TEXT_POPUPS", VfxQualityFlags.ENABLE_COMBAT_TEXT_POPUPS):
@@ -5827,18 +5828,12 @@ static func spawn_ground_slam_impact(
 	fwd = fwd.normalized() if fwd.length_squared() > 0.001 else Vector3.FORWARD
 	var rad := maxf(radius, 1.6)
 
-	# 1) Vertical downward smash arc slicing straight down into the arena floor!
-	spawn_slash_arc_exact(parent, floor_p + Vector3(0.0, 1.25, 0.0), fwd, color, rad * 0.92, 0.28 if is_heavy else 0.22, 88.0, "flame" if is_heavy else "martial_impact")
-	# 2) Glowing floor crater decal + double concentric shockwave ring!
-	spawn_floor_decal(parent, floor_p, rad * 1.05, "magma" if is_heavy else "blast", 2.4 if is_heavy else 1.5, color)
-	spawn_shockwave_ring_exact(parent, floor_p + Vector3(0.0, 0.08, 0.0), color, rad * 1.08, 0.34 if is_heavy else 0.26)
-	spawn_shockwave_ring_exact(parent, floor_p + Vector3(0.0, 0.14, 0.0), Color(1.0, 0.92, 0.48), rad * 0.72, 0.24)
-	spawn_burst(parent, floor_p + Vector3(0.0, 0.48, 0.0), color, 0.68 if is_heavy else 0.46, rad * 0.92, 0.30)
-
-	# 3) Chunky basalt rock debris (BoxMesh bricks gated behind clutter flag -> clean cel dust instead!)
-	if not VfxQualityFlags.is_enabled("ENABLE_CLUTTER_SUBLAYERS", VfxQualityFlags.ENABLE_CLUTTER_SUBLAYERS):
-		spawn_dust(parent, floor_p + Vector3(0.0, 0.16, 0.0), 5 if is_heavy else 3)
-		return
+	# #10 Fighting-Game Restraint: replace giant 2.5m vertical crescent wall & opaque rock chunks
+	# with a compact 0.38x air-whip + subtle low perimeter dust so HitStateVfxController's bounce ring/crater lead!
+	var compact_r := clampf(rad * 0.42, 0.68, 1.25)
+	spawn_martial_limb_whip(parent, floor_p + Vector3(0.0, 0.78, 0.0), fwd, compact_r, 74.0, is_heavy)
+	spawn_dust(parent, floor_p + Vector3(0.0, 0.06, 0.0), 2)
+	return
 	var root := Node3D.new()
 	root.name = "GroundSlamDebris"
 	parent.add_child(root)
