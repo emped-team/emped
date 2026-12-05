@@ -30,6 +30,13 @@ uniform float arc_w = 0.10;     // dominant arc full width at its thickest
 uniform float key_w = 0.045;    // keyline width (outer side; inner side is 60%)
 uniform float seed = 0.0;
 uniform float roll = 0.0;
+// per-move look (hit_state_vfx_controller._reach_ring): all default to the plain ring
+uniform float gap_at = -1.0;    // turns: centre of the widest gap = the way the pressure opens (up = launch,
+                                // down = slam); < 0 = free, `roll` places the layout
+uniform float gap_open = 0.0;   // extra turns added to that gap (a C-shape instead of a broken O)
+uniform float tip_sharp = 1.0;  // arc-end taper: > 1 needle ends (bare fist), < 1 blunt rounded ends (gloves)
+uniform float hair_len = 1.0;   // hairline span scale (bare: long sharp barbs, gloves: short stubs)
+uniform int hair_style = 0;     // 0 smooth, 1 zigzag (lightning), 2 curling out (flame), 3 ember-broken (magma)
 
 
 void vertex() {
@@ -85,19 +92,21 @@ void fragment() {
 		vec2 p = (UV - vec2(0.5)) * 2.0;
 		float r = length(p);
 		float px = max(fwidth(r), 1e-5);
-		float a = fract(atan(p.y, p.x) / TAU - roll / TAU + 1.0);
+		// layout from the seed: arc A ~190-215 deg, two gaps of 32-54 deg, arc B the rest; gap_open widens gap 1
+		// (taken from arc A) and gap_at turns the layout so that gap faces the opening direction
+		float g1 = mix(0.09, 0.15, hash11(seed * 1.7 + 0.3)) + gap_open;
+		float g2 = mix(0.09, 0.13, hash11(seed * 3.1 + 1.1));
+		float spa = mix(0.53, 0.60, hash11(seed * 5.3 + 2.7)) - 0.8 * gap_open;
+		float spb = 1.0 - spa - g1 - g2;
+		float rl = gap_at >= 0.0 ? (gap_at - spa - 0.5 * g1) * TAU : roll;
+		float a = fract(atan(p.y, p.x) / TAU - rl / TAU + 1.0);
 		// widths never drop under a few screen pixels: presence survives the far game camera
 		float wmain = max(arc_w, 3.2 * px);
 		float kw = max(key_w, 1.8 * px);
 		float whair = max(0.30 * arc_w, 1.0 * px);
-		// layout from the seed: arc A ~190-215 deg, two gaps of 32-54 deg, arc B the rest
-		float g1 = mix(0.09, 0.15, hash11(seed * 1.7 + 0.3));
-		float g2 = mix(0.09, 0.13, hash11(seed * 3.1 + 1.1));
-		float spa = mix(0.53, 0.60, hash11(seed * 5.3 + 2.7));
-		float spb = 1.0 - spa - g1 - g2;
 		float rb = ring_frac * (1.0 + 0.02 * (hash11(seed * 7.9) - 0.5));
-		vec4 A = arc(r, a, px, ring_frac, 0.0, spa, mix(0.28, 0.42, hash11(seed + 4.0)), 0.75, wmain, kw, 1.0, 0.34, 0.60, 3.0, seed * 13.0);
-		vec4 B = arc(r, a, px, rb, spa + g1, spb, mix(0.55, 0.70, hash11(seed + 5.0)), 0.85, wmain * 0.72, kw, 0.7, 0.28, 0.52, 2.0, seed * 17.0 + 3.0);
+		vec4 A = arc(r, a, px, ring_frac, 0.0, spa, mix(0.28, 0.42, hash11(seed + 4.0)), 0.75 * tip_sharp, wmain, kw, 1.0, 0.34, 0.60, 3.0, seed * 13.0);
+		vec4 B = arc(r, a, px, rb, spa + g1, spb, mix(0.55, 0.70, hash11(seed + 5.0)), 0.85 * tip_sharp, wmain * 0.72, kw, 0.7, 0.28, 0.52, 2.0, seed * 17.0 + 3.0);
 		vec4 M = A.y >= B.y ? A : B;
 		// hairlines: two outer ones shearing off the thick side, one inner (stays outside 0.82 of the radius)
 		float hmax = 0.0;
@@ -106,11 +115,17 @@ void fragment() {
 			float fi = float(i);
 			float hr = ring_frac * (i < 2 ? mix(1.12, 1.24, hash11(seed * 2.3 + fi)) : mix(0.84, 0.88, hash11(seed * 2.9)));
 			float h0 = i < 2 ? mix(-0.02, 0.40, hash11(seed * 4.1 + fi * 1.3)) * spa : spa + g1 + mix(0.0, 0.5, hash11(seed * 6.1)) * spb;
-			float hs = mix(0.08, 0.19, hash11(seed * 8.3 + fi * 2.1));
+			float hs = mix(0.08, 0.19, hash11(seed * 8.3 + fi * 2.1)) * hair_len;
 			float ss = fract(a - h0 + 1.0) / hs;
 			if (ss < 1.0) {
-				float hw = 0.5 * whair * taper(ss, mix(0.3, 0.7, hash11(seed + fi * 9.0)), 1.2);
-				float c = clamp((hw - abs(r - hr)) / px + 0.5, 0.0, 1.0) * step(0.15 * px, hw);
+				float hr_s = hr;
+				if (hair_style == 1) {
+					hr_s += ring_frac * 0.045 * (abs(fract(ss * 2.5) * 2.0 - 1.0) * 2.0 - 1.0);  // zigzag
+				} else if (hair_style == 2) {
+					hr_s += ring_frac * (i < 2 ? 0.14 : -0.06) * ss * ss;  // curls away like a flame tongue
+				}
+				float hw = 0.5 * whair * taper(ss, mix(0.3, 0.7, hash11(seed + fi * 9.0)), 1.2 * tip_sharp);
+				float c = clamp((hw - abs(r - hr_s)) / px + 0.5, 0.0, 1.0) * step(0.15 * px, hw);
 				if (c > hmax) {
 					hmax = c;
 					hord = 0.04 + 0.28 * hash11(floor(ss * 2.0) + seed * 3.0 + fi);
@@ -118,6 +133,10 @@ void fragment() {
 			}
 		}
 		float keep_m = smoothstep(e - 0.03, e + 0.03, M.w + 0.02);
+		if (hair_style == 3) {
+			// magma: the main arcs come apart into short thick embers
+			keep_m *= step(0.17, fract(a * 7.0 + hash11(seed * 2.2)));
+		}
 		float keep_h = smoothstep(e - 0.03, e + 0.03, hord + 0.02);
 		vec3 body = mix(primary_color.rgb, core_color.rgb, smoothstep(0.66, 0.96, M.z) * 0.80);
 		float in_stroke = M.y > 0.0 ? M.x / M.y : 0.0;

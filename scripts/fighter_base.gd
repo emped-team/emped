@@ -9917,6 +9917,12 @@ func _spawn_attack_vfx() -> void:
 			var limb_pos := _get_attack_emit_transform(sock_name).origin
 			if not limb_pos.is_finite() or limb_pos.distance_to(waist_pos) > 2.2:
 				limb_pos = waist_pos + facing_dir * 0.28
+			if absf(tilt) <= 25.0:
+				# a near-flat whip lies over the first stretch of the reach path: the auto reach rings step aside
+				_reach_whip_seq = _attack_cast_seq
+				_reach_whip_at = _attack_elapsed
+				_reach_whip_end = (limb_pos - global_position).dot(facing_dir) + clampf(reach_len * 0.72, 0.95, 1.60)
+				_reach_whip_dur = 0.135 if is_heavy else 0.105
 			VfxHelper.spawn_martial_limb_whip(
 				vfx_parent,
 				limb_pos,
@@ -10108,16 +10114,67 @@ func _can_hit_target_vertically(
 var _reach_streak_seq: int = -1
 var _reach_streak_at: float = 0.0
 var _reach_hit_index: int = 0
+# the basic-move limb whip (VfxHelper.spawn_martial_limb_whip) of the current cast: while it is still on screen the
+# reach rings step aside from the stretch it covers
+var _reach_whip_seq: int = -1
+var _reach_whip_at: float = 0.0
+var _reach_whip_end: float = 0.0
+var _reach_whip_dur: float = 0.0
 
-# Striking-limb history for the auto reach VFX: the emit socket's world position over the last frames of the current
-# cast (sampled right after the rig pose update, only while a martial body attacks, never headless). Its velocity
-# at the check bends the reach path, so each move draws its own curve from its real motion.
+# Limb history for the auto reach VFX: the four limb sockets + chest over the last frames of the current cast
+# (sampled right after the rig pose update, only while a martial body attacks, never headless). Velocities at the
+# check bend the reach path, pick the move's kind when its style is unknown, and catch a move whose data names the
+# wrong side (the mirror limb that is really out front and moving wins).
 const REACH_HIST_MAX := 6
+const REACH_SOCKETS: PackedStringArray = ["left_hand", "right_hand", "left_foot", "right_foot", "chest"]
+const REACH_MIRROR := {"left_hand": "right_hand", "right_hand": "left_hand", "left_foot": "right_foot", "right_foot": "left_foot"}
 static var _reach_hist_headless: int = -1
-var _reach_hist_pos := PackedVector3Array()
+var _reach_hist_pos := PackedVector3Array()  # REACH_SOCKETS.size() entries per sample
 var _reach_hist_time := PackedFloat64Array()
 var _reach_hist_seq: int = -1
 var _reach_hist_clock: float = 0.0
+
+const REACH_CHOREO := preload("res://scripts/rig/combat_motion_choreographer.gd")
+# Reach-effect kind from the style the rig REALLY plays (CombatMotionChoreographer.resolve_body_morph_attack_style,
+# the same two steps as sd_character_rig), not the data label: balanced gloves C3 says axe slam but plays a hook,
+# agile dash C says low sweep but plays a flying kick. Styles not listed fall back to the limb's velocity.
+const REACH_STYLE_KIND := {
+	"mixamo_lead_jab": "jab", "mixamo_cross_punch": "jab", "mixamo_body_jab_cross": "jab", "jab_left": "jab",
+	"cross_right": "jab", "rapid_flurry": "jab", "mixamo_knee_jabs_uppercut": "jab",
+	"mixamo_hook_punch": "hook", "bal_duck_hook": "hook", "mocap_accad_body_hook": "hook", "body_hook_left": "hook",
+	"mixamo_mutant_punch": "hook", "mixamo_elbow_punch": "hook", "mixamo_mutant_swiping": "hook",
+	"mixamo_uppercut": "rise", "uppercut_launch": "rise", "sky_kick_launch": "rise", "sky_upper_launch": "rise",
+	"aqua_rising_launch": "rise",
+	"mixamo_roundhouse_kick": "round", "roundhouse_kick": "round", "mixamo_mma_kick": "round",
+	"mixamo_martelo_kick": "round", "mixamo_meia_lua": "round",
+	"mixamo_side_kick": "piston", "mixamo_chapa_kick": "piston", "mixamo_flying_kick": "piston",
+	"mixamo_drop_kick": "piston", "mixamo_bencao_kick": "piston", "knee_strike": "piston", "dash_shoulder_ram": "piston",
+	"mixamo_chapa_giratoria": "spin", "mixamo_hurricane_kick": "spin", "mixamo_spinning_back_kick": "spin",
+	"mixamo_armada_kick": "spin", "mocap_tkd_jump_spin_kick": "spin", "mocap_tkd_spin_combo": "spin",
+	"bounce_axe_slam": "chop", "mocap_accad_axe_kick": "chop", "mixamo_heavy_slam": "chop", "overhead_slam": "chop",
+	"heavy_air_slam": "chop",
+	"heavy_ground_pound": "pound", "savage_ground_slam": "pound", "mocap_m2m_ground_pound": "pound",
+	"low_sweep_kick": "sweep", "agile_sand_kick": "sweep",
+	"heavy_hand_clap": "push",
+}
+const REACH_NO_AUTO_MODES: PackedStringArray = ["bat_swing", "guard_counter", "charge_break"]
+# Where Jungwon's own special effect already draws, the auto rings step aside. special_mode: [x_min, floor_x,
+# drop_release, drop_rings]; x_min / floor_x = horizontal distance ahead of the attacker below which mid rings /
+# floor marks are skipped; drop_release: the special owns the limb end too (and a contact inside its span draws
+# nothing at all); drop_rings: no mid rings anywhere (release + arrival only).
+const REACH_JW_COVER := {
+	"morph_agile_sand_kick": [2.90, 2.90, true, true],   # sand fan 0.45-2.9 m
+	"morph_bal_duck_hook": [2.20, 0.00, true, false],    # two dash streaks ~2.0 m + spark at 0.95 m
+	"morph_heavy_hand_clap": [2.20, 3.00, true, false],  # sonic ring 0.55 -> 2.07 m
+	"morph_agile_zx_launch": [2.10, 1.50, false, false], # rising ring at the feet + air lines + whip to ~2.1 m
+	"morph_bal_zx_bounce": [0.00, 2.50, false, false],   # floor ring at 0.95 m, r -> 1.55
+	"morph_heavy_dxc_lockon": [1.90, 2.90, true, true],  # chest-high ring 0.45 -> 1.65 m + floor ring / crater
+	"morph_agile_zxc": [2.20, 2.30, false, false],       # 3 focus rings at 0.9 m + side air lines
+	"morph_bal_zxc": [2.20, 2.80, true, false],          # floor ring + 2 chest rings + streak ~2.0 m
+	"jw_agile_air_upper": [0.00, 2.10, false, true],     # 2.65 m vertical slash arc + rising vortex
+}
+const REACH_JW_FALLBACK := [0.00, 2.10, false, false]   # any other morph_ / jw_ mode: Jungwon's fallback floor ring
+const REACH_JW_NONE := [0.00, 0.00, false, false]
 
 func _reach_cast_key() -> int:
 	return _net_atk_seq if net_client_puppet else _attack_cast_seq
@@ -10132,36 +10189,38 @@ func _sample_reach_history(delta: float) -> void:
 		_reach_hist_headless = 1 if DisplayServer.get_name() == "headless" else 0
 	if _reach_hist_headless == 1:
 		return
+	var ns := REACH_SOCKETS.size()
 	if _reach_hist_seq != _reach_cast_key():
 		_reach_hist_seq = _reach_cast_key()
 		_reach_hist_pos.clear()
 		_reach_hist_time.clear()
-	var p := _get_attack_emit_transform(str(_active_move.get("emit_socket", "right_hand"))).origin
-	if not p.is_finite():
-		return
 	_reach_hist_clock += maxf(delta, 0.0)
 	var now := _reach_hist_clock
-	var n := _reach_hist_pos.size()
-	if n > 0 and now - _reach_hist_time[n - 1] < 0.004:
-		_reach_hist_pos[n - 1] = p
-		return
-	if n >= REACH_HIST_MAX:
-		_reach_hist_pos.remove_at(0)
-		_reach_hist_time.remove_at(0)
-	_reach_hist_pos.append(p)
-	_reach_hist_time.append(now)
+	var n := _reach_hist_time.size()
+	if n == 0 or now - _reach_hist_time[n - 1] >= 0.004:
+		if n >= REACH_HIST_MAX:
+			_reach_hist_pos = _reach_hist_pos.slice(ns)
+			_reach_hist_time.remove_at(0)
+		_reach_hist_time.append(now)
+		_reach_hist_pos.resize(_reach_hist_time.size() * ns)
+	var base := (_reach_hist_time.size() - 1) * ns
+	for s in ns:
+		var p := _get_attack_emit_transform(REACH_SOCKETS[s]).origin
+		_reach_hist_pos[base + s] = p if p.is_finite() else Vector3.INF
 
-## Limb velocity (m/s) at the check from the history (window = the last 3 samples); ZERO without history or on a
-## teleport-sized jump (>= 40 m/s), and the controller then falls back to the move's motion_style.
-func _reach_limb_velocity(limb: Vector3) -> Vector3:
-	if _reach_hist_seq != _reach_cast_key() or _reach_hist_pos.size() < 2:
+## A socket's velocity (m/s) at the check from the history (window = the last 3 samples); ZERO without history
+## or on a teleport-sized jump (>= 40 m/s).
+func _reach_sock_velocity(sock: String, cur: Vector3) -> Vector3:
+	var s := REACH_SOCKETS.find(sock)
+	var n := _reach_hist_time.size()
+	if s < 0 or _reach_hist_seq != _reach_cast_key() or n < 2:
 		return Vector3.ZERO
-	var n := _reach_hist_pos.size()
 	var i0 := maxi(0, n - 3)
 	var dt := _reach_hist_time[n - 1] - _reach_hist_time[i0]
-	if dt < 0.008:
+	var p0 := _reach_hist_pos[i0 * REACH_SOCKETS.size() + s]
+	if dt < 0.008 or not p0.is_finite():
 		return Vector3.ZERO
-	var v := (limb - _reach_hist_pos[i0]) / dt
+	var v := (cur - p0) / dt
 	return v if v.is_finite() and v.length() < 40.0 else Vector3.ZERO
 
 ## Where the reach effect should aim on the victim: its real body centre. Standing victims keep the usual waist
@@ -10180,18 +10239,19 @@ func _reach_victim_center() -> Vector3:
 
 # Martial bodies (bare/gloves): the limb whip and the special-move effects stop ~1-1.5m out while the hit volume
 # reaches 3-4m, so long hits landed with nothing drawn between limb and target. At the check that LANDS (range /
-# timing untouched; whiffs draw nothing) the controller draws the air pressure that crossed that gap: hollow rings
-# from the striking limb to the victim's body surface on a path bent by the limb's real motion, or a skim of sand
-# puffs + grit for low sweeps.
-func _spawn_reach_streak(origin_pos: Vector3, dir_use: Vector3, hit_target: FighterBase, hit_center: Vector3) -> void:
+# timing untouched; whiffs draw nothing) the controller draws the air pressure that crossed that gap, shaped by
+# the move itself (see _draw_reach_vfx / HitStateVfxController.play_reach_vfx).
+## hit: the check's real arguments (kb_h, kb_v, strong, breaks_guard, knockdown, bounce) + the victim's state
+## before the hit (tstate: ground / downed / juggle).
+func _spawn_reach_streak(origin_pos: Vector3, dir_use: Vector3, hit_target: FighterBase, hit_center: Vector3, hit: Dictionary = {}) -> void:
 	if hit_target == null or not is_instance_valid(hit_target) or not hit_center.is_finite():
 		return
 	if state != State.ATTACK or not origin_pos.is_equal_approx(global_position):
 		return
-	# dive kicks check every tick; multi-hit specials space their hits >=80ms apart
+	# multi-hit specials space their hits >= 80 ms apart; single-hit moves draw once per cast (_draw_reach_vfx)
 	if _attack_cast_seq == _reach_streak_seq and _attack_elapsed - _reach_streak_at < 0.075:
 		return
-	if _draw_reach_vfx(origin_pos, dir_use, hit_target, hit_center, _hitstop_timer, is_on_floor()):
+	if _draw_reach_vfx(origin_pos, dir_use, hit_target, hit_center, _hitstop_timer, is_on_floor(), hit):
 		_reach_streak_at = _attack_elapsed
 
 ## Online clients: every fighter there is a puppet and the melee check above never runs, so the victim side calls
@@ -10231,40 +10291,157 @@ func _spawn_reach_streak_puppet(victim: FighterBase) -> void:
 	if _draw_reach_vfx(global_position, dir_use.normalized(), victim, victim._reach_victim_center(), 0.05, grounded):
 		_reach_streak_at = now
 
-func _draw_reach_vfx(origin_pos: Vector3, dir_use: Vector3, victim: FighterBase, center: Vector3, hold: float, grounded: bool) -> bool:
+## The style the rig really plays for the active move (same two steps as sd_character_rig.update_pose).
+func _reach_resolved_style() -> String:
+	var mid := str(_active_move.get("id", ""))
+	var arch := get_weapon_archetype()
+	var rs := REACH_CHOREO.resolve_motion_style(str(_active_move.get("motion_style", "")), mid, arch, _resolve_rig_combo_step(), int(State.ATTACK))
+	return REACH_CHOREO.resolve_body_morph_attack_style(body_morph_id, mid, rs, arch)
+
+## Kind of reach effect (controller REACH_KIND) for the move in hand. Order matters: modes with their own picture
+## -> dives -> the played style -> the limb's velocity at the check. "" = draw nothing.
+func _reach_classify(rs: String, sock: String, limb: Vector3, limb_vel: Vector3, fwd: Vector3, grounded: bool) -> String:
+	if _special_mode in REACH_NO_AUTO_MODES:
+		return ""
+	if _special_mode == "air_dive" or (sock == "chest" and not grounded):
+		return "dive"
+	var k := str(REACH_STYLE_KIND.get(rs, ""))
+	if k != "":
+		return k
+	var foot := sock.ends_with("foot")
+	var sp := limb_vel.length()
+	if sp >= 2.0:
+		var vn := limb_vel / sp
+		if vn.y > 0.5:
+			return "rise"
+		if vn.y < -0.5:
+			return "chop"
+		if absf(vn.dot(fwd.cross(Vector3.UP).normalized())) > 0.55:
+			return "round" if foot else "hook"
+	if not grounded and velocity.y < -3.5:
+		return "dive"
+	if foot and grounded and limb.y - global_position.y < 0.35:
+		return "sweep"
+	return "piston" if foot else "jab"
+
+func _reach_socket_pos(sock: String, waist: Vector3, dir_use: Vector3) -> Vector3:
+	var p := _get_attack_emit_transform(sock).origin
+	if not p.is_finite() or p.distance_to(waist) > 2.2:
+		p = waist + dir_use * 0.28
+	return p
+
+func _draw_reach_vfx(origin_pos: Vector3, dir_use: Vector3, victim: FighterBase, center: Vector3, hold: float, grounded: bool, hit: Dictionary = {}) -> bool:
 	if not VfxQualityFlags.is_enabled("ENABLE_AUTO_REACH_VFX", VfxQualityFlags.ENABLE_AUTO_REACH_VFX) or not _is_reach_martial():
 		return false
+	var mv := _active_move
+	var key := _reach_cast_key()
+	var hits := maxi(1, int(mv.get("hits", 1)))
+	if hits <= 1 and key == _reach_streak_seq:
+		return false  # one wave per cast: a dive / air kick checks every tick until it connects
 	var waist := origin_pos + Vector3(0.0, 0.95, 0.0)
-	var limb := _get_attack_emit_transform(str(_active_move.get("emit_socket", "right_hand"))).origin
-	if not limb.is_finite() or limb.distance_to(waist) > 2.2:
-		limb = waist + dir_use * 0.28
+	# the striking limb: the move's socket, unless its mirror is clearly the limb out front and moving
+	var sock := str(mv.get("emit_socket", "right_hand"))
+	var limb := _reach_socket_pos(sock, waist, dir_use)
+	var limb_vel := _reach_sock_velocity(sock, limb)
+	var mirror := str(REACH_MIRROR.get(sock, ""))
+	if mirror != "":
+		var m_pos := _reach_socket_pos(mirror, waist, dir_use)
+		var m_vel := _reach_sock_velocity(mirror, m_pos)
+		if (m_pos - limb).dot(dir_use) > 0.30 and m_vel.length() > maxf(3.0, 1.2 * limb_vel.length()):
+			sock = mirror
+			limb = m_pos
+			limb_vel = m_vel
 	limb.y = clampf(limb.y, origin_pos.y + 0.15, origin_pos.y + 2.0)
-	var motion := str(_active_move.get("motion_style", ""))
-	var low_move := motion.contains("low") or motion.contains("sweep") or motion.contains("sand")
-	var low_sweep := limb.y - origin_pos.y < 0.5 and (grounded or low_move)
-	# stop at the victim's body surface (~0.28 m capsule), never on/through the silhouette. Height: the limb's
-	# own, kept inside the victim's torso band (low sweeps at the shins, air kicks no higher than the shoulders);
-	# a lying victim is aimed at where its body actually is.
-	var feet_y := victim.global_position.y
-	var lying := center.y < feet_y + 0.6
+	var rs := _reach_resolved_style()
+	var kind := _reach_classify(rs, sock, limb, limb_vel, dir_use, grounded)
+	if kind == "":
+		return false
+	# contact: the victim's body surface (~0.28 m capsule), at the height of the zone the move strikes; a lying /
+	# juggled victim is aimed at where its body really is (state taken BEFORE the hit)
+	var feet := victim.global_position
+	var tstate := str(hit.get("tstate", ""))
+	if tstate == "":
+		tstate = "downed" if center.y < feet.y + 0.6 else "ground"
+	elif tstate == "ground" and center.y < feet.y + 0.6:
+		tstate = "downed"
+	var zone := str(mv.get("hit_zone", ""))
+	var crumple := bool(mv.get("kneel_stagger", false)) or "body_crumple" in [str(mv.get("ground_reaction", "")), str(mv.get("fighter_hit_reaction", ""))]
 	var flat_in := Vector3(center.x - limb.x, 0.0, center.z - limb.z)
-	var surf := Vector3(center.x, 0.0, center.z) - (flat_in.normalized() * 0.28 if flat_in.length_squared() > 0.01 else Vector3.ZERO)
-	var lo := feet_y + (0.12 if low_sweep or lying else 0.55)
-	var hi := center.y + 0.15 if lying else feet_y + 1.15
-	var tip := Vector3(surf.x, clampf(limb.y, lo, maxf(lo, hi)), surf.z)
-	if (tip - limb).dot(dir_use) < 1.2:
+	if flat_in.dot(dir_use) < 1.20:
+		return false  # the limb is already at the victim: nothing crossed a gap
+	var d_flat := flat_in.normalized()
+	var surf := Vector3(center.x, 0.0, center.z) - d_flat * 0.28
+	# the struck zone is a height BAND the limb's own height is kept inside (the wave arrives along the limb line)
+	var band := Vector2(0.55, 1.15)
+	match zone:
+		"head":
+			band = Vector2(1.05, 1.28)
+		"body":
+			band = Vector2(0.80, 1.05)
+		"low":
+			band = Vector2(0.30, 0.60)
+		"launcher":
+			band = Vector2(0.60, 0.88)  # under the chest: Jungwon's launch rings keep the body
+	var ty := clampf(limb.y, feet.y + band.x, feet.y + band.y)
+	ty = clampf(ty, limb.y - 0.45, limb.y + 0.45)  # the zone bends the line, it never snaps it (a high flying kick tagged "low")
+	if crumple:
+		ty -= 0.08
+	if tstate == "downed" or tstate == "juggle":
+		ty = center.y
+	if kind == "sweep":
+		ty = feet.y + 0.12
+	var tip := Vector3(surf.x, ty, surf.z)
+	# early check (the limb not out yet, e.g. a spin kick's foot still behind): the wave starts at the hip
+	var limb_fwd := (limb - origin_pos).dot(dir_use)
+	var early := limb_fwd < 0.50 and not kind in ["sweep", "pound", "dive", "push"]
+	var path_from := (waist.lerp(limb, 0.5) + dir_use * 0.20) if early else limb
+	# Jungwon's own special effect keeps its span; so does the basic-move limb whip while it is still on screen
+	var cover: Array = REACH_JW_COVER.get(_special_mode, REACH_JW_FALLBACK if (_special_mode.begins_with("morph_") or _special_mode.begins_with("jw_")) else REACH_JW_NONE)
+	var x_min := float(cover[0])
+	if _reach_whip_seq == key and _attack_elapsed - _reach_whip_at < _reach_whip_dur:
+		x_min = maxf(x_min, _reach_whip_end - 0.30)
+	if bool(cover[2]) and (tip - origin_pos).dot(dir_use) < x_min - 0.20:
 		return false
 	var vfx_ctrl := _get_hit_state_vfx_controller()
 	if vfx_ctrl == null:
 		return false
-	var key := _reach_cast_key()
-	_reach_hit_index = _reach_hit_index + 1 if key == _reach_streak_seq else 0
+	var idx := _multi_hit_stage - 1 if (hits > 1 and _multi_hit_stage > 0) else (_reach_hit_index + 1 if key == _reach_streak_seq else 0)
+	_reach_hit_index = idx
 	_reach_streak_seq = key
+	var last := idx >= hits - 1
+	var kb_h := float(hit.get("kb_h", mv.get("kb_horiz", 0.0)))
+	var kb_v := float(hit.get("kb_v", mv.get("kb_vert", 0.0)))
+	var launch := kb_v >= 8.0 or zone == "launcher"
+	var wu := float(mv.get("windup", 0.12))
+	var mid := str(mv.get("id", ""))
+	var beat := 0
+	if mid.length() == 2 and (mid[0] == "c" or mid[0] == "x") and mid[1].is_valid_int():
+		beat = clampi(int(mid[1]) - 1, 0, 2)
 	var col := HitStateVfxController.COL_REACH_AGILE if body_morph_id == BODY_MORPH.BODY_AGILE else (HitStateVfxController.COL_REACH_HEAVY if body_morph_id == BODY_MORPH.BODY_HEAVY else HitStateVfxController.COL_REACH_BALANCED)
-	var mass := 1.22 if body_morph_id == BODY_MORPH.BODY_HEAVY else (0.9 if body_morph_id == BODY_MORPH.BODY_AGILE else 1.0)
-	vfx_ctrl.call("play_reach_vfx", limb, tip, low_sweep, col, key, {
-		"hit_index": _reach_hit_index, "mass": mass, "floor_y": minf(origin_pos.y, feet_y), "root": origin_pos,
-		"swing": _reach_limb_velocity(limb), "hold": hold, "motion": motion,
+	var body := "agile" if body_morph_id == BODY_MORPH.BODY_AGILE else ("heavy" if body_morph_id == BODY_MORPH.BODY_HEAVY else "balanced")
+	var air := not grounded
+	vfx_ctrl.call("play_reach_vfx", path_from, tip, kind == "sweep", col, key, {
+		"kind": kind, "body": body, "gloves": body_weapon_id == BODY_MORPH.WEAPON_GLOVES,
+		"side": 1 if sock.begins_with("right") else (-1 if sock.begins_with("left") else 0), "hand": not sock.ends_with("foot"),
+		"hit_index": idx, "hits": hits, "last": last,
+		"floor_y": minf(origin_pos.y, feet.y), "root": origin_pos, "fwd": dir_use, "feet": feet,
+		"swing": limb_vel, "body_vel": velocity, "hold": hold, "motion": rs, "tstate": tstate,
+		"early": early, "air": air, "falling": air and velocity.y < -3.0,
+		"dash": _special_mode == "dash_attack" or mv.has("dash_lunge_dist") or Vector2(velocity.x, velocity.z).length() >= 6.0,
+		"strong": bool(hit.get("strong", false)) or bool(mv.get("is_strong_mp", false)) or bool(mv.get("hyper_armor", false)),
+		"finisher": last and (bool(mv.get("chain_finisher", false)) or bool(hit.get("knockdown", mv.get("causes_knockdown", false))) or hits > 1),
+		"guard_break": last and (bool(hit.get("breaks_guard", false)) or bool(mv.get("breaks_guard", false))),
+		"bounce": bool(hit.get("bounce", mv.get("causes_bounce", false))),
+		"echo": bool(mv.get("jw_mp_second_bounce", false)),
+		"crumple": crumple, "launch": launch, "charged": _special_mode.contains("charge"),
+		"spike": kb_v <= -4.0 or zone == "slam",
+		"push": kb_h >= 8.0 and not launch,
+		"corkscrew": float(mv.get("self_lift_vy", 0.0)) > 0.0,
+		"rhythm": -1 if wu <= 0.09 else (1 if wu >= 0.20 else 0),
+		"elem": str(mv.get("vfx_element", "")), "fx_color": mv.get("fx_color", col),
+		"sand": rs == "agile_sand_kick", "beat": beat, "move_hash": hash(mid + rs), "damage": float(mv.get("damage", 4.0)),
+		"kb_h": kb_h, "kb_v": kb_v,
+		"cover_x": x_min, "floor_x": float(cover[1]), "drop_release": bool(cover[2]), "drop_rings": bool(cover[3]),
 	})
 	return true
 
@@ -10297,6 +10474,7 @@ func _perform_melee_check_origin(
 	var use_swept_capsule := (capsule_reach_len > 0.0 and capsule_half_width > 0.0 and not allow_360)
 	var first_hit_target: FighterBase = null
 	var first_hit_center := Vector3.INF
+	var first_hit_tstate := ""
 
 	for node in get_tree().get_nodes_in_group("fighters").duplicate():
 		if node == self or not is_instance_valid(node) or is_allied_with(node):
@@ -10344,17 +10522,23 @@ func _perform_melee_check_origin(
 			kb_dir = kb_dir.normalized()
 			var target_was_downed := (target.state == State.DOWNED)
 			var pre_hit_center := target._reach_victim_center() if first_hit_target == null else Vector3.INF
+			var pre_tstate := "downed" if target_was_downed else ("juggle" if target_is_bounce_air else "ground")
 			var landed := target.receive_hit(self, damage, kb_dir, kb_horiz, kb_vert, hitstun, fx_color, breaks_guard, causes_knockdown, opens_chase, causes_bounce, bounce_vy, false)
 			if landed:
 				hit_any = true
 				if first_hit_target == null:
 					first_hit_target = target
 					first_hit_center = pre_hit_center
+					first_hit_tstate = pre_tstate
 				var was_blocked := (target.state == State.GUARD)
 				if inflict_freeze > 0.0 and not was_blocked and not target.is_dead_or_respawning:
 					target.apply_freeze(minf(inflict_freeze, FREEZE_MAX_DURATION))
 				on_attack_landed(is_strong_mp, target, opens_chase, true, false, was_blocked, target_was_downed)
-	_spawn_reach_streak(origin_pos, dir_use, first_hit_target, first_hit_center)
+	if first_hit_target != null:
+		_spawn_reach_streak(origin_pos, dir_use, first_hit_target, first_hit_center, {
+			"kb_h": kb_horiz, "kb_v": kb_vert, "strong": is_strong_mp, "breaks_guard": breaks_guard,
+			"knockdown": causes_knockdown, "bounce": causes_bounce, "tstate": first_hit_tstate,
+		})
 	return hit_any
 
 func _perform_line_pierce(

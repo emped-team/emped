@@ -81,10 +81,10 @@ const POOL_SIZE_DUST_RINGS := 6
 const POOL_SIZE_AIR_STREAKS := 10
 const POOL_SIZE_OTG_RINGS := 4
 const POOL_SIZE_INVULN_RINGS := 4
-const POOL_SIZE_REACH_RINGS := 14  # auto reach VFX: own pools, so long-reach hits never starve the hit-state rings
-const POOL_SIZE_REACH_PUFFS := 8
-const POOL_SIZE_REACH_GRITS := 16
-const REACH_MAX_RINGS_PER_CAST := 5
+const POOL_SIZE_REACH_RINGS := 24  # auto reach VFX: own pools, so long-reach hits never starve the hit-state rings
+const POOL_SIZE_REACH_PUFFS := 10
+const POOL_SIZE_REACH_GRITS := 20
+const REACH_MAX_RINGS_PER_CAST := 8  # release + 3 mid + arrival + double rim / echo / hip ring
 const REACH_RING := 0  # reach mark kinds (pool + shader mode)
 const REACH_PUFF := 1
 const REACH_GRIT := 2
@@ -190,6 +190,10 @@ var _free_reach_puffs: Array[Dictionary] = []
 var _free_reach_grits: Array[Dictionary] = []
 var _active_reach: Array[Dictionary] = []
 var _reach_rng := RandomNumberGenerator.new()
+var _reach_last_sig := ""  # repeat guard: the last cast's kind|limb, when, and whether it was mirrored
+var _reach_last_seq := -1
+var _reach_last_at := -10.0
+var _reach_last_flip := false
 
 # Per-rig shader state tracking (restores original rim/flash cleanly, covers _toon_mats + _modular_toon_mats)
 var _flash_states: Dictionary = {}            # int(rig_instance_id) -> Dictionary
@@ -1100,7 +1104,13 @@ func _pose_reach_mark(e: Dictionary, cam_pos: Vector3) -> void:
 			mi.scale = Vector3(s, hgt, 1.0)
 			p.y += 0.5 * hgt + float(e["rise"]) * ease_t
 		else:
-			mi.basis = (e["rot"] as Basis) * Basis.from_scale(Vector3(s, 1.0, s))
+			var bs := (e["rot"] as Basis) * Basis.from_scale(Vector3(s, 1.0, s))
+			var dent := float(e.get("dent", 1.0))
+			if dent < 0.999:
+				# squash along world up (a crumpled body dents the arrival ring)
+				var dk := 1.0 - dent
+				bs = Basis(bs.x - Vector3.UP * (dk * bs.x.y), bs.y - Vector3.UP * (dk * bs.y.y), bs.z - Vector3.UP * (dk * bs.z.y))
+			mi.basis = bs
 		_set_node_pos(mi, p)
 	mi.visible = true
 	(e["mat"] as ShaderMaterial).set_shader_parameter("progress", t)
@@ -1409,19 +1419,29 @@ func _spawn_directed_streak(
 
 ## Auto reach VFX, drawn at the hit check of a LANDED long-reach martial hit (whiffs draw nothing: an air chain
 ## with nobody at the end would read as a projectile). The air pressure that already crossed the gap from the
-## striking limb to the victim's body surface: 2-5 hollow broken rings (analytic, shaders/vfx_reach_pressure.gdshader)
-## standing on that path, growing toward the target. The path bends in the vertical plane of the strike by the
-## limb's REAL motion at the check (opts.swing), so an axe kick comes over the top, an uppercut scoops, a thrust
-## stays straight; the move's motion style only decides when the limb is not moving. Each ring is pre-aged by its
-## distance from the target (limb-side rings are half eroded at the check, the arrival ring is fresh), so the wave
-## reads as having arrived WITH the hit and clears limb -> target. The arrival ring stands still through the
-## attacker's hitstop and snaps open when it releases. Count, spacing, radii, ages, pitch all come from the move's
-## own reach / height / direction / body weight; nothing is a stretched picture. Same cast = same picture (the
-## layout is seeded by the cast sequence, not randf).
-## Low sweeps: 2-3 hollow sand puffs skimming the floor + grit needles (light core, dark rim) landing on the shins.
-## opts: hit_index (0 first hit of the cast; later hits draw only the arrival mark, smaller/fainter), mass (body
-## weight scale), floor_y, root (attacker origin: the first ring stays clear of the attacker's own body), swing
-## (limb velocity m/s at the check), hold (attacker hitstop s), motion (motion_style fallback).
+## striking limb to the victim's body surface: a small RELEASE ring at the limb, 0-3 hollow broken MID rings on the
+## path, and the ARRIVAL ring that pops at the contact (analytic rings, shaders/vfx_reach_pressure.gdshader).
+## Every move gets its own picture from its own data, by rule (no per-move art):
+##   - opts.kind (fighter_base._reach_classify: from the style the rig REALLY plays, special mode, socket, limb
+##     velocity) picks the path and how the ring planes turn: jab/piston straight (jab = arrival-led, piston =
+##     even same-size rings on an even beat), hook/round a sideways arc tilted until the camera can read it with the
+##     rings twisting out of it, rise a scoop with rings stepping up and tipping skyward, chop over the top with rings
+##     tipping down, spin a corkscrew + a hip ring, dive a straight fall, push a pincer of two arrival rings, sweep /
+##     pound a floor skim of sand puffs + grit (_play_reach_skim)
+##   - data modifiers bend it further: launch / slam open the arrival ring's widest gap up / down (and tip it),
+##     crumple dents it, push drifts it forward and grows the rings toward the victim, guard break / strong
+##     finisher doubles its rim, a second MP bounce echoes it 50 ms late, dash bunches the rings at the limb and
+##     kicks up floor skips, snap / charged windups take a ring away / add one, the move's element picks the
+##     hairline style (zigzag lightning, curling flame, ember-broken magma)
+##   - body (REACH_BODY) sets size, stroke weight, life, beat, ring cap, bend; weapon sets the ends (bare = needle
+##     tips + long hairline barbs, gloves = blunt round ends, broader contact, few short hairlines)
+##   - variation: left / right limbs mirror the bend, multi-hit moves draw only the arrival until the finisher
+##     (which draws the whole chain x1.2), alternate hits tilt the other way, the same move mashed within 1 s mirrors
+##     its bend; small size / angle jitter is seeded by the cast (same cast = same picture)
+##   - Jungwon's dedicated effects keep their span: rings / floor marks inside opts.cover_x / floor_x are skipped
+##     (fighter_base REACH_JW_COVER + the basic-move limb whip)
+## Each ring is pre-aged by how long the wave needed to get there (limb-side rings are half eroded at the check),
+## the arrival ring stands still through the attacker's hitstop and snaps open when it releases.
 func play_reach_vfx(limb: Vector3, tip: Vector3, low_sweep: bool, col: Color, seed: int, opts: Dictionary = {}) -> void:
 	if not _is_prewarmed:
 		prewarm()
@@ -1433,116 +1453,523 @@ func play_reach_vfx(limb: Vector3, tip: Vector3, low_sweep: bool, col: Color, se
 	var hit_index := int(opts.get("hit_index", 0))
 	_reach_rng.seed = hash(Vector3i(seed, hit_index, 7))
 	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
-	if low_sweep:
-		_play_reach_skim(limb, tip, hit_index > 0, float(opts.get("floor_y", NAN)), cam, seed)
+	var kind := str(opts.get("kind", "sweep" if low_sweep else "jab"))
+	var look := _reach_look(col, opts)
+	if kind == "sweep" or kind == "pound":
+		_play_reach_skim(limb, tip, look, seed, opts, cam)
 		return
-	_play_reach_rings(limb, tip, col, seed, opts, cam.global_position if cam != null else Vector3.INF)
+	_play_reach_rings(limb, tip, look, seed, opts, cam.global_position if cam != null else Vector3.INF)
 
 
-func _play_reach_rings(limb: Vector3, tip: Vector3, col: Color, seq: int, opts: Dictionary, cam_pos: Vector3) -> void:
+## Per-body ring grammar. k_s arrival size, k_r ring radius, life (s), stagger (age step between rings, s), pop_f
+## (frames for the arrival ring to snap open), ring_max (mid rings), bow (bend scale), grow (mid ring growth over
+## its life), arc_w (stroke width m), s1 (arrival overshoot).
+const REACH_BODY := {
+	"agile": {"k_s": 0.90, "k_r": 0.85, "life": 0.14, "stagger": 0.030, "pop_f": 1.0, "ring_max": 3, "bow": 1.10, "grow": 1.30, "arc_w": 0.022, "s1": 1.03},
+	"balanced": {"k_s": 1.00, "k_r": 1.00, "life": 0.16, "stagger": 0.040, "pop_f": 2.0, "ring_max": 3, "bow": 1.00, "grow": 1.22, "arc_w": 0.028, "s1": 1.03},
+	"heavy": {"k_s": 1.15, "k_r": 1.30, "life": 0.20, "stagger": 0.050, "pop_f": 3.0, "ring_max": 2, "bow": 0.80, "grow": 1.14, "arc_w": 0.036, "s1": 1.07},
+}
+## Per-kind path / ring rules. lat = share of the bend that swings sideways (rest goes over / under), bias = mid
+## ring count offset, r0 / dr = mid ring radius and step toward the target, e = spacing exponent (< 1 rings crowd
+## the target), turn = how the ring planes turn along the path, arr = arrival size.
+const REACH_KIND := {
+	"jab": {"lat": 0.0, "bias": -1, "r0": 0.12, "dr": 0.00, "e": 1.00, "turn": "", "arr": 0.85},
+	"hook": {"lat": 0.60, "bias": 1, "r0": 0.11, "dr": 0.04, "e": 0.85, "turn": "yaw", "arr": 1.10},
+	"round": {"lat": 0.40, "bias": 1, "r0": 0.11, "dr": 0.04, "e": 0.85, "turn": "yaw", "arr": 1.00},
+	"piston": {"lat": 0.0, "bias": 1, "r0": 0.13, "dr": 0.00, "e": 1.00, "turn": "", "arr": 1.00},
+	"rise": {"lat": 0.0, "bias": 0, "r0": 0.10, "dr": 0.05, "e": 0.85, "turn": "up", "arr": 0.95},
+	"spin": {"lat": 0.40, "bias": 1, "r0": 0.12, "dr": 0.03, "e": 0.85, "turn": "cork", "arr": 1.00},
+	"chop": {"lat": 0.0, "bias": 0, "r0": 0.14, "dr": -0.02, "e": 0.85, "turn": "down", "arr": 1.05},
+	"dive": {"lat": 0.0, "bias": 0, "r0": 0.14, "dr": 0.00, "e": 1.00, "turn": "", "arr": 1.10},
+	"push": {"lat": 0.0, "bias": 0, "r0": 0.12, "dr": 0.05, "e": 1.00, "turn": "", "arr": 0.80},
+}
+
+
+## Colours + weapon look for one cast: the body's reach palette with a 22% hue hint of the move's own fx colour (its
+## value kept, so the light/dark hierarchy and the distance to the state-cue colours stay).
+func _reach_look(col: Color, opts: Dictionary) -> Dictionary:
+	var fx: Color = opts.get("fx_color", col)
+	var c := col
+	if fx.s > 0.05:
+		c = col.lerp(Color.from_hsv(fx.h, minf(fx.s, col.s + 0.12), col.v), 0.22)
+	var gloves := bool(opts.get("gloves", false))
+	var elem := str(opts.get("elem", ""))
+	return {
+		"col": c, "core": c.lerp(Color(1.0, 0.97, 0.90), 0.75), "rim": _reach_rim(c),
+		"tip_sharp": 0.45 if gloves else 1.30,
+		"hair_alpha": 0.13 if gloves else 0.34,
+		"hair_len": 0.55 if gloves else 1.30,
+		"arc_k": 1.30 if gloves else 1.0,
+		"style": 1 if elem == "lightning_haki" else (2 if elem == "flame" else (3 if elem == "magma" else 0)),
+	}
+
+
+func _play_reach_rings(limb: Vector3, tip: Vector3, look: Dictionary, seq: int, opts: Dictionary, cam_pos: Vector3) -> void:
 	var rng := _reach_rng
+	var kind := str(opts.get("kind", "jab"))
+	var K: Dictionary = REACH_KIND.get(kind, REACH_KIND["jab"])
+	var B: Dictionary = REACH_BODY.get(str(opts.get("body", "balanced")), REACH_BODY["balanced"])
+	var gloves := bool(opts.get("gloves", false))
+	var side := int(opts.get("side", 1))
+	var sh := -1.0 if side < 0 else 1.0
+	var hand := bool(opts.get("hand", true))
+	var hit_index := int(opts.get("hit_index", 0))
+	var hits := maxi(1, int(opts.get("hits", 1)))
+	var last := bool(opts.get("last", true))
+	var setup_only := hits > 1 and not last  # multi-hit: only the finisher draws the whole chain
+	var air := bool(opts.get("air", false))
+	var strong := bool(opts.get("strong", false))
+	var finisher := bool(opts.get("finisher", false))
+	var guard_break := bool(opts.get("guard_break", false))
+	var bounce := bool(opts.get("bounce", false))
+	var crumple := bool(opts.get("crumple", false))
+	var launch := bool(opts.get("launch", false))
+	var spike := bool(opts.get("spike", false))
+	var push := bool(opts.get("push", false))
+	var dash := bool(opts.get("dash", false))
+	var charged := bool(opts.get("charged", false))
+	var early := bool(opts.get("early", false))
+	var rhythm := int(opts.get("rhythm", 0))
+	var beat := int(opts.get("beat", 0))
+	var tstate := str(opts.get("tstate", "ground"))
+	var root: Vector3 = opts.get("root", Vector3.INF)
+	var floor_y := float(opts.get("floor_y", NAN))
+	var swing: Vector3 = opts.get("swing", Vector3.ZERO)
+	var body_vel: Vector3 = opts.get("body_vel", Vector3.ZERO)
+	var cover_x := float(opts.get("cover_x", 0.0))
+	var k_s := float(B["k_s"])
+	var k_r := float(B["k_r"]) * (1.10 if gloves else 1.0)
+	if kind == "dive":
+		k_r *= 0.85 if hand else 1.25  # a fist-led meteor is a narrow column, a belly press a broad bow-wave
+	var arc_w := float(B["arc_w"]) * float(look["arc_k"])
+	var life := float(B["life"])
+	var stagger := 0.035 if kind == "piston" else float(B["stagger"]) * (0.5 if dash else 1.0)
+	var hold := clampf(float(opts.get("hold", 0.0)), 0.0, 0.07)
+	var a_air := 0.85 if air else 1.0
+	var seed_base := float(posmod(int(opts.get("move_hash", 0)), 61))
+
 	var n := limb.distance_to(tip)
 	var d := (tip - limb) / n
-	var mass := float(opts.get("mass", 1.0))
-	var hit_index := int(opts.get("hit_index", 0))
-	var follow_up := hit_index > 0
-	var floor_y := float(opts.get("floor_y", NAN))
-	var root: Vector3 = opts.get("root", Vector3.INF)
-	var motion := str(opts.get("motion", ""))
-	# bend only inside the vertical plane through the strike: that is what the side-on camera can read
+	var fwd: Vector3 = opts.get("fwd", Vector3.ZERO)
+	var d_flat := Vector3(d.x, 0.0, d.z)
+	d_flat = d_flat.normalized() if d_flat.length_squared() > 0.0001 else fwd
+	if fwd == Vector3.ZERO:
+		fwd = d_flat
 	var up_perp := Vector3.UP - d * d.y
 	up_perp = up_perp.normalized() if up_perp.length_squared() > 0.0025 else Vector3.BACK
-	var ctrl := (limb + tip) * 0.5 + up_perp * (_reach_bow(d, up_perp, opts.get("swing", Vector3.ZERO), motion) * n)
-	# body weight -> arrival radius cap and a FIXED world arc width (presence at the far game camera)
-	var heavy := mass > 1.1
-	var light := mass < 0.95
-	var r_arr := 0.26 if heavy else (0.20 if light else 0.23)
-	var arc_w_m := 0.036 if heavy else (0.022 if light else 0.028)
-	var r0 := 0.14 * sqrt(mass)
-	# first ring clear of the fist/foot (and its spark) and of the attacker's own body; last ring 0.28 short of the
-	# victim's surface, so a popped arrival ring never crosses the victim's face or guard
-	var s1 := n - 0.28
-	var s0 := 0.40
-	if root.is_finite():
+	var lat := d.cross(Vector3.UP)
+	lat = lat.normalized() if lat.length_squared() > 0.0001 else Vector3.RIGHT
+
+	# the same kind from the same limb again within 1 s (mashing): mirror the bend / offset, next mask variant
+	var variant := posmod(int(opts.get("move_hash", 0)) + 3 * hit_index + seq, 4)
+	var flip := false
+	var now := Time.get_ticks_msec() * 0.001
+	var sig := "%s|%d" % [kind, side]
+	if hit_index == 0:
+		if seq != _reach_last_seq and sig == _reach_last_sig and now - _reach_last_at < 1.0:
+			flip = not _reach_last_flip
+			variant = (variant + 1) % 4
+		_reach_last_sig = sig
+		_reach_last_seq = seq
+		_reach_last_at = now
+		_reach_last_flip = flip
+	seed_base += float(variant) * 17.0
+
+	# ---- path: quadratic bezier limb -> tip, bent by kind ----
+	var bow_m := 0.0
+	var sv := 1.0
+	match kind:
+		"jab":
+			if hit_index % 2 == 1 or beat == 1:
+				bow_m = minf(0.03 * n, 0.10)
+				sv = -1.0 if hit_index % 2 == 1 else 1.0
+		"hook", "round", "spin":
+			bow_m = clampf(0.08 * n, 0.12, 0.28) if kind == "spin" else clampf(0.15 * n, 0.22, 0.42)
+			sv = -1.0 if (kind == "round" and air) else 1.0
+			var vp := swing.dot(up_perp)
+			if absf(vp) > 1.0:
+				sv = signf(vp)  # the limb's real motion decides rising vs falling
+			elif hit_index % 2 == 1:
+				sv = -sv
+			if flip:
+				sv = -sv
+		"rise":
+			bow_m = clampf(0.14 * n, 0.18, 0.42)
+			sv = -1.0  # scoop: under the chord, then up into the target
+		"chop":
+			bow_m = clampf(0.12 * n, 0.25, 0.45)
+	var bdir := up_perp * sv
+	if kind in ["hook", "round", "spin"]:
+		var lw := float(K["lat"])
+		bdir = (lat * (sh * lw) + up_perp * (sv * (1.0 - lw))).normalized()
+		bdir = _reach_visible_bend(bdir, up_perp * sv, (limb + tip) * 0.5, cam_pos)
+	if dash and kind in ["hook", "round"]:
+		bow_m *= 0.3  # the rush straightens the swing
+	bow_m *= float(B["bow"])
+	var ctrl := (limb + tip) * 0.5 + bdir * (2.0 * bow_m)
+	if kind == "chop":
+		ctrl.y = maxf(ctrl.y, (4.0 * (limb.y + 0.15) - limb.y - tip.y) * 0.5)  # the apex clears the limb: over the top
+
+	# ---- stations along the path (distances from the limb) ----
+	var s_end := n - 0.26  # arrival ring centre, short of the victim's surface
+	var r_rel := 0.085 * k_r * (0.8 if early else 1.0) * (1.4 if dash else 1.0)
+	var s_rel := 0.26
+	if root.is_finite() and not early:
 		for _i in 8:
-			var q := _bezier2(limb, ctrl, tip, s0 / n)
-			if Vector2(q.x - root.x, q.z - root.z).length() >= 0.40 + r0:
+			var q := _bezier2(limb, ctrl, tip, s_rel / n)
+			if Vector2(q.x - root.x, q.z - root.z).length() >= 0.40 + r_rel:
 				break
-			s0 += 0.10
-	if s1 - s0 < 0.5:
-		return
-	var k := mini(clampi(int(round(n / 0.7)), 3, 5), 1 + int((s1 - s0) / 0.45))
+			s_rel += 0.08
+	var want_rel := (not bool(opts.get("drop_release", false)) and not setup_only and kind != "push"
+		and not (kind == "jab" and side <= 0) and not (kind == "spin" and early) and s_end - s_rel > 0.45)
+	var s_a := s_rel + (0.30 if want_rel else 0.10)
+	var n_mid := 0
+	if not setup_only and not bool(opts.get("drop_rings", false)) and s_end - s_a > 0.55:
+		n_mid = clampi(int(round((s_end - s_a) / 0.85)), 0, 3) + int(K["bias"])
+		if strong or finisher:
+			n_mid += 1
+		n_mid += rhythm
+		n_mid = clampi(n_mid, 0, mini(int(B["ring_max"]), int((s_end - s_a) / 0.30) - 1))
+		if kind == "dive":
+			n_mid = mini(n_mid, 2)
+		elif kind == "push":
+			n_mid = mini(n_mid, 1)
+
+	# ---- arrival ring geometry first (mid rings never outgrow it) ----
+	var dmg_f := clampf(0.88 + 0.025 * float(opts.get("damage", 4.0)), 0.92, 1.12)
+	var ra := 0.215 * k_s * dmg_f * float(K["arr"])
+	if strong:
+		ra *= 1.12
+	if finisher:
+		ra *= 1.20
+	if early:
+		ra *= 1.08
+	if gloves:
+		ra *= 1.12
+	if setup_only:
+		ra *= 0.85 + 0.05 * float(hit_index)
+	ra = minf(ra * rng.randf_range(0.95, 1.05), 0.30 * k_s)
+
 	var live := 0
 	for le in _active_reach:
-		if int(le["kind"]) == REACH_RING and int(le["seq"]) == seq:
+		if int(le["seq"]) == seq and int(le["kind"]) == REACH_RING:
 			live += 1
-	var rim := _reach_rim(col)
-	var core := col.lerp(Color(1.0, 0.97, 0.90), 0.75)
-	var spin_move := motion.contains("hurricane") or motion.contains("giratoria") or motion.contains("spin") or motion.contains("tornado")
-	var side := d.cross(Vector3.UP)
-	side = side.normalized() if side.length_squared() > 0.0001 else Vector3.RIGHT
-	var hold := clampf(float(opts.get("hold", 0.0)), 0.0, 0.07)
-	for i in range(k - 1 if follow_up else 0, k):
-		if live >= REACH_MAX_RINGS_PER_CAST:
-			return
-		var f := float(i) / float(k - 1)
-		var arrive := i == k - 1
-		var u := lerpf(s0, s1, pow(f, 0.9)) / n
+	var budget := REACH_MAX_RINGS_PER_CAST - live
+	if budget <= 0:
+		return
+
+	# ---- release: the limb's own pressure, already half gone ----
+	if want_rel:
+		var u0 := s_rel / n
+		var p0 := _bezier2(limb, ctrl, tip, u0)
+		var f0 := _bezier2_tan(limb, ctrl, tip, u0)
+		var sw := body_vel if kind == "dive" else swing
+		if sw.length() > 3.0 and sw.normalized().dot(f0.normalized()) > 0.26:
+			f0 = sw
+		if kind == "rise" and hand:
+			f0 = _tilt_toward(f0, Vector3.UP, deg_to_rad(55.0))  # an uppercut's fist stands the release up
+		var pre0 := clampf(float(n_mid + 1) * stagger, 0.30 * life, 0.50 * life) + 0.01 * float(beat) + (0.02 if rhythm < 0 else 0.0)
+		if early:
+			pre0 += 0.10 * life
+		if _reach_ring(look, {
+			"pos": p0, "nrm": _clamp_normal_pitch(_ring_normal_for_view(f0, p0, cam_pos), 0.62), "r": r_rel,
+			"w": arc_w * (1.35 if kind == "piston" else 0.85), "a": 0.46 * a_air, "life": life * 0.9, "pre": pre0,
+			"s0": 1.0 / float(B["grow"]), "drift": f0.normalized() * 0.04, "seed": seed_base + 1.0, "seq": seq,
+		}):
+			budget -= 1
+		if charged and budget > 2:
+			# a held charge lets go in two shells: a wider, thinner one already a step out around the release
+			if _reach_ring(look, {
+				"pos": p0 + f0.normalized() * 0.10, "nrm": _clamp_normal_pitch(_ring_normal_for_view(f0, p0, cam_pos), 0.62),
+				"r": r_rel * 1.65, "w": arc_w * 0.65, "a": 0.36 * a_air, "life": life * 0.9, "pre": pre0 * 0.6,
+				"s0": 1.0 / float(B["grow"]), "drift": f0.normalized() * 0.07, "seed": seed_base + 5.0, "seq": seq,
+			}):
+				budget -= 1
+
+	# ---- mid rings ----
+	var e_exp := 1.6 if (dash and not charged) else float(K["e"])  # a rush bunches at the limb; a released charge carries evenly
+	for i in n_mid:
+		if budget <= 1:
+			break
+		var sf := float(i + 1) / float(n_mid + 1)
+		var s := s_a + (s_end - s_a) * pow(sf, e_exp)
+		var u := s / n
 		var pos := _bezier2(limb, ctrl, tip, u)
-		var r := lerpf(r0, r_arr, pow(f, 0.8)) * (0.8 if follow_up else 1.0)
+		if kind == "rise":
+			pos.y += 0.06 * float(i + 1)
+		if _reach_fwd(pos, root, fwd) < cover_x:
+			continue
+		var r := (float(K["r0"]) + float(K["dr"]) * float(i)) * k_r
+		if push and kind != "push":
+			r = (0.10 + 0.07 * float(i)) * k_r  # a shove: the rings swell toward the victim
+		r = minf(r * rng.randf_range(0.94, 1.06), ra * 0.92)
 		if is_finite(floor_y):
-			pos.y = maxf(pos.y, floor_y + r * 0.8)
-		var face := 2.0 * (1.0 - u) * (ctrl - limb) + 2.0 * u * (tip - ctrl)
-		if spin_move:
-			# a spinning kick: every ring (and every hit of the spin) leans the other way -> a corkscrew, not a tube
-			face = face.rotated(side, 0.30 if (i + hit_index) % 2 == 0 else -0.30)
-		else:
-			face = face.rotated(side, rng.randf_range(-0.07, 0.07)).rotated(Vector3.UP, rng.randf_range(-0.07, 0.07))
-		var nrm := _clamp_normal_pitch(_ring_normal_for_view(face, pos, cam_pos), 0.5)
-		var life := lerpf(0.11, 0.19, f) * (1.0 + 0.25 * (mass - 1.0))
-		var half_m := r * 1.30 + arc_w_m + 0.015  # quad half size: hairlines reach 1.24 r
-		var alpha := lerpf(0.45, 0.55, f) * (0.8 if follow_up else 1.0)
-		var e := _take_reach_entry(REACH_RING, col, core, rim, alpha)
-		if e.is_empty():
-			return
-		var smat: ShaderMaterial = e["mat"]
-		smat.set_shader_parameter("ring_frac", r / half_m)
-		smat.set_shader_parameter("arc_w", arc_w_m * lerpf(0.75, 1.15, f) / half_m)  # pressure builds toward the target
-		smat.set_shader_parameter("key_w", maxf(0.016, 0.55 * arc_w_m) / half_m)
-		smat.set_shader_parameter("seed", float((seq * 7 + i * 3 + hit_index * 11) % 97))
-		smat.set_shader_parameter("roll", rng.randf() * TAU)
-		smat.set_shader_parameter("hair_alpha", 0.30 * (0.8 if follow_up else 1.0))
-		e["rot"] = Basis(Quaternion(Vector3.UP, nrm))
-		var size := 2.0 * half_m
-		if arrive:
-			_launch_reach_mark(e, pos, face.normalized() * 0.02, size * 0.80, size * 1.03, 0.0, minf(life, 0.17), 0.0, hold, 0.30, seq)
-		else:
-			_launch_reach_mark(e, pos, face.normalized() * 0.05, size * 0.88, size, 0.0, life, (1.0 - f) * 0.45 * life, 0.0, 0.0, seq)
-		live += 1
+			pos.y = maxf(pos.y, floor_y + r * 0.9)
+		var face := _bezier2_tan(limb, ctrl, tip, u)
+		match str(K["turn"]):
+			"yaw":
+				face = face.rotated(Vector3.UP, deg_to_rad(40.0) * sh * (1.0 - sf))
+			"up":
+				face = _tilt_toward(face, Vector3.UP, deg_to_rad(60.0 if hand else 45.0) * sf)
+			"down":
+				face = _tilt_toward(face, Vector3.DOWN, deg_to_rad(50.0) * sf)
+			"cork":
+				face = face.normalized().rotated(lat, deg_to_rad(25.0) * (1.0 if (i + hit_index) % 2 == 0 else -1.0))
+		if kind == "piston" and launch and sf > 0.62:
+			face = _tilt_toward(face, Vector3.UP, deg_to_rad(40.0))
+		if kind == "dive" and body_vel.length() > 3.0:
+			face = body_vel
+		face = face.normalized().rotated(lat, rng.randf_range(-0.07, 0.07)).rotated(Vector3.UP, rng.randf_range(-0.07, 0.07))
+		var nrm := _clamp_normal_pitch(_ring_normal_for_view(face, pos, cam_pos), 0.62 if str(K["turn"]) in ["up", "down"] else 0.5)
+		var open := Vector3.ZERO
+		if bool(opts.get("corkscrew", false)):
+			open = Vector3.UP.rotated(nrm, deg_to_rad(60.0) * float(i))  # aqua: the gaps spiral round the path
+		elif kind == "spin":
+			open = Vector3.UP.rotated(nrm, deg_to_rad(120.0) * float(i) * -sh)
+		if _reach_ring(look, {
+			"pos": pos, "nrm": nrm, "r": r, "w": arc_w * lerpf(0.80, 1.05, sf), "a": lerpf(0.42, 0.52, sf) * a_air,
+			"life": life * lerpf(0.85, 1.0, sf), "pre": minf(float(n_mid - i) * stagger, 0.45 * life),
+			"s0": 1.0 / float(B["grow"]), "drift": face * 0.05, "seed": seed_base + 3.0 * float(i + 2),
+			"open": open, "open_k": 0.04 if open != Vector3.ZERO else 0.0, "seq": seq,
+		}):
+			budget -= 1
+
+	# ---- arrival ----
+	var u_a := clampf(s_end / n, 0.0, 1.0)
+	var pa := _bezier2(limb, ctrl, tip, u_a)
+	if kind == "jab":
+		pa += lat * (sh * 0.08 * (-1.0 if flip else 1.0))  # a jab lands on its own side of the centre line
+	elif kind == "piston" and flip:
+		pa += lat * 0.06
+	if crumple:
+		pa.y -= 0.08
+	if setup_only and hit_index == 0:
+		pa.y -= 0.12  # a multi-hit's opener lands low and small, the finisher high and big
+	var t1 := _bezier2_tan(limb, ctrl, tip, u_a).normalized()
+	var kb_dir := (d_flat * maxf(float(opts.get("kb_h", 0.0)), 0.5) + Vector3.UP * float(opts.get("kb_v", 0.0))).normalized()
+	var a_dir := t1.slerp(kb_dir, 0.5)
+	var head := Vector3(a_dir.x, 0.0, a_dir.z)
+	head = head.normalized() if head.length_squared() > 0.0001 else d_flat
+	var pitch := clampf(asin(clampf(a_dir.y, -1.0, 1.0)), deg_to_rad(-70.0), deg_to_rad(70.0))
+	if launch:
+		pitch = maxf(pitch, deg_to_rad(45.0))
+	if spike:
+		pitch = minf(pitch, deg_to_rad(-30.0))
+	if kind == "chop" and bool(opts.get("falling", false)):
+		pitch -= deg_to_rad(15.0)
+	if kind == "dive":
+		pitch = deg_to_rad(-70.0)
+	if tstate == "downed":
+		pitch = deg_to_rad(75.0)  # OTG: the wave scoops up off the floor
+	elif tstate == "juggle":
+		pitch += deg_to_rad(15.0)
+	if hits > 1:
+		pitch += deg_to_rad(8.0) * (1.0 if hit_index % 2 == 0 else -1.0)
+	var yaw := deg_to_rad(10.0) * sh * float(beat)
+	if kind == "hook":
+		yaw += deg_to_rad(35.0) * sh  # wraps round the side of the head
+	head = head.rotated(Vector3.UP, yaw)
+	a_dir = (head * cos(pitch) + Vector3.UP * sin(pitch)).normalized()
+	# its widest gap = where the pressure goes: up for launches / OTG scoops, down for slams / chops / dives,
+	# forward for shoves; a crumple dents the ring flat
+	var open_a := Vector3.ZERO
+	var open_ak := 0.0
+	if launch or tstate == "downed":
+		open_a = Vector3.UP
+		open_ak = 0.10
+	elif spike or kind in ["chop", "dive"]:
+		open_a = Vector3.DOWN
+		open_ak = 0.10
+	elif push or kind == "push":
+		open_a = d_flat
+		open_ak = 0.08
+	elif crumple:
+		open_a = Vector3.DOWN
+		open_ak = 0.05
+	elif kind == "spin":
+		open_a = Vector3.UP.rotated(a_dir, deg_to_rad(120.0) * float(hit_index) * -sh)  # pinwheel over the hits
+		open_ak = 0.05
+	var life_a := minf(life * 1.15 + (0.017 if finisher else 0.0), 0.25 - hold)
+	var pop_f := float(B["pop_f"])
+	if rhythm < 0:
+		pop_f = 1.0
+	elif rhythm > 0:
+		pop_f = 3.0
+	var arr := {
+		"r": ra, "w": arc_w * (1.25 if strong else 1.12), "a": (0.55 if strong else 0.52) * (0.85 if setup_only else 1.0),
+		"life": life_a, "hold": hold, "pop": clampf(pop_f / 60.0 / life_a, 0.08, 0.40), "s0": 0.78, "s1": float(B["s1"]),
+		"open": open_a, "open_k": open_ak, "dent": 0.75 if crumple else 1.0, "seq": seq,
+	}
+	var drift_m := 0.03 + (0.10 if push else 0.0) + (0.05 if (launch or spike) else 0.0)
+	if kind == "push":
+		# two hands clapping shut: an upper and a lower ring close on the victim like jaws
+		for j in 2:
+			var up_s := 1.0 if j == 0 else -1.0
+			var pj := pa - d_flat * 0.06 + Vector3.UP * (0.13 * k_s * up_s)
+			var fj := _tilt_toward(d_flat, Vector3.DOWN if j == 0 else Vector3.UP, deg_to_rad(25.0))
+			var aj := arr.duplicate()
+			aj["pos"] = pj
+			aj["nrm"] = _clamp_normal_pitch(_ring_normal_for_view(fj, pj, cam_pos), 0.62)
+			aj["r"] = ra * 0.80
+			aj["drift"] = Vector3.UP * (-0.06 * up_s) + d_flat * 0.04
+			aj["seed"] = seed_base + 40.0 + 7.0 * float(j)
+			_reach_ring(look, aj)
+	else:
+		arr["pos"] = pa
+		arr["nrm"] = _clamp_normal_pitch(_ring_normal_for_view(a_dir, pa, cam_pos), 0.72)
+		arr["drift"] = a_dir * drift_m
+		arr["seed"] = seed_base + 29.0 + float(hit_index) * 11.0
+		_reach_ring(look, arr)
+		# guard break / strong finisher: a second, thinner rim just behind (the guard shell giving way)
+		if guard_break or (strong and finisher and last):
+			var dr2 := arr.duplicate()
+			dr2["pos"] = pa - a_dir * 0.09
+			dr2["r"] = ra * 0.86
+			dr2["w"] = arc_w * 0.70
+			dr2["a"] = 0.30
+			dr2["hair"] = 0.0
+			dr2["seed"] = seed_base + 53.0
+			_reach_ring(look, dr2)
+		# a second MP bounce: the same arrival again, fainter and 50 ms late (the second bound's beat)
+		if bool(opts.get("echo", false)):
+			var ec := arr.duplicate()
+			ec["pos"] = pa - a_dir * 0.13
+			ec["r"] = ra * 0.90
+			ec["a"] = 0.25
+			ec["pre"] = -0.05
+			ec["seed"] = seed_base + 71.0
+			_reach_ring(look, ec)
+
+	# ---- kind / modifier extras ----
+	if kind == "spin" and not setup_only and root.is_finite():
+		# the spin itself: a hip ring around the attacker, already spreading at the check
+		var pp := root + Vector3.UP * 0.95 + fwd * 0.10
+		if _reach_fwd(pp, root, fwd) >= cover_x:
+			_reach_ring(look, {
+				"pos": pp, "nrm": _ring_normal_for_view(Vector3.UP, pp, cam_pos), "r": 0.35 * k_r, "w": arc_w * 0.85,
+				"a": 0.42, "life": 0.18, "pre": 0.06, "s0": 0.85, "seed": seed_base + 83.0, "seq": seq,
+			})
+	var floor_x := float(opts.get("floor_x", 0.0))
+	var floor_ok := not bounce and not air and is_finite(floor_y) and not setup_only
+	if dash and floor_ok and want_rel:
+		# the rush skids: two skips of dust under the release
+		for j in 2:
+			var fp := Vector3(limb.x, floor_y, limb.z) - fwd * (0.32 - 0.24 * float(j))
+			if _reach_fwd(fp, root, fwd) >= floor_x:
+				_reach_puff(fp, fwd, 0.30 + 0.08 * float(j), 0.30, 0.20, 0.08 - 0.04 * float(j), 0.01, cam_pos, seq)
+	var feet: Vector3 = opts.get("feet", Vector3.INF)
+	if kind in ["chop", "dive"] and not bounce and tstate == "ground" and feet.is_finite() and not setup_only and _reach_fwd(feet, root, fwd) >= floor_x:
+		# dropped on a standing victim: the floor at its feet puffs
+		_reach_puff(Vector3(feet.x, feet.y, feet.z) - d_flat * 0.30, d_flat, 0.52 * k_s, 0.32, 0.24, 0.0, 0.06, cam_pos, seq)
+	if tstate == "downed":
+		for j in 3:  # OTG: grit chips flicked off the floor at the contact
+			var c0 := Vector3(pa.x, (floor_y if is_finite(floor_y) else pa.y - 0.2) + 0.04, pa.z) + lat * rng.randf_range(-0.12, 0.12)
+			_reach_needle(c0, c0 + Vector3.UP * rng.randf_range(0.22, 0.34) + d_flat * rng.randf_range(0.05, 0.15), 0.04, 0.10, 0.16, 0.0, look["core"], look["rim"], 0.50, seq)
+	if push and kind != "push":
+		for j in 2:  # the shove: two short barbs ahead of the arrival
+			var b0 := pa - a_dir * 0.25 + Vector3.UP * (0.10 if j == 0 else -0.10)
+			_reach_needle(b0, b0 + d_flat * 0.22, 0.0, 0.17, 0.12, 0.0, look["core"], look["rim"], 0.50, seq)
 
 
-## Control-point offset of the ring path (fraction of the reach, + = arcs over the top), from the limb's real
-## velocity at the check; the motion style only when the limb is (nearly) still, e.g. a clap's chest socket.
-func _reach_bow(d: Vector3, up_perp: Vector3, swing: Vector3, motion: String) -> float:
-	var speed := swing.length()
-	if speed > 0.8 and swing.is_finite():
-		var vh := swing / speed
-		var bow := clampf(vh.dot(up_perp), -0.6, 0.6) * 0.45
-		if vh.dot(d) < -0.25:
-			bow = maxf(absf(bow), 0.16)  # still winding up away from the target: the strike comes over the top
-		return bow
-	if motion.contains("axe") or motion.contains("martelo") or motion.contains("slam"):
-		return 0.20
-	if motion.contains("upper") or motion.contains("launch") or motion.contains("rising"):
-		return -0.10
-	if motion.contains("hook") or motion.contains("roundhouse") or motion.contains("hurricane") or motion.contains("chapa"):
-		return 0.10
-	return 0.03
+## One ring of the chain. spec: pos, nrm (plane normal, already view-tilted), r (m), w (stroke m), a (alpha), life,
+## pre (pre-roll s; < 0 = appears later), hold, pop, s0 / s1 (size at start / end of the opening), drift (m over
+## the opening), seed, open (world direction its widest gap faces; ZERO = free) + open_k, dent (< 1 squashes it
+## along world up), hair (hairline alpha scale), seq.
+func _reach_ring(look: Dictionary, sp: Dictionary) -> bool:
+	var r := float(sp["r"])
+	var w := float(sp.get("w", 0.028))
+	var half_m := r * 1.30 + w + 0.015  # quad half size: hairlines reach 1.24 r
+	var e := _take_reach_entry(REACH_RING, look["col"], look["core"], look["rim"], float(sp.get("a", 0.5)))
+	if e.is_empty():
+		return false
+	var nrm: Vector3 = sp["nrm"]
+	var rot := Basis(Quaternion(Vector3.UP, nrm))
+	var smat: ShaderMaterial = e["mat"]
+	smat.set_shader_parameter("ring_frac", r / half_m)
+	smat.set_shader_parameter("arc_w", w / half_m)
+	smat.set_shader_parameter("key_w", maxf(0.016, 0.55 * w) / half_m)
+	smat.set_shader_parameter("seed", fmod(float(sp.get("seed", 0.0)), 97.0))
+	smat.set_shader_parameter("roll", _reach_rng.randf() * TAU)
+	smat.set_shader_parameter("hair_alpha", float(look["hair_alpha"]) * float(sp.get("hair", 1.0)))
+	smat.set_shader_parameter("tip_sharp", float(look["tip_sharp"]))
+	smat.set_shader_parameter("hair_len", float(look["hair_len"]))
+	smat.set_shader_parameter("hair_style", int(look["style"]))
+	var gap_at := -1.0
+	var open: Vector3 = sp.get("open", Vector3.ZERO)
+	if open != Vector3.ZERO:
+		var gw := open - nrm * nrm.dot(open)
+		if gw.length() > 0.15:
+			gap_at = fposmod(atan2(gw.dot(rot.z), gw.dot(rot.x)) / TAU, 1.0)
+	smat.set_shader_parameter("gap_at", gap_at)
+	smat.set_shader_parameter("gap_open", float(sp.get("open_k", 0.0)) if gap_at >= 0.0 else 0.0)
+	e["rot"] = rot
+	e["dent"] = float(sp.get("dent", 1.0))
+	var size := 2.0 * half_m
+	var life := float(sp.get("life", 0.16))
+	_launch_reach_mark(e, sp["pos"], sp.get("drift", Vector3.ZERO), size * float(sp.get("s0", 0.85)), size * float(sp.get("s1", 1.0)),
+		0.0, life, float(sp.get("pre", 0.0)), float(sp.get("hold", 0.0)), float(sp.get("pop", 0.0)), int(sp.get("seq", -1)))
+	return true
+
+
+## A low hollow dust puff sitting on the floor (forged grit_puff mask), w wide, facing along `along`.
+func _reach_puff(pos: Vector3, along: Vector3, w: float, alpha: float, life: float, pre: float, rise: float, cam_pos: Vector3, seq: int) -> void:
+	var e := _take_reach_entry(REACH_PUFF, Color(0.90, 0.80, 0.62), Color(0.99, 0.94, 0.82), Color(0.42, 0.30, 0.17), alpha)
+	if e.is_empty():
+		return
+	var smat: ShaderMaterial = e["mat"]
+	smat.set_shader_parameter("mask_tex", VfxMaskForge.grit_puff(_reach_rng.randi() % VfxMaskForge.PUFF_VARIANTS))
+	var right := (pos - cam_pos).cross(Vector3.UP) if cam_pos.is_finite() else Vector3.RIGHT  # the camera's right
+	smat.set_shader_parameter("flip_x", 1.0 if along.dot(right) < 0.0 else 0.0)
+	_launch_reach_mark(e, Vector3(pos.x, pos.y + 0.005, pos.z), along * 0.10, w * 0.80, w, rise, life, pre, 0.0, 0.0, seq)
+
+
+## A grit / spark needle flying p0 -> p1 on a parabola (apex m), len m long, light core + dark rim.
+func _reach_needle(p0: Vector3, p1: Vector3, apex: float, ln: float, flight: float, pre: float, core: Color, rim: Color, alpha: float, seq: int) -> void:
+	var e := _take_reach_entry(REACH_GRIT, core, core, rim, alpha)
+	if e.is_empty():
+		return
+	e["p1"] = p1
+	e["apex"] = apex
+	e["len"] = ln
+	_launch_reach_mark(e, p0, Vector3.ZERO, 1.0, 1.0, 0.0, flight, pre, 0.0, 0.0, seq)
+
+
+## Bend direction the camera can actually read: a sideways bend seen edge-on is invisible, so it leans toward
+## `toward` (over / under) until at least 60% of it is across the view.
+func _reach_visible_bend(b: Vector3, toward: Vector3, at: Vector3, cam_pos: Vector3) -> Vector3:
+	if not cam_pos.is_finite():
+		return b
+	var v := (cam_pos - at).normalized()
+	for _i in 4:
+		if (b - v * v.dot(b)).length() >= 0.6:
+			break
+		b = (b + toward * 0.6).normalized()
+	return b
+
+
+## Horizontal distance of p ahead of the attacker along its strike (INF without a root: nothing is covered).
+func _reach_fwd(p: Vector3, root: Vector3, fwd: Vector3) -> float:
+	if not root.is_finite():
+		return INF
+	return Vector3(p.x - root.x, 0.0, p.z - root.z).dot(fwd)
+
+
+## v turned toward `to` by ang (radians), never past it.
+func _tilt_toward(v: Vector3, to: Vector3, ang: float) -> Vector3:
+	var vn := v.normalized()
+	var ax := vn.cross(to)
+	if ax.length_squared() < 0.000001:
+		return vn
+	return vn.rotated(ax.normalized(), minf(ang, vn.angle_to(to)))
 
 
 func _bezier2(a: Vector3, c: Vector3, b: Vector3, u: float) -> Vector3:
 	var m := 1.0 - u
 	return a * (m * m) + c * (2.0 * m * u) + b * (u * u)
+
+
+func _bezier2_tan(a: Vector3, c: Vector3, b: Vector3, u: float) -> Vector3:
+	return (c - a) * (2.0 * (1.0 - u)) + (b - c) * (2.0 * u)
 
 
 ## Keyline colour from the body colour: HSV value 0.30, more saturated, warm hues pushed toward red (a plain
@@ -1554,29 +1981,44 @@ func _reach_rim(c: Color) -> Color:
 	return Color.from_hsv(h, clampf(c.s * 1.2 + 0.25, 0.0, 1.0), 0.30)
 
 
-func _play_reach_skim(limb: Vector3, tip: Vector3, follow_up: bool, floor_y: float, cam: Camera3D, seq: int) -> void:
+## Floor skim for sweeps (and fist-pounds): 2-3 hollow sand puffs skipping along the floor (limb side small ->
+## victim side ~1.8x, sometimes the middle one skips) + grit needles flicked onto the shins. A sand kick keeps sand
+## grit; a sweep KICK's chips take the body's reach colour (light core, dark rim). Strong sweeps / pounds add a low
+## dented arrival ring at the shins. Floor marks inside opts.cover_x / floor_x (Jungwon's sand fan) are skipped.
+func _play_reach_skim(limb: Vector3, tip: Vector3, look: Dictionary, seq: int, opts: Dictionary, cam: Camera3D) -> void:
 	var rng := _reach_rng
+	var follow_up := int(opts.get("hit_index", 0)) > 0
+	var floor_y := float(opts.get("floor_y", NAN))
+	var root: Vector3 = opts.get("root", Vector3.INF)
+	var pound := str(opts.get("kind", "")) == "pound"
+	var sand := bool(opts.get("sand", false))
+	var cover := maxf(float(opts.get("cover_x", 0.0)), float(opts.get("floor_x", 0.0)))
 	var flat := Vector3(tip.x - limb.x, 0.0, tip.z - limb.z)
 	var dist := flat.length()
 	flat /= dist
+	var fwd: Vector3 = opts.get("fwd", Vector3.ZERO)
+	if fwd == Vector3.ZERO:
+		fwd = flat
 	var fy := floor_y if is_finite(floor_y) else minf(limb.y, tip.y) - 0.15
 	var start := Vector3(limb.x, fy + 0.005, limb.z)
+	var cam_pos := cam.global_position if cam != null else Vector3.INF
 	var flip := cam != null and flat.dot(cam.global_transform.basis.x) < 0.0
 	# sand dust a clear step LIGHTER than the floor with a darker keyline on its lit ridge only; grit clearly DARKER
 	var dust := Color(0.90, 0.80, 0.62)
 	var lit := Color(0.99, 0.94, 0.82)
 	var key := Color(0.42, 0.30, 0.17)
-	# 2-3 hollow puffs, limb side small -> victim side ~1.8x, uneven spacing, sometimes the middle one skips
-	# (a stone skipping over the floor); the foot-side puff is already half gone at the check
 	var k := clampi(int(round(dist / 1.1)), 2, 3)
 	var skip := k == 3 and rng.randf() < 0.35
 	var step := (dist - 0.65) / float(k - 1)
+	var heavy := str(opts.get("body", "")) == "heavy"
 	for i in range(k - 1 if follow_up else 0, k):
 		if skip and i == 1:
 			continue
 		var f := float(i) / float(k - 1)
 		var sp := lerpf(0.35, dist - 0.30, f) + (rng.randf_range(-0.30, 0.30) * step if i > 0 and i < k - 1 else 0.0)
-		var w := lerpf(0.32, 0.58, f) * rng.randf_range(0.84, 1.16)
+		if _reach_fwd(start + flat * sp, root, fwd) < cover:
+			continue
+		var w := lerpf(0.32, 0.58, f) * rng.randf_range(0.84, 1.16) * (1.25 if heavy else 1.0)
 		var life := lerpf(0.16, 0.22, f) * rng.randf_range(0.92, 1.08)
 		var e := _take_reach_entry(REACH_PUFF, dust, lit, key, 0.50 * (0.8 if follow_up else 1.0))
 		if e.is_empty():
@@ -1585,19 +2027,29 @@ func _play_reach_skim(limb: Vector3, tip: Vector3, follow_up: bool, floor_y: flo
 		smat.set_shader_parameter("mask_tex", VfxMaskForge.grit_puff(rng.randi() % VfxMaskForge.PUFF_VARIANTS))
 		smat.set_shader_parameter("flip_x", 1.0 if flip else 0.0)
 		_launch_reach_mark(e, start + flat * sp, flat * 0.16, w * 0.80, w, 0.012, life, (1.0 - f) * 0.4 * life, 0.0, 0.0, seq)
-	# grit needles (4:1) flicked along the sweep, arcing (apex ~0.3 m) onto the victim's shins with the hit:
-	# light sand core + dark grit rim, so they read on the mid-brown floor AND on the pale wall behind it
+	# grit needles (4:1) flicked along the sweep, arcing (apex ~0.3 m) onto the victim's shins with the hit
 	var side := flat.cross(Vector3.UP)
-	for j in (3 if follow_up else rng.randi_range(7, 9)):
-		var e := _take_reach_entry(REACH_GRIT, dust, dust, COL_REACH_GRIT, 0.55)
-		if e.is_empty():
-			break
-		var p0 := start + flat * (rng.randf_range(0.30, 0.72) * dist) + side * rng.randf_range(-0.10, 0.10) + Vector3.UP * 0.04
-		e["p1"] = start + flat * (dist + rng.randf_range(-0.12, 0.10)) + side * rng.randf_range(-0.14, 0.14) + Vector3.UP * rng.randf_range(0.10, 0.30)
-		e["apex"] = rng.randf_range(0.26, 0.34)
-		e["len"] = rng.randf_range(0.11, 0.15)
+	var g_core := dust if (sand or pound) else Color(look["core"])
+	var g_rim := COL_REACH_GRIT if (sand or pound) else Color(look["rim"])
+	var start_fwd := _reach_fwd(start, root, fwd)
+	var lo := clampf((cover - start_fwd) / dist, 0.30, 0.85) if is_finite(start_fwd) else 0.30
+	for j in (3 if follow_up else rng.randi_range(7, 9) - (2 if lo > 0.6 else 0)):
+		var p0 := start + flat * (rng.randf_range(lo, maxf(lo + 0.05, 0.72)) * dist) + side * rng.randf_range(-0.10, 0.10) + Vector3.UP * 0.04
+		var p1 := start + flat * (dist + rng.randf_range(-0.12, 0.10)) + side * rng.randf_range(-0.14, 0.14) + Vector3.UP * rng.randf_range(0.10, 0.30)
 		var flight := rng.randf_range(0.14, 0.20)
-		_launch_reach_mark(e, p0, Vector3.ZERO, 1.0, 1.0, 0.0, flight, rng.randf_range(0.35, 0.70) * flight, 0.0, 0.0, seq)
+		_reach_needle(p0, p1, rng.randf_range(0.26, 0.34), rng.randf_range(0.11, 0.15), flight, rng.randf_range(0.35, 0.70) * flight, g_core, g_rim, 0.55, seq)
+	# a strong sweep / a pound: the shins take a low dented arrival ring (the floor-level hit's own contact)
+	if (bool(opts.get("strong", false)) or pound) and not sand and not follow_up:
+		var B: Dictionary = REACH_BODY.get(str(opts.get("body", "balanced")), REACH_BODY["balanced"])
+		var pa := Vector3(tip.x, fy + 0.27, tip.z) - flat * 0.10
+		var nrm := _clamp_normal_pitch(_ring_normal_for_view(flat, pa, cam_pos), 0.5)
+		_reach_ring(look, {
+			"pos": pa, "nrm": nrm, "r": 0.16 * float(B["k_s"]), "w": float(B["arc_w"]) * float(look["arc_k"]) * 1.1,
+			"a": 0.52, "life": float(B["life"]) * 1.1, "hold": clampf(float(opts.get("hold", 0.0)), 0.0, 0.07),
+			"pop": 0.2, "s0": 0.62, "s1": 1.03, "open": Vector3.UP if pound else Vector3.DOWN, "open_k": 0.08,
+			"dent": 0.75 if bool(opts.get("crumple", false)) else 1.0, "drift": flat * 0.03,
+			"seed": float(posmod(int(opts.get("move_hash", 0)), 61)) + 29.0, "seq": seq,
+		})
 
 
 ## A ring faces its travel direction, but seen exactly side-on it would collapse into a line; tilt it toward the
@@ -2148,7 +2600,7 @@ func _create_reach_entry(idx: int, kind: int) -> Dictionary:
 	return {
 		"node": mi, "mat": smat, "kind": kind, "elapsed": 0.0, "duration": 0.2, "hold": 0.0, "seq": -1,
 		"base_pos": PARK_POS, "drift": Vector3.ZERO, "size0": 0.3, "size1": 0.4, "rise": 0.0, "pop": 0.0,
-		"rot": Basis.IDENTITY, "p1": Vector3.ZERO, "apex": 0.0, "len": 0.06,
+		"rot": Basis.IDENTITY, "p1": Vector3.ZERO, "apex": 0.0, "len": 0.06, "dent": 1.0,
 	}
 
 
