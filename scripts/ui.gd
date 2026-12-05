@@ -599,6 +599,7 @@ var _settings_bgm_btns: Dictionary = {}
 var _settings_bgm_slider: HSlider = null
 var _settings_bgm_val_lbl: Label = null
 var _settings_bgm_mute_btn: Button = null
+var _settings_bgm_power_btn: Button = null
 var _settings_sfx_slider: HSlider = null
 var _settings_sfx_val_lbl: Label = null
 var _settings_sfx_mute_btn: Button = null
@@ -9372,11 +9373,16 @@ func _make_compact_pill_btn(label_txt: String, bg_col: Color) -> Button:
 	UIShonenTheme.style_button_font(btn, 12, false, 0)
 	btn.add_theme_color_override("font_color", UIShonenTheme.COL_IVORY)
 	btn.add_theme_color_override("font_hover_color", Color.WHITE)
-	btn.add_theme_stylebox_override("normal", UIShonenTheme.make_arcade_btn_box(bg_col, "normal", 5, 8, 4, 3))
-	btn.add_theme_stylebox_override("hover", UIShonenTheme.make_arcade_btn_box(bg_col, "hover", 5, 8, 4, 3))
-	btn.add_theme_stylebox_override("pressed", UIShonenTheme.make_arcade_btn_box(bg_col, "pressed", 5, 8, 4, 3))
-	btn.add_theme_stylebox_override("focus", UIShonenTheme.make_arcade_btn_box(bg_col, "focus", 5, 8, 4, 3))
+	_set_compact_pill_color(btn, bg_col)
 	return btn
+
+func _set_compact_pill_color(btn: Button, bg_col: Color) -> void:
+	var c_col := bg_col.to_rgba32()
+	if btn.has_meta("_pill_col") and int(btn.get_meta("_pill_col")) == c_col:
+		return
+	btn.set_meta("_pill_col", c_col)
+	for st in ["normal", "hover", "pressed", "focus"]:
+		btn.add_theme_stylebox_override(st, UIShonenTheme.make_arcade_btn_box(bg_col, st, 5, 8, 4, 3))
 
 func _make_card_btn(label_txt: String, focusable: bool = false) -> Button:
 	var btn := Button.new()
@@ -9664,13 +9670,19 @@ func _build_settings_modal(parent: Control) -> void:
 	bgm_hdr_row.add_child(bgm_sec_lbl)
 
 	_settings_active_bgm_lbl = Label.new()
-	_settings_active_bgm_lbl.text = "▶ 재생 중: 여명의 정원"
+	_settings_active_bgm_lbl.text = "■ BGM 꺼짐"
 	_settings_active_bgm_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_settings_active_bgm_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_settings_active_bgm_lbl.clip_text = true
 	_settings_active_bgm_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	UIShonenTheme.style_bold_label(_settings_active_bgm_lbl, 12, COL_GOLD, 1)
 	bgm_hdr_row.add_child(_settings_active_bgm_lbl)
+
+	# BGM is off by default (8644464): the on/off switch sits right next to the status
+	_settings_bgm_power_btn = _make_compact_pill_btn("▶ BGM 켜기", COL_GREEN)
+	_settings_bgm_power_btn.custom_minimum_size = Vector2(96, 26)
+	_settings_bgm_power_btn.pressed.connect(_toggle_settings_bgm_muted)
+	bgm_hdr_row.add_child(_settings_bgm_power_btn)
 
 	_settings_bgm_btns.clear()
 	var auto_btn := _make_card_btn("★ 자동 (상황별 테마 전환 — 로비·대전·결전 자동 매칭)", true)
@@ -9744,7 +9756,7 @@ func _build_settings_modal(parent: Control) -> void:
 		if _main and _main.bgm:
 			_main.bgm.set_bgm_volume_linear(v / 100.0, true)
 		if _settings_bgm_val_lbl:
-			_settings_bgm_val_lbl.text = "%d%%" % int(round(v))
+			_settings_bgm_val_lbl.text = _settings_vol_text(int(round(v)), _main != null and _main.bgm != null and _main.bgm.is_muted())
 	)
 	bgm_vol_row.add_child(_settings_bgm_slider)
 
@@ -9755,13 +9767,9 @@ func _build_settings_modal(parent: Control) -> void:
 	UIShonenTheme.style_bold_label(_settings_bgm_val_lbl, 12, COL_CYAN, 1)
 	bgm_vol_row.add_child(_settings_bgm_val_lbl)
 
-	_settings_bgm_mute_btn = _make_compact_pill_btn("켜짐", COL_GREEN)
+	_settings_bgm_mute_btn = _make_compact_pill_btn("▶ 켜기", COL_GREEN)
 	_settings_bgm_mute_btn.custom_minimum_size = Vector2(74, 26)
-	_settings_bgm_mute_btn.pressed.connect(func() -> void:
-		if _main and _main.bgm:
-			_main.bgm.set_muted(not _main.bgm.is_muted(), true)
-		_refresh_settings_modal()
-	)
+	_settings_bgm_mute_btn.pressed.connect(_toggle_settings_bgm_muted)
 	bgm_vol_row.add_child(_settings_bgm_mute_btn)
 
 	var sfx_vol_row := HBoxContainer.new()
@@ -9786,7 +9794,7 @@ func _build_settings_modal(parent: Control) -> void:
 		if _main and _main.bgm:
 			_main.bgm.set_sfx_volume_linear(v / 100.0, true)
 		if _settings_sfx_val_lbl:
-			_settings_sfx_val_lbl.text = "%d%%" % int(round(v))
+			_settings_sfx_val_lbl.text = _settings_vol_text(int(round(v)), _main != null and _main.bgm != null and _main.bgm.is_sfx_muted())
 	)
 	sfx_vol_row.add_child(_settings_sfx_slider)
 
@@ -9797,7 +9805,7 @@ func _build_settings_modal(parent: Control) -> void:
 	UIShonenTheme.style_bold_label(_settings_sfx_val_lbl, 12, COL_GOLD, 1)
 	sfx_vol_row.add_child(_settings_sfx_val_lbl)
 
-	_settings_sfx_mute_btn = _make_compact_pill_btn("켜짐", COL_GREEN)
+	_settings_sfx_mute_btn = _make_compact_pill_btn("■ 끄기", COL_GREEN)
 	_settings_sfx_mute_btn.custom_minimum_size = Vector2(74, 26)
 	_settings_sfx_mute_btn.pressed.connect(func() -> void:
 		if _main and _main.bgm:
@@ -9872,33 +9880,41 @@ func _refresh_settings_modal() -> void:
 				break
 	var act_title := str(act_entry.get("title", "여명의 정원"))
 	var act_mood := str(act_entry.get("mood", "서정"))
+	var mode_tag := " [자동]" if sel_id == "auto" else " [고정]"
 	if _settings_active_bgm_lbl:
-		_settings_active_bgm_lbl.text = "▶ 재생 중: %s (%s)%s" % [
-			act_title,
-			act_mood,
-			" [자동]" if sel_id == "auto" else " [고정]",
-		]
+		# Muted (the default since 8644464): never claim playback; name what plays once turned on
+		if bgm_muted:
+			_settings_active_bgm_lbl.text = "■ BGM 꺼짐 · 켜면: %s%s" % [act_title, mode_tag]
+		else:
+			_settings_active_bgm_lbl.text = "▶ 재생 중: %s (%s)%s" % [act_title, act_mood, mode_tag]
+		_settings_active_bgm_lbl.add_theme_color_override("font_color", COL_SUBTEXT if bgm_muted else COL_GOLD)
+	var off_col := Color(0.32, 0.22, 0.26)
+	if _settings_bgm_power_btn:
+		_settings_bgm_power_btn.text = "▶ BGM 켜기" if bgm_muted else "■ BGM 끄기"
+		_set_compact_pill_color(_settings_bgm_power_btn, COL_GREEN if bgm_muted else off_col)
 
 	for bid in _settings_bgm_btns.keys():
 		var bid_str: String = str(bid)
 		var btn: Button = _settings_bgm_btns[bid]
 		var is_sel: bool = (bid_str == sel_id)
-		var is_playing: bool = (bid_str != "auto" and bid_str == act_id)
+		var is_playing: bool = (not bgm_muted and bid_str != "auto" and bid_str == act_id)
 		var col := COL_GOLD if bid_str == "auto" else (COL_CYAN if is_playing else COL_ORANGE)
 		_set_card_btn_active(btn, is_sel, col, is_playing)
 
 	if _settings_bgm_slider:
 		_settings_bgm_slider.value = float(bgm_vol)
 	if _settings_bgm_val_lbl:
-		_settings_bgm_val_lbl.text = "MUTE" if bgm_muted else ("%d%%" % bgm_vol)
+		_settings_bgm_val_lbl.text = _settings_vol_text(bgm_vol, bgm_muted)
 	if _settings_bgm_mute_btn:
-		_settings_bgm_mute_btn.text = "음소거됨" if bgm_muted else "BGM 켜짐"
+		_settings_bgm_mute_btn.text = "▶ 켜기" if bgm_muted else "■ 끄기"
+		_set_compact_pill_color(_settings_bgm_mute_btn, COL_GREEN if bgm_muted else off_col)
 	if _settings_sfx_slider:
 		_settings_sfx_slider.value = float(sfx_vol)
 	if _settings_sfx_val_lbl:
-		_settings_sfx_val_lbl.text = "MUTE" if sfx_muted else ("%d%%" % sfx_vol)
+		_settings_sfx_val_lbl.text = _settings_vol_text(sfx_vol, sfx_muted)
 	if _settings_sfx_mute_btn:
-		_settings_sfx_mute_btn.text = "음소거됨" if sfx_muted else "SFX 켜짐"
+		_settings_sfx_mute_btn.text = "▶ 켜기" if sfx_muted else "■ 끄기"
+		_set_compact_pill_color(_settings_sfx_mute_btn, COL_GREEN if sfx_muted else off_col)
 
 	var dyn_cam := _is_dynamic_camera_tracking_enabled()
 	if _settings_cam_dyn_btn:
@@ -9912,6 +9928,14 @@ func _refresh_settings_modal() -> void:
 			"52° 클래식 쿼터뷰 고정 시야 · 전통 아케이드 거리감 유지"
 		)
 	_settings_syncing = false
+
+func _settings_vol_text(vol_pct: int, muted: bool) -> String:
+	return "꺼짐" if muted else ("%d%%" % vol_pct)
+
+func _toggle_settings_bgm_muted() -> void:
+	if _main and _main.bgm:
+		_main.bgm.set_muted(not _main.bgm.is_muted(), true)
+	_refresh_settings_modal()
 
 func _on_bgm_selection_changed(_selected_bgm_id: String, _active_bgm_id: String) -> void:
 	if _settings_overlay != null and _settings_overlay.visible:

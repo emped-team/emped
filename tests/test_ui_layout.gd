@@ -252,6 +252,15 @@ func _run() -> void:
 		if main.hud._settings_overlay == null or not main.hud._settings_overlay.visible or main.hud._settings_bgm_btns.size() != 5:
 			failed += 1
 			printerr("[SETTINGS MODAL] Not visible or missing BGM buttons at %s (btns=%d)" % [str(sz), main.hud._settings_bgm_btns.size()])
+		# BGM is off by default: the header must match the real mute state and the on/off switch must be visible
+		var bgm_hdr: String = main.hud._settings_active_bgm_lbl.text
+		var bgm_pwr: Button = main.hud._settings_bgm_power_btn
+		var bgm_off: bool = main.bgm.is_muted()
+		var hdr_ok := (bgm_hdr.contains("꺼짐") and not bgm_hdr.contains("재생 중")) if bgm_off else bgm_hdr.contains("재생 중")
+		var pwr_ok := bgm_pwr != null and bgm_pwr.is_visible_in_tree() and bgm_pwr.text.contains("켜기" if bgm_off else "끄기")
+		if not hdr_ok or not pwr_ok:
+			failed += 1
+			printerr("[SETTINGS BGM STATE] muted=%s header='%s' power='%s' at %s" % [str(bgm_off), bgm_hdr, bgm_pwr.text if bgm_pwr != null else "<none>", str(sz)])
 		failed += _check_visible_controls(main.hud, screen, "SettingsModal@%s" % str(sz))
 		checked += 1
 		main.hud.close_all_modals()
