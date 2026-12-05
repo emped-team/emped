@@ -6,7 +6,8 @@ extends SceneTree
 # 같이 확인: HQ '보스전'·대기방 챌린지가 지난 캠페인을 다시 열지 않는지, 캠페인 '재도전'이 시작 스테이지로 돌아가는지,
 # 챌린지 스테이지 고정은 직접 고른 경우만(재도전도 R과 같은 아레나), 대기방 챌린지 문구가 실제로 열리는 것과 같은지,
 # 로비 빠른 시작이 대기방에서 고른 스테이지·스톡·아이템을 쓰는지, 메뉴가 열린 채 PvE 버프 창이 떠도 멈추지 않는지,
-# 대기방 체형 버튼이 독처럼 교체 가능할 때만 바꾸는지, 그리고 가짜 네트(방장+게스트)로 온라인 방장 시작 경로 전부
+# 대기방 체형 버튼이 경기 중에는 독처럼 교체 가능할 때만 바꾸되 경기가 끝났거나 탈락한 뒤에는 바꾸는지,
+# 무한의 탑·보스 레이드·캠페인 대기방 문구와 스테이지 카드 표시, 그리고 가짜 네트(방장+게스트)로 온라인 방장 시작 경로 전부
 # (전투 시작·R·다시 하기·로비/HQ 빠른 시작)가 대기방 초안을 쓰고 경기 끝 방송이 게스트 초안을 낡은 스테이지로 덮지 않는지.
 # 실행: godot --headless --rendering-method gl_compatibility --path <emped> -s tests/verify_room_live_rules.gd
 
@@ -97,6 +98,17 @@ func _press_restart(main: MainGame) -> void:
 	ev.action = "restart"
 	ev.pressed = true
 	main._unhandled_input(ev)
+
+
+# 대기방에서 켜진(선택 표시된) 스테이지 카드 id 목록. _set_card_btn_active 가 남기는 _c_flags 의 2번째 비트.
+func _lit_stage_cards(hud) -> Array:
+	var lit: Array = []
+	for st_id in hud._room_stage_btns.keys():
+		var b: Button = hud._room_stage_btns[st_id]
+		if b.has_meta("_c_flags") and (int(b.get_meta("_c_flags")) & 2) != 0:
+			lit.append(int(st_id))
+	lit.sort()
+	return lit
 
 
 func _last_sent(fake: Node, t: String, k: String = "") -> Dictionary:
@@ -440,6 +452,7 @@ func _run() -> void:
 	hud._room_stage_btns[CLOSED].pressed.emit()
 	summary = hud._room_summary_lbl.text
 	_assert(summary.contains(hud._short_stage_name(CLOSED)), "room_challenge_summary_shows_picked_arena", summary)
+	_assert(_lit_stage_cards(hud) == [int(CLOSED)], "room_challenge_picked_stage_card_lit", "lit=%s" % str(_lit_stage_cards(hud)))
 	hud._net_start_btn.pressed.emit()
 	await _frames(3)
 	_assert(main._pve_stage_override == CLOSED and main.selected_stage == CLOSED, "room_challenge_stage_pick_pins_waves",
@@ -471,6 +484,7 @@ func _run() -> void:
 			"mid_campaign_room_summary_names_the_campaign", summary)
 		_assert(str(hud._room_title_lbl.text).begins_with("[챌린지 캠페인]") and str(hud._room_right_team_hdr.text).contains("STAGE"),
 			"mid_campaign_room_title_and_header", "%s / %s" % [hud._room_title_lbl.text, hud._room_right_team_hdr.text])
+		_assert(_lit_stage_cards(hud).is_empty(), "unpinned_campaign_room_lights_no_stage_card", "lit=%s" % str(_lit_stage_cards(hud)))
 		hud._room_stock_btns[5].pressed.emit()  # 규칙만 바꾸고 모드는 그대로
 		hud._net_start_btn.pressed.emit()
 		await _frames(3)
@@ -487,6 +501,43 @@ func _run() -> void:
 		await _frames(3)
 		_assert(not main.pve.is_challenge_campaign_mode() and main.pve.active_mode == PveManager.PveMode.STORY_CHALLENGE,
 			"challenge_card_press_starts_story_chapter", "mode=%d run=%s" % [main.pve.active_mode, main.pve.active_run_id])
+
+	# ------------------------------------------------------------------
+	# 12b. 무한의 탑·보스 레이드 도중 대기방: 제목·요약이 1:1 듀얼이 아니라 실제로 다시 열리는 탑·레이드
+	# ------------------------------------------------------------------
+	hud.close_all_modals()
+	main.start_endless_tower(1)
+	await _frames(3)
+	hud.toggle_waiting_room()
+	await _frames(2)
+	summary = hud._room_summary_lbl.text
+	_assert(str(hud._room_title_lbl.text).begins_with("[무한의 탑]") and summary.begins_with("무한의 탑") and summary.contains("층별 아레나"),
+		"tower_room_title_and_summary_truthful", "%s / %s" % [hud._room_title_lbl.text, summary])
+	_assert(_lit_stage_cards(hud).is_empty(), "tower_room_lights_no_stage_card", "lit=%s" % str(_lit_stage_cards(hud)))
+	hud._net_start_btn.pressed.emit()
+	await _frames(3)
+	_assert(main.current_mode == MainGame.GameMode.TOWER and main.pve.active_mode == PveManager.PveMode.ENDLESS_TOWER,
+		"tower_room_start_restarts_tower", "mode=%d pve=%d" % [main.current_mode, main.pve.active_mode])
+	var raids: Array = PveManager.get_boss_raid_presets()
+	_assert(not raids.is_empty(), "raid_presets_exist")
+	if not raids.is_empty():
+		var raid0: Dictionary = raids[0]
+		var raid_boss := str((raid0.get("boss_config", {}) as Dictionary).get("name", ""))
+		var raid_stage := MainGame.stage_from_any(str(raid0.get("stage", "")))
+		hud.close_all_modals()
+		main.start_boss_raid(str(raid0.get("id", "")))
+		await _frames(3)
+		hud.toggle_waiting_room()
+		await _frames(2)
+		summary = hud._room_summary_lbl.text
+		_assert(str(hud._room_title_lbl.text).begins_with("[보스 레이드]") and str(hud._room_title_lbl.text).contains(raid_boss)
+			and summary.begins_with("보스 레이드") and summary.contains(hud._short_stage_name(raid_stage)),
+			"raid_room_title_and_summary_truthful", "%s / %s / boss=%s" % [hud._room_title_lbl.text, summary, raid_boss])
+		_assert(_lit_stage_cards(hud) == [int(raid_stage)], "raid_room_lights_raid_arena", "lit=%s want=%d" % [str(_lit_stage_cards(hud)), raid_stage])
+		hud._net_start_btn.pressed.emit()
+		await _frames(3)
+		_assert(main.current_mode == MainGame.GameMode.RAID and main.pve.active_mode == PveManager.PveMode.BOSS_RAID,
+			"raid_room_start_restarts_raid", "mode=%d pve=%d" % [main.current_mode, main.pve.active_mode])
 
 	# ------------------------------------------------------------------
 	# 13. 대기방에서 고른 스테이지·스톡·아이템 → 로비로 → 로비 '바로 대전'/'연습장 입장': 고른 값으로 시작(모드는 버튼)
@@ -557,7 +608,7 @@ func _run() -> void:
 		"modal=%s hud=%s menu_open=%s input_blocked=%s wave=%d/%d" % [str(hud._has_any_modal_open()), str(hud._hud_layer.visible), str(main._menu_open), str(main.player.input_blocked), main.pve.current_wave, wave_before + 1])
 
 	# ------------------------------------------------------------------
-	# 15. 대기방 '3체형' 버튼은 하단 독처럼 can_swap_loadout() 일 때만 체형을 바꾼다
+	# 15. 대기방 '3체형' 버튼은 경기에 나와 있으면 하단 독처럼 can_swap_loadout() 일 때만 체형을 바꾼다
 	# ------------------------------------------------------------------
 	await _start_offline(main, DUEL)
 	hud.toggle_waiting_room()
@@ -583,6 +634,123 @@ func _run() -> void:
 			hud._room_squad_btns[orig_slot].pressed.emit()
 	hud.close_all_modals()
 	await _frames(2)
+
+	# 15b. 경기 도중 공격·피격으로 막힐 때는 그 이유를, 부활 대기로 막힐 때는 부활 대기라고 알려 준다
+	if other_slot >= 0:
+		await _start_offline(main, DUEL)
+		hud.toggle_waiting_room()
+		await _frames(2)
+		main.player.state = FighterBase.State.STUNNED
+		hud._lobby_toast_lbl.text = ""
+		hud._room_squad_btns[other_slot].pressed.emit()
+		_assert(main.player.body_morph_id == body0 and str(hud._lobby_toast_lbl.text).contains("공격·피격"),
+			"stunned_refusal_toast_says_attack_or_hit", "body=%s toast=%s" % [main.player.body_morph_id, hud._lobby_toast_lbl.text])
+		main.player.state = FighterBase.State.IDLE
+		hud.close_all_modals()
+		await _frames(2)
+		# 스톡이 남은 KO → 부활 타이머 동안은 막되 '공격·피격'이라고 하지 않는다. 다시 나오면 바뀐다.
+		main.player.stocks = 3
+		main.player._trigger_death("K.O.!")
+		_assert(main.player.is_dead_or_respawning and main.player.stocks == 2 and not main._match_over, "mid_respawn_setup",
+			"dead=%s stocks=%d over=%s" % [str(main.player.is_dead_or_respawning), main.player.stocks, str(main._match_over)])
+		hud.toggle_waiting_room()
+		await _frames(2)
+		hud._lobby_toast_lbl.text = ""
+		hud._room_squad_btns[other_slot].pressed.emit()
+		var mr_toast := str(hud._lobby_toast_lbl.text)
+		_assert(main.player.body_morph_id == body0 and mr_toast.contains("부활") and not mr_toast.contains("공격·피격"),
+			"mid_respawn_refusal_toast_is_honest", "body=%s toast=%s" % [main.player.body_morph_id, mr_toast])
+		var respawned: bool = await _wait_until(func() -> bool: return not main.player.is_dead_or_respawning, 4000)
+		await _phys(2)
+		main.player.state = FighterBase.State.IDLE
+		hud._room_squad_btns[other_slot].pressed.emit()
+		_assert(respawned and main.player.body_morph_id == str(bm.get_body_id_by_slot(other_slot)), "room_body_slot_swaps_after_respawn",
+			"respawned=%s body=%s" % [str(respawned), main.player.body_morph_id])
+		var back_slot: int = bm.BODY_ORDER.find(body0)
+		if back_slot >= 0:
+			hud._room_squad_btns[back_slot].pressed.emit()
+		hud.close_all_modals()
+		await _frames(2)
+
+	# 15c. 마지막 스톡을 잃고 진 뒤(DEAD 그대로, 결과 화면) '대전 대기방' → 다음 경기용 체형·무기를 바꿀 수 있어야 한다
+	if other_slot >= 0:
+		await _start_offline(main, DUEL)
+		main.player.stocks = 1
+		main.player._trigger_death("K.O.!")
+		var res_shown: bool = await _wait_until(func() -> bool: return hud._result_btn_row.visible, 5000)
+		_assert(res_shown and main._match_over and main.player.is_dead_or_respawning and main.player.stocks == 0
+			and not main.player.can_swap_loadout(), "duel_lost_result_row_with_dead_player",
+			"row=%s over=%s dead=%s stocks=%d" % [str(res_shown), str(main._match_over), str(main.player.is_dead_or_respawning), main.player.stocks])
+		var res_room_btn := _find_btn(hud._result_btn_row, "대전 대기방")
+		_assert(res_room_btn != null, "result_row_room_button_found")
+		if res_room_btn:
+			res_room_btn.pressed.emit()
+		await _frames(2)
+		_assert(hud._room_overlay.visible, "room_open_from_result_row")
+		hud._lobby_toast_lbl.text = ""
+		hud._room_squad_btns[other_slot].pressed.emit()
+		_assert(main.player.body_morph_id == str(bm.get_body_id_by_slot(other_slot)) and not str(hud._lobby_toast_lbl.text).contains("바꿀 수 없습니다"),
+			"room_body_slot_swaps_after_lost_match", "body=%s toast=%s" % [main.player.body_morph_id, hud._lobby_toast_lbl.text])
+		var gear_row: Node = hud._room_quick_acc_lbl.get_parent()
+		var wep_next := _find_btn(gear_row, "▶")
+		_assert(wep_next != null, "room_weapon_next_arrow_found")
+		var wep0: String = main.player.body_weapon_id
+		if wep_next:
+			wep_next.pressed.emit()
+		_assert(main.player.body_weapon_id != wep0, "room_weapon_arrow_swaps_after_lost_match",
+			"weapon=%s before=%s" % [main.player.body_weapon_id, wep0])
+		var wep_prev := _find_btn(gear_row, "◀")
+		if wep_prev:
+			wep_prev.pressed.emit()
+		var back_slot2: int = bm.BODY_ORDER.find(body0)
+		if back_slot2 >= 0:
+			hud._room_squad_btns[back_slot2].pressed.emit()
+		_assert(main.player.body_morph_id == body0 and main.player.body_weapon_id == wep0, "room_gear_restored_after_lost_match",
+			"body=%s weapon=%s" % [main.player.body_morph_id, main.player.body_weapon_id])
+		hud.close_all_modals()
+		await _frames(2)
+
+	# 15d. 스토리 챕터에서 져서 PvE 결과가 뜬 뒤 대기방 → 체형 교체 가능
+	if other_slot >= 0:
+		hud.close_all_modals()
+		main.start_story_chapter("ch1_pirate_raid", -1)
+		await _frames(3)
+		main.player.stocks = 1
+		main.player._trigger_death("K.O.!")
+		var pve_res_shown: bool = await _wait_until(func() -> bool: return hud._pve_result_overlay.visible, 6000)
+		_assert(pve_res_shown and main._match_over and main.player.is_dead_or_respawning, "story_lost_pve_result_shown",
+			"result=%s over=%s" % [str(pve_res_shown), str(main._match_over)])
+		hud.toggle_waiting_room()
+		await _frames(2)
+		_assert(hud._room_overlay.visible, "room_open_after_story_lost")
+		hud._room_squad_btns[other_slot].pressed.emit()
+		_assert(main.player.body_morph_id == str(bm.get_body_id_by_slot(other_slot)), "room_body_slot_swaps_after_story_lost",
+			"body=%s" % main.player.body_morph_id)
+		var back_slot3: int = bm.BODY_ORDER.find(body0)
+		if back_slot3 >= 0:
+			hud._room_squad_btns[back_slot3].pressed.emit()
+		hud.close_all_modals()
+		await _frames(2)
+
+	# 15e. 2:2 팀전에서 혼자 먼저 탈락(스톡 0, 팀원이 남아 경기는 계속) → 대기방에서 다음 경기용 체형 교체 가능
+	#      (온라인 게스트가 난투에서 먼저 탈락해 방장의 다음 시작을 기다리는 경우와 같은 상태: DEAD + 스톡 0 + 경기 진행 중)
+	if other_slot >= 0:
+		await _start_offline(main, TEAM)
+		main.player.stocks = 1
+		main.player._trigger_death("K.O.!")
+		await _frames(2)
+		_assert(not main._match_over and main.player.is_dead_or_respawning and main.player.stocks == 0, "team_player_eliminated_match_continues",
+			"over=%s dead=%s stocks=%d" % [str(main._match_over), str(main.player.is_dead_or_respawning), main.player.stocks])
+		hud.toggle_waiting_room()
+		await _frames(2)
+		hud._room_squad_btns[other_slot].pressed.emit()
+		_assert(main.player.body_morph_id == str(bm.get_body_id_by_slot(other_slot)), "room_body_slot_swaps_when_eliminated_in_running_team_match",
+			"body=%s" % main.player.body_morph_id)
+		var back_slot4: int = bm.BODY_ORDER.find(body0)
+		if back_slot4 >= 0:
+			hud._room_squad_btns[back_slot4].pressed.emit()
+		hud.close_all_modals()
+		await _frames(2)
 
 	# ------------------------------------------------------------------
 	# 16. 가짜 네트(방장 + 게스트 1명): 온라인 방장 시작 경로 전부가 대기방 초안(=게스트에게 방송된 방 설정)을 쓴다

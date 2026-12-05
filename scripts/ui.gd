@@ -1019,6 +1019,9 @@ func _quick_start_mode(mode: MainGame.GameMode) -> void:
 # 챌린지 초안에서 실제로 쓰일 아레나: 스테이지 카드를 직접 눌렀으면 그 아레나(모든 웨이브 고정),
 # 아니면 챕터·캠페인 스테이지 원래 아레나.
 func _room_draft_effective_stage() -> ArenaBuilder.StageId:
+	if _room_draft_mode == MainGame.GameMode.RAID:
+		# 보스 레이드는 레이드 아레나에서만 열린다(스테이지 카드 값은 다른 모드를 고를 때 쓰인다)
+		return MainGame.stage_from_any(str(_room_raid_preset().get("stage", "")), _room_draft_stage)
 	if _room_draft_mode != MainGame.GameMode.CHALLENGE or _room_draft_touched.has("stage"):
 		return _room_draft_stage
 	var wave: Dictionary = {}
@@ -1027,6 +1030,20 @@ func _room_draft_effective_stage() -> ArenaBuilder.StageId:
 	else:
 		wave = PveManager.get_chapter_wave(_room_draft_story_chapter_id(), 1)
 	return MainGame.stage_from_any(str(wave.get("stage", "")), _room_draft_stage)
+
+# 한 아레나로 정해지지 않는 초안: 무한의 탑(층별), 스테이지를 직접 고르지 않은 챌린지 캠페인(스테이지별).
+# 이때는 스테이지 카드를 켜지 않는다(켜진 카드는 고정된 아레나로 읽힌다).
+func _room_draft_arena_varies() -> bool:
+	if _room_draft_mode == MainGame.GameMode.TOWER:
+		return true
+	return _room_draft_mode == MainGame.GameMode.CHALLENGE and _room_draft_campaign_id != "" and not _room_draft_touched.has("stage")
+
+func _room_raid_preset() -> Dictionary:
+	return PveManager.get_boss_raid_preset(_main.selected_pve_raid_id) if _main != null else {}
+
+func _room_raid_boss_name() -> String:
+	var bname := str((_room_raid_preset().get("boss_config", {}) as Dictionary).get("name", "")).strip_edges()
+	return bname if bname != "" else "거대 보스"
 
 func _room_draft_story_chapter_id() -> String:
 	if _room_draft_chapter_id != "":
@@ -1066,6 +1083,10 @@ func _room_title_text() -> String:
 	match _room_draft_mode:
 		MainGame.GameMode.CHALLENGE:
 			return str(_room_challenge_labels()["title"])
+		MainGame.GameMode.TOWER:
+			return "[무한의 탑] 1층부터 · 층별 아레나"
+		MainGame.GameMode.RAID:
+			return "[보스 레이드] %s · %s" % [_room_raid_boss_name(), st_name]
 		MainGame.GameMode.HQ_TRAINING:
 			return "[연습장] 자유 훈련 · %s" % st_name
 		MainGame.GameMode.TEAM_2V2:
@@ -4387,15 +4408,22 @@ func _cycle_player_accessory(step: int) -> void:
 	_refresh_hud()
 	_refresh_room_overlay()
 
-# 대기방 '3체형 · 무기' 줄은 뒤에서 계속 도는 경기의 파이터를 바로 바꾼다. 하단 독처럼 can_swap_loadout()
-# (공격·피격·다운·리스폰 중이 아님)일 때만 바꾸고, 막히면 이유를 알려 준다.
+# 대기방 '3체형 · 무기' 줄은 뒤에서 계속 도는 경기의 파이터를 바로 바꾼다. 경기에 아직 나와 있으면 하단 독처럼
+# can_swap_loadout()(공격·피격·다운·부활 대기 중이 아님)일 때만 바꾸고, 막히면 실제 이유를 알려 준다.
+# 경기가 끝났거나(결과 화면) 마지막 스톡까지 잃고 탈락해 다음 경기를 기다리는 중이면 다음 경기 준비라 그대로 바꾼다.
 func _room_gear_swap_allowed() -> bool:
 	if not is_instance_valid(_player):
 		return false
-	if not _player.can_swap_loadout():
+	if _player.can_swap_loadout():
+		return true
+	var out_of_round := _player.is_dead_or_respawning and _player.stocks <= 0
+	if out_of_round or (_main != null and _main._match_over):
+		return true
+	if _player.is_dead_or_respawning:
+		show_lobby_toast("부활 대기 중에는 체형·무기를 바꿀 수 없습니다. 다시 나온 뒤에 눌러 주세요.", 2.4)
+	else:
 		show_lobby_toast("공격·피격 중에는 체형·무기를 바꿀 수 없습니다. 잠시 후 다시 눌러 주세요.", 2.4)
-		return false
-	return true
+	return false
 
 func _cycle_player_weapon(step: int) -> void:
 	if not is_instance_valid(_player):
@@ -7032,12 +7060,13 @@ func _refresh_room_overlay() -> void:
 	_room_dirty = false
 	# 챌린지에서 스테이지를 직접 고르지 않았으면 챕터·캠페인 원래 아레나로 진행하므로 그 아레나를 보여 준다
 	var shown_stage := _room_draft_effective_stage()
+	var arena_varies := _room_draft_arena_varies()  # 층별·스테이지별 아레나면 어떤 스테이지 카드도 켜지 않는다
 	for m_id in _room_mode_btns.keys():
 		_set_card_btn_active(_room_mode_btns[m_id], m_id == _room_draft_mode, COL_CYAN)
 	for st_id in _room_stage_btns.keys():
 		var s_btn: Button = _room_stage_btns[st_id]
 		var st_col := COL_CYAN if st_id == ArenaBuilder.StageId.CLOSED_ARENA else COL_GOLD
-		_set_card_btn_active(s_btn, st_id == shown_stage, st_col)
+		_set_card_btn_active(s_btn, st_id == shown_stage and not arena_varies, st_col)
 		for sb_name in ["normal", "hover", "pressed", "focus"]:
 			var sb := s_btn.get_theme_stylebox(sb_name)
 			if sb is StyleBoxFlat:
@@ -7084,6 +7113,12 @@ func _refresh_room_overlay() -> void:
 		elif _room_draft_mode == MainGame.GameMode.CHALLENGE:
 			_room_left_team_hdr.text = "◆ 도전자"
 			_room_right_team_hdr.text = str(chal_lbls.get("boss_hdr", "◆ 보스"))
+		elif _room_draft_mode == MainGame.GameMode.TOWER:
+			_room_left_team_hdr.text = "◆ 도전자"
+			_room_right_team_hdr.text = "◆ 층별 상대 · 5층마다 보스"
+		elif _room_draft_mode == MainGame.GameMode.RAID:
+			_room_left_team_hdr.text = "◆ 도전자"
+			_room_right_team_hdr.text = "◆ 레이드 보스"
 		else:
 			_room_left_team_hdr.text = "◆ 1P · 2P 포디움"
 			_room_right_team_hdr.text = "◆ 3P · 4P 포디움"
@@ -7098,11 +7133,16 @@ func _refresh_room_overlay() -> void:
 			roster_desc = "2:2 팀전 — BLUE vs RED 협동전!"
 		MainGame.GameMode.CHALLENGE:
 			roster_desc = str(chal_lbls.get("desc", "스토리 챕터"))
+		MainGame.GameMode.TOWER:
+			roster_desc = "무한의 탑 — 1층부터 다시 오르기 (5층마다 보스)"
+		MainGame.GameMode.RAID:
+			roster_desc = "보스 레이드 — %s 거대 보스전" % _room_raid_boss_name()
 		MainGame.GameMode.HQ_TRAINING:
 			roster_desc = "연습장 — 무한 MP & 3체형 콤보 연습!"
 	var stage_desc := _short_stage_name(shown_stage)
-	if _room_draft_mode == MainGame.GameMode.CHALLENGE and _room_draft_campaign_id != "" and not _room_draft_touched.has("stage"):
-		stage_desc = "스테이지별 아레나"  # 캠페인은 스테이지마다 아레나가 다르다
+	if arena_varies:
+		# 무한의 탑은 층마다, 캠페인은 스테이지마다 아레나가 다르다
+		stage_desc = "층별 아레나" if _room_draft_mode == MainGame.GameMode.TOWER else "스테이지별 아레나"
 	_room_summary_lbl.text = "%s  |  %s  |  %d스톡  |  아이템 %s" % [roster_desc, stage_desc, _room_draft_stocks, "ON" if _room_draft_items else "OFF"]
 
 	var my_style_id := _player.style_id if is_instance_valid(_player) else CharacterStyleData.StyleId.BRAWLER
