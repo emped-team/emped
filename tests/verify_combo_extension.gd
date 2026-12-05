@@ -2,7 +2,7 @@ extends SceneTree
 
 # ==============================================================================
 # EMPED Combo Extension, Defender Agency (VV Escape) & 3-Way Scaling QA Suite
-# Implements TC-01 .. TC-14 + TC-03F Static Restraint Audit from
+# Implements TC-01 .. TC-14 + TC-03F Static Restraint Audit + TC-05W live wall-splat gate from
 # docs/combat/VERIFY_COMBO_EXTENSION_SPEC.md
 # ==============================================================================
 
@@ -101,6 +101,47 @@ func _reset_pair(p: PlayerFighter, e: EnemyAIFighter, bm_p: String, wep_p: Strin
 	p.mp = 0.0
 	e.mp = 0.0
 	await _step(5)
+
+# Balanced DC -> X (jw_bal_blowback) toward a test wall placed `gap` m beyond the victim.
+# Records whether the blowback landed, the victim's flat knockback, the first frame the victim
+# touched the wall (and its knockback right then), and whether a wall splat happened.
+func _tc05w_blowback_into_wall(p: PlayerFighter, e: EnemyAIFighter, wall: StaticBody3D, gap: float = 1.3) -> Dictionary:
+	wall.global_position = Vector3(e.global_position.x + gap, 2.0, 0.0)
+	await _step(1)
+	await _tap(KEY_RIGHT, 2)
+	await _step(2)
+	_key(KEY_RIGHT, true)
+	await _step(2)
+	await _tap(KEY_C, 2)
+	_key(KEY_RIGHT, false)
+	await _step(18)
+	var r := {
+		"kind_before": e._victim_combo_ext_kind, "bb_landed": false, "seq_delta": 0, "max_kb": 0.0,
+		"contact": false, "contact_kb": 0.0, "kind_at_contact": "", "splat": false, "kind_at_splat": "",
+	}
+	var seq0 := e.hit_reaction_seq
+	await _tap(KEY_X, 2)
+	var prev_kb := 0.0
+	for _f in 60:
+		await _step(1)
+		if p.state == FighterBase.State.ATTACK and str(p._active_move.get("id", "")) == "jw_bal_blowback" and p._attack_landed_this_move:
+			r["bb_landed"] = true
+		var kb_now := Vector2(e.knockback_vel.x, e.knockback_vel.z).length()
+		if bool(r["bb_landed"]):
+			r["max_kb"] = maxf(float(r["max_kb"]), kb_now)
+		if not bool(r["splat"]) and (e._victim_combo_ext_kind == "wall_splat" or e._wall_splat_stick_timer > 0.0):
+			r["splat"] = true
+			r["kind_at_splat"] = e._victim_combo_ext_kind
+		if bool(r["bb_landed"]) and not bool(r["contact"]):
+			for i in e.get_slide_collision_count():
+				if e.get_slide_collision(i).get_collider() == wall:
+					r["contact"] = true
+					r["contact_kb"] = maxf(prev_kb, kb_now)
+					r["kind_at_contact"] = e._victim_combo_ext_kind
+					break
+		prev_kb = kb_now
+	r["seq_delta"] = e.hit_reaction_seq - seq0
+	return r
 
 func _run() -> void:
 	# ==========================================================================
@@ -381,11 +422,11 @@ func _run() -> void:
 	_assert(no_bounce_on_gb and ccx_bounced_after_gb, "TC-04: Balanced D-Hold guard break does NOT bounce; C->C->X consumes bound afterward", "no_b_gb=%s ccx_after=%s" % [str(no_bounce_on_gb), str(ccx_bounced_after_gb)])
 
 	# ==========================================================================
-	# TC-05: HEAVY X1 GROUND-BOUND + X2 GROUND-CRUSH KNOCKDOWN (NO WALL-SPLAT) & 1-EXTENSION GATE
+	# TC-05: HEAVY X1 GROUND-BOUND + X2 GROUND-CRUSH KNOCKDOWN (NO WALL-SPLAT)
 	#   Jungwon kit (d7be20d) turned Heavy X2 into "대지 분쇄 땅찍기 (묵직 약넉백 · OTG 추가타)":
 	#   causes_knockdown + otg_capable, and removed its "can_wall_splat": true. So standalone X2
-	#   into a wall now knocks down without a wall splat, and X1 (bound) -> X2 must still never
-	#   spend a second extension on a wall splat.
+	#   into a wall now knocks down without a wall splat. The 1-extension wall gate itself is
+	#   driven live in TC-05W (X2 is too slow to reach the wall-splat speed any more).
 	# ==========================================================================
 	await _reset_pair(p, e, BODY_MORPH.BODY_HEAVY, BODY_MORPH.WEAPON_BARE, 1.45)
 	await _tap(KEY_X, 2)
@@ -437,23 +478,64 @@ func _run() -> void:
 		and bool(x2_cfg.get("otg_capable", false))
 		and not bool(x2_cfg.get("causes_bounce", false))
 	)
+	_assert(heavy_x1_bounced and x2_contract, "TC-05: Heavy X1 ground bound + standalone X2 ground-crush knockdown into a wall (no wall-splat)", "x1=%s x2=%s(hit=%s kd=%s ws=%s)" % [str(heavy_x1_bounced), str(x2_contract), str(saw_x2), str(x2_kd), str(saw_wall_splat)])
 
-	# Mutual exclusion: X1 (bound used!) -> X2 into wall MUST NOT trigger wall_splat!
-	await _reset_pair(p, e, BODY_MORPH.BODY_HEAVY, BODY_MORPH.WEAPON_BARE, 1.45)
-	p.global_position = Vector3(-0.35, 0.05, 0.0)
-	e.global_position = Vector3(1.05, 0.05, 0.0)
-	await _step(3)
-	await _tap(KEY_X, 2) # X1 consumes ground_bound!
-	await _step(10)
-	await _tap(KEY_X, 2) # X2 into wall while _victim_combo_ext_used == true!
-	var illegal_double_ext := false
-	for _f in 28:
+	# ==========================================================================
+	# TC-05W: 1-EXTENSION GATE ON WALL SPLAT, LIVE (fighter_base _check_wall_bounce)
+	#   A 3-body hit wall-splats only at >= WALL_BOUNCE_MIN_SPEED (11.5 flat) unless the move has
+	#   can_wall_splat (no Jungwon kit move has it, TC-03F). Heavy X2 now flies ~8.9 and heavy DX
+	#   11.8 * 0.84 (knockdown kb scale) * 1.14 = 11.3, so the old "X1 bound -> X2 into the wall"
+	#   leg could never splat even with the gate removed. The live hit that does reach the speed is
+	#   the balanced DC -> X blowback (jw_bal_blowback, kb 13.4 * 0.84) on an agile victim
+	#   (kb_taken_mult 1.14) = ~12.8. Same route and wall gap in both legs:
+	#     control: fresh victim -> blowback into the wall = wall_splat (spends the extension)
+	#     gated:   C,16f,C,16f,X ground bound first -> blowback lands and reaches the wall at
+	#              >= 11.5, but must NOT wall-splat; the extension kind stays ground_bound.
+	# ==========================================================================
+	test_wall.global_position = Vector3(30.0, 2.0, 0.0)
+	await _reset_pair(p, e, BODY_MORPH.BODY_BALANCED, BODY_MORPH.WEAPON_BARE, 1.90, false, BODY_MORPH.BODY_AGILE)
+	var w_ctrl := await _tc05w_blowback_into_wall(p, e, test_wall)
+	var ctrl_ok := (
+		str(w_ctrl["kind_before"]) == ""
+		and bool(w_ctrl["bb_landed"])
+		and float(w_ctrl["max_kb"]) >= FighterBase.WALL_BOUNCE_MIN_SPEED
+		and bool(w_ctrl["splat"])
+		and str(w_ctrl["kind_at_splat"]) == "wall_splat"
+	)
+
+	test_wall.global_position = Vector3(30.0, 2.0, 0.0)
+	await _reset_pair(p, e, BODY_MORPH.BODY_BALANCED, BODY_MORPH.WEAPON_BARE, 1.38, false, BODY_MORPH.BODY_AGILE)
+	await _tap(KEY_C, 2)
+	await _step(16)
+	await _tap(KEY_C, 2)
+	await _step(16)
+	await _tap(KEY_X, 2)
+	var w_bound := false
+	var w_rebound_vy := 0.0
+	for _f in 44:
 		await _step(1)
-		if e._victim_combo_ext_kind == "wall_splat":
-			illegal_double_ext = true
+		if e._ground_bounce_done and e._victim_combo_ext_kind == "ground_bound":
+			w_bound = true
+		if w_bound:
+			w_rebound_vy = maxf(w_rebound_vy, e.velocity.y)
+		if w_bound and w_rebound_vy > 0.5 and (p.state in [FighterBase.State.IDLE, FighterBase.State.MOVE] or p._can_dash_cancel_now()):
+			break
+	var w_gate := await _tc05w_blowback_into_wall(p, e, test_wall)
+	var gate_ok := (
+		w_bound
+		and str(w_gate["kind_before"]) == "ground_bound"
+		and bool(w_gate["bb_landed"])
+		and int(w_gate["seq_delta"]) >= 1
+		and bool(w_gate["contact"])
+		and float(w_gate["contact_kb"]) >= FighterBase.WALL_BOUNCE_MIN_SPEED
+		and not bool(w_gate["splat"])
+		and str(w_gate["kind_at_contact"]) == "ground_bound"
+	)
 	test_wall.queue_free()
 	await _step(2)
-	_assert(heavy_x1_bounced and x2_contract and not illegal_double_ext, "TC-05: Heavy X1 bound + X2 ground-crush knockdown (no wall-splat) + strict mutual exclusion", "x1=%s x2=%s(hit=%s kd=%s ws=%s) dbl=%s" % [str(heavy_x1_bounced), str(x2_contract), str(saw_x2), str(x2_kd), str(saw_wall_splat), str(illegal_double_ext)])
+	print("  TC-05W ctrl=%s" % str(w_ctrl))
+	print("  TC-05W gate=%s bound=%s" % [str(w_gate), str(w_bound)])
+	_assert(ctrl_ok and gate_ok, "TC-05W: Wall splat obeys the 1-extension gate (live balanced DC->X blowback vs agile: fresh -> splat, after C,C,X bound -> no splat)", "ctrl=%s gate=%s bound=%s" % [str(w_ctrl), str(w_gate), str(w_bound)])
 
 	# ==========================================================================
 	# TC-07 (QA-01 screw spin -> feet-up slide -> dash pickup) REMOVED: Jungwon kit d7be20d replaced

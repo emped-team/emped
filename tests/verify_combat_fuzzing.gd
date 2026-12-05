@@ -147,12 +147,20 @@ func _sample_chain_state(p: PlayerFighter, e: EnemyAIFighter, st: Dictionary, al
 			cast_hist.append(mid)
 			var restart_id := str(st.get("restart_id", ""))
 			if restart_id != "" and mid == restart_id and int(st["cur_chain"]) > 0 and prev_mid == finisher_id:
-				# A fresh chain opener straight out of the bounce finisher (no neutral frame in
-				# between) = bounce follow-up cancel restart (fighter_base _can_bounce_followup_cancel_now,
-				# BOUNCE_FOLLOWUP_CANCEL_DELAY, Jungwon kit d7be20d). Any other restart still counts
-				# toward the chain length cap.
-				st["restarts"] = int(st.get("restarts", 0)) + 1
-				st["cur_chain"] = 0
+				# A fresh chain opener straight out of the finisher (no neutral frame in between) is a
+				# legal restart only through the bounce follow-up cancel (fighter_base
+				# _can_bounce_followup_cancel_now, BOUNCE_FOLLOWUP_CANCEL_DELAY, Jungwon kit d7be20d),
+				# i.e. only when the victim really bounced after that finisher started. on_attack_landed
+				# also opens the cancel when the finisher merely has causes_bounce in its config, so a
+				# restart without a bounce event is NOT reset here: it keeps counting toward the chain
+				# length cap (and is logged as an illegal restart).
+				if int(st.get("bounce_events", 0)) > int(st.get("fin_bounce_mark", 0)):
+					st["restarts"] = int(st.get("restarts", 0)) + 1
+					st["cur_chain"] = 0
+				else:
+					st["illegal_restarts"] = int(st.get("illegal_restarts", 0)) + 1
+			if mid == finisher_id:
+				st["fin_bounce_mark"] = int(st.get("bounce_events", 0))
 			st["cur_chain"] = int(st["cur_chain"]) + 1
 			st["max_chain"] = maxi(int(st["max_chain"]), int(st["cur_chain"]))
 			if not allowed_ids.is_empty() and not (mid in allowed_ids):
@@ -190,6 +198,9 @@ func _new_chain_tracker(initial_seq: int, restart_id: String = "") -> Dictionary
 	return {
 		"restart_id": restart_id,
 		"restarts": 0,
+		"illegal_restarts": 0,
+		"bounce_events": 0,
+		"fin_bounce_mark": 0,
 		"max_bounces": 0,
 		"last_seq": initial_seq,
 		"cast_moves": [],
@@ -320,12 +331,14 @@ func _run() -> void:
 	var max_allowed_x_vic_hits: int = (x_cfg_total_hits * 2 + 1) if x_fin_bounces else x_cfg_total_hits
 	# Jungwon kit (d7be20d): Balanced X->X(bounce) may restart a new chain through the bounce
 	# follow-up cancel (BOUNCE_FOLLOWUP_CANCEL_DELAY 0.12s, "X->X(bounce) -> C / DC / DXC"), so
-	# the per-chain cap is measured per restart. The anti-infinite guards stay: restarts only
-	# out of a bouncing X finisher, <= 1 bounce on a 0-MP mash (the 2nd bounce needs
-	# jw_mp_second_bounce), the victim hit cap, and the busy cap covers the slower Jungwon frame
-	# data (x1 -> x2(bounce) -> x1 restart measured at 142f busy; was 140f before the restart
-	# existed) while still catching a lock for the whole ~215f mash.
+	# the per-chain cap is measured per restart. The anti-infinite guards stay: a restart only
+	# counts when the victim actually bounced after that finisher started (else it keeps counting
+	# toward the chain cap and is an illegal restart), at most 1 restart (the 0-MP mash has a single
+	# bound: <= 1 bounce, the 2nd bounce needs jw_mp_second_bounce), the victim hit cap, and the
+	# busy cap covers the slower Jungwon frame data (x1 -> x2(bounce) -> x1 restart measured at 142f
+	# busy; was 140f before the restart existed) while still catching a lock for the ~215f mash.
 	var fz2_restarts: int = int(fz2_st["restarts"])
+	var fz2_illegal_restarts: int = int(fz2_st["illegal_restarts"])
 	# The mash itself never lands a 2nd X2 (the restarted X1 juggles and the victim is DOWNED
 	# before X2 is active), so the "<= 1 bounce on 0 MP" guard is also pinned directly: a 0-MP
 	# bouncing X finisher on a victim whose ground_bound extension is already spent must turn
@@ -356,6 +369,8 @@ func _run() -> void:
 		and bool(fz2_st["fin_reset_ok"])
 		and int(fz2_st["max_chain"]) <= x_cfg_len
 		and (fz2_restarts == 0 or x_fin_bounces)
+		and fz2_restarts <= 1
+		and fz2_illegal_restarts == 0
 		and int(fz2_st["max_bounces"]) <= 1
 		and fz2_gate_ok
 		and int(fz2_st["max_vic_hits"]) <= max_allowed_x_vic_hits
@@ -367,8 +382,8 @@ func _run() -> void:
 	_assert(
 		fz2_ok,
 		"FZ-02: Balanced X x 20 mash caps at x_chain (%d hits) per bounce follow-up restart + <=1 bounce, 0 CHARGING lock" % x_cfg_len,
-		"cfgLen=%d moves=%s bad=%s maxChain=%d restarts=%d bounces=%d(events=%d) gate2nd=%s(jwb=%d kd=%s) maxVicHits=%d finReset=%s maxChgF=%d maxBusy=%d endSt=%d" % [
-			x_cfg_len, str(fz2_moves), str(fz2_bad), int(fz2_st["max_chain"]), fz2_restarts, int(fz2_st["max_bounces"]), int(fz2_st.get("bounce_events", 0)), str(fz2_gate_ok), e._victim_jw_bounce_count, str(e._pending_knockdown), int(fz2_st["max_vic_hits"]),
+		"cfgLen=%d moves=%s bad=%s maxChain=%d restarts=%d illegalRestarts=%d bounces=%d(events=%d) gate2nd=%s(jwb=%d kd=%s) maxVicHits=%d finReset=%s maxChgF=%d maxBusy=%d endSt=%d" % [
+			x_cfg_len, str(fz2_moves), str(fz2_bad), int(fz2_st["max_chain"]), fz2_restarts, fz2_illegal_restarts, int(fz2_st["max_bounces"]), int(fz2_st.get("bounce_events", 0)), str(fz2_gate_ok), e._victim_jw_bounce_count, str(e._pending_knockdown), int(fz2_st["max_vic_hits"]),
 			str(fz2_st["fin_reset_ok"]), int(fz2_st["max_consec_chg"]), int(fz2_st["max_busy"]), int(p.state)
 		]
 	)

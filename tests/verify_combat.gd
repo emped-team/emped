@@ -1593,7 +1593,7 @@ func _run_all() -> void:
 			sync_failures.append("acc%d:x2_react=%s!=launch" % [int(acc_id_sync), got_x2])
 	_assert(sync_failures.is_empty(), "all_19_chars_combo_and_hit_sync", ", ".join(sync_failures))
 
-	# 56) Mission 2 & 3: Damage Bands (Weak 1.5~3.0 / Strong&Special 4.0~6.5 / Ult 10.5~14.0) & Calmed Tempo
+	# 56) Mission 2 & 3: Damage bands (3-body kit anchors + order, ult 10.5~16.0) & calmed tempo
 	main.selected_stage = ArenaBuilder.StageId.SKY_ARENA
 	main.start_mode(MainGame.GameMode.DUEL_1V1)
 	await _step(6)
@@ -1617,6 +1617,16 @@ func _run_all() -> void:
 	)
 	var band_failures := []
 	var band_c1 := {}
+	# Absolute anchors so a uniform rescale of a kit cannot hide behind the relative order checks:
+	# bare-fist C1 / X1 / ZXC ult (specials.a_x) / ZC poke (specials.a_s) per body, as written in
+	# the Jungwon reference patch (docs/jungwon/local_scripts_reference.patch "+" rows). Weapons may
+	# add on top of bare (C1 and X1 within bare .. bare * 1.25) but share the body's ult and poke,
+	# every non-ult kit move stays <= 10.0 and the HP stays within 80..140.
+	var band_anchor := {
+		BodyMorphData.BODY_AGILE: {"c1": 1.8, "x1": 3.4, "a_x": 11.4, "a_s": 2.2},
+		BodyMorphData.BODY_BALANCED: {"c1": 2.0, "x1": 4.2, "a_x": 12.2, "a_s": 2.6},
+		BodyMorphData.BODY_HEAVY: {"c1": 4.0, "x1": 7.8, "a_x": 13.8, "a_s": 2.8},
+	}
 	for band_bm in BodyMorphData.BODY_ORDER:
 		for band_w in BodyMorphData.WEAPON_ORDER:
 			player.equip_body_morph(band_bm, true)
@@ -1647,6 +1657,24 @@ func _run_all() -> void:
 			var ult_cfg_dmg := float((sp_band["a_x"] as Dictionary).get("damage", 0.0))
 			if ult_cfg_dmg <= kit_max:
 				band_failures.append("%s:ult=%.2f<=kit_max=%.2f" % [band_tag, ult_cfg_dmg, kit_max])
+			var anc: Dictionary = band_anchor.get(band_bm, {})
+			if anc.is_empty():
+				band_failures.append("%s:no_anchor" % band_tag)
+			else:
+				var a_c1 := float(anc["c1"])
+				var a_x1 := float(anc["x1"])
+				var poke_dmg := float((sp_band.get("a_s", {}) as Dictionary).get("damage", -1.0))
+				if band_w == BodyMorphData.WEAPON_BARE and not (is_equal_approx(c1d, a_c1) and is_equal_approx(x1d, a_x1)):
+					band_failures.append("%s:bare c1=%.2f(!=%.2f) x1=%.2f(!=%.2f)" % [band_tag, c1d, a_c1, x1d, a_x1])
+				if c1d < a_c1 - 0.001 or c1d > a_c1 * 1.25 + 0.001 or x1d < a_x1 - 0.001 or x1d > a_x1 * 1.25 + 0.001:
+					band_failures.append("%s:abs c1=%.2f x1=%.2f out of bare..+25%%" % [band_tag, c1d, x1d])
+				if not is_equal_approx(ult_cfg_dmg, float(anc["a_x"])) or not is_equal_approx(poke_dmg, float(anc["a_s"])):
+					band_failures.append("%s:abs ult=%.2f(!=%.2f) zc=%.2f(!=%.2f)" % [band_tag, ult_cfg_dmg, float(anc["a_x"]), poke_dmg, float(anc["a_s"])])
+				if kit_max > 10.0:
+					band_failures.append("%s:kit_max=%.2f>10" % [band_tag, kit_max])
+			var band_hp := float(BodyMorphData.get_body_weapon_config(band_bm, band_w)["max_hp"])
+			if band_hp < 80.0 or band_hp > 140.0:
+				band_failures.append("%s:hp=%.0f out of 80..140" % [band_tag, band_hp])
 			band_c1[band_tag] = c1d
 	for band_w in BodyMorphData.WEAPON_ORDER:
 		var c1_ag := float(band_c1.get("%s/%s" % [BodyMorphData.BODY_AGILE, band_w], 0.0))
@@ -1671,7 +1699,7 @@ func _run_all() -> void:
 	var ult_cfg_id := str(((player.style_cfg["specials"] as Dictionary)["a_x"] as Dictionary).get("id", ""))
 	player.try_special_skill()
 	var ult_move_dmg: float = float(player._active_move.get("damage", 0.0))
-	var ult_band_ok: bool = str(player._active_move.get("id", "")) == ult_cfg_id and ult_move_dmg >= 10.5
+	var ult_band_ok: bool = str(player._active_move.get("id", "")) == ult_cfg_id and ult_move_dmg >= 10.5 and ult_move_dmg <= 16.0
 	await _step(25)
 	_assert(
 		tempo_ok and band_failures.is_empty() and ult_band_ok,
