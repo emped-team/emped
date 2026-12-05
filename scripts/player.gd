@@ -5,6 +5,7 @@ signal net_input_packet(pkt: Dictionary)
 
 const DOUBLE_TAP_WINDOW := 0.28
 const XC_CHORD_DEBOUNCE := 0.042
+const ZXC_CHORD_DEBOUNCE := 0.11
 const XC_GUARD_GRACE := 0.08
 const GUEST_X_CHARGE_HOLD_SEC := 0.135
 const NET_INPUT_INTERVAL := 0.030
@@ -339,10 +340,12 @@ func touch_press_skill(slot: String) -> void:
 			try_special_skill()
 
 func _is_xc_chord_held() -> bool:
-	return Input.is_action_pressed("attack_weak") and Input.is_action_pressed("attack_strong")
+	var c_down := Input.is_action_pressed("attack_weak") or Input.is_physical_key_pressed(KEY_C)
+	var x_down := Input.is_action_pressed("attack_strong") or Input.is_physical_key_pressed(KEY_X)
+	return c_down and x_down
 
 func _is_aim_held() -> bool:
-	return not input_blocked and Input.is_action_pressed("skill_special")
+	return not input_blocked and (Input.is_action_pressed("skill_special") or Input.is_physical_key_pressed(KEY_Z))
 
 func _resolve_taunt_emote_id(slot_index: int) -> String:
 	var p := get_parent()
@@ -414,7 +417,7 @@ func _start_client_predicted_guard() -> void:
 
 func _pred_min_chain_cancel_sec() -> float:
 	var t := _get_attack_timings()
-	return t.x + t.y * 0.88
+	return t.x + t.y + maxf(t.z * 0.45, 0.095)
 
 func _start_client_predicted_attack(kind: String) -> void:
 	if active_emote_id != "" and not active_emote_is_victory:
@@ -795,15 +798,16 @@ func _trigger_xc_chord() -> void:
 			_queue_net_act("guard_on")
 		return
 	if _is_aim_held():
-		if state == State.ATTACK and _attack_elapsed <= XC_GUARD_GRACE:
+		if state == State.ATTACK and _attack_elapsed <= ZXC_CHORD_DEBOUNCE:
 			refund_recent_skew_mp()
 			_active_move = {}
 			_special_mode = ""
 			_buffered_input = ""
+			_buffered_special_slot = ""
 			_combo_step = 0
 			_combo_kind = ""
 			state = State.AIMING if is_on_floor() else State.IDLE
-		try_special_skill()
+		try_ultimate_special()
 		return
 	elif _is_airborne_now() or _recent_jump_timer > 0.0 or velocity.y > 1.5:
 		if state == State.ATTACK and _attack_elapsed <= XC_GUARD_GRACE:
@@ -901,14 +905,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			start_dash()
 
-	# Z Aiming press / release (holding Z enters stationary aiming cursor mode; late-Z <= 0.055s promotes c1/x1 -> ZC/ZX!)
-	if event.is_action_pressed("skill_special", false):
+	# Z Aiming press / release (Korean-IME-proof physical KEY_Z; Z+XC unified ultimate chord; late-Z <= 0.055s promotes c1/x1 -> ZC/ZX!)
+	var is_z_pressed: bool = event.is_action_pressed("skill_special", false) or (event is InputEventKey and bool((event as InputEventKey).pressed) and not bool((event as InputEventKey).echo) and ((event as InputEventKey).keycode == KEY_Z or (event as InputEventKey).physical_keycode == KEY_Z))
+	var is_z_released: bool = event.is_action_released("skill_special") or (event is InputEventKey and not bool((event as InputEventKey).pressed) and ((event as InputEventKey).keycode == KEY_Z or (event as InputEventKey).physical_keycode == KEY_Z))
+	if is_z_pressed:
 		if _is_xc_chord_held() or _xc_pending_key != "":
 			if _is_xc_chord_held():
 				_xc_pending_aim = true
 				_trigger_xc_chord()
 			else:
 				_xc_pending_aim = true
+				_xc_pending_timer = maxf(_xc_pending_timer, ZXC_CHORD_DEBOUNCE)
 		elif not net_client_puppet and state == State.ATTACK and _attack_elapsed <= 0.055 and _special_mode == "" and _has_ground_below(0.38):
 			var late_id := str(_active_move.get("id", ""))
 			if late_id in ["c1", "x1"]:
@@ -925,7 +932,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif not net_client_puppet and state == State.GUARD and _guard_counter_timer > 0.0:
 			try_guard_counter()
 		return
-	elif event.is_action_released("skill_special"):
+	elif is_z_released:
 		return
 
 	# Classic GetAmped X+C simultaneous chord (catches physical simultaneous press OR 1..2 frame skew via debounce!)
@@ -964,7 +971,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				# Start visual windup immediately on Frame 1 for 0ms local feel; X within 32ms cancels cleanly into Guard/Special!
 				_start_client_predicted_attack("aim_c" if _is_aim_held() else "c")
 				_xc_pending_key = "c"
-				_xc_pending_timer = XC_CHORD_DEBOUNCE
+				_xc_pending_timer = ZXC_CHORD_DEBOUNCE if _is_aim_held() else XC_CHORD_DEBOUNCE
 				_xc_pending_aim = _is_aim_held()
 				_xc_pending_strong_released = false
 		elif event.is_action_released("attack_weak"):
@@ -997,7 +1004,7 @@ func _unhandled_input(event: InputEvent) -> void:
 					_flush_xc_pending(false)
 				_start_client_predicted_attack("aim_x" if _is_aim_held() else "x")
 				_xc_pending_key = "x"
-				_xc_pending_timer = XC_CHORD_DEBOUNCE
+				_xc_pending_timer = ZXC_CHORD_DEBOUNCE if _is_aim_held() else XC_CHORD_DEBOUNCE
 				_xc_pending_aim = _is_aim_held()
 				_xc_pending_strong_released = false
 		elif event.is_action_released("attack_strong"):
@@ -1023,23 +1030,14 @@ func _unhandled_input(event: InputEvent) -> void:
 				state = State.IDLE
 				_start_client_predicted_attack("x_charge")
 				_queue_net_act("x_rel")
-		elif (InputMap.has_action("ultimate_skill") and event.is_action_pressed("ultimate_skill", false)) or (event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_E or event.physical_keycode == KEY_E)):
-			_start_client_predicted_attack("special")
-			_queue_net_act("special")
 		elif event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_Q or event.physical_keycode == KEY_Q):
-			if body_morph_id != "":
-				_start_client_predicted_attack("special")
-				_queue_net_act("special")
-			else:
+			if body_morph_id == "":
 				_queue_net_act("awaken")
 		return
 
-	if (InputMap.has_action("ultimate_skill") and event.is_action_pressed("ultimate_skill", false)) or (event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_E or event.physical_keycode == KEY_E)):
-		try_ultimate_special()
-		return
 	if event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_Q or event.physical_keycode == KEY_Q):
-		if not try_activate_awakening() and body_morph_id != "":
-			try_ultimate_special()
+		if body_morph_id == "":
+			try_activate_awakening()
 		return
 	if event.is_action_pressed("jump", false):
 		try_jump()
@@ -1052,13 +1050,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			try_weak_attack()
 		elif _xc_pending_key == "x":
 			_trigger_xc_chord()
+		elif state == State.ATTACK and _is_aim_held() and _attack_elapsed <= ZXC_CHORD_DEBOUNCE and _is_aim_strong_move_active():
+			_trigger_xc_chord()
 		elif state == State.CHARGING and _charge_elapsed <= XC_GUARD_GRACE and Input.is_action_pressed("attack_strong"):
 			_trigger_xc_chord()
 		else:
 			if _xc_pending_key == "c":
 				_flush_xc_pending(false)
 			_xc_pending_key = "c"
-			_xc_pending_timer = XC_CHORD_DEBOUNCE
+			_xc_pending_timer = ZXC_CHORD_DEBOUNCE if _is_aim_held() else XC_CHORD_DEBOUNCE
 			_xc_pending_aim = _is_aim_held()
 			_xc_pending_strong_released = false
 	elif event.is_action_released("attack_weak"):
@@ -1071,11 +1071,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			try_strong_attack()
 		elif _xc_pending_key == "c":
 			_trigger_xc_chord()
+		elif state == State.ATTACK and _is_aim_held() and _attack_elapsed <= ZXC_CHORD_DEBOUNCE and _is_aim_weak_move_active():
+			_trigger_xc_chord()
 		else:
 			if _xc_pending_key == "x":
 				_flush_xc_pending(false)
 			_xc_pending_key = "x"
-			_xc_pending_timer = XC_CHORD_DEBOUNCE
+			_xc_pending_timer = ZXC_CHORD_DEBOUNCE if _is_aim_held() else XC_CHORD_DEBOUNCE
 			_xc_pending_aim = _is_aim_held()
 			_xc_pending_strong_released = false
 	elif event.is_action_released("attack_strong"):

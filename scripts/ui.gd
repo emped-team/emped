@@ -329,7 +329,7 @@ var _cutin_char_lbl: Label
 var _cutin_title_lbl: Label
 var _cutin_timer: float = 0.0
 
-# Dedicated Sleek Upper-Band [Z+XC / E] Ultimate Special Cut-In (0.36s total: 0.06s in -> 0.18s hold -> 0.12s out)
+# Dedicated Sleek Upper-Band [Z+XC] Ultimate Special Cut-In (0.36s total: 0.06s in -> 0.18s hold -> 0.12s out)
 const ULT_CUTIN_DURATION := 0.36
 const ULT_CUTIN_IN := 0.06
 const ULT_CUTIN_HOLD := 0.18
@@ -860,11 +860,10 @@ func refresh_mode_ui() -> void:
 		_dock_acc_container.visible = is_hq
 	if _hud_help_lbl:
 		var is_3body_hud := is_instance_valid(_player) and _player.body_morph_id != ""
-		var ult_key := _get_ultimate_shortcut_label()
 		_hud_help_lbl.text = (
-			"[방향×2] 대시  |  [V] 점프  |  [C] 약타  |  [X] 강타  |  [Z+C/X] 특수기  |  [%s] 필살기  |  [X+C] 가드" % ult_key
+			"[방향×2] 대시  |  [V] 점프  |  [C] 약타  |  [X] 강타  |  [Z+C/X] 특수기  |  [Z+XC] 필살기  |  [X+C] 가드"
 			if (is_tut or is_hq or is_3body_hud) else
-			"[방향×2] 대시  |  [V] 점프  |  [C] 약타  |  [X] 강타  |  [Z+C/X] 특수기  |  [%s] 필살기  |  [X+C] 가드  |  [F] 잡기" % ult_key
+			"[방향×2] 대시  |  [V] 점프  |  [C] 약타  |  [X] 강타  |  [Z+C/X] 특수기  |  [Z+XC] 필살기  |  [X+C] 가드  |  [F] 잡기"
 		)
 		call_deferred("_apply_responsive_layout")
 	if _mode_pill_lbl:
@@ -1304,6 +1303,11 @@ func _apply_mypage_loadout_to_player(loadout: Dictionary, reset_resources: bool 
 	# My Page body first: equip_body_morph then reuses it instead of building (and throwing away) the default avatar
 	if has_v2:
 		_player.sd_rig.apply_modular_v2_loadout(MY_PAGE_STORE.to_assembler_config(clean))
+	if is_instance_valid(_player.sd_rig):
+		if _player.sd_rig.has_method("set_unified_outfit"):
+			_player.sd_rig.call("set_unified_outfit", String(clean.get("outfit_id", "base")))
+		if _player.sd_rig.has_method("set_face_preset"):
+			_player.sd_rig.call("set_face_preset", int(clean.get("face_preset_idx", 0)))
 	_player.equip_body_morph(morph_id, reset_resources)
 	_player.equip_body_weapon(wep_id, reset_resources)
 	if has_v2:
@@ -1804,18 +1808,6 @@ func show_ko_stamp(stamp_text: String = "K.O.!!", accent_col: Color = COL_CRIMSO
 	_ko_duration = maxf(duration, 0.4)
 	_ko_timer = _ko_duration
 
-func _get_ultimate_shortcut_label() -> String:
-	if InputMap.has_action("ultimate_skill"):
-		for ev in InputMap.action_get_events("ultimate_skill"):
-			if ev is InputEventKey:
-				var kev := ev as InputEventKey
-				var kc: Key = kev.physical_keycode if kev.physical_keycode != KEY_NONE else kev.keycode
-				if kc != KEY_NONE:
-					var ks := OS.get_keycode_string(kc).strip_edges().to_upper()
-					if not ks.is_empty():
-						return "Z+XC / %s" % ks
-	return "Z+XC / E"
-
 func toggle_command_sheet() -> void:
 	set_command_sheet_open(not _cmd_sheet_open)
 
@@ -1860,7 +1852,6 @@ func _refresh_command_sheet() -> void:
 			ch_lbl = ch_lbl.split("] ", false, 1)[1]
 		if _cmd_sheet_title_lbl:
 			_cmd_sheet_title_lbl.text = "[%s × %s]" % [str(bmeta.get("name", "날렵이")), w_short]
-		var ult_key := _get_ultimate_shortcut_label()
 		if _player.body_morph_id == BODY_MORPH.BODY_AGILE:
 			rows = [
 				{"key": "0MP 콤보", "move": "C→X(서머솔트)→V→공중 C·C→X · X꾹 %s" % ch_lbl, "col": COL_TEXT},
@@ -1868,7 +1859,7 @@ func _refresh_command_sheet() -> void:
 				{"key": "Z+X", "move": "회전 올려차기 (적중 시 V 추격 · MP)", "col": bcol},
 				{"key": "D+XC", "move": "질풍 급습 (돌진 콤보 시동 · MP)", "col": COL_ORANGE},
 				{"key": "V+XC", "move": "공중 어퍼 (적중 시 2차 V 추격 · MP)", "col": Color(0.55, 0.88, 1.0)},
-				{"key": ult_key, "move": "질풍 3연섬 초필살기!! (30MP)", "col": COL_GOLD},
+				{"key": "Z+XC", "move": "질풍 3연섬 초필살기!! (30MP)", "col": COL_GOLD},
 			]
 		elif _player.body_morph_id == BODY_MORPH.BODY_HEAVY:
 			rows = [
@@ -1877,7 +1868,7 @@ func _refresh_command_sheet() -> void:
 				{"key": "Z+X", "move": "대지 강타 (다운 적 OTG 추격 · MP)", "col": COL_ORANGE},
 				{"key": "D+XC", "move": "락온 불도저 (돌진 강타 · MP)", "col": COL_CRIMSON},
 				{"key": "V+XC", "move": "공중 락온 찍기 (고화력 내려찍기 · MP)", "col": bcol},
-				{"key": ult_key, "move": "대지 분쇄 진동파!! (30MP)", "col": COL_GOLD},
+				{"key": "Z+XC", "move": "대지 분쇄 진동파!! (30MP)", "col": COL_GOLD},
 			]
 		else:
 			rows = [
@@ -1886,7 +1877,7 @@ func _refresh_command_sheet() -> void:
 				{"key": "Z+X", "move": "확정 바운드 스매시 (안정 2차 바운드 · MP)", "col": bcol},
 				{"key": "D+XC", "move": "마나 바운드 연장 (고숙련 대시 훅 · MP)", "col": COL_ORANGE},
 				{"key": "V+XC", "move": "공중 바운드 (공중 콤보 연결 · MP)", "col": Color(0.76, 0.88, 1.0)},
-				{"key": ult_key, "move": "크림슨 2연격 초필살기!! (30MP)", "col": COL_GOLD},
+				{"key": "Z+XC", "move": "크림슨 2연격 초필살기!! (30MP)", "col": COL_GOLD},
 			]
 	else:
 		var acc_name := str(_player.accessory_cfg.get("name", ""))
@@ -3774,7 +3765,7 @@ func _build_in_match_hud(parent: Control) -> void:
 	bottom_wrap.add_child(key_bar)
 
 	var help_lbl := Label.new()
-	help_lbl.text = "[방향×2] 대시  |  [V] 점프  |  [C] 약타  |  [X] 강타  |  [Z+C/X] 특수기  |  [%s] 필살기  |  [X+C] 가드" % _get_ultimate_shortcut_label()
+	help_lbl.text = "[방향×2] 대시  |  [V] 점프  |  [C] 약타  |  [X] 강타  |  [Z+C/X] 특수기  |  [Z+XC] 필살기  |  [X+C] 가드"
 	help_lbl.add_theme_font_size_override("font_size", 11)
 	help_lbl.add_theme_color_override("font_color", COL_SUBTEXT)
 	_hud_help_lbl = help_lbl
@@ -4366,6 +4357,10 @@ func _sync_preview_rig(stage: Dictionary) -> void:
 	var aw_form := ""
 	if not _active_mypage_loadout.is_empty() and rig.has_method("apply_modular_v2_loadout"):
 		rig.apply_modular_v2_loadout(MY_PAGE_STORE.to_assembler_config(_active_mypage_loadout))
+		if rig.has_method("set_unified_outfit"):
+			rig.call("set_unified_outfit", String(_active_mypage_loadout.get("outfit_id", "base")))
+		if rig.has_method("set_face_preset"):
+			rig.call("set_face_preset", int(_active_mypage_loadout.get("face_preset_idx", 0)))
 		EYE_PROJECTOR.apply_to_rig(
 			rig,
 			String(_active_mypage_loadout.get("eye_style", "eye_male_01_hero")),

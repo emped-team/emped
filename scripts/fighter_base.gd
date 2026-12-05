@@ -2833,8 +2833,9 @@ func apply_net_snapshot(d: Dictionary) -> void:
 	var snap_hk := str(d.get("hk", ""))
 	var snap_hs := int(d.get("hs", 0))
 	if state == State.DOWNED:
-		if hit_reaction_kind != "downed" or (sd_rig != null and sd_rig._hit_reaction_kind != "downed"):
-			_apply_rig_hit_reaction("downed", -facing_dir, 1.0)
+		var want_kd_kind := "hard_knockdown" if hit_state == HitState.HARD_KNOCKDOWN else "downed"
+		if hit_reaction_kind != want_kd_kind or (sd_rig != null and sd_rig._hit_reaction_kind != want_kd_kind):
+			_apply_rig_hit_reaction(want_kd_kind, -facing_dir, 1.0, false)
 	elif snap_hk != "" and (snap_hs != hit_reaction_seq or snap_hk != hit_reaction_kind):
 		hit_reaction_seq = snap_hs
 		var r_int := 1.15 if snap_hk in ["launch", "knockback", "ground_bounce", "wall_splat"] else 0.95
@@ -3182,7 +3183,7 @@ func _physics_process(delta: float) -> void:
 		_c_neutral_elapsed = 0.0
 	else:
 		_c_neutral_elapsed = minf(_c_neutral_elapsed + delta, 99.0)
-	if _combo_reset_timer > 0.0:
+	if _combo_reset_timer > 0.0 and state != State.ATTACK:
 		_combo_reset_timer -= delta
 		if _combo_reset_timer <= 0.0:
 			_combo_step = 0
@@ -3268,7 +3269,7 @@ func _physics_process(delta: float) -> void:
 			_escape_pose_timer = 0.0
 		else:
 			_escape_pose_timer = maxf(0.0, _escape_pose_timer - delta)
-			if _escape_pose_timer <= 0.0 and hit_reaction_kind in ["escape_backflip", "escape_tech_stand"]:
+			if _escape_pose_timer <= 0.0 and hit_reaction_kind in ["escape_backflip", "escape_tech_stand", "getup"]:
 				hit_reaction_kind = ""
 
 	# Freeze status (Aokiji Ice Time / Ice Age): capped <= 1.15s, mash accelerates thaw, 4.0s immunity after thaw!
@@ -4236,7 +4237,8 @@ func _enter_downed_state(force_hard: bool, impact_pos: Vector3) -> void:
 	_dragon_kick_bowling_timer = 0.0
 	velocity.y = 0.0
 	state = State.DOWNED
-	hit_reaction_kind = "downed"
+	var kd_react := "hard_knockdown" if use_hard else "downed"
+	_apply_rig_hit_reaction(kd_react, -facing_dir, 1.0, true)
 	if _down_hit_recovery:
 		_hitstun_timer = 0.35
 		_ukemi_timer = 0.0
@@ -4639,8 +4641,11 @@ func _process_state(delta: float) -> void:
 					velocity.y = clampf(_bound_rebound_vy, 9.0, 11.8)
 					_hitstun_timer = maxf(_hitstun_timer, 0.96)
 					hit_state_sub_kind = "bounce_rebound"
+					_apply_rig_hit_reaction("ground_bounce", Vector3.UP, 1.10, false)
 					move_and_slide()
 				return
+			# Ensure active hit_reaction_kind NEVER drops prematurely to "" / Idle while victim is still STUNNED!
+			_sync_stunned_hit_reaction_kind()
 			var pre_kb := knockback_vel
 			var pre_vy := velocity.y
 			var was_airborne := not is_on_floor()
@@ -4754,6 +4759,7 @@ func _process_state(delta: float) -> void:
 				if _otg_window_timer <= 0.0:
 					_down_otg_used = true
 					_ukemi_timer = UKEMI_WINDOW
+					_apply_rig_hit_reaction("hard_knockdown", -facing_dir, 1.0, false)
 					_enter_hit_state(HitState.HARD_KNOCKDOWN, global_position, Vector3.UP, "hard_knockdown", {"is_otg_open": false, "otg_duration": 0.0})
 			velocity.x = knockback_vel.x
 			velocity.z = knockback_vel.z
@@ -5210,7 +5216,10 @@ func _find_nearby_bounced_enemy(max_dist: float = 3.8) -> FighterBase:
 
 
 func _can_bounce_followup_cancel_now() -> bool:
-	return state == State.ATTACK and _attack_landed_this_move and _bounce_hit_landed_elapsed >= BOUNCE_FOLLOWUP_CANCEL_DELAY
+	if state != State.ATTACK or not _attack_landed_this_move or _bounce_hit_landed_elapsed < BOUNCE_FOLLOWUP_CANCEL_DELAY or _active_move.is_empty():
+		return false
+	var t := _get_attack_timings()
+	return _attack_elapsed >= t.x + t.y + maxf(t.z * 0.25, 0.05)
 
 
 func _find_nearby_airborne_stunned_enemy(max_dist: float = 6.6) -> FighterBase:
@@ -5917,10 +5926,10 @@ func try_weak_attack() -> void:
 				_trigger_just_frame_cancel()
 			state = State.IDLE
 		else:
-			if _buffered_input == "c" and body_morph_id != "" and _combo_kind == "c" and _combo_step == 1 and _get_c_combo_chain().size() >= 3:
+			if _buffered_input == "c" and _combo_kind == "c" and _combo_step >= 1 and _combo_step < _get_c_combo_chain().size() - 1:
 				_queued_extra_c = true
 			_buffered_input = "c"
-			_buffer_timer = maxf(INPUT_BUFFER_GENEROUS, 0.48)
+			_buffer_timer = 0.85
 			_buffered_just_frame = _is_just_frame_window_open()
 			return
 	if not (state in [State.IDLE, State.MOVE, State.DASH, State.BRAKE, State.GUARD]):
@@ -6025,7 +6034,7 @@ func try_weak_attack() -> void:
 	else:
 		_combo_kind = "c"
 		_combo_step = step_idx + 1
-		_combo_reset_timer = 1.08 if body_morph_id != "" else 0.96
+		_combo_reset_timer = 1.05
 		_last_c_step_elapsed = 0.0
 		_c_neutral_elapsed = 0.0
 	_start_move(move, "ground_c")
@@ -6099,7 +6108,7 @@ func try_strong_attack() -> void:
 			state = State.IDLE
 		else:
 			_buffered_input = "x"
-			_buffer_timer = maxf(INPUT_BUFFER_GENEROUS, 0.44)
+			_buffer_timer = 0.85
 			_buffered_just_frame = _is_just_frame_window_open()
 			return
 	if not (state in [State.IDLE, State.MOVE, State.DASH, State.BRAKE, State.GUARD]):
@@ -6491,38 +6500,62 @@ func _can_dash_cancel_now() -> bool:
 	var t := _get_attack_timings()
 	return hits_finished and _attack_elapsed >= t.x + t.y * 0.50
 
+func _is_aim_weak_move_active() -> bool:
+	if _active_move.is_empty():
+		return false
+	var mid := str(_active_move.get("id", ""))
+	return mid.begins_with("a_s") or _special_mode in ["morph_agile_sand_kick", "morph_bal_duck_hook", "morph_heavy_hand_clap"] or _special_mode.begins_with("mypage_zc_") or _special_mode.begins_with("custom_zc_")
+
+func _is_aim_strong_move_active() -> bool:
+	if _active_move.is_empty():
+		return false
+	var mid := str(_active_move.get("id", ""))
+	return mid.begins_with("a_b") or _special_mode in ["morph_agile_zx_launch", "morph_bal_zx_bounce", "morph_heavy_zx_pound"] or _special_mode.begins_with("mypage_zx_") or _special_mode.begins_with("custom_zx_")
+
+func _sync_stunned_hit_reaction_kind() -> void:
+	var want := ""
+	if _wall_splat_stick_timer > 0.0:
+		want = "wall_splat"
+	elif hit_state == HitState.GROUND_BOUNCE or _bound_rebound_pending or _bounce_rebound_active:
+		want = "ground_bounce"
+	elif _screw_slide_timer > 0.0:
+		want = "screw_slide"
+	elif not is_on_floor() and global_position.y > 0.12:
+		if hit_reaction_kind == "" or hit_reaction_kind in ["light", "heavy", "low_stagger", "downed", "hard_knockdown"]:
+			want = "launch" if velocity.y >= 4.0 else "air_hit"
+	elif _is_guard_crushed:
+		if hit_reaction_kind == "":
+			want = "kneel"
+	elif hit_reaction_kind == "":
+		want = "heavy" if _hitstun_timer >= 0.45 else "light"
+	if want != "" and (hit_reaction_kind != want or (sd_rig != null and sd_rig._hit_reaction_kind != want)):
+		_apply_rig_hit_reaction(want, -facing_dir, 1.0, false)
+
 func _can_chain_cancel_now(_next_kind: String) -> bool:
 	if state != State.ATTACK or not _is_cancelable_basic_attack() or _active_move.is_empty():
-		return false
-	if _can_bounce_followup_cancel_now():
-		return true
-	if bool(_active_move.get("chain_finisher", false)) or _is_chain_finisher_attack:
 		return false
 	var t := _get_attack_timings()
 	var windup := t.x
 	var active := t.y
 	var recovery := t.z
-	var prof := CharacterStyleData.get_combo_tuning_profile(accessory_id)
-	var hit_ratio := float(prof.get("hit_cancel_ratio", 0.20))
-	var total_hits := maxi(1, int(_active_move.get("hits", 1)))
-	if _special_mode == "morph_agile_zx_launch" and _attack_landed_this_move and _just_frame_hit_elapsed >= 0.085:
+	# POINT 2 (Fighting-Game Full-Motion Combo Queuing):
+	# NEVER abort an attack during windup or active! Require 100% windup + 100% active + follow-through recovery!
+	var min_chain_elapsed := windup + active + maxf(recovery * 0.45, 0.095)
+	if _attack_elapsed < min_chain_elapsed:
+		return false
+	if _can_bounce_followup_cancel_now():
 		return true
-	if _special_mode == "agile_air_chain" and _attack_landed_this_move and _attack_hit_done:
-		return _attack_elapsed >= windup + active * 0.55
+	if bool(_active_move.get("chain_finisher", false)) or _is_chain_finisher_attack:
+		return false
+	var total_hits := maxi(1, int(_active_move.get("hits", 1)))
+	if _special_mode == "morph_agile_zx_launch" and _attack_landed_this_move:
+		return true
 	if _special_mode == "air_dive" and is_on_floor():
-		var ax_ratio := float(prof.get("air_x_cancel_ratio", 0.28))
-		return _attack_elapsed >= windup + active + recovery * (ax_ratio if _attack_landed_this_move else 0.40)
+		return _attack_elapsed >= min_chain_elapsed
 	if _attack_landed_this_move:
 		var hits_finished := (_attack_hit_done if (_special_mode == "" or total_hits <= 1) else (_multi_hit_stage >= total_hits))
-		if body_morph_id != "":
-			# Crisp 4-6F follow-through exposure on ground hit so chains connect smoothly without feeling sluggish!
-			return hits_finished and _attack_elapsed >= windup + active + maxf(recovery * 0.22, 0.065)
-		if hits_finished and (_is_just_frame_window_open() or _attack_elapsed >= windup + active + recovery * hit_ratio):
-			return true
-		return _attack_elapsed >= windup + active + recovery * hit_ratio
-	if body_morph_id != "":
-		return _attack_elapsed >= windup + active + maxf(recovery * 0.34, 0.095)
-	return _attack_elapsed >= windup + active + recovery * 0.34
+		return hits_finished
+	return true
 
 func _can_special_cancel_now(is_ultimate_special: bool) -> bool:
 	if state != State.ATTACK or not _is_cancelable_for_special(is_ultimate_special) or _active_move.is_empty():
@@ -7269,7 +7302,7 @@ func try_ultimate_special() -> void:
 		cancel_emote()
 	if is_dead_or_respawning:
 		return
-	# [E] / [Q] 1-key Ultimate ALWAYS fires the true Ultimate Special (a_x) — NEVER downgrades to dash/air specials!
+	# Internal unified Z+XC Ultimate helper — cleanly stabilizes movement and fires true Ultimate Special (a_x).
 	if state != State.ATTACK:
 		velocity.x *= 0.25
 		velocity.z *= 0.25
@@ -8270,7 +8303,7 @@ func _dispatch_buffered_input(is_special_cancel: bool) -> void:
 			try_weak_attack()
 			if carry_extra_c and state == State.ATTACK and not _is_chain_finisher_attack and not bool(_active_move.get("chain_finisher", false)):
 				_buffered_input = "c"
-				_buffer_timer = 0.48
+				_buffer_timer = 0.85
 		"x":
 			try_strong_attack()
 		"aim_c":
@@ -11560,14 +11593,14 @@ func receive_hit(
 			react_kind = "launch"
 		elif is_down_hit:
 			react_kind = "knockback"
-		elif is_kneel_hit:
-			# 3-Body Mode uses crisp standing body_crumple (eliminates twisted LEG_KNEEL conflict on Mixamo clips!)
-			react_kind = "body_crumple" if (body_morph_id != "" or is_3body_combo) else "kneel"
+		elif is_kneel_hit or (is_guard_broken and victim_grounded_now and not causes_knockdown and final_kbh < 10.0):
+			# Guard break / stagger kneel vs standing body crumple
+			react_kind = "kneel" if is_guard_broken else ("body_crumple" if (body_morph_id != "" or is_3body_combo) else "kneel")
 		elif not victim_grounded_now:
-			# Airborne target: preserve juggle/airborne semantics (NEVER grounded kneel!)
-			if velocity.y >= 4.0 or (opens_chase and final_kbv >= 2.8):
+			# Airborne target: midair juggle hits ALWAYS pulse crisp "air_hit" unless strong re-launch or knockdown!
+			if (opens_chase and final_kbv >= 7.0) or final_kbv >= 8.5:
 				react_kind = "launch"
-			elif is_guard_broken or causes_knockdown or ips_forced_kd or final_kbh >= 6.0:
+			elif is_guard_broken or causes_knockdown or ips_forced_kd or final_kbh >= 8.0:
 				react_kind = "knockback"
 			elif move_air_react != "" and move_air_react != "kneel":
 				react_kind = move_air_react
@@ -11869,7 +11902,6 @@ func is_invincible() -> bool:
 	return invincible_timer > 0.0 or wakeup_invincible_timer > 0.0
 
 func _begin_wakeup() -> void:
-	hit_reaction_kind = ""
 	_clear_hit_state()
 	_is_guard_crushed = false
 	_down_otg_used = false
@@ -11884,10 +11916,14 @@ func _begin_wakeup() -> void:
 		facing_dir = _wakeup_roll_dir
 		_wakeup_roll_timer = WAKEUP_ROLL_DURATION
 		_dash_dust_timer = 0.0
+		_escape_pose_timer = WAKEUP_ROLL_DURATION
+		_apply_rig_hit_reaction("escape_tech_stand", _wakeup_roll_dir, 1.0, true)
 		VfxHelper.spawn_foot_dust(vfx_parent, global_position + Vector3(0.0, 0.14, 0.0), Color(0.75, 0.90, 1.0))
 	else:
 		state = State.IDLE
 		_reset_rig_neutral_pose()
+		_escape_pose_timer = 0.24
+		_apply_rig_hit_reaction("getup", facing_dir, 1.0, true)
 		VfxHelper.spawn_dust(vfx_parent, global_position, 2)
 
 func _trigger_guard_crush(kb_dir: Vector3, kb_horiz: float, attacker: FighterBase = null) -> void:

@@ -362,6 +362,28 @@ func apply_modular_v2_loadout(config: Dictionary) -> Dictionary:
 	_sync_bone_attachments()
 	return asm_res
 
+
+func set_unified_outfit(outfit_id: String) -> void:
+	if not is_instance_valid(_modular_assembler):
+		return
+	var prev_skel := _skeleton
+	if _modular_assembler.has_method("set_unified_outfit"):
+		_modular_assembler.call("set_unified_outfit", outfit_id)
+	var mod_skel: Skeleton3D = _modular_assembler.get_skeleton()
+	var mod_ap: AnimationPlayer = _modular_assembler.get_animation_player()
+	if mod_skel != null and mod_skel != prev_skel:
+		_skeleton = mod_skel
+		_anim_player = mod_ap
+		_modular_toon_mats = _modular_assembler.get_active_toon_materials()
+		_rebind_bone_attachments_to_skeleton(_skeleton, true)
+		_refresh_bound_skeleton_caches()
+		_sync_bone_attachments()
+
+
+func set_face_preset(idx: int) -> void:
+	if is_instance_valid(_modular_assembler) and _modular_assembler.has_method("set_face_preset"):
+		_modular_assembler.call("set_face_preset", idx)
+
 func build() -> void:
 	if body_pivot != null:
 		return

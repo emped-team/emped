@@ -88,11 +88,11 @@ static func apply_jungwon_overrides(base_cfg: Dictionary, body_id: String, weapo
 			]
 			cfg["cx_branch"] = BODY_MORPH._make_move(
 				"cx_branch",
-				"서머솔트 킥 띄우기! (→[V] 추격)",
+				"라이징 하이킥 띄우기! (→[V] 추격)",
 				3.8, 0.225, 0.145, 0.365, 0.28, 12.6, 1.24, 2.28, col_p,
 				{
 					"is_strong_mp": true, "opens_chase": true, "chain_finisher": true,
-					"motion_style": "sky_kick_launch", "emit_socket": "right_foot", "step_in_impulse": 7.2,
+					"motion_style": "agile_rising_kick_launch", "emit_socket": "right_foot", "step_in_impulse": 7.2,
 					"hit_zone": "launcher", "ground_reaction": "launch", "air_reaction": "launch",
 					"vfx_element": "lightning_haki", "hitstop_bonus": 0.020,
 				}
@@ -101,12 +101,12 @@ static func apply_jungwon_overrides(base_cfg: Dictionary, body_id: String, weapo
 			cfg["air_x"] = get_jungwon_air_chain_move("air_x_slam", w_id)
 			specials["j_x"] = BODY_MORPH._make_move(
 				"jw_agile_air_upper",
-				"[날렵] 공중 어퍼컷! (→2차 [V]!)",
+				"[날렵·VXC] 공중 연장 어퍼컷! (→2차 [V]!)",
 				5.8, 0.068, 0.19, 0.18, 0.24, 8.2, 1.00, 2.65, col_a,
 				{
 					"slot": "j_x", "mp_cost": 18.0, "special_mode": "jw_agile_air_upper",
 					"opens_chase": true, "causes_bounce": false, "causes_knockdown": false,
-					"motion_style": "sky_upper_launch",
+					"motion_style": "agile_air_uppercut",
 					"emit_socket": _wep_socket(w_id, "right_hand"),
 					"step_in_impulse": 3.8, "impact_progress": 0.32,
 					"hit_zone": "launcher", "ground_reaction": "launch", "air_reaction": "launch",
@@ -227,25 +227,25 @@ static func get_jungwon_air_chain_move(step_name: String, weapon_id: String) -> 
 	var sock := "weapon_tip" if is_sw else "right_foot"
 	match step_name:
 		"air_c1":
-			return BODY_MORPH._make_move("air_c", "공중 프론트 1타", 3.6, 0.056, 0.12, 0.15, 0.20, 5.4, 0.86, 2.55, col_c, {
+			return BODY_MORPH._make_move("air_c", "공중 플라잉 1타", 3.6, 0.056, 0.12, 0.15, 0.20, 5.4, 0.86, 2.55, col_c, {
 				"opens_chase": true,
-				"motion_style": "sword_slash_right" if is_sw else "agile_air_front_kick",
+				"motion_style": "sword_slash_right" if is_sw else "agile_air_kick_1",
 				"emit_socket": "weapon_tip" if is_sw else "left_foot", "step_in_impulse": 3.4,
 				"hit_zone": "body", "ground_reaction": "light", "air_reaction": "air_hit",
 				"vfx_element": "lightning_haki", "hitstop_bonus": 0.010,
 			})
 		"air_c2":
-			return BODY_MORPH._make_move("air_c2", "공중 마르텔로 2타", 4.0, 0.056, 0.12, 0.15, 0.22, 5.6, 0.88, 2.58, col_c, {
+			return BODY_MORPH._make_move("air_c2", "공중 사이드 2타", 4.0, 0.056, 0.12, 0.15, 0.22, 5.6, 0.88, 2.58, col_c, {
 				"opens_chase": true,
-				"motion_style": "sword_slash_left" if is_sw else "mixamo_martelo_kick",
-				"emit_socket": "weapon_tip" if is_sw else "left_foot", "step_in_impulse": 3.4,
+				"motion_style": "sword_slash_left" if is_sw else "agile_air_kick_2",
+				"emit_socket": "weapon_tip" if is_sw else "right_foot", "step_in_impulse": 3.4,
 				"hit_zone": "body", "ground_reaction": "light", "air_reaction": "air_hit",
 				"vfx_element": "lightning_haki", "hitstop_bonus": 0.012,
 			})
 		"air_c_ext1":
 			return BODY_MORPH._make_move("air_c_ext1", "2차 추격 공중 1타!", 4.2, 0.056, 0.12, 0.15, 0.22, 5.4, 0.86, 2.75, col_s, {
 				"opens_chase": true,
-				"motion_style": "sword_slash_right" if is_sw else "mixamo_roundhouse_kick",
+				"motion_style": "sword_slash_right" if is_sw else "agile_air_kick_3",
 				"emit_socket": sock, "step_in_impulse": 4.8,
 				"hit_zone": "body", "ground_reaction": "light", "air_reaction": "air_hit",
 				"vfx_element": "lightning_haki", "hitstop_bonus": 0.012,
@@ -253,12 +253,12 @@ static func get_jungwon_air_chain_move(step_name: String, weapon_id: String) -> 
 		"air_c_ext2", "air_x_slam":
 			return BODY_MORPH._make_move(
 				"air_x" if step_name == "air_x_slam" else "air_c_ext2",
-				"공중 바닥 내리꽂기 스파이크!",
+				"공중 다이브 힐드롭 스파이크!",
 				6.0 if step_name == "air_x_slam" else 6.6, 0.064, 0.15, 0.22, 3.0, -9.5, 0.96, 2.80, col_s,
 				{
 					"is_strong_mp": true, "causes_knockdown": false, "causes_bounce": false, "hits": 1,
 					"chain_finisher": true, "self_lift_vy": -6.5,
-					"motion_style": "mocap_accad_axe_kick", "emit_socket": sock, "step_in_impulse": 4.8,
+					"motion_style": "agile_air_axe_drop", "emit_socket": sock, "step_in_impulse": 4.8,
 					"hit_zone": "slam", "ground_reaction": "knockback", "air_reaction": "knockback",
 					"vfx_element": "lightning_haki", "hitstop_bonus": 0.018,
 				}

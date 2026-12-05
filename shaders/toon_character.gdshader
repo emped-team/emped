@@ -1,10 +1,10 @@
 shader_type spatial;
 render_mode diffuse_toon, specular_toon;
 
-// Anime Cel Shading v3 — Look-Dev Painterly Cel Edition
-// 100% backward-compatible with all v1/v2 uniforms + WebGL2 (gl_compatibility) safe.
-// Material separation: 0.0=Matte Cloth, 1.0=Skin (warm coral SSS, 0 specular),
-// 2.0=Hair (curved anime Angel-Ring), 3.0=Metal/Armor (2-tier anime specular).
+// Anime Cel Shading v5 — 100% Matte Strinova / Genshin / ZZZ Edition (Zero Glossy Plastic Shine)
+// 100% backward-compatible with all v1-v4 uniforms + WebGL2 (gl_compatibility) safe.
+// Material separation: 0.0=Matte Cloth (or Unified Skin+Cloth), 1.0=Matte Porcelain Skin (SPECULAR=0, ROUGHNESS=0.96),
+// 2.0=Soft Silky Matte-Cel Hair (ROUGHNESS=0.68, soft angel-ring), 3.0=Metal/Armor (2-tier anime specular).
 
 uniform vec4 albedo_color : source_color = vec4(0.2, 0.45, 0.96, 1.0);
 uniform vec4 rim_color : source_color = vec4(0.85, 0.95, 1.0, 1.0);
@@ -55,6 +55,10 @@ uniform float cel_sharpness : hint_range(0.0, 1.0) = 0.85;
 // Optional texture hooks (default disabled = 0.0)
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap;
 uniform float use_albedo_tex : hint_range(0.0, 1.0) = 0.0;
+// Seamless UV Face-Preset Overlay (Unified Head+Body Option B+ — zero floating quads!)
+uniform sampler2D face_overlay_tex : source_color, filter_linear_mipmap, repeat_disable;
+uniform float use_face_overlay : hint_range(0.0, 1.0) = 0.0;
+uniform vec4 face_uv_rect = vec4(0.0, 0.0, 1.0, 1.0); // (u_min, v_min, u_size, v_size)
 uniform sampler2D detail_normal_tex : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform float use_detail_normal : hint_range(0.0, 1.0) = 0.0;
 uniform float detail_normal_scale : hint_range(0.0, 2.0) = 0.65;
@@ -135,6 +139,29 @@ void fragment() {
 
 	if (use_albedo_tex > 0.5) {
 		raw_col *= texture(albedo_tex, UV).rgb;
+		// Also detect warm porcelain skin pixels inside unified single-mesh textures (skin + matte cloth in 1 atlas)
+		if (use_region_palette < 0.5 && material_surface_type < 1.35) {
+			float tex_skin = smoothstep(0.06, 0.16, raw_col.r - raw_col.g)
+				* smoothstep(0.02, 0.09, raw_col.g - raw_col.b)
+				* smoothstep(0.24, 0.48, raw_col.r)
+				* smoothstep(0.05, 0.12, raw_col.b);
+			skin_mask = clamp(max(skin_mask, tex_skin), 0.0, 1.0) * (1.0 - w_hair_frag) * (1.0 - w_metal_frag);
+			w_cloth_frag = clamp(1.0 - skin_mask - w_hair_frag - w_metal_frag, 0.0, 1.0);
+		}
+	}
+
+	// Seamless UV Face-Preset Overlay (composite crisp 2D Strinova/Genshin face art directly onto unified head skin!)
+	if (use_face_overlay > 0.5) {
+		vec2 f_uv = (UV - face_uv_rect.xy) / max(face_uv_rect.zw, vec2(0.0001));
+		float in_rect = step(0.0, f_uv.x) * step(f_uv.x, 1.0) * step(0.0, f_uv.y) * step(f_uv.y, 1.0);
+		vec4 f_samp = texture(face_overlay_tex, clamp(f_uv, vec2(0.0), vec2(1.0)));
+		// Suppress faint semi-transparent white chroma-key fringe dots (linear space) while preserving opaque white eye catchlights!
+		float min_ch = min(f_samp.r, min(f_samp.g, f_samp.b));
+		float is_white_fringe = smoothstep(0.55, 0.78, min_ch) * (1.0 - smoothstep(0.72, 0.88, f_samp.a));
+		float f_alpha = clamp(f_samp.a * (1.0 - is_white_fringe) * in_rect * use_face_overlay, 0.0, 1.0);
+		raw_col = mix(raw_col, f_samp.rgb, f_alpha);
+		skin_mask = clamp(max(skin_mask, in_rect), 0.0, 1.0) * (1.0 - w_hair_frag) * (1.0 - w_metal_frag);
+		w_cloth_frag = clamp(1.0 - skin_mask - w_hair_frag - w_metal_frag, 0.0, 1.0);
 	}
 
 	// Painterly hand-brushed fabric texture + soft neckline/waist/cuff crease AO (Cloth only)
@@ -171,9 +198,10 @@ void fragment() {
 	vec3 hit_tinted = mix(base, vec3(1.0, 0.94, 0.86), 0.36);
 	ALBEDO = mix(base, hit_tinted, flash_clamped);
 
-	// Encode surface material type cleanly into ROUGHNESS for light() while keeping METALLIC=0.0 on cloth/skin/hair:
-	// Cloth=0.92, Skin=0.72, Hair=0.42, Metal=0.18
-	ROUGHNESS = w_cloth_frag * 0.92 + skin_mask * 0.72 + w_hair_frag * 0.42 + w_metal_frag * 0.18;
+	// 100% Matte Strinova / Genshin / ZZZ surface response (ZERO glossy IBL/plastic shine on skin, cloth, or hair!)
+	// Cloth = 0.96, Skin = 0.96 (SPECULAR = 0.0!), Hair = 0.68 (soft silky matte-cel, SPECULAR = 0.0!), Metal = 0.22
+	ROUGHNESS = w_cloth_frag * 0.96 + skin_mask * 0.96 + w_hair_frag * 0.68 + w_metal_frag * 0.22;
+	SPECULAR = w_metal_frag * 0.35;
 	METALLIC = w_metal_frag * 0.08;
 
 	float ndv_frag = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
@@ -187,10 +215,21 @@ void fragment() {
 }
 
 void light() {
-	// Decode surface type from ROUGHNESS (Metal <0.28, Hair ~0.42, Skin ~0.72, Cloth ~0.92)
-	float w_metal = 1.0 - smoothstep(0.22, 0.34, ROUGHNESS);
-	float w_hair = smoothstep(0.24, 0.36, ROUGHNESS) * (1.0 - smoothstep(0.50, 0.62, ROUGHNESS));
-	float w_skin = smoothstep(0.56, 0.68, ROUGHNESS) * (1.0 - smoothstep(0.78, 0.88, ROUGHNESS));
+	// Resolve material weights directly from material_surface_type + per-pixel ALBEDO/UV face overlay
+	// (Allows BOTH Skin and Cloth to stay true 100% matte ROUGHNESS=0.96, SPECULAR=0.0!)
+	float w_metal = smoothstep(2.35, 2.65, material_surface_type);
+	float w_hair = smoothstep(1.35, 1.65, material_surface_type) * (1.0 - w_metal);
+	float w_skin_u = smoothstep(0.35, 0.65, material_surface_type) * (1.0 - smoothstep(1.35, 1.65, material_surface_type));
+	float albedo_skin = smoothstep(0.06, 0.16, ALBEDO.r - ALBEDO.g)
+		* smoothstep(0.02, 0.09, ALBEDO.g - ALBEDO.b)
+		* smoothstep(0.24, 0.48, ALBEDO.r)
+		* smoothstep(0.05, 0.12, ALBEDO.b);
+	float face_box_skin = 0.0;
+	if (use_face_overlay > 0.5) {
+		vec2 f_uv_l = (UV - face_uv_rect.xy) / max(face_uv_rect.zw, vec2(0.0001));
+		face_box_skin = step(0.0, f_uv_l.x) * step(f_uv_l.x, 1.0) * step(0.0, f_uv_l.y) * step(f_uv_l.y, 1.0);
+	}
+	float w_skin = clamp(max(w_skin_u, max(albedo_skin, face_box_skin)), 0.0, 1.0) * (1.0 - w_hair) * (1.0 - w_metal);
 	float w_cloth = clamp(1.0 - w_metal - w_hair - w_skin, 0.0, 1.0);
 
 	// Smooth anime face normal blend (eliminates harsh 3D polygon shadows across nose/cheeks on heads)
@@ -200,17 +239,17 @@ void light() {
 	float ndl_raw = dot(NORMAL, LIGHT);
 	float shadow_cut = smoothstep(0.22, 0.44, ATTENUATION);
 
-	// Crisp Strinova / Genshin / ZZZ Cel-Shading 2~3 step bands (unmistakable graphic anime terminator at 2m & 8m!)
-	float edge_half = mix(0.055, 0.012, clamp(cel_sharpness, 0.0, 1.0));
-	float skin_edge = mix(0.060, 0.016, clamp(cel_sharpness, 0.0, 1.0));
+	// Crisp Strinova / Genshin / ZZZ Matte Cel-Shading 2~3 step bands (unmistakable graphic anime terminator!)
+	float edge_half = mix(0.055, 0.014, clamp(cel_sharpness, 0.0, 1.0));
+	float skin_edge = mix(0.062, 0.018, clamp(cel_sharpness, 0.0, 1.0));
 	float eff_half = mix(edge_half, skin_edge, w_skin);
-	// Face lit threshold slightly biased (-0.05) so front-lit anime faces stay bright & luminous like 2D illustrations
+	// Face lit threshold slightly biased (-0.05) so front-lit anime faces stay bright & velvety matte like 2D illustrations
 	float lit_center = mix(0.04, -0.05, f_smooth);
 	float band_lit = smoothstep(lit_center - eff_half, lit_center + eff_half, ndl) * shadow_cut;
-	// Second bright cel tier (crisp anime key highlight step on cloth/hair/skin)
-	float key_center = mix(0.42, 0.36, w_skin);
-	float band_key = smoothstep(key_center - eff_half * 1.3, key_center + eff_half * 1.3, ndl) * shadow_cut;
-	// Deep ambient-occlusion 3rd shadow accent on deep dark undersides (adds graphic comic punch!)
+	// Second soft cel tier (clean matte illustration highlight step on cloth/hair/skin)
+	float key_center = mix(0.44, 0.38, w_skin);
+	float band_key = smoothstep(key_center - eff_half * 1.4, key_center + eff_half * 1.4, ndl) * shadow_cut;
+	// Deep ambient-occlusion 3rd shadow accent on deep dark undersides (adds graphic comic depth without gloss!)
 	float band_deep = 1.0 - smoothstep(-0.44, -0.26, ndl);
 
 	// Normalize light intensity smoothly across Forward+ and WebGL2 (gl_compatibility pre-multiplies LIGHT_COLOR)
@@ -218,55 +257,50 @@ void light() {
 	float l_lum = dot(l_raw, vec3(0.299, 0.587, 0.114));
 	vec3 l_col = l_raw * (1.0 / (1.0 + max(l_lum - 0.38, 0.0) * 1.18));
 
-	// Hue-shifted crisp Strinova/Genshin/ZZZ cel shadows per material (never muddy gray!)
-	vec3 cloth_shadow = mix(shadow_tint.rgb * 0.84, shadow_tint.rgb * 0.64, band_deep * 0.50);
-	vec3 skin_shadow = mix(vec3(0.74, 0.50, 0.56), vec3(0.82, 0.56, 0.62), f_smooth * 0.65);
-	vec3 hair_shadow = mix(shadow_tint.rgb * vec3(0.58, 0.60, 0.80), shadow_tint.rgb * vec3(0.42, 0.44, 0.66), band_deep * 0.55);
+	// Hue-shifted crisp matte cel shadows per material (never muddy gray!)
+	vec3 cloth_shadow = mix(shadow_tint.rgb * 0.80, shadow_tint.rgb * 0.60, band_deep * 0.50);
+	vec3 skin_shadow = mix(vec3(0.76, 0.52, 0.57), vec3(0.84, 0.58, 0.63), f_smooth * 0.65);
+	vec3 hair_shadow = mix(shadow_tint.rgb * vec3(0.58, 0.60, 0.78), shadow_tint.rgb * vec3(0.44, 0.46, 0.66), band_deep * 0.52);
 	vec3 metal_shadow = shadow_tint.rgb * vec3(0.58, 0.64, 0.88);
 	vec3 effective_shadow = cloth_shadow * w_cloth + skin_shadow * w_skin + hair_shadow * w_hair + metal_shadow * w_metal;
 
-	// Luminous porcelain skin + punchy anime mid/key steps (crisp graphic contrast at both 2m closeup & 8m battle!)
-	vec3 mid_tint = w_skin * vec3(0.94, 0.90, 0.88) + w_hair * vec3(0.88, 0.87, 0.92) + (w_cloth + w_metal) * vec3(0.88, 0.87, 0.91);
-	vec3 key_tint = w_skin * vec3(1.02, 0.99, 0.96) + (1.0 - w_skin) * (key_warm_tint.rgb * 1.05);
+	// Soft luminous matte porcelain skin + crisp graphic matte cloth/hair tiers
+	vec3 mid_tint = w_skin * vec3(0.95, 0.91, 0.89) + w_hair * vec3(0.90, 0.89, 0.93) + (w_cloth + w_metal) * vec3(0.90, 0.89, 0.92);
+	vec3 key_tint = w_skin * vec3(1.01, 0.98, 0.96) + (1.0 - w_skin) * (key_warm_tint.rgb * 1.02);
 
 	vec3 cel_col = mix(effective_shadow, mid_tint, band_lit);
-	cel_col = mix(cel_col, key_tint, band_key * mix(0.82, 0.55, w_skin));
-	// Soft upper sky bounce light lifting upward shadow/mid planes without muddying cel steps
-	float bounce_gate = (1.0 - band_key * 0.82) * mix(0.85, 0.35, w_skin);
-	cel_col += sky_bounce_tint.rgb * sky_bounce_strength * smoothstep(0.40, 0.96, v_world_up) * bounce_gate;
+	cel_col = mix(cel_col, key_tint, band_key * mix(0.68, 0.42, w_skin));
+	// Gentle upper sky bounce light lifting upward shadow planes without washing out dark matte cloth
+	float bounce_gate = (1.0 - band_key * 0.85) * mix(0.65, 0.28, w_skin);
+	cel_col += sky_bounce_tint.rgb * sky_bounce_strength * smoothstep(0.42, 0.96, v_world_up) * bounce_gate;
 	DIFFUSE_LIGHT += l_col * cel_col;
 
-	// Warm Rose-Peach Subsurface Scattering (SSS) ribbon right on the anime skin shadow terminator
-	float sss_low = smoothstep(lit_center - 0.14, lit_center - 0.01, ndl);
-	float sss_high = 1.0 - smoothstep(lit_center + 0.02, lit_center + 0.16, ndl);
+	// Soft Warm Rose-Peach Subsurface Scattering (SSS) purely in DIFFUSE_LIGHT (0% oily specular on skin!)
+	float sss_low = smoothstep(lit_center - 0.13, lit_center - 0.01, ndl);
+	float sss_high = 1.0 - smoothstep(lit_center + 0.02, lit_center + 0.14, ndl);
 	float sss_band = sss_low * sss_high * shadow_cut;
 	float skin_sss_luma = smoothstep(0.08, 0.24, dot(ALBEDO, vec3(0.333333)));
-	vec3 sss_glow = vec3(0.98, 0.44, 0.36) * sss_band * (sss_strength / 0.22) * 0.20 * w_skin * skin_sss_luma;
+	vec3 sss_glow = vec3(0.96, 0.46, 0.40) * sss_band * (sss_strength / 0.24) * 0.14 * w_skin * skin_sss_luma;
 	DIFFUSE_LIGHT += l_col * sss_glow;
-	SPECULAR_LIGHT += l_col * sss_tint.rgb * sss_band * (sss_strength * 0.24) * w_skin * skin_sss_luma;
 
-	// Subtle chromatic shadow bounce so darks stay anime-rich instead of muddy grey
-	vec3 bounce_tint = mix(vec3(0.018, 0.016, 0.044), vec3(0.028, 0.014, 0.018), w_skin);
-	SPECULAR_LIGHT += l_col * (1.0 - band_lit) * bounce_tint;
+	// Subtle chromatic shadow bounce so darks stay illustration-rich instead of muddy grey
+	vec3 bounce_tint = mix(vec3(0.014, 0.013, 0.032), vec3(0.022, 0.012, 0.016), w_skin);
+	DIFFUSE_LIGHT += l_col * (1.0 - band_lit) * bounce_tint;
 
 	vec3 half_vec = normalize(LIGHT + VIEW);
 	float ndh = max(dot(NORMAL, half_vec), 0.0);
 
-	// 1) Matte Cloth: crisp subtle anime fold sheen (capped low so fabric stays matte-cel)
-	float cloth_sheen = smoothstep(0.68, 0.78, ndh) * band_lit * shadow_cut * 0.055 * min(specular_strength, 0.95);
-	vec3 cloth_sheen_col = mix(ALBEDO, vec3(0.96, 0.95, 0.92), 0.35);
-	SPECULAR_LIGHT += cloth_sheen_col * l_col * cloth_sheen * w_cloth;
+	// 1) Matte Cloth / Athletic Compression / Techwear: 100% MATTE ANIME FABRIC (cloth_sheen = 0.0, ZERO plastic/vinyl shine!)
+	// 2) Matte Porcelain Skin: 100% SOFT MATTE (specular = 0.0, ZERO oily nose/forehead/cheek glare!)
 
-	// 2) Skin: specular = 0.0 (only luminous cel + warm rose SSS above)
-
-	// 3) Hair: Punchy Strinova / ZZZ Stepped Horizontal Angel-Ring Ribbon (crisp graphic anime highlight at 2m & 8m!)
-	float strand_jag = 0.036 * cos(v_obj_norm.x * 14.0 + v_obj_norm.z * 5.0) + 0.018 * sin(v_obj_norm.x * 24.0);
+	// 3) Hair: Soft Silky Matte-Cel Angel-Ring (~65% softer desaturated hair-tinted sheen, ZERO wet plastic glare!)
+	float strand_jag = 0.032 * cos(v_obj_norm.x * 14.0 + v_obj_norm.z * 5.0) + 0.015 * sin(v_obj_norm.x * 24.0);
 	float ring_wave = 0.72 + strand_jag;
-	float ring_outer = smoothstep(ring_wave - 0.044, ring_wave - 0.036, v_world_up) * (1.0 - smoothstep(ring_wave + 0.036, ring_wave + 0.044, v_world_up));
-	float ring_inner = smoothstep(ring_wave - 0.018, ring_wave - 0.012, v_world_up) * (1.0 - smoothstep(ring_wave + 0.012, ring_wave + 0.018, v_world_up));
-	float ring_dir = smoothstep(0.38, 0.45, ndh) * smoothstep(0.00, 0.10, ndl_raw);
-	float angel_ring = (ring_outer * 0.28 + ring_inner * 0.64) * ring_dir * shadow_cut;
-	vec3 hair_hi_col = mix(ALBEDO * 1.85 + vec3(0.20), hair_highlight_tint.rgb, 0.38);
+	float ring_outer = smoothstep(ring_wave - 0.048, ring_wave - 0.036, v_world_up) * (1.0 - smoothstep(ring_wave + 0.036, ring_wave + 0.048, v_world_up));
+	float ring_inner = smoothstep(ring_wave - 0.020, ring_wave - 0.012, v_world_up) * (1.0 - smoothstep(ring_wave + 0.012, ring_wave + 0.020, v_world_up));
+	float ring_dir = smoothstep(0.40, 0.50, ndh) * smoothstep(0.02, 0.14, ndl_raw);
+	float angel_ring = (ring_outer * 0.10 + ring_inner * 0.24) * ring_dir * shadow_cut;
+	vec3 hair_hi_col = mix(ALBEDO * 1.32 + vec3(0.08), hair_highlight_tint.rgb, 0.22);
 	SPECULAR_LIGHT += hair_hi_col * l_col * angel_ring * hair_angel_ring_strength * w_hair;
 
 	// 4) Metal / Armor / Blade: razor-crisp 2-step anime metallic specular
@@ -276,12 +310,12 @@ void light() {
 	vec3 metal_spec_col = mix(vec3(0.95, 0.97, 1.0), ALBEDO * 0.55 + vec3(0.48), 0.35);
 	SPECULAR_LIGHT += metal_spec_col * l_col * metal_mask * max(specular_strength, 0.75) * w_metal;
 
-	// Crisp Anime Back-Rim Kick (graphic step edge — pops character silhouettes unmistakably at 8m battle range!)
+	// Crisp Subtle Anime Back-Rim Kick (never washes out matte dark cloth or makes skin look shiny!)
 	float ndv_light = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	float fres = pow(1.0 - ndv_light, rim_power);
-	float rim_step = smoothstep(0.50, 0.58, fres);
-	float dir_gate = smoothstep(-0.18, 0.22, ndl) * shadow_cut;
-	float rim_mat_gate = w_cloth * 0.40 + w_skin * mix(0.14, 0.22, f_smooth) + w_hair * 0.56 + w_metal * 0.72;
+	float rim_step = smoothstep(0.54, 0.62, fres);
+	float dir_gate = smoothstep(-0.14, 0.24, ndl) * shadow_cut;
+	float rim_mat_gate = w_cloth * 0.22 + w_skin * mix(0.08, 0.14, f_smooth) + w_hair * 0.30 + w_metal * 0.68;
 	SPECULAR_LIGHT += rim_color.rgb * l_col * rim_step * dir_gate * rim_strength * rim_mat_gate;
 	// Crisp thin Fresnel hit-feedback rim kick preserving full interior cel shading
 	float hit_rim_spec = smoothstep(0.62, 0.88, pow(1.0 - ndv_light, 4.6));

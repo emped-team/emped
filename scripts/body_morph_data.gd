@@ -477,25 +477,25 @@ static func get_agile_air_chain_move(step_name: String, weapon_id: String = WEAP
 	var bonus := 0.2 if is_sw else (0.1 if w_id == WEAPON_GLOVES else 0.0)
 	match step_name:
 		"air_c1":
-			return _make_move("air_c", "공중 허리케인 킥 1단!", 2.4 + bonus, 0.052, 0.12, 0.15, 0.25, 5.4, 0.88, 2.45, col_c, {
+			return _make_move("air_c", "공중 플라잉 킥 1단!", 2.4 + bonus, 0.052, 0.12, 0.15, 0.25, 5.4, 0.88, 2.45, col_c, {
 				"opens_chase": true,
-				"motion_style": "sword_slash_right" if is_sw else "mixamo_hurricane_kick",
+				"motion_style": "sword_slash_right" if is_sw else "agile_air_kick_1",
 				"emit_socket": sock_l if not is_sw else sock_r, "step_in_impulse": 3.6, "impact_progress": 0.0 if is_sw else 0.22,
 				"hit_zone": "body", "ground_reaction": "light", "air_reaction": "air_hit",
 				"vfx_element": "lightning_haki", "hitstop_bonus": 0.010,
 			})
 		"air_c2":
-			return _make_move("air_c2", "공중 연타 2단!", 2.5 + bonus, 0.052, 0.12, 0.15, 0.25, 5.6, 0.90, 2.48, col_c, {
+			return _make_move("air_c2", "공중 사이드 킥 2단!", 2.5 + bonus, 0.052, 0.12, 0.15, 0.25, 5.6, 0.90, 2.48, col_c, {
 				"opens_chase": true,
-				"motion_style": "sword_slash_left" if is_sw else "roundhouse_kick",
+				"motion_style": "sword_slash_left" if is_sw else "agile_air_kick_2",
 				"emit_socket": sock_r if not is_sw else sock_l, "step_in_impulse": 3.6, "impact_progress": 0.0 if is_sw else 0.22,
 				"hit_zone": "body", "ground_reaction": "light", "air_reaction": "air_hit",
 				"vfx_element": "lightning_haki", "hitstop_bonus": 0.012,
 			})
 		"air_x_bridge":
-			return _make_move("air_x_bridge", "공중 브릿지 킥!", 3.2 + bonus, 0.056, 0.13, 0.16, 0.28, 6.2, 0.94, 2.50, col_s, {
+			return _make_move("air_x_bridge", "공중 라이징 킥!", 3.2 + bonus, 0.056, 0.13, 0.16, 0.28, 6.2, 0.94, 2.50, col_s, {
 				"is_strong_mp": true, "opens_chase": true,
-				"motion_style": "sky_kick_launch" if not is_sw else "sword_slash_right",
+				"motion_style": "agile_rising_kick_launch" if not is_sw else "sword_slash_right",
 				"emit_socket": sock_r, "step_in_impulse": 3.8,
 				"hit_zone": "launcher", "ground_reaction": "launch", "air_reaction": "launch",
 				"vfx_element": "lightning_haki", "hitstop_bonus": 0.014,
@@ -503,7 +503,7 @@ static func get_agile_air_chain_move(step_name: String, weapon_id: String = WEAP
 		"air_c3":
 			return _make_move("air_c3", "공중 리프트 3단! (→[V] 연장!)", 2.7 + bonus, 0.054, 0.13, 0.16, 0.28, 6.8, 0.98, 2.52, col_c, {
 				"opens_chase": true,
-				"motion_style": "roundhouse_kick",
+				"motion_style": "agile_air_kick_3",
 				"emit_socket": "right_foot", "step_in_impulse": 3.8,
 				"hit_zone": "launcher", "ground_reaction": "launch", "air_reaction": "launch",
 				"vfx_element": "lightning_haki", "hitstop_bonus": 0.014,
@@ -511,8 +511,8 @@ static func get_agile_air_chain_move(step_name: String, weapon_id: String = WEAP
 		"air_c_ext1":
 			return _make_move("air_c_ext1", "2단 도약 공중 1타!", 2.6 + bonus, 0.052, 0.12, 0.15, 0.28, 4.8, 0.82, 2.50, col_s, {
 				"opens_chase": true,
-				"motion_style": "sword_slash_left" if is_sw else "roundhouse_kick",
-				"emit_socket": sock_l, "step_in_impulse": 3.8,
+				"motion_style": "sword_slash_left" if is_sw else "agile_air_kick_3",
+				"emit_socket": sock_r if not is_sw else sock_l, "step_in_impulse": 3.8,
 				"hit_zone": "body", "ground_reaction": "light", "air_reaction": "air_hit",
 				"vfx_element": "lightning_haki", "hitstop_bonus": 0.012,
 			})
@@ -520,13 +520,13 @@ static func get_agile_air_chain_move(step_name: String, weapon_id: String = WEAP
 			return _make_move("air_c_ext2", "공중 스파이크 피니시!!", 3.9 + bonus, 0.056, 0.15, 0.19, 6.8, -9.5, 0.96, 2.58, col_s, {
 				"is_strong_mp": true, "causes_knockdown": true, "causes_bounce": false,
 				"self_lift_vy": -6.5,
-				"motion_style": "bounce_axe_slam",
+				"motion_style": "agile_air_axe_drop",
 				"emit_socket": sock_r, "step_in_impulse": 3.8,
 				"hit_zone": "slam", "ground_reaction": "knockback", "air_reaction": "knockback",
 				"vfx_element": "lightning_haki", "hitstop_bonus": 0.018,
 			})
 	return _make_move("air_c", "공중 연타 1단!", 2.4 + bonus, 0.052, 0.12, 0.15, 0.25, 5.4, 0.88, 2.45, col_c, {
-		"opens_chase": true, "motion_style": "roundhouse_kick", "emit_socket": sock_r, "step_in_impulse": 3.6,
+		"opens_chase": true, "motion_style": "agile_air_kick_1", "emit_socket": sock_l, "step_in_impulse": 3.6,
 	})
 
 
@@ -535,22 +535,22 @@ static func get_charge_move(body_id: String, weapon_id: String = WEAPON_BARE) ->
 	match body_id:
 		BODY_AGILE:
 			if w_id == WEAPON_GLOVES:
-				return _make_move("morph_agile_charge_launch", "[날렵·글러브 D꾹] 킥복싱 수직 올려차기!!", 6.4, 0.092, 0.22, 0.24, 0.40, 12.6, 1.36, 2.55, Color(0.24, 0.94, 1.0), {
+				return _make_move("morph_agile_charge_launch", "[날렵·글러브 D꾹] 킥복싱 하이킥 올려차기!!", 6.4, 0.092, 0.22, 0.24, 0.40, 12.6, 1.36, 2.55, Color(0.24, 0.94, 1.0), {
 					"is_strong_mp": true, "breaks_guard": true, "opens_chase": true,
-					"motion_style": "sky_kick_launch", "emit_socket": "right_foot", "step_in_impulse": 7.2,
+					"motion_style": "agile_rising_kick_launch", "emit_socket": "right_foot", "step_in_impulse": 7.2,
 					"hit_zone": "launcher", "ground_reaction": "launch", "air_reaction": "launch",
 					"vfx_element": "lightning_haki", "hitstop_bonus": 0.022,
 				})
 			elif w_id == WEAPON_SWORD:
 				return _make_move("morph_agile_charge_launch", "[날렵·검 D꾹] 발차기 승천 올려차기!!", 6.6, 0.090, 0.22, 0.24, 0.40, 12.6, 1.36, 2.75, Color(0.24, 0.94, 1.0), {
 					"is_strong_mp": true, "breaks_guard": true, "opens_chase": true,
-					"motion_style": "sky_kick_launch", "emit_socket": "right_foot", "step_in_impulse": 7.4,
+					"motion_style": "agile_rising_kick_launch", "emit_socket": "right_foot", "step_in_impulse": 7.4,
 					"hit_zone": "launcher", "ground_reaction": "launch", "air_reaction": "launch",
 					"vfx_element": "lightning_haki", "hitstop_bonus": 0.024,
 				})
-			return _make_move("morph_agile_charge_launch", "[날렵·D꾹] 스카이 수직 올려차기!! (→[V])", 6.2, 0.095, 0.24, 0.24, 0.42, 12.6, 1.36, 2.55, Color(0.24, 0.94, 1.0), {
+			return _make_move("morph_agile_charge_launch", "[날렵·D꾹] 라이징 하이킥 올려차기!! (→[V])", 6.2, 0.095, 0.24, 0.24, 0.42, 12.6, 1.36, 2.55, Color(0.24, 0.94, 1.0), {
 				"is_strong_mp": true, "breaks_guard": true, "opens_chase": true,
-				"motion_style": "sky_kick_launch", "emit_socket": "right_foot", "step_in_impulse": 7.2,
+				"motion_style": "agile_rising_kick_launch", "emit_socket": "right_foot", "step_in_impulse": 7.2,
 				"hit_zone": "launcher", "ground_reaction": "launch", "air_reaction": "launch",
 				"vfx_element": "lightning_haki", "hitstop_bonus": 0.022,
 			})
@@ -650,79 +650,79 @@ static func _build_agile() -> Dictionary:
 			"피격 반격(28MP): 공중/바운드 중 [VV] 백덤블링 무적 탈출!",
 		],
 		"c_combo": [
-			_make_move("c1", "스피드 MMA 킥", 1.8, 0.128, 0.100, 0.255, 0.22, 0.0, 0.36, 1.98, col_c, {
+			_make_move("c1", "스피드 스냅 킥", 1.8, 0.128, 0.100, 0.255, 0.22, 0.0, 0.36, 1.98, col_c, {
 				"motion_style": "mixamo_mma_kick", "emit_socket": "right_foot", "step_in_impulse": 5.2, "melee_reach": 1.96, "impact_progress": 0.26,
 				"hit_zone": "low", "ground_reaction": "low_stagger", "air_reaction": "air_hit",
 			}),
-			_make_move("c2", "마르텔로 하이킥", 2.1, 0.136, 0.102, 0.262, 0.26, 0.0, 0.38, 2.02, col_c, {
-				"motion_style": "mixamo_martelo_kick", "emit_socket": "left_foot", "step_in_impulse": 5.4, "melee_reach": 2.00, "impact_progress": 0.26,
+			_make_move("c2", "태권 라운드하우스 킥", 2.1, 0.136, 0.102, 0.262, 0.26, 0.0, 0.38, 2.02, col_c, {
+				"motion_style": "mixamo_roundhouse_kick", "emit_socket": "right_foot", "step_in_impulse": 5.4, "melee_reach": 2.00, "impact_progress": 0.26,
 				"hit_zone": "body", "ground_reaction": "body_crumple", "air_reaction": "air_hit",
 			}),
-			_make_move("c3", "라운드하우스 하이킥 (다운 피니시)", 3.2, 0.228, 0.135, 0.375, 7.8, 3.6, 0.78, 2.16, col_c, {
+			_make_move("c3", "백스핀 하이킥 (다운 피니시)", 3.2, 0.228, 0.135, 0.375, 7.8, 3.6, 0.78, 2.16, col_c, {
 				"causes_knockdown": true, "chain_finisher": true,
 				"motion_style": "mixamo_spinning_back_kick", "emit_socket": "left_foot", "impact_progress": 0.28,
 				"hit_zone": "head", "ground_reaction": "knockback", "air_reaction": "knockback",
 				"step_in_impulse": 6.0, "vfx_element": "lightning_haki", "hitstop_bonus": 0.016,
 			}),
 		],
-		"cx_branch": _make_move("cx_branch", "서머솔트 킥 띄우기! (→[V] 추격)", 3.8, 0.225, 0.145, 0.365, 0.28, 12.6, 1.24, 2.28, col_c, {
+		"cx_branch": _make_move("cx_branch", "라이징 하이킥 띄우기! (→[V] 추격)", 3.8, 0.225, 0.145, 0.365, 0.28, 12.6, 1.24, 2.28, col_c, {
 			"is_strong_mp": true, "opens_chase": true, "chain_finisher": true,
-			"motion_style": "sky_kick_launch", "emit_socket": "right_foot", "step_in_impulse": 7.4,
+			"motion_style": "agile_rising_kick_launch", "emit_socket": "right_foot", "step_in_impulse": 7.4,
 			"hit_zone": "launcher", "ground_reaction": "launch", "air_reaction": "launch",
 			"vfx_element": "lightning_haki", "hitstop_bonus": 0.020,
 		}),
 		"x_combo": [
-			_make_move("x1", "발목 스윕 킥 (강경직)", 3.4, 0.220, 0.130, 0.360, 0.20, 0.0, 0.80, 2.04, col_c, {
+			_make_move("x1", "태권 사이드 킥 (강경직)", 3.4, 0.220, 0.130, 0.360, 0.20, 0.0, 0.80, 2.04, col_c, {
 				"is_strong_mp": true, "kneel_stagger": true, "fighter_hit_reaction": "body_crumple",
 				"otg_capable": false, "causes_bounce": false,
-				"motion_style": "mixamo_bencao_kick", "emit_socket": "left_foot", "step_in_impulse": 5.8, "hitstop_bonus": 0.014,
-				"hit_zone": "low", "ground_reaction": "body_crumple", "air_reaction": "air_hit",
+				"motion_style": "mixamo_side_kick", "emit_socket": "right_foot", "step_in_impulse": 5.8, "hitstop_bonus": 0.014,
+				"hit_zone": "body", "ground_reaction": "body_crumple", "air_reaction": "air_hit",
 			}),
-			_make_move("x2", "스카이 수직 올려차기!! (띄우기→[V]!)", 4.2, 0.232, 0.145, 0.380, 0.32, 12.6, 1.24, 2.22, col_s, {
+			_make_move("x2", "라이징 스냅 하이킥!! (띄우기→[V]!)", 4.2, 0.232, 0.145, 0.380, 0.32, 12.6, 1.24, 2.22, col_s, {
 				"is_strong_mp": true, "opens_chase": true, "chain_finisher": true, "causes_bounce": false, "otg_capable": false,
-				"motion_style": "mocap_tkd_jump_spin_kick", "emit_socket": "right_foot", "step_in_impulse": 7.4,
+				"motion_style": "agile_rising_snap_kick", "emit_socket": "right_foot", "step_in_impulse": 7.4,
 				"hit_zone": "launcher", "ground_reaction": "launch", "air_reaction": "launch",
 				"vfx_element": "lightning_haki", "hitstop_bonus": 0.020,
 			}),
 		],
-		"dash_c": _make_move("d_c", "질풍 슬라이딩 킥 (강경직)", 3.2, 0.076, 0.14, 0.21, 0.24, 0.0, 0.84, 2.16, col_c, {
+		"dash_c": _make_move("d_c", "질풍 플라잉 킥 (강경직)", 3.2, 0.076, 0.14, 0.21, 0.24, 0.0, 0.84, 2.16, col_c, {
 			"kneel_stagger": true, "fighter_hit_reaction": "body_crumple",
 			"otg_capable": false, "causes_bounce": false,
 			"dash_lunge_dist": 1.95,
 			"motion_style": "mixamo_flying_kick", "emit_socket": "left_foot", "step_in_impulse": 13.6,
-			"hit_zone": "low", "ground_reaction": "body_crumple", "air_reaction": "air_hit",
+			"hit_zone": "body", "ground_reaction": "body_crumple", "air_reaction": "air_hit",
 		}),
-		"dash_x": _make_move("d_x", "질주 수직 올려차기!! (→[V] 추격!)", 4.6, 0.078, 0.19, 0.24, 0.36, 12.6, 1.24, 2.26, col_s, {
+		"dash_x": _make_move("d_x", "질주 라이징 어퍼 런처!! (→[V] 추격!)", 4.6, 0.078, 0.19, 0.24, 0.36, 12.6, 1.24, 2.26, col_s, {
 			"is_strong_mp": true, "opens_chase": true, "causes_bounce": false, "otg_capable": false,
 			"dash_lunge_dist": 1.80,
-			"motion_style": "mixamo_armada_kick", "emit_socket": "right_foot", "step_in_impulse": 14.5,
+			"motion_style": "agile_dash_upper_launch", "emit_socket": "right_hand", "step_in_impulse": 14.5,
 			"hit_zone": "launcher", "ground_reaction": "launch", "air_reaction": "launch",
 			"vfx_element": "lightning_haki", "hitstop_bonus": 0.020,
 		}),
-		"air_c": _make_move("air_c", "공중 허리케인 킥", 3.4, 0.060, 0.12, 0.15, 0.22, 5.6, 0.86, 2.55, col_c, {
+		"air_c": _make_move("air_c", "공중 플라잉 킥", 3.4, 0.060, 0.12, 0.15, 0.22, 5.6, 0.86, 2.55, col_c, {
 			"opens_chase": true, "causes_bounce": false, "otg_capable": false,
-			"motion_style": "agile_air_front_kick", "emit_socket": "left_foot", "step_in_impulse": 3.8, "impact_progress": 0.22,
+			"motion_style": "agile_air_kick_1", "emit_socket": "left_foot", "step_in_impulse": 3.8, "impact_progress": 0.22,
 			"hit_zone": "body", "ground_reaction": "light", "air_reaction": "air_hit",
 			"vfx_element": "lightning_haki", "hitstop_bonus": 0.012,
 		}),
-		"air_x": _make_move("air_x", "공중 바닥 내리꽂기 스파이크!", 5.8, 0.066, 0.15, 0.22, 3.0, -9.5, 0.96, 2.75, col_s, {
+		"air_x": _make_move("air_x", "공중 다이브 힐드롭 스파이크!", 5.8, 0.066, 0.15, 0.22, 3.0, -9.5, 0.96, 2.75, col_s, {
 			"is_strong_mp": true, "causes_bounce": false, "extra_air_bound": false, "causes_knockdown": false, "otg_capable": false, "hits": 1, "chain_finisher": true,
-			"motion_style": "mocap_accad_axe_kick", "emit_socket": "right_foot", "step_in_impulse": 3.8,
+			"motion_style": "agile_air_axe_drop", "emit_socket": "right_foot", "step_in_impulse": 3.8,
 			"hit_zone": "slam", "ground_reaction": "knockback", "air_reaction": "knockback",
 			"vfx_element": "lightning_haki", "hitstop_bonus": 0.018,
 		}),
 		"specials": {
 			# ZC: 날렵이 모래 뿌리기 견제 (약경직 · 저대미지 2.2 · 저MP 8 · 순수 황토 모래색 · 다운/바운드/띄우기 없음!)
-			"a_s": _make_move("morph_agile_sand_kick", "[날렵·ZC] 모래 차기 견제!", 2.2, 0.110, 0.140, 0.220, 1.20, 0.0, 0.36, 2.85, Color(0.88, 0.72, 0.44), {
+			"a_s": _make_move("morph_agile_sand_kick", "[날렵·ZC] 로우 스냅 모래차기!", 2.2, 0.110, 0.140, 0.220, 1.20, 0.0, 0.36, 2.85, Color(0.88, 0.72, 0.44), {
 				"slot": "a_s", "mp_cost": 8.0, "special_mode": "morph_agile_sand_kick",
 				"opens_chase": false, "causes_bounce": false, "causes_knockdown": false, "otg_capable": false,
 				"melee_reach": 2.85, "melee_width": 0.72, "melee_arc_dot": 0.20,
-				"motion_style": "agile_sand_kick", "emit_socket": "left_foot", "step_in_impulse": 2.4,
+				"motion_style": "agile_sand_kick", "emit_socket": "right_foot", "step_in_impulse": 2.4,
 				"hit_zone": "low", "ground_reaction": "light", "air_reaction": "air_hit",
 				"vfx_element": "martial_impact", "hitstop_bonus": 0.008,
 			}),
-			# DXC: 질풍 급습 올려차기 (공중 추격 직결!)
-			"d_x": _make_move("morph_agile_rush", "[날렵·DXC] 질풍 급습 올려차기!", 5.2, 0.088, 0.180, 0.220, 0.36, 10.8, 1.16, 2.40, col_s, {
+			# DXC: 질풍 급습 더블 하이킥 (공중 추격 직결!)
+			"d_x": _make_move("morph_agile_rush", "[날렵·DXC] 질풍 급습 더블킥!", 5.2, 0.088, 0.180, 0.220, 0.36, 10.8, 1.16, 2.40, col_s, {
 				"slot": "d_x", "mp_cost": 18.0, "special_mode": "morph_agile_rush",
 				"opens_chase": true, "causes_bounce": false, "causes_knockdown": false, "otg_capable": false,
 				"dash_lunge_dist": 2.70,
@@ -730,12 +730,12 @@ static func _build_agile() -> Dictionary:
 				"hit_zone": "launcher", "ground_reaction": "launch", "air_reaction": "launch",
 				"vfx_element": "martial_impact", "hitstop_bonus": 0.016,
 			}),
-			# ZX: 날렵이 회전 올려차기 (적정 높이 1.9~2.2m 띄우기 -> [V] 공중 추격 즉시 캔슬!)
-			"a_b": _make_move("morph_agile_zx_launch", "[날렵·ZX] 회전 올려차기! (→[V])", 5.4, 0.135, 0.155, 0.185, 0.32, 12.4, 1.18, 2.35, col_c, {
+			# ZX: 날렵이 니킥 어퍼 런처 (적정 높이 1.9~2.2m 띄우기 -> [V] 공중 추격 즉시 캔슬!)
+			"a_b": _make_move("morph_agile_zx_launch", "[날렵·ZX] 라이징 니킥 어퍼! (→[V])", 5.4, 0.135, 0.155, 0.185, 0.32, 12.4, 1.18, 2.35, col_c, {
 				"slot": "a_b", "mp_cost": 16.0, "special_mode": "morph_agile_zx_launch",
 				"opens_chase": true, "causes_bounce": false, "causes_knockdown": false, "otg_capable": false, "hits": 1,
 				"melee_reach": 2.35, "melee_width": 0.72,
-				"motion_style": "mixamo_chapa_kick", "emit_socket": "right_foot", "step_in_impulse": 5.4,
+				"motion_style": "mixamo_knee_jabs_uppercut", "emit_socket": "right_hand", "step_in_impulse": 5.4,
 				"hit_zone": "launcher", "ground_reaction": "launch", "air_reaction": "launch",
 				"vfx_element": "lightning_haki", "hitstop_bonus": 0.018,
 			}),
@@ -746,11 +746,11 @@ static func _build_agile() -> Dictionary:
 				"motion_style": "mixamo_hurricane_kick", "emit_socket": "left_foot", "step_in_impulse": 7.0,
 				"vfx_element": "martial_impact", "hitstop_bonus": 0.022,
 			}),
-			# VXC: 공중 연장 어퍼컷 (→2차 [V] 추격!)
+			# VXC: 공중 연장 어퍼컷 (실모캡 Mixamo Uppercut + 공중 접힌 무릎 -> 2차 [V] 추격!)
 			"j_x": _make_move("jw_agile_air_upper", "[날렵·VXC] 공중 연장 어퍼컷! (→2차 [V])", 5.6, 0.068, 0.190, 0.180, 0.24, 8.2, 1.00, 2.65, col_s, {
 				"slot": "j_x", "mp_cost": 18.0, "special_mode": "jw_agile_air_upper",
 				"opens_chase": true, "causes_bounce": false, "extra_air_bound": false, "causes_knockdown": false, "otg_capable": false,
-				"motion_style": "sky_upper_launch", "emit_socket": "right_hand", "step_in_impulse": 3.8, "impact_progress": 0.32,
+				"motion_style": "agile_air_uppercut", "emit_socket": "right_hand", "step_in_impulse": 3.8, "impact_progress": 0.32,
 				"hit_zone": "launcher", "ground_reaction": "launch", "air_reaction": "launch",
 				"vfx_element": "lightning_haki", "hitstop_bonus": 0.020,
 			}),
@@ -1104,9 +1104,9 @@ static func _apply_weapon_morph(cfg: Dictionary, body_id: String, weapon_id: Str
 						"vfx_element": "lightning_haki", "hitstop_bonus": 0.016,
 					}),
 				]
-				cfg["cx_branch"] = _make_move("cx_branch", "서머솔트 킥 띄우기! (→[V] 추격!)", 4.0, 0.072, 0.19, 0.22, 0.28, 12.6, 1.24, 2.28, col_p, {
+				cfg["cx_branch"] = _make_move("cx_branch", "라이징 하이킥 띄우기! (→[V] 추격!)", 4.0, 0.072, 0.19, 0.22, 0.28, 12.6, 1.24, 2.28, col_p, {
 					"is_strong_mp": true, "opens_chase": true, "chain_finisher": true,
-					"motion_style": "sky_kick_launch", "emit_socket": "right_foot", "step_in_impulse": 7.4,
+					"motion_style": "agile_rising_kick_launch", "emit_socket": "right_foot", "step_in_impulse": 7.4,
 					"hit_zone": "launcher", "ground_reaction": "launch", "air_reaction": "launch",
 					"vfx_element": "lightning_haki", "hitstop_bonus": 0.022,
 				})
@@ -1117,9 +1117,9 @@ static func _apply_weapon_morph(cfg: Dictionary, body_id: String, weapon_id: Str
 						"motion_style": "mixamo_side_kick", "emit_socket": "right_foot", "step_in_impulse": 5.6, "impact_progress": 0.26, "hitstop_bonus": 0.014,
 						"hit_zone": "body", "ground_reaction": "body_crumple", "air_reaction": "air_hit",
 					}),
-					_make_move("x2", "스카이 수직 하늘차기!! (→[V]!)", 4.4, 0.082, 0.19, 0.24, 0.30, 12.6, 1.24, 2.24, col_a, {
+					_make_move("x2", "라이징 스냅 하이킥!! (→[V]!)", 4.4, 0.082, 0.19, 0.24, 0.30, 12.6, 1.24, 2.24, col_a, {
 						"is_strong_mp": true, "opens_chase": true, "chain_finisher": true, "causes_bounce": false, "otg_capable": false,
-						"motion_style": "mocap_tkd_jump_spin_kick", "emit_socket": "right_foot", "step_in_impulse": 7.2,
+						"motion_style": "agile_rising_snap_kick", "emit_socket": "right_foot", "step_in_impulse": 7.2,
 						"hit_zone": "launcher", "ground_reaction": "launch", "air_reaction": "launch",
 						"vfx_element": "lightning_haki", "hitstop_bonus": 0.022,
 					}),
@@ -1128,23 +1128,23 @@ static func _apply_weapon_morph(cfg: Dictionary, body_id: String, weapon_id: Str
 					"kneel_stagger": true, "fighter_hit_reaction": "body_crumple",
 					"otg_capable": false, "causes_bounce": false, "dash_lunge_dist": 1.95,
 					"motion_style": "mixamo_flying_kick", "emit_socket": "left_foot", "step_in_impulse": 13.4,
-					"hit_zone": "low", "ground_reaction": "body_crumple", "air_reaction": "air_hit",
+					"hit_zone": "body", "ground_reaction": "body_crumple", "air_reaction": "air_hit",
 				})
-				cfg["dash_x"] = _make_move("d_x", "질풍 아르마다 올려차기!! (→[V] 추격!)", 4.8, 0.078, 0.19, 0.24, 0.34, 12.6, 1.24, 2.28, col_a, {
+				cfg["dash_x"] = _make_move("d_x", "질풍 라이징 어퍼 런처!! (→[V] 추격!)", 4.8, 0.078, 0.19, 0.24, 0.34, 12.6, 1.24, 2.28, col_a, {
 					"is_strong_mp": true, "opens_chase": true, "dash_lunge_dist": 1.80,
-					"motion_style": "mixamo_armada_kick", "emit_socket": "right_foot", "step_in_impulse": 14.8,
+					"motion_style": "agile_dash_upper_launch", "emit_socket": "right_hand", "step_in_impulse": 14.8,
 					"hit_zone": "launcher", "ground_reaction": "launch", "air_reaction": "launch",
 					"vfx_element": "lightning_haki", "hitstop_bonus": 0.020,
 				})
-				cfg["air_c"] = _make_move("air_c", "공중 프론트 킥", 3.5, 0.060, 0.12, 0.15, 0.22, 5.6, 0.86, 2.55, col_p, {
+				cfg["air_c"] = _make_move("air_c", "공중 플라잉 킥", 3.5, 0.060, 0.12, 0.15, 0.22, 5.6, 0.86, 2.55, col_p, {
 					"opens_chase": true,
-					"motion_style": "agile_air_front_kick", "emit_socket": "left_foot", "step_in_impulse": 3.8, "impact_progress": 0.22,
+					"motion_style": "agile_air_kick_1", "emit_socket": "left_foot", "step_in_impulse": 3.8, "impact_progress": 0.22,
 					"hit_zone": "body", "ground_reaction": "light", "air_reaction": "air_hit",
 					"vfx_element": "lightning_haki", "hitstop_bonus": 0.012,
 				})
-				cfg["air_x"] = _make_move("air_x", "공중 바닥 내리꽂기 스파이크!", 5.9, 0.066, 0.15, 0.22, 3.0, -9.5, 0.96, 2.75, col_a, {
+				cfg["air_x"] = _make_move("air_x", "공중 다이브 힐드롭 스파이크!", 5.9, 0.066, 0.15, 0.22, 3.0, -9.5, 0.96, 2.75, col_a, {
 					"is_strong_mp": true, "causes_bounce": false, "extra_air_bound": false, "causes_knockdown": false, "hits": 1, "chain_finisher": true,
-					"motion_style": "mocap_accad_axe_kick", "emit_socket": "right_foot", "step_in_impulse": 3.6,
+					"motion_style": "agile_air_axe_drop", "emit_socket": "right_foot", "step_in_impulse": 3.6,
 					"hit_zone": "slam", "ground_reaction": "knockback", "air_reaction": "knockback",
 					"vfx_element": "lightning_haki", "hitstop_bonus": 0.018,
 				})
@@ -1280,9 +1280,9 @@ static func _apply_weapon_morph(cfg: Dictionary, body_id: String, weapon_id: Str
 						"vfx_element": "lightning_haki", "hitstop_bonus": 0.018,
 					}),
 				]
-				cfg["cx_branch"] = _make_move("cx_branch", "발도 서머솔트 올려차기!! (→[V]!)", 4.2, 0.072, 0.19, 0.22, 0.28, 12.6, 1.24, 2.42, col_p, {
+				cfg["cx_branch"] = _make_move("cx_branch", "발도 라이징 올려차기!! (→[V]!)", 4.2, 0.072, 0.19, 0.22, 0.28, 12.6, 1.24, 2.42, col_p, {
 					"is_strong_mp": true, "opens_chase": true, "chain_finisher": true,
-					"motion_style": "sky_kick_launch", "emit_socket": "right_foot", "step_in_impulse": 7.4,
+					"motion_style": "agile_rising_kick_launch", "emit_socket": "right_foot", "step_in_impulse": 7.4,
 					"hit_zone": "launcher", "ground_reaction": "launch", "air_reaction": "launch",
 					"vfx_element": "lightning_haki", "hitstop_bonus": 0.024,
 				})
@@ -1293,9 +1293,9 @@ static func _apply_weapon_morph(cfg: Dictionary, body_id: String, weapon_id: Str
 						"motion_style": "sword_slash_right", "emit_socket": "weapon_tip", "step_in_impulse": 5.4, "hitstop_bonus": 0.016,
 						"hit_zone": "body", "ground_reaction": "body_crumple", "air_reaction": "air_hit",
 					}),
-					_make_move("x2", "스카이 수직 하늘차기!! (→[V]!)", 4.6, 0.082, 0.19, 0.24, 0.30, 12.6, 1.24, 2.40, col_a, {
+					_make_move("x2", "라이징 스냅 하이킥!! (→[V]!)", 4.6, 0.082, 0.19, 0.24, 0.30, 12.6, 1.24, 2.40, col_a, {
 						"is_strong_mp": true, "opens_chase": true, "chain_finisher": true, "causes_bounce": false, "otg_capable": false,
-						"motion_style": "mocap_tkd_jump_spin_kick", "emit_socket": "right_foot", "step_in_impulse": 7.4,
+						"motion_style": "agile_rising_snap_kick", "emit_socket": "right_foot", "step_in_impulse": 7.4,
 						"hit_zone": "launcher", "ground_reaction": "launch", "air_reaction": "launch",
 						"vfx_element": "lightning_haki", "hitstop_bonus": 0.024,
 					}),
@@ -1306,9 +1306,9 @@ static func _apply_weapon_morph(cfg: Dictionary, body_id: String, weapon_id: Str
 					"motion_style": "iaido_draw_slash", "emit_socket": "weapon_tip", "step_in_impulse": 13.6,
 					"hit_zone": "body", "ground_reaction": "body_crumple", "air_reaction": "air_hit",
 				})
-				cfg["dash_x"] = _make_move("d_x", "질풍 대시 올려차기!! (→[V] 추격!)", 4.9, 0.078, 0.19, 0.24, 0.34, 12.6, 1.24, 2.44, col_a, {
+				cfg["dash_x"] = _make_move("d_x", "질풍 대시 라이징 런처!! (→[V] 추격!)", 4.9, 0.078, 0.19, 0.24, 0.34, 12.6, 1.24, 2.44, col_a, {
 					"is_strong_mp": true, "opens_chase": true, "dash_lunge_dist": 1.80,
-					"motion_style": "mixamo_armada_kick", "emit_socket": "right_foot", "step_in_impulse": 14.8,
+					"motion_style": "agile_dash_upper_launch", "emit_socket": "weapon_tip", "step_in_impulse": 14.8,
 					"hit_zone": "launcher", "ground_reaction": "launch", "air_reaction": "launch",
 					"vfx_element": "lightning_haki", "hitstop_bonus": 0.022,
 				})
@@ -1318,9 +1318,9 @@ static func _apply_weapon_morph(cfg: Dictionary, body_id: String, weapon_id: Str
 					"hit_zone": "body", "ground_reaction": "light", "air_reaction": "air_hit",
 					"vfx_element": "lightning_haki", "hitstop_bonus": 0.014,
 				})
-				cfg["air_x"] = _make_move("air_x", "공중 투구깨기 스파이크!", 6.0, 0.066, 0.15, 0.22, 3.0, -9.5, 0.96, 2.75, col_a, {
+				cfg["air_x"] = _make_move("air_x", "공중 다이브 힐드롭 스파이크!", 6.0, 0.066, 0.15, 0.22, 3.0, -9.5, 0.96, 2.75, col_a, {
 					"is_strong_mp": true, "causes_bounce": false, "extra_air_bound": false, "causes_knockdown": false, "hits": 1, "chain_finisher": true,
-					"motion_style": "mocap_accad_axe_kick", "emit_socket": "weapon_tip", "step_in_impulse": 3.8,
+					"motion_style": "agile_air_axe_drop", "emit_socket": "weapon_tip", "step_in_impulse": 3.8,
 					"hit_zone": "slam", "ground_reaction": "knockback", "air_reaction": "knockback",
 					"vfx_element": "lightning_haki", "hitstop_bonus": 0.020,
 				})

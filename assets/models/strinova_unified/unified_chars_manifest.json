@@ -1,0 +1,1316 @@
+{
+  "version": "1.0.0_strinova_unified",
+  "coordinate_system": "+Y_up_+Z_forward_godot_gltf",
+  "characters": {
+    "char_female_agile_base": {
+      "id": "char_female_agile_base",
+      "gender": "female",
+      "archetype": "agile",
+      "outfit": "base",
+      "path": "res://assets/models/strinova_unified/01_chars/char_female_agile_base.glb",
+      "triangles": 24776,
+      "file_size_mb": 1.19,
+      "bone_count": 55,
+      "height_m": 1.64,
+      "head_bone_origin_gltf": [
+        0.0032,
+        1.4446,
+        -0.0288
+      ],
+      "crown_top_y": 1.64,
+      "chin_y": 1.3975,
+      "head_height": 0.2425,
+      "cranium_center_gltf": [
+        -0.0008,
+        1.64,
+        -0.0225
+      ],
+      "cranium_width_x": 0.1788,
+      "cranium_depth_z": 0.2093,
+      "face_center_local_gltf": [
+        -0.0001,
+        1.5139,
+        -0.0075
+      ],
+      "skin_rgb": [
+        0.9882,
+        0.8169,
+        0.6675
+      ]
+    },
+    "char_female_balanced_base": {
+      "id": "char_female_balanced_base",
+      "gender": "female",
+      "archetype": "balanced",
+      "outfit": "base",
+      "path": "res://assets/models/strinova_unified/01_chars/char_female_balanced_base.glb",
+      "triangles": 24822,
+      "file_size_mb": 1.19,
+      "bone_count": 55,
+      "height_m": 1.68,
+      "head_bone_origin_gltf": [
+        0.0033,
+        1.4667,
+        -0.0361
+      ],
+      "crown_top_y": 1.68,
+      "chin_y": 1.4175,
+      "head_height": 0.2625,
+      "cranium_center_gltf": [
+        -0.0005,
+        1.68,
+        -0.0341
+      ],
+      "cranium_width_x": 0.1991,
+      "cranium_depth_z": 0.2299,
+      "face_center_local_gltf": [
+        -0.0004,
+        1.5435,
+        -0.0191
+      ],
+      "skin_rgb": [
+        0.9922,
+        0.8196,
+        0.6745
+      ]
+    },
+    "char_female_heavy_base": {
+      "id": "char_female_heavy_base",
+      "gender": "female",
+      "archetype": "heavy",
+      "outfit": "base",
+      "path": "res://assets/models/strinova_unified/01_chars/char_female_heavy_base.glb",
+      "triangles": 24318,
+      "file_size_mb": 1.19,
+      "bone_count": 55,
+      "height_m": 1.62,
+      "head_bone_origin_gltf": [
+        0.0032,
+        1.4017,
+        -0.0221
+      ],
+      "crown_top_y": 1.62,
+      "chin_y": 1.3575,
+      "head_height": 0.2625,
+      "cranium_center_gltf": [
+        0.0002,
+        1.62,
+        -0.0271
+      ],
+      "cranium_width_x": 0.203,
+      "cranium_depth_z": 0.2256,
+      "face_center_local_gltf": [
+        0.0005,
+        1.4835,
+        -0.0121
+      ],
+      "skin_rgb": [
+        0.9843,
+        0.8132,
+        0.6711
+      ]
+    },
+    "char_male_agile_base": {
+      "id": "char_male_agile_base",
+      "gender": "male",
+      "archetype": "agile",
+      "outfit": "base",
+      "path": "res://assets/models/strinova_unified/01_chars/char_male_agile_base.glb",
+      "triangles": 24848,
+      "file_size_mb": 1.11,
+      "bone_count": 55,
+      "height_m": 1.74,
+      "head_bone_origin_gltf": [
+        0.0034,
+        1.5599,
+        -0.0238
+      ],
+      "crown_top_y": 1.74,
+      "chin_y": 1.5,
+      "head_height": 0.24,
+      "cranium_center_gltf": [
+        0.0006,
+        1.74,
+        -0.0136
+      ],
+      "cranium_width_x": 0.181,
+      "cranium_depth_z": 0.2007,
+      "face_center_local_gltf": [
+        -0.001,
+        1.6152,
+        0.0014
+      ],
+      "skin_rgb": [
+        0.9765,
+        0.8588,
+        0.7373
+      ]
+    },
+    "char_male_balanced_base": {
+      "id": "char_male_balanced_base",
+      "gender": "male",
+      "archetype": "balanced",
+      "outfit": "base",
+      "path": "res://assets/models/strinova_unified/01_chars/char_male_balanced_base.glb",
+      "triangles": 23960,
+      "file_size_mb": 1.1,
+      "bone_count": 55,
+      "height_m": 1.78,
+      "head_bone_origin_gltf": [
+        0.0035,
+        1.5748,
+        -0.0313
+      ],
+      "crown_top_y": 1.78,
+      "chin_y": 1.52,
+      "head_height": 0.26,
+      "cranium_center_gltf": [
+        -0.0006,
+        1.78,
+        -0.0133
+      ],
+      "cranium_width_x": 0.1966,
+      "cranium_depth_z": 0.2271,
+      "face_center_local_gltf": [
+        0.0016,
+        1.6448,
+        0.0017
+      ],
+      "skin_rgb": [
+        0.9765,
+        0.851,
+        0.7098
+      ]
+    },
+    "char_male_heavy_base": {
+      "id": "char_male_heavy_base",
+      "gender": "male",
+      "archetype": "heavy",
+      "outfit": "base",
+      "path": "res://assets/models/strinova_unified/01_chars/char_male_heavy_base.glb",
+      "triangles": 24964,
+      "file_size_mb": 1.13,
+      "bone_count": 55,
+      "height_m": 1.82,
+      "head_bone_origin_gltf": [
+        0.0038,
+        1.6319,
+        -0.0038
+      ],
+      "crown_top_y": 1.82,
+      "chin_y": 1.5525,
+      "head_height": 0.2675,
+      "cranium_center_gltf": [
+        -0.0004,
+        1.82,
+        0.0035
+      ],
+      "cranium_width_x": 0.2032,
+      "cranium_depth_z": 0.2159,
+      "face_center_local_gltf": [
+        0.0034,
+        1.6809,
+        0.0185
+      ],
+      "skin_rgb": [
+        0.9569,
+        0.7765,
+        0.5961
+      ]
+    },
+    "char_female_techwear": {
+      "id": "char_female_techwear",
+      "gender": "female",
+      "archetype": "balanced",
+      "outfit": "techwear",
+      "path": "res://assets/models/strinova_unified/01_chars/char_female_techwear.glb",
+      "triangles": 27680,
+      "file_size_mb": 1.38,
+      "bone_count": 55,
+      "height_m": 1.68,
+      "head_bone_origin_gltf": [
+        0.0033,
+        1.4865,
+        -0.0295
+      ],
+      "crown_top_y": 1.68,
+      "chin_y": 1.405,
+      "head_height": 0.275,
+      "cranium_center_gltf": [
+        -0.0006,
+        1.68,
+        -0.0258
+      ],
+      "cranium_width_x": 0.1967,
+      "cranium_depth_z": 0.2041,
+      "face_center_local_gltf": [
+        -0.0041,
+        1.537,
+        -0.0108
+      ],
+      "skin_rgb": [
+        0.9395,
+        0.7574,
+        0.618
+      ]
+    },
+    "char_male_techwear": {
+      "id": "char_male_techwear",
+      "gender": "male",
+      "archetype": "balanced",
+      "outfit": "techwear",
+      "path": "res://assets/models/strinova_unified/01_chars/char_male_techwear.glb",
+      "triangles": 27746,
+      "file_size_mb": 1.32,
+      "bone_count": 55,
+      "height_m": 1.78,
+      "head_bone_origin_gltf": [
+        0.0034,
+        1.5957,
+        -0.0313
+      ],
+      "crown_top_y": 1.78,
+      "chin_y": 1.55,
+      "head_height": 0.23,
+      "cranium_center_gltf": [
+        -0.0009,
+        1.78,
+        -0.0287
+      ],
+      "cranium_width_x": 0.1692,
+      "cranium_depth_z": 0.1963,
+      "face_center_local_gltf": [
+        -0.0004,
+        1.6604,
+        -0.0137
+      ],
+      "skin_rgb": [
+        0.8941,
+        0.7804,
+        0.6863
+      ]
+    }
+  },
+  "hairs": {
+    "hair_01_spiky_short": {
+      "id": "hair_01_spiky_short",
+      "path": "res://assets/models/strinova_unified/02_hairs/hair_01_spiky_short.glb",
+      "triangles": 14681,
+      "raw_triangles": 17464,
+      "file_size_mb": 0.55,
+      "double_sided": true,
+      "width_x": 0.2926,
+      "depth_z": 0.2747,
+      "height_y": 0.3,
+      "top_y_above_crown": 0.039,
+      "bottom_y_below_crown": -0.261,
+      "canonical_ref_cranium_wd": [
+        0.1991,
+        0.2299
+      ]
+    },
+    "hair_02_bob_cut": {
+      "id": "hair_02_bob_cut",
+      "path": "res://assets/models/strinova_unified/02_hairs/hair_02_bob_cut.glb",
+      "triangles": 16312,
+      "raw_triangles": 17170,
+      "file_size_mb": 0.61,
+      "double_sided": true,
+      "width_x": 0.2816,
+      "depth_z": 0.2934,
+      "height_y": 0.346,
+      "top_y_above_crown": 0.0201,
+      "bottom_y_below_crown": -0.3259,
+      "canonical_ref_cranium_wd": [
+        0.1991,
+        0.2299
+      ]
+    },
+    "hair_03_high_ponytail": {
+      "id": "hair_03_high_ponytail",
+      "path": "res://assets/models/strinova_unified/02_hairs/hair_03_high_ponytail.glb",
+      "triangles": 16758,
+      "raw_triangles": 17208,
+      "file_size_mb": 0.62,
+      "double_sided": true,
+      "width_x": 0.2586,
+      "depth_z": 0.362,
+      "height_y": 0.3957,
+      "top_y_above_crown": 0.0604,
+      "bottom_y_below_crown": -0.3354,
+      "canonical_ref_cranium_wd": [
+        0.1991,
+        0.2299
+      ]
+    },
+    "hair_04_long_straight": {
+      "id": "hair_04_long_straight",
+      "path": "res://assets/models/strinova_unified/02_hairs/hair_04_long_straight.glb",
+      "triangles": 16605,
+      "raw_triangles": 17746,
+      "file_size_mb": 0.61,
+      "double_sided": true,
+      "width_x": 0.319,
+      "depth_z": 0.3137,
+      "height_y": 0.61,
+      "top_y_above_crown": 0.0275,
+      "bottom_y_below_crown": -0.5825,
+      "canonical_ref_cranium_wd": [
+        0.1991,
+        0.2299
+      ]
+    },
+    "hair_05_wolf_cut": {
+      "id": "hair_05_wolf_cut",
+      "path": "res://assets/models/strinova_unified/02_hairs/hair_05_wolf_cut.glb",
+      "triangles": 15037,
+      "raw_triangles": 17754,
+      "file_size_mb": 0.58,
+      "double_sided": true,
+      "width_x": 0.3062,
+      "depth_z": 0.2903,
+      "height_y": 0.348,
+      "top_y_above_crown": 0.0271,
+      "bottom_y_below_crown": -0.3209,
+      "canonical_ref_cranium_wd": [
+        0.1991,
+        0.2299
+      ]
+    },
+    "hair_06_twin_tails": {
+      "id": "hair_06_twin_tails",
+      "path": "res://assets/models/strinova_unified/02_hairs/hair_06_twin_tails.glb",
+      "triangles": 15994,
+      "raw_triangles": 17520,
+      "file_size_mb": 0.57,
+      "double_sided": true,
+      "width_x": 0.4084,
+      "depth_z": 0.2974,
+      "height_y": 0.52,
+      "top_y_above_crown": 0.0437,
+      "bottom_y_below_crown": -0.4763,
+      "canonical_ref_cranium_wd": [
+        0.1991,
+        0.2299
+      ]
+    }
+  },
+  "char_hair_pairs": {
+    "char_female_agile_base__hair_01_spiky_short": {
+      "char_id": "char_female_agile_base",
+      "hair_id": "hair_01_spiky_short",
+      "position": [
+        -0.004,
+        0.1994,
+        0.0093
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        0.9385,
+        0.9449,
+        0.9514
+      ]
+    },
+    "char_female_agile_base__hair_02_bob_cut": {
+      "char_id": "char_female_agile_base",
+      "hair_id": "hair_02_bob_cut",
+      "position": [
+        -0.004,
+        0.1964,
+        0.0153
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        0.9666,
+        0.9638,
+        0.9894
+      ]
+    },
+    "char_female_agile_base__hair_03_high_ponytail": {
+      "char_id": "char_female_agile_base",
+      "hair_id": "hair_03_high_ponytail",
+      "position": [
+        -0.004,
+        0.1984,
+        0.0213
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        0.9854,
+        0.9827,
+        1.018
+      ]
+    },
+    "char_female_agile_base__hair_04_long_straight": {
+      "char_id": "char_female_agile_base",
+      "hair_id": "hair_04_long_straight",
+      "position": [
+        -0.004,
+        0.1984,
+        0.0103
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        0.9385,
+        0.9449,
+        0.9609
+      ]
+    },
+    "char_female_agile_base__hair_05_wolf_cut": {
+      "char_id": "char_female_agile_base",
+      "hair_id": "hair_05_wolf_cut",
+      "position": [
+        -0.004,
+        0.1964,
+        0.0173
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        0.976,
+        0.9733,
+        0.9989
+      ]
+    },
+    "char_female_agile_base__hair_06_twin_tails": {
+      "char_id": "char_female_agile_base",
+      "hair_id": "hair_06_twin_tails",
+      "position": [
+        -0.004,
+        0.1974,
+        0.0163
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        0.9666,
+        0.9638,
+        0.9894
+      ]
+    },
+    "char_female_balanced_base__hair_01_spiky_short": {
+      "char_id": "char_female_balanced_base",
+      "hair_id": "hair_01_spiky_short",
+      "position": [
+        -0.0038,
+        0.2173,
+        0.005
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.045,
+        1.045,
+        1.045
+      ]
+    },
+    "char_female_balanced_base__hair_02_bob_cut": {
+      "char_id": "char_female_balanced_base",
+      "hair_id": "hair_02_bob_cut",
+      "position": [
+        -0.0038,
+        0.2143,
+        0.011
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0763,
+        1.0659,
+        1.0868
+      ]
+    },
+    "char_female_balanced_base__hair_03_high_ponytail": {
+      "char_id": "char_female_balanced_base",
+      "hair_id": "hair_03_high_ponytail",
+      "position": [
+        -0.0038,
+        0.2163,
+        0.017
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0973,
+        1.0868,
+        1.1181
+      ]
+    },
+    "char_female_balanced_base__hair_04_long_straight": {
+      "char_id": "char_female_balanced_base",
+      "hair_id": "hair_04_long_straight",
+      "position": [
+        -0.0038,
+        0.2163,
+        0.006
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.045,
+        1.045,
+        1.0554
+      ]
+    },
+    "char_female_balanced_base__hair_05_wolf_cut": {
+      "char_id": "char_female_balanced_base",
+      "hair_id": "hair_05_wolf_cut",
+      "position": [
+        -0.0038,
+        0.2143,
+        0.013
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0868,
+        1.0763,
+        1.0973
+      ]
+    },
+    "char_female_balanced_base__hair_06_twin_tails": {
+      "char_id": "char_female_balanced_base",
+      "hair_id": "hair_06_twin_tails",
+      "position": [
+        -0.0038,
+        0.2153,
+        0.012
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0763,
+        1.0659,
+        1.0868
+      ]
+    },
+    "char_female_heavy_base__hair_01_spiky_short": {
+      "char_id": "char_female_heavy_base",
+      "hair_id": "hair_01_spiky_short",
+      "position": [
+        -0.003,
+        0.2223,
+        -0.002
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0655,
+        1.0455,
+        1.0255
+      ]
+    },
+    "char_female_heavy_base__hair_02_bob_cut": {
+      "char_id": "char_female_heavy_base",
+      "hair_id": "hair_02_bob_cut",
+      "position": [
+        -0.003,
+        0.2193,
+        0.004
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0974,
+        1.0664,
+        1.0665
+      ]
+    },
+    "char_female_heavy_base__hair_03_high_ponytail": {
+      "char_id": "char_female_heavy_base",
+      "hair_id": "hair_03_high_ponytail",
+      "position": [
+        -0.003,
+        0.2213,
+        0.01
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.1187,
+        1.0873,
+        1.0972
+      ]
+    },
+    "char_female_heavy_base__hair_04_long_straight": {
+      "char_id": "char_female_heavy_base",
+      "hair_id": "hair_04_long_straight",
+      "position": [
+        -0.003,
+        0.2213,
+        -0.001
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0655,
+        1.0455,
+        1.0357
+      ]
+    },
+    "char_female_heavy_base__hair_05_wolf_cut": {
+      "char_id": "char_female_heavy_base",
+      "hair_id": "hair_05_wolf_cut",
+      "position": [
+        -0.003,
+        0.2193,
+        0.006
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.1081,
+        1.0768,
+        1.0767
+      ]
+    },
+    "char_female_heavy_base__hair_06_twin_tails": {
+      "char_id": "char_female_heavy_base",
+      "hair_id": "hair_06_twin_tails",
+      "position": [
+        -0.003,
+        0.2203,
+        0.005
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0974,
+        1.0664,
+        1.0665
+      ]
+    },
+    "char_female_techwear__hair_01_spiky_short": {
+      "char_id": "char_female_techwear",
+      "hair_id": "hair_01_spiky_short",
+      "position": [
+        -0.0039,
+        0.1975,
+        0.0067
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0324,
+        0.9801,
+        0.9277
+      ]
+    },
+    "char_female_techwear__hair_02_bob_cut": {
+      "char_id": "char_female_techwear",
+      "hair_id": "hair_02_bob_cut",
+      "position": [
+        -0.0039,
+        0.1945,
+        0.0127
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0634,
+        0.9997,
+        0.9648
+      ]
+    },
+    "char_female_techwear__hair_03_high_ponytail": {
+      "char_id": "char_female_techwear",
+      "hair_id": "hair_03_high_ponytail",
+      "position": [
+        -0.0039,
+        0.1965,
+        0.0187
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.084,
+        1.0193,
+        0.9927
+      ]
+    },
+    "char_female_techwear__hair_04_long_straight": {
+      "char_id": "char_female_techwear",
+      "hair_id": "hair_04_long_straight",
+      "position": [
+        -0.0039,
+        0.1965,
+        0.0077
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0324,
+        0.9801,
+        0.937
+      ]
+    },
+    "char_female_techwear__hair_05_wolf_cut": {
+      "char_id": "char_female_techwear",
+      "hair_id": "hair_05_wolf_cut",
+      "position": [
+        -0.0039,
+        0.1945,
+        0.0147
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0737,
+        1.0095,
+        0.9741
+      ]
+    },
+    "char_female_techwear__hair_06_twin_tails": {
+      "char_id": "char_female_techwear",
+      "hair_id": "hair_06_twin_tails",
+      "position": [
+        -0.0039,
+        0.1955,
+        0.0137
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0634,
+        0.9997,
+        0.9648
+      ]
+    },
+    "char_male_agile_base__hair_01_spiky_short": {
+      "char_id": "char_male_agile_base",
+      "hair_id": "hair_01_spiky_short",
+      "position": [
+        -0.0028,
+        0.1871,
+        0.0162
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        0.95,
+        0.9311,
+        0.9123
+      ]
+    },
+    "char_male_agile_base__hair_02_bob_cut": {
+      "char_id": "char_male_agile_base",
+      "hair_id": "hair_02_bob_cut",
+      "position": [
+        -0.0028,
+        0.1841,
+        0.0222
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        0.9785,
+        0.9498,
+        0.9488
+      ]
+    },
+    "char_male_agile_base__hair_03_high_ponytail": {
+      "char_id": "char_male_agile_base",
+      "hair_id": "hair_03_high_ponytail",
+      "position": [
+        -0.0028,
+        0.1861,
+        0.0282
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        0.9975,
+        0.9684,
+        0.9761
+      ]
+    },
+    "char_male_agile_base__hair_04_long_straight": {
+      "char_id": "char_male_agile_base",
+      "hair_id": "hair_04_long_straight",
+      "position": [
+        -0.0028,
+        0.1861,
+        0.0172
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        0.95,
+        0.9311,
+        0.9214
+      ]
+    },
+    "char_male_agile_base__hair_05_wolf_cut": {
+      "char_id": "char_male_agile_base",
+      "hair_id": "hair_05_wolf_cut",
+      "position": [
+        -0.0028,
+        0.1841,
+        0.0242
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        0.988,
+        0.9591,
+        0.9579
+      ]
+    },
+    "char_male_agile_base__hair_06_twin_tails": {
+      "char_id": "char_male_agile_base",
+      "hair_id": "hair_06_twin_tails",
+      "position": [
+        -0.0028,
+        0.1851,
+        0.0232
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        0.9785,
+        0.9498,
+        0.9488
+      ]
+    },
+    "char_male_balanced_base__hair_01_spiky_short": {
+      "char_id": "char_male_balanced_base",
+      "hair_id": "hair_01_spiky_short",
+      "position": [
+        -0.0041,
+        0.2122,
+        0.024
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0319,
+        1.0321,
+        1.0323
+      ]
+    },
+    "char_male_balanced_base__hair_02_bob_cut": {
+      "char_id": "char_male_balanced_base",
+      "hair_id": "hair_02_bob_cut",
+      "position": [
+        -0.0041,
+        0.2092,
+        0.03
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0628,
+        1.0527,
+        1.0736
+      ]
+    },
+    "char_male_balanced_base__hair_03_high_ponytail": {
+      "char_id": "char_male_balanced_base",
+      "hair_id": "hair_03_high_ponytail",
+      "position": [
+        -0.0041,
+        0.2112,
+        0.036
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0835,
+        1.0734,
+        1.1045
+      ]
+    },
+    "char_male_balanced_base__hair_04_long_straight": {
+      "char_id": "char_male_balanced_base",
+      "hair_id": "hair_04_long_straight",
+      "position": [
+        -0.0041,
+        0.2112,
+        0.025
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0319,
+        1.0321,
+        1.0426
+      ]
+    },
+    "char_male_balanced_base__hair_05_wolf_cut": {
+      "char_id": "char_male_balanced_base",
+      "hair_id": "hair_05_wolf_cut",
+      "position": [
+        -0.0041,
+        0.2092,
+        0.032
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0732,
+        1.063,
+        1.0839
+      ]
+    },
+    "char_male_balanced_base__hair_06_twin_tails": {
+      "char_id": "char_male_balanced_base",
+      "hair_id": "hair_06_twin_tails",
+      "position": [
+        -0.0041,
+        0.2102,
+        0.031
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0628,
+        1.0527,
+        1.0736
+      ]
+    },
+    "char_male_heavy_base__hair_01_spiky_short": {
+      "char_id": "char_male_heavy_base",
+      "hair_id": "hair_01_spiky_short",
+      "position": [
+        -0.0042,
+        0.1951,
+        0.0133
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0665,
+        1.0239,
+        0.9814
+      ]
+    },
+    "char_male_heavy_base__hair_02_bob_cut": {
+      "char_id": "char_male_heavy_base",
+      "hair_id": "hair_02_bob_cut",
+      "position": [
+        -0.0042,
+        0.1921,
+        0.0193
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0985,
+        1.0444,
+        1.0206
+      ]
+    },
+    "char_male_heavy_base__hair_03_high_ponytail": {
+      "char_id": "char_male_heavy_base",
+      "hair_id": "hair_03_high_ponytail",
+      "position": [
+        -0.0042,
+        0.1941,
+        0.0253
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.1198,
+        1.0649,
+        1.0501
+      ]
+    },
+    "char_male_heavy_base__hair_04_long_straight": {
+      "char_id": "char_male_heavy_base",
+      "hair_id": "hair_04_long_straight",
+      "position": [
+        -0.0042,
+        0.1941,
+        0.0143
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0665,
+        1.0239,
+        0.9912
+      ]
+    },
+    "char_male_heavy_base__hair_05_wolf_cut": {
+      "char_id": "char_male_heavy_base",
+      "hair_id": "hair_05_wolf_cut",
+      "position": [
+        -0.0042,
+        0.1921,
+        0.0213
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.1092,
+        1.0547,
+        1.0304
+      ]
+    },
+    "char_male_heavy_base__hair_06_twin_tails": {
+      "char_id": "char_male_heavy_base",
+      "hair_id": "hair_06_twin_tails",
+      "position": [
+        -0.0042,
+        0.1931,
+        0.0203
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0985,
+        1.0444,
+        1.0206
+      ]
+    },
+    "char_male_techwear__hair_01_spiky_short": {
+      "char_id": "char_male_techwear",
+      "hair_id": "hair_01_spiky_short",
+      "position": [
+        -0.0043,
+        0.1913,
+        0.0086
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        0.8881,
+        0.8902,
+        0.8923
+      ]
+    },
+    "char_male_techwear__hair_02_bob_cut": {
+      "char_id": "char_male_techwear",
+      "hair_id": "hair_02_bob_cut",
+      "position": [
+        -0.0043,
+        0.1883,
+        0.0146
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        0.9147,
+        0.908,
+        0.928
+      ]
+    },
+    "char_male_techwear__hair_03_high_ponytail": {
+      "char_id": "char_male_techwear",
+      "hair_id": "hair_03_high_ponytail",
+      "position": [
+        -0.0043,
+        0.1903,
+        0.0206
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        0.9325,
+        0.9258,
+        0.9547
+      ]
+    },
+    "char_male_techwear__hair_04_long_straight": {
+      "char_id": "char_male_techwear",
+      "hair_id": "hair_04_long_straight",
+      "position": [
+        -0.0043,
+        0.1903,
+        0.0096
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        0.8881,
+        0.8902,
+        0.9012
+      ]
+    },
+    "char_male_techwear__hair_05_wolf_cut": {
+      "char_id": "char_male_techwear",
+      "hair_id": "hair_05_wolf_cut",
+      "position": [
+        -0.0043,
+        0.1883,
+        0.0166
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        0.9236,
+        0.9169,
+        0.9369
+      ]
+    },
+    "char_male_techwear__hair_06_twin_tails": {
+      "char_id": "char_male_techwear",
+      "hair_id": "hair_06_twin_tails",
+      "position": [
+        -0.0043,
+        0.1893,
+        0.0156
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        0.9147,
+        0.908,
+        0.928
+      ]
+    }
+  },
+  "canonical_hair_ref_cranium_wd": [
+    0.1991,
+    0.2299
+  ]
+}

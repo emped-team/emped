@@ -17,10 +17,11 @@ const EYE_PROJECTOR := preload("res://scripts/ui/eye_sticker_projector.gd")
 
 const TAB_DEFS: Array[Dictionary] = [
 	{"id": "body", "label": "1. 체형 (6)", "accent": Color(0.95, 0.42, 0.16)},
-	{"id": "head", "label": "2. 헤드·눈 (10)", "accent": Color(0.24, 0.78, 0.96)},
-	{"id": "wig", "label": "3. 가발·컬러 (10)", "accent": Color(0.98, 0.74, 0.14)},
-	{"id": "weapon", "label": "4. 무기 (MP 0)", "accent": Color(0.18, 0.78, 0.44)},
-	{"id": "skills", "label": "5. 3분할 기술서", "accent": Color(0.66, 0.38, 0.94)},
+	{"id": "face", "label": "2. 얼굴 (5)", "accent": Color(0.24, 0.78, 0.96)},
+	{"id": "hair", "label": "3. 헤어 (6)", "accent": Color(0.98, 0.74, 0.14)},
+	{"id": "outfit", "label": "4. 의상 (2)", "accent": Color(0.22, 0.84, 0.88)},
+	{"id": "weapon", "label": "5. 무기", "accent": Color(0.18, 0.78, 0.44)},
+	{"id": "skills", "label": "6. 기술서", "accent": Color(0.66, 0.38, 0.94)},
 ]
 
 var _built: bool = false
@@ -137,8 +138,13 @@ func select_tab(tab_idx: int, grab_item_focus: bool = true) -> void:
 
 func apply_part_selection(field_key: String, value: String) -> void:
 	if field_key == "body_id":
-		# Each body keeps its own face/hair/eyes: 날렵이 -> 뚱이 must not carry the look over
+		# Each body keeps its own face/hair/outfit: 날렵이 -> 뚱이 must not carry the look over
 		_draft_loadout = LOADOUT_STORE.switch_body(_draft_loadout, value)
+	elif field_key == "face_preset_idx":
+		_draft_loadout["face_preset_idx"] = clampi(int(value), 0, 4)
+	elif field_key == "hair_id":
+		_draft_loadout["hair_id"] = value
+		_draft_loadout["wig_id"] = LOADOUT_STORE.wig_id_for_hair_id(value)
 	else:
 		_draft_loadout[field_key] = value
 	_draft_loadout = LOADOUT_STORE.sanitize_loadout(_draft_loadout)
@@ -269,6 +275,11 @@ func _input(event: InputEvent) -> void:
 				if vp != null:
 					vp.set_input_as_handled()
 				return
+			KEY_6, KEY_KP_6:
+				select_tab(5, true)
+				if vp != null:
+					vp.set_input_as_handled()
+				return
 			KEY_F:
 				if _preview_viewport != null:
 					_preview_viewport.toggle_zoom()
@@ -360,8 +371,8 @@ func _build_layout() -> void:
 		var tb := Button.new()
 		tb.text = String(tdef["label"])
 		tb.focus_mode = Control.FOCUS_ALL
-		tb.custom_minimum_size = Vector2(118, 34)
-		UIShonenTheme.style_button_font(tb, 13, false, 1)
+		tb.custom_minimum_size = Vector2(96, 34)
+		UIShonenTheme.style_button_font(tb, 12, false, 1)
 		var cap_i := idx
 		tb.pressed.connect(func() -> void: select_tab(cap_i, true))
 		tabs_row.add_child(tb)
@@ -578,8 +589,9 @@ func _build_layout() -> void:
 	_summary_rows.clear()
 	for rdef in [
 		{"key": "body", "label": "베이스 체형"},
-		{"key": "head", "label": "헤드 · 눈"},
-		{"key": "wig", "label": "가발 · 컬러"},
+		{"key": "face", "label": "얼굴 · 피부"},
+		{"key": "hair", "label": "헤어 · 컬러"},
+		{"key": "outfit", "label": "의상"},
 		{"key": "weapon", "label": "무기 (MP 0)"},
 		{"key": "skill_zx", "label": "기술 1 (Z+X)"},
 		{"key": "skill_zc", "label": "기술 2 (Z+C)"},
@@ -649,7 +661,7 @@ func _build_layout() -> void:
 	for pair in [
 		["방향키", "포커스 이동", UIShonenTheme.COL_GOLD],
 		["Z / Enter", "선택 · 장착", UIShonenTheme.COL_VERMILION],
-		["Q / E / 1~5", "카테고리 전환", UIShonenTheme.COL_SKY_ACCENT],
+		["Q / E / 1~6", "카테고리 전환", UIShonenTheme.COL_SKY_ACCENT],
 		["C / V", "3D 회전", UIShonenTheme.COL_GOLD],
 		["F", "전신/얼굴 줌", UIShonenTheme.COL_SKY_ACCENT],
 		["S", "저장·장착", UIShonenTheme.COL_EMERALD],
@@ -771,10 +783,12 @@ func _refresh_summary_only() -> void:
 		_draft_loadout = LOADOUT_STORE.get_default_loadout()
 
 	var bmeta := LOADOUT_STORE.get_body_meta(String(_draft_loadout["body_id"]))
-	var hmeta := LOADOUT_STORE.get_head_meta(String(_draft_loadout["head_id"]))
-	var emeta := LOADOUT_STORE.get_eye_meta(String(_draft_loadout["eye_style"]))
-	var wmeta := LOADOUT_STORE.get_wig_meta(String(_draft_loadout["wig_id"]))
+	var gender := String(bmeta.get("gender", "male"))
+	var fmeta := LOADOUT_STORE.get_face_preset_meta(gender, int(_draft_loadout.get("face_preset_idx", 0)))
+	var smeta := LOADOUT_STORE.get_skin_tint_meta(String(_draft_loadout.get("skin_tint", "natural")))
+	var hrmeta := LOADOUT_STORE.get_unified_hair_meta(String(_draft_loadout.get("hair_id", "hair_01_spiky_short")))
 	var tmeta := LOADOUT_STORE.get_hair_tint_meta(String(_draft_loadout["hair_tint"]))
+	var ometa := LOADOUT_STORE.get_outfit_meta(String(_draft_loadout.get("outfit_id", "base")))
 	var wep_meta := LOADOUT_STORE.get_weapon_meta(String(_draft_loadout["weapon_id"]))
 	var s_zx := LOADOUT_STORE.get_skill_meta("skill_zx", String(_draft_loadout["skill_zx"]))
 	var s_zc := LOADOUT_STORE.get_skill_meta("skill_zc", String(_draft_loadout["skill_zc"]))
@@ -782,7 +796,7 @@ func _refresh_summary_only() -> void:
 
 	var accent: Color = bmeta.get("accent", UIShonenTheme.COL_GOLD) as Color
 	if _header_badge_lbl != null:
-		_header_badge_lbl.text = "%s · %s · 단일 커스텀 영웅" % [String(bmeta.get("label", "")), String(bmeta.get("role", ""))]
+		_header_badge_lbl.text = "%s · %s · %s" % [String(bmeta.get("label", "")), String(bmeta.get("role", "")), String(ometa.get("label", "기본 베이스"))]
 	if _arch_title_lbl != null:
 		_arch_title_lbl.text = String(bmeta.get("label", ""))
 	if _arch_role_lbl != null:
@@ -802,10 +816,12 @@ func _refresh_summary_only() -> void:
 
 	if _summary_rows.has("body"):
 		(_summary_rows["body"] as Label).text = "%s (%s)" % [String(bmeta.get("label", "")), String(bmeta.get("role", ""))]
-	if _summary_rows.has("head"):
-		(_summary_rows["head"] as Label).text = "%s / %s" % [String(hmeta.get("label", "")), String(emeta.get("label", ""))]
-	if _summary_rows.has("wig"):
-		(_summary_rows["wig"] as Label).text = "%s · %s" % [String(wmeta.get("label", "")), String(tmeta.get("label", ""))]
+	if _summary_rows.has("face"):
+		(_summary_rows["face"] as Label).text = "%s · %s" % [String(fmeta.get("label", "얼굴 01")), String(smeta.get("label", "원본"))]
+	if _summary_rows.has("hair"):
+		(_summary_rows["hair"] as Label).text = "%s · %s" % [String(hrmeta.get("label", "")), String(tmeta.get("label", ""))]
+	if _summary_rows.has("outfit"):
+		(_summary_rows["outfit"] as Label).text = String(ometa.get("label", "기본 베이스"))
 	if _summary_rows.has("weapon"):
 		(_summary_rows["weapon"] as Label).text = "%s (MP 0)" % String(wep_meta.get("label", ""))
 	if _summary_rows.has("skill_zx"):
@@ -836,12 +852,14 @@ func _rebuild_left_category_content() -> void:
 		0:
 			_build_body_tab_items()
 		1:
-			_build_head_eye_tab_items()
+			_build_face_tab_items()
 		2:
-			_build_wig_tint_tab_items()
+			_build_hair_tab_items()
 		3:
-			_build_weapon_tab_items()
+			_build_outfit_tab_items()
 		4:
+			_build_weapon_tab_items()
+		5:
 			_build_skills_tab_items()
 
 
@@ -925,6 +943,222 @@ func _build_body_tab_items() -> void:
 		stat_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		UIShonenTheme.style_bold_label(stat_line, 10, accent.lightened(0.25), 0)
 		mv.add_child(stat_line)
+
+
+func _build_face_tab_items() -> void:
+	var bmeta := LOADOUT_STORE.get_body_meta(String(_draft_loadout.get("body_id", "body_male_balanced")))
+	var gender := String(bmeta.get("gender", "male"))
+	var g_label := "여성" if gender == "female" else "남성"
+	_left_title_lbl.text = "얼굴 프리셋 (%s 5종) · 피부톤 · 1단위 미세조정" % g_label
+	_left_hint_lbl.text = "일체형 캐릭터 전용 핸드드로잉 얼굴 5종 + 피부색 10종 + 눈 간격/높이/크기 1단위 조정"
+
+	_add_section_header("핸드드로잉 얼굴 프리셋 (%s 5종)" % g_label, "일체형 두상 · 클릭 즉시 반영")
+	var face_grid := GridContainer.new()
+	face_grid.columns = 3
+	face_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	face_grid.add_theme_constant_override("h_separation", 6)
+	face_grid.add_theme_constant_override("v_separation", 6)
+	_left_content_vbox.add_child(face_grid)
+
+	var cur_idx := int(_draft_loadout.get("face_preset_idx", 0))
+	var presets := LOADOUT_STORE.get_face_presets_for_gender(gender)
+	for entry in presets:
+		var fidx := int(entry.get("idx", 0))
+		var active := (fidx == cur_idx)
+		var accent: Color = entry.get("accent", UIShonenTheme.COL_SKY_ACCENT) as Color
+		var card := Button.new()
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.custom_minimum_size = Vector2(0, 86)
+		card.clip_contents = true
+		_style_option_card(card, active, accent)
+		var cap_idx := str(fidx)
+		card.pressed.connect(func() -> void: apply_part_selection("face_preset_idx", cap_idx))
+		face_grid.add_child(card)
+		_left_focus_buttons.append(card)
+
+		var m := MarginContainer.new()
+		m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		m.add_theme_constant_override("margin_left", 9)
+		m.add_theme_constant_override("margin_right", 6)
+		m.add_theme_constant_override("margin_top", 4)
+		m.add_theme_constant_override("margin_bottom", 4)
+		card.add_child(m)
+
+		var vb := VBoxContainer.new()
+		vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		vb.alignment = BoxContainer.ALIGNMENT_CENTER
+		vb.add_theme_constant_override("separation", 3)
+		m.add_child(vb)
+
+		var portrait_bg := ColorRect.new()
+		portrait_bg.custom_minimum_size = Vector2(0, 56)
+		portrait_bg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		portrait_bg.color = Color(0.96, 0.88, 0.82, 0.96)
+		portrait_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		vb.add_child(portrait_bg)
+
+		var tex := LOADOUT_STORE.get_face_preset_texture(gender, fidx)
+		if tex != null:
+			var tr := TextureRect.new()
+			tr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			tr.texture = tex
+			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			portrait_bg.add_child(tr)
+
+		var nm := Label.new()
+		nm.text = ("%s ★" % String(entry.get("label", ""))) if active else String(entry.get("label", ""))
+		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		nm.clip_text = true
+		nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		UIShonenTheme.style_bold_label(nm, 10, UIShonenTheme.COL_GOLD_PALE if active else Color.WHITE, 0)
+		vb.add_child(nm)
+
+	_add_section_header("피부색 (10종)", "얼굴 · 바디 통합 피부톤")
+	_add_tint_grid(LOADOUT_STORE.SKIN_TINT_CATALOG, "skin_tint")
+
+	# 1-unit eye fine-tuning panel preserved cleanly for precision adjustments
+	var tune_panel := PanelContainer.new()
+	tune_panel.add_theme_stylebox_override("panel", UIShonenTheme.make_sub_panel_box(UIShonenTheme.COL_GOLD, 8, 6))
+	_left_content_vbox.add_child(tune_panel)
+
+	var tune_v := VBoxContainer.new()
+	tune_v.add_theme_constant_override("separation", 4)
+	tune_panel.add_child(tune_v)
+
+	var tune_hdr := HBoxContainer.new()
+	tune_hdr.add_theme_constant_override("separation", 6)
+	tune_v.add_child(tune_hdr)
+
+	var tune_title := Label.new()
+	tune_title.text = "눈 위치 · 간격 · 크기 1단위 정밀 조정"
+	tune_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	UIShonenTheme.style_bold_label(tune_title, 12, UIShonenTheme.COL_GOLD_PALE, 0)
+	tune_hdr.add_child(tune_title)
+
+	var reset_eye_btn := _make_arcade_btn("눈 위치 초기화", Color(0.28, 0.22, 0.26), 10)
+	reset_eye_btn.custom_minimum_size = Vector2(92, 22)
+	reset_eye_btn.pressed.connect(reset_eye_transform)
+	tune_hdr.add_child(reset_eye_btn)
+	_left_focus_buttons.append(reset_eye_btn)
+
+	_eye_spacing_val_lbl = _add_eye_tune_row(tune_v, "눈 간격", "eye_spacing", -0.35, 0.35, 0.01, 0.05)
+	_eye_offset_y_val_lbl = _add_eye_tune_row(tune_v, "눈 높이", "eye_offset_y", -0.20, 0.20, 0.01, 0.05)
+	_eye_scale_val_lbl = _add_eye_tune_row(tune_v, "눈 크기", "eye_scale", 0.75, 1.30, 0.01, 0.05)
+	_refresh_eye_tune_labels()
+
+
+func _build_hair_tab_items() -> void:
+	_left_title_lbl.text = "헤어 스타일 (입체 6종) · 헤어 컬러"
+	_left_hint_lbl.text = "볼륨 3D 헤어 6종 + 8종 실시간 셰이더 컬러 틴트"
+
+	_add_section_header("3D 볼륨 헤어 (6종)", "남/녀 100% 공용 호환")
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 7)
+	grid.add_theme_constant_override("v_separation", 6)
+	_left_content_vbox.add_child(grid)
+
+	var cur_hair := String(_draft_loadout.get("hair_id", "hair_01_spiky_short"))
+	for h in LOADOUT_STORE.UNIFIED_HAIR_CATALOG:
+		var hid := String(h["id"])
+		var active := (hid == cur_hair)
+		var card := Button.new()
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.custom_minimum_size = Vector2(0, 56)
+		card.clip_contents = true
+		_style_option_card(card, active, UIShonenTheme.COL_GOLD)
+		var cap_id := hid
+		card.pressed.connect(func() -> void: apply_part_selection("hair_id", cap_id))
+		grid.add_child(card)
+		_left_focus_buttons.append(card)
+
+		var mv := _make_card_inner_vbox(card)
+		var r1 := HBoxContainer.new()
+		r1.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		mv.add_child(r1)
+
+		var nm := Label.new()
+		nm.text = String(h["label"])
+		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		nm.clip_text = true
+		nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		UIShonenTheme.style_bold_label(nm, 13, Color.WHITE, 0)
+		r1.add_child(nm)
+
+		var tg := Label.new()
+		tg.text = "장착 ★" if active else String(h["tag"])
+		tg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		UIShonenTheme.style_bold_label(tg, 10, UIShonenTheme.COL_GOLD_PALE if active else UIShonenTheme.COL_SUBTEXT, 0)
+		r1.add_child(tg)
+
+	_add_section_header("헤어 컬러 틴트 (8종)", "실시간 셰이더 틴팅")
+	_add_tint_grid(LOADOUT_STORE.HAIR_TINT_CATALOG, "hair_tint")
+
+
+func _build_outfit_tab_items() -> void:
+	var bmeta := LOADOUT_STORE.get_body_meta(String(_draft_loadout.get("body_id", "body_male_balanced")))
+	var gender := String(bmeta.get("gender", "male"))
+	var g_label := "여성 전용" if gender == "female" else "남성 전용"
+	_left_title_lbl.text = "의상 (OUTFIT · 테스트 의상 2종)"
+	_left_hint_lbl.text = "기본 블랙 트레이닝 베이스 <-> 스트릿 테크웨어 전투복 즉시 전환 (%s 자동 적용)" % g_label
+
+	_add_section_header("장착 의상 선택", "%s 모델 자동 매칭" % g_label)
+
+	var cur_outfit := String(_draft_loadout.get("outfit_id", "base"))
+	for o in LOADOUT_STORE.OUTFIT_CATALOG:
+		var oid := String(o["id"])
+		var active := (oid == cur_outfit)
+		var accent: Color = o.get("accent", UIShonenTheme.COL_SKY_ACCENT) as Color
+		var card := Button.new()
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.custom_minimum_size = Vector2(0, 108)
+		card.clip_contents = true
+		_style_option_card(card, active, accent)
+		var cap_id := oid
+		card.pressed.connect(func() -> void: apply_part_selection("outfit_id", cap_id))
+		_left_content_vbox.add_child(card)
+		_left_focus_buttons.append(card)
+
+		var mv := _make_card_inner_vbox(card)
+		var r1 := HBoxContainer.new()
+		r1.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		r1.add_theme_constant_override("separation", 8)
+		mv.add_child(r1)
+
+		var nm := Label.new()
+		nm.text = String(o["label"])
+		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		UIShonenTheme.style_bold_label(nm, 16, Color.WHITE, 1)
+		r1.add_child(nm)
+
+		var badge := Label.new()
+		badge.text = "장착 중 ★" if active else String(o["badge"])
+		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		UIShonenTheme.style_bold_label(badge, 11, UIShonenTheme.COL_GOLD_PALE if active else accent.lightened(0.24), 0)
+		r1.add_child(badge)
+
+		var desc := Label.new()
+		desc.text = String(o["desc"])
+		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		desc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		UIShonenTheme.style_regular_label(desc, 12, UIShonenTheme.COL_IVORY if active else UIShonenTheme.COL_SUBTEXT)
+		mv.add_child(desc)
+
+		var sub_note := Label.new()
+		sub_note.text = (
+			"현재 적용 모델: %s 블랙 트레이닝 베이스" % g_label
+			if oid == "base" else
+			"현재 적용 모델: %s 스트릿 테크웨어 전투복 (테스트)" % g_label
+		)
+		sub_note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		UIShonenTheme.style_bold_label(sub_note, 11, accent.lightened(0.28), 0)
+		mv.add_child(sub_note)
 
 
 func _build_head_eye_tab_items() -> void:
