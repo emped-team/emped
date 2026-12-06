@@ -1,21 +1,21 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-06T21:14:42+09:00",
+  "generated_at": "2026-12-06T21:28:00+09:00",
   "repo": "emped-team/emped",
   "repo_url": "https://github.com/emped-team/emped",
   "current_local_branch": "main",
-  "head_sha": "3fc249d",
+  "head_sha": "2d2a6b1",
   "branches": [
     {
       "name": "main",
       "ref": "origin/main",
       "role": "배포 기준 (Stable Main)",
       "owner_group": "main",
-      "sha": "3fc249d",
-      "full_sha": "3fc249dcb39179a4248a62837f439958e81f232f",
-      "date": "2026-12-06T20:58:04+09:00",
+      "sha": "2d2a6b1",
+      "full_sha": "2d2a6b11da5c2265848a964959749fb067122a7c",
+      "date": "2026-12-06T21:16:34+09:00",
       "author": "임정혁",
-      "subject": "feat(tools,reels): standardize 0-token incremental shoot_studio.py workflow, 3-part quality gate & PatchNoteReel3Split auto-bridge",
+      "subject": "feat(studio,wiki): add Skill #2 Move Showcase CI card, deep-link BioForge Intelligence & sync Quartz 4 overhaul",
       "ahead_of_main": 0,
       "behind_main": 0,
       "url": "https://github.com/emped-team/emped/tree/main"
@@ -31,7 +31,7 @@
       "author": "임정혁",
       "subject": "merge(v4): integrate origin/jungwon/cartoon-cel-specials-motion-v4 (13cc38a) with resume (aim 75, IP clean, QA 30/30)",
       "ahead_of_main": 0,
-      "behind_main": 25,
+      "behind_main": 26,
       "url": "https://github.com/emped-team/emped/tree/antigravity/2026-12-06-resume"
     },
     {
@@ -45,7 +45,7 @@
       "author": "임정혁",
       "subject": "Merge branch 'refs/heads/worktree-wf_c20192a1-08c-4' into claude/2026-12-04-takeover",
       "ahead_of_main": 0,
-      "behind_main": 43,
+      "behind_main": 44,
       "url": "https://github.com/emped-team/emped/tree/claude/2026-12-04-takeover"
     },
     {
@@ -59,7 +59,7 @@
       "author": "JVNGW0N",
       "subject": "feat(test): [TEST] 완전 백지 초기화 일체형 스트리노바 8캐릭터·멀티뷰 헤어 6종·의상 탭 테스트·매트 셰이더 + 날렵이/콤보/ZXC통합/8대 피격 개편",
       "ahead_of_main": 1,
-      "behind_main": 80,
+      "behind_main": 81,
       "url": "https://github.com/emped-team/emped/tree/jungwon/test-unified-strinova-rebuild"
     },
     {
@@ -73,7 +73,7 @@
       "author": "JVNGW0N",
       "subject": "feat(v7): 스트리노바/원신/ZZZ 여성 헤드 5종·가발 8종 재생성, 거리보정 아웃라인, 모션·콤보·필살기·본 추적 VFX 전면 개편",
       "ahead_of_main": 0,
-      "behind_main": 80,
+      "behind_main": 81,
       "url": "https://github.com/emped-team/emped/tree/jungwon/cartoon-cel-specials-motion-v4"
     },
     {
@@ -87,11 +87,18 @@
       "author": "JVNGW0N",
       "subject": "feat(tripo): 고폴리곤(14.7K~19.4K) 카툰 가발 10종 추가 (Tripo3D H3.5 8K, 안면 캐비티 정리·UV 심 웰딩 완료, 50/100 페어 캘리브레이션 동기화)",
       "ahead_of_main": 2,
-      "behind_main": 115,
+      "behind_main": 116,
       "url": "https://github.com/emped-team/emped/tree/jungwon/female-cartoon-v3"
     }
   ],
   "recent_commits": [
+    {
+      "sha": "2d2a6b1",
+      "date": "2026-12-06T21:16:34+09:00",
+      "author": "임정혁",
+      "subject": "feat(studio,wiki): add Skill #2 Move Showcase CI card, deep-link BioForge Intelligence & sync Quartz 4 overhaul",
+      "url": "https://github.com/emped-team/emped/commit/2d2a6b1"
+    },
     {
       "sha": "3fc249d",
       "date": "2026-12-06T20:58:04+09:00",
@@ -168,13 +175,6 @@
       "author": "임정혁",
       "subject": "Merge branch 'antigravity/2026-12-06-xray-sfx-clips-autonomy' (5-tab portal, Combat X-Ray, CC0 SFX, Reels Pilot #1)",
       "url": "https://github.com/emped-team/emped/commit/6f354a5"
-    },
-    {
-      "sha": "885585f",
-      "date": "2026-12-06T16:16:12+09:00",
-      "author": "임정혁",
-      "subject": "feat(studio,combat,audio,reels): 5-tab portal, Combat X-Ray skill #1, 30 real CC0 SFX, 3s clips & Reels Pilot #1",
-      "url": "https://github.com/emped-team/emped/commit/885585f"
     }
   ],
   "releases": [

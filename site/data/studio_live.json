@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-06T21:14:42+09:00",
+  "generated_at": "2026-12-06T21:28:00+09:00",
   "architecture_model": "모듈형 병렬 스튜디오 (12 Modules · Dynamic Parallel Swarm + 전문 감사관 2종)",
   "qa_summary": {
     "parallel_passed": 30,
@@ -350,10 +350,10 @@
       "branch": "main",
       "status": "active",
       "last_commit": {
-        "sha": "3fc249d",
-        "date": "2026-12-06T20:58:04+09:00",
+        "sha": "2d2a6b1",
+        "date": "2026-12-06T21:16:34+09:00",
         "author": "임정혁",
-        "subject": "feat(tools,reels): standardize 0-token incremental shoot_studio.py workflow, 3-part quality gate & PatchNoteReel3Split auto-bridge"
+        "subject": "feat(studio,wiki): add Skill #2 Move Showcase CI card, deep-link BioForge Intelligence & sync Quartz 4 overhaul"
       },
       "token_today": "오늘 총합 49.56M (실측 원장)",
       "token_baseline_1204": "12.52M (구 3분 폴링)",
@@ -443,10 +443,10 @@
       "branch": "main",
       "status": "active",
       "last_commit": {
-        "sha": "3fc249d",
-        "date": "2026-12-06T20:58:04+09:00",
+        "sha": "2d2a6b1",
+        "date": "2026-12-06T21:16:34+09:00",
         "author": "임정혁",
-        "subject": "feat(tools,reels): standardize 0-token incremental shoot_studio.py workflow, 3-part quality gate & PatchNoteReel3Split auto-bridge"
+        "subject": "feat(studio,wiki): add Skill #2 Move Showcase CI card, deep-link BioForge Intelligence & sync Quartz 4 overhaul"
       },
       "token_today": "0토큰 프로파일러 + /studio/ 라이브 보드",
       "token_baseline_1204": "3.89M (구 3× EDU)",
@@ -508,6 +508,11 @@
     {
       "time": "",
       "context": "",
+      "summary": "**2026-12-06 21:18 KST (`main 2d2a6b1` · `gh-pages fb332da`):** `2105_P1` 완료 — `site/studio/index.html` 세컨드 브레인 네비 추가, `site/studio/org/index.html` `#tech-skills` 6종(3×2) Skill #2 `Move Showcase CI`(`RFC-007`) 등재·세컨드 브레인 딥링크 6종·Zone 5 `Quartz 4 · 50편 · Algo.01–06` 최신화, `[local-path]` 21:11 개편본(`121`파일) 미러 동기화·Chrome `1280/390px` 육안 PASS·`doc_guardian` PASS·라이브 `HTTP 200` 5/5 확인 완료 (`wait_for_event.ps1` 0토큰 대기 진입)."
+    },
+    {
+      "time": "",
+      "context": "",
       "summary": "**2026-12-06 21:00 KST (`main 3fc249d` · `gh-pages 26dddc3` · Release `v1.2.3-preview-20261206`):** P0 4건 + P1 1건 전량 완결 — ① `2010_P0_URGENT` GitHub `README.md` 제3자 IP·구 `HeroCraft` 16개 이미지 소각 & BioForge×HeroCraft 리뉴얼(`HITS=0`, `f094322`), ② `2006_P0` `BioForge Intelligence` Quartz 4 세컨드 브레인 전체 미러(`103`파일, `63.6KB`, `404=0`) + `deploy_web.ps1` 자동 미러 연결, ③ `1948_P0` 정원님 `origin/jungwon/motion-overhaul-agile-heavy` (`802d0e0`) 무충돌 병합(`42c66bd`) + 네온 마젠타 번개 영구 OFF + 전체 QA `30/30` + 룸 룰 `117/0` PASS + `HeroCraft.exe v1.2.3` (`445.32 MB`, GTX 1060 Vulkan 부팅 검증 PASS), ④ `1943_P0` `/studio/review/` 72종 신형 `avatar_v3` 3축 평가 · `0.5x` 슬로모 · 카드 내 즉석 WebAudio 타격음 교체 · `13-124-111-218.sslip.io` 실시간 서버 동기화(왕복 검증 PASS) · 공식 BioForge SVG 로고 · `PatchNoteReel3Split` 3분할 납품 릴스(`27.5s`, 크론 `task-2490` 전환), ⑤ `2000_P1` 0토큰 증분 워크플로우 `tools/shoot_studio.py` + `tools/move_matrix_spec.json` + `latest_changed_clips.json` 자동 브리지 구축 완료. (당일 누적 토큰 `49.56M` > `15M` 상한 · 대화 ~2,620스텝 → 무유휴 정지 및 `wait_for_event.ps1` 0토큰 대기 진입; 다음 대형 스프린트 시 새 총괄 창 로테이션 권장.)"
     },
     {
@@ -559,11 +564,6 @@
       "time": "2026-12-06 10:18",
       "context": "antigravity/2026-12-06-resume",
       "summary": "총괄 v2: `0942_P1` 완료 — ① `Ch.0` 총론 시각 리뷰 논문(`site/learning/review-ch0.html`, 16편 1급 문헌·arXiv 원문 Figure 4종·Archify SVG 3종·인터랙티브 차트 3종·BioForge 실GPU Before/After·§7 적합성 진단표) + `/studio/learning/` 3대 트랙 개편 + Karpathy LLM Wiki(`site/learning/wiki/index.html`, `WIKI_LINT_PASS`) 동기화, ② `/studio/` 실시간 개발 지휘판 3대 보드(`#git-live` GitHub API+스냅샷, `#roadmap` 마스터 아키텍처·4대 마일스톤·결정 타임라인, `#office` 장식 18책상 폐기→`4+1` 실측 커밋/토큰/HANDOFF 보드) + `tools/generate_studio_live_data.py`. `doc_guardian` PASS, `bridge --self-test` PASS, `live_data --self-test` PASS, Chrome 실렌더 육안 검수 완료. `main` 미푸시, 0토큰 대기 진입."
-    },
-    {
-      "time": "2026-12-06 09:56",
-      "context": "antigravity/2026-12-06-resume 169e2c5+qa_fix",
-      "summary": "총괄 v2: `0915_P0` 3건 완료(`8ae072e` 정면 75° ±37.5° 조준보정, `19a2fbf` 로비 평범이·정원 걷기 관성 QA 정합, `a9efce0` 납품2회+아침EDU Neon XHigh 1회+마케팅 크론5종, `169e2c5` CustomFighterLab 삭제·`op_whitebeard`/챌린지 `op_`/`nr_` 제거·`PATCH_INTEGRATION_GUIDE` 등록, `run_qa_parallel.ps1` PS5.1 단일실패 `@()` 수정). 전체 QA 29/30(미확정 `Trial 6A`만 1건 실패), `verify_room_live_rules` 117/0, `doc_guardian` PASS, `studio_command_bridge --self-test` PASS, `origin/jungwon/*` 보호 4파일 무수정, `main` 미푸시. 일일 토큰 `3.18M`(총괄 `2.09M`, 비서 `1.09M`). 후속 `0942_P1` 착수."
     }
   ]
 }
