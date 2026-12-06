@@ -65,7 +65,7 @@ MODULE_DOMAIN_SPECS: list[dict[str, Any]] = [
             "scripts/skill_registry.gd",
             "scripts/modules/moves/",
         ],
-        "owner": "공동창업자 정원 (v4 우선) + 동적 병렬 스웜",
+        "owner": "우정원 · 공동창업자 (v4 우선) + 동적 병렬 스웜",
         "owner_group": "jungwon",
         "qa": "verify_signature_combo_trials · verify_3body_real_input_qa",
     },
@@ -92,7 +92,7 @@ MODULE_DOMAIN_SPECS: list[dict[str, Any]] = [
             "scripts/vfx_quality_flags.gd",
             "scripts/modules/vfx/",
         ],
-        "owner": "공동창업자 정원 (셀 리본) + 3D·VFX 모듈군",
+        "owner": "우정원 · 공동창업자 (셀 리본) + 3D·VFX 모듈군",
         "owner_group": "jungwon",
         "qa": "verify_projectiles · verify_combat",
     },
@@ -105,7 +105,7 @@ MODULE_DOMAIN_SPECS: list[dict[str, Any]] = [
             "shaders/toon_outline.gdshader",
             "shaders/vfx_slash.gdshader",
         ],
-        "owner": "공동창업자 정원 (거리보정 셀 v4)",
+        "owner": "우정원 · 공동창업자 (거리보정 셀 v4)",
         "owner_group": "jungwon",
         "qa": "verify_look_dev · Forward+ 실렌더",
     },
@@ -119,7 +119,7 @@ MODULE_DOMAIN_SPECS: list[dict[str, Any]] = [
             "scripts/sd_character_rig.gd",
             "scripts/modules/avatar/",
         ],
-        "owner": "공동창업자 정원 (헤드5·가발8·모션) + 3D 모듈군",
+        "owner": "우정원 · 공동창업자 (헤드5·가발8·모션) + 3D 모듈군",
         "owner_group": "jungwon",
         "qa": "verify_modular_avatar · verify_rig_and_basics",
     },
@@ -133,7 +133,7 @@ MODULE_DOMAIN_SPECS: list[dict[str, Any]] = [
             "scripts/ui/mypage_loadout_store.gd",
             "scripts/modules/ui_panels/",
         ],
-        "owner": "공동창업자 정원 (마이페이지 5탭) + UI·시스템 모듈군",
+        "owner": "우정원 · 공동창업자 (마이페이지 5탭) + UI·시스템 모듈군",
         "owner_group": "jungwon",
         "qa": "test_ui_layout · verify_tutorial_and_ux",
     },
@@ -202,9 +202,9 @@ TRACKED_BRANCH_SPECS = [
     ("origin/main", "main", "배포 기준 (Stable Main)"),
     ("antigravity/2026-12-06-resume", "antigravity/2026-12-06-resume", "총괄 v2 작업 브랜치"),
     ("claude/2026-12-04-takeover", "claude/2026-12-04-takeover", "v1.1 릴리즈 기준선"),
-    ("origin/jungwon/test-unified-strinova-rebuild", "jungwon/test-unified-strinova-rebuild", "공동창업자 정원 · 스트리노바 8캐릭터 테스트"),
-    ("origin/jungwon/cartoon-cel-specials-motion-v4", "jungwon/cartoon-cel-specials-motion-v4", "공동창업자 정원 · 셀 룩뎁·필살기 v4"),
-    ("origin/jungwon/female-cartoon-v3", "jungwon/female-cartoon-v3", "공동창업자 정원 · 카툰 가발 10종 v4"),
+    ("origin/jungwon/test-unified-strinova-rebuild", "jungwon/test-unified-strinova-rebuild", "우정원 · 공동창업자 · 스트리노바 8캐릭터 테스트"),
+    ("origin/jungwon/cartoon-cel-specials-motion-v4", "jungwon/cartoon-cel-specials-motion-v4", "우정원 · 공동창업자 · 셀 룩뎁·필살기 v4"),
+    ("origin/jungwon/female-cartoon-v3", "jungwon/female-cartoon-v3", "우정원 · 공동창업자 · 카툰 가발 10종 v4"),
 ]
 
 
@@ -230,13 +230,25 @@ def _git(args: list[str]) -> str:
 
 
 def _sanitize_public_text(text: str) -> str:
-    """Strip emails, local Windows paths, and retired standalone brand tokens."""
+    """Strip emails, local Windows paths, retired brand tokens, and asymmetric co-founder labels."""
     if not text:
         return ""
     s = re.sub(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", "[redacted]", text)
     s = re.sub(r"[A-Za-z]:\\[^\s`'\"),]+", "[local-path]", s)
     s = re.sub(r"(?i)(?<![A-Za-z0-9_/-])EMPED(?![A-Za-z0-9_/-])", "HeroCraft", s)
     s = RETIRED_MIRROR_RE.sub("legacy-mirror", s)
+    s = re.sub(r"임정혁\s*·\s*우정원\s*\(CEO\)", "공동창업자 (임정혁 · 우정원)", s)
+    s = re.sub(r"우정원\s*·\s*임정혁\s*\(CEO\)", "공동창업자 (임정혁 · 우정원)", s)
+    s = re.sub(r"임정혁\s*CEO", "임정혁 · 공동창업자", s)
+    s = re.sub(r"우정원\s*리드", "우정원 · 공동창업자", s)
+    s = re.sub(r"CEO\s*비서", "스튜디오 비서", s)
+    s = re.sub(r"대표\s*개인\s*대화", "공동창업자 개인 대화", s)
+    s = re.sub(r"대표님\s*폰", "공동창업자 폰", s)
+    s = re.sub(r"\(CEO\)", "(공동창업자)", s)
+    s = s.replace("CEO 승인안", "공동창업자 승인안")
+    s = s.replace("CEO 승인", "공동창업자 승인")
+    s = s.replace("CEO 지시", "공동창업자 지시")
+    s = s.replace("지식연구소", "BioForge Intelligence")
     s = s.replace("\ufeff", "").strip()
     return s
 
@@ -761,7 +773,7 @@ def build_activity_snapshot(now_iso: str, git_snap: dict[str, Any]) -> dict[str,
         {
             "id": "cofounder-jungwon",
             "code": "CO-FOUNDER",
-            "name": "공동창업자 우정원 · 캐릭터/셀/모션 v4 라인",
+            "name": "우정원 · 공동창업자 · 캐릭터/셀/모션 v4 라인",
             "model": "Human Co-Founder Branch (충돌 제로 보호 경계)",
             "branch": jw_branch["name"] if jw_branch else "jungwon/cartoon-cel-specials-motion-v4",
             "status": "parallel",
@@ -836,7 +848,7 @@ def build_roadmap_snapshot(now_iso: str) -> dict[str, Any]:
                     {"sha": "13cc38a", "note": "[정원 브랜치] 스트리노바/원신/ZZZ형 헤드 5종·가발 8종·거리보정 아웃라인·필살기 v4"},
                     {"sha": "cf96143", "note": "[정원 브랜치] 일체형 8캐릭터·멀티뷰 헤어 6종·의상 탭·8대 피격 개편 테스트"},
                 ],
-                "remaining": "CEO 승인 시점에 origin/jungwon/* 브랜치 충돌 안전 병합 및 실GPU 5각도 검수",
+                "remaining": "공동창업자 승인 시점에 origin/jungwon/* 브랜치 충돌 안전 병합 및 실GPU 5각도 검수",
             },
             {
                 "id": "M3",
@@ -851,7 +863,7 @@ def build_roadmap_snapshot(now_iso: str) -> dict[str, Any]:
                     {"sha": "83cec70", "note": "대기방 초안 분리 · 단상 외형 정합 · verify_room_live_rules 117/0 PASS"},
                     {"sha": "83b8da1", "note": "버그 헌트 53건 반박 검증 → 실버그 18건 11묶음 병렬 수정 & IP 필터 135토큰 복구"},
                 ],
-                "remaining": "레거시 QA가 의존 중인 구 각성 스크립트·얼굴 텍스처 자산의 별도 퇴역 패스(CEO 승인 후)",
+                "remaining": "레거시 QA가 의존 중인 구 각성 스크립트·얼굴 텍스처 자산의 별도 퇴역 패스(공동창업자 승인 후)",
             },
             {
                 "id": "M4",
@@ -919,10 +931,10 @@ def build_roadmap_snapshot(now_iso: str) -> dict[str, Any]:
                 "priority": "P1",
                 "status": "open",
                 "status_label": "OPEN · AUTONOMOUS",
-                "source": "지식연구소 RFC-006",
+                "source": "BioForge Intelligence RFC-006",
                 "module": "VFX · 3D아바타 · 쇼케이스",
                 "title": "무료 CC0 VFX·모션 팩 파일럿 적용 & 3초 비교 클립",
-                "detail": "지식연구소 무료 에셋 소싱표 기반 CC0 VFX/모션 팩을 실전 기술에 적용하고 3초 Before/After 클립으로 자동 검증.",
+                "detail": "BioForge Intelligence 무료 에셋 소싱표 기반 CC0 VFX/모션 팩을 실전 기술에 적용하고 3초 Before/After 클립으로 자동 검증.",
                 "paths": ["scripts/vfx_helper.gd", "assets/models/", "site/assets/clips/"],
             },
             {
@@ -930,7 +942,7 @@ def build_roadmap_snapshot(now_iso: str) -> dict[str, Any]:
                 "priority": "P1",
                 "status": "done",
                 "status_label": "DONE · CC0 실녹음 30종",
-                "source": "CEO 지시 · 사운드",
+                "source": "공동창업자 지시 · 사운드",
                 "module": "사운드 · SFX",
                 "title": "무기·재질별 실녹음 CC0 타격 SFX & 1클릭 청음실",
                 "detail": "합성·돌려막기 0%로 Kenney·OGA CC0 6개 팩 실녹음 30종을 도입하고 sfx_material 라우팅 및 웹 1클릭 청음실 구축 완료.",
@@ -1107,7 +1119,6 @@ def build_module_map_snapshot(now_iso: str) -> dict[str, Any]:
     }
 
 
-WIKI_CHROME_MARKER = "<!-- BIOFORGE-5TAB-WIKI-CHROME -->"
 WIKI_FAVICON_TAG = (
     '<link rel="icon" type="image/svg+xml" '
     'href="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\'%3E'
@@ -1116,84 +1127,54 @@ WIKI_FAVICON_TAG = (
     '%3Crect x=\'4\' y=\'11\' width=\'10\' height=\'3.5\' fill=\'%23E5392D\'/%3E'
     '%3Crect x=\'4\' y=\'17\' width=\'16\' height=\'2.5\' fill=\'%23FAF8F4\'/%3E%3C/svg%3E" />'
 )
-WIKI_CHROME_CSS = """
-  /* BioForge Unified 5-Tab Header Chrome */
-  html, body { overflow-x: clip; }
-  body { padding-top: 60px; }
-  aside { top: 60px; height: calc(100vh - 60px); }
-  .level-bar { top: 68px; }
-  .bf-top-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 200; height: 60px; background: rgba(250,248,244,.97); border-bottom: 1px solid #DDD8CE; backdrop-filter: blur(8px); font-family: "Pretendard", "Malgun Gothic", -apple-system, sans-serif; }
-  .bf-top-inner { max-width: 1320px; height: 100%; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .bf-brand { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: #14151A; font-weight: 800; font-size: 14.5px; white-space: nowrap; flex-shrink: 0; }
-  .bf-mark { width: 22px; height: 22px; display: inline-flex; flex-direction: column; justify-content: space-between; padding: 4px; background: #14151A; border-radius: 3px; box-sizing: border-box; }
-  .bf-mark i { display: block; height: 2.5px; background: #FAF8F4; }
-  .bf-mark i:nth-child(2) { width: 65%; background: #E5392D; }
-  .bf-brand-sub { color: #545764; font-weight: 600; font-size: 12.5px; }
-  .bf-tabs { display: flex; align-items: stretch; gap: 2px; height: 100%; }
-  .bf-tab { display: inline-flex; align-items: center; padding: 0 11px; font-size: 13.5px; font-weight: 600; color: #545764; text-decoration: none; border-bottom: 2.5px solid transparent; white-space: nowrap; transition: color .14s ease, border-color .14s ease; }
-  .bf-tab:hover { color: #14151A; }
-  .bf-tab[aria-current="page"] { color: #14151A; font-weight: 800; border-bottom-color: #E5392D; }
-  .bf-tab:focus-visible, .bf-cta:focus-visible { outline: 2px solid #E5392D; outline-offset: 2px; }
-  .bf-cta { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; background: #E5392D; color: #FAF8F4; text-decoration: none; font-size: 12.5px; font-weight: 700; border-radius: 3px; white-space: nowrap; flex-shrink: 0; }
-  .bf-cta:hover { background: #C82D22; }
-  @media (max-width: 1040px) {
-    .bf-brand-sub { display: none; }
-    .bf-tab { padding: 0 8px; font-size: 12.5px; }
-  }
-  @media (max-width: 860px) {
-    body { padding-top: 136px; }
-    aside { position: static; top: auto; height: auto; }
-    .level-bar { top: 136px; }
-    .bf-top-bar { height: auto; }
-    .bf-top-inner { flex-wrap: wrap; padding: 8px 12px 0; gap: 6px; }
-    .bf-tabs { order: 3; width: 100%; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); border-top: 1px solid #DDD8CE; height: auto; gap: 0; }
-    .bf-tab { justify-content: center; text-align: center; min-height: 44px; padding: 6px 4px; font-size: 12px; border-bottom: 2px solid transparent; border-right: 1px solid #DDD8CE; }
-    .bf-tab:nth-child(1) { grid-column: span 3; border-bottom: 1px solid #DDD8CE; }
-    .bf-tab:nth-child(2) { grid-column: span 5; border-bottom: 1px solid #DDD8CE; }
-    .bf-tab:nth-child(3) { grid-column: span 4; border-right: 0; border-bottom: 1px solid #DDD8CE; }
-    .bf-tab:nth-child(4) { grid-column: span 6; }
-    .bf-tab:nth-child(5) { grid-column: span 6; border-right: 0; }
-    .bf-tab[aria-current="page"] { background: rgba(229,57,45,.07); border-bottom: 2.5px solid #E5392D; }
-    .bf-cta { padding: 6px 10px; font-size: 12px; }
-  }
-"""
-WIKI_CHROME_HEADER = (
-    WIKI_CHROME_MARKER
-    + '<header class="bf-top-bar" role="banner"><div class="bf-top-inner">'
-    + '<a class="bf-brand" id="bf-wiki-home" href="../../">'
-    + '<span class="bf-mark" aria-hidden="true"><i></i><i></i><i></i></span>'
-    + '<span>BioForge</span><span class="bf-brand-sub">· HeroCraft</span></a>'
-    + '<nav class="bf-tabs" aria-label="주요 탭">'
-    + '<a class="bf-tab" id="bf-tab-game" href="../../">게임 소개</a>'
-    + '<a class="bf-tab" id="bf-tab-org" href="../../studio/org/">회사 · 오피스 &amp; GitHub</a>'
-    + '<a class="bf-tab" id="bf-tab-modules" href="../../studio/modules/">모듈 · 쇼케이스</a>'
-    + '<a class="bf-tab" id="bf-tab-telemetry" href="../../studio/telemetry/">토큰 · 시간 관제</a>'
-    + '<a class="bf-tab" id="bf-tab-wiki" href="./" aria-current="page">지식연구소</a>'
-    + '</nav>'
-    + '<a class="bf-cta" href="https://github.com/emped-team/emped/releases/latest" target="_blank" rel="noopener">PC 다운로드 (.exe) ↓</a>'
-    + '</div></header>'
-    + '<script>(function(){if(location.pathname.indexOf("/studio/learning/")!==-1){'
-    + 'var m={"bf-wiki-home":"../../../","bf-tab-game":"../../../","bf-tab-org":"../../org/","bf-tab-modules":"../../modules/","bf-tab-telemetry":"../../telemetry/"};'
-    + 'Object.keys(m).forEach(function(k){var el=document.getElementById(k);if(el)el.href=m[k];});}})();</script>'
+WIKI_BACK_LINK_MARKER = 'data-bf-studio-back="1"'
+WIKI_BACK_LINK_HTML = (
+    '<a data-bf-studio-back="1" href="../../studio/review/" '
+    'style="display:inline-flex;align-items:center;gap:4px;margin-bottom:10px;'
+    'font-size:11.5px;font-weight:700;color:#9CA3AF;text-decoration:none;">'
+    '← HeroCraft 스튜디오</a>'
+)
+LEGACY_WIKI_CHROME_CSS_RE = re.compile(
+    r"\s*/\*\s*BioForge Unified 5-Tab Header Chrome\s*\*/[\s\S]*?(?=\s*</style>)",
+    re.MULTILINE,
+)
+LEGACY_WIKI_CHROME_HDR_RE = re.compile(
+    r"\s*<!--\s*BIOFORGE-5TAB-WIKI-CHROME\s*-->[\s\S]*?</script>\s*",
+    re.MULTILINE,
 )
 
 
 def inject_wiki_3tab_chrome(html_text: str) -> str:
-    """Inject BioForge unified 5-tab top nav bar and inline SVG favicon into synced wiki HTML."""
+    """Sanitize synced standalone BioForge Intelligence HTML with zero fixed header chrome or double scroll."""
     out = STANDALONE_EMPED_RE.sub("HeroCraft", html_text)
+    out = LEGACY_WIKI_CHROME_CSS_RE.sub("\n", out)
+    out = LEGACY_WIKI_CHROME_HDR_RE.sub("\n", out)
     if 'rel="icon"' not in out and "</title>" in out:
         out = out.replace("</title>", "</title>\n" + WIKI_FAVICON_TAG, 1)
-    if WIKI_CHROME_MARKER not in out:
-        if "</style>" in out:
-            out = out.replace("</style>", WIKI_CHROME_CSS + "\n</style>", 1)
-        if "<body>" in out:
-            out = out.replace("<body>", "<body>\n" + WIKI_CHROME_HEADER, 1)
+    if WIKI_BACK_LINK_MARKER not in out and '<div class="brand">' in out:
+        out = out.replace(
+            '<div class="brand">',
+            WIKI_BACK_LINK_HTML + '\n  <div class="brand">',
+            1,
+        )
     return out
 
 
 def sync_karpathy_wiki() -> dict[str, Any]:
     """Lint, build, copy full C:\\dev\\bioforge_wiki\\dist\\* into site/learning/wiki/, and sanitize index.html."""
     if not WIKI_BUILD_SCRIPT.exists():
+        wiki_index = SITE_WIKI_DIR / "index.html"
+        if wiki_index.exists():
+            raw_existing = wiki_index.read_text(encoding="utf-8", errors="replace")
+            updated_existing = inject_wiki_3tab_chrome(raw_existing)
+            if updated_existing != raw_existing:
+                wiki_index.write_text(updated_existing, encoding="utf-8")
+            existing_figs = (
+                sum(1 for f in (SITE_WIKI_DIR / "assets" / "figures").rglob("*") if f.is_file())
+                if (SITE_WIKI_DIR / "assets" / "figures").exists()
+                else 0
+            )
+            return {"synced": True, "figures": existing_figs, "reason": "sanitized_existing_wiki_index"}
         return {"synced": False, "figures": 0, "reason": "wiki_build_script_missing"}
 
     env = os.environ.copy()
@@ -1211,6 +1192,11 @@ def sync_karpathy_wiki() -> dict[str, Any]:
         )
         if lint_res.returncode != 0:
             if (SITE_WIKI_DIR / "index.html").exists():
+                wiki_index = SITE_WIKI_DIR / "index.html"
+                raw_existing = wiki_index.read_text(encoding="utf-8", errors="replace")
+                updated_existing = inject_wiki_3tab_chrome(raw_existing)
+                if updated_existing != raw_existing:
+                    wiki_index.write_text(updated_existing, encoding="utf-8")
                 existing_figs = (
                     sum(1 for f in (SITE_WIKI_DIR / "assets" / "figures").rglob("*") if f.is_file())
                     if (SITE_WIKI_DIR / "assets" / "figures").exists()
@@ -1350,13 +1336,16 @@ def run_self_test() -> int:
                 print(f"SELF_TEST_FAIL roadmap_p1_backlog_count={len(p1)}")
                 return 1
     wiki_index = SITE_WIKI_DIR / "index.html"
-    if WIKI_BUILD_SCRIPT.exists():
+    if wiki_index.exists() or WIKI_BUILD_SCRIPT.exists():
         if not wiki_index.exists():
             print("SELF_TEST_FAIL wiki_index_missing")
             return 1
         wiki_raw = wiki_index.read_text(encoding="utf-8", errors="replace")
         if STANDALONE_EMPED_RE.search(wiki_raw):
             print("SELF_TEST_FAIL wiki_retired_brand_leak")
+            return 1
+        if "BIOFORGE-5TAB-WIKI-CHROME" in wiki_raw or "padding-top: 60px" in wiki_raw:
+            print("SELF_TEST_FAIL wiki_double_scroll_chrome_residue")
             return 1
     print(f"STUDIO_LIVE_DATA_SELF_TEST_PASS files={len(expected_files)} domains=12 p1_backlog=ok pii=0")
     return 0

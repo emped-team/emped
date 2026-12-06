@@ -355,24 +355,54 @@ static func build_hq_training_bars(
 
 static func build_combo_counter(parent: Control) -> Dictionary:
 	var combo_box := VBoxContainer.new()
+	combo_box.name = "ComboCounterRoot"
 	combo_box.anchor_left = 1.0
 	combo_box.anchor_right = 1.0
-	combo_box.anchor_top = 0.44
-	combo_box.anchor_bottom = 0.44
-	combo_box.offset_left = -280
+	combo_box.anchor_top = 0.45
+	combo_box.anchor_bottom = 0.45
+	combo_box.offset_left = -296
 	combo_box.offset_right = -24
-	combo_box.offset_top = -34
-	combo_box.offset_bottom = 86
-	combo_box.add_theme_constant_override("separation", 2)
+	combo_box.offset_top = -18
+	combo_box.offset_bottom = 122
+	combo_box.add_theme_constant_override("separation", 0)
 	combo_box.visible = false
 	combo_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(combo_box)
+
+	var plate := PanelContainer.new()
+	plate.name = "ComboObsidianPlate"
+	plate.size_flags_horizontal = Control.SIZE_SHRINK_END
+	plate.custom_minimum_size = Vector2(212, 0)
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var plate_style := StyleBoxFlat.new()
+	plate_style.bg_color = Color(0.04, 0.04, 0.07, 0.88)
+	plate_style.border_color = COL_GOLD
+	plate_style.border_width_left = 1
+	plate_style.border_width_top = 1
+	plate_style.border_width_right = 5
+	plate_style.border_width_bottom = 2
+	plate_style.skew = Vector2(-0.16, 0.0)
+	plate_style.set_corner_radius_all(3)
+	plate_style.content_margin_left = 16
+	plate_style.content_margin_right = 16
+	plate_style.content_margin_top = 8
+	plate_style.content_margin_bottom = 10
+	plate_style.shadow_size = 8
+	plate_style.shadow_offset = Vector2(3, 4)
+	plate_style.shadow_color = Color(0.0, 0.0, 0.0, 0.84)
+	plate.add_theme_stylebox_override("panel", plate_style)
+	combo_box.add_child(plate)
+
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 2)
+	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.add_child(stack)
 
 	var grade_align := HBoxContainer.new()
 	grade_align.alignment = BoxContainer.ALIGNMENT_END
 	grade_align.add_theme_constant_override("separation", 6)
 	grade_align.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	combo_box.add_child(grade_align)
+	stack.add_child(grade_align)
 
 	var just_badge := PanelContainer.new()
 	just_badge.visible = false
@@ -419,38 +449,72 @@ static func build_combo_counter(parent: Control) -> Dictionary:
 	rank_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	rank_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UIShonenTheme.style_title_label(rank_lbl, 14, COL_GOLD, 3)
+	rank_lbl.add_theme_color_override("font_outline_color", Color(0.02, 0.02, 0.04, 0.98))
+	rank_lbl.add_theme_constant_override("outline_size", 3)
 	grade_panel.add_child(rank_lbl)
 
 	var count_lbl := Label.new()
 	count_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	count_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UIShonenTheme.style_title_label(count_lbl, 46, COL_GOLD, 9)
-	combo_box.add_child(count_lbl)
+	count_lbl.add_theme_font_override("font", UIShonenTheme.get_display_font())
+	count_lbl.add_theme_font_size_override("font_size", 48)
+	count_lbl.add_theme_color_override("font_color", COL_GOLD)
+	count_lbl.add_theme_color_override("font_outline_color", Color(0.02, 0.02, 0.04, 0.98))
+	count_lbl.add_theme_constant_override("outline_size", 7)
+	count_lbl.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.92))
+	count_lbl.add_theme_constant_override("shadow_offset_x", 2)
+	count_lbl.add_theme_constant_override("shadow_offset_y", 2)
+	count_lbl.add_theme_constant_override("shadow_outline_size", 3)
+	stack.add_child(count_lbl)
 
 	var dmg_lbl := Label.new()
 	dmg_lbl.text = "0.0 DMG"
 	dmg_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	dmg_lbl.visible = false
 	dmg_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UIShonenTheme.style_bold_label(dmg_lbl, 14, Color(0.74, 0.96, 1.0), 5)
-	combo_box.add_child(dmg_lbl)
+	dmg_lbl.add_theme_font_override("font", UIShonenTheme.get_display_font())
+	dmg_lbl.add_theme_font_size_override("font_size", 16)
+	dmg_lbl.add_theme_color_override("font_color", Color(0.76, 0.96, 1.0))
+	dmg_lbl.add_theme_color_override("font_outline_color", Color(0.02, 0.02, 0.04, 0.98))
+	dmg_lbl.add_theme_constant_override("outline_size", 5)
+	dmg_lbl.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.92))
+	dmg_lbl.add_theme_constant_override("shadow_offset_x", 2)
+	dmg_lbl.add_theme_constant_override("shadow_offset_y", 2)
+	dmg_lbl.add_theme_constant_override("shadow_outline_size", 2)
+	stack.add_child(dmg_lbl)
 
 	var milestone_lbl := Label.new()
 	milestone_lbl.text = "10 HIT!"
 	milestone_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	milestone_lbl.visible = false
 	milestone_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UIShonenTheme.style_title_label(milestone_lbl, 15, COL_GOLD, 4)
-	combo_box.add_child(milestone_lbl)
+	milestone_lbl.add_theme_font_override("font", UIShonenTheme.get_display_font())
+	milestone_lbl.add_theme_font_size_override("font_size", 15)
+	milestone_lbl.add_theme_color_override("font_color", COL_GOLD)
+	milestone_lbl.add_theme_color_override("font_outline_color", Color(0.02, 0.02, 0.04, 0.98))
+	milestone_lbl.add_theme_constant_override("outline_size", 4)
+	milestone_lbl.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.92))
+	milestone_lbl.add_theme_constant_override("shadow_offset_x", 2)
+	milestone_lbl.add_theme_constant_override("shadow_offset_y", 2)
+	stack.add_child(milestone_lbl)
 
 	var move_lbl := Label.new()
 	move_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	move_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UIShonenTheme.style_bold_label(move_lbl, 13, COL_TEXT, 3)
-	combo_box.add_child(move_lbl)
+	move_lbl.add_theme_font_override("font", UIShonenTheme.get_ui_font())
+	move_lbl.add_theme_font_size_override("font_size", 14)
+	move_lbl.add_theme_color_override("font_color", COL_TEXT)
+	move_lbl.add_theme_color_override("font_outline_color", Color(0.02, 0.02, 0.04, 0.98))
+	move_lbl.add_theme_constant_override("outline_size", 4)
+	move_lbl.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.92))
+	move_lbl.add_theme_constant_override("shadow_offset_x", 2)
+	move_lbl.add_theme_constant_override("shadow_offset_y", 2)
+	stack.add_child(move_lbl)
 
 	return {
 		"combo_box": combo_box,
+		"plate": plate,
+		"plate_style": plate_style,
 		"just_badge": just_badge,
 		"just_lbl": just_lbl,
 		"grade_panel": grade_panel,

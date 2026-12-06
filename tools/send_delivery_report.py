@@ -147,7 +147,8 @@ def build_messages(entry: Dict[str, Any], base_url: str) -> Dict[str, str]:
     rel_report = str(entry.get("report") or f"./reports/{rid}/").lstrip("./")
     report_url = rel_report if rel_report.startswith(("http://", "https://")) else (site_root + rel_report)
     calendar_url = site_root + "studio/telemetry/#deliveries"
-    reels_screening_url = site_root + "studio/modules/#reels-screening"
+    review_url = site_root + "studio/review/"
+    reels_screening_url = site_root + "studio/review/#board-reels"
     learning_url = site_root + "learning/wiki/"
     win_download_url = str(
         entry.get("windows_download_url")
@@ -170,12 +171,13 @@ def build_messages(entry: Dict[str, Any], base_url: str) -> Dict[str, str]:
         [
             "",
             f"Windows PC 다운로드 (HeroCraft.exe · Forward+): {win_download_url}",
+            f"시사 · 선정실 ↗ (39종 청음 · 모션 · VFX · HUD · 릴스): {review_url}",
             f"릴스 시사본 ({reels_title} · 9:16 Remotion v2, SNS 자동 업로드 OFF): {reels_url}",
             f"웹 릴스 시사실: {reels_screening_url}",
             f"3초 실플레이 클립: {clip_url}",
             f"보고서 바로가기: {report_url}",
             f"납품 캘린더: {calendar_url}",
-            f"BioForge 지식연구소: {learning_url}",
+            f"BioForge Intelligence (LLM Wiki): {learning_url}",
         ]
     )
     plain_body = "\n".join(plain_lines)
@@ -201,6 +203,7 @@ def build_messages(entry: Dict[str, Any], base_url: str) -> Dict[str, str]:
       </p>
       <div style="margin-top:16px;">
         <a href="{html.escape(win_download_url)}" style="display:inline-block;padding:11px 18px;background:#E5392D;color:#FFFFFF;text-decoration:none;font-weight:700;font-size:14px;border-radius:2px;margin-right:8px;margin-bottom:8px;">Windows PC 다운로드 (.exe) ↓</a>
+        <a href="{html.escape(review_url)}" style="display:inline-block;padding:10px 16px;background:#1D4ED8;color:#FFFFFF;text-decoration:none;font-weight:700;font-size:14px;border:1px solid #1D4ED8;border-radius:2px;margin-right:8px;margin-bottom:8px;">시사 · 선정실 ↗</a>
         <a href="{html.escape(reels_url)}" style="display:inline-block;padding:10px 16px;background:#14151A;color:#FACC15;text-decoration:none;font-weight:700;font-size:14px;border:1px solid #14151A;border-radius:2px;margin-right:8px;margin-bottom:8px;">릴스 시사본 ▶</a>
         <a href="{html.escape(clip_url)}" style="display:inline-block;padding:10px 16px;background:#FAF8F4;color:#14151A;text-decoration:none;font-weight:700;font-size:14px;border:1px solid #14151A;border-radius:2px;margin-right:8px;margin-bottom:8px;">3초 실플레이 클립 ▶</a>
         <a href="{html.escape(report_url)}" style="display:inline-block;padding:10px 16px;background:#14151A;color:#FFFFFF;text-decoration:none;font-weight:700;font-size:14px;border-radius:2px;margin-right:8px;margin-bottom:8px;">보고서 보기 ↗</a>
@@ -221,18 +224,19 @@ def build_messages(entry: Dict[str, Any], base_url: str) -> Dict[str, str]:
     tg_lines.extend(
         [
             f'• Windows PC (.exe): <a href="{html.escape(win_download_url)}">HeroCraft-win64.zip 다운로드</a>',
+            f'• 시사 · 선정실 ↗: <a href="{html.escape(review_url)}">{html.escape(review_url)}</a>',
             f'• 릴스 시사본 ▶: <a href="{html.escape(reels_url)}">{html.escape(reels_title)}</a> (자동 업로드 OFF)',
             f'• 3초 실플레이 클립: <a href="{html.escape(clip_url)}">{html.escape(clip_url)}</a>',
             f'• 보고서: <a href="{html.escape(report_url)}">{html.escape(report_url)}</a>',
             f'• 캘린더: <a href="{html.escape(calendar_url)}">{html.escape(calendar_url)}</a>',
-            f'• 지식연구소: <a href="{html.escape(learning_url)}">{html.escape(learning_url)}</a>',
+            f'• BioForge Intelligence: <a href="{html.escape(learning_url)}">{html.escape(learning_url)}</a>',
         ]
     )
     telegram_html = "\n".join(tg_lines)
 
     reels_caption = (
         f"🎬 <b>[BioForge 납품 릴스 v2 시사본] {html.escape(format_mmdd(date_str))} {html.escape(slot)} KST</b>\n"
-        f"<i>※ 대표님 폰 시사 전용 · 외부 SNS 자동 업로드 OFF (auto_upload=false)</i>\n\n"
+        f"<i>※ 공동창업자 폰 시사 전용 · 외부 SNS 자동 업로드 OFF (auto_upload=false)</i>\n\n"
         f"• 제목: <b>{html.escape(reels_title)}</b>\n"
         f"• 웹 시사실: {html.escape(reels_screening_url)}\n"
         f"• 납품 ID: <code>{html.escape(rid)}</code>"
@@ -245,6 +249,7 @@ def build_messages(entry: Dict[str, Any], base_url: str) -> Dict[str, str]:
         "telegram_html": telegram_html,
         "reels_caption": reels_caption,
         "report_url": report_url,
+        "review_url": review_url,
         "calendar_url": calendar_url,
         "clip_url": clip_url,
         "reels_url": reels_url,
@@ -399,6 +404,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     print(f"Reels Thumb     : {reels_thumb if reels_thumb else '(none)'}")
     print(f"Reels AutoSend  : {'DISABLED (--no-reels-telegram)' if args.no_reels_telegram else 'ENABLED (Telegram sendVideo 1080x1920, auto_upload=false)'}")
     print(f"Clip URL        : {msgs['clip_url']}")
+    print(f"Review Studio   : {msgs['review_url']}")
     print(f"Report URL      : {msgs['report_url']}")
     print(f"Calendar URL    : {msgs['calendar_url']}")
 

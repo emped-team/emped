@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-06T16:04:17+09:00",
+  "generated_at": "2026-12-06T18:52:54+09:00",
   "project": "HeroCraft (BioForge)",
   "target_platform": "Windows PC Native (Godot 4.7.2 Forward+ / D3D12) · Steam 지향",
   "milestones": [
@@ -58,7 +58,7 @@
           "note": "[정원 브랜치] 일체형 8캐릭터·멀티뷰 헤어 6종·의상 탭·8대 피격 개편 테스트"
         }
       ],
-      "remaining": "CEO 승인 시점에 origin/jungwon/* 브랜치 충돌 안전 병합 및 실GPU 5각도 검수"
+      "remaining": "공동창업자 승인 시점에 origin/jungwon/* 브랜치 충돌 안전 병합 및 실GPU 5각도 검수"
     },
     {
       "id": "M3",
@@ -82,7 +82,7 @@
           "note": "버그 헌트 53건 반박 검증 → 실버그 18건 11묶음 병렬 수정 & IP 필터 135토큰 복구"
         }
       ],
-      "remaining": "레거시 QA가 의존 중인 구 각성 스크립트·얼굴 텍스처 자산의 별도 퇴역 패스(CEO 승인 후)"
+      "remaining": "레거시 QA가 의존 중인 구 각성 스크립트·얼굴 텍스처 자산의 별도 퇴역 패스(공동창업자 승인 후)"
     },
     {
       "id": "M4",
@@ -171,10 +171,10 @@
       "priority": "P1",
       "status": "open",
       "status_label": "OPEN · AUTONOMOUS",
-      "source": "지식연구소 RFC-006",
+      "source": "BioForge Intelligence RFC-006",
       "module": "VFX · 3D아바타 · 쇼케이스",
       "title": "무료 CC0 VFX·모션 팩 파일럿 적용 & 3초 비교 클립",
-      "detail": "지식연구소 무료 에셋 소싱표 기반 CC0 VFX/모션 팩을 실전 기술에 적용하고 3초 Before/After 클립으로 자동 검증.",
+      "detail": "BioForge Intelligence 무료 에셋 소싱표 기반 CC0 VFX/모션 팩을 실전 기술에 적용하고 3초 Before/After 클립으로 자동 검증.",
       "paths": [
         "scripts/vfx_helper.gd",
         "assets/models/",
@@ -186,7 +186,7 @@
       "priority": "P1",
       "status": "done",
       "status_label": "DONE · CC0 실녹음 30종",
-      "source": "CEO 지시 · 사운드",
+      "source": "공동창업자 지시 · 사운드",
       "module": "사운드 · SFX",
       "title": "무기·재질별 실녹음 CC0 타격 SFX & 1클릭 청음실",
       "detail": "합성·돌려막기 0%로 Kenney·OGA CC0 6개 팩 실녹음 30종을 도입하고 sfx_material 라우팅 및 웹 1클릭 청음실 구축 완료.",

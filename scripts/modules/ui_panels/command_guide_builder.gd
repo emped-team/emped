@@ -28,7 +28,7 @@ static func get_ultimate_shortcut_label() -> String:
 
 
 static func format_command_toggle_text(open: bool) -> String:
-	return "기술표 [Tab/H] ▼" if open else "기술표 [Tab/H] ▲"
+	return "기술표 [Tab] ▼" if open else "기술표 [Tab] ▲"
 
 
 static func format_bottom_help_text(is_compact_3body: bool, ult_key: String = "") -> String:
@@ -145,7 +145,7 @@ static func build_command_sheet(
 	toggle_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	wrap.add_child(toggle_row)
 
-	var toggle_btn: Button = make_compact_pill_btn.call("기술표 [Tab/H] ▼", Color(0.24, 0.18, 0.22))
+	var toggle_btn: Button = make_compact_pill_btn.call("기술표 [Tab] ▼", Color(0.24, 0.18, 0.22))
 	toggle_btn.pressed.connect(on_toggle)
 	toggle_row.add_child(toggle_btn)
 
@@ -225,29 +225,90 @@ static func build_command_sheet(
 
 static func build_bottom_key_bar(bottom_wrap: VBoxContainer) -> Dictionary:
 	var key_bar := PanelContainer.new()
+	key_bar.name = "BottomKeycapGuideStrip"
 	key_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	key_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var kb_st := StyleBoxFlat.new()
-	kb_st.bg_color = Color(0.06, 0.048, 0.062, 0.90)
-	kb_st.border_color = UIShonenTheme.COL_INK_PURE
-	kb_st.set_border_width_all(2)
-	kb_st.set_corner_radius_all(2)
-	kb_st.content_margin_left = 12
-	kb_st.content_margin_right = 12
-	kb_st.content_margin_top = 3
-	kb_st.content_margin_bottom = 3
+	kb_st.bg_color = Color(0.045, 0.045, 0.072, 0.88)
+	kb_st.border_color = Color(0.30, 0.34, 0.44, 0.72)
+	kb_st.border_width_left = 1
+	kb_st.border_width_right = 1
+	kb_st.border_width_top = 1
+	kb_st.border_width_bottom = 2
+	kb_st.set_corner_radius_all(4)
+	kb_st.content_margin_left = 10
+	kb_st.content_margin_right = 10
+	kb_st.content_margin_top = 4
+	kb_st.content_margin_bottom = 4
+	kb_st.shadow_color = Color(0.0, 0.0, 0.0, 0.65)
+	kb_st.shadow_size = 3
+	kb_st.shadow_offset = Vector2(0, 2)
 	key_bar.add_theme_stylebox_override("panel", kb_st)
 	bottom_wrap.add_child(key_bar)
 
+	var strip := HBoxContainer.new()
+	strip.alignment = BoxContainer.ALIGNMENT_CENTER
+	strip.add_theme_constant_override("separation", 8)
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	key_bar.add_child(strip)
+
+	var key_specs: Array[Dictionary] = [
+		{"key": "←→×2", "act": "대시", "col": COL_CYAN},
+		{"key": "V", "act": "점프", "col": COL_GREEN},
+		{"key": "C", "act": "약공격", "col": COL_TEXT},
+		{"key": "X", "act": "강공격", "col": COL_ORANGE},
+		{"key": "X+C", "act": "가드", "col": COL_BLUE},
+		{"key": "Z+C/X", "act": "특수기", "col": COL_CYAN},
+		{"key": "Z+XC", "act": "필살기", "col": COL_GOLD},
+		{"key": "H", "act": "가이드", "col": COL_SUBTEXT},
+	]
+	for item in key_specs:
+		var pair := HBoxContainer.new()
+		pair.add_theme_constant_override("separation", 4)
+		pair.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		strip.add_child(pair)
+
+		var accent: Color = item["col"] as Color
+		var cap := PanelContainer.new()
+		cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var cap_st := StyleBoxFlat.new()
+		cap_st.bg_color = Color(0.11, 0.12, 0.17, 0.98)
+		cap_st.border_color = Color(accent.r * 0.72 + 0.10, accent.g * 0.72 + 0.10, accent.b * 0.72 + 0.12, 0.92)
+		cap_st.border_width_left = 1
+		cap_st.border_width_right = 1
+		cap_st.border_width_top = 1
+		cap_st.border_width_bottom = 2
+		cap_st.set_corner_radius_all(3)
+		cap_st.content_margin_left = 5
+		cap_st.content_margin_right = 5
+		cap_st.content_margin_top = 1
+		cap_st.content_margin_bottom = 1
+		cap.add_theme_stylebox_override("panel", cap_st)
+		pair.add_child(cap)
+
+		var kl := Label.new()
+		kl.text = str(item["key"])
+		kl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		UIShonenTheme.style_bold_label(kl, 10, Color.WHITE if accent != COL_GOLD else COL_GOLD, 0)
+		cap.add_child(kl)
+
+		var al := Label.new()
+		al.text = str(item["act"])
+		al.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		UIShonenTheme.style_bold_label(al, 11, COL_SUBTEXT if str(item["key"]) == "H" else COL_TEXT, 1)
+		pair.add_child(al)
+
+	# Keep _hud_help_lbl hidden inside for legacy text-update compatibility
 	var help_lbl := Label.new()
 	help_lbl.text = format_bottom_help_text(true, get_ultimate_shortcut_label())
-	help_lbl.add_theme_font_size_override("font_size", 11)
-	help_lbl.add_theme_color_override("font_color", COL_SUBTEXT)
-	key_bar.add_child(help_lbl)
+	help_lbl.visible = false
+	help_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	strip.add_child(help_lbl)
 
 	return {
 		"key_bar": key_bar,
 		"help_lbl": help_lbl,
+		"strip": strip,
 	}
 
 

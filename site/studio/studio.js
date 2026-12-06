@@ -813,7 +813,7 @@
             'font-size': 10.5,
             'font-weight': 700
           },
-          'GH-PAGES · 5탭 포털 + 지식연구소'
+          'GH-PAGES · 5탭 + BioForge Intelligence'
         )
       );
       svg.appendChild(
@@ -840,7 +840,7 @@
             'font-family': 'JetBrains Mono, monospace',
             'font-size': 11.5
           },
-          '게임 · 조직 · 모듈 · 관제 · Wiki'
+          '게임 · 시사 · 오피스 · 12모듈 · 관제'
         )
       );
     }
@@ -880,7 +880,7 @@
 
       const o2 = el('div', { className: 'mflow-node is-ink' });
       o2.appendChild(el('div', { className: 'mflow-kicker mono' }, 'GH-PAGES'));
-      o2.appendChild(el('div', { className: 'mflow-title' }, '5탭 포털 + 지식연구소'));
+      o2.appendChild(el('div', { className: 'mflow-title' }, '5탭 포털 + BioForge Intelligence'));
       o2.appendChild(el('div', { className: 'mflow-sub mono' }, 'emped-team.github.io/emped'));
       outRow.append(o1, o2);
       stack.appendChild(outRow);

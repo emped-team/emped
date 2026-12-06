@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-06T16:04:17+09:00",
+  "generated_at": "2026-12-06T18:52:54+09:00",
   "architecture_model": "모듈형 병렬 스튜디오 (12 Modules · Dynamic Parallel Swarm + 전문 감사관 2종)",
   "qa_summary": {
     "parallel_passed": 30,
@@ -12,68 +12,75 @@
   },
   "token_ledger_today": {
     "date": "2026-12-06",
-    "total_tokens": 27129908,
-    "total_display": "27.13M",
+    "total_tokens": 42375622,
+    "total_display": "42.38M",
     "budget_cap_tokens": 15000000,
     "budget_cap_display": "15.0M",
     "budget_status": "OVER_SOFT_CAP_15M",
     "departments": [
       {
         "name": "기타/미분류",
-        "total": "15.53M",
-        "total_tokens": 15532934,
-        "share": "57.3%",
-        "share_pct": 57.3,
-        "calls": 911,
+        "total": "24.22M",
+        "total_tokens": 24218056,
+        "share": "57.2%",
+        "share_pct": 57.2,
+        "calls": 1409,
         "primary_model": "gemini-4-neon-xhigh"
       },
       {
         "name": "총괄디렉터",
-        "total": "8.98M",
-        "total_tokens": 8978025,
-        "share": "33.1%",
-        "share_pct": 33.1,
-        "calls": 396,
+        "total": "14.50M",
+        "total_tokens": 14495028,
+        "share": "34.2%",
+        "share_pct": 34.2,
+        "calls": 627,
         "primary_model": "gemini-4-neon-xhigh"
       },
       {
-        "name": "CEO 비서",
-        "total": "2.62M",
-        "total_tokens": 2618949,
-        "share": "9.7%",
-        "share_pct": 9.7,
-        "calls": 187,
+        "name": "스튜디오 비서",
+        "total": "3.66M",
+        "total_tokens": 3662538,
+        "share": "8.6%",
+        "share_pct": 8.6,
+        "calls": 285,
         "primary_model": "gemini-4-neon-xhigh"
       }
     ],
     "models": [
       {
         "model": "gemini-4-neon-xhigh",
-        "total": "21.40M",
-        "total_tokens": 21401367,
-        "share": "78.9%",
-        "share_pct": 78.9
+        "total": "33.98M",
+        "total_tokens": 33978506,
+        "share": "80.2%",
+        "share_pct": 80.2
       },
       {
         "model": "gemini-4-carbon-high",
-        "total": "4.48M",
-        "total_tokens": 4479333,
+        "total": "6.98M",
+        "total_tokens": 6983148,
         "share": "16.5%",
         "share_pct": 16.5
       },
       {
         "model": "unknown",
-        "total": "1.20M",
-        "total_tokens": 1200082,
-        "share": "4.4%",
-        "share_pct": 4.4
+        "total": "1.32M",
+        "total_tokens": 1317245,
+        "share": "3.1%",
+        "share_pct": 3.1
       },
       {
         "model": "gemini-4-hydrogen-tiered-high",
-        "total": "49.1K",
-        "total_tokens": 49126,
+        "total": "71.3K",
+        "total_tokens": 71304,
         "share": "0.2%",
         "share_pct": 0.2
+      },
+      {
+        "model": "gemini-4-hydrogen-tiered-xhigh",
+        "total": "25.4K",
+        "total_tokens": 25419,
+        "share": "0.1%",
+        "share_pct": 0.1
       }
     ]
   },
@@ -116,7 +123,7 @@
         "primary_model": "gemini-4-neon-xhigh 3.89M"
       },
       {
-        "name": "대표 개인 대화 (스튜디오 외)",
+        "name": "공동창업자 개인 대화 (스튜디오 외)",
         "total": "3.67M",
         "share": "6.3%",
         "calls": 434,
@@ -137,7 +144,7 @@
         "primary_model": "gemini-4-carbon-high 3.37M"
       },
       {
-        "name": "CEO 비서",
+        "name": "스튜디오 비서",
         "total": "1.89M",
         "share": "3.3%",
         "calls": 167,
@@ -197,81 +204,81 @@
   },
   "time_profiler": {
     "label": "2026-12-06",
-    "active_conversations": 31,
-    "total_active_sec": 38801.0,
-    "total_active_min": 646.7,
-    "excluded_idle_sec": 40253.0,
-    "excluded_idle_min": 670.9,
-    "excluded_idle_events": 36,
+    "active_conversations": 43,
+    "total_active_sec": 60229.0,
+    "total_active_min": 1003.8,
+    "excluded_idle_sec": 48076.0,
+    "excluded_idle_min": 801.3,
+    "excluded_idle_events": 54,
     "idle_exclusion_rule": "wait_for_event.ps1 · schedule · IsDaemon · >180s LLM gap · >1800s runaway excluded",
     "primary_bottleneck": {
       "overall_category": "LLM 추론",
-      "overall_share_pct": 74.5,
-      "overall_minutes": 481.9,
-      "tool_category": "QA 검증",
-      "tool_share_pct": 10.8,
-      "tool_minutes": 69.6
+      "overall_share_pct": 73.7,
+      "overall_minutes": 739.5,
+      "tool_category": "기타 툴",
+      "tool_share_pct": 10.9,
+      "tool_minutes": 109.6
     },
     "categories": [
       {
         "name": "LLM 추론",
-        "seconds": 28915.0,
-        "minutes": 481.9,
-        "share_pct": 74.5,
-        "calls": 1200,
-        "avg_sec": 24.1
+        "seconds": 44372.0,
+        "minutes": 739.5,
+        "share_pct": 73.7,
+        "calls": 1879,
+        "avg_sec": 23.6
       },
       {
         "name": "QA 검증",
-        "seconds": 4178.0,
-        "minutes": 69.6,
-        "share_pct": 10.8,
-        "calls": 199,
-        "avg_sec": 21.0
+        "seconds": 5139.0,
+        "minutes": 85.7,
+        "share_pct": 8.5,
+        "calls": 261,
+        "avg_sec": 19.7
       },
       {
         "name": "3D 렌더·캡처",
-        "seconds": 1300.0,
-        "minutes": 21.7,
-        "share_pct": 3.4,
-        "calls": 53,
-        "avg_sec": 24.5
+        "seconds": 3091.0,
+        "minutes": 51.5,
+        "share_pct": 5.1,
+        "calls": 102,
+        "avg_sec": 30.3
       },
       {
         "name": "빌드·배포",
-        "seconds": 851.0,
-        "minutes": 14.2,
-        "share_pct": 2.2,
-        "calls": 27,
-        "avg_sec": 31.5
+        "seconds": 1051.0,
+        "minutes": 17.5,
+        "share_pct": 1.7,
+        "calls": 34,
+        "avg_sec": 30.9
       },
       {
         "name": "기타 툴",
-        "seconds": 3557.0,
-        "minutes": 59.3,
-        "share_pct": 9.2,
-        "calls": 2868,
-        "avg_sec": 1.2
+        "seconds": 6576.0,
+        "minutes": 109.6,
+        "share_pct": 10.9,
+        "calls": 4514,
+        "avg_sec": 1.5
       }
     ],
     "by_department": [
       {
         "department": "기타/미분류",
-        "seconds": 25410.0,
-        "minutes": 423.5,
-        "share_pct": 65.5
+        "seconds": 38860.0,
+        "minutes": 647.7,
+        "share_pct": 64.5
       },
       {
         "department": "총괄디렉터",
-        "seconds": 11564.0,
-        "minutes": 192.7,
-        "share_pct": 29.8
+        "seconds": 17755.0,
+        "minutes": 295.9,
+        "share_pct": 29.5
       },
       {
-        "department": "CEO 비서",
-        "seconds": 1827.0,
-        "minutes": 30.4,
-        "share_pct": 4.7
+        "department": "스튜디오 비서",
+        "seconds": 3614.0,
+        "minutes": 60.2,
+        "share_pct": 6.0
       }
     ],
     "top_bottlenecks": [
@@ -297,11 +304,25 @@
         "label": "Run full 30-suite parallel QA, doc_guardian, and bridge self-test"
       },
       {
+        "duration_sec": 314.0,
+        "category": "QA 검증",
+        "department": "총괄디렉터",
+        "conversation_id": "ac7c0d8d",
+        "label": "Run final 30/30 parallel QA, doc_guardian, and bridge self-test"
+      },
+      {
         "duration_sec": 312.0,
         "category": "QA 검증",
         "department": "총괄디렉터",
         "conversation_id": "ac7c0d8d",
         "label": "Run full QA parallel suite, room rules, doc guardian, bridge self-test,"
+      },
+      {
+        "duration_sec": 303.0,
+        "category": "3D 렌더·캡처",
+        "department": "총괄디렉터",
+        "conversation_id": "ac7c0d8d",
+        "label": "Publish DAY 04 via Aside browser agent on bioforge_main profile"
       },
       {
         "duration_sec": 296.0,
@@ -311,25 +332,11 @@
         "label": "Run AFTER Vulkan GPU benchmarks (stress, leak, hitch) and verify_perform"
       },
       {
-        "duration_sec": 251.0,
+        "duration_sec": 262.0,
         "category": "QA 검증",
         "department": "총괄디렉터",
         "conversation_id": "ac7c0d8d",
-        "label": "Run full parallel QA suite scan"
-      },
-      {
-        "duration_sec": 192.0,
-        "category": "QA 검증",
-        "department": "총괄디렉터",
-        "conversation_id": "ac7c0d8d",
-        "label": "Run BEFORE GPU baseline (leak, hitch_weapons, hitch_mypage)"
-      },
-      {
-        "duration_sec": 132.0,
-        "category": "QA 검증",
-        "department": "총괄디렉터",
-        "conversation_id": "ac7c0d8d",
-        "label": "Verify v4 merge syntax and combat suites"
+        "label": "Run 30-suite parallel QA & room rules"
       }
     ]
   },
@@ -339,15 +346,15 @@
       "code": "COORD",
       "name": "0. 총괄디렉터 · Dynamic Swarm 오케스트레이션",
       "model": "Gemini 4 Neon (XHigh)",
-      "branch": "antigravity/2026-12-06-xray-sfx-clips-autonomy",
+      "branch": "main",
       "status": "active",
       "last_commit": {
-        "sha": "af602f1",
-        "date": "2026-12-06T15:02:35+09:00",
+        "sha": "934b3bb",
+        "date": "2026-12-06T16:55:45+09:00",
         "author": "임정혁",
-        "subject": "feat(web): 3-tab visual portal redesign, legacy media purge, 4 fresh v4 captures & WEB-UX-AUDITOR gate (9.4/10)"
+        "subject": "feat(reels,marketing): ship Remotion Reels v2 factory, 19:30 delivery bundle & Blog Day 04 tracker"
       },
-      "token_today": "오늘 총합 27.13M (실측 원장)",
+      "token_today": "오늘 총합 42.38M (실측 원장)",
       "token_baseline_1204": "12.52M (구 3분 폴링)",
       "verified_gate": "Token-Diet v2 · wait_for_event.ps1 0토큰 대기 · 12-모듈 탄력 병렬 스웜",
       "actual_work": "고정 4트랙 폐기 → 12개 독립 모듈 탄력 병렬 스웜(W1~W4 동시 투입), 레거시 개인 미러 완전 정리, 0토큰 시간·병목 프로파일러 탑재",
@@ -362,13 +369,13 @@
       "code": "SWARM · COMBAT",
       "name": "전투코어 · 기술/콤보 · 피격물리 모듈군 (Modules 01~03)",
       "model": "Gemini 4 Carbon (High)",
-      "branch": "antigravity/2026-12-06-xray-sfx-clips-autonomy",
+      "branch": "main",
       "status": "verified",
       "last_commit": {
-        "sha": "1de2b9a",
-        "date": "2026-12-06T13:37:08+09:00",
+        "sha": "885585f",
+        "date": "2026-12-06T16:16:12+09:00",
         "author": "임정혁",
-        "subject": "perf(release): Vulkan default, 79-tex BC7 VRAM opt (-58.5%), heavy-body prewarm (-88%), module hardening & legacy-mirror purge"
+        "subject": "feat(studio,combat,audio,reels): 5-tab portal, Combat X-Ray skill #1, 30 real CC0 SFX, 3s clips & Reels Pilot #1"
       },
       "token_today": "독립 모듈 워커 탄력 투입",
       "token_baseline_1204": "11.50M (1,022 calls)",
@@ -385,7 +392,7 @@
       "code": "SWARM · 3D/VFX",
       "name": "VFX · 셰이더 · 3D아바타/리그 · 아레나 모듈군 (Modules 04~06·08)",
       "model": "Carbon High (3D) / Neon (VFX)",
-      "branch": "antigravity/2026-12-06-xray-sfx-clips-autonomy",
+      "branch": "main",
       "status": "verified",
       "last_commit": {
         "sha": "1de2b9a",
@@ -408,7 +415,7 @@
       "code": "SWARM · SYS/PC",
       "name": "UI패널 · 넷코드 · PVE/AI · 사운드 · PC 빌드 모듈군 (Modules 07·09~11)",
       "model": "Gemini 4 Neon (XHigh)",
-      "branch": "antigravity/2026-12-06-xray-sfx-clips-autonomy",
+      "branch": "main",
       "status": "verified",
       "last_commit": {
         "sha": "1de2b9a",
@@ -432,13 +439,13 @@
       "code": "SWARM · PORTAL",
       "name": "웹 `/studio/` · Karpathy LLM Wiki · 마케팅 모듈군",
       "model": "Neon XHigh (EDU) / Python 0토큰 (마케팅·집계)",
-      "branch": "antigravity/2026-12-06-xray-sfx-clips-autonomy",
+      "branch": "main",
       "status": "active",
       "last_commit": {
-        "sha": "af602f1",
-        "date": "2026-12-06T15:02:35+09:00",
+        "sha": "934b3bb",
+        "date": "2026-12-06T16:55:45+09:00",
         "author": "임정혁",
-        "subject": "feat(web): 3-tab visual portal redesign, legacy media purge, 4 fresh v4 captures & WEB-UX-AUDITOR gate (9.4/10)"
+        "subject": "feat(reels,marketing): ship Remotion Reels v2 factory, 19:30 delivery bundle & Blog Day 04 tracker"
       },
       "token_today": "0토큰 프로파일러 + /studio/ 라이브 보드",
       "token_baseline_1204": "3.89M (구 3× EDU)",
@@ -455,13 +462,13 @@
       "code": "2 AUDITORS",
       "name": "전문 실물 감사관 2종 ([3D-ART-AUDITOR] · [COMBAT-PHYSICS-AUDITOR])",
       "model": "Gemini 4 Carbon (High) · 코드 수정 권한 0%",
-      "branch": "antigravity/2026-12-06-xray-sfx-clips-autonomy",
+      "branch": "main",
       "status": "verified",
       "last_commit": {
-        "sha": "3e025d3",
-        "date": "2026-12-06T09:55:55+09:00",
+        "sha": "885585f",
+        "date": "2026-12-06T16:16:12+09:00",
         "author": "임정혁",
-        "subject": "fix(qa): wrap Where-Object in @() in run_qa_parallel.ps1 for PowerShell 5.1 single-failure count"
+        "subject": "feat(studio,combat,audio,reels): 5-tab portal, Combat X-Ray skill #1, 30 real CC0 SFX, 3s clips & Reels Pilot #1"
       },
       "token_today": "실GPU 5각도 + 접촉 프레임 독립 검수",
       "token_baseline_1204": "3.37M (245 calls)",
@@ -476,7 +483,7 @@
     {
       "id": "cofounder-jungwon",
       "code": "CO-FOUNDER",
-      "name": "공동창업자 우정원 · 캐릭터/셀/모션 v4 라인",
+      "name": "우정원 · 공동창업자 · 캐릭터/셀/모션 v4 라인",
       "model": "Human Co-Founder Branch (충돌 제로 보호 경계)",
       "branch": "jungwon/test-unified-strinova-rebuild",
       "status": "parallel",
@@ -498,9 +505,19 @@
   ],
   "handoff_logs": [
     {
+      "time": "2026-12-06 16:58",
+      "context": "main `934b3bb` · `gh-pages` `08d8d5a`",
+      "summary": "총괄 v2: 네이버 블로그 DAY 04 트래커 마감 + CEO P0 `1638` Remotion 릴스 공장 v2 인수 및 `07:30/19:30` 정기 납품 번들 통합 완료 — ① 네이버 블로그 DAY 04 기발행(`https://blog.naver.com/bioforgedev/224506141032`, `16:38 KST`, v4 실캡처 2장·대표사진 `v4_shot_03_xray_lockon.jpg`) 중복발행 차단(`SKIP_ALREADY_PUBLISHED_TODAY`) + `COMMUNITY_PR_PLAYBOOK.md` `#5`·`BLOG_DEVLOG_DRAFTS.md` 갱신·`comment_reply_loop.py --list-targets` `5/5` 등록 확인, ② Remotion 4 v2 소스(`tools/reels_studio/` · 렌더 워크스페이스 `[local-path]`) 이식 & `tools/build_reels_mp4.py`(v1 Pillow 슬라이드쇼) 공식 폐기 표기, ③ `site/assets/reels/pilot_01_combat_xray_30s.mp4`(`1080×1920`, `30fps`, `25.92s`, `12,228,904B` = `11.66MB`) 교체 및 핵심 6프레임(`[local-path]`) 육안 검수 `6/6 PASS`, ④ `deliveries.json`(`reels_url`·`reels_title`)·`reels_showcase.json`·`studio.js`(`릴스 시사 ▶`)·`send_delivery_report.py`(Gmail `릴스 시사본 ▶` 버튼 + Telegram `sendVideo` `1080×1920` 자동 동봉 · `auto_upload=false` 영구 고정, `--dry-run` `EXIT=0`) 통합 및 `deploy_web.ps1 -SkipWebExport` 배포(`08d8d5a`), ⑤ 데몬 크론 6종(`01:00/15:00`·`06:30`·`07:30/19:30`·`08:30`·`12:00/20:00`·`14:30`) 전원 가동 복구. *(대화 스텝 `~1,870` > `1,500` 로테이션 권고 구간 진입 — 신규 총괄 창 전환 시 본 `HANDOFF.md` 기준 즉시 인계 가능; `inbox/2026-12-06_1525_P1` `RFC-006`은 내일 `01:00 KST` `<15M` 자율 스프린트 큐 유지.)*"
+    },
+    {
+      "time": "2026-12-06 16:17",
+      "context": "main `6f354a5`",
+      "summary": "총괄 v2: 5탭 포털(살아있는 비주얼 오피스·보유기술 5종·GitHub SVG·릴스 시사실·742KB 48페이지 위키 5탭바) + Combat X-Ray 스킬 1호 + 실녹음 CC0 타격 SFX 30종 + 30초 릴스 파일럿 #1 텔레그램 시사 + 자율 개선 크론(`01:00/15:00`, `<15M`) 완료 — ① `combat_hitbox_xray.gd` 단일 진실 원천·`tools/combat_xray/`(`_model` 0건, `--selftest-missing-private` `EXIT=1`, `override.cfg` 격리·`.gitignore`)·`.agents/skills/herocraft-combat-xray/SKILL.md`·`CLAUDE.md`·`MODULE_OWNERSHIP_GUIDE.md` 등록 완료, ② Kenney/OGA `CC0 1.0` 6팩 실녹음 30종(`unique_sha256=30/30`, 합성·돌려막기 0%, `ATTRIBUTION_CC0.md`) + `sfx_helper.gd` `sfx_material` 라우팅 + `fighter_base.gd`/`combat_reach_vfx.gd` 배선 + 웹 5종 청음실 구축, ③ Vulkan Forward+ 3초 실플레이·Before/After 클립 3종(`296~789KB`) + `build_delivery_report.py`/`send_delivery_report.py` 3초 클립 연동 + `tools/build_reels_mp4.py`(`uvx edge-tts` + FFmpeg `1080×1920 28.23s 1.69MB`) 파일럿 #1 생성 및 텔레그램 폰 시사 발송(`message_id=21`, 자동 업로드 영구 OFF), ④ 5탭 분할(`/`, `/studio/org/`, `/studio/modules/`, `/studio/telemetry/`, `/learning/wiki/` + `/studio/`·`/learning/` 리다이렉트) Chrome 1280/390 실렌더 `[WEB-UX-AUDITOR]` 1차 `REJECT`(모바일 P1 줄바꿈·헤더)→즉시 교정→2차 **`APPROVE` (`9.6/10`, 0결함)**, ⑤ 전체 QA `30/30`(netcode 28틱 창 정합 12/12 2회 연속 PASS · fuzzing 단독 PASS) + 룸룰 `117/0` + 오디오 `22/22` + `doc_guardian`/`bridge` PASS, `deploy_web.ps1` `emped-team/emped:gh-pages` 배포(`DEPLOY_SHA=9fcbb3d`, 8개 라이브 URL 전부 HTTP 200), ⑥ 자율 개선 크론(`0 1,15 * * *`, `IsDaemon=true`, `15M/일` 엄수) 등록. 일일 토큰 `33.14M` (`OVER_SOFT_CAP_15M` · `active=804.8m` · `excluded_idle=689.6m`)."
+    },
+    {
       "time": "2026-12-06 15:05",
       "context": "main `d13ec68`",
-      "summary": "총괄 v2: 웹사이트(`site/`) 구형 미로·전 게임 이미지 전량 철거 · 3탭 시각화 전면 개편 & `[WEB-UX-AUDITOR]` 신설·통과 완료 — ① 구형 이미지 6종(`hero_boss_raid`·`rooftop_phase2`·`hero_duel_compare`·`pve_reward_rank`·`combat_lockon`·`emped_trailer_poster`)·트레일러 MP4(`9.1MB`)·구형 `Sprint 40→41` 일지·`live_boards.*` 전량 삭제(`SITE_LEGACY_HITS=0`), Vulkan `Forward+` 최신 `main`(`v4`) 실플레이 스샷 4장(`v4_shot_01~04`, `Z` 3D X-Ray 락온·마이페이지 v4 포함) 신규 촬영·교체, ② 상단 3탭 단일화 — 탭 1 `HeroCraft 게임 소개`(`site/index.html` 1,222→371줄, v4 4장 스위처 + `Z·X·C·V` 인라인 SVG 키캡), 탭 2 `Live Studio 관제판`(`site/studio/index.html`, KPI 3카드 + `FIG. 01` 브랜치/릴리즈 SVG + `FIG. 02` 12모듈 아키텍처 SVG/진행 게이지 + `FIG. 3A/3B` 토큰·시간 병목 SVG 바차트 + `<details>` 4종 접기), 탭 3 `지식연구소`(`[local-path]` 41페이지·25도판 자동 동기화 + 통합 3탭 상단바 주입), ③ 독립 `[WEB-UX-AUDITOR]` 3종 감사관 체제 편입(`.agents/rules/emped_studio_director.md` 54줄) 및 Chrome `1280px`·`390px` 7장 1차(`REJECT` 4건: `FIG. 3A` 점선 겹침·모바일 `FIG. 3A/3B`·모바일 키캡·위키 3탭바/404) → 1회 교정 → 2차 **`APPROVE` (`9.4/10`, 3/3 게이트 PASS, 차단 결함 0건)**, ④ `doc_guardian`/`bridge --self-test` PASS, `deploy_web.ps1` `emped-team/emped:gh-pages` 단독 배포(`DEPLOY_SHA=5a94bef`, `DEPLOY_EXIT=0`), 라이브 3탭(`/`, `/studio/`, `/learning/wiki/`) HTTP 200·`tabs=3`·`broken=0`·`pageErr=0` 실검증 완료. 일일 토큰 `27.13M` (`OVER_SOFT_CAP_15M`, `14:30` DC 크론 비핵심 일시정지·0토큰 대기 진입)."
+      "summary": "총괄 v2: 웹사이트(`site/`) 구형 미로·전 게임 이미지 전량 철거 · 3탭 시각화 전면 개편 & `[WEB-UX-AUDITOR]` 신설·통과 완료 — ① 구형 이미지 6종(`hero_boss_raid`·`rooftop_phase2`·`hero_duel_compare`·`pve_reward_rank`·`combat_lockon`·`emped_trailer_poster`)·트레일러 MP4(`9.1MB`)·구형 `Sprint 40→41` 일지·`live_boards.*` 전량 삭제(`SITE_LEGACY_HITS=0`), Vulkan `Forward+` 최신 `main`(`v4`) 실플레이 스샷 4장(`v4_shot_01~04`, `Z` 3D X-Ray 락온·마이페이지 v4 포함) 신규 촬영·교체, ② 상단 3탭 단일화 — 탭 1 `HeroCraft 게임 소개`(`site/index.html` 1,222→371줄, v4 4장 스위처 + `Z·X·C·V` 인라인 SVG 키캡), 탭 2 `Live Studio 관제판`(`site/studio/index.html`, KPI 3카드 + `FIG. 01` 브랜치/릴리즈 SVG + `FIG. 02` 12모듈 아키텍처 SVG/진행 게이지 + `FIG. 3A/3B` 토큰·시간 병목 SVG 바차트 + `<details>` 4종 접기), 탭 3 `BioForge Intelligence`(`[local-path]` 41페이지·25도판 자동 동기화 + 통합 3탭 상단바 주입), ③ 독립 `[WEB-UX-AUDITOR]` 3종 감사관 체제 편입(`.agents/rules/emped_studio_director.md` 54줄) 및 Chrome `1280px`·`390px` 7장 1차(`REJECT` 4건: `FIG. 3A` 점선 겹침·모바일 `FIG. 3A/3B`·모바일 키캡·위키 3탭바/404) → 1회 교정 → 2차 **`APPROVE` (`9.4/10`, 3/3 게이트 PASS, 차단 결함 0건)**, ④ `doc_guardian`/`bridge --self-test` PASS, `deploy_web.ps1` `emped-team/emped:gh-pages` 단독 배포(`DEPLOY_SHA=5a94bef`, `DEPLOY_EXIT=0`), 라이브 3탭(`/`, `/studio/`, `/learning/wiki/`) HTTP 200·`tabs=3`·`broken=0`·`pageErr=0` 실검증 완료. 일일 토큰 `27.13M` (`OVER_SOFT_CAP_15M`, `14:30` DC 크론 비핵심 일시정지·0토큰 대기 진입)."
     },
     {
       "time": "2026-12-06 13:45",
@@ -515,7 +532,7 @@
     {
       "time": "2026-12-06 10:58",
       "context": "antigravity/2026-12-06-resume",
-      "summary": "총괄 v2: `1050_P1` (`RFC-002` & `RFC-003` CEO 승인안) 완료 — ① 상충 `always_on` Rule 2건 정화(`emped_ceo_relay.md` `*/30` 제거, `emped_design_context.md` WebGL2/14-div 제거, `emped_studio_director.md` 51줄 유지 + 감사관 단일 턴 정렬 권고), ② 0토큰 Godot ACI `tools/gd_aci_inspector.py` 신설(`outline`/`view`/`check` `--self-test` PASS), ③ 검증된 Godot 4 스킬 7종(`.agents/skills/godot-*`) 온디맨드 설치 및 3대 헌법 가드 패치(단일 파이터·비네온 `Forward+`·Godot `4.7.2`), ④ 적용 전 기준선 `[local-path]` 적재(48h 후 `2026-12-08_rfc002_003_after_ledger.md` 환류 예정). `doc_guardian`/`bridge`/`aci`/`live_data` 전원 PASS, `origin/jungwon/*` 무수정, `main` 미푸시."
+      "summary": "총괄 v2: `1050_P1` (`RFC-002` & `RFC-003` 공동창업자 승인안) 완료 — ① 상충 `always_on` Rule 2건 정화(`emped_ceo_relay.md` `*/30` 제거, `emped_design_context.md` WebGL2/14-div 제거, `emped_studio_director.md` 51줄 유지 + 감사관 단일 턴 정렬 권고), ② 0토큰 Godot ACI `tools/gd_aci_inspector.py` 신설(`outline`/`view`/`check` `--self-test` PASS), ③ 검증된 Godot 4 스킬 7종(`.agents/skills/godot-*`) 온디맨드 설치 및 3대 헌법 가드 패치(단일 파이터·비네온 `Forward+`·Godot `4.7.2`), ④ 적용 전 기준선 `[local-path]` 적재(48h 후 `2026-12-08_rfc002_003_after_ledger.md` 환류 예정). `doc_guardian`/`bridge`/`aci`/`live_data` 전원 PASS, `origin/jungwon/*` 무수정, `main` 미푸시."
     },
     {
       "time": "2026-12-06 10:18",
@@ -530,7 +547,7 @@
     {
       "time": "2026-12-06 09:15",
       "context": "antigravity/2026-12-06-resume d1d2476",
-      "summary": "CEO 비서: 제미나이 쿼터 100% 리셋 확인 후 Claude `4f421f3`에서 `antigravity/2026-12-06-resume` 분기. `.agents/rules/emped_studio_director.md` Token-Diet v2 압축(-75%, 3분 폴링·무유휴·하루3회 EDU/오라클 크론 폐지, `wait_for_event.ps1` 0토큰 대기, 3단 모델 라우팅) 커밋 + 신규 클린 세션 `0. 총괄디렉터 v2` 기동. 이번 스프린트 지시서 `inbox/2026-12-06_0915_P0_resume_token_diet_decisions_and_aim75.md` (조준 보정각 75°, 로비 평범이/정원 걷기 관성 QA 정합, 커스텀 랩·IP 잔재 정리, `origin/jungwon/*` 비충돌 유지)."
+      "summary": "스튜디오 비서: 제미나이 쿼터 100% 리셋 확인 후 Claude `4f421f3`에서 `antigravity/2026-12-06-resume` 분기. `.agents/rules/emped_studio_director.md` Token-Diet v2 압축(-75%, 3분 폴링·무유휴·하루3회 EDU/오라클 크론 폐지, `wait_for_event.ps1` 0토큰 대기, 3단 모델 라우팅) 커밋 + 신규 클린 세션 `0. 총괄디렉터 v2` 기동. 이번 스프린트 지시서 `inbox/2026-12-06_0915_P0_resume_token_diet_decisions_and_aim75.md` (조준 보정각 75°, 로비 평범이/정원 걷기 관성 QA 정합, 커스텀 랩·IP 잔재 정리, `origin/jungwon/*` 비충돌 유지)."
     },
     {
       "time": "2026-12-06 04:20",
@@ -546,16 +563,6 @@
       "time": "2026-12-06 03:10",
       "context": "takeover ef1a014",
       "summary": "리치 이펙트 다양화 병합(72efe4c): 레이저 선 → 압력파 링, 기술 데이터(실제 재생 스타일·hit_zone·넉백·무기)로 11종(잽/훅/라운드/피스톤/올려/스핀/내려찍기/다이브/밀기/쓸기/파운드) 갈림, 체형별 크기·색, 정원 이펙트 덮는 구간·헛방은 안 그림. combat 69/0, combo 26/3(기존 3건 동일). 남은 것: 게임 카메라에선 차이 줄어듦, 근거리(갭<1.2m) 미표시. 렌더: reach_vfx/diversify_showcase.png"
-    },
-    {
-      "time": "2026-12-06 02:50",
-      "context": "takeover 83cec70",
-      "summary": "룸·아바타 후속 수정 병합(b46d1b1·83cec70): 온라인 방장 R/다시하기/HQ/로비 시작이 대기방 초안 사용, 경기끝 방송 스테이지 덮어쓰기 제거, 챌린지 스테이지 고정은 직접 고른 경우만+문구 실제와 일치, PvE 버프창 멈춤 수정, 대기방 체형버튼 교체조건(진 뒤 허용), 대기방 단상/로비 미리보기 마이페이지 외형+무기. room_live_rules 117/0. 머리색 화면 차이(마이페이지 조명)는 결정 대기. 렌더: bugfix/room_followup/, bugfix/avatar_display/"
-    },
-    {
-      "time": "12-05 22:10",
-      "context": "",
-      "summary": "Claude: 리치 이펙트 컨셉 3종 심사 → 링 정거장(A) 우승, 다듬기 완료(`worktree-wf_ba62a02f-ae8-1` `0a7ef70`, 렌더 `reach_vfx\\cW5_full_crop.png`·`cW5_full_game_crop.png`). 기술 전수 조사(11계열 규칙표) 기반 다양화 진행 중. 합친 tip 전체 QA·렌더 재검증 진행 중."
     }
   ]
 }

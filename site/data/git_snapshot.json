@@ -1,21 +1,21 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-06T16:04:17+09:00",
+  "generated_at": "2026-12-06T18:52:54+09:00",
   "repo": "emped-team/emped",
   "repo_url": "https://github.com/emped-team/emped",
-  "current_local_branch": "antigravity/2026-12-06-xray-sfx-clips-autonomy",
-  "head_sha": "d13ec68",
+  "current_local_branch": "main",
+  "head_sha": "934b3bb",
   "branches": [
     {
       "name": "main",
       "ref": "origin/main",
       "role": "배포 기준 (Stable Main)",
       "owner_group": "main",
-      "sha": "d13ec68",
-      "full_sha": "d13ec680dce0afb8834ff7affd7c314d9598080f",
-      "date": "2026-12-06T15:02:35+09:00",
+      "sha": "934b3bb",
+      "full_sha": "934b3bb29487f35dc6b30933fcf37b650552bcbd",
+      "date": "2026-12-06T16:55:45+09:00",
       "author": "임정혁",
-      "subject": "Merge branch 'antigravity/2026-12-06-web-visual-3tab' into main",
+      "subject": "feat(reels,marketing): ship Remotion Reels v2 factory, 19:30 delivery bundle & Blog Day 04 tracker",
       "ahead_of_main": 0,
       "behind_main": 0,
       "url": "https://github.com/emped-team/emped/tree/main"
@@ -31,7 +31,7 @@
       "author": "임정혁",
       "subject": "merge(v4): integrate origin/jungwon/cartoon-cel-specials-motion-v4 (13cc38a) with resume (aim 75, IP clean, QA 30/30)",
       "ahead_of_main": 0,
-      "behind_main": 13,
+      "behind_main": 16,
       "url": "https://github.com/emped-team/emped/tree/antigravity/2026-12-06-resume"
     },
     {
@@ -45,13 +45,13 @@
       "author": "임정혁",
       "subject": "Merge branch 'refs/heads/worktree-wf_c20192a1-08c-4' into claude/2026-12-04-takeover",
       "ahead_of_main": 0,
-      "behind_main": 31,
+      "behind_main": 34,
       "url": "https://github.com/emped-team/emped/tree/claude/2026-12-04-takeover"
     },
     {
       "name": "jungwon/test-unified-strinova-rebuild",
       "ref": "origin/jungwon/test-unified-strinova-rebuild",
-      "role": "공동창업자 정원 · 스트리노바 8캐릭터 테스트",
+      "role": "우정원 · 공동창업자 · 스트리노바 8캐릭터 테스트",
       "owner_group": "jungwon",
       "sha": "cf96143",
       "full_sha": "cf96143b9d4f7e84faf61e0a6ee4b93e9d2d7055",
@@ -59,13 +59,13 @@
       "author": "JVNGW0N",
       "subject": "feat(test): [TEST] 완전 백지 초기화 일체형 스트리노바 8캐릭터·멀티뷰 헤어 6종·의상 탭 테스트·매트 셰이더 + 날렵이/콤보/ZXC통합/8대 피격 개편",
       "ahead_of_main": 1,
-      "behind_main": 68,
+      "behind_main": 71,
       "url": "https://github.com/emped-team/emped/tree/jungwon/test-unified-strinova-rebuild"
     },
     {
       "name": "jungwon/cartoon-cel-specials-motion-v4",
       "ref": "origin/jungwon/cartoon-cel-specials-motion-v4",
-      "role": "공동창업자 정원 · 셀 룩뎁·필살기 v4",
+      "role": "우정원 · 공동창업자 · 셀 룩뎁·필살기 v4",
       "owner_group": "jungwon",
       "sha": "13cc38a",
       "full_sha": "13cc38aa3b34f9f29f0688e38b3e0a6e3b423c88",
@@ -73,13 +73,13 @@
       "author": "JVNGW0N",
       "subject": "feat(v7): 스트리노바/원신/ZZZ 여성 헤드 5종·가발 8종 재생성, 거리보정 아웃라인, 모션·콤보·필살기·본 추적 VFX 전면 개편",
       "ahead_of_main": 0,
-      "behind_main": 68,
+      "behind_main": 71,
       "url": "https://github.com/emped-team/emped/tree/jungwon/cartoon-cel-specials-motion-v4"
     },
     {
       "name": "jungwon/female-cartoon-v3",
       "ref": "origin/jungwon/female-cartoon-v3",
-      "role": "공동창업자 정원 · 카툰 가발 10종 v4",
+      "role": "우정원 · 공동창업자 · 카툰 가발 10종 v4",
       "owner_group": "jungwon",
       "sha": "3b46db8",
       "full_sha": "3b46db8ff713a127e6e6c0942c46f81ae7754c83",
@@ -87,11 +87,32 @@
       "author": "JVNGW0N",
       "subject": "feat(tripo): 고폴리곤(14.7K~19.4K) 카툰 가발 10종 추가 (Tripo3D H3.5 8K, 안면 캐비티 정리·UV 심 웰딩 완료, 50/100 페어 캘리브레이션 동기화)",
       "ahead_of_main": 2,
-      "behind_main": 103,
+      "behind_main": 106,
       "url": "https://github.com/emped-team/emped/tree/jungwon/female-cartoon-v3"
     }
   ],
   "recent_commits": [
+    {
+      "sha": "934b3bb",
+      "date": "2026-12-06T16:55:45+09:00",
+      "author": "임정혁",
+      "subject": "feat(reels,marketing): ship Remotion Reels v2 factory, 19:30 delivery bundle & Blog Day 04 tracker",
+      "url": "https://github.com/emped-team/emped/commit/934b3bb"
+    },
+    {
+      "sha": "6f354a5",
+      "date": "2026-12-06T16:16:13+09:00",
+      "author": "임정혁",
+      "subject": "Merge branch 'antigravity/2026-12-06-xray-sfx-clips-autonomy' (5-tab portal, Combat X-Ray, CC0 SFX, Reels Pilot #1)",
+      "url": "https://github.com/emped-team/emped/commit/6f354a5"
+    },
+    {
+      "sha": "885585f",
+      "date": "2026-12-06T16:16:12+09:00",
+      "author": "임정혁",
+      "subject": "feat(studio,combat,audio,reels): 5-tab portal, Combat X-Ray skill #1, 30 real CC0 SFX, 3s clips & Reels Pilot #1",
+      "url": "https://github.com/emped-team/emped/commit/885585f"
+    },
     {
       "sha": "d13ec68",
       "date": "2026-12-06T15:02:35+09:00",
@@ -154,27 +175,6 @@
       "author": "임정혁",
       "subject": "chore(studio): sync v1.2-preview-20261206 release card & post-Phase-C Module Map",
       "url": "https://github.com/emped-team/emped/commit/61e5067"
-    },
-    {
-      "sha": "b518c29",
-      "date": "2026-12-06T12:23:17+09:00",
-      "author": "임정혁",
-      "subject": "Merge branch 'antigravity/2026-12-06-modularize' (Phase C 9 leaf modules + Jungwon guide + QA 30/30)",
-      "url": "https://github.com/emped-team/emped/commit/b518c29"
-    },
-    {
-      "sha": "2c512c1",
-      "date": "2026-12-06T12:23:17+09:00",
-      "author": "임정혁",
-      "subject": "chore(studio): refresh live Module Map after Phase C modularization",
-      "url": "https://github.com/emped-team/emped/commit/2c512c1"
-    },
-    {
-      "sha": "298bc82",
-      "date": "2026-12-06T12:23:11+09:00",
-      "author": "임정혁",
-      "subject": "refactor(modules): extract 9 leaf modules (-3566 LOC across fighter_base, sd_character_rig, ui) + Jungwon module ownership guide (QA 30/30 PASS)",
-      "url": "https://github.com/emped-team/emped/commit/298bc82"
     }
   ],
   "releases": [

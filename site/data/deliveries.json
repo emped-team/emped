@@ -40,7 +40,7 @@
       "summary": "19:30 반려 결함(절벽 OTG 차단·캡슐 0·Hex 가드·니킥 0.49m·SVG 95곳 정화·보스 GLB 격리)과 27/27 QA·P0 0건 해소 완료. [ART-AUDITOR] REJECT로 본선(/)은 HOLD 보호하고 공동창업자 /preview/로 분리 배포.",
       "report": "./reports/2026-12-03-2100/",
       "commit": "07b59fe",
-      "auditor": "19:30 반려 결함(절벽 허공 OTG·캡슐·니킥 겹침·SVG 95곳·미승인 보스 GLB 격리·보고서 은폐)과 27/27 QA·보안/PII(P0 0건)는 모두 해소됐으나, [ART-AUDITOR] REJECT(인게임 구형 base_fighter 바디·이모션 왕관 대사 중첩/상점 머리 잘림·파일럿 v2 여성 마네킹 결함)가 남아 본선(/)은 REJECT(HOLD) 유지하되 CEO 2015 시나리오 B(/preview/ 공동창업자 테스트 배포)는 안전(preview_safe=true)합니다."
+      "auditor": "19:30 반려 결함(절벽 허공 OTG·캡슐·니킥 겹침·SVG 95곳·미승인 보스 GLB 격리·보고서 은폐)과 27/27 QA·보안/PII(P0 0건)는 모두 해소됐으나, [ART-AUDITOR] REJECT(인게임 구형 base_fighter 바디·이모션 왕관 대사 중첩/상점 머리 잘림·파일럿 v2 여성 마네킹 결함)가 남아 본선(/)은 REJECT(HOLD) 유지하되 공동창업자 2015 시나리오 B(/preview/ 공동창업자 테스트 배포)는 안전(preview_safe=true)합니다."
     },
     {
       "id": "2026-12-03-1930",

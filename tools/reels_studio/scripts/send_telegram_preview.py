@@ -3,7 +3,7 @@
 
 Zero external dependencies. Reads TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID from
 environment variables or ~/.emped_telegram.env. Never prints raw secrets.
-NEVER auto-uploads to Instagram/YouTube — CEO phone preview only.
+NEVER auto-uploads to Instagram/YouTube — Co-Founders phone preview only.
 """
 
 from __future__ import annotations
@@ -89,7 +89,7 @@ def build_multipart(
 
 def main() -> int:
     configure_utf8_console()
-    parser = argparse.ArgumentParser(description="Send BioForge Reels v2 preview MP4 to CEO Telegram")
+    parser = argparse.ArgumentParser(description="Send BioForge Reels v2 preview MP4 to Co-Founders Telegram")
     parser.add_argument("--video", type=Path, required=True)
     parser.add_argument("--thumb", type=Path, default=None)
     parser.add_argument("--duration", type=int, default=26)
@@ -105,7 +105,7 @@ def main() -> int:
 
     caption = (
         "🎬 <b>[BioForge 릴스 v2 시사본] Remotion 키네틱 리빌드</b>\n"
-        "<i>※ 폰 시사 전용 · SNS 자동 업로드 OFF</i>\n\n"
+        "<i>※ 공동창업자 폰 시사 전용 · SNS 자동 업로드 OFF</i>\n\n"
         "<b>기존 v1(PPT) → v2(Remotion) 바뀐 점</b>\n"
         "• 정지 슬라이드 → <b>실제 3D 전투 영상 풀폭 루프</b>\n"
         "• 10.4초 멈춤 → <b>macOS 터미널 99개 모션 자동 스캔</b>\n"

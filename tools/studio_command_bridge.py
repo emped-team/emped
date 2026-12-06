@@ -724,16 +724,21 @@ def run_self_test(repo_root: Path) -> int:
         base_url = f"http://{safe_host}:{actual_port}"
 
         try:
-            # 2) GET / (Tab 1) & 5-tab /studio/{org,modules,telemetry}/ + /studio/ redirect
+            # 2) GET / (Tab 1) & 5-tab /studio/{review,org,modules,telemetry}/ + /studio/ redirect
             with urllib.request.urlopen(f"{base_url}/", timeout=3.0) as resp:
                 html_text = resp.read().decode("utf-8")
                 assert resp.status == 200
                 assert ("BioForge" in html_text and "HeroCraft" in html_text)
+                assert "./studio/review/" in html_text
                 assert "./studio/org/" in html_text
             with urllib.request.urlopen(f"{base_url}/studio/", timeout=3.0) as resp:
                 studio_redir = resp.read().decode("utf-8")
                 assert resp.status == 200
-                assert "./org/" in studio_redir
+                assert "./review/" in studio_redir
+            with urllib.request.urlopen(f"{base_url}/studio/review/", timeout=3.0) as resp:
+                rev_html = resp.read().decode("utf-8")
+                assert resp.status == 200
+                assert ("시사" in rev_html and "board-audio" in rev_html)
             with urllib.request.urlopen(f"{base_url}/studio/org/", timeout=3.0) as resp:
                 org_html = resp.read().decode("utf-8")
                 assert resp.status == 200
@@ -746,7 +751,7 @@ def run_self_test(repo_root: Path) -> int:
                 tel_html = resp.read().decode("utf-8")
                 assert resp.status == 200
                 assert "토큰" in tel_html
-            print(f"[PASS] 2. Static 5-tab site/index.html & /studio/{{org,modules,telemetry}}/ served on {base_url}/ (HTTP 200)")
+            print(f"[PASS] 2. Static 5-tab site/index.html & /studio/{{review,org,modules,telemetry}}/ served on {base_url}/ (HTTP 200)")
 
             # 3) GET /data/studio_status.json
             with urllib.request.urlopen(f"{base_url}/data/studio_status.json", timeout=3.0) as resp:

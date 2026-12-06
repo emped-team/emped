@@ -1,8 +1,8 @@
 # BioForge × HeroCraft — Remotion 4 Reels Studio v2 (`tools/reels_studio/`)
 
-> **공식 릴스·쇼츠 공장 (CEO P0 `2026-12-06 16:38` 확정 · 기존 `tools/build_reels_mp4.py` v1 Pillow 정지 슬라이드쇼 영구 폐기)**
+> **공식 릴스·쇼츠 공장 (공동창업자 P0 `2026-12-06 16:38` 확정 · 기존 `tools/build_reels_mp4.py` v1 Pillow 정지 슬라이드쇼 영구 폐기)**
 >
-> - **안전 헌법 (`auto_upload=false` 영구 고정):** Instagram / YouTube Shorts / TikTok 등 외부 SNS 자동 업로드 `0%`. 오직 **Live Studio 웹 시사실 (`site/assets/reels/`)** + **대표님 폰 텔레그램 `sendVideo` 시사** 전용입니다.
+> - **안전 헌법 (`auto_upload=false` 영구 고정):** Instagram / YouTube Shorts / TikTok 등 외부 SNS 자동 업로드 `0%`. 오직 **Live Studio 웹 시사실 (`site/assets/reels/`)** + **공동창업자 폰 텔레그램 `sendVideo` 시사** 전용입니다.
 > - **실제 렌더링 워크스페이스:** `C:\dev\bioforge_reels\` (`node_modules` 사전 설치 완료, 리포 밖 격리). 본 폴더(`tools/reels_studio/`)는 Git으로 추적되는 공식 소스 정본입니다.
 
 ## v2 품질 헌법 (다시는 PPT 슬라이드쇼 금지)

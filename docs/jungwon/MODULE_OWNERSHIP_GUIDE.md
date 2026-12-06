@@ -54,6 +54,7 @@
 | `scripts/modules/avatar/` | `rig_leg_ik_solver.gd` | 3D 캐릭터 하체 지면 접지 및 다리 IK 솔버 | `scripts/sd_character_rig.gd` |
 | `scripts/modules/ui_panels/` | `command_guide_builder.gd` | 기술표·조작 가이드 UI 패널 생성 및 갱신 | `scripts/ui.gd` |
 | `scripts/modules/ui_panels/` | `combo_lab_hud_panel.gd` | 콤보 연구실·연습장 전용 HUD 패널 및 지표 표시 | `scripts/ui.gd` |
+| `scripts/modules/ui_panels/` | `combat_hud_polish.gd` | 전투 HUD 1P/2P 대칭 3D 초상화 베이킹·피격 플래시·사선 베벨 게이지·Esc 일시정지 메뉴 | `scripts/ui.gd` |
 
 ---
 

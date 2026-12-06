@@ -25,12 +25,12 @@
       "note": "Source Code & Release Archive"
     }
   ],
-  "updated_at": "2026-12-06 16:04 KST",
+  "updated_at": "2026-12-06 18:52 KST",
   "command_logs": [
     {
       "id": "S46-1230-PC-NATIVE",
       "time": "12:30",
-      "sender": "임정혁 · 우정원 (CEO)",
+      "sender": "공동창업자 (임정혁 · 우정원)",
       "prompt": "웹 족쇄 풀고 Windows PC 네이티브(Forward+ HeroCraft.exe) 단일 메인 전환! 단일 파이터 순수 액션 확립(레거시 F1~F4 완전 정리) + 15K~45K(65K) 폴리곤 해금 + 남/여 모듈러 v3 본선 교체 & 581 모캡·VFX 다이어트까지 듀얼 Carbon 감사관 통과시켜라!",
       "director_reply": "최초 독립 듀얼 Carbon 감사관([CARBON-AUDITOR] P0=0 APPROVE + [ART-AUDITOR] 5/5 9/10 APPROVE) 전원 통과! HeroCraft.exe(140.37MB / zip 69.45MB) GitHub Releases 1클릭 출고 · F1~F4 0건 영구 삭제 · 65K 해금 · 본선 남/여 모듈러 v3 · 581 모캡 · 31/31 QA(6.9ms) 완료!",
       "action": "work",
@@ -55,7 +55,7 @@
     {
       "id": "S45-2346-0730",
       "time": "07:30",
-      "sender": "임정혁 · 우정원 (CEO)",
+      "sender": "공동창업자 (임정혁 · 우정원)",
       "prompt": "스파게티 덧칠 중단! Mixamo 230+ 실모캡 리타게팅, 평범이 C-C-C/X-X 완성, 게스트 2클라 실렌더(>15°), .pck 캐시버스팅, 외부 IP·JUST! 대청소, AX Pre-Flight Hook 영구 크론까지 밤샘 풀가동!",
       "director_reply": "archive/legacy-v1-full 백업 → Mixamo 274클립 실모캡(가짜 오버라이드 0%) → 66ms RTT 2클라 75.9°~117.1°·30fps MP4·.pck ?v=<sha> 버스팅 → 외부 IP GLB 16종·JUST!·PVE 정화(4993c68) → AX 05:30/18:00 크론 → 31/31 QA PASS & /preview/·/studio/ 반영 완료!",
       "action": "work",
@@ -77,7 +77,7 @@
     {
       "id": "S42-W12B-06",
       "time": "18:10",
-      "sender": "우정원 · 임정혁 (CEO)",
+      "sender": "공동창업자 (임정혁 · 우정원)",
       "prompt": "지금 캐릭터들 색칠·색감이 약간 기계/플라스틱 같잖아. 디자인 팀 중에 색감팀 하나 붙여서 애니메이션 셀화 색감으로 살려주고, 외부 자문 AX Team 브릿지도 정식 등재하자!",
       "director_reply": "제16부서 [색감·룩뎁팀] 데뷔작 완료! 4대 재질 분리(천/피부 코랄 SSS/머리카락 엔젤링/금속)·손채색 원단 AO·색상 연동 잉크 외곽선·60-30-10 컬러 스크립트 적용 및 외부 자문 [AX Team] 오피스 합류!",
       "action": "work",
@@ -94,7 +94,7 @@
     {
       "id": "S41-W11-05",
       "time": "17:15",
-      "sender": "우정원 · 임정혁 (CEO)",
+      "sender": "공동창업자 (임정혁 · 우정원)",
       "prompt": "홈페이지에서 타사 게임명 다 빼고 '당신이 원하는 영웅으로' 톤으로 리브랜딩! Wave 10 전투 깊이(SkillRegistry·MP=0·저스트 캔슬) 성과까지 반영하자.",
       "director_reply": "Wave 11C 브랜드 오리지널 리브랜딩 & Wave 10(15/15 QA) 성과 반영 완료! 금지 키워드 0건 검증 및 오피스 카드 전수 정화.",
       "action": "work",
@@ -110,7 +110,7 @@
     {
       "id": "S41-W10-04",
       "time": "17:10",
-      "sender": "우정원 · 임정혁 (전투 디렉션)",
+      "sender": "공동창업자 (임정혁 · 우정원 · 전투 디렉션)",
       "prompt": "캐릭터 바디랑 기술 100% 분해하고, MP 0 시작·비전투 6초 감소·정면 100도 락온·저스트 캔슬 콤보 천장까지 QA로 못 박자!",
       "director_reply": "SkillRegistry 100% 분해 · MP=0 평타 수급/6초 차감 · 정면 100° 근접 락온 · 저스트(0.085s)/대시/점프 캔슬 & 연습장 콤보 HUD 완료!",
       "action": "work",
@@ -126,7 +126,7 @@
     {
       "id": "S41-W9-03",
       "time": "16:05",
-      "sender": "대표단 실전 테스트",
+      "sender": "공동창업자 실전 테스트",
       "prompt": "웹 첫 실행 28초 멈춤 없애고 한글 ETA 로딩 띄우고, 11종 투사체 3D 리메이크에 60fps 영상·공유 아이디어함까지 올리자.",
       "director_reply": "Wave 9 무프리즈 WebGL2 부팅(화질 0% 저하) · 한글 3단계 ETA 셸 · 11종 3D/CC0 투사체 · 60fps 트레일러 & 공유 아이디어함 완비!",
       "action": "work",
@@ -204,7 +204,7 @@
       "status": "working",
       "current_task": "Sprint 42 16개 내부 부서 + 외부 자문 [AX Team] 4자 협업 오케스트레이션 & Wave 12 룩뎁·모션 개혁 총괄",
       "recent_deliverables": [
-        "제16부서 [색감·룩뎁팀] 신설 및 외부 자문 [AX Team] ↔ CEO 지식 도우미 브릿지 정식 편성",
+        "제16부서 [색감·룩뎁팀] 신설 및 외부 자문 [AX Team] ↔ BioForge Intelligence 지식 도우미 브릿지 정식 편성",
         "Wave 10 전투 깊이 4대 개혁(SkillRegistry 분해·MP=0·100° 락온·저스트 캔슬) 16/16 QA 체계 확립",
         "실시간 공유 REST API 기반 [공동창업자 아이디어 제출함] & 60fps 웹 트레일러 운영"
       ],
@@ -599,7 +599,7 @@
       "recent_deliverables": [
         "NotebookLM 한국어 홍보 동영상 'HeroCraft 3D 액션 아레나 쇼케이스'(7:19 · 720p) 제작",
         "커뮤니티 무링크 개발일지 1~3화 & 2인 공동창업자 실사 릴스 5편 대본 완성",
-        "CEO 지식 도우미 '오늘의 한줌' 블로그/카드뉴스/30초 릴스 원소스 연계"
+        "BioForge Intelligence '오늘의 한줌' 블로그/카드뉴스/30초 릴스 원소스 연계"
       ],
       "owned_files": [
         "docs/marketing/COMMUNITY_PR_PLAYBOOK.md",
@@ -620,17 +620,17 @@
     {
       "id": "13",
       "number": "13",
-      "name": "브레인스토밍·CEO지식",
-      "full_title": "13. 브레인스토밍·아이디어 · CEO 지식 도우미",
+      "name": "브레인스토밍·지식",
+      "full_title": "13. 브레인스토밍·아이디어 · BioForge Intelligence 지식 도우미",
       "wing": "PUBLISHING, AX & GROWTH LOUNGE",
       "zone_id": "publishing_lounge",
       "role_tag": "BLUEPRINT · HANJUM · AX BRIDGE",
       "status": "working",
-      "current_task": "[AX Team] ↔ [CEO 지식 도우미] 협업 브릿지 운영 & 상업화 커스텀 영웅 청사진 · CEO '오늘의 한줌' 아카이빙 중",
+      "current_task": "[AX Team] ↔ [BioForge Intelligence] 협업 브릿지 운영 & 상업화 커스텀 영웅 청사진 · '오늘의 한줌' 아카이빙 중",
       "recent_deliverables": [
-        "외부 자문 [AX Team] ↔ [CEO 지식 도우미] 4자 협업 브릿지(AX_TO_CEO_BRIEFING_BRIDGE.md) 연계",
-        "대표단 실전 테스트·카톡 아이디어 전수 아카이빙(IDEA_INBOX_AND_BRAINSTORM.md)",
-        "CEO 지식 도우미 '오늘의 한줌' 시각 브리핑 시리즈 & 텔레그램 발송기(send_telegram_hanjum.py)"
+        "외부 자문 [AX Team] ↔ [BioForge Intelligence] 4자 협업 브릿지(AX_TO_CEO_BRIEFING_BRIDGE.md) 연계",
+        "공동창업자 실전 테스트·카톡 아이디어 전수 아카이빙(IDEA_INBOX_AND_BRAINSTORM.md)",
+        "BioForge Intelligence '오늘의 한줌' 시각 브리핑 시리즈 & 텔레그램 발송기(send_telegram_hanjum.py)"
       ],
       "owned_files": [
         "docs/COMMERCIAL_CUSTOM_FIGHTER_DESIGN.md",
@@ -638,7 +638,7 @@
         "docs/knowledge/CEO_GAMEDEV_HANJUM_SERIES.md",
         "tools/send_telegram_hanjum.py"
       ],
-      "speech_bubble": "AX Team 자문 소재와 실제 코드를 엮어 매일 아침 대표님 시각 PPT 브리핑을 띄워드립니다!",
+      "speech_bubble": "AX Team 자문 소재와 실제 코드를 엮어 매일 아침 공동창업자 시각 PPT 브리핑을 띄워드립니다!",
       "desk_coord": {
         "x": 836,
         "y": 226,
@@ -719,16 +719,16 @@
       "zone_id": "publishing_lounge",
       "role_tag": "EXTERNAL ADVISORY · BRIDGE",
       "status": "working",
-      "current_task": "AI·게임화·콘텐츠 전략 외부 자문 & [AX Team] ↔ [CEO 지식 도우미] 4자 협업 브릿지 정례 소재 공급 중",
+      "current_task": "AI·게임화·콘텐츠 전략 외부 자문 & [AX Team] ↔ [BioForge Intelligence] 4자 협업 브릿지 정례 소재 공급 중",
       "recent_deliverables": [
         "공용 협업 브릿지(docs/ax/AX_TO_CEO_BRIEFING_BRIDGE.md) 기반 실무 인사이트·시각 비유 연계",
         "아트·룩뎁·커스텀 조립 UX 및 공동창업자 학습 덱 전략 자문 지원",
-        "#13 CEO 지식 도우미 · #0 총괄디렉터와 4자 브리핑 파이프라인 가동"
+        "#13 BioForge Intelligence · #0 총괄디렉터와 4자 브리핑 파이프라인 가동"
       ],
       "owned_files": [
         "docs/ax/AX_TO_CEO_BRIEFING_BRIDGE.md"
       ],
-      "speech_bubble": "외부 자문 AX Team입니다! 실무 인사이트를 CEO 지식 도우미 브릿지로 바로 넘겨드리고 있어요.",
+      "speech_bubble": "외부 자문 AX Team입니다! 실무 인사이트를 BioForge Intelligence 브릿지로 바로 넘겨드리고 있어요.",
       "desk_coord": {
         "x": 836,
         "y": 469,

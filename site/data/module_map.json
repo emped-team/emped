@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-06T16:04:17+09:00",
+  "generated_at": "2026-12-06T18:52:54+09:00",
   "repo": "emped-team/emped",
   "split_threshold_lines": 3500,
   "summary": {
     "domain_count": 12,
-    "total_lines": 95925,
+    "total_lines": 97143,
     "monolith_count": 0,
     "hybrid_count": 5,
     "modularized_count": 1,
     "clean_module_count": 6,
-    "extracted_file_count": 10,
+    "extracted_file_count": 11,
     "jungwon_owned_count": 5,
     "parallel_track_count": 7,
     "split_threshold_lines": 3500
@@ -60,18 +60,18 @@
         }
       ],
       "last_commit": {
-        "sha": "1de2b9a",
-        "date": "2026-12-06T13:37:08+09:00",
+        "sha": "885585f",
+        "date": "2026-12-06T16:16:12+09:00",
         "author": "임정혁",
-        "subject": "perf(release): Vulkan default, 79-tex BC7 VRAM opt (-58.5%), heavy-body prewarm (-88%), module hardening & legacy-mirror purge",
-        "url": "https://github.com/emped-team/emped/commit/1de2b9a"
+        "subject": "feat(studio,combat,audio,reels): 5-tab portal, Combat X-Ray skill #1, 30 real CC0 SFX, 3s clips & Reels Pilot #1",
+        "url": "https://github.com/emped-team/emped/commit/885585f"
       }
     },
     {
       "id": "moves_combos",
       "index": "02",
       "name_kr": "기술/콤보",
-      "owner": "공동창업자 정원 (v4 우선) + 동적 병렬 스웜",
+      "owner": "우정원 · 공동창업자 (v4 우선) + 동적 병렬 스웜",
       "owner_group": "jungwon",
       "qa": "verify_signature_combo_trials · verify_3body_real_input_qa",
       "status": "MODULARIZED",
@@ -159,7 +159,7 @@
       "id": "vfx",
       "index": "04",
       "name_kr": "VFX",
-      "owner": "공동창업자 정원 (셀 리본) + 3D·VFX 모듈군",
+      "owner": "우정원 · 공동창업자 (셀 리본) + 3D·VFX 모듈군",
       "owner_group": "jungwon",
       "qa": "verify_projectiles · verify_combat",
       "status": "HYBRID",
@@ -195,18 +195,18 @@
         }
       ],
       "last_commit": {
-        "sha": "1de2b9a",
-        "date": "2026-12-06T13:37:08+09:00",
+        "sha": "885585f",
+        "date": "2026-12-06T16:16:12+09:00",
         "author": "임정혁",
-        "subject": "perf(release): Vulkan default, 79-tex BC7 VRAM opt (-58.5%), heavy-body prewarm (-88%), module hardening & legacy-mirror purge",
-        "url": "https://github.com/emped-team/emped/commit/1de2b9a"
+        "subject": "feat(studio,combat,audio,reels): 5-tab portal, Combat X-Ray skill #1, 30 real CC0 SFX, 3s clips & Reels Pilot #1",
+        "url": "https://github.com/emped-team/emped/commit/885585f"
       }
     },
     {
       "id": "shaders",
       "index": "05",
       "name_kr": "셰이더",
-      "owner": "공동창업자 정원 (거리보정 셀 v4)",
+      "owner": "우정원 · 공동창업자 (거리보정 셀 v4)",
       "owner_group": "jungwon",
       "qa": "verify_look_dev · Forward+ 실렌더",
       "status": "CLEAN MODULE",
@@ -247,7 +247,7 @@
       "id": "avatar_rig",
       "index": "06",
       "name_kr": "3D아바타/리그",
-      "owner": "공동창업자 정원 (헤드5·가발8·모션) + 3D 모듈군",
+      "owner": "우정원 · 공동창업자 (헤드5·가발8·모션) + 3D 모듈군",
       "owner_group": "jungwon",
       "qa": "verify_modular_avatar · verify_rig_and_basics",
       "status": "HYBRID",
@@ -299,19 +299,19 @@
       "id": "ui_panels",
       "index": "07",
       "name_kr": "UI패널",
-      "owner": "공동창업자 정원 (마이페이지 5탭) + UI·시스템 모듈군",
+      "owner": "우정원 · 공동창업자 (마이페이지 5탭) + UI·시스템 모듈군",
       "owner_group": "jungwon",
       "qa": "test_ui_layout · verify_tutorial_and_ux",
       "status": "HYBRID",
-      "total_lines": 12770,
-      "max_file_lines": 9344,
-      "extracted_count": 2,
+      "total_lines": 13988,
+      "max_file_lines": 9338,
+      "extracted_count": 3,
       "module_dir": "scripts/modules/ui_panels/",
       "files": [
         {
           "path": "scripts/ui.gd",
           "kind": "file",
-          "lines": 9344,
+          "lines": 9338,
           "over_threshold": true
         },
         {
@@ -329,13 +329,18 @@
       ],
       "extracted_files": [
         {
+          "path": "scripts/modules/ui_panels/combat_hud_polish.gd",
+          "lines": 1099,
+          "over_threshold": false
+        },
+        {
           "path": "scripts/modules/ui_panels/combo_lab_hud_panel.gd",
-          "lines": 670,
+          "lines": 734,
           "over_threshold": false
         },
         {
           "path": "scripts/modules/ui_panels/command_guide_builder.gd",
-          "lines": 535,
+          "lines": 596,
           "over_threshold": false
         }
       ],
@@ -498,11 +503,11 @@
       ],
       "extracted_files": [],
       "last_commit": {
-        "sha": "8644464",
-        "date": "2026-12-05T14:50:53+09:00",
+        "sha": "885585f",
+        "date": "2026-12-06T16:16:12+09:00",
         "author": "임정혁",
-        "subject": "fix: 낙법 구르기·뚱이 평타 잔상·Z 뒤돌기·스킬 재시전·무기 교체 멈춤 수정, BGM 기본 꺼짐",
-        "url": "https://github.com/emped-team/emped/commit/8644464"
+        "subject": "feat(studio,combat,audio,reels): 5-tab portal, Combat X-Ray skill #1, 30 real CC0 SFX, 3s clips & Reels Pilot #1",
+        "url": "https://github.com/emped-team/emped/commit/885585f"
       }
     },
     {
@@ -548,11 +553,11 @@
       ],
       "extracted_files": [],
       "last_commit": {
-        "sha": "1de2b9a",
-        "date": "2026-12-06T13:37:08+09:00",
+        "sha": "885585f",
+        "date": "2026-12-06T16:16:12+09:00",
         "author": "임정혁",
-        "subject": "perf(release): Vulkan default, 79-tex BC7 VRAM opt (-58.5%), heavy-body prewarm (-88%), module hardening & legacy-mirror purge",
-        "url": "https://github.com/emped-team/emped/commit/1de2b9a"
+        "subject": "feat(studio,combat,audio,reels): 5-tab portal, Combat X-Ray skill #1, 30 real CC0 SFX, 3s clips & Reels Pilot #1",
+        "url": "https://github.com/emped-team/emped/commit/885585f"
       }
     }
   ]

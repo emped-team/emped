@@ -14,6 +14,8 @@ const MY_PAGE_STORE := preload("res://scripts/ui/mypage_loadout_store.gd")
 const EYE_PROJECTOR := preload("res://scripts/ui/eye_sticker_projector.gd")
 const COMMAND_GUIDE_BUILDER := preload("res://scripts/modules/ui_panels/command_guide_builder.gd")
 const COMBO_LAB_HUD_PANEL := preload("res://scripts/modules/ui_panels/combo_lab_hud_panel.gd")
+const COMBAT_HUD_POLISH := preload("res://scripts/modules/ui_panels/combat_hud_polish.gd")
+const _EMPTY_LOADOUT_DICT := {}
 
 # HeroCraft (by BioForge) Shonen Fighting Arcade Lobby -> 3D Podium Waiting Room -> 3D My Room
 # + Naruto Storm Angled Shonen In-Match HUD (Godot 4.7 responsive Control layout)
@@ -115,6 +117,8 @@ var _p_item_lbl: Label
 var _p_pve_chip: PanelContainer
 var _p_pve_lbl: Label
 var _p_badge_style: StyleBoxFlat = null
+var _p_portrait_state: Dictionary = {}
+var _active_mypage_sig: String = ""
 var _last_p_style_id: int = -1
 var _last_p_acc_id: int = -1
 var _last_p_body_morph: String = "__init__"
@@ -196,9 +200,14 @@ var _match_top_row: HBoxContainer
 var _match_menu_btn: Button
 var _match_pad_toggle_btn: Button
 var _match_settings_btn: Button = null
+var _match_esc_hint_btn: Button = null
+var _pause_overlay: ColorRect = null
+var _pause_resume_btn: Button = null
+var _pause_pad_btn: Button = null
 var _touch_pad: Control = null
 var _touch_pad_enabled: bool = false
 var _hud_key_bar: PanelContainer = null
+var _hud_key_bar_user_visible: bool = true
 var _boss_panel: PanelContainer
 var _boss_name_lbl: Label
 var _boss_phase_lbl: Label
@@ -719,6 +728,8 @@ func bind_fighters_list(player: FighterBase, all_fighters: Array) -> void:
 	if _p_hp_trail and is_instance_valid(_player):
 		_p_hp_trail.max_value = _player.max_hp
 		_p_hp_trail.value = _player.hp
+		COMBAT_HUD_POLISH.reset_portrait_hit_state(_p_portrait_state, _player.hp)
+		_p_portrait_state["c_morph"] = "__init__"
 
 	if _boss_panel:
 		_boss_panel.visible = is_instance_valid(_boss_fighter)
@@ -789,9 +800,11 @@ func refresh_mode_ui() -> void:
 		_training_combo_panel.visible = show_lab
 		_hud_cache_combo_lab_vis = 1 if show_lab else 0
 	if _match_top_row:
-		_match_top_row.visible = (not is_hq) and not is_tut
+		_match_top_row.visible = false
 	if _match_menu_btn:
-		_match_menu_btn.visible = (not is_hq) and not is_tut
+		_match_menu_btn.visible = false
+	if _match_esc_hint_btn:
+		_match_esc_hint_btn.visible = (not is_hq) and (not is_tut) and (not (_touch_pad != null and _touch_pad.visible))
 	_sync_touch_pad_visibility()
 	if _dock_univ_btn:
 		_dock_univ_btn.visible = false
@@ -803,17 +816,17 @@ func refresh_mode_ui() -> void:
 		call_deferred("_apply_responsive_layout")
 	if _mode_pill_lbl:
 		if is_tut:
-			_mode_pill_lbl.text = "30초 실전 튜토리얼  |  MP 무한  |  %s" % _short_stage_name(_main.selected_stage)
+			_mode_pill_lbl.text = "30초 실전 튜토리얼  ·  MP 무한  ·  %s" % _short_stage_name(_main.selected_stage)
 		else:
 			match _main.current_mode:
 				MainGame.GameMode.HQ_TRAINING:
-					_mode_pill_lbl.text = "연습장  |  MP 무한  |  %s" % _short_stage_name(_main.selected_stage)
+					_mode_pill_lbl.text = "연습장  ·  MP 무한  ·  %s" % _short_stage_name(_main.selected_stage)
 				MainGame.GameMode.DUEL_1V1:
-					_mode_pill_lbl.text = "1:1 듀얼  |  %s  |  %d스톡" % [_short_stage_name(_main.selected_stage), _main.match_stocks]
+					_mode_pill_lbl.text = "1:1 듀얼  ·  %s  ·  %d스톡" % [_short_stage_name(_main.selected_stage), _main.match_stocks]
 				MainGame.GameMode.FFA_4P:
-					_mode_pill_lbl.text = "4인 난투  |  %s  |  %d스톡" % [_short_stage_name(_main.selected_stage), _main.match_stocks]
+					_mode_pill_lbl.text = "4인 난투  ·  %s  ·  %d스톡" % [_short_stage_name(_main.selected_stage), _main.match_stocks]
 				MainGame.GameMode.TEAM_2V2:
-					_mode_pill_lbl.text = "2:2 팀전  |  %s  |  %d스톡" % [_short_stage_name(_main.selected_stage), _main.match_stocks]
+					_mode_pill_lbl.text = "2:2 팀전  ·  %s  ·  %d스톡" % [_short_stage_name(_main.selected_stage), _main.match_stocks]
 				MainGame.GameMode.CHALLENGE:
 					var tot_w := _main.pve.get_active_total_waves() if (_main.pve and _main.pve.run_active) else MainGame.MAX_CHALLENGE_WAVES
 					var ch_tag := "스토리 W%d/%d" % [_main.challenge_wave, tot_w]
@@ -826,15 +839,15 @@ func refresh_mode_ui() -> void:
 							ch_tag = "%s S%d/%d %s" % [c_name, _main.challenge_wave, tot_w, wt]
 						elif wt != "":
 							ch_tag = "W%d/%d %s" % [_main.challenge_wave, tot_w, wt]
-					_mode_pill_lbl.text = "%s  |  %d점  |  %s" % [ch_tag, _main.challenge_score, _short_stage_name(_main.selected_stage)]
+					_mode_pill_lbl.text = "%s  ·  %d점  ·  %s" % [ch_tag, _main.challenge_score, _short_stage_name(_main.selected_stage)]
 				MainGame.GameMode.TOWER:
 					var fl := _main.pve.current_floor if (_main.pve and _main.pve.current_floor > 0) else maxi(1, _main.challenge_wave)
 					var best_f := _main.progression.best_tower_floor if _main.progression else 0
-					_mode_pill_lbl.text = "무한의 탑 %d층  |  최고 %d층  |  %s" % [fl, best_f, _short_stage_name(_main.selected_stage)]
+					_mode_pill_lbl.text = "무한의 탑 %d층  ·  최고 %d층  ·  %s" % [fl, best_f, _short_stage_name(_main.selected_stage)]
 				MainGame.GameMode.RAID:
-					_mode_pill_lbl.text = "보스 레이드  |  %s" % _short_stage_name(_main.selected_stage)
+					_mode_pill_lbl.text = "보스 레이드  ·  %s" % _short_stage_name(_main.selected_stage)
 			if _main.is_online_match and _main.net and _main.net.current_ping_ms >= 0:
-				_mode_pill_lbl.text += "  |  %dms" % _main.net.current_ping_ms
+				_mode_pill_lbl.text += "  ·  %dms" % _main.net.current_ping_ms
 	_sync_tutorial_hud_visibility()
 	_update_dummy_btn_label()
 	_lobby_dirty = true
@@ -1183,6 +1196,7 @@ func on_tutorial_state_changed(info: Dictionary) -> void:
 
 func _hide_all_overlay_screens(clear_match_banners: bool = false) -> void:
 	for ov: Control in [
+		_pause_overlay,
 		_welcome_overlay,
 		_tutorial_complete_overlay,
 		_settings_overlay,
@@ -1358,6 +1372,7 @@ func _equip_player_weapon(weapon_id: String) -> void:
 
 func _set_active_mypage_loadout(loadout: Dictionary) -> void:
 	_active_mypage_loadout = MY_PAGE_STORE.sanitize_loadout(loadout)
+	_active_mypage_sig = MY_PAGE_STORE.get_loadout_signature(_active_mypage_loadout)
 	if _main != null and _main.progression != null and _main.progression.has_method("set_mypage_loadout"):
 		_main.progression.set_mypage_loadout(_active_mypage_loadout, true)
 	_apply_mypage_loadout_to_player(_active_mypage_loadout, false)
@@ -1383,6 +1398,7 @@ func _load_and_apply_saved_mypage_loadout() -> void:
 	var loaded := MY_PAGE_STORE.get_default_loadout() if DisplayServer.get_name() == "headless" else MY_PAGE_STORE.load_mypage_loadout()
 	if not loaded.is_empty():
 		_active_mypage_loadout = loaded
+		_active_mypage_sig = MY_PAGE_STORE.get_loadout_signature(_active_mypage_loadout)
 		if _main != null and _main.progression != null and _main.progression.has_method("set_mypage_loadout"):
 			_main.progression.set_mypage_loadout(_active_mypage_loadout, false)
 		_apply_mypage_loadout_to_player(_active_mypage_loadout, false)
@@ -1495,6 +1511,28 @@ func close_all_modals() -> void:
 	_refresh_hud()
 	call_deferred("_apply_responsive_layout")
 
+func open_pause_menu() -> void:
+	if _pause_overlay == null:
+		return
+	_hide_all_overlay_screens(false)
+	_pause_overlay.visible = true
+	if _hud_layer:
+		_hud_layer.visible = true
+	_update_touch_pad_buttons()
+	_sync_touch_pad_visibility()
+	if _main:
+		_main.set_menu_open(true)
+	_sync_preview_viewports()
+	_focus_control(_pause_resume_btn)
+
+func toggle_pause_menu() -> void:
+	if _pause_overlay == null:
+		return
+	if _pause_overlay.visible:
+		close_all_modals()
+	else:
+		open_pause_menu()
+
 func handle_escape() -> bool:
 	var vp := get_viewport()
 	if vp:
@@ -1502,6 +1540,9 @@ func handle_escape() -> bool:
 		if foc is LineEdit:
 			vp.gui_release_focus()
 			return true
+	if _pause_overlay != null and _pause_overlay.visible:
+		close_all_modals()
+		return true
 	if _welcome_overlay != null and _welcome_overlay.visible:
 		dismiss_welcome_modal()
 		return true
@@ -1532,6 +1573,9 @@ func handle_escape() -> bool:
 		toggle_waiting_room()
 		return true
 	if _lobby_overlay != null and _lobby_overlay.visible:
+		return true
+	if _main != null and _main.current_mode != MainGame.GameMode.HQ_TRAINING and not _main.is_tutorial_active():
+		open_pause_menu()
 		return true
 	return false
 
@@ -1591,7 +1635,15 @@ func _apply_responsive_layout() -> void:
 
 	# 1) In-Match HUD responsive margins & dock sizing
 	if _hud_left_panel != null:
-		_hud_left_panel.custom_minimum_size.x = 292.0 if compact_w else 332.0
+		_hud_left_panel.custom_minimum_size.x = 296.0 if compact_w else 336.0
+	if _others_container != null:
+		var opp_w := 284.0 if compact_w else 316.0
+		_others_container.offset_left = -(opp_w + 24.0)
+		_others_container.offset_right = -24.0
+		for entry_r in _other_card_entries:
+			var oc: PanelContainer = entry_r.get("card", null)
+			if is_instance_valid(oc):
+				oc.custom_minimum_size.x = opp_w
 	if _hud_top_center != null:
 		var tut_vis := (_tutorial_banner_panel != null and _tutorial_banner_panel.visible)
 		var half_w := (244.0 if compact_w else 284.0) if tut_vis else (196.0 if compact_w else 224.0)
@@ -1707,13 +1759,20 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if _hud_layer == null or not _hud_layer.visible:
 			return
-		if kc == KEY_TAB or kc == KEY_H:
+		if kc == KEY_TAB:
 			var vp := get_viewport()
 			if vp and vp.gui_get_focus_owner() is LineEdit:
 				return
 			toggle_command_sheet()
 			if vp:
 				vp.set_input_as_handled()
+		elif kc == KEY_H:
+			var vp_h := get_viewport()
+			if vp_h and vp_h.gui_get_focus_owner() is LineEdit:
+				return
+			toggle_bottom_key_guide()
+			if vp_h:
+				vp_h.set_input_as_handled()
 
 func _on_player_combo_updated(count: int, move_label: String) -> void:
 	var res := COMBO_LAB_HUD_PANEL.apply_combo_update(_combo_counter_refs, count, move_label, _last_combo_count, _combo_milestone_timer)
@@ -1807,6 +1866,10 @@ func _get_ultimate_shortcut_label() -> String:
 func toggle_command_sheet() -> void:
 	set_command_sheet_open(not _cmd_sheet_open)
 
+func toggle_bottom_key_guide() -> void:
+	_hud_key_bar_user_visible = not _hud_key_bar_user_visible
+	_sync_touch_pad_visibility()
+
 func set_command_sheet_open(open: bool) -> void:
 	_cmd_sheet_open = open
 	if _cmd_sheet_panel:
@@ -1876,6 +1939,9 @@ func _process(delta: float) -> void:
 				tr.value = move_toward(tv, hv, trail_spd)
 			elif tv != hv:
 				tr.value = hv
+			COMBAT_HUD_POLISH.tick_portrait_hit_flash(refs["portrait_state"], delta)
+
+		COMBAT_HUD_POLISH.tick_portrait_hit_flash(_p_portrait_state, delta)
 
 		var c_tick := COMBO_LAB_HUD_PANEL.tick_combo_visuals(delta, _combo_box, _combo_milestone_lbl, _combo_pop_scale, _combo_milestone_timer)
 		_combo_pop_scale = c_tick.x
@@ -2111,20 +2177,28 @@ func _rebuild_other_cards() -> void:
 		var is_ally := (is_instance_valid(_player) and _player.is_allied_with(f))
 		var accent := COL_CYAN if is_ally else COL_CRIMSON
 
-		var card := _make_hud_panel(accent, true)
-		card.custom_minimum_size = Vector2(256, 0)
+		var card := COMBAT_HUD_POLISH.make_polished_hud_panel(accent, true, true)
+		card.custom_minimum_size = Vector2(316, 0)
 		_others_container.add_child(card)
 
+		var outer_h := HBoxContainer.new()
+		outer_h.add_theme_constant_override("separation", 8)
+		outer_h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(outer_h)
+
 		var v := VBoxContainer.new()
-		v.add_theme_constant_override("separation", 4)
-		card.add_child(v)
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		v.add_theme_constant_override("separation", 2)
+		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		outer_h.add_child(v)
 
 		var top := HBoxContainer.new()
+		top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(top)
 
 		var stock_lbl := Label.new()
-		stock_lbl.add_theme_font_size_override("font_size", 12)
-		stock_lbl.add_theme_color_override("font_color", accent)
+		stock_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		UIShonenTheme.style_bold_label(stock_lbl, 12, accent, 1)
 		top.add_child(stock_lbl)
 
 		var title_lbl := Label.new()
@@ -2132,26 +2206,43 @@ func _rebuild_other_cards() -> void:
 		title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		title_lbl.clip_text = true
 		title_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		title_lbl.add_theme_font_size_override("font_size", 13)
-		title_lbl.add_theme_color_override("font_color", COL_TEXT)
+		title_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		UIShonenTheme.style_bold_label(title_lbl, 13, COL_TEXT, 1)
 		top.add_child(title_lbl)
 
-		var hp_row := _make_arcade_hp_row(accent, 14, true, true)
+		var weapon_lbl := Label.new()
+		weapon_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		weapon_lbl.clip_text = true
+		weapon_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		weapon_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		UIShonenTheme.style_bold_label(weapon_lbl, 10, COL_GOLD, 1)
+		v.add_child(weapon_lbl)
+
+		var hp_row := _make_arcade_hp_row(accent, 16, true, true, true)
 		v.add_child(hp_row["container"])
 
-		var gd_row := _make_slim_bar_row("GD", COL_CYAN, 7, false, 24, true)
+		var gd_row := _make_slim_bar_row("GD", COL_CYAN, 5, false, 22, true, 0, true)
 		v.add_child(gd_row["container"])
+
+		var pstate := COMBAT_HUD_POLISH.build_opponent_portrait_frame(accent, 56)
+		COMBAT_HUD_POLISH.reset_portrait_hit_state(pstate, f.hp)
+		outer_h.add_child(pstate["portrait_panel"])
 
 		var entry := {
 			"fighter": f,
+			"card": card,
+			"accent": accent,
 			"title": title_lbl,
+			"weapon_lbl": weapon_lbl,
 			"hp_bar": hp_row["bar"],
 			"hp_trail": hp_row["trail"],
 			"hp_lbl": hp_row["val"],
 			"gd_bar": gd_row["bar"],
 			"gd_fill": gd_row["fill"],
 			"stocks_lbl": stock_lbl,
+			"portrait_state": pstate,
 			"c_name": "",
+			"c_weapon": "__init__",
 			"c_hp_f": -1.0,
 			"c_mhp_f": -1.0,
 			"c_hp_i": -1,
@@ -2238,39 +2329,22 @@ func _refresh_hud() -> void:
 			var acc_col: Color = _player.accessory_cfg.get("color", COL_GOLD)
 			if _player.body_morph_id != "":
 				var bmeta_hud := BODY_MORPH.get_body_meta(_player.body_morph_id)
-				var wmeta_hud := BODY_MORPH.get_weapon_meta(bw_now)
 				_p_name_lbl.text = _format_player_hud_name(_player.fighter_name, str(bmeta_hud.get("name", acc_name)))
-				_p_acc_chip.text = "[%s × %s]" % [str(bmeta_hud.get("name", "체형")), str(wmeta_hud.get("name", "맨손 타격"))]
 			else:
 				var fb_meta := _get_elite_hero_meta(int(_player.accessory_id))
-				var wmeta_fb := BODY_MORPH.get_weapon_meta(bw_now)
 				_p_name_lbl.text = _format_player_hud_name(_player.fighter_name, str(fb_meta.get("name", "평범이")))
-				_p_acc_chip.text = "[%s × %s]" % [str(fb_meta.get("name", "평범이")), str(wmeta_fb.get("name", "맨손 타격"))]
-			_p_acc_chip.add_theme_color_override("font_color", acc_col.lightened(0.28))
-			if _p_badge_panel:
-				if _p_badge_style == null:
-					_p_badge_style = StyleBoxFlat.new()
-					_p_badge_style.border_color = UIShonenTheme.COL_INK_PURE
-					_p_badge_style.set_border_width_all(3)
-					_p_badge_style.set_corner_radius_all(2)
-					_p_badge_style.skew = Vector2(-0.16, 0.0)
-					_p_badge_style.shadow_color = Color(0.0, 0.0, 0.0, 0.85)
-					_p_badge_style.shadow_size = 2
-					_p_badge_style.shadow_offset = Vector2(2, 2)
-					_p_badge_panel.add_theme_stylebox_override("panel", _p_badge_style)
-				_p_badge_style.bg_color = acc_col.darkened(0.12)
+			_p_acc_chip.text = COMBAT_HUD_POLISH.format_weapon_chip(bw_now)
+			_p_acc_chip.add_theme_color_override("font_color", COMBAT_HUD_POLISH.get_weapon_chip_color(bw_now))
 			if _p_badge_lbl:
-				if _player.body_morph_id == BODY_MORPH.BODY_AGILE:
-					_p_badge_lbl.text = "날"
-				elif _player.body_morph_id == BODY_MORPH.BODY_BALANCED:
-					_p_badge_lbl.text = "평"
-				elif _player.body_morph_id == BODY_MORPH.BODY_HEAVY:
-					_p_badge_lbl.text = "뚱"
-				else:
-					var rb: String = CharacterStyleData.get_mercenary_role_badge(int(_player.accessory_id))
-					_p_badge_lbl.text = rb.substr(0, 1)
+				_p_badge_lbl.text = ""
+				_p_badge_lbl.visible = false
+			COMBAT_HUD_POLISH.set_portrait_base_accent(_p_portrait_state, acc_col)
 
 		if hud_visible:
+			COMBAT_HUD_POLISH.sync_fighter_portrait_if_dirty(
+				self, _p_portrait_state, _player, true, _active_mypage_loadout, _active_mypage_sig,
+				_player.accessory_cfg.get("color", COL_CYAN) as Color, false
+			)
 			var p_mhp := _player.max_hp
 			var p_hp := _player.hp
 			if p_mhp != _hud_cache_p_mhp_f:
@@ -2280,6 +2354,7 @@ func _refresh_hud() -> void:
 			if p_hp != _hud_cache_p_hp_f:
 				_hud_cache_p_hp_f = p_hp
 				_p_hp_bar.value = p_hp
+				COMBAT_HUD_POLISH.on_fighter_hp_changed(_p_portrait_state, p_hp)
 			var p_hp_i := int(ceil(p_hp))
 			var p_mhp_i := int(p_mhp)
 			if p_hp_i != _hud_cache_p_hp_i or p_mhp_i != _hud_cache_p_mhp_i:
@@ -2466,7 +2541,16 @@ func _refresh_hud() -> void:
 			continue
 		if refs["c_name"] != f.fighter_name:
 			refs["c_name"] = f.fighter_name
-			refs["title"].text = f.fighter_name
+			refs["title"].text = COMBAT_HUD_POLISH.format_opponent_hud_name(f.fighter_name)
+		var f_bw: String = f.body_weapon_id if "body_weapon_id" in f else BODY_MORPH.WEAPON_BARE
+		if refs["c_weapon"] != f_bw:
+			refs["c_weapon"] = f_bw
+			var wlbl: Label = refs["weapon_lbl"]
+			wlbl.text = COMBAT_HUD_POLISH.format_weapon_chip(f_bw)
+			wlbl.add_theme_color_override("font_color", COMBAT_HUD_POLISH.get_weapon_chip_color(f_bw))
+		COMBAT_HUD_POLISH.sync_fighter_portrait_if_dirty(
+			self, refs["portrait_state"], f, false, _EMPTY_LOADOUT_DICT, "", refs["accent"] as Color, false
+		)
 		var f_mhp := f.max_hp
 		var f_hp := f.hp
 		if refs["c_mhp_f"] != f_mhp:
@@ -2476,12 +2560,13 @@ func _refresh_hud() -> void:
 		if refs["c_hp_f"] != f_hp:
 			refs["c_hp_f"] = f_hp
 			refs["hp_bar"].value = f_hp
+			COMBAT_HUD_POLISH.on_fighter_hp_changed(refs["portrait_state"], f_hp)
 		var f_hp_i := int(ceil(f_hp))
 		var f_mhp_i := int(f_mhp)
 		if refs["c_hp_i"] != f_hp_i or refs["c_mhp_i"] != f_mhp_i:
 			refs["c_hp_i"] = f_hp_i
 			refs["c_mhp_i"] = f_mhp_i
-			refs["hp_lbl"].text = "%d/%d" % [f_hp_i, f_mhp_i]
+			refs["hp_lbl"].text = "%d / %d" % [f_hp_i, f_mhp_i]
 		var f_mgd := f.max_guard_hp
 		var f_gd := f.guard_hp
 		if refs["c_mgd_f"] != f_mgd:
@@ -2671,7 +2756,23 @@ func _build_ui() -> void:
 	_build_settings_modal(_root)
 	_build_emote_shop_screen(_root)
 	_build_my_page_screen(_root)
+	_build_pause_menu_overlay(_root)
 	_build_toast_banner(_root)
+
+func _build_pause_menu_overlay(parent: Control) -> void:
+	var res := COMBAT_HUD_POLISH.build_pause_menu_overlay(
+		parent, _make_screen_panel, _make_panel_header_strip, _make_pill_btn,
+		{
+			"resume": close_all_modals,
+			"waiting_room": open_waiting_room,
+			"settings": toggle_settings_modal,
+			"toggle_touch_pad": toggle_touch_pad,
+			"show_lobby": show_lobby,
+		}
+	)
+	_pause_overlay = res["overlay"]
+	_pause_resume_btn = res["resume_btn"]
+	_pause_pad_btn = res["pad_btn"]
 
 # ==============================================================================
 # IN-MATCH HUD (Naruto Storm Angled Gauges + Universe-Switched 18-Accessory Dock)
@@ -2684,7 +2785,7 @@ func _build_in_match_hud(parent: Control) -> void:
 	left_panel.anchor_top = 0.0
 	left_panel.offset_left = 24
 	left_panel.offset_top = 14
-	left_panel.custom_minimum_size = Vector2(332, 0)
+	left_panel.custom_minimum_size = Vector2(336, 0)
 	_hud_left_panel = left_panel
 	parent.add_child(left_panel)
 
@@ -2693,19 +2794,16 @@ func _build_in_match_hud(parent: Control) -> void:
 	left_panel.add_child(l_hbox)
 
 	_p_badge_panel = PanelContainer.new()
-	_p_badge_panel.custom_minimum_size = Vector2(46, 46)
-	_p_badge_panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	l_hbox.add_child(_p_badge_panel)
 	_p_badge_lbl = Label.new()
-	_p_badge_lbl.text = "근"
-	_p_badge_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_p_badge_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	UIShonenTheme.style_title_label(_p_badge_lbl, 22, UIShonenTheme.COL_IVORY, 3)
+	_p_badge_lbl.text = ""
+	_p_badge_lbl.visible = false
 	_p_badge_panel.add_child(_p_badge_lbl)
+	_p_portrait_state = COMBAT_HUD_POLISH.upgrade_player_portrait_frame(_p_badge_panel, _p_badge_lbl, COL_CYAN, 56)
 
 	var lv := VBoxContainer.new()
 	lv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lv.add_theme_constant_override("separation", 4)
+	lv.add_theme_constant_override("separation", 3)
 	l_hbox.add_child(lv)
 
 	var p_head := HBoxContainer.new()
@@ -2714,26 +2812,26 @@ func _build_in_match_hud(parent: Control) -> void:
 	_p_name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_p_name_lbl.clip_text = true
 	_p_name_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	UIShonenTheme.style_bold_label(_p_name_lbl, 14, COL_TEXT, 2)
+	UIShonenTheme.style_bold_label(_p_name_lbl, 14, COL_TEXT, 1)
 	p_head.add_child(_p_name_lbl)
 
 	_p_stocks_lbl = Label.new()
-	UIShonenTheme.style_bold_label(_p_stocks_lbl, 14, COL_GOLD, 2)
+	UIShonenTheme.style_bold_label(_p_stocks_lbl, 14, COL_GOLD, 1)
 	p_head.add_child(_p_stocks_lbl)
 
 	_p_acc_chip = Label.new()
 	_p_acc_chip.clip_text = true
 	_p_acc_chip.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	UIShonenTheme.style_bold_label(_p_acc_chip, 11, COL_GOLD, 2)
+	UIShonenTheme.style_bold_label(_p_acc_chip, 11, COL_GOLD, 1)
 	lv.add_child(_p_acc_chip)
 
-	var hp_row := _make_arcade_hp_row(COL_GREEN, 16, true, true)
+	var hp_row := _make_arcade_hp_row(COL_GREEN, 18, true, true, false)
 	_p_hp_bar = hp_row["bar"]
 	_p_hp_trail = hp_row["trail"]
 	_p_hp_val_lbl = hp_row["val"]
 	lv.add_child(hp_row["container"])
 
-	var mp_row := _make_slim_bar_row("MP", COL_CYAN, 11, true, 26, true)
+	var mp_row := _make_slim_bar_row("MP", COL_CYAN, 9, true, 24, true, 48, false)
 	_p_mp_bar = mp_row["bar"]
 	_p_mp_fill = mp_row["fill"]
 	_p_mp_val_lbl = mp_row["val"]
@@ -2743,7 +2841,7 @@ func _build_in_match_hud(parent: Control) -> void:
 	_p_mp_decay_style = null
 	_p_mp_decay_lbl = null
 
-	var gd_row := _make_slim_bar_row("GD", COL_GOLD, 8, true, 26, true)
+	var gd_row := _make_slim_bar_row("GD", COL_GOLD, 5, true, 24, true, 48, false)
 	_p_gd_bar = gd_row["bar"]
 	_p_gd_fill = gd_row["fill"]
 	_p_gd_val_lbl = gd_row["val"]
@@ -2972,12 +3070,14 @@ func _build_in_match_hud(parent: Control) -> void:
 	_others_container = VBoxContainer.new()
 	_others_container.anchor_left = 1.0
 	_others_container.anchor_right = 1.0
-	_others_container.offset_left = -284
+	_others_container.offset_left = -340
 	_others_container.offset_top = 14
 	_others_container.offset_right = -24
-	_others_container.add_theme_constant_override("separation", 8)
+	_others_container.add_theme_constant_override("separation", 6)
 	_others_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(_others_container)
+
+	_match_esc_hint_btn = COMBAT_HUD_POLISH.build_esc_corner_button(parent, toggle_pause_menu)
 
 	# 4) Center Event & Result Banner
 	_banner_center_box = CenterContainer.new()
@@ -3322,6 +3422,8 @@ func _update_touch_pad_buttons() -> void:
 		st.content_margin_top = 3
 		st.content_margin_bottom = 3
 		btn.add_theme_stylebox_override("normal", st)
+	if _pause_pad_btn != null:
+		_pause_pad_btn.text = "패드 터치 UI: ON" if _touch_pad_enabled else "패드 터치 UI: OFF"
 
 func refresh_combat_profile_ui(_show_feedback: bool = false) -> void:
 	var lbl := "전투: 정원 표준"
@@ -3335,6 +3437,7 @@ func refresh_combat_profile_ui(_show_feedback: bool = false) -> void:
 
 func _has_any_modal_open() -> bool:
 	for ov: Control in [
+		_pause_overlay,
 		_lobby_overlay,
 		_room_overlay,
 		_myroom_overlay,
@@ -3359,7 +3462,9 @@ func _sync_touch_pad_visibility() -> void:
 	if _cmd_sheet_wrap != null:
 		_cmd_sheet_wrap.visible = not show_pad
 	if _hud_key_bar != null:
-		_hud_key_bar.visible = not show_pad
+		_hud_key_bar.visible = (not show_pad) and _hud_key_bar_user_visible
+	if _match_esc_hint_btn != null and _main != null:
+		_match_esc_hint_btn.visible = (not show_pad) and (_main.current_mode != MainGame.GameMode.HQ_TRAINING) and (not _main.is_tutorial_active())
 
 func _rebuild_dock_accessories() -> void:
 	if _dock_acc_container == null:
@@ -8023,26 +8128,7 @@ func _make_screen_panel(accent: Color) -> PanelContainer:
 	return p
 
 func _make_hud_panel(accent: Color, right_accent: bool) -> PanelContainer:
-	var p := PanelContainer.new()
-	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var s := StyleBoxFlat.new()
-	s.bg_color = COL_BG_DARK
-	s.border_color = UIShonenTheme.COL_INK_PURE
-	s.border_width_left = 2 if right_accent else 6
-	s.border_width_right = 6 if right_accent else 2
-	s.border_width_top = 2
-	s.border_width_bottom = 4
-	s.set_corner_radius_all(2)
-	s.skew = Vector2(-0.10, 0.0)
-	s.content_margin_left = 12
-	s.content_margin_right = 12
-	s.content_margin_top = 8
-	s.content_margin_bottom = 8
-	s.shadow_size = 4
-	s.shadow_offset = Vector2(3, 3)
-	s.shadow_color = Color(0.0, 0.0, 0.0, 0.80)
-	p.add_theme_stylebox_override("panel", s)
-	return p
+	return COMBAT_HUD_POLISH.make_polished_hud_panel(accent, right_accent, false)
 
 func _make_sub_panel(accent: Color = COL_BORDER) -> PanelContainer:
 	var p := PanelContainer.new()
@@ -8238,103 +8324,11 @@ func _style_dock_btn(btn: Button, active: bool, accent: Color) -> void:
 	btn.add_theme_stylebox_override("hover", hov)
 	btn.add_theme_stylebox_override("pressed", st)
 
-func _make_arcade_hp_row(fill_col: Color, bar_h: int = 16, show_val: bool = true, skewed: bool = true) -> Dictionary:
-	var hbox := HBoxContainer.new()
-	hbox.add_theme_constant_override("separation", 6)
+func _make_arcade_hp_row(fill_col: Color, bar_h: int = 18, show_val: bool = true, skewed: bool = true, mirrored: bool = false) -> Dictionary:
+	return COMBAT_HUD_POLISH.make_arcade_hp_row(fill_col, bar_h, show_val, skewed, mirrored)
 
-	var stack := Control.new()
-	stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	stack.custom_minimum_size = Vector2(0, bar_h)
-	hbox.add_child(stack)
-
-	var skew_vec := Vector2(-0.22, 0.0) if skewed else Vector2.ZERO
-
-	# Trailing delayed damage bar (fiery amber glow behind main HP bar)
-	var trail := ProgressBar.new()
-	trail.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	trail.show_percentage = false
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = UIShonenTheme.COL_BG_WELL
-	bg.border_color = UIShonenTheme.COL_INK_PURE
-	bg.set_border_width_all(2)
-	bg.set_corner_radius_all(1)
-	bg.skew = skew_vec
-	var tr_fg := StyleBoxFlat.new()
-	tr_fg.bg_color = Color(1.0, 0.68, 0.14, 0.96)
-	tr_fg.set_corner_radius_all(1)
-	tr_fg.skew = skew_vec
-	trail.add_theme_stylebox_override("background", bg)
-	trail.add_theme_stylebox_override("fill", tr_fg)
-	stack.add_child(trail)
-
-	# Foreground real HP bar
-	var bar := ProgressBar.new()
-	bar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	bar.show_percentage = false
-	var clear_bg := StyleBoxEmpty.new()
-	var fg := StyleBoxFlat.new()
-	fg.bg_color = fill_col
-	fg.border_color = fill_col.lightened(0.35)
-	fg.border_width_top = 2
-	fg.set_corner_radius_all(1)
-	fg.skew = skew_vec
-	bar.add_theme_stylebox_override("background", clear_bg)
-	bar.add_theme_stylebox_override("fill", fg)
-	stack.add_child(bar)
-
-	var val_lbl: Label = null
-	if show_val:
-		val_lbl = Label.new()
-		val_lbl.custom_minimum_size = Vector2(58, 0)
-		val_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		UIShonenTheme.style_bold_label(val_lbl, 11, COL_TEXT, 2)
-		hbox.add_child(val_lbl)
-
-	return {"container": hbox, "bar": bar, "trail": trail, "val": val_lbl}
-
-func _make_slim_bar_row(tag: String, fill_col: Color, bar_h: int = 10, show_val: bool = false, tag_w: int = 24, skewed: bool = true, val_w: int = 48) -> Dictionary:
-	var hbox := HBoxContainer.new()
-	hbox.add_theme_constant_override("separation", 6)
-
-	if tag != "" or tag_w > 0:
-		var tag_lbl := Label.new()
-		tag_lbl.text = tag
-		tag_lbl.custom_minimum_size = Vector2(tag_w, 0)
-		UIShonenTheme.style_bold_label(tag_lbl, 11, COL_SUBTEXT, 1)
-		hbox.add_child(tag_lbl)
-
-	var bar := ProgressBar.new()
-	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	bar.custom_minimum_size = Vector2(0, bar_h)
-	bar.show_percentage = false
-
-	var skew_vec := Vector2(-0.22, 0.0) if skewed else Vector2.ZERO
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = UIShonenTheme.COL_BG_WELL
-	bg.border_color = UIShonenTheme.COL_INK_PURE if skewed else UIShonenTheme.COL_IRON_BORDER
-	bg.set_border_width_all(2)
-	bg.set_corner_radius_all(1)
-	bg.skew = skew_vec
-	var fg := StyleBoxFlat.new()
-	fg.bg_color = fill_col
-	fg.border_color = fill_col.lightened(0.30)
-	fg.border_width_top = 1
-	fg.set_corner_radius_all(1)
-	fg.skew = skew_vec
-	bar.add_theme_stylebox_override("background", bg)
-	bar.add_theme_stylebox_override("fill", fg)
-	hbox.add_child(bar)
-
-	var val_lbl: Label = null
-	if show_val:
-		val_lbl = Label.new()
-		val_lbl.custom_minimum_size = Vector2(val_w, 0)
-		val_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		UIShonenTheme.style_bold_label(val_lbl, 11, COL_TEXT, 1)
-		hbox.add_child(val_lbl)
-
-	return {"container": hbox, "bar": bar, "val": val_lbl, "fill": fg}
+func _make_slim_bar_row(tag: String, fill_col: Color, bar_h: int = 10, show_val: bool = false, tag_w: int = 24, skewed: bool = true, val_w: int = 48, mirrored: bool = false) -> Dictionary:
+	return COMBAT_HUD_POLISH.make_slim_bar_row(tag, fill_col, bar_h, show_val, tag_w, skewed, val_w, mirrored)
 
 func _make_panel_header_strip(title_txt: String, badge_txt: String, accent: Color) -> PanelContainer:
 	var p := PanelContainer.new()
