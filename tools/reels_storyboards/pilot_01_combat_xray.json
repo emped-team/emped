@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "id": "pilot_01_combat_xray",
+  "rfc": "RFC-004",
+  "series_badge": "BIOFORGE TECH REEL #01 · RFC-004",
+  "title": "허공인데 왜 맞아? — Godot 4.7 3D Combat X-Ray",
+  "subtitle": "99기술 0토큰 전수 스윕 + 직각 정사영 X-Ray 투시 파이프라인",
+  "brand_footer": "BIOFORGE × HEROCRAFT  ·  GODOT 4.7 FORWARD+  ·  COMBAT X-RAY",
+  "auto_upload": false,
+  "canvas": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "bg_color": "#0B0C10",
+    "safe_top_px": 264,
+    "safe_bottom_px": 1500
+  },
+  "tts": {
+    "voice": "ko-KR-InJoonNeural",
+    "rate": "+20%"
+  },
+  "encoding": {
+    "max_bytes": 2800000,
+    "crf_schedule": [25, 27, 29, 31],
+    "preset": "slow",
+    "audio_bitrate": "96k",
+    "audio_rate": 44100,
+    "audio_channels": 1
+  },
+  "poster": {
+    "width": 540,
+    "height": 960,
+    "beat_index": 0,
+    "beat_progress": 0.45,
+    "jpeg_quality": 84
+  },
+  "copyable_caption": "허공을 찼는데 적이 맞는 3D 액션 게임의 억울한 버그, 왜 눈으로는 못 잡을까요?\n\nHeroCraft(Godot 4.7 Forward+) 실전 개발에서 99개 기술을 AI 토큰 0원으로 전수 스윕하고, 판정 순간을 직각 정사영 X-Ray로 투시하는 2단 검증 스킬(RFC-004 Combat X-Ray)을 만들었습니다.\n\n- 1단계 (0-GUI): 99기술 0토큰 자동 순위표 (ranked.tsv)\n- 2단계 (Ortho X-Ray): 발끝 0.71m vs 적 3.28m (빈틈 2.24m), 최악 유령 3.88m, 조기 선타격 +433ms 포착\n- 수정 목표: 유령 판정 <= 0.30m · 판정 타이밍 0 frame 동기화\n\nBioForge × HeroCraft — 엔진 안에서 물리 버그를 직접 촬영합니다.",
+  "hashtags": [
+    "#Godot4",
+    "#게임개발",
+    "#인디게임개발",
+    "#3D액션게임",
+    "#히트박스",
+    "#CombatXRay",
+    "#BioForge",
+    "#HeroCraft",
+    "#게임QA",
+    "#Devlog"
+  ],
+  "telegram_preview": {
+    "header": "🎬 [BioForge Reels 시사 #01] RFC-004 Combat X-Ray (30초 세로)",
+    "notice": "⚠️ 자동 업로드 OFF · 대표님 폰 시사 전용 (Instagram/YouTube/TikTok 미발행)"
+  },
+  "beats": [
+    {
+      "id": "beat_01_hook",
+      "label": "01 / 04 · HOOK",
+      "accent": "#E5392D",
+      "icon": "target",
+      "headline": "허공인데 왜 맞아?",
+      "subtitle": "발끝은 0.71m 허공에 있는데\n3.28m 밖 적이 맞는 유령 판정!",
+      "narration": "허공을 찼는데 적이 맞는 버그, 왜 안 잡힐까요?",
+      "min_duration_sec": 3.4,
+      "pad_before_sec": 0.10,
+      "pad_after_sec": 0.28,
+      "visual": {
+        "type": "xray_frame",
+        "image": "C:\\dev\\emped_videos\\claude_takeover_2026-12-04\\range_audit\\overlays\\balanced_bare_fist_X_c1_d3.4_A_hitcheck.png",
+        "top_tag": "실측 X-RAY · A_hitcheck (t=283ms · 판정 순간)",
+        "trim_top_frac": 0.142,
+        "trim_bottom_frac": 0.082,
+        "zoom_start": 1.00,
+        "zoom_end": 1.06,
+        "focus_xy": [0.50, 0.50],
+        "metric_primary": "발끝 0.71m  ↔  적 타격 3.28m (-4)   |   빈틈 2.24m",
+        "legend_items": [
+          {"color": "#EF4444", "label": "빨강 판정권 (3.30m)"},
+          {"color": "#22C55E", "label": "초록 발끝 (0.71m)"},
+          {"color": "#FACC15", "label": "노랑 최대점 (1.72m)"}
+        ]
+      }
+    },
+    {
+      "id": "beat_02_problem",
+      "label": "02 / 04 · PROBLEM",
+      "accent": "#E5392D",
+      "icon": "cross",
+      "headline": "눈으론 절대 못 잡음",
+      "subtitle": "60fps 일반 화면은 0.016초 만에 통과\n2.24m 빈틈 · +433ms 조기 판정 방치",
+      "narration": "일반 화면은 0.016초 만에 지나가, 2.24미터 빈틈과 433밀리초 조기 판정을 못 찾아요.",
+      "min_duration_sec": 6.4,
+      "pad_before_sec": 0.10,
+      "pad_after_sec": 0.28,
+      "visual": {
+        "type": "gameplay_callout",
+        "image": "C:\\dev\\emped\\site\\assets\\v4_shot_02_combo_ultimate.jpg",
+        "top_tag": "일반 게임 카메라 · Control A (60fps)",
+        "zoom_start": 1.72,
+        "zoom_end": 1.86,
+        "focus_xy": [0.47, 0.48],
+        "callout_title": "원근 카메라 육안 탐색 실패 (1프레임 = 0.016초)",
+        "callout_chips": [
+          {"label": "발끝-적 빈틈", "value": "2.24m", "color": "#E5392D"},
+          {"label": "조기 선타격", "value": "+433ms", "color": "#F97316"},
+          {"label": "최악 유령", "value": "3.88m", "color": "#DC2626"}
+        ]
+      }
+    },
+    {
+      "id": "beat_03_solution",
+      "label": "03 / 04 · SOLUTION",
+      "accent": "#F59E0B",
+      "icon": "bolt",
+      "headline": "99기술 0원 X-Ray 투시",
+      "subtitle": "1단계: 99기술 0토큰 자동 순위표\n2단계: 0~4m 직각 X-Ray 1프레임 투시",
+      "narration": "99개 기술을 0원으로 자동 스윕해 최악 순위표를 뽑고, 직각 엑스레이로 판정권과 발끝을 투시해 최대 신전 1.72미터에도 허공인 걸 바로 잡습니다.",
+      "min_duration_sec": 10.4,
+      "pad_before_sec": 0.12,
+      "pad_after_sec": 0.30,
+      "visual": {
+        "type": "sequence",
+        "crossfade_sec": 0.28,
+        "subcuts": [
+          {
+            "weight": 0.34,
+            "type": "ranked_tsv_card",
+            "tsv_path": "C:\\dev\\emped_videos\\claude_takeover_2026-12-04\\range_audit\\ranked.tsv",
+            "header": "GATE 1 · 0-GUI 99기술 전수 스윕 (ranked.tsv)",
+            "footer": "3체형 × 3무기 × 11시전 = 99기술  ·  LLM 토큰 0원",
+            "rows": [
+              {"rank": "#1", "skill": "날렵 / 맨손 ZC 모래차기", "metric": "빈틈 3.88m", "sub": "유령 >3.4m", "ratio": 1.00, "color": "#E5392D", "highlight": false},
+              {"rank": "#4", "skill": "날렵 / 검 JX 공중강타", "metric": "빈틈 2.91m", "sub": "유령 3.2m", "ratio": 0.78, "color": "#F97316", "highlight": false},
+              {"rank": "#7", "skill": "평범 / 맨손 ZXC 필살기", "metric": "빈틈 3.08m", "sub": "유령 3.0m", "ratio": 0.82, "color": "#F97316", "highlight": false},
+              {"rank": "#45", "skill": "평범 / 검 X1 강타 베기", "metric": "조기 +433ms", "sub": "빈틈 2.55m", "ratio": 0.68, "color": "#F59E0B", "highlight": false},
+              {"rank": "#61", "skill": "평범 / 맨손 X1 돌려차기", "metric": "빈틈 2.24m", "sub": "X-Ray 타깃", "ratio": 0.60, "color": "#38BDF8", "highlight": true}
+            ]
+          },
+          {
+            "weight": 0.33,
+            "type": "xray_frame",
+            "image": "C:\\dev\\emped_videos\\claude_takeover_2026-12-04\\range_audit\\overlays\\balanced_bare_fist_X_c1_d3.4_A_hitcheck.png",
+            "top_tag": "GATE 2 · A_hitcheck (t=283ms · 판정 순간)",
+            "trim_top_frac": 0.142,
+            "trim_bottom_frac": 0.082,
+            "zoom_start": 1.00,
+            "zoom_end": 1.05,
+            "focus_xy": [0.50, 0.50],
+            "metric_primary": "판정 시점 발끝 0.71m  vs  더미 3.28m (허공 2.24m)",
+            "legend_items": [
+              {"color": "#EF4444", "label": "빨강 판정권"},
+              {"color": "#22C55E", "label": "초록 현재 발끝"},
+              {"color": "#FACC15", "label": "노랑 최대 신전"},
+              {"color": "#CBD5E1", "label": "0~4m 눈금자"}
+            ]
+          },
+          {
+            "weight": 0.33,
+            "type": "xray_frame",
+            "image": "C:\\dev\\emped_videos\\claude_takeover_2026-12-04\\range_audit\\overlays\\balanced_bare_fist_X_c1_d3.4_B_limb_apex.png",
+            "top_tag": "GATE 2 · B_limb_apex (t=383ms · 발끝 최대점)",
+            "trim_top_frac": 0.142,
+            "trim_bottom_frac": 0.082,
+            "zoom_start": 1.01,
+            "zoom_end": 1.06,
+            "focus_xy": [0.51, 0.50],
+            "metric_primary": "최대 신전 1.72m 도달해도  여전히 1.23m 허공!",
+            "legend_items": [
+              {"color": "#EF4444", "label": "빨강 판정권 (3.30m)"},
+              {"color": "#FACC15", "label": "노랑 최대점 (1.72m)"},
+              {"color": "#38BDF8", "label": "적 중심 (3.28m)"}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "beat_04_payoff",
+      "label": "04 / 04 · PAYOFF",
+      "accent": "#22C55E",
+      "icon": "check",
+      "headline": "유령 판정 즉시 박멸!",
+      "subtitle": "2.24m 허공 → ≤0.30m 정확 접촉\nGodot 4.7 Combat X-Ray · BioForge",
+      "narration": "최악의 3.88미터 유령 판정까지 즉시 박멸해, 0.3미터 이내 정확한 손맛을 만드는 컴뱃 엑스레이입니다.",
+      "min_duration_sec": 7.6,
+      "pad_before_sec": 0.12,
+      "pad_after_sec": 0.48,
+      "visual": {
+        "type": "scoreboard_showcase",
+        "eyebrow": "GODOT 4.7 COMBAT X-RAY · 2-STAGE VERIFICATION",
+        "kpis": [
+          {"value": "99기술", "label": "0토큰 전수 스윕", "color": "#38BDF8"},
+          {"value": "≤ 0.30m", "label": "2.24m 허공 박멸", "color": "#22C55E"},
+          {"value": "+433ms", "label": "조기 오차 → 0f", "color": "#F59E0B"}
+        ],
+        "ribbon_left": "BEFORE · 허공 2.24m / 최악 3.88m",
+        "ribbon_right": "AFTER 목표 · ≤0.30m 정확 접촉",
+        "left_image": "C:\\dev\\emped\\site\\assets\\v4_shot_01_cel_duel.jpg",
+        "left_crop_focus": [0.50, 0.54],
+        "left_zoom": [1.85, 2.02],
+        "left_tag": "천공 콜로세움 실전 콤보",
+        "right_image": "C:\\dev\\emped\\site\\assets\\v4_shot_04_mypage_3body.jpg",
+        "right_crop_focus": [0.525, 0.36],
+        "right_zoom": [2.52, 2.68],
+        "right_tag": "3체형 모듈 아바타",
+        "closing_badge": "BioForge × HeroCraft"
+      }
+    }
+  ]
+}

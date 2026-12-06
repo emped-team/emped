@@ -724,17 +724,29 @@ def run_self_test(repo_root: Path) -> int:
         base_url = f"http://{safe_host}:{actual_port}"
 
         try:
-            # 2) GET / (Tab 1: site/index.html) & GET /studio/ (Tab 2: site/studio/index.html)
+            # 2) GET / (Tab 1) & 5-tab /studio/{org,modules,telemetry}/ + /studio/ redirect
             with urllib.request.urlopen(f"{base_url}/", timeout=3.0) as resp:
                 html_text = resp.read().decode("utf-8")
                 assert resp.status == 200
                 assert ("BioForge" in html_text and "HeroCraft" in html_text)
-                assert "./studio/" in html_text
+                assert "./studio/org/" in html_text
             with urllib.request.urlopen(f"{base_url}/studio/", timeout=3.0) as resp:
-                studio_html = resp.read().decode("utf-8")
+                studio_redir = resp.read().decode("utf-8")
                 assert resp.status == 200
-                assert ("Live Studio" in studio_html and "idea-inbox-drawer" in studio_html)
-            print(f"[PASS] 2. Static 3-tab site/index.html & site/studio/index.html served on {base_url}/ (HTTP 200)")
+                assert "./org/" in studio_redir
+            with urllib.request.urlopen(f"{base_url}/studio/org/", timeout=3.0) as resp:
+                org_html = resp.read().decode("utf-8")
+                assert resp.status == 200
+                assert ("회사" in org_html and "idea-inbox-drawer" in org_html)
+            with urllib.request.urlopen(f"{base_url}/studio/modules/", timeout=3.0) as resp:
+                mod_html = resp.read().decode("utf-8")
+                assert resp.status == 200
+                assert "모듈" in mod_html
+            with urllib.request.urlopen(f"{base_url}/studio/telemetry/", timeout=3.0) as resp:
+                tel_html = resp.read().decode("utf-8")
+                assert resp.status == 200
+                assert "토큰" in tel_html
+            print(f"[PASS] 2. Static 5-tab site/index.html & /studio/{{org,modules,telemetry}}/ served on {base_url}/ (HTTP 200)")
 
             # 3) GET /data/studio_status.json
             with urllib.request.urlopen(f"{base_url}/data/studio_status.json", timeout=3.0) as resp:

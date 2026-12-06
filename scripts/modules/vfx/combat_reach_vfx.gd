@@ -444,7 +444,9 @@ static func spawn_puppet_attack_swing_fx(f) -> void:
 	if f._puppet_swing_fx_done or f._active_move.is_empty() or not is_instance_valid(f.vfx_parent):
 		return
 	f._puppet_swing_fx_done = true
-	SfxHelper.play(f.vfx_parent, "swing", -9.5, randf_range(0.95, 1.08))
+	var sfx_mat: String = f.resolve_sfx_material(f._active_move) if f.has_method("resolve_sfx_material") else "flesh_punch"
+	var swing_heavy: bool = bool(f._active_move.get("causes_knockdown", false)) or bool(f._active_move.get("is_finisher", false)) or str(f._active_move.get("id", "")).begins_with("x")
+	SfxHelper.play_whoosh(f.vfx_parent, sfx_mat, swing_heavy, int(f._hit_combo_count))
 	var sp_mode := str(f._active_move.get("special_mode", ""))
 	var elem_id: String = f._resolve_move_vfx_element(f._active_move, sp_mode)
 	var rad := clampf(float(f._active_move.get("radius", 2.1)), 1.8, 3.2)

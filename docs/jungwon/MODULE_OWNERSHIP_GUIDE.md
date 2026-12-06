@@ -45,6 +45,7 @@
 | 디렉터리 | 리프 모듈 파일 | 전담 책임 | 연관 라우터 |
 | :--- | :--- | :--- | :--- |
 | `scripts/modules/combat/` | `combat_aim_targeting.gd` | 수동 조준 방향 계산, 명시적 `Z` 락온, 조준 보정각 75° 타깃팅 | `scripts/fighter_base.gd` |
+| `scripts/modules/combat/` | `combat_hitbox_xray.gd` | 전투 히트박스 단일 정본(실측 판정 4종 `capsule`/`sphere`/`line`/`disk` 기록 및 X-Ray 스펙 계산) | `scripts/fighter_base.gd` |
 | `scripts/modules/combat/` | `fighter_emote_controller.gd` | 승리·도발 이모션 재생 및 상태 전이 제어 | `scripts/fighter_base.gd` |
 | `scripts/modules/moves/` | `mypage_skill_executor.gd` | 마이페이지 기술 미리보기 및 스킬 실행 시퀀스 | `scripts/fighter_base.gd` |
 | `scripts/modules/hit_reaction/` | `combat_projectile_spawner.gd` | 투사체 생성·궤적·피격 판정 연동 | `scripts/fighter_base.gd` |
@@ -80,16 +81,17 @@
 
 ---
 
-## 4. `git pull origin main`으로 자동 공유되는 에이전트 도구 2종
+## 4. `git pull origin main`으로 자동 공유되는 에이전트 도구 3종
 
-정원님 PC에서 `git pull origin main`을 실행하면 아래 두 가지 에이전트 생산성 도구가 저장소와 함께 자동으로 동기화됩니다. 별도 외부 설치 없이 로컬 AI 에이전트가 즉시 활용할 수 있습니다.
+정원님 PC에서 `git pull origin main`을 실행하면 아래 세 가지 에이전트 생산성 도구가 저장소와 함께 자동으로 동기화됩니다. 별도 외부 설치 없이 로컬 AI 에이전트가 즉시 활용할 수 있습니다.
 
-### 도구 1. 검증된 Godot 4 스킬 7종 (`.agents/skills/godot-*`)
+### 도구 1. 검증된 Godot 4 스킬 7종 + Combat X-Ray 스킬 1호 (`.agents/skills/`)
 
-저장소 `.agents/skills/` 폴더에 순수 Markdown 규칙서 형태로 탑재되어 있어, 에이전트가 작업 주제에 맞는 `SKILL.md`를 온디맨드로 읽어 Godot 4.7 최신 API 기준 실수를 예방합니다.
+저장소 `.agents/skills/` 폴더에 순수 Markdown 규칙서 형태로 탑재되어 있어, 에이전트가 작업 주제에 맞는 `SKILL.md`를 온디맨드로 읽어 Godot 4.7 최신 API 기준 실수와 히트박스·리치 불일치를 예방합니다.
 
 | 스킬 폴더명 (`.agents/skills/`) | 핵심 활용 상황 |
 | :--- | :--- |
+| `herocraft-combat-xray` | **Skill #1:** 2단 3D 전투 히트박스·리치 투시(`tools/combat_xray/run_combat_xray.ps1` — 1단계 헤드리스 전수 계측 → 임계 초과 기술만 2단계 Vulkan Forward+ 2-Cut 정사영 X-Ray PNG 촬영, `combat_hitbox_xray.gd` 단일 정본 직결) |
 | `godot-gdscript` | GDScript 2.0 정적 타이핑, `@export`/`@onready`, `await` 코루틴, 파싱·타입 추론 오류 해결 |
 | `godot-gdscript-patterns` | 시그널 설계, 씬/모듈 분리(Thin-Router), 상태 머신, 성능 최적화 베스트 프랙티스 |
 | `godot-3d-essentials` | `Camera3D`, 조명, `WorldEnvironment`, `StandardMaterial3D`, 로컬/글로벌 트랜스폼, 3D 씬 헤드리스 체크 |
@@ -120,6 +122,16 @@ py tools/gd_aci_inspector.py --self-test
 
 > [!TIP]
 > Godot 실행 파일이 기본 경로(`%LOCALAPPDATA%\Programs\Godot\Godot_v4.7.2-stable_win64_console.exe`)와 다르면 `--godot "<실행파일경로>"` 옵션을 붙이거나 세션에서 `$env:GODOT_BIN = "<실행파일경로>"`를 한 번 지정하면 됩니다.
+
+### 도구 3. 2단 Combat X-Ray 하네스 ([run_combat_xray.ps1](../../tools/combat_xray/run_combat_xray.ps1) · [SKILL.md](../../.agents/skills/herocraft-combat-xray/SKILL.md))
+
+전투 모듈(`scripts/modules/combat/combat_hitbox_xray.gd`)에서 실제 실행된 판정 형상(`capsule`/`sphere`/`line`/`disk`)을 직접 읽어 유령 타격(`phantom_m`)과 타이밍 오차(`dt_ms`)를 자동 계측하고, 임계 초과 기술만 Vulkan Forward+ 2-Cut 정사영 X-Ray로 촬영합니다(`override.cfg`로 `user://` 격리 후 `finally` 자동 정리).
+
+```powershell
+# 1체형 x 1무기 빠른 2단 X-Ray 검증
+powershell -ExecutionPolicy Bypass -File tools/combat_xray/run_combat_xray.ps1 `
+  -FilterBody body_balanced -FilterWeapon bare_fist
+```
 
 ---
 

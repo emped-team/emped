@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-06T14:54:55+09:00",
+  "generated_at": "2026-12-06T16:04:17+09:00",
   "project": "HeroCraft (BioForge)",
   "target_platform": "Windows PC Native (Godot 4.7.2 Forward+ / D3D12) · Steam 지향",
   "milestones": [
@@ -164,6 +164,36 @@
       "paths": [
         "scripts/jungwon_combo_profile.gd",
         "scripts/rig/combat_motion_choreographer.gd"
+      ]
+    },
+    {
+      "id": "P1-05",
+      "priority": "P1",
+      "status": "open",
+      "status_label": "OPEN · AUTONOMOUS",
+      "source": "지식연구소 RFC-006",
+      "module": "VFX · 3D아바타 · 쇼케이스",
+      "title": "무료 CC0 VFX·모션 팩 파일럿 적용 & 3초 비교 클립",
+      "detail": "지식연구소 무료 에셋 소싱표 기반 CC0 VFX/모션 팩을 실전 기술에 적용하고 3초 Before/After 클립으로 자동 검증.",
+      "paths": [
+        "scripts/vfx_helper.gd",
+        "assets/models/",
+        "site/assets/clips/"
+      ]
+    },
+    {
+      "id": "P1-06",
+      "priority": "P1",
+      "status": "done",
+      "status_label": "DONE · CC0 실녹음 30종",
+      "source": "CEO 지시 · 사운드",
+      "module": "사운드 · SFX",
+      "title": "무기·재질별 실녹음 CC0 타격 SFX & 1클릭 청음실",
+      "detail": "합성·돌려막기 0%로 Kenney·OGA CC0 6개 팩 실녹음 30종을 도입하고 sfx_material 라우팅 및 웹 1클릭 청음실 구축 완료.",
+      "paths": [
+        "scripts/sfx_helper.gd",
+        "assets/audio/sfx/combat_cc0/",
+        "site/assets/audio/"
       ]
     }
   ],

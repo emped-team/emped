@@ -37,8 +37,10 @@
         </a>
 
         <nav class="site-tabs" aria-label="주요 탭">
-          <a class="tab-link is-active" href="./" aria-current="page">HeroCraft 게임 소개</a>
-          <a class="tab-link" href="./studio/">Live Studio 관제판</a>
+          <a class="tab-link is-active" href="./" aria-current="page">게임 소개</a>
+          <a class="tab-link" href="./studio/org/">회사 · 오피스 &amp; GitHub</a>
+          <a class="tab-link" href="./studio/modules/">모듈 · 쇼케이스</a>
+          <a class="tab-link" href="./studio/telemetry/">토큰 · 시간 관제</a>
           <a class="tab-link" href="./learning/wiki/">지식연구소</a>
         </nav>
 
@@ -85,40 +87,101 @@
             <p class="hero-spec">Windows 10/11 64-bit · Vulkan / OpenGL3 호환모드 · 태그 교체 0% 단일 파이터</p>
           </div>
 
-          <div class="hero-showcase" aria-label="HeroCraft v4 실플레이 스크린샷 쇼케이스">
+          <div class="hero-showcase" aria-label="HeroCraft v4 3초 실플레이 영상 및 스크린샷 쇼케이스">
             <figure class="stage-figure">
-              <button class="stage-trigger" id="showcase-zoom-btn" type="button" aria-label="현재 스크린샷 크게 보기">
-                <img
-                  id="showcase-image"
-                  src="./assets/v4_shot_01_cel_duel.jpg"
-                  width="1280"
-                  height="720"
-                  alt="천공 콜로세움에서 2px 거리보정 외곽선과 바운드 스매시 공방을 펼치는 HeroCraft v4 실플레이 장면"
-                  fetchpriority="high"
-                />
-              </button>
+              <div class="stage-viewport" id="stage-viewport">
+                <video
+                  id="showcase-video"
+                  class="stage-video"
+                  autoplay
+                  loop
+                  muted
+                  playsinline
+                  preload="metadata"
+                  poster="./assets/clips/v4_hero_gameplay_3s.jpg"
+                  aria-label="HeroCraft v4 3초 실플레이 자동재생 영상"
+                >
+                  <source src="./assets/clips/v4_hero_gameplay_3s.mp4" type="video/mp4" />
+                </video>
+                <button class="stage-trigger" id="showcase-zoom-btn" type="button" aria-label="현재 스크린샷 크게 보기" hidden>
+                  <img
+                    id="showcase-image"
+                    src="./assets/v4_shot_01_cel_duel.jpg"
+                    width="1280"
+                    height="720"
+                    alt="천공 콜로세움에서 2px 거리보정 외곽선과 바운드 스매시 공방을 펼치는 HeroCraft v4 실플레이 장면"
+                    fetchpriority="high"
+                  />
+                </button>
+              </div>
               <figcaption class="stage-caption" id="showcase-caption">
                 <span class="stage-caption-main">
-                  <strong id="showcase-caption-title">카툰 셀 공방</strong>
-                  <span id="showcase-caption-detail">천공 콜로세움 · 2px 거리보정 외곽선과 바운드 스매시 공방</span>
+                  <strong id="showcase-caption-title">3초 실플레이</strong>
+                  <span id="showcase-caption-detail">Vulkan Forward+ · 접촉점 타격 VFX·60fps 실전 공방 루프</span>
                 </span>
                 <span class="stage-caption-meta">
-                  <span class="stage-counter mono" id="showcase-counter">1 / 4</span>
+                  <button
+                    class="stage-video-btn mono"
+                    id="stage-video-toggle"
+                    type="button"
+                    aria-pressed="false"
+                    aria-label="실플레이 영상 일시정지"
+                  >
+                    <svg class="stage-btn-icon" width="10" height="10" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+                      <rect x="2" y="1.5" width="3" height="9" />
+                      <rect x="7" y="1.5" width="3" height="9" />
+                    </svg>
+                    <span id="stage-video-toggle-label">일시정지</span>
+                  </button>
+                  <span class="stage-counter mono" id="showcase-counter">1 / 5</span>
                   <button class="stage-expand-btn mono" id="stage-expand-btn" type="button" aria-label="원본 해상도로 확대">확대</button>
                 </span>
               </figcaption>
             </figure>
 
-            <div class="thumb-strip" role="group" aria-label="스크린샷 장면 선택">
+            <div class="thumb-strip" role="group" aria-label="실플레이 영상 및 스크린샷 선택">
               <button
-                class="thumb-btn is-active"
+                class="thumb-btn is-video-thumb is-active"
                 type="button"
                 data-shot-index="0"
+                data-type="video"
+                data-src="./assets/clips/v4_hero_gameplay_3s.mp4"
+                data-poster="./assets/clips/v4_hero_gameplay_3s.jpg"
+                data-title="3초 실플레이"
+                data-caption="Vulkan Forward+ · 접촉점 타격 VFX·60fps 실전 공방 루프"
+                data-alt="HeroCraft v4 Vulkan Forward+ 60fps 3초 실플레이 타격 공방 영상"
+                aria-pressed="true"
+              >
+                <span class="thumb-frame thumb-frame-video">
+                  <img
+                    id="showcase-video-thumb"
+                    src="./assets/clips/v4_hero_gameplay_3s.jpg"
+                    width="320"
+                    height="180"
+                    alt=""
+                    loading="eager"
+                  />
+                  <span class="thumb-play-badge mono" aria-hidden="true">
+                    <svg width="8" height="8" viewBox="0 0 10 10" fill="currentColor"><path d="M2 1.2L8.8 5L2 8.8Z" /></svg>
+                    <span>3s</span>
+                  </span>
+                </span>
+                <span class="thumb-label thumb-label-video">
+                  <svg class="thumb-label-icon" width="9" height="9" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M2 1.2L8.8 5L2 8.8Z" /></svg>
+                  <span>3초 실플레이</span>
+                </span>
+              </button>
+
+              <button
+                class="thumb-btn"
+                type="button"
+                data-shot-index="1"
+                data-type="image"
                 data-src="./assets/v4_shot_01_cel_duel.jpg"
                 data-title="카툰 셀 공방"
                 data-caption="천공 콜로세움 · 2px 거리보정 외곽선과 바운드 스매시 공방"
                 data-alt="천공 콜로세움에서 2px 거리보정 외곽선과 바운드 스매시 공방을 펼치는 HeroCraft v4 실플레이 장면"
-                aria-pressed="true"
+                aria-pressed="false"
               >
                 <span class="thumb-frame"><img src="./assets/v4_shot_01_cel_duel.jpg" width="320" height="180" alt="" loading="eager" /></span>
                 <span class="thumb-label">카툰 셀 공방</span>
@@ -127,7 +190,8 @@
               <button
                 class="thumb-btn"
                 type="button"
-                data-shot-index="1"
+                data-shot-index="2"
+                data-type="image"
                 data-src="./assets/v4_shot_02_combo_ultimate.jpg"
                 data-title="필살기 컷인"
                 data-caption="네온 타워 옥상 · 체형별 Z+XC 초필살기 컷인과 슈퍼아머 격돌"
@@ -141,7 +205,8 @@
               <button
                 class="thumb-btn"
                 type="button"
-                data-shot-index="2"
+                data-shot-index="3"
+                data-type="image"
                 data-src="./assets/v4_shot_03_xray_lockon.jpg"
                 data-title="Z 3D X-Ray 락온"
                 data-caption="Z 키 수동 3D 락온 레티클과 정면 75° 수동 타격 판정"
@@ -149,13 +214,14 @@
                 aria-pressed="false"
               >
                 <span class="thumb-frame"><img src="./assets/v4_shot_03_xray_lockon.jpg" width="320" height="180" alt="" loading="lazy" /></span>
-                <span class="thumb-label">Z 3D X-Ray 락온</span>
+                <span class="thumb-label">Z 3D 락온</span>
               </button>
 
               <button
                 class="thumb-btn"
                 type="button"
-                data-shot-index="3"
+                data-shot-index="4"
+                data-type="image"
                 data-src="./assets/v4_shot_04_mypage_3body.jpg"
                 data-title="3체형·v4 커스텀"
                 data-caption="마이페이지 5탭 · 남/여 6체형·v4 헤드·가발·눈 1단위 조합"
@@ -163,7 +229,7 @@
                 aria-pressed="false"
               >
                 <span class="thumb-frame"><img src="./assets/v4_shot_04_mypage_3body.jpg" width="320" height="180" alt="" loading="lazy" /></span>
-                <span class="thumb-label">3체형·v4 커스텀</span>
+                <span class="thumb-label">3체형 커스텀</span>
               </button>
             </div>
           </div>
@@ -337,7 +403,9 @@
           <span class="footer-founders">공동창업자 임정혁 · 우정원</span>
         </p>
         <nav class="footer-links" aria-label="푸터 링크">
-          <a href="./studio/">Live Studio 관제판</a>
+          <a href="./studio/org/">회사 · 오피스 &amp; GitHub</a>
+          <a href="./studio/modules/">모듈 · 쇼케이스</a>
+          <a href="./studio/telemetry/">토큰 · 시간 관제</a>
           <a href="./learning/wiki/">지식연구소</a>
           <a href="./blog/">개발 블로그</a>
           <a href="https://github.com/emped-team/emped/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>
@@ -350,17 +418,31 @@
       <div class="lightbox-shell">
         <div class="lightbox-top">
           <p class="lightbox-heading">
-            <strong id="lightbox-title">카툰 셀 공방</strong>
-            <span id="lightbox-detail">천공 콜로세움 · 2px 거리보정 외곽선과 바운드 스매시 공방</span>
+            <strong id="lightbox-title">3초 실플레이</strong>
+            <span id="lightbox-detail">Vulkan Forward+ · 접촉점 타격 VFX·60fps 실전 공방 루프</span>
           </p>
           <div class="lightbox-controls">
-            <span class="lightbox-counter mono" id="lightbox-counter">1 / 4</span>
-            <button class="lightbox-nav-btn" id="lightbox-prev" type="button" aria-label="이전 스크린샷">이전</button>
-            <button class="lightbox-nav-btn" id="lightbox-next" type="button" aria-label="다음 스크린샷">다음</button>
+            <span class="lightbox-counter mono" id="lightbox-counter">1 / 5</span>
+            <button class="lightbox-nav-btn" id="lightbox-prev" type="button" aria-label="이전 미디어">이전</button>
+            <button class="lightbox-nav-btn" id="lightbox-next" type="button" aria-label="다음 미디어">다음</button>
             <button class="lightbox-close-btn" id="lightbox-close" type="button" aria-label="확대 창 닫기">닫기</button>
           </div>
         </div>
         <div class="lightbox-media">
+          <video
+            id="lightbox-video"
+            class="lightbox-video"
+            loop
+            muted
+            playsinline
+            controls
+            preload="metadata"
+            poster="./assets/clips/v4_hero_gameplay_3s.jpg"
+            aria-label="HeroCraft v4 3초 실플레이 확대 영상"
+            hidden
+          >
+            <source src="./assets/clips/v4_hero_gameplay_3s.mp4" type="video/mp4" />
+          </video>
           <img id="lightbox-image" src="./assets/v4_shot_01_cel_duel.jpg" width="1280" height="720" alt="HeroCraft v4 실플레이 확대 스크린샷" />
         </div>
       </div>

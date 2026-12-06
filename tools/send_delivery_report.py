@@ -40,6 +40,8 @@ DEFAULT_MAIL_ENV_PATHS = [
     Path.home() / ".emped_mail.env",
 ]
 DEFAULT_BASE_URL = "https://emped-team.github.io/emped/studio/"
+DEFAULT_WIN_DOWNLOAD_URL = "https://github.com/emped-team/emped/releases/latest/download/HeroCraft-win64.zip"
+DEFAULT_CLIP_URL = "https://emped-team.github.io/emped/assets/clips/v4_hero_gameplay_3s.mp4"
 
 
 def mask_email(addr: str) -> str:
@@ -133,8 +135,9 @@ def build_messages(entry: Dict[str, Any], base_url: str) -> Dict[str, str]:
     calendar_url = base + "#deliveries"
     win_download_url = str(
         entry.get("windows_download_url")
-        or "https://github.com/emped-team/emped/releases/download/preview-win64/HeroCraft-win64.zip"
+        or DEFAULT_WIN_DOWNLOAD_URL
     )
+    clip_url = str(entry.get("clip_url") or DEFAULT_CLIP_URL)
 
     subject = f"[BioForge × HeroCraft 납품] {format_mmdd(date_str)} {slot} · {st_kr}"
 
@@ -149,6 +152,7 @@ def build_messages(entry: Dict[str, Any], base_url: str) -> Dict[str, str]:
         [
             "",
             f"Windows PC 다운로드 (HeroCraft.exe · Forward+): {win_download_url}",
+            f"3초 실플레이 클립: {clip_url}",
             f"보고서 바로가기: {report_url}",
             f"납품 캘린더: {calendar_url}",
         ]
@@ -173,6 +177,7 @@ def build_messages(entry: Dict[str, Any], base_url: str) -> Dict[str, str]:
       {auditor_html}
       <div style="margin-top:18px;">
         <a href="{html.escape(win_download_url)}" style="display:inline-block;padding:11px 18px;background:#E5392D;color:#FFFFFF;text-decoration:none;font-weight:700;font-size:14px;border-radius:2px;margin-right:8px;margin-bottom:8px;">Windows PC 다운로드 (.exe) ↓</a>
+        <a href="{html.escape(clip_url)}" style="display:inline-block;padding:10px 16px;background:#FAF8F4;color:#14151A;text-decoration:none;font-weight:700;font-size:14px;border:1px solid #14151A;border-radius:2px;margin-right:8px;margin-bottom:8px;">3초 실플레이 클립 ▶</a>
         <a href="{html.escape(report_url)}" style="display:inline-block;padding:10px 16px;background:#14151A;color:#FFFFFF;text-decoration:none;font-weight:700;font-size:14px;border-radius:2px;margin-right:8px;margin-bottom:8px;">보고서 보기 ↗</a>
         <a href="{html.escape(calendar_url)}" style="display:inline-block;padding:10px 16px;background:#FAF8F4;color:#14151A;text-decoration:none;font-weight:700;font-size:14px;border:1px solid #14151A;border-radius:2px;">납품 캘린더</a>
       </div>
@@ -191,6 +196,7 @@ def build_messages(entry: Dict[str, Any], base_url: str) -> Dict[str, str]:
     tg_lines.extend(
         [
             f'• Windows PC (.exe): <a href="{html.escape(win_download_url)}">HeroCraft-win64.zip 다운로드</a>',
+            f'• 3초 실플레이 클립: <a href="{html.escape(clip_url)}">{html.escape(clip_url)}</a>',
             f'• 보고서: <a href="{html.escape(report_url)}">{html.escape(report_url)}</a>',
             f'• 캘린더: <a href="{html.escape(calendar_url)}">{html.escape(calendar_url)}</a>',
             f'• 교육 허브(한줌 #09): <a href="{html.escape(base + "learning/")}">{html.escape(base + "learning/")}</a>',
@@ -205,6 +211,7 @@ def build_messages(entry: Dict[str, Any], base_url: str) -> Dict[str, str]:
         "telegram_html": telegram_html,
         "report_url": report_url,
         "calendar_url": calendar_url,
+        "clip_url": clip_url,
     }
 
 
@@ -258,6 +265,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     print(f"Sender (masked) : {mask_email(gmail_addr)}")
     print(f"Recips (masked) : {masked_recips} (count={len(recipients)})")
     print(f"Subject         : {msgs['subject']}")
+    print(f"Clip URL        : {msgs['clip_url']}")
     print(f"Report URL      : {msgs['report_url']}")
     print(f"Calendar URL    : {msgs['calendar_url']}")
 

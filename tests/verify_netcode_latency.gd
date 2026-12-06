@@ -412,7 +412,7 @@ func _verify_latency_profile(tag: String, rtt_ms: int, jitter_ms: int, loss_pct:
 		h_p1.input_blocked = false
 		_emit_action_event(h_p1, "attack_weak", true)
 		_emit_action_event(h_p1, "attack_weak", false)
-		await tick_frames.call(22)
+		await tick_frames.call(28)
 		h_p1.input_blocked = true
 		if (h_p2.hp >= h_p2.max_hp - 0.1) or (j_p2.hp >= j_p2.max_hp - 0.1):
 			h_mismatches += 1

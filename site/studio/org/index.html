@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>회사 · 오피스 &amp; GitHub — BioForge × HeroCraft Live Studio</title>
+    <meta
+      name="description"
+      content="살아있는 BioForge 6-존 비주얼 오피스, 쉬운 한글 2줄 현황 카드, BioForge 보유 기술·자체 AI 스킬 5종 쇼케이스 및 실시간 GitHub 브랜치·릴리즈 배포 흐름도."
+    />
+    <meta name="theme-color" content="#F5F3EE" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23FAF8F4' stroke='%2314151A' stroke-width='3'/%3E%3Crect x='6' y='6' width='20' height='5' fill='%2314151A'/%3E%3Crect x='17' y='17' width='9' height='9' fill='%23E5392D'/%3E%3C/svg%3E"
+    />
+
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="../studio.css" />
+  </head>
+  <body data-studio-page="org">
+    <a class="skip-link" href="#main-content">본문으로 바로가기</a>
+
+    <!-- Unified 5-Tab Top Navigation Bar -->
+    <header class="site-header" id="top">
+      <div class="container header-inner">
+        <a class="brand-lockup" href="../../" aria-label="BioForge HeroCraft 홈">
+          <span class="brand-mark" aria-hidden="true">
+            <span class="brand-mark-bar"></span>
+            <span class="brand-mark-dot"></span>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">BioForge</span>
+            <span class="brand-sep" aria-hidden="true">·</span>
+            <span class="brand-product">HeroCraft</span>
+          </span>
+        </a>
+
+        <nav class="primary-tabs" aria-label="메인 5탭 탐색">
+          <a class="tab-link" href="../../">게임 소개</a>
+          <a class="tab-link" href="../org/" aria-current="page">회사 · 오피스 &amp; GitHub</a>
+          <a class="tab-link" href="../modules/">모듈 · 쇼케이스</a>
+          <a class="tab-link" href="../telemetry/">토큰 · 시간 관제</a>
+          <a class="tab-link" href="../../learning/wiki/">지식연구소</a>
+        </nav>
+
+        <a
+          class="header-cta"
+          id="header-download-cta"
+          href="https://github.com/emped-team/emped/releases/latest"
+          target="_blank"
+          rel="noopener"
+        >
+          <span class="cta-full">PC 다운로드 (.exe)</span>
+          <span class="cta-short">PC .exe</span>
+          <span aria-hidden="true">↓</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Compact Instrument Masthead -->
+    <section class="studio-masthead" aria-label="회사 오피스 및 GitHub 관제 요약">
+      <div class="container masthead-row">
+        <div class="masthead-title-wrap">
+          <div class="masthead-kicker mono">BIOFORGE LIVE STUDIO // TAB 02 · LIVING OFFICE · TECH &amp; GITHUB</div>
+          <h1 class="masthead-title">회사 · 오피스 &amp; GitHub</h1>
+        </div>
+        <div class="masthead-meta">
+          <span class="sync-chip mono" id="live-sync-chip">
+            <span class="sync-dot" aria-hidden="true"></span>
+            <span id="live-sync-text">SYNC 2026-12-06 14:31 KST · main 871e878</span>
+          </span>
+          <div class="section-jumps" aria-label="섹션 바로가기">
+            <a class="jump-pill mono" href="#living-office">01 비주얼 오피스</a>
+            <a class="jump-pill mono" href="#tech-skills">02 기술·스킬</a>
+            <a class="jump-pill mono" href="#github-flow">03 GitHub 흐름</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main class="studio-main" id="main-content">
+      <!-- Section 01: Top 3 KPI Cards + Living 6-Zone Visual Office Floorplan & Plain-Korean 2-Line Activity Cards -->
+      <section class="studio-section" id="living-office" aria-labelledby="heading-living-office">
+        <div class="container">
+          <!-- 3 Hero KPI Cards -->
+          <div class="kpi-grid" aria-label="핵심 스튜디오 지표">
+            <article class="kpi-card is-focal">
+              <div class="kpi-top">
+                <span class="kpi-label">최신 릴리즈</span>
+                <span class="kpi-tag is-vermilion mono" id="kpi-release-badge">LATEST</span>
+              </div>
+              <p class="kpi-value" id="kpi-release-val">v1.2.1</p>
+              <p class="kpi-delta" id="kpi-release-delta">
+                207 MB ZIP (−42%) · Vulkan + OpenGL3 3드라이버 PASS
+              </p>
+            </article>
+
+            <article class="kpi-card is-pass">
+              <div class="kpi-top">
+                <span class="kpi-label">QA 통과율</span>
+                <span class="kpi-tag is-emerald mono" id="kpi-qa-badge">PASS</span>
+              </div>
+              <p class="kpi-value" id="kpi-qa-val">100%</p>
+              <p class="kpi-delta" id="kpi-qa-delta">
+                30 / 30 자동 QA · 117 / 0 룸 라이브 룰
+              </p>
+            </article>
+
+            <article class="kpi-card is-delta">
+              <div class="kpi-top">
+                <span class="kpi-label">오늘 변화</span>
+                <span class="kpi-tag is-cobalt mono" id="kpi-delta-badge">PC NATIVE</span>
+              </div>
+              <p class="kpi-value" id="kpi-delta-val">VRAM −58.5%</p>
+              <p class="kpi-delta" id="kpi-delta-sub">
+                1,184→493 MB · 뚱이 스왑 −91% · 모놀리스 0개
+              </p>
+            </article>
+          </div>
+
+          <div class="section-head">
+            <div class="section-title-group">
+              <span class="section-num mono">01</span>
+              <h2 class="section-heading" id="heading-living-office">살아있는 BioForge 비주얼 오피스 &amp; 회사 관계도</h2>
+            </div>
+            <div class="legend-strip" aria-label="오피스 가동 범례">
+              <span class="legend-item"><span class="legend-swatch is-vermilion" aria-hidden="true"></span>오늘 실제 가동 존</span>
+              <span class="legend-item"><span class="legend-swatch is-emerald" aria-hidden="true"></span>검증 통과 / 게이트</span>
+              <span class="legend-item"><span class="legend-swatch is-muted" aria-hidden="true"></span>대기 존 (불필요 점등 0%)</span>
+            </div>
+          </div>
+
+          <!-- FIG. 01 — Real 6-Zone Editorial Architectural Floorplan SVG -->
+          <figure class="ve-figure">
+            <div class="ve-figure-bar">
+              <span class="ve-fig-id mono">FIG. 01 // BIOFORGE 6-ZONE LIVING OFFICE FLOORPLAN</span>
+              <span class="ve-fig-meta mono" id="office-active-meta">실제 6개 스튜디오 존 · 오늘 가동 5존 · 대기 1존</span>
+            </div>
+
+            <div class="ve-svg-wrap desktop-svg" id="fig-office-svg-wrap">
+              <svg
+                class="ve-svg"
+                id="fig-office-svg"
+                viewBox="0 0 1120 404"
+                role="img"
+                aria-labelledby="fig-office-title fig-office-desc"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <title id="fig-office-title">BioForge 6개 스튜디오 존 비주얼 오피스 평면도 및 양방향 관계도</title>
+                <desc id="fig-office-desc">
+                  공동창업자 룸, 0. 총괄 v2 지휘실, 12모듈 탄력 워커 존, 전문 감사관 3종 게이트, 지식연구소(LLM Wiki), 릴스·쇼츠 공장으로 구성된 실제 6개 스튜디오 존의 평면도와 오늘 실제 가동 중인 존만 강조 표시한 관계도입니다.
+                </desc>
+                <defs>
+                  <marker id="ofc-end-vermilion" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                    <path d="M0 1 L8 5 L0 9 Z" fill="#E5392D" />
+                  </marker>
+                  <marker id="ofc-start-vermilion" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                    <path d="M10 1 L2 5 L10 9 Z" fill="#E5392D" />
+                  </marker>
+                  <marker id="ofc-end-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                    <path d="M0 1 L8 5 L0 9 Z" fill="#14151A" />
+                  </marker>
+                  <marker id="ofc-start-ink" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                    <path d="M10 1 L2 5 L10 9 Z" fill="#14151A" />
+                  </marker>
+                  <marker id="ofc-end-cobalt" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                    <path d="M0 1 L8 5 L0 9 Z" fill="#1D4ED8" />
+                  </marker>
+                  <marker id="ofc-start-cobalt" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                    <path d="M10 1 L2 5 L10 9 Z" fill="#1D4ED8" />
+                  </marker>
+                  <marker id="ofc-end-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                    <path d="M0 1 L8 5 L0 9 Z" fill="#8A8478" />
+                  </marker>
+                  <marker id="ofc-start-muted" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                    <path d="M10 1 L2 5 L10 9 Z" fill="#8A8478" />
+                  </marker>
+                </defs>
+
+                <!-- Architectural Floorplan Perimeter -->
+                <rect x="12" y="10" width="1096" height="384" rx="4" fill="#F5F3EE" stroke="#C5BFB2" stroke-width="1.5" />
+                <!-- Corridor Grid Lines (Subtle Architectural Floorplan Rules) -->
+                <line x1="12" y1="204" x2="1108" y2="204" stroke="#DDD8CE" stroke-width="1" stroke-dasharray="6 4" />
+                <text x="26" y="28" fill="#545764" font-family="JetBrains Mono, Pretendard Variable, sans-serif" font-size="10.5" font-weight="700">FLOOR A · 지휘 · 개발 · 감사 메인 플로어</text>
+                <text x="26" y="222" fill="#545764" font-family="JetBrains Mono, Pretendard Variable, sans-serif" font-size="10.5" font-weight="700">FLOOR B · 지식 축적 · 릴스 시사 스튜디오</text>
+
+                <!-- ZONE 1: 공동창업자 룸 (ACTIVE TODAY) -->
+                <g class="office-zone is-active" data-zone-id="cofounders" tabindex="0" role="button" aria-label="공동창업자 룸 — 오늘 가동 중">
+                  <rect x="24" y="38" width="232" height="148" rx="4" fill="#FAF8F4" stroke="#1D4ED8" stroke-width="2" />
+                  <rect x="24" y="38" width="232" height="5" rx="1" fill="#1D4ED8" />
+                  <!-- Architectural Desk Shapes -->
+                  <rect x="36" y="144" width="96" height="30" rx="2" fill="#EEF3FC" stroke="#B9CCF2" stroke-width="1" />
+                  <text x="84" y="163" text-anchor="middle" fill="#1D4ED8" font-family="Pretendard Variable, sans-serif" font-size="10.5" font-weight="700">임정혁 CEO</text>
+                  <rect x="144" y="144" width="100" height="30" rx="2" fill="#EEF3FC" stroke="#B9CCF2" stroke-width="1" />
+                  <text x="194" y="163" text-anchor="middle" fill="#1D4ED8" font-family="Pretendard Variable, sans-serif" font-size="10.5" font-weight="700">우정원 리드</text>
+                  <!-- Active LED + Tag -->
+                  <circle cx="40" cy="60" r="4.5" fill="#16A34A" />
+                  <text x="51" y="64" fill="#15803D" font-family="JetBrains Mono, Pretendard Variable, sans-serif" font-size="10.5" font-weight="700">ACTIVE · 01</text>
+                  <text x="244" y="64" text-anchor="end" fill="#1D4ED8" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">CO-FOUNDERS</text>
+                  <text x="36" y="92" fill="#14151A" font-family="Space Grotesk, Pretendard Variable, sans-serif" font-size="15.5" font-weight="700">공동창업자 룸</text>
+                  <text x="36" y="114" fill="#545764" font-family="Pretendard Variable, sans-serif" font-size="12">제품·아키텍처 방향 승인</text>
+                  <text x="36" y="132" fill="#545764" font-family="Pretendard Variable, sans-serif" font-size="12">3D 캐릭터·셀·모션 v4 제작</text>
+                </g>
+
+                <!-- Edge 1 <-> 2 -->
+                <line x1="260" y1="112" x2="294" y2="112" stroke="#E5392D" stroke-width="2" marker-start="url(#ofc-start-vermilion)" marker-end="url(#ofc-end-vermilion)" />
+
+                <!-- ZONE 2: 0. 총괄 v2 지휘실 (ACTIVE TODAY - Focal Vermilion) -->
+                <g class="office-zone is-active" data-zone-id="director" tabindex="0" role="button" aria-label="0. 총괄 v2 지휘실 — 오늘 가동 중">
+                  <rect x="298" y="38" width="234" height="148" rx="4" fill="#FFF6F5" stroke="#E5392D" stroke-width="2" />
+                  <rect x="298" y="38" width="234" height="5" rx="1" fill="#E5392D" />
+                  <!-- Command Console Shape -->
+                  <rect x="310" y="144" width="210" height="30" rx="2" fill="#FAF8F4" stroke="#E5392D" stroke-width="1" />
+                  <text x="415" y="163" text-anchor="middle" fill="#E5392D" font-family="JetBrains Mono, Pretendard Variable, sans-serif" font-size="10.5" font-weight="700">15M/일 가드 · 0토큰 대기 콘솔</text>
+                  <circle cx="314" cy="60" r="4.5" fill="#E5392D" />
+                  <text x="325" y="64" fill="#E5392D" font-family="JetBrains Mono, Pretendard Variable, sans-serif" font-size="10.5" font-weight="700">ACTIVE · 02</text>
+                  <text x="520" y="64" text-anchor="end" fill="#545764" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">NEON XHIGH</text>
+                  <text x="310" y="92" fill="#14151A" font-family="Space Grotesk, Pretendard Variable, sans-serif" font-size="15.5" font-weight="700">0. 총괄 v2 지휘실</text>
+                  <text x="310" y="114" fill="#545764" font-family="Pretendard Variable, sans-serif" font-size="12">비서 + 총괄 통합 오케스트레이션</text>
+                  <text x="310" y="132" fill="#545764" font-family="Pretendard Variable, sans-serif" font-size="12">배타 소유 분배 · 일일 2회 납품</text>
+                </g>
+
+                <!-- Edge 2 <-> 3 -->
+                <line x1="536" y1="112" x2="570" y2="112" stroke="#14151A" stroke-width="2" marker-start="url(#ofc-start-ink)" marker-end="url(#ofc-end-ink)" />
+
+                <!-- ZONE 3: 12모듈 탄력 워커 존 (ACTIVE TODAY) -->
+                <g class="office-zone is-active" data-zone-id="workers" tabindex="0" role="button" aria-label="12모듈 탄력 워커 존 — 오늘 가동 중">
+                  <rect x="574" y="38" width="246" height="148" rx="4" fill="#FAF8F4" stroke="#16A34A" stroke-width="2" />
+                  <rect x="574" y="38" width="246" height="5" rx="1" fill="#16A34A" />
+                  <!-- Active Pod Mini-Desks -->
+                  <rect x="586" y="144" width="68" height="30" rx="2" fill="#EDF9F0" stroke="#16A34A" stroke-width="1" />
+                  <text x="620" y="163" text-anchor="middle" fill="#15803D" font-family="Pretendard Variable, sans-serif" font-size="10.5" font-weight="700">전투·X-Ray</text>
+                  <rect x="662" y="144" width="70" height="30" rx="2" fill="#EDF9F0" stroke="#16A34A" stroke-width="1" />
+                  <text x="697" y="163" text-anchor="middle" fill="#15803D" font-family="Pretendard Variable, sans-serif" font-size="10.5" font-weight="700">CC0 오디오</text>
+                  <rect x="740" y="144" width="68" height="30" rx="2" fill="#EDF9F0" stroke="#16A34A" stroke-width="1" />
+                  <text x="774" y="163" text-anchor="middle" fill="#15803D" font-family="Pretendard Variable, sans-serif" font-size="10.5" font-weight="700">웹·3초클립</text>
+                  <circle cx="590" cy="60" r="4.5" fill="#16A34A" />
+                  <text x="601" y="64" fill="#15803D" font-family="JetBrains Mono, Pretendard Variable, sans-serif" font-size="10.5" font-weight="700">ACTIVE · 03</text>
+                  <text x="808" y="64" text-anchor="end" fill="#545764" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">PARALLEL SWARM</text>
+                  <text x="586" y="92" fill="#14151A" font-family="Space Grotesk, Pretendard Variable, sans-serif" font-size="15.5" font-weight="700">12모듈 탄력 워커 존</text>
+                  <text x="586" y="114" fill="#545764" font-family="Pretendard Variable, sans-serif" font-size="12">전투 · 모션 · VFX · 3D · UI · 사운드</text>
+                  <text x="586" y="132" fill="#545764" font-family="Pretendard Variable, sans-serif" font-size="12">작업량 따라 탄력 병렬 가동</text>
+                </g>
+
+                <!-- Edge 3 <-> 4 (Muted/Standby Gate until Audit runs) -->
+                <line x1="824" y1="112" x2="858" y2="112" stroke="#8A8478" stroke-width="1.75" stroke-dasharray="4 3" marker-start="url(#ofc-start-muted)" marker-end="url(#ofc-end-muted)" />
+
+                <!-- ZONE 4: 전문 감사관 3종 게이트 (STANDBY — Calm Neutral Until Audit Pass) -->
+                <g class="office-zone is-standby" data-zone-id="auditors" tabindex="0" role="button" aria-label="전문 감사관 3종 게이트 — 검수 대기 중">
+                  <rect x="862" y="38" width="234" height="148" rx="4" fill="#EFECE5" stroke="#B5AFA2" stroke-width="1.5" stroke-dasharray="5 3" />
+                  <rect x="862" y="38" width="234" height="4" rx="1" fill="#8A8478" />
+                  <!-- 3 Gate Checkpoints -->
+                  <rect x="874" y="144" width="66" height="30" rx="2" fill="#FAF8F4" stroke="#C5BFB2" stroke-width="1" />
+                  <text x="907" y="163" text-anchor="middle" fill="#545764" font-family="JetBrains Mono, sans-serif" font-size="10" font-weight="700">3D아트</text>
+                  <rect x="946" y="144" width="66" height="30" rx="2" fill="#FAF8F4" stroke="#C5BFB2" stroke-width="1" />
+                  <text x="979" y="163" text-anchor="middle" fill="#545764" font-family="JetBrains Mono, sans-serif" font-size="10" font-weight="700">전투X-Ray</text>
+                  <rect x="1018" y="144" width="66" height="30" rx="2" fill="#FAF8F4" stroke="#C5BFB2" stroke-width="1" />
+                  <text x="1051" y="163" text-anchor="middle" fill="#545764" font-family="JetBrains Mono, sans-serif" font-size="10" font-weight="700">웹UX</text>
+                  <circle cx="878" cy="60" r="4" fill="#9B9589" />
+                  <text x="889" y="64" fill="#545764" font-family="JetBrains Mono, Pretendard Variable, sans-serif" font-size="10.5" font-weight="700">STANDBY · 04</text>
+                  <text x="1084" y="64" text-anchor="end" fill="#545764" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">코드 수정 0%</text>
+                  <text x="874" y="92" fill="#14151A" font-family="Space Grotesk, Pretendard Variable, sans-serif" font-size="15" font-weight="700">전문 감사관 3종 게이트</text>
+                  <text x="874" y="114" fill="#545764" font-family="Pretendard Variable, sans-serif" font-size="12">워커 완료 직후 실물 픽셀·판정 투입</text>
+                  <text x="874" y="132" fill="#545764" font-family="Pretendard Variable, sans-serif" font-size="12">자가승인 차단 · 미통과 시 배포 보류</text>
+                </g>
+
+                <!-- Vertical Corridor Links Floor A <-> Floor B -->
+                <line x1="415" y1="190" x2="415" y2="230" stroke="#1D4ED8" stroke-width="1.75" marker-start="url(#ofc-start-cobalt)" marker-end="url(#ofc-end-cobalt)" />
+                <line x1="697" y1="190" x2="697" y2="230" stroke="#E5392D" stroke-width="1.75" marker-start="url(#ofc-start-vermilion)" marker-end="url(#ofc-end-vermilion)" />
+
+                <!-- ZONE 5: 지식연구소 (LLM Wiki) (ACTIVE TODAY) -->
+                <g class="office-zone is-active" data-zone-id="wiki" tabindex="0" role="button" aria-label="지식연구소 LLM Wiki — 오늘 가동 중">
+                  <rect x="24" y="234" width="522" height="146" rx="4" fill="#F0F5FF" stroke="#1D4ED8" stroke-width="2" />
+                  <rect x="24" y="234" width="522" height="5" rx="1" fill="#1D4ED8" />
+                  <circle cx="40" cy="256" r="4.5" fill="#16A34A" />
+                  <text x="51" y="260" fill="#15803D" font-family="JetBrains Mono, Pretendard Variable, sans-serif" font-size="10.5" font-weight="700">ACTIVE · 05</text>
+                  <text x="534" y="260" text-anchor="end" fill="#1D4ED8" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">KARPATHY LLM WIKI</text>
+                  <text x="36" y="288" fill="#14151A" font-family="Space Grotesk, Pretendard Variable, sans-serif" font-size="16" font-weight="700">지식연구소 (LLM Wiki)</text>
+                  <text x="36" y="311" fill="#545764" font-family="Pretendard Variable, sans-serif" font-size="12.5">Ch.00~10 교과서 · RFC-001~004 설계 근거 · 무료 CC0/MIT 에셋 소싱 브릿지</text>
+                  <rect x="36" y="330" width="154" height="34" rx="2" fill="#FAF8F4" stroke="#B9CCF2" stroke-width="1" />
+                  <text x="113" y="351" text-anchor="middle" fill="#1D4ED8" font-family="JetBrains Mono, sans-serif" font-size="11" font-weight="700">Ch.00~10 · 41+편</text>
+                  <rect x="200" y="330" width="164" height="34" rx="2" fill="#FAF8F4" stroke="#B9CCF2" stroke-width="1" />
+                  <text x="282" y="351" text-anchor="middle" fill="#1D4ED8" font-family="Pretendard Variable, sans-serif" font-size="11" font-weight="700">RFC 브릿지 · 린트</text>
+                  <rect x="374" y="330" width="158" height="34" rx="2" fill="#FAF8F4" stroke="#B9CCF2" stroke-width="1" />
+                  <text x="453" y="351" text-anchor="middle" fill="#1D4ED8" font-family="Pretendard Variable, sans-serif" font-size="11" font-weight="700">CC0 에셋 소싱</text>
+                </g>
+
+                <!-- Horizontal Link Zone 5 <-> Zone 6 -->
+                <line x1="550" y1="307" x2="570" y2="307" stroke="#14151A" stroke-width="1.75" marker-start="url(#ofc-start-ink)" marker-end="url(#ofc-end-ink)" />
+
+                <!-- ZONE 6: 릴스·쇼츠 공장 (ACTIVE TODAY) -->
+                <g class="office-zone is-active" data-zone-id="reels" tabindex="0" role="button" aria-label="릴스·쇼츠 공장 — 오늘 가동 중">
+                  <rect x="574" y="234" width="522" height="146" rx="4" fill="#FFF6F5" stroke="#E5392D" stroke-width="2" />
+                  <rect x="574" y="234" width="522" height="5" rx="1" fill="#E5392D" />
+                  <circle cx="590" cy="256" r="4.5" fill="#E5392D" />
+                  <text x="601" y="260" fill="#E5392D" font-family="JetBrains Mono, Pretendard Variable, sans-serif" font-size="10.5" font-weight="700">ACTIVE · 06</text>
+                  <text x="1084" y="260" text-anchor="end" fill="#E5392D" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">자동 업로드 OFF</text>
+                  <text x="586" y="288" fill="#14151A" font-family="Space Grotesk, Pretendard Variable, sans-serif" font-size="16" font-weight="700">릴스·쇼츠 공장</text>
+                  <text x="586" y="311" fill="#545764" font-family="Pretendard Variable, sans-serif" font-size="12.5">9:16 30초 세로 홍보 영상 자동 합성 · 대표님 폰 텔레그램 시사 전용</text>
+                  <rect x="586" y="330" width="166" height="34" rx="2" fill="#FAF8F4" stroke="#E5392D" stroke-width="1" />
+                  <text x="669" y="351" text-anchor="middle" fill="#E5392D" font-family="JetBrains Mono, sans-serif" font-size="11" font-weight="700">파일럿 #01 완성 · 시사</text>
+                  <rect x="762" y="330" width="156" height="34" rx="2" fill="#FAF8F4" stroke="#C5BFB2" stroke-width="1" />
+                  <text x="840" y="351" text-anchor="middle" fill="#14151A" font-family="JetBrains Mono, sans-serif" font-size="11" font-weight="700">1080×1920 · 30s</text>
+                  <rect x="928" y="330" width="156" height="34" rx="2" fill="#FAF8F4" stroke="#C5BFB2" stroke-width="1" />
+                  <text x="1006" y="351" text-anchor="middle" fill="#14151A" font-family="Pretendard Variable, sans-serif" font-size="11" font-weight="700">폰 시사 전용</text>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Mobile 6-Zone Stacked Floorplan (<= 720px, all labels >= 12px) -->
+            <div class="mobile-visual" id="fig-office-mobile" aria-label="6개 스튜디오 존 모바일 요약">
+              <div class="mflow-stack">
+                <div class="mflow-node is-cobalt">
+                  <div class="mflow-kicker mono">● ACTIVE · 01 · CO-FOUNDERS</div>
+                  <div class="mflow-title">공동창업자 룸</div>
+                  <div class="mflow-sub">임정혁 CEO (제품·아키텍처) · 우정원 리드 (3D 캐릭터·셀·모션 v4)</div>
+                </div>
+                <div class="mflow-node is-vermilion">
+                  <div class="mflow-kicker mono">● ACTIVE · 02 · NEON XHIGH</div>
+                  <div class="mflow-title">0. 총괄 v2 지휘실</div>
+                  <div class="mflow-sub">비서+총괄 통합 · 15M/일 토큰 가드레일 · 0토큰 대기</div>
+                </div>
+                <div class="mflow-node is-emerald">
+                  <div class="mflow-kicker mono">● ACTIVE · 03 · PARALLEL SWARM</div>
+                  <div class="mflow-title">12모듈 탄력 워커 존</div>
+                  <div class="mflow-sub">전투 · 모션 · VFX · 3D · UI · 사운드 병렬 가동</div>
+                </div>
+                <div class="mflow-node is-isolated">
+                  <div class="mflow-kicker mono">○ STANDBY · 04 · 코드 수정 0%</div>
+                  <div class="mflow-title">전문 감사관 3종 게이트</div>
+                  <div class="mflow-sub">3D아트 · 전투X-Ray · 웹UX — 워커 완료 시 실물 검수 투입</div>
+                </div>
+                <div class="mflow-node is-cobalt">
+                  <div class="mflow-kicker mono">● ACTIVE · 05 · KARPATHY LLM WIKI</div>
+                  <div class="mflow-title">지식연구소 (LLM Wiki)</div>
+                  <div class="mflow-sub">Ch.00~10 · RFC 브릿지 · 무료 CC0 에셋 소싱</div>
+                </div>
+                <div class="mflow-node is-vermilion">
+                  <div class="mflow-kicker mono">● ACTIVE · 06 · 자동 업로드 OFF</div>
+                  <div class="mflow-title">릴스·쇼츠 공장</div>
+                  <div class="mflow-sub">9:16 30초 세로 홍보 영상 자동 합성 · 폰 시사 전용</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Plain-Korean 2-Line Activity Cards (Non-Developer Friendly) -->
+            <div class="activity-explain-wrap">
+              <div class="activity-explain-head">
+                <span class="activity-explain-kicker mono">TODAY IN PLAIN KOREAN // 지금 무슨 일을 왜 하고 있나요?</span>
+                <span class="ve-fig-meta">어려운 커밋 코드 없이 핵심 작업만 쉬운 한글 2줄로 요약했어요.</span>
+              </div>
+              <div class="activity-cards-grid" id="plain-activity-cards">
+                <article class="activity-card" data-zone-ref="workers">
+                  <div class="activity-card-top">
+                    <span class="activity-dot is-emerald" aria-hidden="true"></span>
+                    <strong class="activity-card-zone">전투·오디오 모듈</strong>
+                    <span class="status-pill is-pass">가동 중</span>
+                  </div>
+                  <p class="activity-card-desc">
+                    주먹·칼·둔기 소리가 다 똑같던 문제를 실제 CC0 녹음 30종으로 교체해 타격감을 살리고 있어요. 99개 공격 판정도 X-Ray 스킬로 허공 타격을 자동 점검 중이에요.
+                  </p>
+                </article>
+
+                <article class="activity-card" data-zone-ref="director">
+                  <div class="activity-card-top">
+                    <span class="activity-dot is-vermilion" aria-hidden="true"></span>
+                    <strong class="activity-card-zone">웹 관제판 · 3초 클립</strong>
+                    <span class="status-pill is-vermilion">가동 중</span>
+                  </div>
+                  <p class="activity-card-desc">
+                    길게 스크롤하던 관제판을 5개 탭으로 깔끔하게 나누고, Before/After 3초 비교 영상과 1클릭 타격음 청음실을 붙여 클릭 한 번으로 품질을 확인할 수 있게 만들고 있어요.
+                  </p>
+                </article>
+
+                <article class="activity-card" data-zone-ref="reels">
+                  <div class="activity-card-top">
+                    <span class="activity-dot is-cobalt" aria-hidden="true"></span>
+                    <strong class="activity-card-zone">릴스·쇼츠 공장 &amp; 지식연구소</strong>
+                    <span class="status-pill is-cobalt">가동 중</span>
+                  </div>
+                  <p class="activity-card-desc">
+                    30초 세로 홍보 영상 파일럿 1호(&ldquo;허공인데 왜 맞아?&rdquo;)를 자동 업로드 없이 대표님 폰 텔레그램 시사용으로 합성하고, 무료 VFX·음원 소싱 근거를 위키에 축적 중이에요.
+                  </p>
+                </article>
+              </div>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <!-- Section 02: BioForge Tech & Own AI Skills 5-Card Showcase -->
+      <section class="studio-section" id="tech-skills" aria-labelledby="heading-tech-skills">
+        <div class="container">
+          <div class="section-head">
+            <div class="section-title-group">
+              <span class="section-num mono">02</span>
+              <h2 class="section-heading" id="heading-tech-skills">BioForge 보유 기술 &amp; 자체 AI 스킬 (Tech &amp; Skills)</h2>
+            </div>
+            <span class="ve-fig-meta mono">5 CORE CAPABILITIES · PRODUCTION PROVEN</span>
+          </div>
+
+          <div class="tech-skills-grid" aria-label="BioForge 핵심 기술 및 AI 스킬 5종">
+            <article class="skill-card is-vermilion">
+              <div class="skill-card-top">
+                <span class="skill-idx mono">01</span>
+                <span class="status-pill is-vermilion">사내 스킬 1호</span>
+              </div>
+              <h3 class="skill-title">Combat X-Ray</h3>
+              <p class="skill-desc">
+                99개 공격 판정을 AI 비용 0원으로 전수 스캔하고, 유령 타격 순간만 직각 X-Ray로 투시 촬영해요.
+              </p>
+            </article>
+
+            <article class="skill-card is-emerald">
+              <div class="skill-card-top">
+                <span class="skill-idx mono">02</span>
+                <span class="status-pill is-pass">−58.5%</span>
+              </div>
+              <h3 class="skill-title">Godot VRAM Diet</h3>
+              <p class="skill-desc">
+                파일 고유번호(UID) 파손 0건으로 79장 4K 텍스처를 BC7/BC5 외과 압축해 2초 멈칫을 해소했어요 (1,184→493MB).
+              </p>
+            </article>
+
+            <article class="skill-card is-ink">
+              <div class="skill-card-top">
+                <span class="skill-idx mono">03</span>
+                <span class="status-pill is-hold">충돌 0%</span>
+              </div>
+              <h3 class="skill-title">12모듈 병렬 스웜 &amp; 100줄 ACI</h3>
+              <p class="skill-desc">
+                거대 스크립트를 독립 모듈로 쪼개고 필요한 100줄만 열람해 다중 AI 작업 충돌 0%를 유지해요.
+              </p>
+            </article>
+
+            <article class="skill-card is-cobalt">
+              <div class="skill-card-top">
+                <span class="skill-idx mono">04</span>
+                <span class="status-pill is-cobalt">3/3 PASS</span>
+              </div>
+              <h3 class="skill-title">3-Driver GPU 호환 게이트</h3>
+              <p class="skill-desc">
+                Vulkan · D3D12 · OpenGL3 3종 드라이버 실부팅 검증으로 내장그래픽 노트북 튕김을 원천 차단해요.
+              </p>
+            </article>
+
+            <article class="skill-card is-emerald">
+              <div class="skill-card-top">
+                <span class="skill-idx mono">05</span>
+                <span class="status-pill is-pass">41+편 · 수정 0%</span>
+              </div>
+              <h3 class="skill-title">Karpathy LLM Wiki &amp; 독립 감사관</h3>
+              <p class="skill-desc">
+                41+편 지식 위키·RFC로 노하우를 축적하고, 코드 수정권 없는 감사관 3종 통과 시에만 배포해요.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 03: Live GitHub Branch -> main -> Release -> gh-pages Flow -->
+      <section class="studio-section" id="github-flow" aria-labelledby="heading-github-flow">
+        <div class="container">
+          <div class="section-head">
+            <div class="section-title-group">
+              <span class="section-num mono">03</span>
+              <h2 class="section-heading" id="heading-github-flow">실시간 GitHub 브랜치 · 릴리즈 · 배포 흐름도</h2>
+            </div>
+            <a
+              class="section-link mono"
+              href="https://github.com/emped-team/emped"
+              target="_blank"
+              rel="noopener"
+            >
+              emped-team/emped ↗
+            </a>
+          </div>
+
+          <figure class="ve-figure">
+            <div class="ve-figure-bar">
+              <span class="ve-fig-id mono">FIG. 02 // 실시간 GitHub 브랜치 → main → Release · gh-pages</span>
+              <span class="ve-fig-meta mono" id="fig1-meta">HEAD main @ 871e878 · v1.2.1-preview</span>
+            </div>
+
+            <div class="ve-svg-wrap desktop-svg" id="fig1-svg-wrap">
+              <svg
+                class="ve-svg"
+                id="fig1-svg"
+                viewBox="0 0 1120 230"
+                role="img"
+                aria-labelledby="fig1-title fig1-desc"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <title id="fig1-title">실시간 GitHub 브랜치·릴리즈·배포 흐름도</title>
+                <desc id="fig1-desc">
+                  정원 브랜치(충돌 제로 보호)와 antigravity 12모듈 병렬 작업 브랜치가 main QA 30/30 및 감사관 PASS 게이트를 거쳐 GitHub Release HeroCraft-win64.zip과 gh-pages 5탭 포털로 배포됩니다.
+                </desc>
+                <text x="560" y="120" text-anchor="middle" fill="#545764" font-family="JetBrains Mono, Pretendard Variable, sans-serif" font-size="13">GitHub 스냅샷 로딩 중…</text>
+              </svg>
+            </div>
+
+            <!-- Mobile Vertical GitHub Pipeline Equivalent (<= 720px) -->
+            <div class="mobile-visual" id="fig1-mobile" aria-label="GitHub 브랜치 및 배포 흐름 모바일 요약"></div>
+
+            <figcaption>
+              정원 브랜치(충돌 제로 보호)와 antigravity/* 병렬 브랜치가 main QA 30/30·감사관 PASS 게이트를 거쳐 PC 릴리즈와 5탭 포털로 배포됩니다.
+            </figcaption>
+          </figure>
+
+          <!-- Compact Folded Raw Commit & Idea Inbox Drawers -->
+          <div class="fold-stack">
+            <details class="ve-fold" id="git-details-drawer">
+              <summary>최근 커밋 로그 · 추적 브랜치 · HANDOFF 상세 펼치기</summary>
+              <div class="ve-fold-body">
+                <h3 class="drawer-subhead mono">최근 커밋 로그 (main)</h3>
+                <div class="table-scroll">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>SHA</th>
+                        <th>시각 (KST)</th>
+                        <th>작성자</th>
+                        <th>커밋 내용</th>
+                      </tr>
+                    </thead>
+                    <tbody id="commits-tbody">
+                      <tr>
+                        <td><a class="sha-link" href="https://github.com/emped-team/emped/commit/871e878" target="_blank" rel="noopener">871e878</a></td>
+                        <td class="mono">12-06 13:47</td>
+                        <td>임정혁</td>
+                        <td>live snapshot JSON 정화 및 최신화</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <h3 class="drawer-subhead mono">추적 브랜치 목록</h3>
+                <div class="table-scroll">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>브랜치</th>
+                        <th>역할</th>
+                        <th>SHA</th>
+                        <th class="num">Ahead / Behind</th>
+                      </tr>
+                    </thead>
+                    <tbody id="branches-tbody">
+                      <tr>
+                        <td class="mono">main</td>
+                        <td>배포 기준 (Stable Main)</td>
+                        <td class="mono">871e878</td>
+                        <td class="num">0 / 0</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <h3 class="drawer-subhead mono">최근 HANDOFF 인수인계 로그</h3>
+                <ul class="handoff-list" id="handoff-list">
+                  <li class="handoff-item">
+                    <div class="handoff-time mono">2026-12-06 13:45 · main 5961fec</div>
+                    <p class="handoff-text">v1.2.1 Vulkan 기본 전환, 79장 BC7 VRAM −58.5% 최적화, 전체 QA 30/30 PASS.</p>
+                  </li>
+                </ul>
+              </div>
+            </details>
+
+            <details class="ve-fold" id="idea-inbox-drawer">
+              <summary>공동창업자 아이디어 제출함 열기 (POST /api/ideas)</summary>
+              <div class="ve-fold-body">
+                <div class="inbox-box">
+                  <div class="inbox-status-bar">
+                    <span class="mono" id="inbox-sync-status">연결 확인 대기 (열면 자동 동기화)</span>
+                    <button type="button" class="btn-secondary mono" id="inbox-refresh-btn">새로고침</button>
+                  </div>
+                  <form class="inbox-form" id="idea-inbox-form">
+                    <div class="chip-row" id="inbox-author-chips" role="group" aria-label="작성자 선택">
+                      <button type="button" class="chip-btn is-selected" data-author="우정원">우정원</button>
+                      <button type="button" class="chip-btn" data-author="임정혁">임정혁</button>
+                      <button type="button" class="chip-btn" data-author="테스터">테스터</button>
+                    </div>
+                    <input
+                      class="field-input"
+                      id="idea-author-input"
+                      type="text"
+                      maxlength="32"
+                      value="우정원"
+                      placeholder="작성자 이름"
+                      aria-label="작성자 이름"
+                    />
+                    <div class="chip-row" id="inbox-category-chips" role="group" aria-label="분류 선택">
+                      <button type="button" class="chip-btn is-selected" data-category="밸런스">밸런스</button>
+                      <button type="button" class="chip-btn" data-category="아트·모션">아트·모션</button>
+                      <button type="button" class="chip-btn" data-category="UI·UX">UI·UX</button>
+                      <button type="button" class="chip-btn" data-category="아이디어">아이디어</button>
+                    </div>
+                    <textarea
+                      class="field-textarea"
+                      id="idea-text-input"
+                      maxlength="2000"
+                      placeholder="전투 손맛, 3D 외형, 밸런스 개선 메모를 남겨주세요 (Ctrl+Enter 전송)"
+                      aria-label="아이디어 내용"
+                    ></textarea>
+                    <div class="inbox-actions">
+                      <span class="inbox-feedback" id="idea-form-feedback" aria-live="polite"></span>
+                      <button type="submit" class="btn-submit" id="idea-submit-btn">아이디어 전송</button>
+                    </div>
+                  </form>
+                  <ul class="idea-list" id="idea-list" aria-label="최근 접수된 아이디어"></ul>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Compact 1-Row Footer -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <strong>BioForge × HeroCraft</strong>
+          <span class="mono">Windows PC Native (Godot 4.7 Forward+)</span>
+        </div>
+        <nav class="footer-links" aria-label="푸터 링크">
+          <a href="../../">게임 소개</a>
+          <a href="../modules/">모듈 · 쇼케이스</a>
+          <a href="../telemetry/">토큰 · 시간 관제</a>
+          <a href="../telemetry/#deliveries">납품 캘린더</a>
+          <a href="../../learning/wiki/">지식연구소</a>
+          <a href="../../blog/">개발 블로그</a>
+          <a href="https://github.com/emped-team/emped/releases/latest" target="_blank" rel="noopener">GitHub Releases ↗</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="../studio.js" defer></script>
+  </body>
+</html>

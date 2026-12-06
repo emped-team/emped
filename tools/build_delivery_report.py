@@ -181,6 +181,36 @@ EDITORIAL_SLIDE_CSS = """
         .slide-inner > *:nth-child(3) { animation-delay: 90ms; }
         .slide-inner > *:nth-child(4) { animation-delay: 135ms; }
       }
+      .cover-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        gap: 22px;
+        align-items: center;
+      }
+      .cover-copy-col {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        min-width: 0;
+      }
+      .cover-clip-card {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+      }
+      .cover-clip-caption {
+        margin: 0;
+        font-size: 11.5px;
+        line-height: 1.45;
+        color: var(--ink-soft);
+      }
+      @media (max-width: 860px) {
+        .cover-layout {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 16px;
+        }
+      }
       @media (prefers-reduced-motion: reduce) {
         .slide-inner > * { animation: none; }
         .deck-back-link, .btn-primary, .btn-outline, .deck-step-btn, .deck-dot { transition: none; }
@@ -211,14 +241,24 @@ def check_no_pii(raw_text: str, source_path: Path) -> None:
         raise ValueError(f"보안 차단: {source_path}에 비밀 환경변수 패턴이 포함되어 있습니다.")
 
 
-def render_video_pane(media_stem: str, label: str, is_after: bool = False) -> str:
+DEFAULT_HERO_CLIP_MP4 = "../../assets/clips/v4_hero_gameplay_3s.mp4"
+DEFAULT_HERO_CLIP_POSTER = "../../assets/clips/v4_hero_gameplay_3s.jpg"
+
+
+def render_video_pane(
+    media_stem: str,
+    label: str,
+    is_after: bool = False,
+    mp4_url: str | None = None,
+    poster_url: str | None = None,
+) -> str:
     cls = "video-pane-label mono is-after" if is_after else "video-pane-label mono"
-    mp4 = f"./media/{esc(media_stem)}.mp4"
-    poster = f"./media/{esc(media_stem)}.jpg"
+    mp4 = esc(mp4_url) if mp4_url else f"./media/{esc(media_stem)}.mp4"
+    poster = esc(poster_url) if poster_url else f"./media/{esc(media_stem)}.jpg"
     return (
         f'<div class="video-pane">'
         f'<span class="{cls}">{esc(label)}</span>'
-        f'<video muted loop playsinline preload="metadata" poster="{poster}">'
+        f'<video autoplay muted loop playsinline preload="metadata" poster="{poster}">'
         f'<source src="{mp4}" type="video/mp4" />'
         f"</video>"
         f'<div class="video-placeholder mono" hidden>'
@@ -227,6 +267,30 @@ def render_video_pane(media_stem: str, label: str, is_after: bool = False) -> st
         f"</div>"
         f"</div>"
     )
+
+
+def render_hero_clip_pane(hero_clip_cfg: Any) -> str:
+    if hero_clip_cfg is False:
+        return ""
+    mp4_url = DEFAULT_HERO_CLIP_MP4
+    poster_url = DEFAULT_HERO_CLIP_POSTER
+    label = "3S LIVE PLAY · VULKAN FORWARD+"
+    caption = "HeroCraft v4 실플레이 3초 자동재생 루프 (Vulkan Forward+)"
+    if isinstance(hero_clip_cfg, dict):
+        if hero_clip_cfg.get("enabled") is False:
+            return ""
+        mp4_url = str(hero_clip_cfg.get("src") or mp4_url).strip()
+        poster_url = str(hero_clip_cfg.get("poster") or poster_url).strip()
+        label = str(hero_clip_cfg.get("label") or label).strip()
+        caption = str(hero_clip_cfg.get("caption") or caption).strip()
+    elif isinstance(hero_clip_cfg, str) and hero_clip_cfg.strip():
+        mp4_url = hero_clip_cfg.strip()
+        if mp4_url.endswith(".mp4"):
+            poster_url = mp4_url[:-4] + ".jpg"
+    stem = Path(mp4_url).stem or "v4_hero_gameplay_3s"
+    pane_html = render_video_pane(stem, label, True, mp4_url=mp4_url, poster_url=poster_url)
+    cap_html = f'<p class="cover-clip-caption mono">{esc(caption)}</p>' if caption else ""
+    return f'<div class="cover-clip-card">{pane_html}{cap_html}</div>'
 
 
 def render_changes_slide(changes: List[Dict[str, Any]]) -> str:
@@ -330,10 +394,11 @@ def render_report_html(report: Dict[str, Any]) -> str:
     win_download_url = str(
         report.get(
             "windows_download_url",
-            "https://github.com/emped-team/emped/releases/download/preview-win64/HeroCraft-win64.zip",
+            "https://github.com/emped-team/emped/releases/latest/download/HeroCraft-win64.zip",
         )
     )
     play_url = str(report.get("play_url", "https://emped-team.github.io/emped/preview/"))
+    hero_clip_html = render_hero_clip_pane(report.get("hero_clip_3s"))
     cover_cta_html = (
         f'<div class="cta-row" style="margin-top:14px;">'
         f'<a class="btn-primary" href="{esc(win_download_url)}" target="_blank" rel="noopener">Windows PC 다운로드 (HeroCraft.exe · Forward+) ↓</a>'
@@ -406,8 +471,13 @@ def render_report_html(report: Dict[str, Any]) -> str:
               <span class="cover-id mono">HEROCRAFT DELIVERY #{esc(rid)} · {esc(date_str)} {esc(slot)} KST</span>
               <span class="verdict-badge {st_cls} mono"><i class="led {st_cls}"></i>{st_label}</span>
             </div>
-            <h1 class="cover-title">{esc(title)}</h1>
-            <p class="cover-summary">{esc(summary)}</p>
+            <div class="{'cover-layout' if hero_clip_html else 'cover-copy-col'}">
+              <div class="cover-copy-col">
+                <h1 class="cover-title">{esc(title)}</h1>
+                <p class="cover-summary">{esc(summary)}</p>
+              </div>
+              {hero_clip_html}
+            </div>
             <div class="cover-meta-row mono">
               <span class="meta-chip">STUDIO BioForge</span>
               <span class="meta-chip">COMMIT {esc(commit_sha)}</span>
@@ -494,6 +564,34 @@ def render_report_html(report: Dict[str, Any]) -> str:
     </footer>
 
     <script src="../report.js"></script>
+    <script>
+      (() => {{
+        const mq = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+        if (!mq) return;
+        const applyReducedMotion = () => {{
+          document.querySelectorAll('.video-pane video').forEach((v) => {{
+            if (mq.matches) {{
+              v.removeAttribute('autoplay');
+              v.controls = true;
+              try {{ v.pause(); }} catch (_) {{}}
+            }}
+          }});
+        }};
+        document.querySelectorAll('.video-pane video').forEach((v) => {{
+          v.addEventListener('pointerdown', () => {{ v.dataset.userPlayed = '1'; }});
+          v.addEventListener('keydown', () => {{ v.dataset.userPlayed = '1'; }});
+          v.addEventListener('play', () => {{
+            if (mq.matches && v.dataset.userPlayed !== '1') {{
+              try {{ v.pause(); }} catch (_) {{}}
+            }}
+          }});
+        }});
+        applyReducedMotion();
+        if (typeof mq.addEventListener === 'function') {{
+          mq.addEventListener('change', applyReducedMotion);
+        }}
+      }})();
+    </script>
   </body>
 </html>
 """

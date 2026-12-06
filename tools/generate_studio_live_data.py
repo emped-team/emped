@@ -914,6 +914,28 @@ def build_roadmap_snapshot(now_iso: str) -> dict[str, Any]:
                 "detail": "날렵이 C2→CX 파생과 뚱이 VXC·X1·XH 전이 구간에서 포즈 연결 끊김·스냅이 발생하는 현상.",
                 "paths": ["scripts/jungwon_combo_profile.gd", "scripts/rig/combat_motion_choreographer.gd"],
             },
+            {
+                "id": "P1-05",
+                "priority": "P1",
+                "status": "open",
+                "status_label": "OPEN · AUTONOMOUS",
+                "source": "지식연구소 RFC-006",
+                "module": "VFX · 3D아바타 · 쇼케이스",
+                "title": "무료 CC0 VFX·모션 팩 파일럿 적용 & 3초 비교 클립",
+                "detail": "지식연구소 무료 에셋 소싱표 기반 CC0 VFX/모션 팩을 실전 기술에 적용하고 3초 Before/After 클립으로 자동 검증.",
+                "paths": ["scripts/vfx_helper.gd", "assets/models/", "site/assets/clips/"],
+            },
+            {
+                "id": "P1-06",
+                "priority": "P1",
+                "status": "done",
+                "status_label": "DONE · CC0 실녹음 30종",
+                "source": "CEO 지시 · 사운드",
+                "module": "사운드 · SFX",
+                "title": "무기·재질별 실녹음 CC0 타격 SFX & 1클릭 청음실",
+                "detail": "합성·돌려막기 0%로 Kenney·OGA CC0 6개 팩 실녹음 30종을 도입하고 sfx_material 라우팅 및 웹 1클릭 청음실 구축 완료.",
+                "paths": ["scripts/sfx_helper.gd", "assets/audio/sfx/combat_cc0/", "site/assets/audio/"],
+            },
         ],
         "decision_timeline": [
             {
@@ -1085,7 +1107,7 @@ def build_module_map_snapshot(now_iso: str) -> dict[str, Any]:
     }
 
 
-WIKI_CHROME_MARKER = "<!-- BIOFORGE-3TAB-WIKI-CHROME -->"
+WIKI_CHROME_MARKER = "<!-- BIOFORGE-5TAB-WIKI-CHROME -->"
 WIKI_FAVICON_TAG = (
     '<link rel="icon" type="image/svg+xml" '
     'href="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\'%3E'
@@ -1095,33 +1117,43 @@ WIKI_FAVICON_TAG = (
     '%3Crect x=\'4\' y=\'17\' width=\'16\' height=\'2.5\' fill=\'%23FAF8F4\'/%3E%3C/svg%3E" />'
 )
 WIKI_CHROME_CSS = """
-  /* BioForge Unified 3-Tab Header Chrome */
+  /* BioForge Unified 5-Tab Header Chrome */
   html, body { overflow-x: clip; }
   body { padding-top: 60px; }
   aside { top: 60px; height: calc(100vh - 60px); }
   .level-bar { top: 68px; }
-  .bf-top-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 200; height: 60px; background: rgba(250,248,244,.97); border-bottom: 1px solid #DDD8CE; backdrop-filter: blur(8px); }
-  .bf-top-inner { max-width: 1320px; height: 100%; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-  .bf-brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: #14151A; font-weight: 800; font-size: 15px; white-space: nowrap; flex-shrink: 0; }
-  .bf-mark { width: 22px; height: 22px; display: inline-flex; flex-direction: column; justify-content: space-between; padding: 4px; background: #14151A; border-radius: 3px; }
+  .bf-top-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 200; height: 60px; background: rgba(250,248,244,.97); border-bottom: 1px solid #DDD8CE; backdrop-filter: blur(8px); font-family: "Pretendard", "Malgun Gothic", -apple-system, sans-serif; }
+  .bf-top-inner { max-width: 1320px; height: 100%; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .bf-brand { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: #14151A; font-weight: 800; font-size: 14.5px; white-space: nowrap; flex-shrink: 0; }
+  .bf-mark { width: 22px; height: 22px; display: inline-flex; flex-direction: column; justify-content: space-between; padding: 4px; background: #14151A; border-radius: 3px; box-sizing: border-box; }
   .bf-mark i { display: block; height: 2.5px; background: #FAF8F4; }
   .bf-mark i:nth-child(2) { width: 65%; background: #E5392D; }
-  .bf-brand-sub { color: #545764; font-weight: 600; font-size: 13px; }
-  .bf-tabs { display: flex; align-items: stretch; gap: 4px; height: 100%; }
-  .bf-tab { display: inline-flex; align-items: center; padding: 0 16px; font-size: 14px; font-weight: 600; color: #545764; text-decoration: none; border-bottom: 2.5px solid transparent; white-space: nowrap; transition: color .14s ease, border-color .14s ease; }
+  .bf-brand-sub { color: #545764; font-weight: 600; font-size: 12.5px; }
+  .bf-tabs { display: flex; align-items: stretch; gap: 2px; height: 100%; }
+  .bf-tab { display: inline-flex; align-items: center; padding: 0 11px; font-size: 13.5px; font-weight: 600; color: #545764; text-decoration: none; border-bottom: 2.5px solid transparent; white-space: nowrap; transition: color .14s ease, border-color .14s ease; }
   .bf-tab:hover { color: #14151A; }
   .bf-tab[aria-current="page"] { color: #14151A; font-weight: 800; border-bottom-color: #E5392D; }
   .bf-tab:focus-visible, .bf-cta:focus-visible { outline: 2px solid #E5392D; outline-offset: 2px; }
-  .bf-cta { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background: #E5392D; color: #FAF8F4; text-decoration: none; font-size: 13px; font-weight: 700; border-radius: 3px; white-space: nowrap; flex-shrink: 0; }
+  .bf-cta { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; background: #E5392D; color: #FAF8F4; text-decoration: none; font-size: 12.5px; font-weight: 700; border-radius: 3px; white-space: nowrap; flex-shrink: 0; }
   .bf-cta:hover { background: #C82D22; }
-  @media (max-width: 820px) {
-    body { padding-top: 96px; }
+  @media (max-width: 1040px) {
+    .bf-brand-sub { display: none; }
+    .bf-tab { padding: 0 8px; font-size: 12.5px; }
+  }
+  @media (max-width: 860px) {
+    body { padding-top: 136px; }
     aside { position: static; top: auto; height: auto; }
-    .level-bar { top: 96px; }
+    .level-bar { top: 136px; }
     .bf-top-bar { height: auto; }
     .bf-top-inner { flex-wrap: wrap; padding: 8px 12px 0; gap: 6px; }
-    .bf-tabs { order: 3; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid #DDD8CE; height: 44px; }
-    .bf-tab { justify-content: center; padding: 0 4px; font-size: 12.5px; }
+    .bf-tabs { order: 3; width: 100%; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); border-top: 1px solid #DDD8CE; height: auto; gap: 0; }
+    .bf-tab { justify-content: center; text-align: center; min-height: 44px; padding: 6px 4px; font-size: 12px; border-bottom: 2px solid transparent; border-right: 1px solid #DDD8CE; }
+    .bf-tab:nth-child(1) { grid-column: span 3; border-bottom: 1px solid #DDD8CE; }
+    .bf-tab:nth-child(2) { grid-column: span 5; border-bottom: 1px solid #DDD8CE; }
+    .bf-tab:nth-child(3) { grid-column: span 4; border-right: 0; border-bottom: 1px solid #DDD8CE; }
+    .bf-tab:nth-child(4) { grid-column: span 6; }
+    .bf-tab:nth-child(5) { grid-column: span 6; border-right: 0; }
+    .bf-tab[aria-current="page"] { background: rgba(229,57,45,.07); border-bottom: 2.5px solid #E5392D; }
     .bf-cta { padding: 6px 10px; font-size: 12px; }
   }
 """
@@ -1132,20 +1164,22 @@ WIKI_CHROME_HEADER = (
     + '<span class="bf-mark" aria-hidden="true"><i></i><i></i><i></i></span>'
     + '<span>BioForge</span><span class="bf-brand-sub">· HeroCraft</span></a>'
     + '<nav class="bf-tabs" aria-label="주요 탭">'
-    + '<a class="bf-tab" id="bf-tab-game" href="../../">HeroCraft 게임 소개</a>'
-    + '<a class="bf-tab" id="bf-tab-studio" href="../../studio/">Live Studio 관제판</a>'
+    + '<a class="bf-tab" id="bf-tab-game" href="../../">게임 소개</a>'
+    + '<a class="bf-tab" id="bf-tab-org" href="../../studio/org/">회사 · 오피스 &amp; GitHub</a>'
+    + '<a class="bf-tab" id="bf-tab-modules" href="../../studio/modules/">모듈 · 쇼케이스</a>'
+    + '<a class="bf-tab" id="bf-tab-telemetry" href="../../studio/telemetry/">토큰 · 시간 관제</a>'
     + '<a class="bf-tab" id="bf-tab-wiki" href="./" aria-current="page">지식연구소</a>'
     + '</nav>'
     + '<a class="bf-cta" href="https://github.com/emped-team/emped/releases/latest" target="_blank" rel="noopener">PC 다운로드 (.exe) ↓</a>'
     + '</div></header>'
     + '<script>(function(){if(location.pathname.indexOf("/studio/learning/")!==-1){'
-    + 'var g=document.getElementById("bf-tab-game"),h=document.getElementById("bf-wiki-home"),s=document.getElementById("bf-tab-studio");'
-    + 'if(g)g.href="../../../";if(h)h.href="../../../";if(s)s.href="../../";}})();</script>'
+    + 'var m={"bf-wiki-home":"../../../","bf-tab-game":"../../../","bf-tab-org":"../../org/","bf-tab-modules":"../../modules/","bf-tab-telemetry":"../../telemetry/"};'
+    + 'Object.keys(m).forEach(function(k){var el=document.getElementById(k);if(el)el.href=m[k];});}})();</script>'
 )
 
 
 def inject_wiki_3tab_chrome(html_text: str) -> str:
-    """Inject BioForge unified 3-tab top nav bar and inline SVG favicon into synced wiki HTML."""
+    """Inject BioForge unified 5-tab top nav bar and inline SVG favicon into synced wiki HTML."""
     out = STANDALONE_EMPED_RE.sub("HeroCraft", html_text)
     if 'rel="icon"' not in out and "</title>" in out:
         out = out.replace("</title>", "</title>\n" + WIKI_FAVICON_TAG, 1)
@@ -1312,7 +1346,7 @@ def run_self_test() -> int:
                 return 1
         if fname == "roadmap.json":
             p1 = parsed.get("p1_backlog") or []
-            if len(p1) != 4:
+            if len(p1) < 4:
                 print(f"SELF_TEST_FAIL roadmap_p1_backlog_count={len(p1)}")
                 return 1
     wiki_index = SITE_WIKI_DIR / "index.html"
@@ -1324,7 +1358,7 @@ def run_self_test() -> int:
         if STANDALONE_EMPED_RE.search(wiki_raw):
             print("SELF_TEST_FAIL wiki_retired_brand_leak")
             return 1
-    print(f"STUDIO_LIVE_DATA_SELF_TEST_PASS files={len(expected_files)} domains=12 p1_backlog=4 pii=0")
+    print(f"STUDIO_LIVE_DATA_SELF_TEST_PASS files={len(expected_files)} domains=12 p1_backlog=ok pii=0")
     return 0
 
 
