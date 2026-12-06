@@ -25,8 +25,8 @@
       "width": 1080,
       "height": 1920,
       "fps": 30.0,
-      "duration_sec": 27.5,
-      "voice": "ko-KR-InJoonNeural",
+      "duration_sec": 78.9,
+      "voice": "ko-KR-HyunsuMultilingualNeural",
       "audio_mix": "3-track (edge-tts WordBoundary 0dB + CC0 Arena BGM -19dB + CC0 transition SFX -9dB)",
       "beats": [
         {
@@ -80,12 +80,14 @@
         "#시사실"
       ],
       "hashtags_line": "#HeroCraft #BioForge #패치노트 #아바타v3 #전투HUD #시사실",
-      "file_bytes": 16879894,
-      "file_mb": 16.098,
-      "poster_bytes": 222407,
+      "file_bytes": 47961212,
+      "file_mb": 45.739,
+      "poster_bytes": 252684,
       "video_codec": "h264",
       "audio_codec": "aac",
-      "keyframe_audit": "5/5 EXTRACTED (C:\\dev\\emped_videos\\patchnote_reel_audit)"
+      "keyframe_audit": "6/6 EXTRACTED (C:\\dev\\emped_videos\\patchnote_reel_audit)",
+      "voice_rate": "+1%",
+      "breathing_gap_sec": 0.52
     }
   ],
   "promo_archive": [

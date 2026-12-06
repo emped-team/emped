@@ -45,7 +45,7 @@ MAKEUP_GAIN_DB = 7.5
 MAX_FILE_BYTES = 3 * 1024 * 1024
 MIN_PEAK_AMP = 0.15
 EXPECTED_MATRIX_CLIPS = 72
-EXPECTED_TOTAL_MP4S = 85
+EXPECTED_TOTAL_MP4S = 86
 
 BODY_CATALOG = [
     {
@@ -837,7 +837,7 @@ def run_verification_gate() -> int:
         for f in failures:
             print("FAILURE:", f, file=sys.stderr)
         return 1
-    print("ALL_85_MP4_AUDIO_AND_MATRIX_GATES_PASS")
+    print(f"ALL_{len(all_mp4s)}_MP4_AUDIO_AND_MATRIX_GATES_PASS")
     return 0
 
 

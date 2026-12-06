@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-06T19:15:00+09:00",
+  "generated_at": "2026-12-07T00:25:00+09:00",
   "audio_codec": "aac 48000Hz stereo",
   "founders": [
     {
@@ -15,111 +15,157 @@
     }
   ],
   "motion_categories": [
-    { "id": "all", "label": "전체" },
-    { "id": "combo3", "label": "기본 3타" },
-    { "id": "launcher", "label": "띄우기" },
-    { "id": "air_combo", "label": "공중 콤보" },
-    { "id": "hit4", "label": "피격 4상태" },
-    { "id": "dodge", "label": "회피/대시" }
+    {
+      "id": "all",
+      "label": "전체"
+    },
+    {
+      "id": "combo3",
+      "label": "기본 3타"
+    },
+    {
+      "id": "launcher",
+      "label": "띄우기"
+    },
+    {
+      "id": "air_combo",
+      "label": "공중 콤보"
+    },
+    {
+      "id": "hit4",
+      "label": "피격 4상태"
+    },
+    {
+      "id": "dodge",
+      "label": "회피/대시"
+    }
   ],
   "motions": [
     {
       "id": "mot_v4_combo3",
       "title": "현행 v4 기본 3연타 (C·C·C)",
-      "categories": ["combo3"],
+      "categories": [
+        "combo3"
+      ],
       "category_label": "기본 3타",
       "default_status": "adopted",
       "has_audio_aac": true,
       "video": "../../assets/clips/candidates/mot_v4_combo3.mp4",
-      "poster": "../../assets/clips/studio_after_3s.jpg",
+      "poster": "../../assets/clips/candidates/mot_v4_combo3.jpg",
       "source": "HeroCraft v4 현행 기준",
       "license": "BioForge Original",
-      "summary": "정면 75° 수동 판정과 잽→스트레이트→회전 피니시 3연타의 접촉 프레임·회수 리듬 기준 클립입니다. (🔊 48kHz 타격음 싱크 포함)"
+      "summary": "클린 쿼드 아바타 v3(67본) 실장착 재촬영본. 정면 75° 수동 판정과 잽→스트레이트→회전 피니시 3연타의 접촉 프레임·회수 리듬 기준 클립입니다. (🔊 48kHz 3겹 CC0 타격음 싱크 포함)"
     },
     {
       "id": "mot_ual2_combo3",
       "title": "Quaternius UAL2 근접 연타 후보",
-      "categories": ["combo3"],
+      "categories": [
+        "combo3"
+      ],
       "category_label": "기본 3타",
       "default_status": "pending",
       "has_audio_aac": true,
       "video": "../../assets/clips/candidates/mot_ual2_combo3.mp4",
-      "poster": "../../assets/clips/studio_after_3s.jpg",
+      "poster": "../../assets/clips/candidates/mot_ual2_combo3.jpg",
       "source": "Quaternius Universal Animation Library 2",
       "license": "CC0 1.0",
       "ref_url": "https://quaternius.itch.io/universal-animation-library-2",
-      "summary": "무료 CC0 비-Mixamo 근접 연타 후보. 어깨 회전과 상체 체중 이동이 자연스러운지 현행 v4와 비교합니다. (🔊 48kHz 타격음 싱크 포함)"
+      "summary": "클린 쿼드 아바타 v3(67본, ual2/Sword_Heavy_Combo, 드리프트 0.0000m) 재촬영본. 어깨 회전과 상체 체중 이동을 현행 v4와 비교합니다. (🔊 48kHz 3겹 CC0 타격음 싱크 포함)"
     },
     {
       "id": "mot_kaykit_combo3",
       "title": "KayKit 빠른 근접 연타 후보",
-      "categories": ["combo3"],
+      "categories": [
+        "combo3"
+      ],
       "category_label": "기본 3타",
       "default_status": "pending",
       "has_audio_aac": true,
       "video": "../../assets/clips/candidates/mot_kaykit_combo3.mp4",
-      "poster": "../../assets/clips/studio_after_3s.jpg",
+      "poster": "../../assets/clips/candidates/mot_kaykit_combo3.jpg",
       "source": "KayKit Character Animations",
       "license": "CC0 1.0",
       "ref_url": "https://kaylousberg.itch.io/kaykit-character-animations",
-      "summary": "날렵이 체형에 어울리는 경쾌한 고속 연타 실루엣 후보. 선딜·후딜 회수 속도를 나란히 비교합니다. (🔊 48kHz 타격음 싱크 포함)"
+      "summary": "클린 쿼드 아바타 v3(67본, kk/Melee_2H_Attack_Chop 외 2종, 드리프트 0.0000m) 재촬영본. 날렵이 체형 고속 연타 선딜·후딜 회수를 비교합니다. (🔊 48kHz 3겹 CC0 타격음 싱크 포함)"
     },
     {
       "id": "mot_v4_launcher_air",
       "title": "현행 v4 서머솔트 런처 → 공중 추격",
-      "categories": ["launcher", "air_combo"],
+      "categories": [
+        "launcher",
+        "air_combo"
+      ],
       "category_label": "띄우기 · 공중 콤보",
       "default_status": "adopted",
       "has_audio_aac": true,
       "video": "../../assets/clips/candidates/mot_v4_launcher_air.mp4",
-      "poster": "../../assets/clips/studio_after_3s.jpg",
+      "poster": "../../assets/clips/candidates/mot_v4_launcher_air.jpg",
       "source": "HeroCraft v4 현행 기준",
       "license": "BioForge Original",
-      "summary": "아래→위 올려차기 런처로 상대를 띄운 뒤 점프(V) 추격 콤보로 이어지는 현행 v4 표준 시퀀스입니다. (🔊 48kHz 타격음 싱크 포함)"
+      "summary": "클린 쿼드 아바타 v3(67본) 재촬영본. 아래→위 올려차기 런처로 상대를 띄운 뒤 점프(V) 추격 콤보로 이어지는 현행 v4 표준 시퀀스입니다. (🔊 48kHz 3겹 CC0 타격음 싱크 포함)"
     },
     {
       "id": "mot_cc0_upper_kick",
       "title": "External CC0 어퍼컷·회전킥 런처 후보",
-      "categories": ["launcher"],
+      "categories": [
+        "launcher"
+      ],
       "category_label": "띄우기",
       "default_status": "pending",
       "has_audio_aac": true,
       "video": "../../assets/clips/candidates/mot_cc0_upper_kick.mp4",
-      "poster": "../../assets/clips/studio_after_3s.jpg",
-      "source": "KevDev / External CC0 Martial Pack",
+      "poster": "../../assets/clips/candidates/mot_cc0_upper_kick.jpg",
+      "source": "HeroCraft External CC0 Combat Library (emped_external_cc0_combat.tres, CC0 1.0)",
       "license": "CC0 1.0",
-      "ref_url": "https://kevdev.itch.io/human-melee-animatons-free",
-      "summary": "명확한 하단→상단 어퍼컷과 회전 올려차기 궤적 후보. 실제 발·주먹 정점과 상향 발사 인과를 확인합니다. (🔊 48kHz 타격음 싱크 포함)"
+      "summary": "클린 쿼드 아바타 v3(67본) 재촬영본. ACCAD/External CC0 무술 팩의 하단→상단 어퍼컷·회전 올려차기·도끼차기 궤적과 3겹 CC0 타격음 싱크를 확인합니다. (🔊 48kHz 타격음 싱크 포함)"
     },
     {
       "id": "mot_v4_hit_ukemi",
       "title": "현행 v4 부위별 피격(잽·복부·런처) & VV 낙법",
-      "categories": ["hit4"],
+      "categories": [
+        "hit4"
+      ],
       "category_label": "피격 4상태",
       "default_status": "adopted",
       "has_audio_aac": true,
       "video": "../../assets/clips/candidates/mot_v4_hit_ukemi.mp4",
-      "poster": "../../assets/clips/studio_after_3s.jpg",
+      "poster": "../../assets/clips/candidates/mot_v4_hit_ukemi.jpg",
       "source": "HeroCraft v4 현행 기준",
       "license": "BioForge Original",
-      "summary": "잽(제자리 경직) · 복부타(배 감싸기) · 런처(상향 발사) · 착지 V/VV 무적 낙법의 4단계 물리 반응을 검수합니다. (🔊 48kHz 타격음 싱크 포함)"
+      "summary": "클린 쿼드 아바타 v3(67본) 재촬영본. 잽(제자리 경직) · 복부타(배 감싸기) · 런처(상향 발사) · 착지 V/VV 무적 낙법의 4단계 물리 반응을 검수합니다. (🔊 48kHz 3겹 CC0 타격음 싱크 포함)"
     },
     {
       "id": "mot_ual2_dodge_roll",
       "title": "Quaternius UAL2 스텝·구르기 회피 후보",
-      "categories": ["dodge"],
+      "categories": [
+        "dodge"
+      ],
       "category_label": "회피/대시",
       "default_status": "pending",
       "has_audio_aac": true,
       "video": "../../assets/clips/candidates/mot_ual2_dodge_roll.mp4",
-      "poster": "../../assets/clips/studio_after_3s.jpg",
+      "poster": "../../assets/clips/candidates/mot_ual2_dodge_roll.jpg",
       "source": "Quaternius Universal Animation Library 2",
       "license": "CC0 1.0",
       "ref_url": "https://quaternius.itch.io/universal-animation-library-2",
-      "summary": "방향 ×2 대시 및 기상 회피 전환용 스텝·구르기 모션 후보. 발 미끄러짐과 관성 감속 일치도를 확인합니다. (🔊 48kHz 타격음 싱크 포함)"
+      "summary": "클린 쿼드 아바타 v3(67본, ual2 대시·닌자점프·구르기) 재촬영본. 발 미끄러짐과 관성 감속 일치도를 확인합니다. (🔊 48kHz 3겹 CC0 타격음 싱크 포함)"
     }
   ],
   "vfx": [
+    {
+      "id": "rfc006_before_vs_after_3s",
+      "title": "Before vs After 1:1 분할 비교 · 60fps 소리 ON",
+      "badge": "RFC-006 · 1:1 분할 비교",
+      "default_status": "pending",
+      "has_audio_aac": true,
+      "video": "../../assets/clips/candidates/rfc006_before_vs_after_3s.mp4",
+      "poster": "../../assets/clips/candidates/rfc006_before_vs_after_3s.jpg",
+      "source": "Burnt Fish Lite (BC7 +2.22MB) × SfxHelper 3겹 CC0 SFX",
+      "license": "상업 빌드 OK · 공개 레포 커밋 금지 (외부 격리 스테이징)",
+      "ref_url": "https://burnt-fish.itch.io/anime-hit-impact-vfx-lite",
+      "ref_label": "Burnt Fish Lite (itch.io) ↗",
+      "summary": "클린 쿼드 아바타 v3 한 자루의 검 3연타(C·C·X)를 60fps 1:1 분할 비교합니다. 좌측 BEFORE(기존 정지 PNG + 단일 .ogg) vs 우측 AFTER(Burnt Fish 3밴드 셀 검기·0.30m 스파크 · BC7 +2.22MB · 3드라이버 PASS + 3겹 CC0 타격음). 상업 빌드(.exe/.pck) OK · 공개 레포 커밋 금지."
+    },
     {
       "id": "vfx_before_kenney",
       "title": "기존 Kenney 평면 정지 PNG 이펙트 (Before)",
@@ -151,12 +197,12 @@
       "default_status": "pending",
       "has_audio_aac": true,
       "video": "../../assets/clips/candidates/vfx_cand_cel_multislash_3s.mp4",
-      "poster": "../../assets/clips/studio_after_3s.jpg",
-      "source": "Burnt Fish Lite 스타일 파일럿 비교",
-      "license": "CC0 / Free Reference",
+      "poster": "../../assets/clips/candidates/vfx_cand_cel_multislash_3s.jpg",
+      "source": "Burnt Fish Lite 실장착 (Godot 4.7.2 avatar_v3 · 60fps)",
+      "license": "상업 빌드 OK · 공개 레포 커밋 금지",
       "ref_url": "https://burnt-fish.itch.io/anime-hit-impact-vfx-lite",
       "ref_label": "Burnt Fish Lite (itch.io) ↗",
-      "summary": "형광 블룸 없이 선명한 3밴드 하드 셀 경계로 다단 베기 호선과 접촉 스파크를 강조한 후보 A입니다. (🔊 48kHz 타격음 싱크 포함)"
+      "summary": "Godot 4.7.2 클린 쿼드 아바타 v3(검+맨손) 실장착 60fps 촬영본. 3밴드 비네온 셀 검기 + 0.26~0.34m 접촉 스파크 · BC7 VRAM +2.22MB · 3드라이버(Vulkan/D3D12/OpenGL3) 마젠타 0건 PASS · 3겹 CC0 타격음. 라이선스: 상업 빌드 OK · 공개 레포 커밋 금지(외부 격리 스테이징)."
     },
     {
       "id": "vfx_cand_awk_shockwave",
@@ -165,12 +211,12 @@
       "default_status": "pending",
       "has_audio_aac": true,
       "video": "../../assets/clips/candidates/vfx_cand_awk_shockwave_3s.mp4",
-      "poster": "../../assets/clips/studio_after_3s.jpg",
-      "source": "Obssidian Free 스타일 파일럿 비교",
-      "license": "Free Reference",
+      "poster": "../../assets/clips/candidates/vfx_cand_awk_shockwave_3s.jpg",
+      "source": "Obssidian Free 정화 실장착 (Godot 4.7.2 avatar_v3 · 60fps)",
+      "license": "상업 빌드 OK · 공개 레포 커밋 금지",
       "ref_url": "https://obssidian-art.itch.io/five-original-3d-attacks-free-for-your-next-godot-game",
       "ref_label": "Obssidian Free (itch.io) ↗",
-      "summary": "라운드 1회 각성(Q)·필살기(Z+XC) 전용 입체 3D 압력파 링과 지면 크레이터 파편을 강조한 후보 B입니다. (🔊 48kHz 타격음 싱크 포함)"
+      "summary": "Godot 4.7.2 클린 쿼드 아바타 v3 실장착 60fps 촬영본. 3밴드 비네온 셀 정화(EMISSION <= 1.35) · 3드라이버 마젠타 0건 PASS · 3겹 CC0 타격음. 라이선스: 상업 빌드 OK · 공개 레포 커밋 금지(원본 6.24x 에미션·ArrayMesh 부하로 Vol.2 HOLD, 클린룸 자체 구현 권장)."
     }
   ],
   "polish": {

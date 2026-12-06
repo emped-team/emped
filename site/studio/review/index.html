@@ -6,7 +6,7 @@
     <title>시사 · 선정실 — BioForge × HeroCraft Live Studio</title>
     <meta
       name="description"
-      content="임정혁 · 우정원 공동창업자 전용 시사·선정실: 3체형 × 3무기 × 8커맨드 72종 3축(모션·VFX·타격음) 매트릭스, 0.5x 슬로모·실시간 WebAudio 타격음 교체, 후보 비교실, 실전투 1080p, 패치노트 릴스 및 39종 원음 믹서."
+      content="임정혁 · 우정원 공동창업자 전용 시사·선정실: 72종 3축 매트릭스, 후보 모션·VFX 비교, 실전투 1080p, 3분할 패치노트 릴스, 원음 39종 믹서, 정기 납품 캘린더 및 에셋 소싱·구매 결재 보드."
     />
     <meta name="theme-color" content="#F5F3EE" />
     <link rel="icon" type="image/svg+xml" href="../../assets/brand/bioforge_mark.svg" />
@@ -145,9 +145,9 @@
       <div class="sticky-toast mono" id="sticky-toast" role="status" aria-live="polite" hidden></div>
     </div>
 
-    <!-- Workspace Sub-Tab Bar (5 Focused Views, Zero Endless Vertical Scroll) -->
+    <!-- Workspace Sub-Tab Bar (7 Focused Views, Zero Endless Vertical Scroll) -->
     <nav class="review-subtab-bar" id="review-subtab-bar" aria-label="시사 선정실 작업 공간 탭">
-      <div class="container subtab-bar-inner" role="tablist" aria-label="5개 시사 작업 공간">
+      <div class="container subtab-bar-inner" role="tablist" aria-label="7개 시사·납품·구매 작업 공간">
         <button
           type="button"
           class="ws-subtab is-active"
@@ -202,6 +202,28 @@
           aria-controls="ws-audio"
         >
           ⑤ 원음 39종 &amp; 믹서
+        </button>
+        <button
+          type="button"
+          class="ws-subtab is-ops-cal"
+          id="tab-ws-calendar"
+          data-ws-target="ws-calendar"
+          role="tab"
+          aria-selected="false"
+          aria-controls="ws-calendar"
+        >
+          📅 납품 캘린더
+        </button>
+        <button
+          type="button"
+          class="ws-subtab is-ops-proc"
+          id="tab-ws-procurement"
+          data-ws-target="ws-procurement"
+          role="tab"
+          aria-selected="false"
+          aria-controls="ws-procurement"
+        >
+          🛒 에셋 구매 · 소싱
         </button>
       </div>
     </nav>
@@ -604,10 +626,10 @@
                       controls
                       playsinline
                       preload="metadata"
-                      poster="../../assets/reels/pilot_01_combat_xray_30s.jpg"
+                      poster="../../assets/reels/patchnote_2026-12-07_v124.jpg"
                       aria-label="일일 납품 패치노트 3분할 Remotion 9:16 시사 영상"
                     >
-                      <source src="../../assets/reels/pilot_01_combat_xray_30s.mp4" type="video/mp4" />
+                      <source src="../../assets/reels/patchnote_2026-12-07_v124.mp4" type="video/mp4" />
                     </video>
                     <div class="video-fallback-overlay" id="review-reel-fallback" hidden>
                       <span class="mono">REMOTION v2 RENDERING</span>
@@ -762,6 +784,151 @@
           </details>
         </div>
       </section>
+
+      <!-- WORKSPACE 6: Front-and-Center Visual Delivery Calendar (07:30 / 19:30 KST, Always Expanded) -->
+      <section class="studio-section ws-tabpanel" id="ws-calendar" role="tabpanel" aria-labelledby="tab-ws-calendar" hidden>
+        <div class="container" id="board-calendar">
+          <div class="section-head">
+            <div class="section-title-group">
+              <span class="section-num mono">06</span>
+              <h2 class="section-heading" id="heading-board-calendar">📅 정기 납품 캘린더 (07:30 · 19:30 KST)</h2>
+            </div>
+            <div class="section-head-actions">
+              <span class="sfx-license-pill mono" id="cal-meta-pill">하루 2회 정기 출고 · 변경 시 자동 누적</span>
+              <a class="ref-ext-link mono" href="../telemetry/#deliveries">토큰·관제 원장 아카이브 ↗</a>
+            </div>
+          </div>
+
+          <!-- Always-Expanded Monthly Calendar Grid -->
+          <div class="ve-figure cal-board-card" id="cal-grid-card">
+            <div class="ve-figure-bar cal-figure-bar">
+              <div class="cal-month-nav" role="group" aria-label="월간 캘린더 이동">
+                <button type="button" class="cal-nav-btn mono" id="cal-prev-month" aria-label="이전 달">◂</button>
+                <strong class="cal-month-title" id="cal-month-label">2026년 12월</strong>
+                <button type="button" class="cal-nav-btn mono" id="cal-next-month" aria-label="다음 달">▸</button>
+              </div>
+              <div class="cal-legend mono" aria-label="납품 판정 범례">
+                <span class="cal-legend-item"><span class="cal-dot is-pass" aria-hidden="true"></span>PASS 승인</span>
+                <span class="cal-legend-item"><span class="cal-dot is-hold" aria-hidden="true"></span>HOLD 보류</span>
+                <span class="cal-legend-item"><span class="cal-dot is-upcoming" aria-hidden="true"></span>07:30 / 19:30 예정</span>
+              </div>
+            </div>
+
+            <div class="cal-grid-body">
+              <div class="cal-weekdays mono" aria-hidden="true">
+                <span class="is-sun">일</span>
+                <span>월</span>
+                <span>화</span>
+                <span>수</span>
+                <span>목</span>
+                <span>금</span>
+                <span class="is-sat">토</span>
+              </div>
+              <div class="cal-days-grid" id="cal-month-grid" role="grid" aria-label="월간 정기 납품 캘린더">
+                <p class="loading-placeholder mono">정기 납품 캘린더 로딩 중…</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Date-Grouped 07:30 / 19:30 Delivery Slot Cards -->
+          <div class="subboard-header is-spaced">
+            <h3 class="subboard-title mono">DELIVERY SLOTS // 일자별 07:30 · 19:30 납품 슬롯 카드 (기본 펼침)</h3>
+            <span class="ve-fig-meta mono">날짜 칸을 누르면 해당 일자 슬롯 카드로 바로 이동합니다</span>
+          </div>
+
+          <div class="cal-slots-list" id="cal-slots-list" aria-label="일자별 정기 납품 슬롯 카드 목록">
+            <p class="loading-placeholder mono">납품 슬롯 카드 불러오는 중…</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- WORKSPACE 7: Asset Sourcing & Procurement Approval Board (3-Division Pipeline) -->
+      <section class="studio-section ws-tabpanel" id="ws-procurement" role="tabpanel" aria-labelledby="tab-ws-procurement" hidden>
+        <div class="container" id="board-procurement">
+          <div class="section-head">
+            <div class="section-title-group">
+              <span class="section-num mono">07</span>
+              <h2 class="section-heading" id="heading-board-procurement">🛒 에셋 소싱 · 구매 결재 보드 (Procurement Desk)</h2>
+            </div>
+            <div class="section-head-actions">
+              <span class="sfx-license-pill mono">0원 무료 체험 우선 → 통과분만 소액 업그레이드</span>
+              <a
+                class="ref-ext-link mono"
+                id="proc-catalog-link"
+                href="../../learning/wiki/studio_ops/herocraft_asset_sourcing_catalog"
+                target="_blank"
+                rel="noopener"
+              >
+                소싱 카탈로그 원문 ↗
+              </a>
+            </div>
+          </div>
+
+          <!-- 3-Division Collaboration Pipeline Strip -->
+          <div class="proc-pipeline-strip" role="region" aria-label="3본부 협업 소싱 구매 파이프라인">
+            <div class="proc-pipe-step is-intel">
+              <span class="proc-pipe-num mono">STEP 01 · BioForge Intelligence</span>
+              <strong class="proc-pipe-title">① 소싱 · 라이선스 심사</strong>
+              <p class="proc-pipe-desc">무료 CC0·유료 가성비 카탈로그 HTTP 200 및 상업 라이선스(NC/SA 배제) 전수 검증</p>
+            </div>
+            <span class="proc-pipe-arrow mono" aria-hidden="true">→</span>
+            <div class="proc-pipe-step is-studio">
+              <span class="proc-pipe-num mono">STEP 02 · BioForge Studio</span>
+              <strong class="proc-pipe-title">② 무료 체험 장착 · 3초 비교</strong>
+              <p class="proc-pipe-desc">Godot 4.7 격리 장착 후 Combat X-Ray·3드라이버·Before/After 3초 클립 촬영</p>
+            </div>
+            <span class="proc-pipe-arrow mono" aria-hidden="true">→</span>
+            <div class="proc-pipe-step is-founders">
+              <span class="proc-pipe-num mono">STEP 03 · 공동창업자 결재</span>
+              <strong class="proc-pipe-title">③ 최종 구매 결재 (임정혁 · 우정원)</strong>
+              <p class="proc-pipe-desc">비교 클립·가격·라이선스 확인 후 구매 승인·무료 채택·결제 완료 실시간 동기화</p>
+            </div>
+          </div>
+
+          <!-- Live Financial & Status Summary Bar -->
+          <div class="proc-summary-bar" id="proc-summary-bar" role="region" aria-label="에셋 소싱 및 예산 요약" aria-live="polite">
+            <article class="proc-kpi-card">
+              <span class="proc-kpi-label mono">총 후보 수</span>
+              <strong class="proc-kpi-val mono" id="proc-sum-total">0종</strong>
+              <span class="proc-kpi-sub mono" id="proc-sum-total-sub">무료 0 · 유료 0</span>
+            </article>
+            <article class="proc-kpi-card is-free">
+              <span class="proc-kpi-label mono">무료 채택 수</span>
+              <strong class="proc-kpi-val mono" id="proc-sum-free">0종</strong>
+              <span class="proc-kpi-sub mono" id="proc-sum-free-sub">$0 상업 허용 유지</span>
+            </article>
+            <article class="proc-kpi-card is-pending">
+              <span class="proc-kpi-label mono">유료 구매 대기 합계</span>
+              <strong class="proc-kpi-val mono" id="proc-sum-pending-usd">$0.00</strong>
+              <span class="proc-kpi-sub mono" id="proc-sum-pending-sub">승인 $0.00 · 검토대기 0건</span>
+            </article>
+            <article class="proc-kpi-card is-purchased">
+              <span class="proc-kpi-label mono">구매 완료 합계</span>
+              <strong class="proc-kpi-val mono" id="proc-sum-purchased-usd">$0.00</strong>
+              <span class="proc-kpi-sub mono" id="proc-sum-purchased-sub">결제 완료 0건</span>
+            </article>
+          </div>
+
+          <!-- Category Filter Bar -->
+          <div class="proc-filter-bar">
+            <div class="filter-tabs" id="proc-filter-tabs" role="tablist" aria-label="에셋 구매 카테고리 필터">
+              <button type="button" class="filter-tab is-active" data-proc-cat="all" role="tab" aria-selected="true">전체</button>
+              <button type="button" class="filter-tab" data-proc-cat="vfx" role="tab" aria-selected="false">✨ 애니 VFX</button>
+              <button type="button" class="filter-tab" data-proc-cat="motion" role="tab" aria-selected="false">⚔️ 3D 모션</button>
+              <button type="button" class="filter-tab" data-proc-cat="sfx" role="tab" aria-selected="false">🔊 타격 SFX</button>
+              <button type="button" class="filter-tab" data-proc-cat="model" role="tab" aria-selected="false">🧍 3D 모델/의상</button>
+            </div>
+            <div class="proc-sync-note mono">
+              임정혁 · 우정원 동등 결재 · 클릭 즉시 공유 서버(<code>review_pick_v2</code>) 동기화
+            </div>
+          </div>
+
+          <!-- Procurement Cards Grid -->
+          <div class="proc-cards-grid" id="proc-cards-grid" aria-label="에셋 소싱 및 구매 결재 카드 목록">
+            <p class="loading-placeholder mono">에셋 소싱 · 구매 카탈로그 로딩 중…</p>
+          </div>
+        </div>
+      </section>
     </main>
 
     <!-- Compact 1-Row Footer -->
@@ -773,6 +940,8 @@
         </div>
         <nav class="footer-links" aria-label="푸터 링크">
           <a href="../../">게임 소개</a>
+          <a href="#ws-calendar">납품 캘린더</a>
+          <a href="#ws-procurement">에셋 구매 · 소싱</a>
           <a href="../org/">회사 · 오피스</a>
           <a href="../modules/">12모듈 맵</a>
           <a href="../telemetry/">토큰 · 관제</a>

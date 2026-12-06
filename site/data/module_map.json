@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-06T21:28:00+09:00",
+  "generated_at": "2026-12-07T00:53:55+09:00",
   "repo": "emped-team/emped",
   "split_threshold_lines": 3500,
   "summary": {
     "domain_count": 12,
-    "total_lines": 98484,
+    "total_lines": 99352,
     "monolith_count": 0,
     "hybrid_count": 5,
     "modularized_count": 1,
     "clean_module_count": 6,
-    "extracted_file_count": 11,
+    "extracted_file_count": 12,
     "jungwon_owned_count": 5,
     "parallel_track_count": 7,
     "split_threshold_lines": 3500
@@ -163,9 +163,9 @@
       "owner_group": "jungwon",
       "qa": "verify_projectiles · verify_combat",
       "status": "HYBRID",
-      "total_lines": 9349,
+      "total_lines": 10001,
       "max_file_lines": 7615,
-      "extracted_count": 1,
+      "extracted_count": 2,
       "module_dir": "scripts/modules/vfx/",
       "files": [
         {
@@ -183,7 +183,7 @@
         {
           "path": "scripts/vfx_quality_flags.gd",
           "kind": "file",
-          "lines": 110,
+          "lines": 112,
           "over_threshold": false
         }
       ],
@@ -191,6 +191,11 @@
         {
           "path": "scripts/modules/vfx/combat_reach_vfx.gd",
           "lines": 1085,
+          "over_threshold": false
+        },
+        {
+          "path": "scripts/modules/vfx/vfx_rfc006_pilot.gd",
+          "lines": 650,
           "over_threshold": false
         }
       ],
@@ -483,7 +488,7 @@
       "owner_group": "track_c",
       "qa": "verify_emote_and_bgm",
       "status": "CLEAN MODULE",
-      "total_lines": 2631,
+      "total_lines": 2847,
       "max_file_lines": 1538,
       "extracted_count": 0,
       "module_dir": null,
@@ -497,7 +502,7 @@
         {
           "path": "scripts/sfx_helper.gd",
           "kind": "file",
-          "lines": 1093,
+          "lines": 1309,
           "over_threshold": false
         }
       ],

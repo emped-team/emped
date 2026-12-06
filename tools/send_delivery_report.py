@@ -45,10 +45,10 @@ DEFAULT_MAIL_ENV_PATHS = [
 DEFAULT_BASE_URL = "https://emped-team.github.io/emped/"
 DEFAULT_WIN_DOWNLOAD_URL = "https://github.com/emped-team/emped/releases/latest/download/HeroCraft-win64.zip"
 DEFAULT_CLIP_URL = "https://emped-team.github.io/emped/assets/clips/v4_hero_gameplay_3s.mp4"
-DEFAULT_REELS_URL = "https://emped-team.github.io/emped/assets/reels/patchnote_2026-12-06_v123.mp4"
-DEFAULT_REELS_TITLE = "데일리 패치노트 릴스 (9:16 3분할 PatchNoteReel3Split)"
-DEFAULT_REELS_REL_MP4 = Path("site/assets/reels/patchnote_2026-12-06_v123.mp4")
-DEFAULT_REELS_REL_THUMB = Path("site/assets/reels/patchnote_2026-12-06_v123.jpg")
+DEFAULT_REELS_URL = "https://emped-team.github.io/emped/assets/reels/patchnote_2026-12-07_v124.mp4"
+DEFAULT_REELS_TITLE = "데일리 패치노트 릴스 (9:16 3분할 · 45~90초 자연 호흡 Hyunsu)"
+DEFAULT_REELS_REL_MP4 = Path("site/assets/reels/patchnote_2026-12-07_v124.mp4")
+DEFAULT_REELS_REL_THUMB = Path("site/assets/reels/patchnote_2026-12-07_v124.jpg")
 
 
 def mask_email(addr: str) -> str:

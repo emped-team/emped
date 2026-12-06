@@ -1192,6 +1192,180 @@ code {
   text-wrap: pretty;
 }
 
+/* 3-Division Sourcing & Procurement Pipeline Strip (/studio/org/) */
+
+.org-procurement-wrap {
+  padding: 14px;
+  border-top: 1.5px solid var(--border-strong);
+  background-color: var(--surface);
+}
+
+.org-proc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+  margin-bottom: 11px;
+}
+
+.org-proc-head-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.org-proc-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: var(--radius-xs);
+  border: 1.5px solid var(--vermilion);
+  background-color: var(--vermilion);
+  color: var(--white);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color 140ms var(--ease-ui), border-color 140ms var(--ease-ui),
+    transform 120ms var(--ease-ui);
+}
+
+.org-proc-cta:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) {
+  .org-proc-cta:hover {
+    background-color: var(--vermilion-hover);
+    border-color: var(--vermilion-hover);
+  }
+}
+
+.org-proc-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 8px;
+}
+
+.org-proc-step {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 11px 12px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-strong);
+  border-top: 3px solid var(--ink);
+  background-color: var(--paper);
+  min-width: 0;
+}
+
+.org-proc-step.is-intel {
+  border-top-color: var(--cobalt);
+  background-color: var(--tint-cobalt);
+}
+
+.org-proc-step.is-studio {
+  border-top-color: var(--emerald);
+  background-color: var(--tint-emerald);
+}
+
+.org-proc-step.is-founders {
+  border-top-color: var(--vermilion);
+  background-color: var(--tint-vermilion);
+}
+
+.org-proc-step-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.org-proc-step-desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-dim);
+  text-wrap: pretty;
+}
+
+.org-proc-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink-dim);
+  padding-inline: 2px;
+}
+
+/* Telemetry Delivery Calendar Front-and-Center CTA Banner (/studio/telemetry/) */
+
+.telemetry-calendar-cta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  border-radius: var(--radius-xs);
+  border: 1.5px solid color-mix(in srgb, var(--cobalt) 45%, var(--border-strong));
+  border-left: 4px solid var(--cobalt);
+  background-color: var(--tint-cobalt);
+}
+
+.telemetry-calendar-cta-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 280px;
+}
+
+.telemetry-calendar-cta-copy strong {
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.telemetry-calendar-cta-copy span {
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: var(--ink-dim);
+}
+
+.telemetry-calendar-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: var(--radius-xs);
+  border: 1.5px solid var(--cobalt);
+  background-color: var(--cobalt);
+  color: var(--white);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: center;
+  transition: background-color 140ms var(--ease-ui), border-color 140ms var(--ease-ui);
+}
+
+@media (hover: hover) {
+  .telemetry-calendar-cta-btn:hover {
+    background-color: var(--obsidian);
+    border-color: var(--obsidian);
+  }
+}
+
 /* ==========================================================================
    Tab 2: BioForge Tech & Own AI Skills 5-Card Showcase
    ========================================================================== */
@@ -2762,6 +2936,24 @@ code {
 
   .activity-cards-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .org-proc-steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .org-proc-arrow {
+    transform: rotate(90deg);
+    height: 16px;
+    font-size: 13px;
+  }
+
+  .org-proc-cta,
+  .telemetry-calendar-cta-btn {
+    width: 100%;
+    white-space: normal;
+    padding: 8px 12px;
   }
 
   .reels-layout {

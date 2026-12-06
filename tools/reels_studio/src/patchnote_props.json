@@ -1,31 +1,50 @@
 {
-  "release_label": "2026-12-06 · v1.2.3",
+  "release_label": "2026-12-07 · v1.2.4",
   "title_main": "이번 납품 핵심 패치 3가지",
-  "title_sub": "정원 아바타 v3 클린쿼드 · HUD 5대 리뉴얼 · 72종 3축 시사실",
+  "title_sub": "Burnt Fish 3밴드 셀·3겹 CC0 SFX · Obssidian 3드라이버 · 납품 캘린더·에셋 구매 결재 보드",
+  "voice": "ko-KR-HyunsuMultilingualNeural",
+  "voice_rate": "+1%",
+  "breathing_gap_sec": 0.52,
+  "segment_frames": {
+    "title": 247,
+    "patch1": 615,
+    "patch2": 579,
+    "patch3": 554,
+    "split": 372,
+    "total": 2367
+  },
+  "segment_starts_frames": {
+    "title": 0,
+    "patch1": 247,
+    "patch2": 862,
+    "patch3": 1441,
+    "split": 1995
+  },
+  "total_frames": 2367,
   "patches": [
     {
       "num": "#1",
-      "tag": "AVATAR v3 · 32 MOTIONS",
-      "headline": "클린 쿼드 아바타 v3 & 날렵이·뚱이 32종 신규 모션",
-      "subline": "6체형·6헤어·2K 셀 셰이더 + A-Pose 주먹 쥠 전면 개편",
+      "tag": "RFC-006 · BEFORE vs AFTER",
+      "headline": "Burnt Fish 3밴드 셀 VFX & 3겹 CC0 타격음",
+      "subline": "클린 쿼드 아바타 v3 60fps 1:1 분할 비교 · BC7 +2.22MB · Whoosh+Snap+10ms Thud",
       "video_file": "patchnote/p1.mp4",
       "clip_start_sec": 0,
-      "clip_duration_sec": 3.4
+      "clip_duration_sec": 3.0
     },
     {
       "num": "#2",
-      "tag": "COMBAT HUD POLISH",
-      "headline": "인게임 전투 HUD 5대 리뉴얼",
-      "subline": "임시 '날' 퇴출 → 1P·2P 실3D 얼굴 초상화 · 사선 베벨 · Esc 메뉴",
+      "tag": "3-DRIVER GPU · BC7",
+      "headline": "Obssidian 3D 각성 파일럿 & 3드라이버 마젠타 0건",
+      "subline": "Vulkan·D3D12·OpenGL3 실GPU 3드라이버 패리티 & EMISSION 1.35 비네온 3밴드 셀 검증",
       "video_file": "patchnote/p2.mp4",
       "clip_start_sec": 0,
       "clip_duration_sec": 3.0
     },
     {
       "num": "#3",
-      "tag": "3-AXIS REVIEW STUDIO",
-      "headline": "72종 8커맨드 3축 평가 · 즉석 소리교체 · 실시간 동기화",
-      "subline": "모션/VFX/타격음 분리 평가 + 0.5x 슬로모 + 서버 공유",
+      "tag": "CALENDAR & PROCUREMENT",
+      "headline": "정기 납품 캘린더 전면 부활 & 에셋 구매 결재 보드",
+      "subline": "07:30·19:30 펼침 납품 그리드 복구 & 13종 무료·유료 에셋 라이선스·비교영상 결재 보드",
       "video_file": "patchnote/p3.mp4",
       "clip_start_sec": 0,
       "clip_duration_sec": 3.0
@@ -35,522 +54,842 @@
     {
       "id": "title",
       "start_sec": 0.0,
-      "end_sec": 2.5,
-      "text": "12월 6일 v1.2.3 납품 핵심 패치 세 가지입니다.",
+      "end_sec": 8.233,
+      "text": "12월 7일 바이오포지 데일리 패치노트, 오늘의 핵심 업데이트 세 가지를 차분히 살펴보겠습니다.",
       "highlights": [
-        "v1.2.3",
+        "바이오포지",
         "핵심",
-        "패치",
+        "업데이트",
         "세"
       ]
     },
     {
       "id": "patch1",
-      "start_sec": 2.5,
-      "end_sec": 9.5,
-      "text": "첫 번째, 클린 쿼드 아바타 v3와 날렵이 뚱이 서른두 종 신규 모션! 여섯 체형과 헤어, 이케이 셀 셰이더에 주먹 쥠까지 전면 개편했습니다.",
+      "start_sec": 8.233,
+      "end_sec": 28.733,
+      "text": "첫 번째는 RFC 006 번트 피시 3밴드 셀 이펙트와 3겹 실녹음 타격음 비교 검증입니다. 비네온 3밴드 셀과 BC7 압축으로 추가 메모리를 2.2메가바이트로 억제하고, 실제 아바타 v3 전투에 Before After 60프레임 촬영을 마쳤습니다.",
       "highlights": [
-        "클린",
-        "쿼드",
-        "아바타",
-        "v3와",
-        "서른두",
-        "신규",
-        "전면"
+        "RFC",
+        "006",
+        "3밴드",
+        "3겹",
+        "타격음",
+        "BC7",
+        "Before",
+        "After"
       ]
     },
     {
       "id": "patch2",
-      "start_sec": 9.5,
-      "end_sec": 16.5,
-      "text": "두 번째, 인게임 전투 허드 오대 리뉴얼! 임시 글자를 퇴출하고 1피 2피 실3D 얼굴 초상화와 사선 베벨, 에스크 메뉴를 적용했습니다.",
+      "start_sec": 28.733,
+      "end_sec": 48.033,
+      "text": "두 번째는 옵시디언 3D 각성 파일럿과 3드라이버 실GPU 호환 검증입니다. 과도한 형광 에미션을 1.35 이하 비네온 3밴드 셀로 정화해, 불칸과 다이렉트X 12, 오픈GL 3 세 드라이버 모두 마젠타 오류 0건을 확인했습니다.",
       "highlights": [
-        "전투",
-        "허드",
-        "오대",
-        "리뉴얼!",
-        "실3D",
-        "초상화와",
-        "사선"
+        "옵시디언",
+        "3D",
+        "각성",
+        "3드라이버",
+        "비네온",
+        "마젠타",
+        "0건을"
       ]
     },
     {
       "id": "patch3",
-      "start_sec": 16.5,
-      "end_sec": 23.5,
-      "text": "세 번째, 칠십이종 팔커맨드 삼축 시사실! 모션과 이펙트, 타격음을 분리 평가하고 즉석 소리 교체와 슬로모션, 서버 동기화까지 지원합니다.",
+      "start_sec": 48.033,
+      "end_sec": 66.5,
+      "text": "세 번째는 스튜디오 웹 정기 납품 캘린더 전면 부활과 에셋 구매 결재 보드 신설입니다. 아침과 저녁 납품 슬롯을 펼친 그리드로 복구하고, 13종 무료·유료 에셋의 비교 영상과 상업 라이선스를 바로 결재할 수 있게 연결했습니다.",
       "highlights": [
-        "칠십이종",
-        "삼축",
-        "시사실!",
-        "분리",
-        "평가하고",
-        "소리",
-        "동기화까지"
+        "정기",
+        "납품",
+        "캘린더",
+        "에셋",
+        "구매",
+        "결재",
+        "라이선스를"
       ]
     },
     {
       "id": "split3",
-      "start_sec": 23.5,
-      "end_sec": 27.5,
-      "text": "상중하 3분할로 한눈에 비교하고, 시사실에서 바로 채택해 주세요!",
+      "start_sec": 66.5,
+      "end_sec": 78.9,
+      "text": "상중하 3분할 화면으로 오늘의 세 가지 패치를 한눈에 비교해 보세요. 모든 클립과 구매 후보는 스튜디오 시사실에서 바로 채택하실 수 있습니다.",
       "highlights": [
-        "3분할로",
+        "3분할",
         "한눈에",
+        "비교해",
         "시사실에서",
-        "채택해"
+        "채택하실"
       ]
     }
   ],
   "captions": [
     {
-      "start_sec": 0.147,
-      "end_sec": 0.722,
-      "text": "12월 6일",
+      "start_sec": 0.11,
+      "end_sec": 1.051,
+      "text": "12월 7일",
       "highlight": false
     },
     {
-      "start_sec": 0.73,
-      "end_sec": 1.374,
-      "text": "v1.2",
+      "start_sec": 1.051,
+      "end_sec": 1.88,
+      "text": "바이오포지",
+      "highlight": true
+    },
+    {
+      "start_sec": 1.88,
+      "end_sec": 2.301,
+      "text": "데일리",
       "highlight": false
     },
     {
-      "start_sec": 1.389,
-      "end_sec": 1.556,
-      "text": "3",
+      "start_sec": 2.301,
+      "end_sec": 3.142,
+      "text": "패치노트",
       "highlight": false
     },
     {
-      "start_sec": 1.563,
-      "end_sec": 1.783,
-      "text": "납품",
+      "start_sec": 3.39,
+      "end_sec": 3.897,
+      "text": "오늘의",
       "highlight": false
     },
     {
-      "start_sec": 1.791,
-      "end_sec": 1.988,
+      "start_sec": 3.897,
+      "end_sec": 4.256,
       "text": "핵심",
       "highlight": true
     },
     {
-      "start_sec": 1.995,
-      "end_sec": 2.23,
-      "text": "패치",
+      "start_sec": 4.256,
+      "end_sec": 4.862,
+      "text": "업데이트",
       "highlight": true
     },
     {
-      "start_sec": 2.238,
-      "end_sec": 2.351,
+      "start_sec": 4.862,
+      "end_sec": 5.036,
       "text": "세",
       "highlight": true
     },
     {
-      "start_sec": 2.359,
-      "end_sec": 2.45,
-      "text": "가지입니다",
+      "start_sec": 5.036,
+      "end_sec": 5.432,
+      "text": "가지를",
       "highlight": false
     },
     {
-      "start_sec": 2.646,
-      "end_sec": 2.881,
+      "start_sec": 5.432,
+      "end_sec": 5.877,
+      "text": "차분히",
+      "highlight": false
+    },
+    {
+      "start_sec": 5.877,
+      "end_sec": 7.338,
+      "text": "살펴보겠습니다",
+      "highlight": false
+    },
+    {
+      "start_sec": 8.343,
+      "end_sec": 8.752,
       "text": "첫",
       "highlight": false
     },
     {
-      "start_sec": 2.888,
-      "end_sec": 3.35,
-      "text": "번째",
+      "start_sec": 8.752,
+      "end_sec": 9.42,
+      "text": "번째는",
       "highlight": false
     },
     {
-      "start_sec": 3.411,
-      "end_sec": 3.752,
-      "text": "클린",
+      "start_sec": 9.42,
+      "end_sec": 10.187,
+      "text": "RFC",
       "highlight": true
     },
     {
-      "start_sec": 3.76,
-      "end_sec": 3.949,
-      "text": "쿼드",
+      "start_sec": 10.187,
+      "end_sec": 10.732,
+      "text": "006",
       "highlight": true
     },
     {
-      "start_sec": 3.957,
-      "end_sec": 4.199,
-      "text": "아바타",
+      "start_sec": 10.732,
+      "end_sec": 11.116,
+      "text": "번트",
+      "highlight": false
+    },
+    {
+      "start_sec": 11.116,
+      "end_sec": 11.536,
+      "text": "피시",
+      "highlight": false
+    },
+    {
+      "start_sec": 11.536,
+      "end_sec": 12.044,
+      "text": "3밴드",
       "highlight": true
     },
     {
-      "start_sec": 4.207,
-      "end_sec": 4.585,
-      "text": "v3와",
-      "highlight": true
-    },
-    {
-      "start_sec": 4.593,
-      "end_sec": 4.919,
-      "text": "날렵이",
-      "highlight": false
-    },
-    {
-      "start_sec": 4.926,
-      "end_sec": 5.169,
-      "text": "뚱이",
-      "highlight": false
-    },
-    {
-      "start_sec": 5.176,
-      "end_sec": 5.457,
-      "text": "서른두",
-      "highlight": true
-    },
-    {
-      "start_sec": 5.464,
-      "end_sec": 5.6,
-      "text": "종",
-      "highlight": false
-    },
-    {
-      "start_sec": 5.608,
-      "end_sec": 5.82,
-      "text": "신규",
-      "highlight": true
-    },
-    {
-      "start_sec": 5.828,
-      "end_sec": 6.214,
-      "text": "모션",
-      "highlight": false
-    },
-    {
-      "start_sec": 6.78,
-      "end_sec": 7.106,
-      "text": "여섯",
-      "highlight": false
-    },
-    {
-      "start_sec": 7.113,
-      "end_sec": 7.371,
-      "text": "체형과",
-      "highlight": false
-    },
-    {
-      "start_sec": 7.378,
-      "end_sec": 7.795,
-      "text": "헤어",
-      "highlight": false
-    },
-    {
-      "start_sec": 7.841,
-      "end_sec": 8.136,
-      "text": "이케이",
-      "highlight": false
-    },
-    {
-      "start_sec": 8.144,
-      "end_sec": 8.288,
+      "start_sec": 12.044,
+      "end_sec": 12.378,
       "text": "셀",
       "highlight": false
     },
     {
-      "start_sec": 8.295,
-      "end_sec": 8.613,
-      "text": "셰이더에",
+      "start_sec": 12.378,
+      "end_sec": 13.121,
+      "text": "이펙트와",
       "highlight": false
     },
     {
-      "start_sec": 8.621,
-      "end_sec": 8.825,
-      "text": "주먹",
-      "highlight": false
-    },
-    {
-      "start_sec": 8.833,
-      "end_sec": 9.083,
-      "text": "쥠까지",
-      "highlight": false
-    },
-    {
-      "start_sec": 9.091,
-      "end_sec": 9.31,
-      "text": "전면",
+      "start_sec": 13.121,
+      "end_sec": 13.677,
+      "text": "3겹",
       "highlight": true
     },
     {
-      "start_sec": 9.318,
-      "end_sec": 9.45,
-      "text": "개편했습니다",
+      "start_sec": 13.677,
+      "end_sec": 14.173,
+      "text": "실녹음",
       "highlight": false
     },
     {
-      "start_sec": 9.645,
-      "end_sec": 9.88,
+      "start_sec": 14.173,
+      "end_sec": 14.668,
+      "text": "타격음",
+      "highlight": true
+    },
+    {
+      "start_sec": 14.668,
+      "end_sec": 14.989,
+      "text": "비교",
+      "highlight": false
+    },
+    {
+      "start_sec": 14.989,
+      "end_sec": 16.128,
+      "text": "검증입니다",
+      "highlight": false
+    },
+    {
+      "start_sec": 16.462,
+      "end_sec": 16.957,
+      "text": "비네온",
+      "highlight": false
+    },
+    {
+      "start_sec": 16.957,
+      "end_sec": 17.365,
+      "text": "3밴드",
+      "highlight": true
+    },
+    {
+      "start_sec": 17.365,
+      "end_sec": 17.885,
+      "text": "셀과",
+      "highlight": false
+    },
+    {
+      "start_sec": 17.885,
+      "end_sec": 18.43,
+      "text": "BC7",
+      "highlight": true
+    },
+    {
+      "start_sec": 18.43,
+      "end_sec": 19.036,
+      "text": "압축으로",
+      "highlight": false
+    },
+    {
+      "start_sec": 19.036,
+      "end_sec": 19.593,
+      "text": "추가",
+      "highlight": false
+    },
+    {
+      "start_sec": 19.593,
+      "end_sec": 20.187,
+      "text": "메모리를",
+      "highlight": false
+    },
+    {
+      "start_sec": 20.187,
+      "end_sec": 21.388,
+      "text": "2.2메가바이트로",
+      "highlight": false
+    },
+    {
+      "start_sec": 21.388,
+      "end_sec": 22.155,
+      "text": "억제하고",
+      "highlight": false
+    },
+    {
+      "start_sec": 22.415,
+      "end_sec": 22.873,
+      "text": "실제",
+      "highlight": false
+    },
+    {
+      "start_sec": 22.873,
+      "end_sec": 23.269,
+      "text": "아바타",
+      "highlight": false
+    },
+    {
+      "start_sec": 23.269,
+      "end_sec": 23.838,
+      "text": "v3",
+      "highlight": false
+    },
+    {
+      "start_sec": 23.838,
+      "end_sec": 24.643,
+      "text": "전투에",
+      "highlight": false
+    },
+    {
+      "start_sec": 24.643,
+      "end_sec": 25.002,
+      "text": "Before",
+      "highlight": true
+    },
+    {
+      "start_sec": 25.002,
+      "end_sec": 25.559,
+      "text": "After",
+      "highlight": true
+    },
+    {
+      "start_sec": 25.559,
+      "end_sec": 26.338,
+      "text": "60프레임",
+      "highlight": false
+    },
+    {
+      "start_sec": 26.338,
+      "end_sec": 26.66,
+      "text": "촬영을",
+      "highlight": false
+    },
+    {
+      "start_sec": 26.66,
+      "end_sec": 27.823,
+      "text": "마쳤습니다",
+      "highlight": false
+    },
+    {
+      "start_sec": 28.843,
+      "end_sec": 29.202,
       "text": "두",
       "highlight": false
     },
     {
-      "start_sec": 9.888,
-      "end_sec": 10.357,
-      "text": "번째",
+      "start_sec": 29.202,
+      "end_sec": 29.932,
+      "text": "번째는",
       "highlight": false
     },
     {
-      "start_sec": 10.418,
-      "end_sec": 10.782,
-      "text": "인게임",
-      "highlight": false
-    },
-    {
-      "start_sec": 10.789,
-      "end_sec": 11.001,
-      "text": "전투",
+      "start_sec": 29.932,
+      "end_sec": 30.564,
+      "text": "옵시디언",
       "highlight": true
     },
     {
-      "start_sec": 11.009,
-      "end_sec": 11.191,
-      "text": "허드",
-      "highlight": true
-    },
-    {
-      "start_sec": 11.198,
-      "end_sec": 11.388,
-      "text": "오대",
-      "highlight": true
-    },
-    {
-      "start_sec": 11.395,
-      "end_sec": 11.842,
-      "text": "리뉴얼",
-      "highlight": false
-    },
-    {
-      "start_sec": 12.447,
-      "end_sec": 12.78,
-      "text": "임시",
-      "highlight": false
-    },
-    {
-      "start_sec": 12.788,
-      "end_sec": 13.068,
-      "text": "글자를",
-      "highlight": false
-    },
-    {
-      "start_sec": 13.075,
-      "end_sec": 13.591,
-      "text": "퇴출하고",
-      "highlight": false
-    },
-    {
-      "start_sec": 13.598,
-      "end_sec": 13.863,
-      "text": "1피",
-      "highlight": false
-    },
-    {
-      "start_sec": 13.871,
-      "end_sec": 14.022,
-      "text": "2피",
-      "highlight": false
-    },
-    {
-      "start_sec": 14.03,
-      "end_sec": 14.159,
-      "text": "실",
-      "highlight": false
-    },
-    {
-      "start_sec": 14.166,
-      "end_sec": 14.492,
+      "start_sec": 30.564,
+      "end_sec": 31.071,
       "text": "3D",
-      "highlight": false
-    },
-    {
-      "start_sec": 14.5,
-      "end_sec": 14.719,
-      "text": "얼굴",
-      "highlight": false
-    },
-    {
-      "start_sec": 14.727,
-      "end_sec": 15.075,
-      "text": "초상화와",
       "highlight": true
     },
     {
-      "start_sec": 15.083,
-      "end_sec": 15.31,
-      "text": "사선",
+      "start_sec": 31.071,
+      "end_sec": 31.529,
+      "text": "각성",
       "highlight": true
     },
     {
-      "start_sec": 15.318,
-      "end_sec": 15.666,
-      "text": "베벨",
+      "start_sec": 31.529,
+      "end_sec": 32.222,
+      "text": "파일럿과",
       "highlight": false
     },
     {
-      "start_sec": 15.735,
-      "end_sec": 16.053,
-      "text": "에스크",
+      "start_sec": 32.222,
+      "end_sec": 33.076,
+      "text": "3드라이버",
+      "highlight": true
+    },
+    {
+      "start_sec": 33.076,
+      "end_sec": 33.806,
+      "text": "실GPU",
       "highlight": false
     },
     {
-      "start_sec": 16.06,
-      "end_sec": 16.318,
-      "text": "메뉴를",
+      "start_sec": 33.806,
+      "end_sec": 34.177,
+      "text": "호환",
       "highlight": false
     },
     {
-      "start_sec": 16.325,
-      "end_sec": 16.45,
-      "text": "적용했습니다",
+      "start_sec": 34.177,
+      "end_sec": 35.328,
+      "text": "검증입니다",
       "highlight": false
     },
     {
-      "start_sec": 16.647,
-      "end_sec": 16.882,
+      "start_sec": 35.663,
+      "end_sec": 36.17,
+      "text": "과도한",
+      "highlight": false
+    },
+    {
+      "start_sec": 36.17,
+      "end_sec": 36.517,
+      "text": "형광",
+      "highlight": false
+    },
+    {
+      "start_sec": 36.517,
+      "end_sec": 37.247,
+      "text": "에미션을",
+      "highlight": false
+    },
+    {
+      "start_sec": 37.247,
+      "end_sec": 37.903,
+      "text": "1.35",
+      "highlight": false
+    },
+    {
+      "start_sec": 37.903,
+      "end_sec": 38.175,
+      "text": "이하",
+      "highlight": false
+    },
+    {
+      "start_sec": 38.175,
+      "end_sec": 38.645,
+      "text": "비네온",
+      "highlight": true
+    },
+    {
+      "start_sec": 38.645,
+      "end_sec": 39.091,
+      "text": "3밴드",
+      "highlight": false
+    },
+    {
+      "start_sec": 39.091,
+      "end_sec": 39.363,
+      "text": "셀로",
+      "highlight": false
+    },
+    {
+      "start_sec": 39.363,
+      "end_sec": 39.932,
+      "text": "정화해",
+      "highlight": false
+    },
+    {
+      "start_sec": 40.18,
+      "end_sec": 40.873,
+      "text": "불칸과",
+      "highlight": false
+    },
+    {
+      "start_sec": 40.873,
+      "end_sec": 41.653,
+      "text": "다이렉트X",
+      "highlight": false
+    },
+    {
+      "start_sec": 41.653,
+      "end_sec": 42.148,
+      "text": "12",
+      "highlight": false
+    },
+    {
+      "start_sec": 42.42,
+      "end_sec": 43.051,
+      "text": "오픈GL",
+      "highlight": false
+    },
+    {
+      "start_sec": 43.051,
+      "end_sec": 43.249,
+      "text": "3",
+      "highlight": false
+    },
+    {
+      "start_sec": 43.249,
+      "end_sec": 43.435,
       "text": "세",
       "highlight": false
     },
     {
-      "start_sec": 16.889,
-      "end_sec": 17.374,
-      "text": "번째",
+      "start_sec": 43.435,
+      "end_sec": 44.004,
+      "text": "드라이버",
       "highlight": false
     },
     {
-      "start_sec": 17.435,
-      "end_sec": 17.904,
-      "text": "칠십이종",
+      "start_sec": 44.004,
+      "end_sec": 44.673,
+      "text": "모두",
+      "highlight": false
+    },
+    {
+      "start_sec": 44.673,
+      "end_sec": 45.229,
+      "text": "마젠타",
       "highlight": true
     },
     {
-      "start_sec": 17.912,
-      "end_sec": 18.328,
-      "text": "팔커맨드",
+      "start_sec": 45.229,
+      "end_sec": 45.489,
+      "text": "오류",
       "highlight": false
     },
     {
-      "start_sec": 18.336,
-      "end_sec": 18.594,
-      "text": "삼축",
+      "start_sec": 45.489,
+      "end_sec": 45.91,
+      "text": "0건을",
       "highlight": true
     },
     {
-      "start_sec": 18.601,
-      "end_sec": 19.124,
-      "text": "시사실",
+      "start_sec": 45.91,
+      "end_sec": 47.123,
+      "text": "확인했습니다",
       "highlight": false
     },
     {
-      "start_sec": 19.709,
-      "end_sec": 20.141,
-      "text": "모션과",
+      "start_sec": 48.143,
+      "end_sec": 48.539,
+      "text": "세",
       "highlight": false
     },
     {
-      "start_sec": 20.148,
-      "end_sec": 20.633,
-      "text": "이펙트",
+      "start_sec": 48.539,
+      "end_sec": 49.183,
+      "text": "번째는",
       "highlight": false
     },
     {
-      "start_sec": 20.724,
-      "end_sec": 21.148,
-      "text": "타격음을",
+      "start_sec": 49.183,
+      "end_sec": 49.851,
+      "text": "스튜디오",
       "highlight": false
     },
     {
-      "start_sec": 21.156,
-      "end_sec": 21.338,
-      "text": "분리",
+      "start_sec": 49.851,
+      "end_sec": 50.099,
+      "text": "웹",
+      "highlight": false
+    },
+    {
+      "start_sec": 50.099,
+      "end_sec": 50.458,
+      "text": "정기",
       "highlight": true
     },
     {
-      "start_sec": 21.345,
-      "end_sec": 21.853,
-      "text": "평가하고",
+      "start_sec": 50.458,
+      "end_sec": 50.829,
+      "text": "납품",
       "highlight": true
     },
     {
-      "start_sec": 21.86,
-      "end_sec": 22.125,
-      "text": "즉석",
-      "highlight": false
-    },
-    {
-      "start_sec": 22.133,
-      "end_sec": 22.285,
-      "text": "소리",
+      "start_sec": 50.829,
+      "end_sec": 51.336,
+      "text": "캘린더",
       "highlight": true
     },
     {
-      "start_sec": 22.292,
-      "end_sec": 22.595,
-      "text": "교체와",
+      "start_sec": 51.336,
+      "end_sec": 51.77,
+      "text": "전면",
       "highlight": false
     },
     {
-      "start_sec": 22.603,
-      "end_sec": 23.141,
-      "text": "슬로모션",
+      "start_sec": 51.77,
+      "end_sec": 52.413,
+      "text": "부활과",
       "highlight": false
     },
     {
-      "start_sec": 23.224,
-      "end_sec": 23.45,
-      "text": "서버",
-      "highlight": false
-    },
-    {
-      "start_sec": 23.649,
-      "end_sec": 24.048,
-      "text": "상중하",
-      "highlight": false
-    },
-    {
-      "start_sec": 24.056,
-      "end_sec": 24.447,
-      "text": "3분할로",
+      "start_sec": 52.413,
+      "end_sec": 53.106,
+      "text": "에셋",
       "highlight": true
     },
     {
-      "start_sec": 24.455,
-      "end_sec": 24.697,
-      "text": "한눈에",
+      "start_sec": 53.106,
+      "end_sec": 53.403,
+      "text": "구매",
       "highlight": true
     },
     {
-      "start_sec": 24.705,
-      "end_sec": 25.245,
-      "text": "비교하고",
+      "start_sec": 53.403,
+      "end_sec": 53.775,
+      "text": "결재",
+      "highlight": true
+    },
+    {
+      "start_sec": 53.775,
+      "end_sec": 54.072,
+      "text": "보드",
       "highlight": false
     },
     {
-      "start_sec": 25.315,
-      "end_sec": 25.839,
-      "text": "시사실에서",
+      "start_sec": 54.072,
+      "end_sec": 55.173,
+      "text": "신설입니다",
+      "highlight": false
+    },
+    {
+      "start_sec": 55.507,
+      "end_sec": 56.287,
+      "text": "아침과",
+      "highlight": false
+    },
+    {
+      "start_sec": 56.287,
+      "end_sec": 56.658,
+      "text": "저녁",
+      "highlight": false
+    },
+    {
+      "start_sec": 56.658,
+      "end_sec": 56.98,
+      "text": "납품",
       "highlight": true
     },
     {
-      "start_sec": 25.847,
-      "end_sec": 26.043,
+      "start_sec": 56.98,
+      "end_sec": 57.339,
+      "text": "슬롯을",
+      "highlight": false
+    },
+    {
+      "start_sec": 57.339,
+      "end_sec": 57.698,
+      "text": "펼친",
+      "highlight": false
+    },
+    {
+      "start_sec": 57.698,
+      "end_sec": 58.069,
+      "text": "그리드로",
+      "highlight": false
+    },
+    {
+      "start_sec": 58.069,
+      "end_sec": 58.849,
+      "text": "복구하고",
+      "highlight": false
+    },
+    {
+      "start_sec": 59.121,
+      "end_sec": 59.765,
+      "text": "13종",
+      "highlight": false
+    },
+    {
+      "start_sec": 59.765,
+      "end_sec": 60.111,
+      "text": "무료",
+      "highlight": false
+    },
+    {
+      "start_sec": 60.111,
+      "end_sec": 60.482,
+      "text": "유료",
+      "highlight": false
+    },
+    {
+      "start_sec": 60.482,
+      "end_sec": 60.903,
+      "text": "에셋의",
+      "highlight": true
+    },
+    {
+      "start_sec": 60.903,
+      "end_sec": 61.225,
+      "text": "비교",
+      "highlight": false
+    },
+    {
+      "start_sec": 61.225,
+      "end_sec": 61.918,
+      "text": "영상과",
+      "highlight": false
+    },
+    {
+      "start_sec": 61.918,
+      "end_sec": 62.438,
+      "text": "상업",
+      "highlight": false
+    },
+    {
+      "start_sec": 62.438,
+      "end_sec": 63.106,
+      "text": "라이선스를",
+      "highlight": true
+    },
+    {
+      "start_sec": 63.106,
+      "end_sec": 63.403,
       "text": "바로",
       "highlight": false
     },
     {
-      "start_sec": 26.05,
-      "end_sec": 26.301,
-      "text": "채택해",
+      "start_sec": 63.403,
+      "end_sec": 63.861,
+      "text": "결재할",
       "highlight": true
     },
     {
-      "start_sec": 26.309,
-      "end_sec": 26.786,
-      "text": "주세요",
+      "start_sec": 63.861,
+      "end_sec": 63.985,
+      "text": "수",
+      "highlight": false
+    },
+    {
+      "start_sec": 63.985,
+      "end_sec": 64.294,
+      "text": "있게",
+      "highlight": false
+    },
+    {
+      "start_sec": 64.294,
+      "end_sec": 65.594,
+      "text": "연결했습니다",
+      "highlight": false
+    },
+    {
+      "start_sec": 66.61,
+      "end_sec": 67.266,
+      "text": "상중하",
+      "highlight": false
+    },
+    {
+      "start_sec": 67.266,
+      "end_sec": 67.711,
+      "text": "3분할",
+      "highlight": true
+    },
+    {
+      "start_sec": 67.712,
+      "end_sec": 68.479,
+      "text": "화면으로",
+      "highlight": false
+    },
+    {
+      "start_sec": 68.479,
+      "end_sec": 69.333,
+      "text": "오늘의",
+      "highlight": false
+    },
+    {
+      "start_sec": 69.333,
+      "end_sec": 69.518,
+      "text": "세",
+      "highlight": false
+    },
+    {
+      "start_sec": 69.518,
+      "end_sec": 69.754,
+      "text": "가지",
+      "highlight": false
+    },
+    {
+      "start_sec": 69.754,
+      "end_sec": 70.298,
+      "text": "패치를",
+      "highlight": false
+    },
+    {
+      "start_sec": 70.298,
+      "end_sec": 70.756,
+      "text": "한눈에",
+      "highlight": true
+    },
+    {
+      "start_sec": 70.756,
+      "end_sec": 71.14,
+      "text": "비교해",
+      "highlight": true
+    },
+    {
+      "start_sec": 71.14,
+      "end_sec": 72.105,
+      "text": "보세요",
+      "highlight": false
+    },
+    {
+      "start_sec": 72.439,
+      "end_sec": 72.934,
+      "text": "모든",
+      "highlight": false
+    },
+    {
+      "start_sec": 72.934,
+      "end_sec": 73.516,
+      "text": "클립과",
+      "highlight": false
+    },
+    {
+      "start_sec": 73.516,
+      "end_sec": 73.838,
+      "text": "구매",
+      "highlight": false
+    },
+    {
+      "start_sec": 73.838,
+      "end_sec": 74.407,
+      "text": "후보는",
+      "highlight": false
+    },
+    {
+      "start_sec": 74.407,
+      "end_sec": 75.1,
+      "text": "스튜디오",
+      "highlight": false
+    },
+    {
+      "start_sec": 75.1,
+      "end_sec": 75.942,
+      "text": "시사실에서",
+      "highlight": true
+    },
+    {
+      "start_sec": 75.942,
+      "end_sec": 76.362,
+      "text": "바로",
+      "highlight": false
+    },
+    {
+      "start_sec": 76.362,
+      "end_sec": 76.944,
+      "text": "채택하실",
+      "highlight": true
+    },
+    {
+      "start_sec": 76.944,
+      "end_sec": 77.068,
+      "text": "수",
+      "highlight": false
+    },
+    {
+      "start_sec": 77.068,
+      "end_sec": 78.033,
+      "text": "있습니다",
       "highlight": false
     }
   ]

@@ -8,6 +8,8 @@
   const SFX_URL = '../../data/sfx_audition.json';
   const DECK_URL = '../../data/review_deck.json';
   const REELS_URL = '../../data/reels_showcase.json';
+  const DELIVERIES_URL = '../../data/deliveries.json';
+  const PROCUREMENT_URL = '../../data/procurement.json';
   const BACKGROUND_PULL_MS = 20000;
   const MEMO_DEBOUNCE_MS = 650;
 
@@ -55,7 +57,29 @@
     reaction: '피격/다운'
   };
 
-  const WORKSPACE_TABS = ['ws-matrix', 'ws-candidates', 'ws-polish', 'ws-reels', 'ws-audio'];
+  const PROC_CHOICE_BADGES = {
+    approve_buy: '💳 구매 승인',
+    free_enough: '⏸ 무료로 충분',
+    pass: '❌ 패스',
+    purchased: '✅ 구매 완료'
+  };
+
+  const PROC_CHOICE_SHORT = {
+    approve_buy: '구매 승인',
+    free_enough: '무료로 충분',
+    pass: '패스',
+    purchased: '구매 완료'
+  };
+
+  const WORKSPACE_TABS = [
+    'ws-matrix',
+    'ws-candidates',
+    'ws-polish',
+    'ws-reels',
+    'ws-audio',
+    'ws-calendar',
+    'ws-procurement'
+  ];
   const HASH_TO_WS = {
     '#ws-matrix': 'ws-matrix',
     '#board-matrix': 'ws-matrix',
@@ -67,7 +91,15 @@
     '#ws-reels': 'ws-reels',
     '#board-reels': 'ws-reels',
     '#ws-audio': 'ws-audio',
-    '#board-audio': 'ws-audio'
+    '#board-audio': 'ws-audio',
+    '#ws-calendar': 'ws-calendar',
+    '#calendar': 'ws-calendar',
+    '#deliveries': 'ws-calendar',
+    '#board-calendar': 'ws-calendar',
+    '#ws-procurement': 'ws-procurement',
+    '#procurement': 'ws-procurement',
+    '#sourcing': 'ws-procurement',
+    '#board-procurement': 'ws-procurement'
   };
 
   const DEFAULT_BODIES = [
@@ -120,6 +152,16 @@
   let activeAudioCat = 'all';
   let activeMotionCat = 'all';
   let candidatesSilentPreviewOn = false;
+
+  // Calendar (Workspace 6) & Procurement Desk (Workspace 7) State
+  let deliveriesData = null;
+  let allDeliveryEntries = [];
+  let calYear = 2026;
+  let calMonth = 11; // 0-indexed (11 = December)
+  let procurementData = null;
+  let procurementItems = [];
+  let procurementById = new Map();
+  let activeProcCat = 'all';
 
   // Global single-active audio & video mutex state
   let activeSoundVideo = null;
@@ -184,12 +226,21 @@
     return null;
   }
 
+  function normalizeProcChoice(raw) {
+    const val = String(raw || '').trim().toLowerCase();
+    if (val === 'approve_buy' || val === 'free_enough' || val === 'pass' || val === 'purchased') {
+      return val;
+    }
+    return null;
+  }
+
   function emptyFounderEntry() {
     return {
       m: null,
       vfx: null,
       s: null,
       verdict: null,
+      proc: null,
       sfx_pick: '',
       note: '',
       ts: ''
@@ -203,6 +254,7 @@
     out.vfx = normalizeChoice(raw.vfx);
     out.s = normalizeChoice(raw.s ?? raw.sfx);
     out.verdict = normalizeChoice(raw.verdict);
+    out.proc = normalizeProcChoice(raw.proc);
     out.sfx_pick = String(raw.sfx_pick ?? raw.chosen_sfx ?? '').trim().slice(0, 80);
     out.note = String(raw.note || '').slice(0, 200);
     out.ts = String(raw.ts || '');
@@ -908,6 +960,7 @@
           entry.vfx ||
           entry.s ||
           entry.verdict ||
+          entry.proc ||
           (entry.sfx_pick && entry.sfx_pick.trim()) ||
           (entry.note && entry.note.trim()))
     );
@@ -951,6 +1004,7 @@
     if (clean.vfx) obj.vfx = clean.vfx;
     if (clean.s) obj.s = clean.s;
     if (clean.verdict) obj.verdict = clean.verdict;
+    if (clean.proc) obj.proc = clean.proc;
     if (clean.sfx_pick) obj.sfx_pick = clean.sfx_pick;
     if (clean.note.trim()) obj.note = clean.note.trim();
     obj.ts = clean.ts || new Date().toISOString();
@@ -1029,6 +1083,7 @@
         target.vfx = norm.vfx;
         target.s = norm.s;
         target.verdict = norm.verdict;
+        target.proc = norm.proc;
         target.sfx_pick = norm.sfx_pick;
         target.note = norm.note;
         target.ts = norm.ts || new Date(tsMs || Date.now()).toISOString();
@@ -1651,6 +1706,8 @@
   function refreshAllEvaluationWidgets() {
     document.querySelectorAll('.eval-3axis-block[data-3axis-item]').forEach(syncMatrix3AxisBlock);
     document.querySelectorAll('.pick-block[data-pick-item]').forEach(syncSinglePickBlock);
+    document.querySelectorAll('.proc-eval-block[data-proc-item]').forEach(syncProcurementBlock);
+    updateProcurementSummary();
   }
 
   function updateCounters() {
@@ -1770,12 +1827,23 @@
     const polishLines = [];
     const sfxConfirmedLines = [];
     const okLines = [];
+    const procLines = [];
 
     payload.picks.forEach((p) => {
       ['junghyuk', 'jungwon'].forEach((fId) => {
         const ent = p[fId];
         if (!hasAnyEntryData(ent)) return;
         const fShort = FOUNDERS[fId].short;
+
+        if (ent.proc || String(p.id || '').startsWith('proc_') || procurementById.has(p.id)) {
+          const itemObj = procurementById.get(p.id);
+          const priceTxt = itemObj ? ` (${itemObj.price_display || `$${Number(itemObj.price_usd || 0).toFixed(2)}`})` : '';
+          const procTxt = ent.proc ? PROC_CHOICE_BADGES[ent.proc] : '메모';
+          const noteTxt = ent.note && ent.note.trim() ? ` — 메모: ${ent.note.trim()}` : '';
+          procLines.push(`- [ ] [${p.title}]${priceTxt} (${fShort}) 결재: ${procTxt}${noteTxt}`);
+          return;
+        }
+
         const line = formatEntryMarkdownLine(p.title, fShort, ent, p.is_matrix);
 
         if (ent.sfx_pick) {
@@ -1801,7 +1869,8 @@
       replaceLines.length === 0 &&
       polishLines.length === 0 &&
       sfxConfirmedLines.length === 0 &&
-      okLines.length === 0
+      okLines.length === 0 &&
+      procLines.length === 0
     ) {
       lines.push('- 아직 선정 판정이 기록되지 않았습니다.');
     } else {
@@ -1813,6 +1882,9 @@
       }
       if (sfxConfirmedLines.length > 0) {
         lines.push('## [🔊 확정 교체음]', ...sfxConfirmedLines, '');
+      }
+      if (procLines.length > 0) {
+        lines.push('## [🛒 에셋 구매 결재]', ...procLines, '');
       }
       if (okLines.length > 0) {
         lines.push('## [✅ OK]', ...okLines, '');
@@ -3026,6 +3098,884 @@
   }
 
   /* ==========================================================================
+     Workspace 6: Front-and-Center Visual Delivery Calendar (07:30 / 19:30 KST)
+     ========================================================================== */
+
+  const WEEKDAY_KO = ['일', '월', '화', '수', '목', '금', '토'];
+
+  function pad2(num) {
+    return String(num).padStart(2, '0');
+  }
+
+  function formatDateYmd(year, monthIdx, day) {
+    return `${year}-${pad2(monthIdx + 1)}-${pad2(day)}`;
+  }
+
+  function addOneDayYmd(dateStr) {
+    const parts = String(dateStr || '').split('-').map(Number);
+    if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) return '2026-12-07';
+    const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] + 1));
+    return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`;
+  }
+
+  function formatDateHeadingKo(dateStr) {
+    const parts = String(dateStr || '').split('-').map(Number);
+    if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) return String(dateStr || '');
+    const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+    const dow = WEEKDAY_KO[d.getUTCDay()] || '';
+    return `${dateStr} (${dow})`;
+  }
+
+  function buildNextUpcomingSlot(deliveries) {
+    const sorted = deliveries.slice().sort((a, b) => {
+      const ka = `${a.date || ''} ${a.slot || ''}`;
+      const kb = `${b.date || ''} ${b.slot || ''}`;
+      return kb.localeCompare(ka);
+    });
+    const latest = sorted[0];
+    let nextDate = '2026-12-07';
+    let nextSlot = '07:30';
+    if (latest && latest.date) {
+      const latestSlot = String(latest.slot || '19:30').trim();
+      if (latestSlot < '19:30') {
+        nextDate = latest.date;
+        nextSlot = '19:30';
+      } else {
+        nextDate = addOneDayYmd(latest.date);
+        nextSlot = '07:30';
+      }
+    }
+    return {
+      id: `${nextDate}-${nextSlot.replace(':', '')}-upcoming`,
+      date: nextDate,
+      slot: nextSlot,
+      status: 'upcoming',
+      title: `다음 정기 납품 예정 (${nextDate} ${nextSlot} KST · 납품 캘린더 · 에셋 구매 보드 · 3분할 릴스)`,
+      highlights: [
+        '정기 납품 캘린더(/studio/review/#ws-calendar) 전면 부활 및 일자별 07:30·19:30 슬롯 카드 자동 누적',
+        '에셋 소싱·구매 결재 보드(/studio/review/#ws-procurement) & 3본부 협업 파이프라인 반영',
+        'Windows PC HeroCraft.exe + Remotion v2 3분할 패치노트 릴스 + 30/30 QA 감사 통과 시 자동 출고'
+      ],
+      windows_download_url: 'https://github.com/emped-team/emped/releases/latest',
+      auditor: '자동 출고 대기 중 — 직전 납품 이후 새 커밋이 있고 30/30 QA·감사관 승인 통과 시 정시 출고됩니다.'
+    };
+  }
+
+  function extractThreeHighlights(entry) {
+    if (Array.isArray(entry.highlights) && entry.highlights.length > 0) {
+      return entry.highlights.slice(0, 3);
+    }
+    const rawTitleParts = String(entry.title || '')
+      .split(/\s*[·•]\s*/)
+      .map((s) => s.trim())
+      .filter((s) => s.length >= 4);
+
+    const bullets = [];
+    if (rawTitleParts.length >= 6) {
+      bullets.push(`${rawTitleParts[0]} · ${rawTitleParts[1]}`);
+      bullets.push(`${rawTitleParts[2]} · ${rawTitleParts[3]}`);
+      bullets.push(rawTitleParts.slice(4).join(' · '));
+    } else if (rawTitleParts.length >= 3) {
+      bullets.push(rawTitleParts[0], rawTitleParts[1], rawTitleParts.slice(2).join(' · '));
+    } else if (rawTitleParts.length > 0) {
+      bullets.push(...rawTitleParts);
+    }
+
+    if (bullets.length < 3 && entry.summary) {
+      const clauses = String(entry.summary)
+        .split(/(?:\.\s+|!\s+|,\s+(?=[가-힣A-Za-z0-9/]))/)
+        .map((s) => s.trim().replace(/\.$/, ''))
+        .filter((s) => s.length >= 8);
+      for (const cl of clauses) {
+        if (bullets.length >= 3) break;
+        if (!bullets.some((b) => b.includes(cl.slice(0, 14)))) {
+          bullets.push(cl);
+        }
+      }
+    }
+    while (bullets.length < 3 && entry.title) {
+      bullets.push(entry.title);
+      break;
+    }
+    return bullets.slice(0, 3);
+  }
+
+  function renderCalendarGrid() {
+    const grid = document.getElementById('cal-month-grid');
+    const monthLbl = document.getElementById('cal-month-label');
+    if (!grid) return;
+    if (monthLbl) monthLbl.textContent = `${calYear}년 ${calMonth + 1}월`;
+    clearNode(grid);
+
+    const byDate = new Map();
+    allDeliveryEntries.forEach((entry) => {
+      if (!entry || !entry.date) return;
+      if (!byDate.has(entry.date)) byDate.set(entry.date, []);
+      byDate.get(entry.date).push(entry);
+    });
+    byDate.forEach((list) => {
+      list.sort((a, b) => String(a.slot || '').localeCompare(String(b.slot || '')));
+    });
+
+    const firstDow = new Date(Date.UTC(calYear, calMonth, 1)).getUTCDay();
+    const daysInMonth = new Date(Date.UTC(calYear, calMonth + 1, 0)).getUTCDate();
+    const prevMonthDays = new Date(Date.UTC(calYear, calMonth, 0)).getUTCDate();
+    const totalCells = Math.ceil((firstDow + daysInMonth) / 7) * 7;
+
+    for (let idx = 0; idx < totalCells; idx += 1) {
+      const col = idx % 7;
+      const dayNum = idx - firstDow + 1;
+
+      if (dayNum < 1 || dayNum > daysInMonth) {
+        const padVal = dayNum < 1 ? prevMonthDays + dayNum : dayNum - daysInMonth;
+        const padCell = el('div', { className: 'cal-cell is-pad', 'aria-hidden': 'true' });
+        padCell.appendChild(el('span', { className: 'cal-day-num mono' }, String(padVal)));
+        grid.appendChild(padCell);
+        continue;
+      }
+
+      const ymd = formatDateYmd(calYear, calMonth, dayNum);
+      const dayItems = byDate.get(ymd) || [];
+      const hasEvents = dayItems.length > 0;
+      const hasUpcoming = dayItems.some((it) => it.status === 'upcoming');
+
+      const classes = ['cal-cell'];
+      if (col === 0) classes.push('is-sun-col');
+      if (col === 6) classes.push('is-sat-col');
+      classes.push(hasEvents ? 'has-events' : 'is-empty');
+      if (hasUpcoming) classes.push('has-upcoming');
+      if (ymd === '2026-12-06') classes.push('is-today-mark');
+
+      const cellEl = hasEvents
+        ? el('button', {
+            type: 'button',
+            className: classes.join(' '),
+            'data-cal-date': ymd,
+            'aria-label': `${ymd} 납품 ${dayItems.length}건으로 이동`
+          })
+        : el('div', { className: classes.join(' '), 'data-cal-date': ymd });
+
+      const head = el('div', { className: 'cal-cell-head' });
+      head.appendChild(el('span', { className: 'cal-day-num mono' }, String(dayNum)));
+      if (dayItems.length > 0) {
+        head.appendChild(el('span', { className: 'cal-day-count mono' }, `${dayItems.length}건`));
+      }
+      cellEl.appendChild(head);
+
+      if (hasEvents) {
+        const pills = el('div', { className: 'cal-cell-pills' });
+        dayItems.forEach((ev) => {
+          const st = String(ev.status || 'hold').toLowerCase();
+          const stCls = st === 'pass' ? 'is-pass' : st === 'upcoming' ? 'is-upcoming' : 'is-hold';
+          const stTag = st === 'pass' ? 'PASS' : st === 'upcoming' ? '예정' : 'HOLD';
+          const pill = el('span', { className: `cal-slot-pill mono ${stCls}`, title: `${ev.slot} ${stTag}` });
+          pill.append(
+            el('span', {}, ev.slot || '07:30'),
+            el('span', { className: 'cal-slot-pill-tag' }, stTag)
+          );
+          pills.appendChild(pill);
+        });
+        cellEl.appendChild(pills);
+
+        cellEl.addEventListener('click', () => {
+          const grp = document.getElementById(`delivery-group-${ymd}`);
+          if (grp) {
+            grp.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            grp.classList.add('is-flash');
+            window.setTimeout(() => grp.classList.remove('is-flash'), 1200);
+          }
+        });
+      }
+
+      grid.appendChild(cellEl);
+    }
+  }
+
+  function openDeliveryReel(entry) {
+    const rawUrl = String(entry.reels_url || '').trim();
+    if (!rawUrl) return;
+    const filename = rawUrl.split('/').pop() || '';
+    const matchIdx = reelsItems.findIndex((it) => {
+      const vp = String(it.video_path || it.video || '');
+      return filename && vp.endsWith(filename);
+    });
+    if (matchIdx >= 0) {
+      selectActiveReel(matchIdx);
+      switchWorkspace('ws-reels', { updateHash: true, scroll: true });
+      showToast(`🎬 ${entry.date} ${entry.slot} 패치노트 릴스를 시사실에서 열었습니다.`);
+      return;
+    }
+    window.open(rawUrl, '_blank', 'noopener');
+  }
+
+  function renderCalendarSlotCards() {
+    const host = document.getElementById('cal-slots-list');
+    if (!host) return;
+    clearNode(host);
+
+    if (allDeliveryEntries.length === 0) {
+      host.appendChild(el('p', { className: 'loading-placeholder mono' }, '납품 이력이 아직 없습니다.'));
+      return;
+    }
+
+    const sorted = allDeliveryEntries.slice().sort((a, b) => {
+      const ka = `${a.date || ''} ${a.slot || ''}`;
+      const kb = `${b.date || ''} ${b.slot || ''}`;
+      return kb.localeCompare(ka);
+    });
+
+    const groups = [];
+    const groupMap = new Map();
+    sorted.forEach((entry) => {
+      const d = entry.date || 'unknown';
+      if (!groupMap.has(d)) {
+        const g = { date: d, items: [] };
+        groupMap.set(d, g);
+        groups.push(g);
+      }
+      groupMap.get(d).items.push(entry);
+    });
+
+    groups.forEach((grp) => {
+      const isUpcomingDay = grp.items.every((it) => it.status === 'upcoming');
+      const sec = el('div', {
+        className: 'cal-date-group',
+        id: `delivery-group-${grp.date}`
+      });
+
+      const heading = el('div', {
+        className: isUpcomingDay ? 'cal-date-heading is-upcoming' : 'cal-date-heading'
+      });
+      heading.append(
+        el('strong', {}, `${formatDateHeadingKo(grp.date)}${isUpcomingDay ? ' · 다음 정기 출고 예정' : ''}`),
+        el('span', { className: 'mono' }, `${grp.items.length}개 납품 슬롯`)
+      );
+      sec.appendChild(heading);
+
+      const cardsWrap = el('div', {
+        className: grp.items.length === 1 ? 'cal-slot-cards is-single' : 'cal-slot-cards'
+      });
+
+      grp.items.forEach((entry) => {
+        const st = String(entry.status || 'hold').toLowerCase();
+        const stCls = st === 'pass' ? 'is-pass' : st === 'upcoming' ? 'is-upcoming' : 'is-hold';
+        const stLabel = st === 'pass' ? 'PASS · 승인' : st === 'upcoming' ? '예정 · 07:30' : 'HOLD · 보류';
+
+        const card = el('article', {
+          className: `delivery-slot-card ${stCls}`,
+          'data-delivery-id': entry.id || `${entry.date}-${entry.slot}`
+        });
+
+        const top = el('div', { className: 'slot-card-top' });
+        const left = el('div', { className: 'slot-badges-left' });
+        left.append(
+          el('span', { className: 'slot-time-chip mono' }, `${entry.date} · ${entry.slot} KST`),
+          el('span', { className: `slot-status-pill mono ${stCls}` }, st === 'upcoming' ? `예정 · ${entry.slot}` : stLabel)
+        );
+        top.appendChild(left);
+
+        if (entry.commit) {
+          top.appendChild(
+            el(
+              'a',
+              {
+                className: 'slot-commit-link mono',
+                href: `https://github.com/emped-team/emped/commit/${encodeURIComponent(entry.commit)}`,
+                target: '_blank',
+                rel: 'noopener'
+              },
+              `commit ${entry.commit} ↗`
+            )
+          );
+        }
+
+        const title = el('h4', { className: 'slot-card-title' }, entry.title || `${entry.date} ${entry.slot} 납품`);
+        const ul = el('ul', { className: 'slot-highlights' });
+        extractThreeHighlights(entry).forEach((line) => {
+          ul.appendChild(el('li', {}, line));
+        });
+
+        const actions = el('div', { className: 'slot-actions-row' });
+        if (entry.reels_url) {
+          const reelBtn = el(
+            'button',
+            {
+              type: 'button',
+              className: 'slot-action-btn is-reel',
+              title: entry.reels_title || '3분할 패치노트 릴스 보기'
+            },
+            '▶ 3분할 패치노트 릴스'
+          );
+          reelBtn.addEventListener('click', () => openDeliveryReel(entry));
+          actions.appendChild(reelBtn);
+        } else if (st === 'upcoming') {
+          actions.appendChild(
+            el('span', { className: 'slot-action-btn is-disabled mono' }, '▶ 패치노트 릴스 (출고 시 생성)')
+          );
+        }
+
+        if (entry.report) {
+          actions.appendChild(
+            el(
+              'a',
+              {
+                className: 'slot-action-btn is-report',
+                href: normalizeHref(entry.report),
+                target: '_blank',
+                rel: 'noopener'
+              },
+              '📄 리포트 보기 ↗'
+            )
+          );
+        }
+
+        const exeUrl = entry.windows_download_url || 'https://github.com/emped-team/emped/releases/latest';
+        actions.appendChild(
+          el(
+            'a',
+            {
+              className: 'slot-action-btn is-exe',
+              href: exeUrl,
+              target: '_blank',
+              rel: 'noopener'
+            },
+            '↓ PC .exe'
+          )
+        );
+
+        card.append(top, title, ul, actions);
+
+        if (entry.auditor) {
+          const foot = el('div', { className: 'slot-auditor-foot' });
+          const det = el('details');
+          const sum = el('summary');
+          sum.append(
+            el('span', { className: 'slot-auditor-preview' }, `감사관 판정: ${entry.auditor}`),
+            el('span', { className: 'mono' }, '상세 ▾')
+          );
+          det.append(sum, el('p', { className: 'slot-auditor-full' }, entry.auditor));
+          foot.appendChild(det);
+          card.appendChild(foot);
+        }
+
+        cardsWrap.appendChild(card);
+      });
+
+      sec.appendChild(cardsWrap);
+      host.appendChild(sec);
+    });
+  }
+
+  function setupBoard6Calendar(data) {
+    deliveriesData = data;
+    const rawList = data && Array.isArray(data.deliveries) ? data.deliveries.slice() : [];
+    const upcoming = buildNextUpcomingSlot(rawList);
+    allDeliveryEntries = [upcoming, ...rawList];
+
+    const parts = String(upcoming.date || '2026-12-07').split('-').map(Number);
+    if (parts.length === 3 && Number.isFinite(parts[0]) && Number.isFinite(parts[1])) {
+      calYear = parts[0];
+      calMonth = parts[1] - 1;
+    }
+
+    const passCnt = rawList.filter((d) => String(d.status || '').toLowerCase() === 'pass').length;
+    const holdCnt = rawList.filter((d) => String(d.status || '').toLowerCase() !== 'pass').length;
+    const metaPill = document.getElementById('cal-meta-pill');
+    if (metaPill) {
+      metaPill.textContent = `누적 ${rawList.length}회 (PASS ${passCnt} · HOLD ${holdCnt}) · 다음 예정 ${upcoming.date} ${upcoming.slot}`;
+    }
+
+    const prevBtn = document.getElementById('cal-prev-month');
+    const nextBtn = document.getElementById('cal-next-month');
+    if (prevBtn) {
+      prevBtn.addEventListener('click', () => {
+        calMonth -= 1;
+        if (calMonth < 0) {
+          calMonth = 11;
+          calYear -= 1;
+        }
+        renderCalendarGrid();
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        calMonth += 1;
+        if (calMonth > 11) {
+          calMonth = 0;
+          calYear += 1;
+        }
+        renderCalendarGrid();
+      });
+    }
+
+    renderCalendarGrid();
+    renderCalendarSlotCards();
+  }
+
+  /* ==========================================================================
+     Workspace 7: Asset Sourcing & Procurement Approval Board (Procurement Desk)
+     ========================================================================== */
+
+  function getEffectiveProcurementStatus(item) {
+    const jh = getFounderEntry(item.id, 'junghyuk').proc;
+    const jw = getFounderEntry(item.id, 'jungwon').proc;
+    if (jh === 'purchased' || jw === 'purchased') return 'purchased';
+    const fActive = state.activeFounder;
+    const partnerId = fActive === 'junghyuk' ? 'jungwon' : 'junghyuk';
+    const act = fActive === 'junghyuk' ? jh : jw;
+    const par = partnerId === 'junghyuk' ? jh : jw;
+    if (act) return act;
+    if (par) return par;
+    return item.default_status || 'pending';
+  }
+
+  function updateProcurementSummary() {
+    if (!Array.isArray(procurementItems)) return;
+    const total = procurementItems.length;
+    let freeCatalogCnt = 0;
+    let paidCatalogCnt = 0;
+    let freeAdoptedCnt = 0;
+    let approvedUsd = 0;
+    let approvedCnt = 0;
+    let waitingUsd = 0;
+    let waitingCnt = 0;
+    let purchasedUsd = 0;
+    let purchasedCnt = 0;
+
+    procurementItems.forEach((item) => {
+      const price = Number(item.price_usd) || 0;
+      const eff = getEffectiveProcurementStatus(item);
+      if (price <= 0) freeCatalogCnt += 1;
+      else paidCatalogCnt += 1;
+
+      if (eff === 'free_enough') {
+        freeAdoptedCnt += 1;
+      } else if (eff === 'approve_buy') {
+        if (price > 0) {
+          approvedUsd += price;
+          approvedCnt += 1;
+        }
+      } else if (eff === 'purchased') {
+        if (price > 0) {
+          purchasedUsd += price;
+          purchasedCnt += 1;
+        }
+      } else if (eff === 'pending') {
+        if (price > 0) {
+          waitingUsd += price;
+          waitingCnt += 1;
+        }
+      }
+    });
+
+    const pendingTotalUsd = approvedUsd + waitingUsd;
+    const elTotal = document.getElementById('proc-sum-total');
+    const elTotalSub = document.getElementById('proc-sum-total-sub');
+    const elFree = document.getElementById('proc-sum-free');
+    const elFreeSub = document.getElementById('proc-sum-free-sub');
+    const elPending = document.getElementById('proc-sum-pending-usd');
+    const elPendingSub = document.getElementById('proc-sum-pending-sub');
+    const elPurchased = document.getElementById('proc-sum-purchased-usd');
+    const elPurchasedSub = document.getElementById('proc-sum-purchased-sub');
+
+    if (elTotal) elTotal.textContent = `${total}종`;
+    if (elTotalSub) elTotalSub.textContent = `무료 ${freeCatalogCnt} · 유료 ${paidCatalogCnt}`;
+    if (elFree) elFree.textContent = `${freeAdoptedCnt}종`;
+    if (elFreeSub) elFreeSub.textContent = '$0 상업 허용 유지';
+    if (elPending) elPending.textContent = `$${pendingTotalUsd.toFixed(2)}`;
+    if (elPendingSub) {
+      elPendingSub.textContent = `승인 $${approvedUsd.toFixed(2)} (${approvedCnt}건) · 검토대기 ${waitingCnt}건`;
+    }
+    if (elPurchased) elPurchased.textContent = `$${purchasedUsd.toFixed(2)}`;
+    if (elPurchasedSub) elPurchasedSub.textContent = `결제 완료 ${purchasedCnt}건`;
+  }
+
+  function setProcurementDecision(itemId, choice) {
+    const fId = state.activeFounder;
+    const entry = ensurePickEntry(itemId, fId);
+    entry.proc = entry.proc === choice ? null : choice;
+    entry.ts = new Date().toISOString();
+    saveState();
+
+    refreshAllEvaluationWidgets();
+    updateCounters();
+
+    const title = allItemTitles.get(itemId) || itemId;
+    const label = entry.proc ? PROC_CHOICE_BADGES[entry.proc] : '결재 해제';
+    showToast(`${FOUNDERS[fId].short} · [${title}] → ${label}`);
+
+    pushSinglePickToServer(fId, itemId, { quiet: true });
+  }
+
+  function syncProcurementBlock(block) {
+    const itemId = block.getAttribute('data-proc-item');
+    if (!itemId) return;
+    const itemObj = procurementById.get(itemId);
+    const fActive = state.activeFounder;
+    const partnerId = fActive === 'junghyuk' ? 'jungwon' : 'junghyuk';
+    const activeEntry = getFounderEntry(itemId, fActive);
+    const partnerEntry = getFounderEntry(itemId, partnerId);
+
+    block.querySelectorAll('.founder-status-pill[data-proc-founder]').forEach((pill) => {
+      const fId = pill.getAttribute('data-proc-founder');
+      const val = getFounderEntry(itemId, fId).proc;
+      pill.classList.remove(
+        'is-proc-approve_buy',
+        'is-proc-free_enough',
+        'is-proc-pass',
+        'is-proc-purchased'
+      );
+      if (val) {
+        pill.classList.add(`is-proc-${val}`);
+        pill.textContent = `${FOUNDERS[fId].short}: ${PROC_CHOICE_BADGES[val]}`;
+      } else {
+        const defHint =
+          itemObj && itemObj.default_status && PROC_CHOICE_SHORT[itemObj.default_status]
+            ? `미정 (기본: ${PROC_CHOICE_SHORT[itemObj.default_status]})`
+            : '미정';
+        pill.textContent = `${FOUNDERS[fId].short}: ${defHint}`;
+      }
+    });
+
+    block.querySelectorAll('.proc-decision-btn').forEach((btn) => {
+      const ch = btn.getAttribute('data-proc-choice');
+      const selected = activeEntry.proc === ch;
+      btn.classList.toggle('is-selected', selected);
+      btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    });
+
+    const memoInput = block.querySelector('.pick-memo-input');
+    if (memoInput && document.activeElement !== memoInput) {
+      memoInput.value = activeEntry.note || '';
+    }
+    const partnerMemoEl = block.querySelector('.pick-partner-memo');
+    if (partnerMemoEl) {
+      const pNote = (partnerEntry.note || '').trim();
+      if (pNote) {
+        partnerMemoEl.hidden = false;
+        partnerMemoEl.textContent = `${FOUNDERS[partnerId].short} 메모: ${pNote}`;
+      } else {
+        partnerMemoEl.hidden = true;
+        partnerMemoEl.textContent = '';
+      }
+    }
+
+    const card = block.closest('.proc-card');
+    if (card && itemObj) {
+      const eff = getEffectiveProcurementStatus(itemObj);
+      card.classList.toggle('is-purchased', eff === 'purchased');
+    }
+  }
+
+  function buildProcurementDecisionBlock(item) {
+    const wrap = el('div', {
+      className: 'proc-eval-block',
+      'data-proc-item': item.id
+    });
+
+    const badges = el('div', { className: 'founder-badges-row' });
+    ['junghyuk', 'jungwon'].forEach((fId) => {
+      badges.appendChild(
+        el('span', { className: 'founder-status-pill', 'data-proc-founder': fId })
+      );
+    });
+
+    const row = el('div', {
+      className: 'proc-decision-row',
+      role: 'group',
+      'aria-label': `${item.title} 공동창업자 구매 결재`
+    });
+
+    [
+      ['approve_buy', '💳 구매 승인'],
+      ['free_enough', '⏸ 무료로 충분'],
+      ['pass', '❌ 패스'],
+      ['purchased', '✅ 구매 완료']
+    ].forEach(([choice, label]) => {
+      const btn = el(
+        'button',
+        {
+          type: 'button',
+          className: 'proc-decision-btn',
+          'data-proc-choice': choice,
+          'aria-pressed': 'false'
+        },
+        label
+      );
+      btn.addEventListener('click', () => setProcurementDecision(item.id, choice));
+      row.appendChild(btn);
+    });
+
+    const memoWrap = el('div', { className: 'pick-memo-wrap' });
+    const memoInput = el('input', {
+      type: 'text',
+      className: 'pick-memo-input',
+      maxlength: '200',
+      placeholder: '구매·체험 한 줄 메모 (예: Lite 화풍 통과, 다음 세일 때 구매)',
+      'aria-label': `${item.title} 한 줄 메모`
+    });
+    memoInput.addEventListener('input', () => {
+      setItemNote(item.id, memoInput.value);
+    });
+    const partnerMemo = el('div', { className: 'pick-partner-memo', hidden: true });
+    memoWrap.append(memoInput, partnerMemo);
+
+    wrap.append(badges, row, memoWrap);
+    syncProcurementBlock(wrap);
+    return wrap;
+  }
+
+  function buildProcurementCard(item) {
+    const isPaid = Number(item.price_usd) > 0;
+    const isCommercial = item.commercial_ok !== false;
+    const toneCls = !isCommercial ? 'is-noncommercial' : isPaid ? 'is-paid' : 'is-free';
+
+    const card = el('article', {
+      className: `proc-card ${toneCls}`,
+      'data-proc-card': item.id
+    });
+
+    const head = el('div', { className: 'proc-card-head' });
+    const headLeft = el('div', { className: 'proc-head-left' });
+    headLeft.appendChild(
+      el('span', { className: 'proc-cat-pill' }, item.category_label || item.category)
+    );
+    if (item.priority) {
+      headLeft.appendChild(el('span', { className: 'proc-priority-pill mono' }, item.priority));
+    }
+    const headRight = el('div', { className: 'proc-head-right' });
+    headRight.append(
+      el(
+        'span',
+        { className: `proc-price-pill mono ${isPaid ? 'is-paid' : 'is-free'}` },
+        item.price_display || (isPaid ? `$${Number(item.price_usd).toFixed(2)}` : '$0 무료')
+      ),
+      el(
+        'span',
+        { className: `proc-license-pill ${isCommercial ? 'is-ok' : 'is-warn'}` },
+        item.commercial_label || (isCommercial ? 'Commercial OK ✅' : '테스트 전용·상업금지 ⚠️')
+      )
+    );
+    head.append(headLeft, headRight);
+    card.appendChild(head);
+
+    // 3s Preview Video OR Clean "체험 대기" Placeholder
+    if (item.preview_video) {
+      const stage = el('div', { className: 'media-shell is-16x9 sound-video-stage' });
+      const rawPreviewHref = normalizeHref(item.preview_video);
+      const videoAttrs = {
+        className: 'review-video',
+        loop: '',
+        muted: '',
+        playsinline: '',
+        preload: 'metadata',
+        'aria-label': `${item.title} 3초 체험 비교 영상`
+      };
+      if (rawPreviewHref.endsWith('studio_after_3s.mp4')) {
+        videoAttrs.poster = normalizeHref('../../assets/clips/studio_after_3s.jpg');
+      } else if (rawPreviewHref.endsWith('v4_hero_gameplay_3s.mp4')) {
+        videoAttrs.poster = normalizeHref('../../assets/clips/v4_hero_gameplay_3s.jpg');
+      }
+      const video = el('video', videoAttrs);
+      const srcEl = el('source', {
+        src: rawPreviewHref,
+        type: 'video/mp4'
+      });
+      video.appendChild(srcEl);
+
+      const hoverHint = el('span', { className: 'video-hover-hint mono', 'aria-hidden': 'true' }, '클릭 → 소리 ON 🔊');
+      const fallback = el('div', { className: 'video-fallback-overlay', hidden: true });
+      fallback.append(
+        el('span', { className: 'mono' }, 'TRIAL CLIP SYNC PENDING'),
+        el('strong', {}, '체험 비교 영상 동기화 대기 중'),
+        el('span', {}, '촬영 완료 후 새로고침하면 즉시 재생됩니다.')
+      );
+
+      const markMissing = () => {
+        fallback.hidden = false;
+      };
+      srcEl.addEventListener('error', markMissing);
+      video.addEventListener('error', markMissing);
+      video.addEventListener('loadeddata', () => {
+        fallback.hidden = true;
+      });
+      stage.append(video, hoverHint, fallback);
+
+      const controlBar = el('div', { className: 'video-control-bar' });
+      const soundBtn = el('button', { type: 'button', className: 'video-sound-cta' }, '▶ 소리 켜고 재생');
+      const muteBtn = el('button', { type: 'button', className: 'video-mute-cta', hidden: true }, '🔇 음소거');
+      const slowmoBtn = el(
+        'button',
+        { type: 'button', className: 'video-slowmo-btn mono', 'aria-pressed': 'false' },
+        '🐢 0.5x 슬로모'
+      );
+      controlBar.append(soundBtn, muteBtn, slowmoBtn);
+
+      card.append(stage, controlBar);
+
+      if (item.before_after_video) {
+        const clipSwitchBar = el('div', { className: 'proc-clip-toggle-bar mono' });
+        const btnBase = el(
+          'button',
+          { type: 'button', className: 'proc-clip-switch-btn is-active' },
+          '기본 체험 3초'
+        );
+        const btnBA = el(
+          'button',
+          { type: 'button', className: 'proc-clip-switch-btn' },
+          'RFC-006 Before/After'
+        );
+        const swapSrc = (nextPath, activeBtn) => {
+          [btnBase, btnBA].forEach((b) => b.classList.toggle('is-active', b === activeBtn));
+          fallback.hidden = true;
+          srcEl.setAttribute('src', normalizeHref(nextPath));
+          video.load();
+          if (activeSoundVideo === video) {
+            video.play().catch(() => {});
+          }
+        };
+        btnBase.addEventListener('click', () => swapSrc(item.preview_video, btnBase));
+        btnBA.addEventListener('click', () => swapSrc(item.before_after_video, btnBA));
+        clipSwitchBar.append(btnBase, btnBA);
+        card.appendChild(clipSwitchBar);
+      }
+
+      bindSoundVideoStage({
+        cardEl: card,
+        stageEl: stage,
+        videoEl: video,
+        soundBtn,
+        muteBtn,
+        slowmoBtn,
+        defaultBadgeText: '🔊 3초 체험 클립'
+      });
+    } else {
+      const placeholder = el('div', { className: 'proc-media-placeholder' });
+      placeholder.append(
+        el('span', { className: 'proc-placeholder-kicker mono' }, 'TRIAL QUEUE // 체험 대기'),
+        el('strong', { className: 'proc-placeholder-title' }, item.preview_label || '체험 대기 (3초 비교 촬영 예정)'),
+        el(
+          'span',
+          { className: 'proc-placeholder-sub mono' },
+          item.format || 'BioForge Studio 무료 장착 · Combat X-Ray 검증 대기'
+        )
+      );
+      card.appendChild(placeholder);
+    }
+
+    const body = el('div', { className: 'proc-card-body' });
+    const titleBlock = el('div', { className: 'proc-title-block' });
+    titleBlock.append(
+      el('h3', { className: 'proc-card-title' }, item.title),
+      el(
+        'div',
+        { className: 'proc-card-author mono' },
+        `${item.author || ''} · ${item.license || ''}`
+      )
+    );
+
+    const storeRow = el('div', { className: 'proc-store-row' });
+    storeRow.append(
+      el('span', { className: 'proc-format-tag mono' }, item.format || ''),
+      el(
+        'a',
+        {
+          className: 'proc-store-btn',
+          href: item.store_url || '#',
+          target: '_blank',
+          rel: 'noopener'
+        },
+        item.store_label || 'itch.io / 스토어 바로가기 ↗'
+      )
+    );
+
+    body.append(
+      titleBlock,
+      el('p', { className: 'proc-card-summary' }, item.summary || ''),
+      storeRow
+    );
+
+    if (!isCommercial) {
+      body.appendChild(
+        el(
+          'div',
+          { className: 'proc-warn-callout' },
+          '⚠️ 비상업 테스트 전용 — 상업 출시 빌드 혼입 금지! Godot BoneMap 호환 통과 후 반드시 유료판을 승인하세요.'
+        )
+      );
+    }
+
+    body.appendChild(buildProcurementDecisionBlock(item));
+    card.appendChild(body);
+    return card;
+  }
+
+  function updateProcurementCategoryTabCounts() {
+    const counts = { all: procurementItems.length };
+    procurementItems.forEach((it) => {
+      counts[it.category] = (counts[it.category] || 0) + 1;
+    });
+    document.querySelectorAll('#proc-filter-tabs .filter-tab').forEach((tab) => {
+      const cat = tab.getAttribute('data-proc-cat');
+      const baseLabel = tab.textContent.replace(/\s*\(\d+\)\s*$/, '');
+      const n = counts[cat] || 0;
+      tab.textContent = `${baseLabel} (${n})`;
+    });
+  }
+
+  function renderProcurementBoard() {
+    const grid = document.getElementById('proc-cards-grid');
+    if (!grid) return;
+    clearNode(grid);
+
+    const visible =
+      activeProcCat === 'all'
+        ? procurementItems
+        : procurementItems.filter((it) => it.category === activeProcCat);
+
+    if (visible.length === 0) {
+      grid.appendChild(
+        el('p', { className: 'loading-placeholder mono' }, '선택한 카테고리의 에셋 후보가 없습니다.')
+      );
+      return;
+    }
+
+    visible.forEach((item) => {
+      grid.appendChild(buildProcurementCard(item));
+    });
+    updateProcurementSummary();
+  }
+
+  function setupBoard7Procurement(data) {
+    procurementData = data;
+    procurementItems = data && Array.isArray(data.items) ? data.items.slice() : [];
+    procurementById = new Map(procurementItems.map((it) => [it.id, it]));
+    procurementItems.forEach((it) => {
+      allItemTitles.set(it.id, it.title || it.id);
+    });
+
+    if (data && data.catalog_wiki_url) {
+      const link = document.getElementById('proc-catalog-link');
+      if (link) link.setAttribute('href', data.catalog_wiki_url);
+    }
+
+    document.querySelectorAll('#proc-filter-tabs .filter-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        activeProcCat = tab.getAttribute('data-proc-cat') || 'all';
+        document.querySelectorAll('#proc-filter-tabs .filter-tab').forEach((t) => {
+          const active = t === tab;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        renderProcurementBoard();
+      });
+    });
+
+    updateProcurementCategoryTabCounts();
+    renderProcurementBoard();
+  }
+
+  /* ==========================================================================
      Bootstrap
      ========================================================================== */
 
@@ -3125,17 +4075,21 @@
     renderMatrixWeaponTabs();
 
     // Fetch JSON decks in parallel (load SFX before rendering matrix cards so select dropdowns have all 35 CC0 SFX!)
-    const [matrixRes, sfxRes, deckRes, reelsRes] = await Promise.allSettled([
+    const [matrixRes, sfxRes, deckRes, reelsRes, deliveriesRes, procRes] = await Promise.allSettled([
       fetch(MOVE_MATRIX_URL, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
       fetch(SFX_URL, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
       fetch(DECK_URL, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
-      fetch(REELS_URL, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null))
+      fetch(REELS_URL, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
+      fetch(DELIVERIES_URL, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
+      fetch(PROCUREMENT_URL, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null))
     ]);
 
     moveMatrix = matrixRes.status === 'fulfilled' ? matrixRes.value : null;
     const sfxData = sfxRes.status === 'fulfilled' ? sfxRes.value : null;
     reviewDeck = deckRes.status === 'fulfilled' ? deckRes.value : null;
     const reelsData = reelsRes.status === 'fulfilled' ? reelsRes.value : null;
+    const fetchedDeliveries = deliveriesRes.status === 'fulfilled' ? deliveriesRes.value : null;
+    const fetchedProcurement = procRes.status === 'fulfilled' ? procRes.value : null;
 
     if (sfxData && Array.isArray(sfxData.items)) {
       sfxItems = sfxData.items;
@@ -3250,6 +4204,8 @@
     setupCandidatesPreviewToggle();
     setupBoard3Polish();
     setupBoard4Reels(reelsData);
+    setupBoard6Calendar(fetchedDeliveries);
+    setupBoard7Procurement(fetchedProcurement);
     syncFounderSwitchers();
 
     // Auto-load co-founder picks from shared server + periodic 20s pull when visible

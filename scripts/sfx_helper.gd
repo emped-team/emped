@@ -2,9 +2,25 @@ class_name SfxHelper
 extends RefCounted
 
 const SAMPLE_RATE := 22050
-const POOL_SIZE := 20
+const POOL_SIZE := 28
 const DEBOUNCE_MS := 30
 const MATERIAL_DEBOUNCE_MS := 24
+
+# RFC-006 Task 2.2 — $0 3-Layer Real CC0 1.0 Combat SFX Layering Recipe
+# Layer 1 (t = 0ms): Material whoosh (-6.0 dB)
+# Layer 2 (t = hit): Primary material Snap (0.0 dB, ±8% pitch [0.93..1.08], ±1.5 dB jitter + combo rise)
+# Layer 3 (t = hit + 10ms): Low-end CC0 Thud sub-layer (-2.0 dB, +10ms real-time offset)
+const LAYER1_WHOOSH_DB := -6.0
+const LAYER2_SNAP_DB := 0.0
+const LAYER3_THUD_DB := -2.0
+const LAYER3_THUD_DELAY_SEC := 0.010
+const LAYER3_THUD_DELAY_MS := 10
+const SNAP_PITCH_JITTER_MIN := 0.93
+const SNAP_PITCH_JITTER_MAX := 1.08
+const SNAP_VOLUME_JITTER_DB := 1.5
+const WHOOSH_VOLUME_JITTER_DB := 0.5
+const THUD_VOLUME_JITTER_DB := 0.5
+const IMPACT_BUS_NAME := &"SFX"
 
 # 22종 신규/업그레이드 .ogg SFX + 기존 전투 .ogg SFX 우선 매핑 (없으면 아래 프로시저럴 신스 폴백)
 const EXTERNAL_SFX_PATHS: Dictionary = {
@@ -173,6 +189,26 @@ const _MATERIAL_SLOTS: Array[String] = [
 	"whoosh", "hit_light", "hit_heavy", "guard", "guard_break", "special",
 ]
 
+# Genuine recorded CC0 1.0 low-end Thud sub-layer pools (97%+ sub-250Hz energy, 0% synth)
+const LAYER3_THUD_HEAVY_PATHS: Array[String] = [
+	"res://assets/audio/sfx/combat_cc0/mat_blunt_heavy_01.ogg",
+	"res://assets/audio/sfx/combat_cc0/mat_blunt_heavy_02.ogg",
+	"res://assets/audio/sfx/ground_bounce.ogg",
+]
+
+const LAYER3_THUD_MEDIUM_PATHS: Array[String] = [
+	"res://assets/audio/sfx/ground_bounce.ogg",
+	"res://assets/audio/sfx/combat_cc0/mat_blunt_hit_01.ogg",
+	"res://assets/audio/sfx/combat_cc0/mat_blunt_heavy_01.ogg",
+]
+
+const LAYER3_THUD_BLUNT_ALT_PATHS: Array[String] = [
+	"res://assets/audio/sfx/ground_bounce.ogg",
+	"res://assets/audio/sfx/combat_cc0/mat_blunt_hit_01.ogg",
+	"res://assets/audio/sfx/combat_cc0/mat_blunt_heavy_01.ogg",
+	"res://assets/audio/sfx/combat_cc0/mat_blunt_heavy_02.ogg",
+]
+
 static var master_volume_db_offset: float = 0.0
 static var muted: bool = false
 
@@ -180,11 +216,13 @@ static var _cache: Dictionary = {}
 static var _ext_cache: Dictionary = {}
 static var _path_ext_cache: Dictionary = {}
 static var _last_pool_idx: Dictionary = {}
+static var _last_pool_path: Dictionary = {}
 static var _rng: RandomNumberGenerator = null
 static var _pool: Array[AudioStreamPlayer] = []
 static var _pool_idx: int = 0
 static var _last_play_ms: Dictionary = {}
 static var _light_alt_toggle: bool = false
+static var _sfx_bus_ready: bool = false
 static var _capture_active: bool = false
 static var _capture_clock_ms: float = 0.0
 static var _capture_events: Array[Dictionary] = []
@@ -201,6 +239,15 @@ static func advance_capture_clock_ms(dt_ms: float) -> void:
 
 static func end_event_capture() -> Array[Dictionary]:
 	var out: Array[Dictionary] = _capture_events.duplicate(true)
+	# Stable chronological sort so +10ms Layer 3 Thud events stay ordered with subsequent ticks
+	for i in range(1, out.size()):
+		var cur: Dictionary = out[i]
+		var cur_ms := int(cur.get("ms", 0))
+		var j := i - 1
+		while j >= 0 and int(out[j].get("ms", 0)) > cur_ms:
+			out[j + 1] = out[j]
+			j -= 1
+		out[j + 1] = cur
 	_capture_active = false
 	_capture_clock_ms = 0.0
 	_capture_events.clear()
@@ -226,6 +273,9 @@ static func get_master_volume_linear() -> float:
 
 static func set_muted(is_muted_val: bool) -> void:
 	muted = is_muted_val
+	var bus_idx := AudioServer.get_bus_index(IMPACT_BUS_NAME)
+	if bus_idx >= 0:
+		AudioServer.set_bus_mute(bus_idx, muted)
 
 static func is_muted() -> bool:
 	return muted
@@ -236,15 +286,87 @@ static func get_required_sfx_keys() -> Array[String]:
 static func get_sfx_stream(sfx_name: String) -> AudioStream:
 	return _resolve_play_stream(sfx_name)
 
+static func get_three_layer_recipe() -> Dictionary:
+	return {
+		"whoosh_db": LAYER1_WHOOSH_DB,
+		"snap_db": LAYER2_SNAP_DB,
+		"thud_db": LAYER3_THUD_DB,
+		"thud_delay_ms": LAYER3_THUD_DELAY_MS,
+		"snap_pitch_jitter": [SNAP_PITCH_JITTER_MIN, SNAP_PITCH_JITTER_MAX],
+		"snap_volume_jitter_db": SNAP_VOLUME_JITTER_DB,
+		"impact_bus": String(IMPACT_BUS_NAME),
+		"thud_heavy_paths": LAYER3_THUD_HEAVY_PATHS.duplicate(),
+		"thud_medium_paths": LAYER3_THUD_MEDIUM_PATHS.duplicate(),
+	}
+
 static func clear_cache() -> void:
 	_cache.clear()
 	_ext_cache.clear()
 	_path_ext_cache.clear()
 	_last_pool_idx.clear()
+	_last_pool_path.clear()
+
+static func _ensure_sfx_bus() -> StringName:
+	var bus_idx := AudioServer.get_bus_index(IMPACT_BUS_NAME)
+	if bus_idx < 0:
+		bus_idx = AudioServer.bus_count
+		AudioServer.add_bus(bus_idx)
+		AudioServer.set_bus_name(bus_idx, IMPACT_BUS_NAME)
+		AudioServer.set_bus_send(bus_idx, &"Master")
+		AudioServer.set_bus_volume_db(bus_idx, 0.0)
+		AudioServer.set_bus_mute(bus_idx, muted)
+	if not _sfx_bus_ready:
+		var has_limiter := false
+		var has_compressor := false
+		var fx_count := AudioServer.get_bus_effect_count(bus_idx)
+		for i in fx_count:
+			var fx := AudioServer.get_bus_effect(bus_idx, i)
+			if fx == null:
+				continue
+			var cname := fx.get_class()
+			if cname == "AudioEffectHardLimiter" or cname == "AudioEffectLimiter":
+				has_limiter = true
+			elif cname == "AudioEffectCompressor":
+				has_compressor = true
+		if not has_compressor and ClassDB.class_exists(&"AudioEffectCompressor"):
+			var comp: Variant = ClassDB.instantiate(&"AudioEffectCompressor")
+			if comp is AudioEffect:
+				comp.set("threshold", -3.0)
+				comp.set("ratio", 3.0)
+				comp.set("gain", 0.0)
+				comp.set("attack_us", 200.0)
+				comp.set("release_ms", 45.0)
+				comp.set("mix", 1.0)
+				AudioServer.add_bus_effect(bus_idx, comp as AudioEffect)
+		if not has_limiter:
+			if ClassDB.class_exists(&"AudioEffectHardLimiter"):
+				var lim: Variant = ClassDB.instantiate(&"AudioEffectHardLimiter")
+				if lim is AudioEffect:
+					lim.set("ceiling_db", -0.5)
+					lim.set("pre_gain_db", 0.0)
+					lim.set("release", 0.08)
+					AudioServer.add_bus_effect(bus_idx, lim as AudioEffect)
+			elif ClassDB.class_exists(&"AudioEffectLimiter"):
+				var lim_legacy: Variant = ClassDB.instantiate(&"AudioEffectLimiter")
+				if lim_legacy is AudioEffect:
+					lim_legacy.set("ceiling_db", -0.5)
+					lim_legacy.set("threshold_db", -2.5)
+					lim_legacy.set("soft_clip_db", 2.0)
+					lim_legacy.set("soft_clip_ratio", 10.0)
+					AudioServer.add_bus_effect(bus_idx, lim_legacy as AudioEffect)
+		_sfx_bus_ready = true
+	return IMPACT_BUS_NAME
+
+static func _resolve_scene_tree(parent: Node) -> SceneTree:
+	if parent != null and is_instance_valid(parent) and parent.is_inside_tree():
+		return parent.get_tree()
+	var loop := Engine.get_main_loop()
+	return loop as SceneTree if loop is SceneTree else null
 
 static func prewarm() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
+	_ensure_sfx_bus()
 	for sfx_key in REQUIRED_SFX_KEYS:
 		_resolve_play_stream(sfx_key)
 	for sfx_key in [
@@ -261,6 +383,12 @@ static func prewarm() -> void:
 			var paths: Array = profile.get(slot, [])
 			for res_path in paths:
 				_load_external_ogg_path(str(res_path))
+	for thud_path in LAYER3_THUD_HEAVY_PATHS:
+		_load_external_ogg_path(thud_path)
+	for thud_path in LAYER3_THUD_MEDIUM_PATHS:
+		_load_external_ogg_path(thud_path)
+	for thud_path in LAYER3_THUD_BLUNT_ALT_PATHS:
+		_load_external_ogg_path(thud_path)
 
 static func is_using_external_sfx(sfx_name: String) -> bool:
 	return _get_external_stream(sfx_name) != null
@@ -285,6 +413,17 @@ static func is_material_pool_external(material: String) -> bool:
 				return false
 	return true
 
+static func is_three_layer_thud_pool_external() -> bool:
+	for res_path in LAYER3_THUD_HEAVY_PATHS:
+		var stream := _load_external_ogg_path(res_path)
+		if stream == null or stream.get_length() <= 0.0:
+			return false
+	for res_path in LAYER3_THUD_MEDIUM_PATHS:
+		var stream := _load_external_ogg_path(res_path)
+		if stream == null or stream.get_length() <= 0.0:
+			return false
+	return true
+
 static func _get_rng() -> RandomNumberGenerator:
 	if _rng == null:
 		_rng = RandomNumberGenerator.new()
@@ -307,19 +446,32 @@ static func _resolve_material_key(material: String) -> String:
 		_:
 			return "flesh_punch"
 
-static func _pick_non_repeating_path(pool_key: String, paths: Array) -> String:
+static func _pick_non_repeating_path(pool_key: String, paths: Array, exclude_path: String = "") -> String:
 	if paths.is_empty():
 		return ""
-	if paths.size() == 1:
+	var candidates: Array = paths
+	if not exclude_path.is_empty() and paths.size() > 1:
+		var filtered: Array = []
+		for p in paths:
+			if str(p) != exclude_path:
+				filtered.append(p)
+		if not filtered.is_empty():
+			candidates = filtered
+	if candidates.size() == 1:
+		var only_path := str(candidates[0])
 		_last_pool_idx[pool_key] = 0
-		return str(paths[0])
+		_last_pool_path[pool_key] = only_path
+		return only_path
 	var rng := _get_rng()
+	var prev_path := str(_last_pool_path.get(pool_key, ""))
 	var prev_idx: int = int(_last_pool_idx.get(pool_key, -1))
-	var idx: int = rng.randi_range(0, paths.size() - 1)
-	if prev_idx >= 0 and prev_idx < paths.size() and idx == prev_idx:
-		idx = (idx + rng.randi_range(1, paths.size() - 1)) % paths.size()
+	var idx: int = rng.randi_range(0, candidates.size() - 1)
+	if (not prev_path.is_empty() and str(candidates[idx]) == prev_path) or (prev_path.is_empty() and prev_idx >= 0 and prev_idx < candidates.size() and idx == prev_idx):
+		idx = (idx + rng.randi_range(1, candidates.size() - 1)) % candidates.size()
+	var chosen := str(candidates[idx])
 	_last_pool_idx[pool_key] = idx
-	return str(paths[idx])
+	_last_pool_path[pool_key] = chosen
+	return chosen
 
 static func _load_external_ogg_path(res_path: String) -> AudioStream:
 	if res_path.is_empty():
@@ -347,7 +499,51 @@ static func _load_external_ogg_path(res_path: String) -> AudioStream:
 	_path_ext_cache[res_path] = stream
 	return stream
 
-static func _play_stream_direct(parent: Node, stream: AudioStream, volume_db: float, pitch_scale: float) -> void:
+static func _record_capture_event(stream: AudioStream, eff_vol: float, eff_pitch: float, delay_ms: int = 0, layer_tag: String = "") -> void:
+	if not _capture_active or stream == null:
+		return
+	var ev: Dictionary = {
+		"ms": int(round(_capture_clock_ms)) + maxi(delay_ms, 0),
+		"res_path": String(stream.get_meta(&"_sfx_res_path", stream.resource_path)),
+		"volume_db": eff_vol,
+		"pitch_scale": eff_pitch,
+	}
+	if not layer_tag.is_empty():
+		ev["layer"] = layer_tag
+	_capture_events.append(ev)
+
+static func _play_stream_hardware(parent: Node, stream: AudioStream, eff_vol: float, eff_pitch: float) -> void:
+	if stream == null or DisplayServer.get_name() == "headless":
+		return
+	if muted or master_volume_db_offset <= -59.5:
+		return
+	var tree := _resolve_scene_tree(parent)
+	var host_root: Node = null
+	if tree != null and tree.root != null:
+		host_root = tree.root
+	elif parent != null and is_instance_valid(parent) and parent.is_inside_tree():
+		host_root = parent
+	if host_root == null:
+		return
+	var sfx_bus := _ensure_sfx_bus()
+	var idx := _pool_idx % POOL_SIZE
+	_pool_idx = (_pool_idx + 1) % POOL_SIZE
+	while _pool.size() <= idx:
+		_pool.append(null)
+	var player: AudioStreamPlayer = _pool[idx]
+	if player == null or not is_instance_valid(player) or not player.is_inside_tree():
+		player = AudioStreamPlayer.new()
+		player.bus = sfx_bus
+		host_root.add_child(player)
+		_pool[idx] = player
+	elif player.bus != sfx_bus:
+		player.bus = sfx_bus
+	player.stream = stream
+	player.volume_db = eff_vol
+	player.pitch_scale = eff_pitch
+	player.play()
+
+static func _play_stream_direct(parent: Node, stream: AudioStream, volume_db: float, pitch_scale: float, layer_tag: String = "") -> void:
 	if stream == null:
 		return
 	if muted or master_volume_db_offset <= -59.5:
@@ -356,30 +552,50 @@ static func _play_stream_direct(parent: Node, stream: AudioStream, volume_db: fl
 		return
 	var eff_vol := clampf(volume_db + master_volume_db_offset, -80.0, 6.0)
 	var eff_pitch := clampf(pitch_scale, 0.5, 2.0)
-	if _capture_active:
-		_capture_events.append({
-			"ms": int(round(_capture_clock_ms)),
-			"res_path": String(stream.get_meta(&"_sfx_res_path", stream.resource_path)),
-			"volume_db": eff_vol,
-			"pitch_scale": eff_pitch,
-		})
+	_record_capture_event(stream, eff_vol, eff_pitch, 0, layer_tag)
+	_play_stream_hardware(parent, stream, eff_vol, eff_pitch)
+
+static func _play_stream_delayed(parent: Node, stream: AudioStream, volume_db: float, pitch_scale: float, delay_sec: float, delay_ms: int, layer_tag: String = "") -> void:
+	if stream == null:
+		return
+	if muted or master_volume_db_offset <= -59.5:
+		return
+	if parent == null or not is_instance_valid(parent):
+		return
+	var eff_vol := clampf(volume_db + master_volume_db_offset, -80.0, 6.0)
+	var eff_pitch := clampf(pitch_scale, 0.5, 2.0)
+	_record_capture_event(stream, eff_vol, eff_pitch, delay_ms, layer_tag)
 	if DisplayServer.get_name() == "headless":
 		return
-	var tree := parent.get_tree()
-	var host_root: Node = tree.root if (tree != null and tree.root != null) else parent
-	var idx := _pool_idx % POOL_SIZE
-	_pool_idx = (_pool_idx + 1) % POOL_SIZE
-	while _pool.size() <= idx:
-		_pool.append(null)
-	var player: AudioStreamPlayer = _pool[idx]
-	if player == null or not is_instance_valid(player) or not player.is_inside_tree():
-		player = AudioStreamPlayer.new()
-		host_root.add_child(player)
-		_pool[idx] = player
-	player.stream = stream
-	player.volume_db = eff_vol
-	player.pitch_scale = eff_pitch
-	player.play()
+	if delay_sec <= 0.0:
+		_play_stream_hardware(parent, stream, eff_vol, eff_pitch)
+		return
+	var tree := _resolve_scene_tree(parent)
+	if tree == null or tree.root == null:
+		_play_stream_hardware(parent, stream, eff_vol, eff_pitch)
+		return
+	var parent_ref: WeakRef = weakref(parent)
+	var host_ref: WeakRef = weakref(tree.root)
+	# ignore_time_scale=true keeps +10ms Layer 3 Thud crisp even during hitstop slow-mo
+	var timer := tree.create_timer(delay_sec, true, false, true)
+	if timer == null:
+		_play_stream_hardware(parent, stream, eff_vol, eff_pitch)
+		return
+	timer.timeout.connect(func() -> void:
+		if muted or master_volume_db_offset <= -59.5:
+			return
+		var p_obj: Object = parent_ref.get_ref() as Object
+		var h_obj: Object = host_ref.get_ref() as Object
+		var target_node: Node = null
+		if p_obj is Node and is_instance_valid(p_obj):
+			target_node = p_obj as Node
+		elif h_obj is Node and is_instance_valid(h_obj):
+			target_node = h_obj as Node
+		if target_node == null:
+			return
+		var live_vol := clampf(volume_db + master_volume_db_offset, -80.0, 6.0)
+		_play_stream_hardware(target_node, stream, live_vol, eff_pitch)
+	, Object.CONNECT_ONE_SHOT)
 
 static func play_whoosh(parent: Node, material: String = "flesh_punch", is_heavy: bool = false, combo_step: int = 0) -> void:
 	if muted or master_volume_db_offset <= -59.5:
@@ -399,12 +615,13 @@ static func play_whoosh(parent: Node, material: String = "flesh_punch", is_heavy
 	var stream := _load_external_ogg_path(picked)
 	if stream == null:
 		return
+	# Layer 1 (t = 0ms): Material whoosh routed at -6.0 dB behind impact Snap
 	var rng := _get_rng()
 	var step_clamped := minf(float(maxi(combo_step, 0)), 5.0)
-	var base_pitch := (0.94 if is_heavy else 1.00) + step_clamped * 0.018
-	var pitch := base_pitch + rng.randf_range(-0.035, 0.035)
-	var vol_db := -8.5 if is_heavy else -11.0
-	_play_stream_direct(parent, stream, vol_db, pitch)
+	var base_pitch := (0.94 if is_heavy else 1.00) * (1.0 + step_clamped * 0.018)
+	var pitch := base_pitch * rng.randf_range(0.96, 1.04)
+	var vol_db := LAYER1_WHOOSH_DB + rng.randf_range(-WHOOSH_VOLUME_JITTER_DB, WHOOSH_VOLUME_JITTER_DB)
+	_play_stream_direct(parent, stream, vol_db, pitch, "whoosh")
 
 static func play_material_hit(parent: Node, material: String = "flesh_punch", tier: String = "light", combo_step: int = 0) -> void:
 	if muted or master_volume_db_offset <= -59.5:
@@ -413,6 +630,7 @@ static func play_material_hit(parent: Node, material: String = "flesh_punch", ti
 		return
 	var mat := _resolve_material_key(material)
 	var tier_norm := tier.strip_edges().to_lower()
+	var is_medium_tier := (tier_norm == "medium" or tier_norm == "mid")
 	var is_heavy_tier := (tier_norm == "heavy" or tier_norm == "finisher" or tier_norm == "critical" or tier_norm == "launch" or tier_norm == "slam")
 	var is_finisher := (tier_norm == "finisher" or tier_norm == "critical")
 	var slot := "hit_heavy" if is_heavy_tier else "hit_light"
@@ -430,30 +648,26 @@ static func play_material_hit(parent: Node, material: String = "flesh_punch", ti
 	if stream == null:
 		return
 
+	# Layer 2 (t = hit): Crisp material Snap at 0.0 dB with ±8% pitch jitter ([0.93, 1.08])
+	# and ±1.5 dB volume jitter while preserving upward combo pitch escalation
 	var rng := _get_rng()
 	var step_clamped := minf(float(maxi(combo_step, 0)), 5.0)
-	var combo_pitch := 0.97 + step_clamped * 0.022
-	var pitch := combo_pitch + rng.randf_range(-0.025, 0.025)
-	var vol_db := -7.0
-	if is_finisher:
-		vol_db = -3.2
-	elif is_heavy_tier:
-		vol_db = -4.2
-	elif tier_norm == "medium":
-		vol_db = -5.5
-	_play_stream_direct(parent, stream, vol_db, pitch)
+	var combo_pitch_rise := 1.0 + step_clamped * 0.022
+	var snap_pitch := combo_pitch_rise * rng.randf_range(SNAP_PITCH_JITTER_MIN, SNAP_PITCH_JITTER_MAX)
+	var snap_vol_db := LAYER2_SNAP_DB + rng.randf_range(-SNAP_VOLUME_JITTER_DB, SNAP_VOLUME_JITTER_DB)
+	_play_stream_direct(parent, stream, snap_vol_db, snap_pitch, "snap")
 
-	# Subtle low-end recorded CC0 blunt sub-layer on heavy/finisher hits for arcade weight (0% synth)
-	if is_heavy_tier:
-		var blunt_profile: Dictionary = SFX_MATERIAL_PROFILES["heavy_blunt"]
-		var sub_slot := "hit_light" if mat == "heavy_blunt" else "hit_heavy"
-		var sub_paths: Array = blunt_profile.get(sub_slot, [])
-		var sub_picked := _pick_non_repeating_path("sub_layer:%s" % sub_slot, sub_paths)
-		var sub_stream := _load_external_ogg_path(sub_picked)
-		if sub_stream != null:
-			var sub_vol := -9.0 if is_finisher else -11.5
-			var sub_pitch := 0.92 + rng.randf_range(-0.02, 0.02)
-			_play_stream_direct(parent, sub_stream, sub_vol, sub_pitch)
+	# Layer 3 (t = hit + 10ms): Low-end recorded CC0 Thud sub-layer (-2.0 dB) on medium/heavy/finisher hits
+	if is_medium_tier or is_heavy_tier:
+		var thud_pool: Array = LAYER3_THUD_MEDIUM_PATHS if (is_medium_tier and not is_heavy_tier) else (LAYER3_THUD_BLUNT_ALT_PATHS if mat == "heavy_blunt" else LAYER3_THUD_HEAVY_PATHS)
+		var thud_key := "thud_med:%s" % mat if (is_medium_tier and not is_heavy_tier) else "thud_heavy:%s" % mat
+		var thud_picked := _pick_non_repeating_path(thud_key, thud_pool, picked)
+		var thud_stream := _load_external_ogg_path(thud_picked)
+		if thud_stream != null:
+			var tier_bias_db := -0.5 if (is_medium_tier and not is_heavy_tier) else (0.5 if is_finisher else 0.0)
+			var thud_vol_db := LAYER3_THUD_DB + tier_bias_db + rng.randf_range(-THUD_VOLUME_JITTER_DB, THUD_VOLUME_JITTER_DB)
+			var thud_pitch := rng.randf_range(0.93, 1.03)
+			_play_stream_delayed(parent, thud_stream, thud_vol_db, thud_pitch, LAYER3_THUD_DELAY_SEC, LAYER3_THUD_DELAY_MS, "thud")
 
 static func play_material_guard(parent: Node, material: String = "flesh_punch", is_break: bool = false) -> void:
 	if muted or master_volume_db_offset <= -59.5:
@@ -477,16 +691,16 @@ static func play_material_guard(parent: Node, material: String = "flesh_punch", 
 
 	var rng := _get_rng()
 	var mat_pitch_bias := 0.05 if mat == "blade_slash" else (-0.05 if mat == "heavy_blunt" else 0.0)
-	var pitch := 1.0 + mat_pitch_bias + rng.randf_range(-0.04, 0.04)
-	var vol_db := -3.5 if is_break else -6.5
-	_play_stream_direct(parent, stream, vol_db, pitch)
+	var pitch := (1.0 + mat_pitch_bias) * rng.randf_range(0.95, 1.05)
+	var vol_db := (-1.0 if is_break else -2.5) + rng.randf_range(-0.75, 0.75)
+	_play_stream_direct(parent, stream, vol_db, pitch, "guard_break" if is_break else "guard")
 
 	if is_break:
-		var blunt_paths: Array = SFX_MATERIAL_PROFILES["heavy_blunt"].get("hit_heavy", [])
-		var sub_picked := _pick_non_repeating_path("guard_break_sub", blunt_paths)
-		var sub_stream := _load_external_ogg_path(sub_picked)
-		if sub_stream != null:
-			_play_stream_direct(parent, sub_stream, -9.5, 0.90 + rng.randf_range(-0.02, 0.02))
+		var thud_picked := _pick_non_repeating_path("guard_break_thud", LAYER3_THUD_HEAVY_PATHS, picked)
+		var thud_stream := _load_external_ogg_path(thud_picked)
+		if thud_stream != null:
+			var thud_vol_db := LAYER3_THUD_DB + rng.randf_range(-THUD_VOLUME_JITTER_DB, THUD_VOLUME_JITTER_DB)
+			_play_stream_delayed(parent, thud_stream, thud_vol_db, rng.randf_range(0.92, 1.00), LAYER3_THUD_DELAY_SEC, LAYER3_THUD_DELAY_MS, "thud")
 
 static func play_material_special(parent: Node, material: String = "flesh_punch", is_ultimate: bool = false, combo_step: int = 0) -> void:
 	if muted or master_volume_db_offset <= -59.5:
@@ -513,17 +727,19 @@ static func play_material_special(parent: Node, material: String = "flesh_punch"
 
 	var rng := _get_rng()
 	var step_clamped := minf(float(maxi(combo_step, 0)), 5.0)
-	var pitch := (0.94 if is_ultimate else 0.97 + step_clamped * 0.022) + rng.randf_range(-0.02, 0.02)
-	var vol_db := -2.8 if is_ultimate else -4.5
-	_play_stream_direct(parent, stream, vol_db, pitch)
+	var base_pitch := 0.96 if is_ultimate else (1.0 + step_clamped * 0.022)
+	var pitch := base_pitch * rng.randf_range(0.96, 1.04)
+	var vol_db := (-1.0 if is_ultimate else -2.0) + rng.randf_range(-0.75, 0.75)
+	_play_stream_direct(parent, stream, vol_db, pitch, "special")
 
-	# Layer material-signature heavy hit underneath ultimate special burst so weapons retain distinct identity
+	# Layer material-signature heavy hit (+10ms) underneath ultimate special burst so weapons retain distinct identity
 	if is_ultimate:
 		var sig_paths: Array = profile.get("hit_heavy", [])
-		var sig_picked := _pick_non_repeating_path("special_sig:%s" % mat, sig_paths)
+		var sig_picked := _pick_non_repeating_path("special_sig:%s" % mat, sig_paths, picked)
 		var sig_stream := _load_external_ogg_path(sig_picked)
 		if sig_stream != null:
-			_play_stream_direct(parent, sig_stream, -8.0, 0.95 + rng.randf_range(-0.02, 0.02))
+			var sig_vol_db := LAYER3_THUD_DB - 0.5 + rng.randf_range(-THUD_VOLUME_JITTER_DB, THUD_VOLUME_JITTER_DB)
+			_play_stream_delayed(parent, sig_stream, sig_vol_db, rng.randf_range(0.93, 1.02), LAYER3_THUD_DELAY_SEC, LAYER3_THUD_DELAY_MS, "thud")
 
 static func play(parent: Node, sfx_name: String, volume_db: float = -8.0, pitch_scale: float = 1.0) -> void:
 	if muted or master_volume_db_offset <= -59.5:
