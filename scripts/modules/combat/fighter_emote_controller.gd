@@ -1,4 +1,3 @@
-class_name FighterEmoteController
 extends RefCounted
 
 ## Leaf module for FighterBase emote lifecycle (start / cancel / physics / rig update / tagline).

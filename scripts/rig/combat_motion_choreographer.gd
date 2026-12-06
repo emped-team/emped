@@ -3194,9 +3194,9 @@ func _resolve_idle_stance_profile() -> String:
 		if cname == &"AokijiCurlyHair":
 			return "op_aokiji"
 		if cname == &"NarutoSageHair":
-			return "naruto_naruto"
+			return "spiral_hero"
 		if cname == &"SasukeUchihaHair":
-			return "naruto_sasuke"
+			return "spiral_rival"
 	return ""
 
 func _eval_combat_idle_stance(t: float, weapon_archetype: String) -> void:
@@ -3433,7 +3433,7 @@ func _eval_combat_idle_stance(t: float, weapon_archetype: String) -> void:
 			_tw_leg_l = 0.88
 			_tw_leg_r = 0.88
 
-		"naruto_naruto":
+		"spiral_hero":
 			# Shippuden Rasengan-Charge Shinobi Crouch: forward CoG lunge, Rasengan clear at right hip, left arm forward check
 			out_body_pos = Vector3(0.0, -0.008 + br * 0.006, 0.0)
 			_tgt_hips = Vector3(0.06, -0.24, 0.0)
@@ -3460,7 +3460,7 @@ func _eval_combat_idle_stance(t: float, weapon_archetype: String) -> void:
 			_tw_leg_l = 0.90
 			_tw_leg_r = 0.90
 
-		"naruto_sasuke":
+		"spiral_rival":
 			# Shippuden Uchiha Reverse/Low Kusanagi & Chidori Predator Poise: Kusanagi swept back low, Chidori dropped beside knee
 			out_body_pos = Vector3(0.0, -0.003 + br * 0.005, 0.0)
 			_tgt_hips = Vector3(0.04, 0.28, 0.0)

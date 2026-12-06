@@ -2,7 +2,7 @@ extends SceneTree
 
 # Comprehensive headless verification for:
 # 1. All 19 sculpted crossover accessories (RigDispatcher.build_accessory)
-# 2. All 19 Awakening forms + Kaido 2-stage progression (Base -> kaido_dragon -> kaido_hybrid -> Base)
+# 2. All 19 Awakening forms + Kaido 2-stage progression (Base -> drake_dragon -> drake_hybrid -> Base)
 # 3. LoL Legendary Skin Awakenings (Storm Dragon Lee Sin, Nightbringer Yasuo, Galaxy Slayer Zed, Cosmic Lux)
 # 4. All 19 dedicated basic moves (C/X/D+C/D+X/Air+C/Air+X) & dedicated VFX
 
@@ -168,7 +168,7 @@ func _run() -> void:
 			p.sd_rig.update_pose(0.016, FighterBase.State.ATTACK, true, 0.0, "active", "c1", 0.55, p.get_weapon_archetype(), 0.55, "jab_left", 0)
 			var exp_fl_tip: Vector3 = (fl_pw.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.02, 0.16))).origin
 			assert(p.sd_rig.get_attack_emit_transform("left_hand").origin.distance_to(exp_fl_tip) < 0.05, "Kurama left_hand emit must match fl_paw claw tip")
-			p.sd_rig.update_pose(0.016, FighterBase.State.ATTACK, true, 0.0, "active", "naruto_bijuu_beam", 0.55, p.get_weapon_archetype(), 0.55, "beam_cast", 0)
+			p.sd_rig.update_pose(0.016, FighterBase.State.ATTACK, true, 0.0, "active", "spiral_beast_beam", 0.55, p.get_weapon_archetype(), 0.55, "beam_cast", 0)
 			assert(p.sd_rig.get_attack_emit_transform("mouth").origin.distance_to(b_orb.global_position) < 0.05, "Kurama mouth emit must match bijuu_orb")
 
 		if acc_id == CharacterStyleData.AccessoryId.OP_KAIDO:

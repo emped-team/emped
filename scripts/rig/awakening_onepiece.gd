@@ -1324,7 +1324,7 @@ static func _build_zoro_ashura(root: Node3D, res: Dictionary) -> void:
 		MB.add_mesh(mist_vortex, MB.build_lofted_tube(m_pts, m_rads, 7, false, false), mist_aura_mat)
 
 	res["anim_parts"] = {
-		"mode": "zoro_ashura",
+		"mode": "ronin_tempest",
 		"demon_root": demon_root,
 		"ashura_arms": ashura_arms,
 		"mist_vortex": mist_vortex,
@@ -1877,7 +1877,7 @@ static func animate(
 			_animate_ice(t, dt, state, attack_phase, attack_id, spd_ratio, on_floor, phase_prog, hit_t, blend, anim_parts)
 		"admiral_light":
 			_animate_light(t, dt, state, attack_phase, attack_id, spd_ratio, on_floor, phase_prog, hit_t, blend, anim_parts)
-		"zoro_ashura":
+		"ronin_tempest":
 			_animate_ashura(t, dt, state, attack_phase, attack_id, spd_ratio, on_floor, phase_prog, hit_t, blend, anim_parts)
 		"ace_dai_enkai":
 			_animate_ace(t, dt, state, attack_phase, attack_id, spd_ratio, on_floor, phase_prog, hit_t, blend, anim_parts)

@@ -53,7 +53,7 @@
       "id": "ai-harness",
       "label": "Track 1 · AI 에이전트 아키텍처 & 하네스 (Agent Systems)",
       "icon": "01",
-      "description": "Ch.0 총론 리뷰 논문을 시작으로 LLM 원리, Rule·Skill·MCP·Hook 4계층, 그리고 4+1 실전 트랙과 독립 감사관 하네싱까지 익혀요.",
+      "description": "Ch.0 총론 리뷰 논문을 시작으로 LLM 원리, Rule·Skill·MCP·Hook 4계층, 그리고 모듈형 병렬 스튜디오(12 Modules)와 전문 감사관 2종 하네싱까지 익혀요.",
       "stages": [
         {
           "stage": 1,

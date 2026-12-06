@@ -369,8 +369,8 @@ func _tick_step5() -> void:
 			move_id.begins_with("a_s_")
 			or move_id.begins_with("a_b_")
 			or spec.begins_with("aim_")
-			or spec.begins_with("kaido_bolo")
-			or spec.begins_with("kaido_demolition")
+			or spec.begins_with("drake_inferno")
+			or spec.begins_with("drake_demolition")
 			or (Input.is_action_pressed("skill_special") and (move_id.begins_with("z_") or spec != ""))
 		)
 		if is_lock_skill:

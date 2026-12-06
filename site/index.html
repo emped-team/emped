@@ -6,7 +6,7 @@
     <title>BioForge — HeroCraft | Windows PC (Forward+) 실시간 개발 지휘판 · 로드맵 · 리뷰 교과서</title>
     <meta
       name="description"
-      content="당신이 원하는 영웅으로 — 체형·외형·기술을 100% 분해해 나만의 영웅을 조립하고 저스트 캔슬 콤보로 실력을 증명하는 HeroCraft (Windows PC 네이티브 · Godot 4.7 Forward+ / D3D12). 실시간 GitHub 브랜치·릴리즈, 마스터 로드맵, 4+1 실측 작업 보드와 시각 리뷰 교과서를 제공하는 BioForge 공식 허브."
+      content="당신이 원하는 영웅으로 — 체형·외형·기술을 100% 분해해 나만의 영웅을 조립하고 저스트 캔슬 콤보로 실력을 증명하는 HeroCraft (Windows PC 네이티브 · Godot 4.7 Forward+ / D3D12). 실시간 GitHub 브랜치·릴리즈, 마스터 로드맵, 모듈형 병렬 스튜디오(12 Modules · Dynamic Parallel Swarm + 전문 감사관 2종) 실측 작업·시간·병목 보드와 시각 리뷰 교과서를 제공하는 BioForge 공식 허브."
     />
     <meta property="og:title" content="BioForge — HeroCraft | Windows PC (Forward+) 3D 액션 아레나 공식 허브" />
     <meta
@@ -48,7 +48,7 @@
           </span>
           <span class="brand-text">
             <span class="brand-name">BioForge</span>
-            <span class="brand-sub mono" id="nav-sprint-tag">HEROCRAFT · 4+1 TRACKS</span>
+            <span class="brand-sub mono" id="nav-sprint-tag">HEROCRAFT · 12-MODULE SWARM</span>
           </span>
         </a>
 
@@ -96,7 +96,7 @@
           <a href="#git-live">02 · 실시간 GitHub 브랜치 &amp; 릴리즈</a>
           <a href="#roadmap">03 · 마스터 로드맵 &amp; 개발 과정</a>
           <a href="#module-map">04 · 12대 게임 요소 모듈 맵 (실측 코드)</a>
-          <a href="#office">05 · 실제 작업 기반 스튜디오 오피스 (4+1)</a>
+          <a href="#office">05 · 모듈형 병렬 스튜디오 (12 Modules)</a>
           <a href="#ceo-command-console">공동창업자 아이디어 제출함</a>
           <a href="#deliveries">06 · 납품 캘린더 (07:30 · 19:30)</a>
           <a href="#learning">07 · 교육 자료실 · Ch.0 리뷰 논문</a>
@@ -132,7 +132,7 @@
               </h1>
               <p class="hero-desc">
                 <strong>BioForge</strong>의 오리지널 3D 쿼터뷰 액션 아레나 <strong>HeroCraft</strong>입니다.
-                공동창업자 2인과 <strong>4+1 실전 트랙 · 독립 감사관</strong> 체계가 체형·외형·기술을 분해해 조립하는 단일 파이터 전투를 만듭니다.
+                공동창업자 2인과 <strong>모듈형 병렬 스튜디오 (12 Modules · Dynamic Parallel Swarm + 전문 감사관 2종)</strong> 체계가 독립 모듈 단위로 병렬 워커를 탄력 확장해 단일 파이터 전투를 만듭니다.
                 마우스 없이 왼손 <strong>Z·X·C·V</strong>와 방향키만으로 정면 <strong>75°(±37.5°)</strong> 조준 액션과 <strong>2.5× 거대 레이드 보스</strong>에 도전하세요.
               </p>
 
@@ -154,8 +154,8 @@
                 <div class="spec-row">
                   <dt class="mono">03 / STUDIO</dt>
                   <dd>
-                    <strong>4+1 실전 트랙 + 독립 감사관 · 실시간 GitHub · Token-Diet v2</strong>
-                    <span>29/30 QA PASS (6A 1건 오너 결정 대기) · 0토큰 이벤트 대기 · Karpathy LLM Wiki · Ch.0 리뷰 교과서</span>
+                    <strong>모듈형 병렬 스튜디오 (12 Modules · Dynamic Parallel Swarm + 전문 감사관 2종)</strong>
+                    <span>고정 트랙 수 대신 독립 모듈 단위 탄력 병렬 확장 · 0토큰 시간·병목 프로파일러 · Karpathy LLM Wiki · Ch.0 리뷰 교과서</span>
                   </dd>
                 </div>
               </dl>
@@ -218,11 +218,11 @@
             </div>
             <div class="telemetry-cell">
               <span class="tel-label mono">TODAY TOKEN LEDGER</span>
-              <span class="tel-value mono">3.18M / 15.0M</span>
+              <span class="tel-value mono" id="stat-token-today">집계 중...</span>
             </div>
             <div class="telemetry-cell">
               <span class="tel-label mono">STUDIO TOPOLOGY</span>
-              <span class="tel-value mono tel-vermilion" id="stat-desks">4+1 TRACKS · CRITIC</span>
+              <span class="tel-value mono tel-vermilion" id="stat-desks">12 MODULES · SWARM + 2 AUDITORS</span>
             </div>
           </div>
         </div>
@@ -326,6 +326,17 @@
           </figure>
 
           <div class="roadmap-grid" id="roadmap-milestones-grid" aria-label="4대 마일스톤 진행률"></div>
+
+          <div class="p1-backlog-box" id="roadmap-p1-backlog" aria-label="공식 P1 포스트 릴리즈 백로그">
+            <div class="p1-backlog-head">
+              <div>
+                <span class="p1-backlog-kicker mono">OFFICIAL POST-RELEASE P1 BACKLOG // CLAUDE CROSS-CHECK</span>
+                <h3>공식 P1 백로그 (4건 · 최우선 수정 대기)</h3>
+              </div>
+              <span class="p1-count-pill mono" id="roadmap-p1-count">4 OPEN P1</span>
+            </div>
+            <div class="p1-backlog-grid" id="roadmap-p1-backlog-list"></div>
+          </div>
 
           <div class="process-timeline-box">
             <div class="process-timeline-head">
@@ -515,25 +526,25 @@
         </div>
       </section>
 
-      <!-- BOARD 04. Real Fact-Based Studio Operations Board (Obsidian Plate) -->
+      <!-- BOARD 04. Modular Parallel Studio Operations Board (Obsidian Plate) -->
       <section class="office-section" id="office">
         <div class="section-band-bar section-band-dark mono">
           <div class="container band-bar-inner">
             <span class="band-chip band-chip-vermilion">LIVE BOARD 04</span>
-            <span>FACT-BASED STUDIO COMMAND // 4+1 TRACKS · TOKEN LEDGER · HANDOFF</span>
-            <span class="band-end">NO FAKE DESKS · RFC-001</span>
+            <span>MODULAR PARALLEL STUDIO // 12 MODULES DYNAMIC SWARM · TOKEN LEDGER · TIME PROFILER</span>
+            <span class="band-end">2 AUDITORS · ZERO-TOKEN PROFILER</span>
           </div>
         </div>
         <div class="container">
           <div class="office-header">
             <div class="office-title-block">
-              <p class="eyebrow mono eyebrow-light">05 / REAL OPERATIONS BOARD (REPLACES DECORATIVE 18 DESKS)</p>
+              <p class="eyebrow mono eyebrow-light">05 / MODULAR PARALLEL STUDIO (12 MODULES · DYNAMIC PARALLEL SWARM)</p>
               <h2 class="section-title section-title-light">
-                실제 작업 기반 BioForge 스튜디오 지휘판 (4+1 트랙 · 실측 토큰)
+                모듈형 병렬 스튜디오 (12 Modules · Dynamic Parallel Swarm + 전문 감사관 2종)
               </h2>
               <p class="office-subtitle">
-                가짜 말풍선과 장식 18책상을 폐기했습니다. 실제 최신 Git 커밋 · <code>HANDOFF.md</code> 진행 로그 · <code>token_ledger.py</code> 실측 토큰 사용량을 4+1 실전 트랙과 공동창업자 브랜치에 직접 매핑합니다(로컬 브릿지 <code>127.0.0.1:4173</code> 실행 시 활성 워커 자동 점등).
-                <span class="mono subtitle-src">SOURCE: ./data/activity_snapshot.json</span>
+                고정된 트랙 수와 장식 책상 역할놀이를 폐기했습니다. 독립된 12개 게임 모듈이 배타적 파일 소유권을 바탕으로 병렬 워커를 탄력 확장하며, 실제 Git 커밋 · <code>HANDOFF.md</code> · <code>token_ledger.py</code> 토큰 원장과 0토큰 시간·병목 프로파일러를 실시간 매핑합니다.
+                <span class="mono subtitle-src">SOURCE: ./data/studio_live.json</span>
               </p>
             </div>
 
@@ -541,13 +552,18 @@
               <span class="source-pill mono is-snapshot" id="ops-bridge-badge">
                 <span class="source-dot" aria-hidden="true"></span>FACT SNAPSHOT
               </span>
-              <a class="btn-dark-outline mono" href="./learning/review-ch0.html#sec-7-diagnosis">RFC-001 구조 근거 보기 ↗</a>
+              <a class="btn-dark-outline mono" href="./data/studio_live.json" target="_blank" rel="noopener">studio_live.json ↗</a>
             </div>
           </div>
 
           <div class="ops-status-strip" id="ops-status-strip" aria-label="스튜디오 실측 지표"></div>
 
-          <div class="ops-tracks-grid" id="ops-tracks-grid" aria-label="4+1 실전 트랙 및 공동창업자 활동 카드"></div>
+          <div class="ops-telemetry-split" aria-label="실측 토큰 원장 및 0토큰 시간·병목 프로파일러">
+            <article class="ops-telemetry-card" id="ops-token-ledger-card" aria-label="토큰 사용량 원장"></article>
+            <article class="ops-telemetry-card is-profiler" id="ops-time-profiler-card" aria-label="시간·병목 프로파일러"></article>
+          </div>
+
+          <div class="ops-tracks-grid" id="ops-tracks-grid" aria-label="모듈형 병렬 스튜디오 모듈군 및 공동창업자 활동 카드"></div>
 
           <div class="ops-handoff-panel">
             <div class="ops-handoff-head">
@@ -696,7 +712,7 @@
             </div>
           </div>
 
-          <!-- (Co-Founder Idea Inbox above; decorative 18-desk pill index retired in favor of 4+1 Fact Operations Board) -->
+          <!-- (Co-Founder Idea Inbox above; modular 12-domain parallel swarm board replaces retired fixed desk map) -->
         </div>
       </section>
 
@@ -955,10 +971,10 @@
                     <span>2026.12 · WAVE 4 → WAVE 12B</span>
                   </div>
                   <div class="sprint-body">
-                    <h3>손채색 셀 룩뎁 v3 · 제16부서 &amp; AX Team 합류 · 기술 100% 분해 · 무프리즈 웹 부팅</h3>
+                    <h3>손채색 셀 룩뎁 v3 · 룩뎁/AX 모듈 합류 · 기술 100% 분해 · 무프리즈 웹 부팅</h3>
                     <ul>
                       <li>
-                        <strong>Wave 12B 애니메이션 셀화 룩뎁 v3 &amp; 제16부서 · AX Team 합류 (<code>HeroColorScript</code> · <code>16/16 QA</code>):</strong> 제16부서 [색감·룩뎁팀] 신설 및 외부 자문 [AX Team] 오피스 편성 · 천(원단 AO <code>cloth_painterly_ao.png</code> · 플라스틱 광택 0%)/피부(따뜻한 코랄 SSS 혈색)/머리카락(엔젤링)/금속(2단 메탈 스페큘러) 4대 재질 완전 분리 · 회화적 색상 이동 그림자 · 부위별 색상 연동 잉크 외곽선 &amp; WebGL2 하이라이트 노출 균형화 완료.
+                        <strong>Wave 12B 애니메이션 셀화 룩뎁 v3 &amp; 색감·룩뎁 모듈 신설 (<code>HeroColorScript</code> · <code>16/16 QA</code>):</strong> 캐릭터 색감·룩뎁 모듈 신설 및 외부 자문 [AX Team] 연계 · 천(원단 AO <code>cloth_painterly_ao.png</code> · 플라스틱 광택 0%)/피부(따뜻한 코랄 SSS 혈색)/머리카락(엔젤링)/금속(2단 메탈 스페큘러) 4대 재질 완전 분리 · 회화적 색상 이동 그림자 · 부위별 색상 연동 잉크 외곽선 &amp; WebGL2 하이라이트 노출 균형화 완료.
                       </li>
                       <li>
                         <strong>Wave 10 전투 깊이 &amp; 캐릭터/기술 100% 분해 (<code>SkillRegistry</code> · <code>15/15 QA</code>):</strong> 캐릭터 바디와 스킬 데이터를 100% 분리해 자유 조합 실현 · <code>MP=0</code> 시작 및 평타 수급/비전투 <code>6초</code> 자동 차감 · 정면 <code>100°</code> 근접 감각 락온 · 저스트 프레임(<code>0.085s</code>)/대시/점프 캔슬 콤보 천장 &amp; 연습장 콤보 연구 계기판 탑재.
@@ -1021,7 +1037,7 @@
               <div class="blog-callout-bar">
                 <div class="blog-callout-copy">
                   <span class="mono blog-callout-kicker">BIOFORGE DEVLOG // OFFICIAL JOURNAL</span>
-                  <p>비전공 2인 × AI 17개 부서의 HeroCraft 제작기, 감사관 반려 실화, 서울 8.9ms 서버 이전을 개발 블로그에서 자세히 읽어보세요.</p>
+                  <p>비전공 2인 × 모듈형 병렬 스튜디오(12 Modules · Dynamic Parallel Swarm + 전문 감사관 2종)의 HeroCraft 제작기, 감사관 반려 실화, 서울 8.9ms 서버 이전을 개발 블로그에서 자세히 읽어보세요.</p>
                 </div>
                 <a class="btn btn-vermilion" href="./blog/">개발 블로그 열기 ↗</a>
               </div>
@@ -1123,27 +1139,27 @@
               <span class="brand-name">BioForge</span>
             </div>
             <p class="footer-note">
-              대전 액션에 진심인 공동창업자 임정혁 · 우정원과 16개 AI 전문 부서, 그리고 외부 자문 AX Team이 함께 만드는 <strong>HeroCraft</strong> 공식 스튜디오 <strong>BioForge</strong>입니다.
-              당신이 원하는 영웅으로 체형·파츠·기술을 자유롭게 조합해 브라우저에서 바로 콤보를 증명하세요.
+              대전 액션에 진심인 공동창업자 임정혁 · 우정원과 <strong>모듈형 병렬 스튜디오 (12 Modules · Dynamic Parallel Swarm + 전문 감사관 2종)</strong>가 독립 모듈 단위로 병렬 워커를 탄력 확장해 만드는 <strong>HeroCraft</strong> 공식 스튜디오 <strong>BioForge</strong>입니다.
+              당신이 원하는 영웅으로 체형·파츠·기술을 자유롭게 조합해 콤보로 실력을 증명하세요.
             </p>
           </div>
 
           <div class="footer-links-col">
-            <h3 class="mono">PLAY HEROCRAFT (3 TARGETS)</h3>
+            <h3 class="mono">PLAY HEROCRAFT (OFFICIAL)</h3>
             <ul id="footer-mirror-list">
               <li>
+                <a href="https://github.com/emped-team/emped/releases/latest" target="_blank" rel="noopener">
+                  HeroCraft Windows PC Native (.exe Latest Release) ↓
+                </a>
+              </li>
+              <li>
                 <a href="https://emped-team.github.io/emped/" target="_blank" rel="noopener">
-                  HeroCraft Official WebGL2 — Primary Live ↗
+                  BioForge Official Hub (emped-team/emped · Sole Deploy) ↗
                 </a>
               </li>
               <li>
-                <a href="https://ljh-9809.github.io/emped-play/" target="_blank" rel="noopener">
-                  HeroCraft Mirror 1 — Backup Server A ↗
-                </a>
-              </li>
-              <li>
-                <a href="https://jvngw0n.github.io/emped/" target="_blank" rel="noopener">
-                  HeroCraft Mirror 2 — Backup Server B ↗
+                <a href="./preview/">
+                  WebGL2 Quick-Check Preview (Non-Blocking) ↗
                 </a>
               </li>
             </ul>
@@ -1161,9 +1177,10 @@
               <li><a href="./learning/review-ch0.html">Ch.0 총론 시각 리뷰 논문 &amp; 적합성 진단 ↗</a></li>
               <li><a href="./learning/wiki/">Karpathy LLM Wiki ↗</a></li>
               <li><a href="#git-live">실시간 GitHub 브랜치 &amp; 릴리즈 보드 ↑</a></li>
-              <li><a href="#roadmap">HeroCraft 마스터 로드맵 &amp; 과정 로그 ↑</a></li>
+              <li><a href="#roadmap">HeroCraft 마스터 로드맵 &amp; P1 공식 백로그 ↑</a></li>
               <li><a href="#module-map">12대 게임 요소 모듈 맵 &amp; 분리 현황 ↑</a></li>
-              <li><a href="#office">실제 작업 기반 4+1 스튜디오 지휘판 ↑</a></li>
+              <li><a href="#office">모듈형 병렬 스튜디오 지휘판 (12 Modules) ↑</a></li>
+              <li><a href="./data/studio_live.json" target="_blank" rel="noopener">studio_live.json 데이터 원본 (시간·병목 포함) ↗</a></li>
               <li><a href="./data/module_map.json" target="_blank" rel="noopener">module_map.json 데이터 원본 ↗</a></li>
               <li><a href="./data/git_snapshot.json" target="_blank" rel="noopener">git_snapshot.json 데이터 원본 ↗</a></li>
             </ul>
@@ -1172,7 +1189,7 @@
 
         <div class="footer-bottom mono">
           <span>© 2026 BioForge · HeroCraft PROTOTYPE BUILD</span>
-          <span>DEPT 14 &amp; 15 // BRAND, LIVE STUDIO &amp; 60FPS VIDEO PIPELINE</span>
+          <span>12 MODULES · DYNAMIC PARALLEL SWARM + 2 INDEPENDENT AUDITORS</span>
         </div>
       </div>
     </footer>

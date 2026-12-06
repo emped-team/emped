@@ -1,4 +1,3 @@
-class_name CombatAimTargeting
 extends RefCounted
 
 ## Leaf module for FighterBase enemy targeting, Z lock-on reticle updates, and front-cone soft lock.
@@ -8,14 +7,14 @@ extends RefCounted
 const MICRO_LOCK_COS_LIMIT := 0.793353 # cos(37.5 deg) -> front 75-deg cone (±37.5 deg)
 
 const PASSTHROUGH_MODES := [
-	"dash_attack", "flame_rush", "cyber_phantom", "aim_chidori", "zoro_sanzen_sekai",
+	"dash_attack", "flame_rush", "cyber_phantom", "aim_chidori", "ronin_triple_horizon",
 	"aim_rasengan", "aim_ice_time", "aim_light_sword", "aim_law_radio",
 	"shanks_kamusari", "aim_yasuo_e", "aim_leesin_q2", "yasuo_last_breath",
-	"naruto_twin_rasen", "kaido_ragnaraku", "kaido_flaming_dragon",
-	"itachi_crow_dash", "pain_asura_rush", "zed_shadow_dash", "lux_prism_dash",
-	"leesin_iron_rush", "luffy_jet_rifle", "sasuke_lightning_dash",
+	"spiral_twin_vortex", "drake_cataclysm", "drake_flaming_dragon",
+	"raven_crow_dash", "astra_barrage_rush", "zed_shadow_dash", "lux_prism_dash",
+	"leesin_iron_rush", "elastic_jet_lance", "sasuke_lightning_dash",
 	"magma_hound_dash", "ice_capsule_dash", "light_kick_beam",
-	"law_takt_surge", "shanks_charge", "yasuo_gale_dash", "zoro_asura_dash",
+	"law_takt_surge", "shanks_charge", "yasuo_gale_dash", "ronin_tempest_dash",
 	"aim_hiraishin", "aim_law_shambles",
 	"awk_cyber_overdrive_dash", "awk_cyber_dimension", "awk_yasuo_gale_twin",
 	"awk_yasuo_hellfire_dash", "awk_yasuo_nightbringer_r", "awk_leesin_dragon_rush",

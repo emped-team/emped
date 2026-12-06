@@ -380,7 +380,7 @@ func _check_waiting_room_invariants(hud: GameHUD, sz: Vector2i, screen: Rect2, t
 		var s0: Dictionary = r_slots[0]
 		var cam0: Camera3D = s0.get("camera", null)
 		var f0 := str(s0.get("form_id", ""))
-		if not (f0 in ["kaido_dragon", "susanoo"]) or cam0 == null or cam0.position.z < 4.4:
+		if not (f0 in ["drake_dragon", "susanoo"]) or cam0 == null or cam0.position.z < 4.4:
 			printerr("[ROOM GIANT ZOOM] %s form=%s cam_z=%.2f" % [tag, f0, cam0.position.z if cam0 else -1.0])
 			errs += 1
 

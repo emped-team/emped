@@ -1,4 +1,3 @@
-class_name RigLegIkSolver
 extends RefCounted
 
 # Leaf module for SDCharacterRig:

@@ -233,7 +233,7 @@ func _run_all() -> void:
 	var tick_p2: Dictionary = pve.tick_boss(1.5)
 	var st_p2: Dictionary = tick_p2["boss_state"]
 
-	# Spawn Phase 2 exclusive telegraph (index 2: kaido_flaming_dragon) and detonate it
+	# Spawn Phase 2 exclusive telegraph (index 2: drake_flaming_dragon) and detonate it
 	var tel_p2: Dictionary = pve.spawn_boss_telegraph(Vector3.ZERO, Vector3.ZERO, 2)
 	var tick_det: Dictionary = pve.tick_boss(2.0)
 	var detonated_list: Array = tick_det["detonated_telegraphs"]
@@ -245,10 +245,10 @@ func _run_all() -> void:
 		and float(hit_invuln["applied_damage"]) == 0.0
 		and bool(tick_p2["finished_transition"])
 		and int(st_p2["state"]) == PveMgrScript.BossState.PHASE_2
-		and str(st_p2["awakening_form"]) == "kaido_dragon"
+		and str(st_p2["awakening_form"]) == "drake_dragon"
 		and float(st_p2["effective_boss_scale"]) > float(st_rec["effective_boss_scale"])
 		and float(st_p2["effective_boss_scale"]) <= 2.75
-		and str(tel_p2.get("id", "")) == "kaido_flaming_dragon"
+		and str(tel_p2.get("id", "")) == "drake_flaming_dragon"
 		and detonated_list.size() == 1
 	)
 

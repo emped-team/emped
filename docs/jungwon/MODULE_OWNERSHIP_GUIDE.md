@@ -2,11 +2,11 @@
 
 - **문서 상태:** `SUPPORTING_SPEC` (상위 정본: [DOCS_REGISTRY.md](../DOCS_REGISTRY.md))
 - **기준 일자 / 브랜치:** `2026-12-06` · `origin/main` 통합 기준 (`8410264` / 병합 커밋 `127a455`)
-- **대상 독자:** 공동창업자(정원) 및 로컬 AI 개발 에이전트 · 스튜디오 `4+1` 트랙 워커
+- **대상 독자:** 공동창업자(정원) 및 로컬 AI 개발 에이전트 · **모듈형 병렬 스튜디오 (12 Modules · Dynamic Parallel Swarm + 전문 감사관 2종)** 워커
 - **연관 참고:** [PATCH_INTEGRATION_GUIDE.md](./PATCH_INTEGRATION_GUIDE.md) · [ULTRA_SYNC_CHARACTER_PIPELINE.md](../art/ULTRA_SYNC_CHARACTER_PIPELINE.md) · [COMBAT_MOTION_HIT_REACTION_REVIEW.md](../COMBAT_MOTION_HIT_REACTION_REVIEW.md)
 
 > [!IMPORTANT]
-> **핵심 목표:** 정원님과 스튜디오 `4+1` 병렬 트랙이 같은 날 동시에 작업해도 **Git 병합 충돌 0건(0-Conflict)**을 유지하고, `git pull origin main` 한 번으로 최신 Godot 4 스킬 7종과 0토큰 ACI 검사기를 함께 활용하기 위한 실전 협업 규칙서입니다.
+> **핵심 목표:** 정원님과 **모듈형 병렬 스튜디오 (12 Modules · Dynamic Parallel Swarm + 전문 감사관 2종)**가 같은 날 동시에 작업해도 **Git 병합 충돌 0건(0-Conflict)**을 유지하고(고정 4트랙 상한 대신 독립 모듈 단위로 병렬 워커를 탄력 확장), `git pull origin main` 한 번으로 최신 Godot 4 스킬 7종과 0토큰 ACI 검사기를 함께 활용하기 위한 실전 협업 규칙서입니다.
 
 ---
 
@@ -18,7 +18,7 @@
 | :--- | :--- | :--- |
 | **정원님 `v4` 아트·모션·VFX** | `origin/jungwon/cartoon-cel-specials-motion-v4` (`13cc38a`) | 카툰 셀 셰이딩·거리보정 전신 외곽선(`toon_character.gdshader`, `toon_outline.gdshader`), 신규 여성 헤드 5종·가발 8종·눈 5종(`assets/models/tripo_cartoon_v3/`, `assets/textures/jungwon_eyes/`), 모션 16종 세분화·3체형 필살기 복구·본 추적 VFX 개편 |
 | **스튜디오 전투·클린업 개선** | `169e2c5` · `127a455` | 조준 보정각 **75°** 통일(무패시브 오토에임 + 명시적 `Z` 락온), 타사 IP 잔재 및 `CustomFighterLab` 완전 제거 |
-| **스튜디오 하네스 & `/studio/` 보드** | `c87f9e5` · `17d918c` · `8410264` | `/studio/` 실시간 12-도메인 모듈 맵 배포, `RFC-001` (`4+1` 배타적 소유권 트랙), `RFC-002` (0토큰 Godot ACI 검사기), `RFC-003` (검증된 Godot 4 스킬 7종) 탑재 |
+| **스튜디오 하네스 & `/studio/` 보드** | `c87f9e5` · `17d918c` · `8410264` | `/studio/` 실시간 12-도메인 모듈 맵 배포, **모듈형 병렬 스튜디오 (12 Modules · Dynamic Parallel Swarm + 전문 감사관 2종)** 배타적 소유권 체계, `RFC-002` (0토큰 Godot ACI 검사기), `RFC-003` (검증된 Godot 4 스킬 7종) 탑재 |
 
 ### 반드시 유지해야 하는 프로젝트 불변 원칙 (`origin/main` 기준)
 
@@ -58,16 +58,16 @@
 
 ## 3. 충돌 제로(0-Conflict) 파일 소유권 매트릭스
 
-`RFC-001`의 `4+1` 배타적 소유권 체계에 맞춰 **정원님 우선 작업 영역**과 **스튜디오 트랙 영역**을 아래와 같이 명확히 분리합니다. 스튜디오 워커는 대표님 병합 지시 없이 정원님 우선 소유 영역을 임의로 덮어쓰지 않습니다.
+**모듈형 병렬 스튜디오 (12 Modules · Dynamic Parallel Swarm + 전문 감사관 2종)** 배타적 소유권 체계에 맞춰 **정원님 우선 작업 영역**과 **스튜디오 독립 모듈군**을 아래와 같이 명확히 분리합니다. 고정된 워커 수 대신 파일이 겹치지 않는 독립 모듈 단위로 병렬 워커를 탄력 확장하며, 스튜디오 워커는 대표님 병합 지시 없이 정원님 우선 소유 영역을 임의로 덮어쓰지 않습니다.
 
 | 소유 주체 | 우선 소유 경로 (배타적 편집 구역) | 주요 담당 범위 |
 | :--- | :--- | :--- |
 | **공동창업자 (정원)** | `assets/models/tripo_cartoon_v3/`, `assets/models/tripo_v2/`, `assets/textures/jungwon_eyes/`, `assets/textures/jungwon_vfx/`, `shaders/toon_character.gdshader`, `shaders/toon_outline.gdshader`, `shaders/jungwon_vfx/`, `scripts/body_morph_data.gd`, `scripts/jungwon_combo_profile.gd`, `scripts/rig/combat_motion_choreographer.gd`, `scripts/rig/modular_avatar_assembler.gd`, `scripts/modules/moves/`, `scripts/modules/avatar/`, `scripts/ui/my_page_panel.gd`, `scripts/ui/eye_sticker_projector.gd`, `scripts/ui/avatar_preview_viewport.gd`, `scripts/ui/mypage_loadout_store.gd` | 카툰 3D 헤드·바디·가발·눈 에셋, 카툰 셀·아웃라인 셰이더, 체형·모션·콤보 연출, 마이페이지 커스터마이징 UI 및 관련 리프 모듈 |
-| **스튜디오 `Track A` (전투·물리)** | `scripts/fighter_base.gd` (Thin Router 유지), `scripts/modules/combat/`, `scripts/modules/hit_reaction/`, `scripts/projectile.gd`, `tests/` | 전투 코어 프레임·판정·히트리액션·75° 조준/락온·회귀 QA 테스트 |
-| **스튜디오 `Track B` (공용 3D·VFX·아레나)** | `assets/models/weapons/`, `shaders/vfx_*.gdshader`, `shaders/arena_*.gdshader`, `scripts/vfx_*.gd`, `scripts/modules/vfx/`, `scripts/arena_builder.gd` | 공용 무기·아레나 환경·공용 VFX 셰이더 및 전투 이펙트 품질 플래그 |
-| **스튜디오 `Track C` (UI·로비·PVE·네트·빌드)** | `scripts/ui.gd` (Thin Router 유지), `scripts/modules/ui_panels/`, `scripts/main.gd`, `scripts/pve_manager.gd`, `scripts/net_manager.gd`, `tools/build_windows.ps1`, `tools/run_qa_parallel.ps1` | 메인 로비·대기방·HUD 패널·챌린지 PVE·멀티플레이 넷코드·Windows PC 빌드 |
-| **스튜디오 `Track D` (웹 `/studio/`·위키·마케팅)** | `site/`, `docs/marketing/`, `docs/knowledge/`, `docs/ax/`, `docs/DOCS_REGISTRY.md` | `/studio/` 대시보드·모듈 맵, 학습 위키, 마케팅 파이프라인, 문서 원장 |
-| **스튜디오 `+1` 실물 감사관** | *(코드 수정 권한 `0%` — 읽기·검증 전용)* | `[3D-ART-AUDITOR]` 실GPU 5각도 픽셀 검증 · `[COMBAT-PHYSICS-AUDITOR]` 접촉 프레임·부위 인과 검증 |
+| **전투·물리 모듈군 (Dynamic Swarm)** | `scripts/fighter_base.gd` (Thin Router 유지), `scripts/modules/combat/`, `scripts/modules/hit_reaction/`, `scripts/projectile.gd`, `tests/` | 전투 코어 프레임·판정·히트리액션·75° 조준/락온·회귀 QA 테스트 |
+| **공용 3D·VFX·아레나 모듈군 (Dynamic Swarm)** | `assets/models/weapons/`, `shaders/vfx_*.gdshader`, `shaders/arena_*.gdshader`, `scripts/vfx_*.gd`, `scripts/modules/vfx/`, `scripts/arena_builder.gd` | 공용 무기·아레나 환경·공용 VFX 셰이더 및 전투 이펙트 품질 플래그 |
+| **UI·로비·PVE·네트·빌드 모듈군 (Dynamic Swarm)** | `scripts/ui.gd` (Thin Router 유지), `scripts/modules/ui_panels/`, `scripts/main.gd`, `scripts/pve_manager.gd`, `scripts/net_manager.gd`, `tools/build_windows.ps1`, `tools/run_qa_parallel.ps1` | 메인 로비·대기방·HUD 패널·챌린지 PVE·멀티플레이 넷코드·Windows PC 빌드 |
+| **웹 `/studio/`·위키·마케팅 모듈군 (Dynamic Swarm)** | `site/`, `docs/marketing/`, `docs/knowledge/`, `docs/ax/`, `docs/DOCS_REGISTRY.md` | `/studio/` 대시보드·모듈 맵·시간 프로파일러, 학습 위키, 마케팅 파이프라인, 문서 원장 |
+| **전문 실물 감사관 2종 (독립 검증)** | *(코드 수정 권한 `0%` — 읽기·검증 전용)* | `[3D-ART-AUDITOR]` 실GPU 5각도 픽셀 검증 · `[COMBAT-PHYSICS-AUDITOR]` 접촉 프레임·부위 인과 검증 |
 
 ### 공용 진입 파일 수정 시 브랜치 · 커밋 규칙
 

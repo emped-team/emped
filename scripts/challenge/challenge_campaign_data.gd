@@ -267,7 +267,7 @@ static func _build_grand_line_campaign() -> Dictionary:
 				"counter_cdr_sec": 2.5,
 				"boss_scale": 2.48,
 				"phase2_scale_mult": 1.10, # 2.48 * 1.10 = 2.73 <= 2.75 BOSS_SCALE_CAP
-				"awakening_form": "kaido_dragon",
+				"awakening_form": "drake_dragon",
 				"awakening_title": "2페이즈 광폭화 · 폭염 투신 각성!!",
 				"phase2_callout": "폭염 투신 코어 과열! 장판 예고 중 강타 카운터 브레이크 또는 착지 후 0.9초 반격 틈을 노려라!",
 				"archetype_tip": "모든 장판은 가드/회피 가능! 폭염 대재앙 링은 보스 발밑 안전지대로 돌입하라!",

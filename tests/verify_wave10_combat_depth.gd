@@ -36,6 +36,31 @@ func _contains_hanja(txt: String) -> bool:
 	return false
 
 
+func _collect_gd_scripts(root_dir: String) -> Array[String]:
+	var out: Array[String] = []
+	var stack: Array[String] = [root_dir]
+	while not stack.is_empty():
+		var dir_path: String = stack.pop_back()
+		var dir := DirAccess.open(dir_path)
+		if dir == null:
+			continue
+		dir.list_dir_begin()
+		while true:
+			var entry := dir.get_next()
+			if entry == "":
+				break
+			if entry.begins_with("."):
+				continue
+			var full_path := dir_path.path_join(entry)
+			if dir.current_is_dir():
+				stack.append(full_path)
+			elif entry.ends_with(".gd"):
+				out.append(full_path)
+		dir.list_dir_end()
+	out.sort()
+	return out
+
+
 func _wait_for_hit(attacker: FighterBase, max_frames: int = 35) -> bool:
 	for _f in max_frames:
 		await _step(1)
@@ -91,19 +116,74 @@ func _run_all() -> void:
 		if SKILL_REG.get_catalog_by_slot(sk).size() < 19:
 			cat_sizes_ok = false
 
+	var module_paths: Array[String] = _collect_gd_scripts("res://scripts/modules")
+	var hanja_scan_paths: Array[String] = [
+		"res://scripts/skill_registry.gd",
+		"res://scripts/character_style_data.gd",
+		"res://scripts/fighter_base.gd",
+		"res://scripts/sd_character_rig.gd",
+		"res://scripts/ui.gd",
+	]
+	hanja_scan_paths.append_array(module_paths)
+
+	var file_contents: Dictionary = {}
+	var unreadable_files: Array[String] = []
 	var script_hanja_hits := 0
-	for path in ["res://scripts/skill_registry.gd", "res://scripts/character_style_data.gd", "res://scripts/fighter_base.gd"]:
+	var script_hanja_files: Array[String] = []
+	for path in hanja_scan_paths:
 		var f := FileAccess.open(path, FileAccess.READ)
-		if f:
-			var content := f.get_as_text()
-			if _contains_hanja(content):
-				script_hanja_hits += 1
-			f.close()
+		if f == null:
+			unreadable_files.append(path)
+			continue
+		var content := f.get_as_text()
+		f.close()
+		file_contents[path] = content
+		if _contains_hanja(content):
+			script_hanja_hits += 1
+			script_hanja_files.append(path)
+
+	var ip_re := RegEx.new()
+	var ip_re_ok := ip_re.compile("\\b(zoro|naruto|luffy|itachi|kaido|pain)_") == OK
+	var ip_scan_paths: Array[String] = ["res://scripts/fighter_base.gd"]
+	ip_scan_paths.append_array(module_paths)
+	var banned_ip_hits: Array[String] = []
+	if ip_re_ok:
+		for path in ip_scan_paths:
+			var content: String = str(file_contents.get(path, ""))
+			var m := ip_re.search(content)
+			if m != null:
+				banned_ip_hits.append("%s:%s" % [path, m.get_string()])
+
+	var class_name_re := RegEx.new()
+	var static_var_re := RegEx.new()
+	var mod_re_ok := class_name_re.compile("(?m)^\\s*class_name\\s+") == OK and static_var_re.compile("(?m)^\\s*static\\s+var\\s+") == OK
+	var module_class_name_hits: Array[String] = []
+	var module_static_var_hits: Array[String] = []
+	if mod_re_ok:
+		for path in module_paths:
+			var content: String = str(file_contents.get(path, ""))
+			if class_name_re.search(content) != null:
+				module_class_name_hits.append(path)
+			if static_var_re.search(content) != null:
+				module_static_var_hits.append(path)
 
 	_assert(
-		acc_ids.size() == 19 and reg_missing.is_empty() and all_skill_ids.size() >= 98 and cat_sizes_ok and hanja_labels.is_empty() and script_hanja_hits == 0,
+		acc_ids.size() == 19 and reg_missing.is_empty() and all_skill_ids.size() >= 98 and cat_sizes_ok and hanja_labels.is_empty() and script_hanja_hits == 0 and unreadable_files.is_empty() and module_paths.size() >= 9,
 		"skill_registry_19x5_complete_and_zero_hanja",
-		"acc=%d missing=%s ids=%d hanja_lbl=%d script_hanja=%d" % [acc_ids.size(), str(reg_missing), all_skill_ids.size(), hanja_labels.size(), script_hanja_hits]
+		"acc=%d missing=%s ids=%d hanja_lbl=%d script_hanja=%d(%s) unread=%s mods=%d" % [
+			acc_ids.size(), str(reg_missing), all_skill_ids.size(), hanja_labels.size(),
+			script_hanja_hits, str(script_hanja_files), str(unreadable_files), module_paths.size()
+		]
+	)
+	_assert(
+		ip_re_ok and unreadable_files.is_empty() and module_paths.size() >= 9 and banned_ip_hits.is_empty(),
+		"source_scan_zero_banned_ip_prefixes",
+		"re_ok=%s mods=%d hits=%s" % [str(ip_re_ok), module_paths.size(), str(banned_ip_hits)]
+	)
+	_assert(
+		mod_re_ok and unreadable_files.is_empty() and module_paths.size() >= 9 and module_class_name_hits.is_empty() and module_static_var_hits.is_empty(),
+		"modules_zero_class_name_and_static_var",
+		"re_ok=%s mods=%d class_name=%s static_var=%s" % [str(mod_re_ok), module_paths.size(), str(module_class_name_hits), str(module_static_var_hits)]
 	)
 
 	# ==================================================================
@@ -138,8 +218,8 @@ func _run_all() -> void:
 	player.set_decoupled_skill("a_b", "a_b_kaido_gust")
 	player.set_decoupled_skill("a_x", "z_gamma")
 	player.try_aim_weak()
-	var itachi_as_elem := player._resolve_move_vfx_element(player._active_move, player._special_mode)
-	var slot_as_ok := str(player._active_move.get("id", "")) == "a_s_itachi_fireball" and itachi_as_elem == "flame"
+	var raven_as_elem := player._resolve_move_vfx_element(player._active_move, player._special_mode)
+	var slot_as_ok := str(player._active_move.get("id", "")) == "a_s_itachi_fireball" and raven_as_elem == "flame"
 	player.state = FighterBase.State.IDLE
 	player.try_aim_strong()
 	var slot_ab_ok := str(player._active_move.get("id", "")) == "a_b_kaido_gust"
@@ -507,7 +587,7 @@ func _run_all() -> void:
 	await _step(16)
 	var flame_adv_dmg := 300.0 - enemy.hp
 
-	print("[INFO] Wave10A combo breakdown: zoro_beg=%.2f pre_otg=%.2f zoro_adv=%.2f (+%.2f) | flame_beg=%.2f flame_adv=%.2f (+%.2f)" % [beg_dmg, pre_otg_dmg, adv_dmg, adv_dmg - beg_dmg, flame_beg_dmg, flame_adv_dmg, flame_adv_dmg - flame_beg_dmg])
+	print("[INFO] Wave10A combo breakdown: ronin_beg=%.2f pre_otg=%.2f ronin_adv=%.2f (+%.2f) | flame_beg=%.2f flame_adv=%.2f (+%.2f)" % [beg_dmg, pre_otg_dmg, adv_dmg, adv_dmg - beg_dmg, flame_beg_dmg, flame_adv_dmg, flame_adv_dmg - flame_beg_dmg])
 	var telemetry_ok := absf(player.combo_total_damage - flame_adv_dmg) < 0.05 and player.combo_max_damage >= flame_adv_dmg - 0.05 and beg_startup_f > 0 and beg_rec_f > 0 and c2_startup_jf > 0
 	var dmg_gap := maxf(adv_dmg - beg_dmg, flame_adv_dmg - flame_beg_dmg)
 

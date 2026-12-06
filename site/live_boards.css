@@ -506,6 +506,129 @@
   color: var(--ink-muted);
 }
 
+/* Official P1 Post-Release Backlog Box inside #roadmap */
+.p1-backlog-box {
+  background: #FFFFFF;
+  border: 1.5px solid var(--ink);
+  border-left: 5px solid var(--vermilion);
+  border-radius: var(--radius-sm);
+  padding: 20px 24px;
+  margin-bottom: 24px;
+}
+
+.p1-backlog-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.p1-backlog-kicker {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--vermilion);
+  margin-bottom: 3px;
+}
+
+.p1-backlog-head h3 {
+  margin: 0;
+  font-size: 17px;
+  color: var(--ink);
+}
+
+.p1-count-pill {
+  padding: 3px 9px;
+  border-radius: var(--radius-xs);
+  background: #FEF2F2;
+  border: 1px solid #FCA5A5;
+  color: #B91C1C;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.p1-backlog-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.p1-item-card {
+  background: var(--paper-card);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-xs);
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.p1-item-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+}
+
+.p1-id-badge {
+  padding: 1px 6px;
+  border-radius: var(--radius-xs);
+  background: var(--vermilion);
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+.p1-module-tag {
+  padding: 1px 6px;
+  border-radius: var(--radius-xs);
+  background: var(--paper-deep);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.p1-state-tag {
+  margin-left: auto;
+  color: #B91C1C;
+  font-weight: 700;
+}
+
+.p1-item-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.35;
+}
+
+.p1-item-detail {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+.p1-item-paths {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.p1-item-paths span {
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: var(--radius-xs);
+  background: #FFFFFF;
+  border: 1px solid var(--hairline);
+  color: var(--ink-soft);
+}
+
 .process-timeline-box {
   background: var(--paper-card);
   border: 1.5px solid var(--ink);
@@ -1013,11 +1136,283 @@
 
 .ops-metric-val.is-green { color: #4ADE80; }
 .ops-metric-val.is-vermilion { color: #FF6B61; }
+.ops-metric-val.is-cobalt { color: #93C5FD; }
 .ops-metric-sub {
   display: block;
   font-size: 11.5px;
   color: var(--obsidian-muted);
   margin-top: 3px;
+}
+
+/* Side-by-Side Token Ledger & 0-Token Time/Bottleneck Profiler */
+.ops-telemetry-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ops-telemetry-card {
+  background: var(--obsidian-panel);
+  border: 1px solid var(--obsidian-border);
+  border-radius: var(--radius-sm);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ops-telemetry-card.is-profiler {
+  border-color: #334155;
+  box-shadow: inset 3px 0 0 #60A5FA;
+}
+
+.ops-tel-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--obsidian-border);
+}
+
+.ops-tel-kicker {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #93C5FD;
+  margin-bottom: 3px;
+}
+
+.ops-tel-head h3 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #FFFFFF;
+  line-height: 1.3;
+}
+
+.ops-tel-pill {
+  padding: 3px 8px;
+  border-radius: var(--radius-xs);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  background: var(--obsidian-card);
+  border: 1px solid var(--obsidian-border);
+  color: #FFFFFF;
+}
+
+.ops-tel-pill.is-ok { color: #4ADE80; border-color: rgba(74, 222, 128, 0.35); }
+.ops-tel-pill.is-warn { color: #FF6B61; border-color: rgba(255, 107, 97, 0.45); }
+.ops-tel-pill.is-info { color: #93C5FD; border-color: rgba(147, 197, 253, 0.35); }
+
+.ops-cap-bar-wrap {
+  display: grid;
+  gap: 5px;
+}
+
+.ops-cap-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--obsidian-muted);
+}
+
+.ops-cap-track,
+.ops-bar-track {
+  height: 7px;
+  border-radius: var(--radius-xs);
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.ops-cap-fill {
+  height: 100%;
+  background: #4ADE80;
+}
+
+.ops-cap-fill.is-warn {
+  background: var(--vermilion);
+}
+
+.ops-bottleneck-banner {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  background: var(--obsidian-card);
+  border: 1px solid var(--obsidian-border);
+  border-radius: var(--radius-xs);
+  padding: 9px 11px;
+}
+
+.ops-bn-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ops-bn-label {
+  font-size: 10px;
+  color: var(--obsidian-muted);
+}
+
+.ops-bn-cell strong {
+  font-size: 12px;
+  color: #FFFFFF;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ops-bn-cell strong.is-vermilion {
+  color: #FF6B61;
+}
+
+.ops-bar-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.ops-bar-item {
+  display: grid;
+  gap: 4px;
+}
+
+.ops-bar-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.ops-bar-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--obsidian-text);
+  font-weight: 600;
+  min-width: 0;
+}
+
+.ops-bar-val {
+  font-size: 11px;
+  color: var(--obsidian-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ops-bar-val strong {
+  color: #FFFFFF;
+}
+
+.ops-cat-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.ops-bar-fill {
+  height: 100%;
+  border-radius: var(--radius-xs);
+}
+
+.ops-bar-fill.is-token { background: #60A5FA; }
+.ops-bar-fill.is-llm, .ops-cat-dot.is-llm { background: #60A5FA; }
+.ops-bar-fill.is-qa, .ops-cat-dot.is-qa { background: #FF6B61; }
+.ops-bar-fill.is-render, .ops-cat-dot.is-render { background: #FBBF24; }
+.ops-bar-fill.is-build, .ops-cat-dot.is-build { background: #4ADE80; }
+.ops-bar-fill.is-other, .ops-cat-dot.is-other { background: #94A3B8; }
+
+.ops-model-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--obsidian-border);
+}
+
+.ops-model-chip {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: var(--radius-xs);
+  background: var(--obsidian-card);
+  border: 1px solid var(--obsidian-border);
+  color: var(--obsidian-muted);
+}
+
+.ops-model-chip strong {
+  color: #FFFFFF;
+}
+
+.ops-slow-ops-box {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--obsidian-border);
+  display: grid;
+  gap: 6px;
+}
+
+.ops-slow-ops-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10.5px;
+  color: var(--obsidian-muted);
+}
+
+.ops-slow-ops-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+}
+
+.ops-slow-ops-list li {
+  display: grid;
+  grid-template-columns: 44px 74px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  font-size: 11.5px;
+  color: var(--obsidian-text);
+}
+
+.ops-slow-dur {
+  font-weight: 700;
+  color: #FF6B61;
+  text-align: right;
+}
+
+.ops-slow-cat {
+  font-size: 10.5px;
+  padding: 1px 5px;
+  border-radius: var(--radius-xs);
+  background: var(--obsidian-card);
+  border: 1px solid var(--obsidian-border);
+  color: #93C5FD;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.ops-slow-lbl {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--obsidian-muted);
 }
 
 .ops-tracks-grid {
@@ -1265,6 +1660,8 @@
   }
   .git-board-grid,
   .roadmap-grid,
+  .p1-backlog-grid,
+  .ops-telemetry-split,
   .ops-tracks-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1283,10 +1680,15 @@
   .ops-track-card,
   .ops-metric-card,
   .ops-handoff-panel,
+  .ops-telemetry-card,
+  .p1-backlog-box,
   .process-timeline-box,
   .ch0-home-banner {
     min-width: 0;
     max-width: 100%;
+  }
+  .ops-bottleneck-banner {
+    grid-template-columns: minmax(0, 1fr);
   }
   .module-map-grid {
     grid-template-columns: minmax(0, 1fr);

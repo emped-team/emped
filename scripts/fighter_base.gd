@@ -3224,7 +3224,7 @@ func _sync_attack_phase_and_gimmick_telemetry() -> Vector2:
 	if state == State.ATTACK and not _active_move.is_empty():
 		attack_phase_name = _attack_phase
 		attack_phase_progress = phase_prog
-		var is_luffy := (body_morph_id == "" and not _has_rig_body_morph() and (get_effective_skill_accessory_id() == CharacterStyleData.AccessoryId.RUBBER_FIST or _special_mode in ["aim_rubber_pistol", "aim_rubber_bazooka", "rubber_gatling", "luffy_jet_rifle", "luffy_gigant_axe"]))
+		var is_luffy := (body_morph_id == "" and not _has_rig_body_morph() and (get_effective_skill_accessory_id() == CharacterStyleData.AccessoryId.RUBBER_FIST or _special_mode in ["aim_rubber_pistol", "aim_rubber_bazooka", "rubber_gatling", "elastic_jet_lance", "elastic_titan_axe"]))
 		if is_luffy:
 			var lm := _get_move_hitbox_metrics(_active_move, _special_mode)
 			var max_len := float(lm.get("reach_len", float(_active_move.get("melee_reach", 3.0))))
@@ -3248,11 +3248,11 @@ func _sync_attack_phase_and_gimmick_telemetry() -> Vector2:
 				active_rubber_limb = "both_arms"
 				active_gear3_inflate = false
 				active_gear2_steam = true
-			elif _special_mode == "luffy_jet_rifle":
+			elif _special_mode == "elastic_jet_lance":
 				active_rubber_limb = "right_arm"
 				active_gear3_inflate = false
 				active_gear2_steam = true
-			elif _special_mode == "luffy_gigant_axe":
+			elif _special_mode == "elastic_titan_axe":
 				active_rubber_limb = "right_leg"
 				active_gear3_inflate = true
 				active_gear2_steam = false
@@ -3287,23 +3287,23 @@ static func _get_special_sync_table() -> Dictionary:
 		"brawler_air_c": ["roundhouse_kick", "right_foot", 6.0, "light"],
 		"air_dive": ["air_dive_kick", "right_foot", 8.5, "knockback"],
 		# Kaido
-		"kaido_bolo_breath": ["beam_cast", "mouth", 0.0, "knockback"],
-		"kaido_demolition_gust": ["iaido_draw_slash", "weapon_tip", 2.0, "knockback"],
-		"kaido_ragnaraku": ["overhead_slam", "weapon_tip", 16.0, "knockback"],
-		"kaido_flaming_dragon": ["dash_shoulder_ram", "chest", 14.0, "knockback"],
-		"kaido_dragon_twister": ["air_dive_kick", "chest", 6.0, "knockback"],
+		"drake_inferno_breath": ["beam_cast", "mouth", 0.0, "knockback"],
+		"drake_demolition_gust": ["iaido_draw_slash", "weapon_tip", 2.0, "knockback"],
+		"drake_cataclysm": ["overhead_slam", "weapon_tip", 16.0, "knockback"],
+		"drake_flaming_dragon": ["dash_shoulder_ram", "chest", 14.0, "knockback"],
+		"drake_dragon_twister": ["air_dive_kick", "chest", 6.0, "knockback"],
 		# Luffy
 		"aim_rubber_pistol": ["cross_right", "right_hand", 3.5, "knockback"],
 		"aim_rubber_bazooka": ["beam_cast", "chest", 4.5, "knockback"],
 		"rubber_gatling": ["rapid_flurry", "right_hand", 5.0, "knockback"],
-		"luffy_jet_rifle": ["dash_shoulder_ram", "right_hand", 16.0, "knockback"],
-		"luffy_gigant_axe": ["air_dive_kick", "right_foot", 5.0, "knockback"],
+		"elastic_jet_lance": ["dash_shoulder_ram", "right_hand", 16.0, "knockback"],
+		"elastic_titan_axe": ["air_dive_kick", "right_foot", 5.0, "knockback"],
 		# Zoro
 		"aim_zoro_pound": ["cross_right", "weapon_tip", 3.0, "heavy"],
 		"aim_zoro_tatsumaki": ["spin_slash_360", "chest", 2.5, "launch"],
-		"zoro_sanzen_sekai": ["iaido_draw_slash", "weapon_tip", 16.0, "knockback"],
-		"zoro_asura_dash": ["dash_shoulder_ram", "chest", 15.5, "knockback"],
-		"zoro_tiger_hunt": ["air_dive_kick", "weapon_tip", 12.0, "knockback"],
+		"ronin_triple_horizon": ["iaido_draw_slash", "weapon_tip", 16.0, "knockback"],
+		"ronin_tempest_dash": ["dash_shoulder_ram", "chest", 15.5, "knockback"],
+		"ronin_fang_cleave": ["air_dive_kick", "weapon_tip", 12.0, "knockback"],
 		# Ace
 		"aim_fireball": ["cross_right", "right_hand", 5.0, "knockback"],
 		"flame_eruption": ["beam_cast", "right_hand", 0.0, "launch"],
@@ -3349,9 +3349,9 @@ static func _get_special_sync_table() -> Dictionary:
 		"aim_shadow_clone": ["beam_cast", "left_hand", 0.0, "launch"],
 		"aim_rasengan": ["rasengan_charge", "right_hand", 16.0, "knockback"],
 		"rasenshuriken": ["kunai_throw", "right_hand", 2.0, "knockback"],
-		"naruto_bijuu_beam": ["beam_cast", "mouth", 0.0, "knockback"],
-		"naruto_twin_rasen": ["rasengan_charge", "right_hand", 16.0, "knockback"],
-		"naruto_oodama_drop": ["overhead_slam", "right_hand", 4.0, "knockback"],
+		"spiral_beast_beam": ["beam_cast", "mouth", 0.0, "knockback"],
+		"spiral_twin_vortex": ["rasengan_charge", "right_hand", 16.0, "knockback"],
+		"spiral_mega_drop": ["overhead_slam", "right_hand", 4.0, "knockback"],
 		# Sasuke
 		"aim_hiraishin": ["iaido_draw_slash", "weapon_tip", 4.0, "launch"],
 		"aim_chidori": ["cross_right", "right_hand", 16.0, "knockback"],
@@ -3361,15 +3361,15 @@ static func _get_special_sync_table() -> Dictionary:
 		# Itachi
 		"aim_itachi_fireball": ["beam_cast", "mouth", 2.0, "knockback"],
 		"aim_itachi_amaterasu": ["beam_cast", "left_hand", 0.0, "knockback"],
-		"itachi_susanoo": ["iaido_draw_slash", "weapon_tip", 6.0, "knockback"],
-		"itachi_crow_dash": ["dash_shoulder_ram", "chest", 16.0, "knockback"],
-		"itachi_crow_storm": ["air_dive_kick", "chest", 10.5, "knockback"],
+		"raven_colossus": ["iaido_draw_slash", "weapon_tip", 6.0, "knockback"],
+		"raven_crow_dash": ["dash_shoulder_ram", "chest", 16.0, "knockback"],
+		"raven_crow_storm": ["air_dive_kick", "chest", 10.5, "knockback"],
 		# Pain
 		"aim_pain_bansho": ["beam_cast", "left_hand", 0.0, "heavy"],
 		"aim_pain_shinra": ["beam_cast", "chest", 0.0, "knockback"],
-		"pain_chibaku": ["overhead_slam", "right_hand", 0.0, "knockback"],
-		"pain_asura_rush": ["dash_shoulder_ram", "chest", 16.0, "knockback"],
-		"pain_almighty_drop": ["overhead_slam", "right_hand", 2.0, "knockback"],
+		"astra_planetoid": ["overhead_slam", "right_hand", 0.0, "knockback"],
+		"astra_barrage_rush": ["dash_shoulder_ram", "chest", 16.0, "knockback"],
+		"astra_gravity_drop": ["overhead_slam", "right_hand", 2.0, "knockback"],
 		# Yasuo
 		"aim_yasuo_q3": ["iaido_draw_slash", "weapon_tip", 5.0, "launch"],
 		"aim_yasuo_e": ["dash_shoulder_ram", "chest", 16.0, "knockback"],
@@ -3837,7 +3837,7 @@ func try_activate_awakening() -> bool:
 		var s2: Dictionary = RIG_DISPATCHER.get_stage2_awakening_info(int(accessory_id))
 		if s2.is_empty():
 			return false
-		var s2_form: String = str(s2.get("form", "kaido_hybrid"))
+		var s2_form: String = str(s2.get("form", "drake_hybrid"))
 		var s2_title: String = str(s2.get("title", "2단계 최종 각성!!"))
 		var s2_col: Color = s2.get("color", Color(0.58, 0.18, 0.98))
 		awakening_stage = 2
@@ -5837,7 +5837,7 @@ func _is_cancelable_for_special(is_ultimate_special: bool) -> bool:
 	# Allow Z+C light aim starters (e.g., Yasuo Q3 Tornado, Luffy Pistol, Naruto Clones, Itachi Fireball, Kaido Bolo) to hit-cancel into Z+XC!
 	if is_ultimate_special and (
 		_special_mode in [
-			"aim_yasuo_q3", "aim_rubber_pistol", "aim_shadow_clone", "aim_itachi_fireball", "kaido_bolo_breath",
+			"aim_yasuo_q3", "aim_rubber_pistol", "aim_shadow_clone", "aim_itachi_fireball", "drake_inferno_breath",
 			"awk_cyber_plasma3", "awk_gravity_blackhole", "awk_yasuo_crimson_tornado",
 			"awk_leesin_storm_sonic", "awk_zed_galaxy_shuriken", "awk_lux_cosmic_bind"
 		]
@@ -6688,17 +6688,17 @@ func _begin_attack_state() -> void:
 					_active_move["damage"] = 17.2
 				"cyber_slash":
 					_active_move["damage"] = 17.5
-				"rubber_gatling", "magma_meteor_rain", "light_yasakani", "kaido_flaming_dragon", "aim_gravity_smash", "zoro_sanzen_sekai":
+				"rubber_gatling", "magma_meteor_rain", "light_yasakani", "drake_flaming_dragon", "aim_gravity_smash", "ronin_triple_horizon":
 					_active_move["damage"] = 18.0
 				"lightning_kirin", "law_gamma_knife", "leesin_dragon_kick":
 					_active_move["damage"] = 18.2
 				"rasenshuriken", "shanks_kamusari", "zed_death_mark":
 					_active_move["damage"] = 18.5
-				"itachi_susanoo", "pain_chibaku":
+				"raven_colossus", "astra_planetoid":
 					_active_move["damage"] = 18.6
 				"lux_final_spark":
 					_active_move["damage"] = 18.8
-				"naruto_bijuu_beam":
+				"spiral_beast_beam":
 					_active_move["damage"] = 19.6
 				_:
 					_active_move["damage"] = clampf(float(_active_move.get("damage", 17.5)), 16.0, 20.0)
@@ -6709,7 +6709,7 @@ func _begin_attack_state() -> void:
 			aim_def = 4.8
 		"aim_shadow_clone":
 			aim_def = 5.0
-		"pain_chibaku":
+		"astra_planetoid":
 			aim_def = 5.8
 		"rasenshuriken", "aim_zed_q":
 			aim_def = 6.0
@@ -6738,10 +6738,10 @@ func _begin_attack_state() -> void:
 	# LoL Polar-UV Ground Telegraph during windup calibrated 1:1 with _get_move_hitbox_metrics!
 	if (
 		_special_mode in [
-			"flame_emperor", "rasenshuriken", "naruto_bijuu_beam", "lightning_kirin",
+			"flame_emperor", "rasenshuriken", "spiral_beast_beam", "lightning_kirin",
 			"magma_meteor_rain", "ice_age", "light_yasakani", "aim_flame_storm",
 			"aim_zoro_tatsumaki", "aim_gravity_smash", "law_gamma_knife",
-			"pain_chibaku", "kaido_flaming_dragon", "kaido_ragnaraku",
+			"astra_planetoid", "drake_flaming_dragon", "drake_cataclysm",
 			"awk_gravity_blackhole", "awk_gravity_earthshatter", "awk_gravity_meteor_impact",
 			"awk_leesin_thunder_resonate", "awk_zed_galaxy_mark"
 		]
@@ -6750,7 +6750,7 @@ func _begin_attack_state() -> void:
 	):
 		var tm := tm_chk
 		var tele_pos := _locked_aim_point
-		if _special_mode == "naruto_bijuu_beam":
+		if _special_mode == "spiral_beast_beam":
 			tele_pos = global_position + facing_dir * (float(tm["length"]) * 0.5)
 		elif str(tm["center_mode"]) == "front":
 			tele_pos = global_position + facing_dir * float(tm["center_offset"])
@@ -6953,14 +6953,14 @@ func _process_attack(delta: float) -> void:
 			velocity.z = move_toward(velocity.z, knockback_vel.z, GROUND_STOP_DECEL * delta)
 	elif (
 		_special_mode in [
-			"cyber_phantom", "aim_chidori", "zoro_sanzen_sekai", "aim_rasengan",
+			"cyber_phantom", "aim_chidori", "ronin_triple_horizon", "aim_rasengan",
 			"aim_ice_time", "aim_light_sword", "aim_law_radio", "shanks_kamusari",
 			"aim_yasuo_e",
-			"naruto_twin_rasen", "kaido_ragnaraku", "kaido_flaming_dragon",
-			"itachi_crow_dash", "pain_asura_rush", "zed_shadow_dash", "lux_prism_dash",
-			"leesin_iron_rush", "luffy_jet_rifle", "sasuke_lightning_dash",
+			"spiral_twin_vortex", "drake_cataclysm", "drake_flaming_dragon",
+			"raven_crow_dash", "astra_barrage_rush", "zed_shadow_dash", "lux_prism_dash",
+			"leesin_iron_rush", "elastic_jet_lance", "sasuke_lightning_dash",
 			"magma_hound_dash", "ice_capsule_dash", "light_kick_beam",
-			"law_takt_surge", "shanks_charge", "yasuo_gale_dash", "zoro_asura_dash",
+			"law_takt_surge", "shanks_charge", "yasuo_gale_dash", "ronin_tempest_dash",
 			"awk_cyber_overdrive_dash", "awk_cyber_dimension", "awk_yasuo_gale_twin",
 			"awk_yasuo_hellfire_dash", "awk_leesin_dragon_rush", "awk_zed_nebula_dash",
 			"awk_lux_prism_rush"
@@ -6973,13 +6973,13 @@ func _process_attack(delta: float) -> void:
 				rush_v = 19.0
 				if _special_mode in ["shanks_kamusari", "light_kick_beam", "sasuke_lightning_dash", "awk_cyber_dimension", "awk_cyber_overdrive_dash"]:
 					rush_v = 24.0
-				elif _special_mode in ["zoro_sanzen_sekai", "zoro_asura_dash", "zed_shadow_dash", "shanks_charge", "luffy_jet_rifle", "awk_yasuo_gale_twin", "awk_yasuo_hellfire_dash", "awk_leesin_dragon_rush", "awk_zed_nebula_dash", "awk_lux_prism_rush"]:
+				elif _special_mode in ["ronin_triple_horizon", "ronin_tempest_dash", "zed_shadow_dash", "shanks_charge", "elastic_jet_lance", "awk_yasuo_gale_twin", "awk_yasuo_hellfire_dash", "awk_leesin_dragon_rush", "awk_zed_nebula_dash", "awk_lux_prism_rush"]:
 					rush_v = 22.0
-				elif _special_mode in ["law_takt_surge", "kaido_ragnaraku"]:
+				elif _special_mode in ["law_takt_surge", "drake_cataclysm"]:
 					rush_v = 20.0
 				elif _special_mode in ["aim_chidori", "aim_light_sword", "aim_yasuo_e", "aim_law_radio", "aim_rasengan", "aim_ice_time"]:
 					rush_v = 18.0
-				elif _special_mode == "kaido_flaming_dragon":
+				elif _special_mode == "drake_flaming_dragon":
 					rush_v = 14.5
 				elif bool(_active_move.get("awakened_skill", false)):
 					rush_v = clampf(float(_active_move.get("step_in_impulse", 21.0)), 14.0, 25.0)
@@ -6993,10 +6993,10 @@ func _process_attack(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, 0.0, GROUND_STOP_DECEL * delta)
 	elif (
 		_special_mode in [
-			"flame_meteor", "sasuke_chidori_dive", "zoro_tiger_hunt", "luffy_gigant_axe",
-			"naruto_oodama_drop", "kaido_dragon_twister", "magma_crimson_drop",
+			"flame_meteor", "sasuke_chidori_dive", "ronin_fang_cleave", "elastic_titan_axe",
+			"spiral_mega_drop", "drake_dragon_twister", "magma_crimson_drop",
 			"ice_glacier_drop", "law_takt_air", "shanks_divine_dive",
-			"itachi_crow_storm", "pain_almighty_drop", "yasuo_airblade",
+			"raven_crow_storm", "astra_gravity_drop", "yasuo_airblade",
 			"leesin_resonating_drop", "zed_shadow_drop", "lux_prismatic_drop",
 			"gravity_meteor_slam",
 			"awk_gravity_nebula_drop", "awk_yasuo_sky_rend", "awk_leesin_thunder_drop",
@@ -7415,10 +7415,10 @@ func _handle_active_frames(windup: float, active: float) -> void:
 		return
 
 	if _special_mode in [
-		"sasuke_chidori_dive", "zoro_tiger_hunt", "luffy_gigant_axe",
-		"naruto_oodama_drop", "kaido_dragon_twister", "magma_crimson_drop",
+		"sasuke_chidori_dive", "ronin_fang_cleave", "elastic_titan_axe",
+		"spiral_mega_drop", "drake_dragon_twister", "magma_crimson_drop",
 		"ice_glacier_drop", "law_takt_air", "shanks_divine_dive",
-		"itachi_crow_storm", "pain_almighty_drop", "yasuo_airblade",
+		"raven_crow_storm", "astra_gravity_drop", "yasuo_airblade",
 		"leesin_resonating_drop", "zed_shadow_drop", "lux_prismatic_drop",
 		"gravity_meteor_slam"
 	]:
@@ -7431,15 +7431,15 @@ func _handle_active_frames(windup: float, active: float) -> void:
 				"sasuke_chidori_dive":
 					VfxHelper.spawn_lightning_bolt(vfx_parent, center + Vector3(0.0, 10.0, 0.0), center + Vector3(0.0, 0.2, 0.0), col, 8, 0.34)
 					VfxHelper.spawn_haki_lightning(vfx_parent, center + Vector3(0.0, 0.9, 0.0), dive_r, 8, 0.36)
-				"zoro_tiger_hunt", "yasuo_airblade":
+				"ronin_fang_cleave", "yasuo_airblade":
 					VfxHelper.spawn_dragon_twister(vfx_parent, center, dive_r * 0.62, 4.4, col, 0.56)
 					VfxHelper.spawn_slash_arc_exact(vfx_parent, center + Vector3(0.0, 1.0, 0.0), facing_dir, col, dive_r, 0.26, 36.0, "wind_blade")
-				"luffy_gigant_axe":
+				"elastic_titan_axe":
 					VfxHelper.spawn_haki_lightning(vfx_parent, center + Vector3(0.0, 0.8, 0.0), dive_r, 9, 0.42)
 					VfxHelper.spawn_floor_decal(vfx_parent, center, dive_r, "magma", 2.2)
-				"naruto_oodama_drop":
+				"spiral_mega_drop":
 					VfxHelper.spawn_rasengan_vortex(vfx_parent, center + Vector3(0.0, 1.1, 0.0), minf(dive_r * 0.65, 2.6), Color(0.90, 0.99, 1.0), col, 0.50)
-				"kaido_dragon_twister":
+				"drake_dragon_twister":
 					VfxHelper.spawn_dragon_twister(vfx_parent, center, dive_r * 0.62, 5.4, Color(0.42, 0.68, 1.0), 0.65)
 					VfxHelper.spawn_haki_lightning(vfx_parent, center + Vector3(0.0, 1.0, 0.0), dive_r, 10, 0.45)
 				"magma_crimson_drop":
@@ -7452,10 +7452,10 @@ func _handle_active_frames(windup: float, active: float) -> void:
 				"shanks_divine_dive":
 					VfxHelper.spawn_haki_lightning(vfx_parent, center + Vector3(0.0, 1.0, 0.0), dive_r, 12, 0.48)
 					VfxHelper.spawn_slash_arc_exact(vfx_parent, center + Vector3(0.0, 1.0, 0.0), facing_dir, col, dive_r, 0.28, -22.0, "lightning_haki")
-				"itachi_crow_storm":
+				"raven_crow_storm":
 					VfxHelper.spawn_crow_swarm(vfx_parent, center + Vector3(0.0, 1.2, 0.0), facing_dir, 14, 0.58)
 					VfxHelper.spawn_amaterasu_flames(vfx_parent, center, dive_r * 0.85, 0.95)
-				"pain_almighty_drop":
+				"astra_gravity_drop":
 					VfxHelper.spawn_double_shell_orb(vfx_parent, center + Vector3(0.0, 1.0, 0.0), dive_r, Color.WHITE, col, 0.48)
 				"leesin_resonating_drop":
 					VfxHelper.spawn_haki_lightning(vfx_parent, center + Vector3(0.0, 0.8, 0.0), dive_r, 7, 0.36)
@@ -7479,11 +7479,11 @@ func _handle_active_frames(windup: float, active: float) -> void:
 		return
 
 	if _special_mode in [
-		"naruto_twin_rasen", "kaido_ragnaraku", "kaido_flaming_dragon",
-		"itachi_crow_dash", "pain_asura_rush", "zed_shadow_dash", "lux_prism_dash",
-		"leesin_iron_rush", "luffy_jet_rifle", "sasuke_lightning_dash",
+		"spiral_twin_vortex", "drake_cataclysm", "drake_flaming_dragon",
+		"raven_crow_dash", "astra_barrage_rush", "zed_shadow_dash", "lux_prism_dash",
+		"leesin_iron_rush", "elastic_jet_lance", "sasuke_lightning_dash",
 		"magma_hound_dash", "ice_capsule_dash", "light_kick_beam",
-		"law_takt_surge", "shanks_charge", "yasuo_gale_dash", "zoro_asura_dash"
+		"law_takt_surge", "shanks_charge", "yasuo_gale_dash", "ronin_tempest_dash"
 	]:
 		var yaw := atan2(facing_dir.x, facing_dir.z)
 		var col: Color = _active_move.get("fx_color", Color.WHITE)
@@ -7496,12 +7496,12 @@ func _handle_active_frames(windup: float, active: float) -> void:
 				_zed_shadow_vfx_cd = 0.0
 			_multi_hit_stage += 1
 			VfxHelper.spawn_afterimage(vfx_parent, global_position + Vector3(0.0, 0.85, 0.0), 0.36, 1.65, col, yaw, 0.45)
-			if _special_mode == "itachi_crow_dash":
+			if _special_mode == "raven_crow_dash":
 				VfxHelper.spawn_crow_swarm(vfx_parent, global_position + Vector3(0.0, 1.0, 0.0), facing_dir, 6, 0.40)
 			elif _special_mode == "zed_shadow_dash":
 				VfxHelper.spawn_shadow_clone_strike(vfx_parent, global_position + Vector3(0.0, 1.0, 0.0), facing_dir, col, 0.30)
-		if not _attack_hit_done and (active_progress >= 0.45 or _special_mode == "kaido_flaming_dragon"):
-			var is_kaido_flame := (_special_mode == "kaido_flaming_dragon")
+		if not _attack_hit_done and (active_progress >= 0.45 or _special_mode == "drake_flaming_dragon"):
+			var is_kaido_flame := (_special_mode == "drake_flaming_dragon")
 			var d_raw_r := float(_active_move.get("radius", 2.4))
 			var d_c_off := d_raw_r * 0.55
 			var d_eff_r := d_raw_r * 0.72 + 0.5
@@ -7513,14 +7513,14 @@ func _handle_active_frames(windup: float, active: float) -> void:
 				var ring_rad := d_eff_r
 				var ring_pos := cx * Vector3(1.0, 0.0, 1.0) + Vector3(0.0, maxf(global_position.y, 0.0) + 0.16, 0.0)
 				match _special_mode:
-					"naruto_twin_rasen":
+					"spiral_twin_vortex":
 						VfxHelper.spawn_rasengan_vortex(vfx_parent, cx, minf(d_eff_r, 2.4), Color.WHITE, col, 0.48)
-					"kaido_ragnaraku":
+					"drake_cataclysm":
 						VfxHelper.spawn_haki_lightning(vfx_parent, cx, d_eff_r, 10, 0.44)
 						VfxHelper.spawn_slash_arc_exact(vfx_parent, cx, facing_dir, col, d_eff_r, 0.26, 22.0, "lightning_haki")
 						VfxHelper.spawn_floor_decal(vfx_parent, ring_pos, d_eff_r, "magma", 2.4)
-					"kaido_flaming_dragon":
-						var k_fd_m := _get_move_hitbox_metrics(_active_move, "kaido_flaming_dragon")
+					"drake_flaming_dragon":
+						var k_fd_m := _get_move_hitbox_metrics(_active_move, "drake_flaming_dragon")
 						var k_aoe_cx := global_position + Vector3(0.0, 1.0, 0.0) + facing_dir * float(k_fd_m.get("center_offset", 0.9))
 						var k_aoe_r := float(k_fd_m.get("eff_radius", 3.1))
 						var fd_orig := _get_attack_emit_transform("chest").origin
@@ -7532,9 +7532,9 @@ func _handle_active_frames(windup: float, active: float) -> void:
 						_perform_aoe_at(k_aoe_cx, k_aoe_r, 12.0, 21.0, 8.2, 1.02, false, col, true, true, 0.0, true, 8.2)
 						ring_rad = k_aoe_r
 						ring_pos = k_aoe_cx * Vector3(1.0, 0.0, 1.0) + Vector3(0.0, maxf(global_position.y, 0.0) + 0.16, 0.0)
-					"itachi_crow_dash":
+					"raven_crow_dash":
 						VfxHelper.spawn_amaterasu_flames(vfx_parent, ring_pos, d_eff_r * 0.85, 0.85)
-					"pain_asura_rush":
+					"astra_barrage_rush":
 						var po := _get_attack_emit_transform().origin
 						var pf := clampf((po - global_position).dot(facing_dir), 0.0, d_reach * 0.5)
 						VfxHelper.spawn_energy_beam(vfx_parent, po, facing_dir, maxf(1.2, d_reach - pf), clampf(d_eff_r * 0.42, 0.45, 0.85), Color.WHITE, col, 0.36)
@@ -7544,7 +7544,7 @@ func _handle_active_frames(windup: float, active: float) -> void:
 						var lo := _get_attack_emit_transform().origin
 						var lf := clampf((lo - global_position).dot(facing_dir), 0.0, d_reach * 0.5)
 						VfxHelper.spawn_energy_beam(vfx_parent, lo, facing_dir, maxf(1.2, d_reach - lf), clampf(d_eff_r * 0.42, 0.45, 0.85), Color.WHITE, col, 0.40)
-					"leesin_iron_rush", "luffy_jet_rifle":
+					"leesin_iron_rush", "elastic_jet_lance":
 						VfxHelper.spawn_elemental_attack_vfx(vfx_parent, global_position + Vector3(0.0, 0.95, 0.0), facing_dir, _resolve_move_vfx_element(_active_move, _special_mode), d_reach, d_eff_r, col, true, d_c_off, 14.0, 0.24)
 					"sasuke_lightning_dash":
 						VfxHelper.spawn_haki_lightning(vfx_parent, cx, d_eff_r, 8, 0.36)
@@ -7565,7 +7565,7 @@ func _handle_active_frames(windup: float, active: float) -> void:
 						VfxHelper.spawn_haki_lightning(vfx_parent, cx, d_eff_r, 8, 0.38)
 					"yasuo_gale_dash":
 						VfxHelper.spawn_dragon_twister(vfx_parent, ring_pos, d_eff_r * 0.62, 4.0, col, 0.48)
-					"zoro_asura_dash":
+					"ronin_tempest_dash":
 						VfxHelper.spawn_slash_arc_exact(vfx_parent, cx, facing_dir, col, d_eff_r, 0.26, 30.0, "wind_blade")
 						VfxHelper.spawn_slash_arc_exact(vfx_parent, cx, facing_dir, Color(0.85, 1.0, 0.92), d_eff_r * 0.94, 0.26, -30.0, "wind_blade")
 				VfxHelper.spawn_shockwave_ring_exact(vfx_parent, ring_pos, col, ring_rad, 0.28)
@@ -7754,7 +7754,7 @@ func _handle_active_frames(windup: float, active: float) -> void:
 					camera_rig.add_fov_punch(5.0)
 		return
 
-	if _special_mode == "zoro_sanzen_sekai":
+	if _special_mode == "ronin_triple_horizon":
 		# Zoro Santoryu Ogi: Sanzen Sekai 1:1 aligned triple green X-slashes (eff_r=2.95m, c_off=1.87m)!
 		var zs_raw := 3.4
 		var zs_off := zs_raw * 0.55
@@ -8084,9 +8084,9 @@ func _handle_active_frames(windup: float, active: float) -> void:
 	if _special_mode == "" or _special_mode == "dash_attack":
 		_multi_hit_stage = maxi(_multi_hit_stage, 1)
 
-	if _special_mode == "kaido_bolo_breath":
+	if _special_mode == "drake_inferno_breath":
 		var bo := _get_attack_emit_transform("mouth").origin
-		var bm := _get_move_hitbox_metrics(_active_move, "kaido_bolo_breath")
+		var bm := _get_move_hitbox_metrics(_active_move, "drake_inferno_breath")
 		var b_len := float(bm["length"])
 		var b_wid := float(bm["half_width"])
 		var b_fwd := clampf((bo - global_position).dot(facing_dir), 0.0, b_len * 0.4)
@@ -8102,7 +8102,7 @@ func _handle_active_frames(windup: float, active: float) -> void:
 		_perform_line_pierce(b_len, b_wid, b_dmg, 16.5, 4.8, 0.76, Color(1.0, 0.36, 0.06), false, true)
 		return
 
-	if _special_mode == "kaido_demolition_gust":
+	if _special_mode == "drake_demolition_gust":
 		# Kaido Demolition Gust: launches a compact flying dragon-gust projectile along facing_dir (trimmed 2.2m)!
 		var gust_rad := 2.2
 		var muzzle_p := global_position + Vector3(0.0, 1.05, 0.0) + facing_dir * 1.4
@@ -8112,12 +8112,12 @@ func _handle_active_frames(windup: float, active: float) -> void:
 		if camera_rig:
 			camera_rig.add_shake(0.55)
 			camera_rig.add_fov_punch(4.2)
-		_spawn_custom_projectile(CombatProjectile.ProjKind.TORNADO_MINI, facing_dir, 21.5, 0.92, float(_active_move.get("damage", 6.2)), 16.5, 6.2, 0.88, true, 0.0, true, 0.0, gust_rad, "kaido_gust", 0.48, false)
+		_spawn_custom_projectile(CombatProjectile.ProjKind.TORNADO_MINI, facing_dir, 21.5, 0.92, float(_active_move.get("damage", 6.2)), 16.5, 6.2, 0.88, true, 0.0, true, 0.0, gust_rad, "drake_gust", 0.48, false)
 		return
 
-	if _special_mode == "naruto_bijuu_beam":
+	if _special_mode == "spiral_beast_beam":
 		var origin := _get_attack_emit_transform("mouth").origin
-		var nm := _get_move_hitbox_metrics(_active_move, "naruto_bijuu_beam")
+		var nm := _get_move_hitbox_metrics(_active_move, "spiral_beast_beam")
 		var n_len := float(nm["length"])
 		var n_wid := float(nm["half_width"])
 		var n_fwd := clampf((origin - global_position).dot(facing_dir), 0.0, n_len * 0.4)
@@ -8239,9 +8239,9 @@ func _handle_active_frames(windup: float, active: float) -> void:
 		_spawn_custom_projectile(CombatProjectile.ProjKind.FIRE_BALL, facing_dir, 20.5, 1.10, float(_active_move.get("damage", 6.0)), 12.0, 6.2, 0.94, true, 0.0, true, 0.0, a_rad, "amaterasu", 0.52, false)
 		return
 
-	if _special_mode == "itachi_susanoo":
+	if _special_mode == "raven_colossus":
 		# Itachi Susanoo Totsuka Blade: 1:1 9.5m x 2.15m cross-slash & orb + line pierce!
-		var sm := _get_move_hitbox_metrics(_active_move, "itachi_susanoo")
+		var sm := _get_move_hitbox_metrics(_active_move, "raven_colossus")
 		var s_len := float(sm["length"])
 		var s_wid := float(sm["half_width"])
 		var scx := global_position + Vector3(0.0, 1.3, 0.0) + facing_dir * (s_len * 0.42)
@@ -8295,9 +8295,9 @@ func _handle_active_frames(windup: float, active: float) -> void:
 		_perform_aoe_at(global_position, s_rad, float(_active_move.get("damage", 6.0)), 23.0, 7.0, 0.94, false, Color(0.78, 0.58, 1.0), true, true)
 		return
 
-	if _special_mode == "pain_chibaku":
+	if _special_mode == "astra_planetoid":
 		# Pain Chibaku Tensei: 1:1 4.8m planetary gravity sphere & ring!
-		var cm := _get_move_hitbox_metrics(_active_move, "pain_chibaku")
+		var cm := _get_move_hitbox_metrics(_active_move, "astra_planetoid")
 		var target_p := _get_locked_aim_point(float(cm["aim_default"]))
 		var c_rad := float(cm["eff_radius"])
 		VfxHelper.spawn_ground_telegraph(vfx_parent, target_p, c_rad, Color(0.68, 0.35, 1.0), 0.36)
@@ -8683,7 +8683,7 @@ func _handle_active_frames(windup: float, active: float) -> void:
 		# Zoro 108 Pound Phoenix: triple emerald intersecting slash waves!
 		for deg in [-14.0, 0.0, 14.0]:
 			var d := facing_dir.rotated(Vector3.UP, deg_to_rad(deg))
-			_spawn_custom_projectile(CombatProjectile.ProjKind.CYBER_WAVE, d, 26.0, 1.25, 2.2, 11.5, 3.6, 0.62, false, 3.0, false, 0.0, 0.0, "zoro_triple_slash")
+			_spawn_custom_projectile(CombatProjectile.ProjKind.CYBER_WAVE, d, 26.0, 1.25, 2.2, 11.5, 3.6, 0.62, false, 3.0, false, 0.0, 0.0, "ronin_triple_slash")
 		VfxHelper.spawn_slash_arc_exact(vfx_parent, global_position + Vector3(0.0, 1.0, 0.0) + facing_dir * 1.4, facing_dir, Color(0.22, 0.94, 0.62), 2.5, 0.22, 14.0, "wind_blade")
 		return
 
@@ -9069,9 +9069,9 @@ func _can_hit_target_vertically(
 	)
 	var is_plunge_dive := (not is_on_floor()) and (
 		_special_mode in [
-			"air_dive", "flame_meteor", "sasuke_chidori_dive", "zoro_tiger_hunt", "luffy_gigant_axe",
-			"naruto_oodama_drop", "kaido_dragon_twister", "magma_crimson_drop", "ice_glacier_drop",
-			"law_takt_air", "shanks_divine_dive", "itachi_crow_storm", "pain_almighty_drop",
+			"air_dive", "flame_meteor", "sasuke_chidori_dive", "ronin_fang_cleave", "elastic_titan_axe",
+			"spiral_mega_drop", "drake_dragon_twister", "magma_crimson_drop", "ice_glacier_drop",
+			"law_takt_air", "shanks_divine_dive", "raven_crow_storm", "astra_gravity_drop",
 			"yasuo_airblade", "leesin_resonating_drop", "zed_shadow_drop", "lux_prismatic_drop",
 			"gravity_meteor_slam", "morph_bal_air_fin", "morph_heavy_air_fin",
 			"awk_gravity_nebula_drop", "awk_yasuo_sky_rend", "awk_leesin_thunder_drop",
@@ -9088,7 +9088,7 @@ func _can_hit_target_vertically(
 	)
 	var is_tall_pillar_or_beam := (
 		(is_aoe_or_line and _special_mode in [
-			"flame_eruption", "naruto_bijuu_beam", "itachi_susanoo", "lux_final_spark",
+			"flame_eruption", "spiral_beast_beam", "raven_colossus", "lux_final_spark",
 			"awk_lux_super_spark", "awk_cyber_orbital", "awk_yasuo_crimson_tornado"
 		])
 		or _special_mode in ["yasuo_last_breath", "awk_yasuo_nightbringer_r"]

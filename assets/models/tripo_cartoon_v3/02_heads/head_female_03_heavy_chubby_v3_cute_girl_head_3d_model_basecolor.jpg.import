@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cpp3sly2nl28r"
-path="res://.godot/imported/head_female_03_heavy_chubby_v3_cute_girl_head_3d_model_basecolor.jpg-796b3d4cfc81a27a87657af99c210b44.ctex"
+path.bptc="res://.godot/imported/head_female_03_heavy_chubby_v3_cute_girl_head_3d_model_basecolor.jpg-796b3d4cfc81a27a87657af99c210b44.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "5d45d4078a5eae7cde7babf9b0003fc3"
@@ -14,12 +15,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/tripo_cartoon_v3/02_heads/head_female_03_heavy_chubby_v3_cute_girl_head_3d_model_basecolor.jpg"
-dest_files=["res://.godot/imported/head_female_03_heavy_chubby_v3_cute_girl_head_3d_model_basecolor.jpg-796b3d4cfc81a27a87657af99c210b44.ctex"]
+dest_files=["res://.godot/imported/head_female_03_heavy_chubby_v3_cute_girl_head_3d_model_basecolor.jpg-796b3d4cfc81a27a87657af99c210b44.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -39,5 +40,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=1024
 detect_3d/compress_to=1

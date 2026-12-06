@@ -1,4 +1,3 @@
-class_name MypageSkillExecutor
 extends RefCounted
 
 ## Leaf module for MyPage 3-slot skill loadout resolution, move definitions, ultimate startup,

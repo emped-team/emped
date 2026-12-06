@@ -63,7 +63,6 @@ ALLOWED_PUBLIC_EMPED_RE = re.compile(
     r"(?i)"
     r"(?:https?://)?(?:emped-team\.github\.io/emped[^\s\"'<>)*]*|"
     r"github\.com/emped-team/emped[^\s\"'<>)*]*|"
-    r"ljh-9809\.github\.io/emped-play[^\s\"'<>)*]*|"
     r"jvngw0n\.github\.io/emped[^\s\"'<>)*]*|"
     r"#emped-[A-Za-z0-9_-]+|"
     r"__emped[A-Za-z0-9_-]*|"

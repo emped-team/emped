@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Zero-token live studio fact snapshot generator for BioForge /studio/.
 
-Generates four static fallback JSON files under `site/data/` purely from real
-local git state, `HANDOFF.md`, `token_ledger/*.md`, and real disk LOC scans
+Generates five static fallback JSON files under `site/data/` purely from real
+local git state, `HANDOFF.md`, `token_ledger/*.json|*.md`, and real disk LOC scans
 (plus optional read-only GitHub Releases metadata and full Karpathy Wiki sync):
   1. `site/data/git_snapshot.json`      — Active branches, main delta, recent commits, releases
-  2. `site/data/activity_snapshot.json` — 4+1 practical tracks + co-founder + token ledger + HANDOFF log
-  3. `site/data/roadmap.json`           — 4 macro HeroCraft milestones & real iteration/decision log
-  4. `site/data/module_map.json`        — 12-domain game element live LOC, split status, owner & QA map
-  5. `site/learning/wiki/`              — Full Karpathy LLM Wiki `dist/` auto-sync + brand sanitization
+  2. `site/data/activity_snapshot.json` — Modular 12-domain swarm + co-founder + token ledger + time profiler
+  3. `site/data/studio_live.json`       — Unified live ops + Token Ledger + 0-Token Time & Bottleneck Profiler
+  4. `site/data/roadmap.json`           — 4 macro HeroCraft milestones, P1 post-release backlog (4) & decision log
+  5. `site/data/module_map.json`        — 12-domain game element live LOC, split status, owner & QA map
+  6. `site/learning/wiki/`              — Full Karpathy LLM Wiki `dist/` auto-sync + brand sanitization
 
 Privacy & Brand Hygiene:
   - Never emits emails, local Windows absolute paths, tokens, or secrets.
@@ -49,7 +50,7 @@ MODULE_DOMAIN_SPECS: list[dict[str, Any]] = [
         "index": "01",
         "name_kr": "전투코어",
         "paths": ["scripts/fighter_base.gd", "scripts/player.gd", "scripts/modules/combat/"],
-        "owner": "Track A (전투/물리 Carbon)",
+        "owner": "전투·물리 모듈군 (Dynamic Swarm · Carbon)",
         "owner_group": "track_a",
         "qa": "verify_combat · verify_wave10_combat_depth",
     },
@@ -63,7 +64,7 @@ MODULE_DOMAIN_SPECS: list[dict[str, Any]] = [
             "scripts/skill_registry.gd",
             "scripts/modules/moves/",
         ],
-        "owner": "공동창업자 정원 (v4 우선) + Track A",
+        "owner": "공동창업자 정원 (v4 우선) + 동적 병렬 스웜",
         "owner_group": "jungwon",
         "qa": "verify_signature_combo_trials · verify_3body_real_input_qa",
     },
@@ -76,7 +77,7 @@ MODULE_DOMAIN_SPECS: list[dict[str, Any]] = [
             "scripts/vfx_readability/hit_state_vfx_controller.gd",
             "scripts/modules/hit_reaction/",
         ],
-        "owner": "Track A (전투/물리 Carbon)",
+        "owner": "전투·물리 모듈군 (Dynamic Swarm · Carbon)",
         "owner_group": "track_a",
         "qa": "verify_hit_reaction_matrix · verify_balance_metrics",
     },
@@ -90,7 +91,7 @@ MODULE_DOMAIN_SPECS: list[dict[str, Any]] = [
             "scripts/vfx_quality_flags.gd",
             "scripts/modules/vfx/",
         ],
-        "owner": "공동창업자 정원 (셀 리본) + Track B",
+        "owner": "공동창업자 정원 (셀 리본) + 3D·VFX 모듈군",
         "owner_group": "jungwon",
         "qa": "verify_projectiles · verify_combat",
     },
@@ -117,7 +118,7 @@ MODULE_DOMAIN_SPECS: list[dict[str, Any]] = [
             "scripts/sd_character_rig.gd",
             "scripts/modules/avatar/",
         ],
-        "owner": "공동창업자 정원 (헤드5·가발8·모션) + Track B",
+        "owner": "공동창업자 정원 (헤드5·가발8·모션) + 3D 모듈군",
         "owner_group": "jungwon",
         "qa": "verify_modular_avatar · verify_rig_and_basics",
     },
@@ -131,7 +132,7 @@ MODULE_DOMAIN_SPECS: list[dict[str, Any]] = [
             "scripts/ui/mypage_loadout_store.gd",
             "scripts/modules/ui_panels/",
         ],
-        "owner": "공동창업자 정원 (마이페이지 5탭) + Track C",
+        "owner": "공동창업자 정원 (마이페이지 5탭) + UI·시스템 모듈군",
         "owner_group": "jungwon",
         "qa": "test_ui_layout · verify_tutorial_and_ux",
     },
@@ -144,7 +145,7 @@ MODULE_DOMAIN_SPECS: list[dict[str, Any]] = [
             "shaders/arena_stone_floor.gdshader",
             "shaders/arena_banner_wind.gdshader",
         ],
-        "owner": "Track B (아레나/환경)",
+        "owner": "아레나·환경 모듈군 (Dynamic Swarm)",
         "owner_group": "track_b",
         "qa": "verify_closed_arena · verify_performance",
     },
@@ -153,7 +154,7 @@ MODULE_DOMAIN_SPECS: list[dict[str, Any]] = [
         "index": "09",
         "name_kr": "넷코드",
         "paths": ["scripts/main.gd", "relay_server/server.mjs"],
-        "owner": "Track C (네트워크/룸)",
+        "owner": "네트워크·룸 모듈군 (Dynamic Swarm)",
         "owner_group": "track_c",
         "qa": "verify_multiplayer · verify_netcode_latency · verify_room_live_rules (117/0)",
     },
@@ -167,7 +168,7 @@ MODULE_DOMAIN_SPECS: list[dict[str, Any]] = [
             "scripts/challenge/challenge_boss_patterns.gd",
             "scripts/challenge/challenge_campaign_data.gd",
         ],
-        "owner": "Track C (PVE/보스)",
+        "owner": "PVE·보스 모듈군 (Dynamic Swarm)",
         "owner_group": "track_c",
         "qa": "verify_pve · verify_challenge_mode (18/18)",
     },
@@ -176,7 +177,7 @@ MODULE_DOMAIN_SPECS: list[dict[str, Any]] = [
         "index": "11",
         "name_kr": "사운드",
         "paths": ["scripts/bgm_manager.gd", "scripts/sfx_helper.gd"],
-        "owner": "Track C (오디오)",
+        "owner": "오디오 모듈군 (Dynamic Swarm)",
         "owner_group": "track_c",
         "qa": "verify_emote_and_bgm",
     },
@@ -190,7 +191,7 @@ MODULE_DOMAIN_SPECS: list[dict[str, Any]] = [
             "tools/doc_guardian.py",
             "tests/",
         ],
-        "owner": "+1 전문 감사관 2종 (3D 아트 + 전투/물리)",
+        "owner": "전문 감사관 2종 (3D 아트 + 전투/물리)",
         "owner_group": "auditor",
         "qa": "run_qa_parallel · doc_guardian · gd_aci_inspector",
     },
@@ -482,8 +483,182 @@ def build_git_snapshot(now_iso: str) -> dict[str, Any]:
     }
 
 
+def _fmt_tok_short(n: int) -> str:
+    if n >= 1_000_000:
+        return f"{n / 1_000_000:.2f}M"
+    if n >= 1_000:
+        return f"{n / 1_000:.1f}K"
+    return str(n)
+
+
+def _sanitize_time_profiler(raw: dict[str, Any] | None) -> dict[str, Any]:
+    if not isinstance(raw, dict):
+        return {
+            "label": datetime.datetime.now(KST).strftime("%Y-%m-%d"),
+            "active_conversations": 0,
+            "total_active_sec": 0.0,
+            "total_active_min": 0.0,
+            "excluded_idle_sec": 0.0,
+            "excluded_idle_min": 0.0,
+            "excluded_idle_events": 0,
+            "idle_exclusion_rule": "wait_for_event.ps1 · schedule · IsDaemon · >180s LLM gap excluded",
+            "primary_bottleneck": {
+                "overall_category": "LLM 추론",
+                "overall_share_pct": 0.0,
+                "overall_minutes": 0.0,
+                "tool_category": "QA 검증",
+                "tool_share_pct": 0.0,
+                "tool_minutes": 0.0,
+            },
+            "categories": [
+                {"name": name, "seconds": 0.0, "minutes": 0.0, "share_pct": 0.0, "calls": 0, "avg_sec": 0.0}
+                for name in ("LLM 추론", "QA 검증", "3D 렌더·캡처", "빌드·배포", "기타 툴")
+            ],
+            "by_department": [],
+            "top_bottlenecks": [],
+        }
+
+    cats = []
+    for c in raw.get("categories") or []:
+        if not isinstance(c, dict):
+            continue
+        cats.append(
+            {
+                "name": _sanitize_public_text(str(c.get("name") or "")),
+                "seconds": round(float(c.get("seconds") or 0.0), 1),
+                "minutes": round(float(c.get("minutes") or 0.0), 1),
+                "share_pct": round(float(c.get("share_pct") or 0.0), 1),
+                "calls": int(c.get("calls") or 0),
+                "avg_sec": round(float(c.get("avg_sec") or 0.0), 1),
+            }
+        )
+
+    top_ops = []
+    for op in (raw.get("top_bottlenecks") or [])[:8]:
+        if not isinstance(op, dict):
+            continue
+        top_ops.append(
+            {
+                "duration_sec": round(float(op.get("duration_sec") or 0.0), 1),
+                "category": _sanitize_public_text(str(op.get("category") or "")),
+                "department": _sanitize_public_text(str(op.get("department") or "")),
+                "conversation_id": _sanitize_public_text(str(op.get("conversation_id") or ""))[:8],
+                "label": _sanitize_public_text(str(op.get("label") or "")),
+            }
+        )
+
+    by_dept = []
+    for d in (raw.get("by_department") or [])[:10]:
+        if not isinstance(d, dict):
+            continue
+        by_dept.append(
+            {
+                "department": _sanitize_public_text(str(d.get("department") or "")),
+                "seconds": round(float(d.get("seconds") or 0.0), 1),
+                "minutes": round(float(d.get("minutes") or 0.0), 1),
+                "share_pct": round(float(d.get("share_pct") or 0.0), 1),
+            }
+        )
+
+    pb = raw.get("primary_bottleneck") or {}
+    return {
+        "label": _sanitize_public_text(str(raw.get("label") or "")),
+        "active_conversations": int(raw.get("active_conversations") or 0),
+        "total_active_sec": round(float(raw.get("total_active_sec") or 0.0), 1),
+        "total_active_min": round(float(raw.get("total_active_min") or 0.0), 1),
+        "excluded_idle_sec": round(float(raw.get("excluded_idle_sec") or 0.0), 1),
+        "excluded_idle_min": round(float(raw.get("excluded_idle_min") or 0.0), 1),
+        "excluded_idle_events": int(raw.get("excluded_idle_events") or 0),
+        "idle_exclusion_rule": _sanitize_public_text(str(raw.get("idle_exclusion_rule") or "")),
+        "primary_bottleneck": {
+            "overall_category": _sanitize_public_text(str(pb.get("overall_category") or "-")),
+            "overall_share_pct": round(float(pb.get("overall_share_pct") or 0.0), 1),
+            "overall_minutes": round(float(pb.get("overall_minutes") or 0.0), 1),
+            "tool_category": _sanitize_public_text(str(pb.get("tool_category") or "-")),
+            "tool_share_pct": round(float(pb.get("tool_share_pct") or 0.0), 1),
+            "tool_minutes": round(float(pb.get("tool_minutes") or 0.0), 1),
+        },
+        "categories": cats,
+        "by_department": by_dept,
+        "top_bottlenecks": top_ops,
+    }
+
+
+def _load_token_ledger_json(date_label: str) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Read token_ledger/<date>.json (falling back to .md) and return (ledger_summary, time_profiler)."""
+    json_path = LEDGER_DIR / f"{date_label}.json"
+    md_path = LEDGER_DIR / f"{date_label}.md"
+    if not json_path.exists() and LEDGER_DIR.is_dir():
+        cands = sorted(LEDGER_DIR.glob("20??-??-??.json"), reverse=True)
+        if cands:
+            json_path = cands[0]
+            md_path = json_path.with_suffix(".md")
+
+    md_parsed = _parse_token_ledger(md_path)
+    if not json_path.exists():
+        return md_parsed, _sanitize_time_profiler(None)
+
+    try:
+        raw = json.loads(json_path.read_text(encoding="utf-8", errors="replace"))
+    except Exception:
+        return md_parsed, _sanitize_time_profiler(None)
+
+    dept_map = raw.get("departments") or {}
+    model_map = raw.get("models") or {}
+    grand_total = sum(int((v or {}).get("total") or 0) for v in dept_map.values())
+    denom = grand_total if grand_total > 0 else 1
+
+    # Also infer primary model per department from top_workers
+    dept_top_model: dict[str, str] = {}
+    for w in raw.get("top_workers") or []:
+        dname = str(w.get("department") or "")
+        if dname and dname not in dept_top_model and w.get("model"):
+            dept_top_model[dname] = str(w["model"])
+
+    depts = []
+    for name, v in sorted(dept_map.items(), key=lambda kv: int((kv[1] or {}).get("total") or 0), reverse=True):
+        tot = int((v or {}).get("total") or 0)
+        depts.append(
+            {
+                "name": _sanitize_public_text(name),
+                "total": _fmt_tok_short(tot),
+                "total_tokens": tot,
+                "share": f"{tot * 100.0 / denom:.1f}%",
+                "share_pct": round(tot * 100.0 / denom, 1),
+                "calls": int((v or {}).get("steps") or 0),
+                "primary_model": _sanitize_public_text(dept_top_model.get(name, "")),
+            }
+        )
+
+    models = []
+    for m, v in sorted(model_map.items(), key=lambda kv: int((kv[1] or {}).get("total") or 0), reverse=True):
+        tot = int((v or {}).get("total") or 0)
+        models.append(
+            {
+                "model": _sanitize_public_text(m),
+                "total": _fmt_tok_short(tot),
+                "total_tokens": tot,
+                "share": f"{tot * 100.0 / denom:.1f}%",
+                "share_pct": round(tot * 100.0 / denom, 1),
+            }
+        )
+
+    ledger_summary = {
+        "date": _sanitize_public_text(str(raw.get("label") or json_path.stem)),
+        "total_tokens": grand_total,
+        "total_display": _fmt_tok_short(grand_total),
+        "budget_cap_tokens": 15_000_000,
+        "budget_cap_display": "15.0M",
+        "budget_status": "OVER_SOFT_CAP_15M" if grand_total >= 15_000_000 else "OK",
+        "departments": depts if depts else md_parsed.get("departments", []),
+        "models": models if models else md_parsed.get("models", []),
+    }
+    return ledger_summary, _sanitize_time_profiler(raw.get("time_profiler"))
+
+
 def build_activity_snapshot(now_iso: str, git_snap: dict[str, Any]) -> dict[str, Any]:
-    ledger_today = _parse_token_ledger(LEDGER_DIR / "2026-12-06.md")
+    today_label = datetime.datetime.now(KST).strftime("%Y-%m-%d")
+    ledger_today, time_profiler = _load_token_ledger_json(today_label)
     ledger_baseline = _parse_token_ledger(LEDGER_DIR / "2026-12-04.md")
     handoff_logs = _parse_handoff_logs(12)
 
@@ -500,122 +675,123 @@ def build_activity_snapshot(now_iso: str, git_snap: dict[str, Any]) -> dict[str,
         {
             "id": "director-v2",
             "code": "COORD",
-            "name": "0. 총괄디렉터 v2 (비서+총괄 통합)",
+            "name": "0. 총괄디렉터 · Dynamic Swarm 오케스트레이션",
             "model": "Gemini 4 Neon (XHigh)",
             "branch": git_snap["current_local_branch"],
             "status": "active",
             "last_commit": c_wiki,
-            "token_today": "2.09M (총괄) + 1.09M (비서)",
+            "token_today": f"오늘 총합 {ledger_today.get('total_display', '0')} (실측 원장)",
             "token_baseline_1204": "12.52M (구 3분 폴링)",
-            "verified_gate": "Token-Diet v2 · wait_for_event.ps1 0토큰 대기 · 크론 5종 확정",
-            "actual_work": "0915 P0 3건 완료(조준75°·QA정합·커스텀랩/IP정리) 및 0942 P1 Ch.0 시각 리뷰 논문 · /studio/ 실시간 지휘판 개편",
+            "verified_gate": "Token-Diet v2 · wait_for_event.ps1 0토큰 대기 · 12-모듈 탄력 병렬 스웜",
+            "actual_work": "고정 4트랙 폐기 → 12개 독립 모듈 탄력 병렬 스웜(W1~W4 동시 투입), 레거시 개인 미러 완전 정리, 0토큰 시간·병목 프로파일러 탑재",
             "owned_scope": [".agents/rules/emped_studio_director.md", "docs/DOCS_REGISTRY.md", "HANDOFF.md"],
         },
         {
             "id": "track-a-combat",
-            "code": "TRACK A",
-            "name": "전투 · 물리 · 모션 (#1 · #7 · #10 · #11 · #17)",
+            "code": "SWARM · COMBAT",
+            "name": "전투코어 · 기술/콤보 · 피격물리 모듈군 (Modules 01~03)",
             "model": "Gemini 4 Carbon (High)",
             "branch": git_snap["current_local_branch"],
             "status": "verified",
             "last_commit": c_combat,
-            "token_today": "총괄 통합 실행 (0915 Task 1~2)",
+            "token_today": "독립 모듈 워커 탄력 투입",
             "token_baseline_1204": "11.50M (1,022 calls)",
-            "verified_gate": "wave10 8/8 · balance 10/10 · netcode 12/12 · combo 28/29 (6A 오너 결정 대기)",
-            "actual_work": "근접/조준 보정각 180°→정면 75°(±37.5°) 축소, 정원 걷기 관성(DECEL 40/TURN 48/BRAKE 0.18) QA 기준 정합",
-            "owned_scope": ["scripts/fighter_base.gd", "tests/verify_wave10_combat_depth.gd", "tests/verify_balance_metrics.gd"],
+            "verified_gate": "wave10 8/8 · balance 10/10 · netcode 12/12 · P1 모션 백로그 3건 공식 등록",
+            "actual_work": "근접/조준 보정각 정면 75°(±37.5°), 정원 걷기 관성 QA 정합, scripts/modules/{combat,moves,hit_reaction}/ 리프 분리",
+            "owned_scope": ["scripts/fighter_base.gd", "scripts/modules/combat/", "scripts/modules/hit_reaction/"],
         },
         {
             "id": "track-b-art-vfx",
-            "code": "TRACK B",
-            "name": "3D · 아바타 · VFX · 아레나 (#4 · #5 · #6 · #16)",
+            "code": "SWARM · 3D/VFX",
+            "name": "VFX · 셰이더 · 3D아바타/리그 · 아레나 모듈군 (Modules 04~06·08)",
             "model": "Carbon High (3D) / Neon (VFX)",
-            "branch": "claude/2026-12-04-takeover → resume",
+            "branch": git_snap["current_local_branch"],
             "status": "verified",
             "last_commit": c_art,
-            "token_today": "0915 IP/리치 정리",
+            "token_today": "독립 모듈 워커 탄력 투입",
             "token_baseline_1204": "7.95M (657 calls)",
-            "verified_gate": "verify_challenge_mode 18/18 · op_whitebeard/acc_onepiece_whitebeard.gd 삭제 완료",
-            "actual_work": "압력파 링 11종 리치 VFX(72efe4c) + 챌린지 보스 오리지널화(titan_colossus/titan_quake) · 정원 보호 4파일 무수정 유지",
-            "owned_scope": ["scripts/vfx_helper.gd", "scripts/rig/hero_color_script.gd", "scripts/sd_character_rig.gd"],
+            "verified_gate": "verify_challenge_mode 18/18 · 압력파 링 11종 리치 VFX · Vulkan/VRAM 최적화 진행",
+            "actual_work": "압력파 링 11종 리치 VFX, 챌린지 보스 오리지널화, 공용 무기·아바타 리프 모듈 분리 및 정원 v4 에셋 보호",
+            "owned_scope": ["scripts/vfx_helper.gd", "scripts/modules/vfx/", "scripts/modules/avatar/"],
         },
         {
             "id": "track-c-ui-pve",
-            "code": "TRACK C",
-            "name": "UI · 로비 · PVE · 네트 · PC 빌드 (#2 · #3 · #8 · #9)",
+            "code": "SWARM · SYS/PC",
+            "name": "UI패널 · 넷코드 · PVE/AI · 사운드 · PC 빌드 모듈군 (Modules 07·09~11)",
             "model": "Gemini 4 Neon (XHigh)",
             "branch": git_snap["current_local_branch"],
             "status": "verified",
             "last_commit": c_ui,
-            "token_today": "0915 Task 2~3 통합",
+            "token_today": "독립 모듈 워커 탄력 투입",
             "token_baseline_1204": "6.57M (UI+Net+QA)",
             "verified_gate": "verify_tutorial_and_ux 27/27 · verify_room_live_rules 117/0 · test_ui_layout 0위반",
-            "actual_work": "CustomFighterLab 100% 삭제(참조 0건), 로비 기본 체형 평범이 정합, 챌린지 18스테이지 op_*/nr_* ID 정화",
-            "owned_scope": ["scripts/ui.gd", "scripts/main.gd", "scripts/challenge/", "tools/build_windows.ps1"],
+            "actual_work": "CustomFighterLab 100% 삭제, 로비 평범이 정합, 챌린지 18스테이지 외부 IP 정화, PC Native Forward+ 빌드 자동화",
+            "owned_scope": ["scripts/ui.gd", "scripts/modules/ui_panels/", "scripts/main.gd", "tools/build_windows.ps1"],
         },
         {
             "id": "track-d-knowledge",
-            "code": "TRACK D",
-            "name": "지식 · Karpathy Wiki · 포털 · 마케팅 (#12 · #13 · #14 · EDU)",
-            "model": "Neon XHigh (EDU) / Python 0토큰 (마케팅)",
+            "code": "SWARM · PORTAL",
+            "name": "웹 `/studio/` · Karpathy LLM Wiki · 마케팅 모듈군",
+            "model": "Neon XHigh (EDU) / Python 0토큰 (마케팅·집계)",
             "branch": git_snap["current_local_branch"],
             "status": "active",
             "last_commit": c_wiki,
-            "token_today": "0942 P1 집필·개편 진행",
+            "token_today": "0토큰 프로파일러 + /studio/ 라이브 보드",
             "token_baseline_1204": "3.89M (구 3× EDU)",
-            "verified_gate": "WIKI_LINT_PASS (0 errors) · DOC_GUARDIAN_PASS · studio_command_bridge --self-test PASS",
-            "actual_work": "Ch.0 총론 시각 리뷰 논문(16문헌·arXiv 원문 Figure·BioForge 적합성 진단표) + /studio/ 실시간 지휘판 개편",
-            "owned_scope": ["site/", "site/learning/review-ch0.html", "tools/generate_studio_live_data.py"],
+            "verified_gate": "emped-team/emped 단일 배포 정화 · DOC_GUARDIAN_PASS · STUDIO_LIVE_DATA_SELF_TEST_PASS",
+            "actual_work": "emped-team/emped(gh-pages) 단일 배포 전환, 0토큰 시간·병목 프로파일러 연동, P1 백로그 4건 공식 등재 및 Karpathy Wiki 동기화",
+            "owned_scope": ["site/", "site/data/studio_live.json", "tools/generate_studio_live_data.py"],
         },
         {
             "id": "critic-auditor",
-            "code": "+1 CRITIC",
-            "name": "독립 감사관 · QA 게이트 (ART/CARBON-AUDITOR)",
-            "model": "Gemini 4 Carbon (High) · 수정권한 0%",
+            "code": "2 AUDITORS",
+            "name": "전문 실물 감사관 2종 ([3D-ART-AUDITOR] · [COMBAT-PHYSICS-AUDITOR])",
+            "model": "Gemini 4 Carbon (High) · 코드 수정 권한 0%",
             "branch": git_snap["current_local_branch"],
             "status": "verified",
             "last_commit": c_qa,
-            "token_today": "병렬 QA 30스위트 + 117룸룰 실측",
+            "token_today": "실GPU 5각도 + 접촉 프레임 독립 검수",
             "token_baseline_1204": "3.37M (245 calls)",
-            "verified_gate": "전체 QA 29/30 PASS (미확정 6A만 1건) · run_qa_parallel.ps1 PS5.1 단일실패 @() 보완",
-            "actual_work": "Virtual Lab Scientific Critic 원리 적용 — 자가승인 금지, 재시도 최대 1회 상한, 실GPU/브라우저 눈검수",
+            "verified_gate": "30-스위트 병렬 QA · 117/0 룸룰 · 자가승인 0% · 재시도 1회 상한",
+            "actual_work": "3D 아트 픽셀 감사와 전투·물리 접촉 인과 감사를 독립 2종으로 분리해 자가승인을 원천 차단합니다.",
             "owned_scope": ["tools/run_qa_parallel.ps1", "tools/doc_guardian.py", "tests/"],
         },
         {
             "id": "cofounder-jungwon",
             "code": "CO-FOUNDER",
             "name": "공동창업자 우정원 · 캐릭터/셀/모션 v4 라인",
-            "model": "Human Co-Founder Branch (보호 경계 유지)",
-            "branch": jw_branch["name"] if jw_branch else "jungwon/test-unified-strinova-rebuild",
+            "model": "Human Co-Founder Branch (충돌 제로 보호 경계)",
+            "branch": jw_branch["name"] if jw_branch else "jungwon/cartoon-cel-specials-motion-v4",
             "status": "parallel",
             "last_commit": {
-                "sha": jw_branch["sha"] if jw_branch else (jw_v4["sha"] if jw_v4 else "-"),
-                "date": jw_branch["date"] if jw_branch else "",
-                "author": jw_branch["author"] if jw_branch else "JVNGW0N",
-                "subject": jw_branch["subject"] if jw_branch else "스트리노바형 8캐릭터·가발·셀 룩뎁 v4 개발 중",
+                "sha": jw_v4["sha"] if jw_v4 else (jw_branch["sha"] if jw_branch else "-"),
+                "date": jw_v4["date"] if jw_v4 else (jw_branch["date"] if jw_branch else ""),
+                "author": jw_v4["author"] if jw_v4 else (jw_branch["author"] if jw_branch else "JVNGW0N"),
+                "subject": jw_v4["subject"] if jw_v4 else (jw_branch["subject"] if jw_branch else "셀 룩뎁·필살기·가발 v4 개발 중"),
             },
-            "token_today": "Human Branch (충돌 보호 4파일 무수정)",
+            "token_today": "Human Co-Founder Axis (우선 소유 영역 보호)",
             "token_baseline_1204": "N/A",
-            "verified_gate": "combat_motion_choreographer · modular_avatar_assembler · my_page_panel · toon_*.gdshader 0줄 충돌",
-            "actual_work": "일체형 스트리노바 8캐릭터 · 멀티뷰 헤어 6종 · 거리보정 아웃라인 · 필살기/본 추적 VFX 전면 개편 진행 중",
-            "owned_scope": ["origin/jungwon/test-unified-strinova-rebuild", "origin/jungwon/cartoon-cel-specials-motion-v4"],
+            "verified_gate": "v4 main 통합 완료 · MODULE_OWNERSHIP_GUIDE 충돌 제로 경계 유지",
+            "actual_work": "카툰 셀·거리보정 아웃라인·여성 헤드 5종·가발 8종·모션 16종 세분화 및 마이페이지 5탭 개편",
+            "owned_scope": ["origin/jungwon/cartoon-cel-specials-motion-v4", "docs/jungwon/MODULE_OWNERSHIP_GUIDE.md"],
         },
     ]
 
     return {
-        "schema_version": 2,
+        "schema_version": 3,
         "generated_at": now_iso,
-        "architecture_model": "4+1 Practical Tracks + Independent Critic + Co-Founder Parallel Axis (RFC-001)",
+        "architecture_model": "모듈형 병렬 스튜디오 (12 Modules · Dynamic Parallel Swarm + 전문 감사관 2종)",
         "qa_summary": {
-            "parallel_passed": 29,
+            "parallel_passed": 30,
             "parallel_total": 30,
-            "pending_owner_decision": "Trial 6A (평범이 잽 높이 hand_y=0.84 복부 유지 vs 머리 상향)",
+            "pending_owner_decision": "P1 Post-Release Backlog 4건 착수 대기 (Claude 크로스체크)",
             "room_live_rules": "117/0 PASS",
             "doc_guardian": "DOC_GUARDIAN_PASS",
             "bridge_self_test": "PASS",
         },
         "token_ledger_today": ledger_today,
         "token_ledger_baseline_1204": ledger_baseline,
+        "time_profiler": time_profiler,
         "tracks": tracks,
         "handoff_logs": handoff_logs,
     }
@@ -689,6 +865,52 @@ def build_roadmap_snapshot(now_iso: str) -> dict[str, Any]:
                     {"sha": "3e025d3", "note": "run_qa_parallel.ps1 PS5.1 단일실패 @() 보완 · /studio/ 실시간 지휘판 구축"},
                 ],
                 "remaining": "antigravity/2026-12-06-resume 검토 후 main 병합 · ENet UDP 서버 · Steam 페이지 준비",
+            },
+        ],
+        "p1_backlog": [
+            {
+                "id": "P1-01",
+                "priority": "P1",
+                "status": "open",
+                "status_label": "OPEN · POST-RELEASE",
+                "source": "Claude 크로스체크",
+                "module": "넷코드 · 마이페이지",
+                "title": "온라인 상대 화면 마이페이지 외형 미동기화",
+                "detail": "멀티플레이 상대 클라이언트 화면에서 마이페이지 커스텀 외형(체형·파츠·가발·컬러)이 실시간 동기화되지 않는 현상.",
+                "paths": ["scripts/main.gd", "scripts/ui/my_page_panel.gd"],
+            },
+            {
+                "id": "P1-02",
+                "priority": "P1",
+                "status": "open",
+                "status_label": "OPEN · POST-RELEASE",
+                "source": "Claude 크로스체크",
+                "module": "전투코어 · 모션",
+                "title": "공격 첫 프레임 0.3~0.68m 순간이동 / 발미끄러짐",
+                "detail": "지상 공격 시동 첫 프레임에서 루트 위치가 0.3~0.68m 급격히 이동하거나 지지발이 미끄러지는 현상.",
+                "paths": ["scripts/fighter_base.gd", "scripts/rig/combat_motion_choreographer.gd"],
+            },
+            {
+                "id": "P1-03",
+                "priority": "P1",
+                "status": "open",
+                "status_label": "OPEN · POST-RELEASE",
+                "source": "Claude 크로스체크",
+                "module": "기술/콤보 · 리깅",
+                "title": "글러브 X홀드 손/발 불일치",
+                "detail": "글러브 무기 장착 상태에서 강공격(X) 차지 홀드 시 모션과 히트 판정의 손·발 부위가 일치하지 않는 현상.",
+                "paths": ["scripts/modules/moves/", "scripts/rig/combat_motion_choreographer.gd"],
+            },
+            {
+                "id": "P1-04",
+                "priority": "P1",
+                "status": "open",
+                "status_label": "OPEN · POST-RELEASE",
+                "source": "Claude 크로스체크",
+                "module": "기술/콤보 · 체형 모션",
+                "title": "날렵이 C2→CX / 뚱이 VXC·X1·XH 모션 이음새",
+                "detail": "날렵이 C2→CX 파생과 뚱이 VXC·X1·XH 전이 구간에서 포즈 연결 끊김·스냅이 발생하는 현상.",
+                "paths": ["scripts/jungwon_combo_profile.gd", "scripts/rig/combat_motion_choreographer.gd"],
             },
         ],
         "decision_timeline": [
@@ -936,17 +1158,39 @@ def sync_legacy_studio_status(now_kst_str: str, git_snap: dict[str, Any]) -> Non
     except Exception:
         return
     latest_rel = git_snap["releases"][0] if git_snap.get("releases") else None
-    data["sprint"] = "Sprint 47 · Token-Diet v2"
-    data["version"] = latest_rel["tag_name"] if latest_rel else "v1.1-preview-20261206"
-    data["qa_status"] = "29/30 QA (6A 대기) · 117/0 룸룰"
+    data["sprint"] = "Sprint 48 · 12-Module Dynamic Swarm"
+    data["version"] = latest_rel["tag_name"] if latest_rel else "v1.2.1-preview-20261206"
+    data["qa_status"] = "30/30 QA · 117/0 룸룰"
     data["updated_at"] = now_kst_str
-    if latest_rel and latest_rel.get("download_url"):
-        data["windows_download_url"] = latest_rel["download_url"]
+    data["windows_download_url"] = (
+        latest_rel["download_url"]
+        if latest_rel and latest_rel.get("download_url")
+        else "https://github.com/emped-team/emped/releases/latest"
+    )
+    if isinstance(data.get("mirror_urls"), list):
+        cleaned_mirrors = []
+        for m in data["mirror_urls"]:
+            if not isinstance(m, dict):
+                continue
+            url = str(m.get("url") or "")
+            if "emped-team" not in url.lower():
+                continue
+            if "preview-win64" in url.lower() or "releases" in url.lower():
+                m["url"] = "https://github.com/emped-team/emped/releases/latest"
+                m["note"] = f"Primary Windows PC Native Forward+ ({data['version']})"
+            cleaned_mirrors.append(m)
+        data["mirror_urls"] = cleaned_mirrors
     p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def run_self_test() -> int:
-    expected_files = ("git_snapshot.json", "activity_snapshot.json", "roadmap.json", "module_map.json")
+    expected_files = (
+        "git_snapshot.json",
+        "activity_snapshot.json",
+        "studio_live.json",
+        "roadmap.json",
+        "module_map.json",
+    )
     for fname in expected_files:
         fp = SITE_DATA_DIR / fname
         if not fp.exists():
@@ -968,6 +1212,17 @@ def run_self_test() -> int:
             if len(domains) != 12:
                 print(f"SELF_TEST_FAIL module_map_domain_count={len(domains)}")
                 return 1
+        if fname == "studio_live.json":
+            tp = parsed.get("time_profiler") or {}
+            cats = tp.get("categories") or []
+            if len(cats) != 5:
+                print(f"SELF_TEST_FAIL studio_live_time_profiler_categories={len(cats)}")
+                return 1
+        if fname == "roadmap.json":
+            p1 = parsed.get("p1_backlog") or []
+            if len(p1) != 4:
+                print(f"SELF_TEST_FAIL roadmap_p1_backlog_count={len(p1)}")
+                return 1
     wiki_index = SITE_WIKI_DIR / "index.html"
     if WIKI_BUILD_SCRIPT.exists():
         if not wiki_index.exists():
@@ -977,7 +1232,7 @@ def run_self_test() -> int:
         if STANDALONE_EMPED_RE.search(wiki_raw):
             print("SELF_TEST_FAIL wiki_retired_brand_leak")
             return 1
-    print(f"STUDIO_LIVE_DATA_SELF_TEST_PASS files={len(expected_files)} domains=12 pii=0")
+    print(f"STUDIO_LIVE_DATA_SELF_TEST_PASS files={len(expected_files)} domains=12 p1_backlog=4 pii=0")
     return 0
 
 
@@ -996,12 +1251,27 @@ def main() -> int:
     act_snap = build_activity_snapshot(now_iso, git_snap)
     road_snap = build_roadmap_snapshot(now_iso)
     mod_snap = build_module_map_snapshot(now_iso)
+    studio_live = {
+        "schema_version": 1,
+        "generated_at": now_iso,
+        "architecture_model": act_snap["architecture_model"],
+        "qa_summary": act_snap["qa_summary"],
+        "token_ledger_today": act_snap["token_ledger_today"],
+        "token_ledger_baseline_1204": act_snap["token_ledger_baseline_1204"],
+        "time_profiler": act_snap["time_profiler"],
+        "p1_backlog_count": len(road_snap.get("p1_backlog") or []),
+        "tracks": act_snap["tracks"],
+        "handoff_logs": act_snap["handoff_logs"],
+    }
 
     (SITE_DATA_DIR / "git_snapshot.json").write_text(
         json.dumps(git_snap, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     (SITE_DATA_DIR / "activity_snapshot.json").write_text(
         json.dumps(act_snap, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    (SITE_DATA_DIR / "studio_live.json").write_text(
+        json.dumps(studio_live, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     (SITE_DATA_DIR / "roadmap.json").write_text(
         json.dumps(road_snap, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
@@ -1012,10 +1282,12 @@ def main() -> int:
     sync_legacy_studio_status(now_kst_str, git_snap)
     wiki_info = sync_karpathy_wiki()
 
+    tp = studio_live["time_profiler"]
     print(
         f"GENERATED_OK branches={len(git_snap['branches'])} commits={len(git_snap['recent_commits'])} "
         f"releases={len(git_snap['releases'])} tracks={len(act_snap['tracks'])} "
-        f"milestones={len(road_snap['milestones'])} modules={len(mod_snap['domains'])} "
+        f"milestones={len(road_snap['milestones'])} p1_backlog={len(road_snap['p1_backlog'])} "
+        f"modules={len(mod_snap['domains'])} active_min={tp['total_active_min']} "
         f"monoliths={mod_snap['summary']['monolith_count']} wiki_synced={wiki_info['synced']} "
         f"wiki_figures={wiki_info['figures']}"
     )

@@ -22,6 +22,26 @@ enum GameMode {
 
 const MAX_CHALLENGE_WAVES := 4
 const TUTORIAL_DONE_FLAG_PATH := "user://emped_tutorial_done.flag"
+const GRAPHICS_SETTINGS_PATH := "user://emped_settings.cfg"
+const GRAPHICS_PRESET_DEFAULT := "medium"
+const PREWARM_BASE_BODY_IDS: PackedStringArray = [
+	"body_male_balanced",
+	"body_male_agile",
+	"body_male_heavy",
+	"body_female_balanced",
+	"body_female_agile",
+	"body_female_heavy",
+]
+const EXTRA_WARMUP_SHADER_PATHS: PackedStringArray = [
+	"res://shaders/toon_character.gdshader",
+	"res://shaders/toon_outline.gdshader",
+	"res://shaders/vfx_reach_pressure.gdshader",
+	"res://shaders/jungwon_vfx/vfx_air_trail.gdshader",
+	"res://shaders/jungwon_vfx/vfx_dust_flipbook.gdshader",
+	"res://shaders/jungwon_vfx/vfx_ground_crater.gdshader",
+	"res://shaders/jungwon_vfx/vfx_kinetic_ring.gdshader",
+	"res://shaders/jungwon_vfx/vfx_otg_pulse_ring.gdshader",
+]
 const ELITE_SIX_ORDER: Array[CharacterStyleData.AccessoryId] = [
 	CharacterStyleData.AccessoryId.LOL_LEESIN,
 	CharacterStyleData.AccessoryId.RUBBER_FIST,
@@ -85,6 +105,8 @@ var _pve_counter_flash_timer: float = 0.0
 var _pve_counter_hint_cd: float = 0.0
 var _pve_reward_granted: bool = false
 var _pvp_reward_granted: bool = false
+var _graphics_preset: String = GRAPHICS_PRESET_DEFAULT
+var _body_prewarm_started: bool = false
 var _pve_ko_lifesteal_pct: float = 0.0
 var _pve_boss_break_mult: float = 1.0
 var _last_pve_acc_id: int = -1
@@ -170,6 +192,105 @@ func _ensure_arena_built() -> void:
 		return
 	ArenaBuilder.build_arena(arena_node, selected_stage)
 	_built_stage_id = sid
+	_apply_graphics_preset_to_environment(_graphics_preset)
+
+
+func _load_graphics_preset() -> String:
+	if DisplayServer.get_name() == "headless":
+		return GRAPHICS_PRESET_DEFAULT
+	var cfg := ConfigFile.new()
+	if cfg.load(GRAPHICS_SETTINGS_PATH) == OK:
+		var raw := str(cfg.get_value("graphics", "preset", GRAPHICS_PRESET_DEFAULT)).strip_edges().to_lower()
+		if raw == "low" or raw == "medium" or raw == "high":
+			return raw
+	return GRAPHICS_PRESET_DEFAULT
+
+
+func get_graphics_preset() -> String:
+	return _graphics_preset
+
+
+func _find_arena_world_environment() -> WorldEnvironment:
+	if arena_node == null or not is_instance_valid(arena_node):
+		return null
+	var direct := arena_node.get_node_or_null("WorldEnvironment")
+	if direct is WorldEnvironment:
+		return direct as WorldEnvironment
+	for ch in arena_node.get_children():
+		if ch is WorldEnvironment:
+			return ch as WorldEnvironment
+	return null
+
+
+func _apply_graphics_preset_to_environment(preset: String) -> void:
+	var world_env := _find_arena_world_environment()
+	if world_env == null or world_env.environment == null:
+		return
+	var env := world_env.environment
+	var is_gl_compat := OS.has_feature("web") or RenderingServer.get_current_rendering_method() == "gl_compatibility"
+	match preset:
+		"low":
+			env.glow_enabled = false
+			env.ssao_enabled = false
+			env.ssil_enabled = false
+			env.sdfgi_enabled = false
+		"high":
+			env.ssil_enabled = false
+			env.sdfgi_enabled = false
+			env.ssao_enabled = not is_gl_compat
+			env.glow_enabled = not is_gl_compat
+			if env.glow_enabled:
+				env.glow_hdr_threshold = 1.38
+				env.glow_intensity = 0.22
+				env.glow_bloom = 0.04
+		_:
+			env.ssao_enabled = false
+			env.ssil_enabled = false
+			env.sdfgi_enabled = false
+			env.glow_enabled = not is_gl_compat
+			if env.glow_enabled:
+				env.glow_hdr_threshold = 1.48
+				env.glow_intensity = 0.14
+				env.glow_bloom = 0.02
+
+
+func apply_graphics_preset(preset: String, persist: bool = true) -> void:
+	var clean := preset.strip_edges().to_lower()
+	if clean != "low" and clean != "medium" and clean != "high":
+		clean = GRAPHICS_PRESET_DEFAULT
+	_graphics_preset = clean
+
+	var is_headless := DisplayServer.get_name() == "headless"
+	var render_method := RenderingServer.get_current_rendering_method()
+	var is_gl_compat := OS.has_feature("web") or render_method == "gl_compatibility"
+
+	var vp := get_viewport()
+	if vp != null:
+		match clean:
+			"low":
+				vp.msaa_3d = Viewport.MSAA_DISABLED
+				vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+				vp.scaling_3d_scale = 0.85
+			"high":
+				vp.msaa_3d = Viewport.MSAA_4X
+				vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED if is_gl_compat else Viewport.SCREEN_SPACE_AA_FXAA
+				vp.scaling_3d_scale = 1.0
+			_:
+				vp.msaa_3d = Viewport.MSAA_2X
+				vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED if is_gl_compat else Viewport.SCREEN_SPACE_AA_FXAA
+				vp.scaling_3d_scale = 1.0
+
+	if not is_headless:
+		var shadow_size := 1024 if clean == "low" else (4096 if clean == "high" else 2048)
+		RenderingServer.directional_shadow_atlas_set_size(shadow_size, true)
+
+	_apply_graphics_preset_to_environment(clean)
+
+	if persist and not is_headless:
+		var cfg := ConfigFile.new()
+		cfg.load(GRAPHICS_SETTINGS_PATH)
+		cfg.set_value("graphics", "preset", clean)
+		cfg.save(GRAPHICS_SETTINGS_PATH)
 
 func _ready() -> void:
 	net = NetManager.new()
@@ -211,6 +332,7 @@ func _ready() -> void:
 		bgm.prewarm()
 		SfxHelper.prewarm()
 		_ensure_arena_built()
+		apply_graphics_preset(GRAPHICS_PRESET_DEFAULT, false)
 		RigMeshBuilder.prewarm_core()
 		VfxHelper.prewarm(effects_node)
 		_prewarm_combat_projectile()
@@ -218,6 +340,7 @@ func _ready() -> void:
 		DisplayServer.window_set_title("HeroCraft — by BioForge")
 		bgm.prewarm([BgmManager.Track.LOBBY])
 		_ensure_arena_built()
+		apply_graphics_preset(_load_graphics_preset(), false)
 		RigMeshBuilder.prewarm_core()
 		call_deferred("_start_shader_warmup_pass")
 
@@ -2067,11 +2190,23 @@ func _web_notify_boot(js_expr: String) -> void:
 
 func get_warmup_shader_list() -> Array[Shader]:
 	var shaders: Array[Shader] = []
-	shaders.append_array(RigMeshBuilder.get_all_rig_shaders())
+	var seen_paths: Dictionary = {}
+	var append_unique := func(sh: Shader) -> void:
+		if sh == null:
+			return
+		var rp := sh.resource_path
+		if not rp.is_empty():
+			if seen_paths.has(rp):
+				return
+			seen_paths[rp] = true
+		shaders.append(sh)
+
+	for rsh in RigMeshBuilder.get_all_rig_shaders():
+		append_unique.call(rsh)
 	var proj_shader: Shader = PROJECTILE_CORE_SHADER
-	if proj_shader == null:
+	if proj_shader == null and ResourceLoader.exists("res://shaders/vfx_projectile_core.gdshader"):
 		proj_shader = load("res://shaders/vfx_projectile_core.gdshader") as Shader
-	shaders.append_array([
+	for core_sh in [
 		SUSANOO_CHAKRA_SHADER,
 		VfxHelper.SLASH_SHADER,
 		VfxHelper.ELEMENT_SHADER,
@@ -2086,10 +2221,59 @@ func get_warmup_shader_list() -> Array[Shader]:
 		ArenaBuilder.PILLAR_SHADER,
 		ArenaBuilder.CLOUDS_SHADER,
 		ArenaBuilder.BANNER_SHADER,
-	])
+	]:
+		append_unique.call(core_sh)
+
+	for extra_path in EXTRA_WARMUP_SHADER_PATHS:
+		if not seen_paths.has(extra_path) and ResourceLoader.exists(extra_path):
+			var esh := ResourceLoader.load(extra_path) as Shader
+			append_unique.call(esh)
+
+	var jv_dir := DirAccess.open("res://shaders/jungwon_vfx")
+	if jv_dir != null:
+		jv_dir.list_dir_begin()
+		var fname := jv_dir.get_next()
+		while not fname.is_empty():
+			if not jv_dir.current_is_dir():
+				var clean_name := fname.trim_suffix(".remap")
+				if clean_name.ends_with(".gdshader"):
+					var full_p := "res://shaders/jungwon_vfx/%s" % clean_name
+					if not seen_paths.has(full_p) and ResourceLoader.exists(full_p):
+						var jsh := ResourceLoader.load(full_p) as Shader
+						append_unique.call(jsh)
+			fname = jv_dir.get_next()
+		jv_dir.list_dir_end()
+
 	return shaders
 
+
+func _start_body_prewarm_pass() -> void:
+	if _body_prewarm_started or DisplayServer.get_name() == "headless" or not is_inside_tree():
+		return
+	_body_prewarm_started = true
+	for bid in PREWARM_BASE_BODY_IDS:
+		if not is_inside_tree():
+			return
+		if ModularAvatarAssembler.is_body_fully_prewarmed(bid):
+			continue
+		# Frame 1 for this body: cache body + default head/wig GLB PackedScenes (0 orphan nodes)
+		ModularAvatarAssembler.prewarm_body_glb(bid, false)
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+		# Subsequent idle frames: incrementally prewarm 1 retargeted animation library per frame
+		for lib_key in ModularAvatarAssembler.FIGHTER_ANIM_LIB_KEYS:
+			if ModularAvatarAssembler.is_body_fully_prewarmed(bid):
+				break
+			ModularAvatarAssembler.prewarm_body_anim_lib_step(bid, lib_key)
+			await get_tree().process_frame
+			if not is_inside_tree():
+				return
+
+
 func _start_shader_warmup_pass() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
 	if not is_inside_tree() or effects_node == null or not is_instance_valid(effects_node):
 		_web_notify_boot("window.__empedFinishBoot && window.__empedFinishBoot()")
 		return
@@ -2135,7 +2319,8 @@ func _start_shader_warmup_pass() -> void:
 	while idx < total_shaders:
 		if not is_inside_tree() or not is_instance_valid(warmup_root) or not is_instance_valid(canvas_warmup):
 			return
-		var cam := get_viewport().get_camera_3d()
+		var vp := get_viewport()
+		var cam := vp.get_camera_3d() if vp != null else null
 		if cam != null:
 			warmup_root.global_transform = cam.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, -1.2))
 		var batch_nodes: Array[Node] = []
@@ -2144,18 +2329,19 @@ func _start_shader_warmup_pass() -> void:
 			var sh: Shader = shaders[bi]
 			if sh == null:
 				continue
-			if sh == VfxHelper.IMPACT_FRAME_SHADER:
+			if sh == VfxHelper.IMPACT_FRAME_SHADER or sh.get_mode() == Shader.MODE_CANVAS_ITEM:
 				var cr := ColorRect.new()
 				cr.size = Vector2(2.0, 2.0)
 				cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				var cmat := ShaderMaterial.new()
 				cmat.shader = sh
-				cmat.set_shader_parameter("flash_alpha", 0.0)
-				cmat.set_shader_parameter("speedline_alpha", 0.0)
+				if sh == VfxHelper.IMPACT_FRAME_SHADER:
+					cmat.set_shader_parameter("flash_alpha", 0.0)
+					cmat.set_shader_parameter("speedline_alpha", 0.0)
 				cr.material = cmat
 				canvas_warmup.add_child(cr)
 				batch_nodes.append(cr)
-			else:
+			elif sh.get_mode() == Shader.MODE_SPATIAL:
 				var mi := MeshInstance3D.new()
 				mi.mesh = quad
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -2180,39 +2366,43 @@ func _start_shader_warmup_pass() -> void:
 			canvas_warmup.queue_free()
 		_web_notify_boot("window.__empedFinishBoot && window.__empedFinishBoot()")
 		return
-	var cam_fin := get_viewport().get_camera_3d()
-	if cam_fin != null:
-		warmup_root.global_transform = cam_fin.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, -1.2))
-	var gpu_warm := GPUParticles3D.new()
-	gpu_warm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	gpu_warm.amount = 1
-	gpu_warm.lifetime = 0.08
-	gpu_warm.one_shot = true
-	var gpu_pm := ParticleProcessMaterial.new()
-	gpu_pm.scale_min = 0.001
-	gpu_pm.scale_max = 0.001
-	gpu_warm.process_material = gpu_pm
-	var gpu_bm := BoxMesh.new()
-	gpu_bm.size = Vector3(0.002, 0.002, 0.002)
-	gpu_warm.draw_pass_1 = gpu_bm
-	var gpu_mat := StandardMaterial3D.new()
-	gpu_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	gpu_mat.albedo_color = Color(1.0, 1.0, 1.0, 0.005)
-	gpu_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	gpu_warm.material_override = gpu_mat
-	warmup_root.add_child(gpu_warm)
-	gpu_warm.emitting = true
-	await get_tree().process_frame
-	if is_instance_valid(gpu_warm):
-		gpu_warm.queue_free()
-	if not is_inside_tree():
-		return
+	var is_gl_compat := OS.has_feature("web") or RenderingServer.get_current_rendering_method() == "gl_compatibility"
+	if not is_gl_compat:
+		var vp_fin := get_viewport()
+		var cam_fin := vp_fin.get_camera_3d() if vp_fin != null else null
+		if cam_fin != null:
+			warmup_root.global_transform = cam_fin.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, -1.2))
+		var gpu_warm := GPUParticles3D.new()
+		gpu_warm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		gpu_warm.amount = 1
+		gpu_warm.lifetime = 0.08
+		gpu_warm.one_shot = true
+		var gpu_pm := ParticleProcessMaterial.new()
+		gpu_pm.scale_min = 0.001
+		gpu_pm.scale_max = 0.001
+		gpu_warm.process_material = gpu_pm
+		var gpu_bm := BoxMesh.new()
+		gpu_bm.size = Vector3(0.002, 0.002, 0.002)
+		gpu_warm.draw_pass_1 = gpu_bm
+		var gpu_mat := StandardMaterial3D.new()
+		gpu_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		gpu_mat.albedo_color = Color(1.0, 1.0, 1.0, 0.005)
+		gpu_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		gpu_warm.material_override = gpu_mat
+		warmup_root.add_child(gpu_warm)
+		gpu_warm.emitting = true
+		await get_tree().process_frame
+		if is_instance_valid(gpu_warm):
+			gpu_warm.queue_free()
+		if not is_inside_tree():
+			return
 
 	if is_instance_valid(warmup_root):
 		warmup_root.queue_free()
 	if is_instance_valid(canvas_warmup):
 		canvas_warmup.queue_free()
 	_web_notify_boot("window.__empedFinishBoot && window.__empedFinishBoot()")
+	call_deferred("_start_body_prewarm_pass")
 
 # ==============================================================================
 # LOBBY / WAITING ROOM / MYROOM 3D PODIUM CINEMATIC LIGHTING & FRAMING
@@ -2520,10 +2710,10 @@ func _apply_podium_hero_framing(stage: Dictionary) -> void:
 	var base_y := float(stage.get("_ui_base_y", cur_y))
 	var x_off := -0.06 if not is_slot else (-0.14 if slot_idx < 2 else 0.14)
 
-	if form_id in ["susanoo", "kaido_dragon", "kurama_9tails", "kaido_hybrid"]:
-		var min_giant_z := 4.65 if form_id in ["susanoo", "kaido_dragon"] else 4.10
+	if form_id in ["susanoo", "drake_dragon", "kurama_9tails", "drake_hybrid"]:
+		var min_giant_z := 4.65 if form_id in ["susanoo", "drake_dragon"] else 4.10
 		var dist := maxf(base_z, min_giant_z)
-		var target_y := 1.08 if form_id == "kaido_dragon" else 0.96
+		var target_y := 1.08 if form_id == "drake_dragon" else 0.96
 		var cam_y := maxf(0.88, base_y * 0.94)
 		cam.look_at_from_position(Vector3(x_off, cam_y, dist), Vector3(0.0, target_y, 0.0), Vector3.UP)
 	else:

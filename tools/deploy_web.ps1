@@ -253,7 +253,7 @@ if (Test-Path $VideosRoot) {
   }
 }
 
-# 4. Stage clean temporary git directory and push to all 3 live URLs
+# 4. Stage clean temporary git directory and push to emped-team/emped (gh-pages — sole deployment target)
 function Invoke-GitPushWithRetry {
   param([string]$RemoteUrl, [string]$Refspec)
   git -c http.version=HTTP/1.1 -c http.postBuffer=524288000 push -4 --force $RemoteUrl $Refspec
@@ -299,8 +299,6 @@ if ($PreviewOnly) {
   $sha = (git rev-parse --short HEAD)
 
   $e1 = Invoke-GitPushWithRetry -RemoteUrl "https://github.com/emped-team/emped.git" -Refspec "HEAD:gh-pages"
-  $e2 = Invoke-GitPushWithRetry -RemoteUrl "https://github.com/ljh-9809/emped-play.git" -Refspec "HEAD:main"
-  $e3 = Invoke-GitPushWithRetry -RemoteUrl "https://github.com/JVNGW0N/emped.git" -Refspec "HEAD:gh-pages"
   Pop-Location
 } else {
   # Scenario A (Official PC Native Landing Root + /studio/ + optional best-effort /preview/):
@@ -327,12 +325,10 @@ if ($PreviewOnly) {
   $sha = (git rev-parse --short HEAD)
 
   $e1 = Invoke-GitPushWithRetry -RemoteUrl "https://github.com/emped-team/emped.git" -Refspec "main:gh-pages"
-  $e2 = Invoke-GitPushWithRetry -RemoteUrl "https://github.com/ljh-9809/emped-play.git" -Refspec "main:main"
-  $e3 = Invoke-GitPushWithRetry -RemoteUrl "https://github.com/JVNGW0N/emped.git" -Refspec "main:gh-pages"
   Pop-Location
 }
 
 Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
-Write-Host "DEPLOY_SHA=$sha DEPLOY_MODE=$(if ($PreviewOnly) {'PREVIEW_ONLY'} else {'PC_LANDING_OFFICIAL'}) WEB_PREVIEW=$webPreviewReady DEPLOY_EXITS=$e1,$e2,$e3 MEDIA_FILES=$injectedCount"
-if ($e1 -ne 0 -or $e2 -ne 0 -or $e3 -ne 0) { exit 1 }
+Write-Host "DEPLOY_SHA=$sha DEPLOY_MODE=$(if ($PreviewOnly) {'PREVIEW_ONLY'} else {'PC_LANDING_OFFICIAL'}) WEB_PREVIEW=$webPreviewReady DEPLOY_EXIT=$e1 MEDIA_FILES=$injectedCount"
+if ($e1 -ne 0) { exit 1 }
 exit 0

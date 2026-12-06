@@ -107,15 +107,15 @@ static func resolve_hero_vfx_style(acc_id: int, p_kind: ProjKind, p_move_id: Str
 		3: # LIGHTNING_CLAW · 사스케
 			return "sasuke_chidori"
 		4: # WIND_KATANA · 조로
-			return "zoro_triple_slash"
+			return "ronin_triple_slash"
 		5: # RUBBER_FIST · 루피
-			return "luffy_rubber_fist"
+			return "elastic_rubber_fist"
 		6: # RASENGAN_SCROLL · 나루토
 			if mid.find("rasenshuriken") >= 0 or p_kind == ProjKind.SHURIKEN or p_kind == ProjKind.TORNADO_MINI:
-				return "naruto_rasenshuriken"
+				return "spiral_shuriken"
 			if p_awakened or mid.find("bijuu") >= 0:
-				return "naruto_bijuu"
-			return "naruto_rasengan"
+				return "spiral_beast"
+			return "spiral_vortex"
 		7: # ADMIRAL_MAGMA · 아카이누
 			return "akainu_magma_fist"
 		8: # ADMIRAL_ICE · 아오키지
@@ -128,12 +128,12 @@ static func resolve_hero_vfx_style(acc_id: int, p_kind: ProjKind, p_move_id: Str
 			return "shanks_haki_slash"
 		12: # NARUTO_ITACHI · 이타치
 			if mid.find("amaterasu") >= 0 or mid.find("tsukuyomi") >= 0:
-				return "itachi_amaterasu"
+				return "raven_obsidian"
 			if mid.find("yasaka") >= 0:
-				return "itachi_yasaka"
-			return "itachi_crow_fire"
+				return "raven_magatama"
+			return "raven_crow_fire"
 		13: # NARUTO_PAIN · 페인
-			return "pain_gravity"
+			return "astra_gravity"
 		14: # LOL_YASUO · 야스오
 			return "yasuo_tornado"
 		15: # LOL_LEESIN · 리신
@@ -144,8 +144,8 @@ static func resolve_hero_vfx_style(acc_id: int, p_kind: ProjKind, p_move_id: Str
 			return "lux_starlight"
 		18: # OP_KAIDO · 카이도우
 			if mid.find("gust") >= 0 or p_kind == ProjKind.TORNADO_MINI:
-				return "kaido_gust"
-			return "kaido_boro_breath"
+				return "drake_gust"
+			return "drake_flame_breath"
 	return ""
 
 
@@ -155,25 +155,25 @@ static func _normalize_vfx_style(raw_style: String) -> String:
 		"magma", "magma_eruption":
 			return "akainu_magma_fist"
 		"amaterasu", "black_flame":
-			return "itachi_amaterasu"
+			return "raven_obsidian"
 		"yasaka", "magatama":
-			return "itachi_yasaka"
+			return "raven_magatama"
 		"wind_rasen", "rasenshuriken":
-			return "naruto_rasenshuriken"
+			return "spiral_shuriken"
 		"rasengan":
-			return "naruto_rasengan"
+			return "spiral_vortex"
 		"bijuu", "bijuudama":
-			return "naruto_bijuu"
+			return "spiral_beast"
 		"gravity", "blackhole":
 			return "gravity_singularity"
 		"rinnegan", "chibaku":
-			return "pain_gravity"
+			return "astra_gravity"
 		"lux_singularity", "prism":
 			return "lux_starlight"
 		"shadow", "galaxy":
 			return "zed_shuriken"
 		"dragon_gust":
-			return "kaido_gust"
+			return "drake_gust"
 		_:
 			return st
 
@@ -1740,7 +1740,7 @@ func _derive_palette() -> Dictionary:
 				"ink": Color(0.08, 0.02, 0.02),
 				"dark_core": 0.0,
 			}
-		"luffy_rubber_fist":
+		"elastic_rubber_fist":
 			if is_awakened:
 				return {
 					"core": Color(0.99, 0.98, 1.0),
@@ -1780,7 +1780,7 @@ func _derive_palette() -> Dictionary:
 				"ink": Color(0.02, 0.05, 0.18),
 				"dark_core": 0.0,
 			}
-		"zoro_triple_slash":
+		"ronin_triple_slash":
 			return {
 				"core": Color(0.88, 1.0, 0.94),
 				"primary": Color(0.18, 0.94, 0.56),
@@ -1788,7 +1788,7 @@ func _derive_palette() -> Dictionary:
 				"ink": Color(0.03, 0.09, 0.07),
 				"dark_core": 0.0,
 			}
-		"naruto_rasenshuriken", "naruto_rasengan":
+		"spiral_shuriken", "spiral_vortex":
 			return {
 				"core": Color(0.92, 0.99, 1.0),
 				"primary": Color(0.24, 0.84, 0.98),
@@ -1796,7 +1796,7 @@ func _derive_palette() -> Dictionary:
 				"ink": Color(0.03, 0.09, 0.20),
 				"dark_core": 0.0,
 			}
-		"naruto_bijuu":
+		"spiral_beast":
 			return {
 				"core": Color(0.06, 0.01, 0.04),
 				"primary": Color(0.96, 0.26, 0.10),
@@ -1836,7 +1836,7 @@ func _derive_palette() -> Dictionary:
 				"ink": Color(0.03, 0.01, 0.02),
 				"dark_core": 0.0,
 			}
-		"itachi_crow_fire":
+		"raven_crow_fire":
 			return {
 				"core": Color(1.0, 0.82, 0.42),
 				"primary": Color(0.96, 0.24, 0.06),
@@ -1844,7 +1844,7 @@ func _derive_palette() -> Dictionary:
 				"ink": Color(0.06, 0.01, 0.02),
 				"dark_core": 0.0,
 			}
-		"itachi_yasaka":
+		"raven_magatama":
 			return {
 				"core": Color(1.0, 0.92, 0.56),
 				"primary": Color(0.98, 0.44, 0.10),
@@ -1852,7 +1852,7 @@ func _derive_palette() -> Dictionary:
 				"ink": Color(0.10, 0.02, 0.02),
 				"dark_core": 0.0,
 			}
-		"itachi_amaterasu":
+		"raven_obsidian":
 			return {
 				"core": Color(0.03, 0.01, 0.04),
 				"primary": Color(0.92, 0.14, 0.28),
@@ -1860,7 +1860,7 @@ func _derive_palette() -> Dictionary:
 				"ink": Color(0.02, 0.01, 0.03),
 				"dark_core": 1.0,
 			}
-		"pain_gravity":
+		"astra_gravity":
 			return {
 				"core": Color(0.06, 0.02, 0.12),
 				"primary": Color(0.68, 0.36, 0.98),
@@ -1908,7 +1908,7 @@ func _derive_palette() -> Dictionary:
 				"ink": Color(0.08, 0.02, 0.16),
 				"dark_core": 0.0,
 			}
-		"kaido_boro_breath":
+		"drake_flame_breath":
 			return {
 				"core": Color(1.0, 0.86, 0.52),
 				"primary": Color(0.98, 0.30, 0.08),
@@ -1916,7 +1916,7 @@ func _derive_palette() -> Dictionary:
 				"ink": Color(0.06, 0.02, 0.12),
 				"dark_core": 0.0,
 			}
-		"kaido_gust":
+		"drake_gust":
 			return {
 				"core": Color(0.84, 0.96, 1.0),
 				"primary": Color(0.24, 0.88, 0.96),
@@ -1987,15 +1987,15 @@ func _build_visual() -> void:
 				_build_gravity_singularity(core_c, pri_c, sec_c, ink_c)
 			"sasuke_chidori":
 				_build_sasuke_chidori(core_c, pri_c, sec_c, ink_c)
-			"zoro_triple_slash":
+			"ronin_triple_slash":
 				_build_zoro_triple_slash(core_c, pri_c, sec_c, ink_c)
-			"luffy_rubber_fist":
+			"elastic_rubber_fist":
 				_build_luffy_rubber_fist(core_c, pri_c, sec_c, ink_c)
-			"naruto_rasenshuriken":
+			"spiral_shuriken":
 				_build_naruto_rasenshuriken(core_c, pri_c, sec_c, ink_c)
-			"naruto_rasengan":
+			"spiral_vortex":
 				_build_naruto_rasengan(core_c, pri_c, sec_c, ink_c)
-			"naruto_bijuu":
+			"spiral_beast":
 				_build_naruto_bijuu(core_c, pri_c, sec_c, ink_c)
 			"akainu_magma_fist":
 				_build_akainu_magma_fist(core_c, pri_c, sec_c, ink_c)
@@ -2007,13 +2007,13 @@ func _build_visual() -> void:
 				_build_law_room_slash(core_c, pri_c, sec_c, ink_c)
 			"shanks_haki_slash":
 				_build_shanks_haki_slash(core_c, pri_c, sec_c, ink_c)
-			"itachi_crow_fire":
+			"raven_crow_fire":
 				_build_itachi_crow_fire(core_c, pri_c, sec_c, ink_c)
-			"itachi_yasaka":
+			"raven_magatama":
 				_build_itachi_yasaka(core_c, pri_c, sec_c, ink_c)
-			"itachi_amaterasu":
+			"raven_obsidian":
 				_build_itachi_amaterasu(core_c, pri_c, sec_c, ink_c)
-			"pain_gravity":
+			"astra_gravity":
 				_build_pain_gravity(core_c, pri_c, sec_c, ink_c)
 			"yasuo_tornado":
 				_build_yasuo_tornado(core_c, pri_c, sec_c, ink_c)
@@ -2023,9 +2023,9 @@ func _build_visual() -> void:
 				_build_zed_shuriken(core_c, pri_c, sec_c, ink_c)
 			"lux_starlight":
 				_build_lux_starlight(core_c, pri_c, sec_c, ink_c)
-			"kaido_boro_breath":
+			"drake_flame_breath":
 				_build_kaido_boro_breath(core_c, pri_c, sec_c, ink_c)
-			"kaido_gust":
+			"drake_gust":
 				_build_kaido_gust(core_c, pri_c, sec_c, ink_c)
 			_:
 				var st_low := vfx_style.to_lower()
@@ -3467,7 +3467,7 @@ func _build_tornado_mini(core_c: Color, pri_c: Color, sec_c: Color, ink_c: Color
 	_keep_upright = true
 	_base_pitch_rad = deg_to_rad(7.0)
 	_target_visual_scale = clampf(hit_radius / 1.28, 0.82, 1.45)
-	if st_low.find("kaido") >= 0:
+	if st_low.find("drake") >= 0:
 		_target_visual_scale *= 1.18
 
 	# 1) Sculpted 3-tier twisted conical cyclone funnel
@@ -3619,17 +3619,17 @@ func _emit_flight_trail(delta: float) -> void:
 	var s := _normalize_vfx_style(vfx_style)
 	if s != "":
 		match s:
-			"ace_fire_fist", "itachi_crow_fire", "itachi_yasaka":
+			"ace_fire_fist", "raven_crow_fire", "raven_magatama":
 				VfxHelper.spawn_hit_sparks(fx_parent, global_position + back_dir * 0.36, fx_color, 4, 0.78, 0.16, back_dir)
 			"akainu_magma_fist":
 				VfxHelper.spawn_hit_sparks(fx_parent, global_position + back_dir * 0.38, Color(1.0, 0.28, 0.06), 4, 0.82, 0.18, back_dir)
-			"luffy_rubber_fist":
+			"elastic_rubber_fist":
 				VfxHelper.spawn_hit_sparks(fx_parent, global_position + back_dir * 0.32, Color(0.98, 0.94, 0.92), 3, 0.56, 0.12, back_dir)
-			"itachi_amaterasu":
+			"raven_obsidian":
 				VfxHelper.spawn_hit_sparks(fx_parent, global_position + back_dir * 0.35, Color(0.88, 0.14, 0.30), 4, 0.74, 0.16, back_dir)
 			"aokiji_ice_partisan":
 				VfxHelper.spawn_hit_sparks(fx_parent, global_position + back_dir * 0.35, Color(0.55, 0.94, 1.0), 3, 0.68, 0.15, back_dir)
-			"yasuo_tornado", "zoro_triple_slash", "kaido_gust", "naruto_rasenshuriken":
+			"yasuo_tornado", "ronin_triple_slash", "drake_gust", "spiral_shuriken":
 				if flat_vel.length_squared() > 0.01:
 					VfxHelper.spawn_dust(fx_parent, Vector3(global_position.x, maxf(0.05, global_position.y - 0.55), global_position.z), 1)
 				VfxHelper.spawn_hit_sparks(fx_parent, global_position + back_dir * 0.28, fx_color, 3, 0.60, 0.14, back_dir)
@@ -3669,15 +3669,15 @@ func _spawn_direct_impact_vfx(hit_pos: Vector3, is_wall: bool = false) -> void:
 	var s := _normalize_vfx_style(vfx_style)
 	if kind != ProjKind.BAT_THROWN and kind != ProjKind.BOMB_THROWN and s != "":
 		match s:
-			"ace_fire_fist", "akainu_magma_fist", "kaido_boro_breath", "itachi_crow_fire", "itachi_yasaka":
+			"ace_fire_fist", "akainu_magma_fist", "drake_flame_breath", "raven_crow_fire", "raven_magatama":
 				elem_id = "flame"
 			"aokiji_ice_partisan", "lux_starlight", "kizaru_yasakani", "law_room_slash":
 				elem_id = "ice_prism"
-			"zoro_triple_slash", "yasuo_tornado", "kaido_gust", "naruto_rasenshuriken":
+			"ronin_triple_slash", "yasuo_tornado", "drake_gust", "spiral_shuriken":
 				elem_id = "wind_blade"
-			"cyber_plasma_slash", "itachi_amaterasu", "zed_shuriken":
+			"cyber_plasma_slash", "raven_obsidian", "zed_shuriken":
 				elem_id = "shadow_cyber"
-			"luffy_rubber_fist":
+			"elastic_rubber_fist":
 				elem_id = "martial_impact"
 			_:
 				elem_id = "lightning_haki"
@@ -3852,7 +3852,7 @@ func _trigger_explosion(center: Vector3) -> void:
 	if fx_parent != null and is_instance_valid(fx_parent):
 		var s_exp := _normalize_vfx_style(vfx_style)
 		match s_exp:
-			"itachi_amaterasu":
+			"raven_obsidian":
 				VfxHelper.spawn_black_flames(fx_parent, ground_p, explode_radius, 1.05)
 				VfxHelper.spawn_amaterasu_flames(fx_parent, ground_p, explode_radius * 0.92, 1.0)
 				VfxHelper.spawn_shockwave_ring_exact(fx_parent, ground_p + Vector3(0.0, 0.16, 0.0), fx_color, explode_radius, 0.28)
@@ -3860,7 +3860,7 @@ func _trigger_explosion(center: Vector3) -> void:
 				VfxHelper.spawn_double_shell_orb(fx_parent, center, explode_radius, Color(1.0, 1.0, 0.92), fx_color, 0.48)
 				VfxHelper.spawn_floor_decal(fx_parent, ground_p, explode_radius, "light", 2.4)
 				VfxHelper.spawn_shockwave_ring_exact(fx_parent, ground_p + Vector3(0.0, 0.16, 0.0), fx_color, explode_radius, 0.32)
-			"kaido_gust":
+			"drake_gust":
 				VfxHelper.spawn_dragon_twister(fx_parent, ground_p, explode_radius * 0.62, 5.2, Color(0.52, 0.30, 1.0), 0.56)
 				VfxHelper.spawn_haki_lightning(fx_parent, ground_p + Vector3(0.0, 1.0, 0.0), explode_radius, 8, 0.38)
 				VfxHelper.spawn_shockwave_ring_exact(fx_parent, ground_p + Vector3(0.0, 0.16, 0.0), Color(0.68, 0.24, 1.0), explode_radius, 0.32)
@@ -3868,10 +3868,10 @@ func _trigger_explosion(center: Vector3) -> void:
 				VfxHelper.spawn_flame_pillar(fx_parent, ground_p, 5.4, explode_radius, fx_color, 0.46)
 				VfxHelper.spawn_floor_decal(fx_parent, ground_p, explode_radius, "magma", 2.4)
 				VfxHelper.spawn_shockwave_ring_exact(fx_parent, ground_p + Vector3(0.0, 0.16, 0.0), fx_color, explode_radius, 0.30)
-			"ace_fire_fist", "kaido_boro_breath", "itachi_crow_fire":
+			"ace_fire_fist", "drake_flame_breath", "raven_crow_fire":
 				VfxHelper.spawn_flame_pillar(fx_parent, ground_p, 4.8, explode_radius * 0.92, fx_color, 0.40)
 				VfxHelper.spawn_shockwave_ring_exact(fx_parent, ground_p + Vector3(0.0, 0.16, 0.0), fx_color, explode_radius, 0.28)
-			"pain_gravity", "gravity_singularity", "naruto_bijuu":
+			"astra_gravity", "gravity_singularity", "spiral_beast":
 				VfxHelper.spawn_double_shell_orb(fx_parent, center, explode_radius * 0.95, Color(0.10, 0.04, 0.16), fx_color, 0.44)
 				VfxHelper.spawn_shockwave_ring_exact(fx_parent, ground_p + Vector3(0.0, 0.16, 0.0), fx_color, explode_radius, 0.30)
 			_:

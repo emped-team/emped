@@ -20,7 +20,7 @@ When working on medium-to-large EMPED features, split work across **5 specialist
 | **`emped-vfx-artist`** | VFX · 쉐이더 · 배경 팀 | `shaders/*.gdshader`, `scripts/vfx_helper.gd`, `scripts/arena_builder.gd`, `scripts/camera_rig.gd`, `tests/compile_shaders.gd` | Author WebGL2-safe custom `.gdshader`s, Storm Impact Frames, Haki ink lightning, LoL polar ground telegraphs, cel smoke, and arena lighting/atmosphere. |
 | **`emped-lobby-ui`** | 로비 · 대기방 · HUD 팀 | `scripts/ui.gd`, `scripts/lobby_*.gd`, `tests/test_ui_layout.gd` | Build full-screen GetAmped Lobby, RED/BLUE Waiting Room, 3D My Room turnaround (`SubViewport`), Storm-style angled HUD, and verify 0 off-screen overflows. |
 | **`emped-combat-eng`** | 전투 · 캐릭터 · 넷코드 팀 | `scripts/character_style_data.gd`, `scripts/sd_character_rig.gd`, `scripts/fighter_base.gd`, `scripts/player.gd`, `scripts/remote_player.gd`, `scripts/enemy_ai.gd`, `scripts/main.gd`, `scripts/net_manager.gd`, `tests/verify_combat.gd` | Maintain authentic GetAmped/Lost Saga combat feel, accessories (`1~0`), Freeze/status mechanics, AI, and host-authoritative netcode. |
-| **`emped-qa-release`** | QA 검증 · 빌드 배포 팀 | `build/*`, `export_presets.cfg` *(verification & export)* | Run all 4 headless test suites, export Web HTML5 + Windows release, push `ljh-9809/emped-play` + `gh-pages`, and launch desktop EXE visibly. |
+| **`emped-qa-release`** | QA 검증 · 빌드 배포 팀 | `build/*`, `export_presets.cfg` *(verification & export)* | Run all 4 headless test suites, export Web HTML5 + Windows release, push `emped-team/emped:gh-pages`, and launch desktop EXE visibly. |
 
 ## 2. Standard 3-Stage Sprint Pipeline
 
@@ -37,7 +37,7 @@ When working on medium-to-large EMPED features, split work across **5 specialist
      2. `tests/verify_combat.gd`
      3. `tests/test_ui_layout.gd`
      4. `tests/verify_multiplayer.gd` (with temporary `node relay_server/server.mjs`)
-   - Commit to `main`, export Web HTML5 (`build/.gdignore` preserved!), deploy to `ljh-9809/emped-play` + `JVNGW0N/emped:gh-pages`, and launch `실행_EMPED.bat` via `explorer.exe`.
+   - Commit to `main`, export Web HTML5 (`build/.gdignore` preserved!), deploy to `emped-team/emped:gh-pages` (sole deployment target), and launch `실행_EMPED.bat` via `explorer.exe`.
 
 ## 3. Non-Negotiable Technical Guardrails
 - **WebGL2 Compatibility**: Every shader must work under `gl_compatibility` (no Vulkan-only features; never write `ALPHA =` in opaque character shaders — use screen-door `discard`).

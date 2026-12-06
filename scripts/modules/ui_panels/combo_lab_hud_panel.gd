@@ -1,4 +1,3 @@
-class_name ComboLabHudPanel
 extends RefCounted
 
 const UIShonenTheme := preload("res://scripts/ui_shonen_theme.gd")
