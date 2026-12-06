@@ -1,21 +1,21 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-06T13:41:43+09:00",
+  "generated_at": "2026-12-06T13:47:56+09:00",
   "repo": "emped-team/emped",
   "repo_url": "https://github.com/emped-team/emped",
   "current_local_branch": "main",
-  "head_sha": "33ef341",
+  "head_sha": "5961fec",
   "branches": [
     {
       "name": "main",
       "ref": "origin/main",
       "role": "배포 기준 (Stable Main)",
       "owner_group": "main",
-      "sha": "33ef341",
-      "full_sha": "33ef341ec721cb1fcf4f1fb9c375f849be4c8021",
-      "date": "2026-12-06T13:37:10+09:00",
+      "sha": "5961fec",
+      "full_sha": "5961fecd600ee53e8cdf8681019a14a26c3eeb4c",
+      "date": "2026-12-06T13:42:21+09:00",
       "author": "임정혁",
-      "subject": "Merge branch 'antigravity/2026-12-06-p0-vulkan-vram-opt' into main",
+      "subject": "fix(deploy): preserve last-known-good site/learning/wiki when external bioforge_wiki is mid-edit",
       "ahead_of_main": 0,
       "behind_main": 0,
       "url": "https://github.com/emped-team/emped/tree/main"
@@ -31,7 +31,7 @@
       "author": "임정혁",
       "subject": "merge(v4): integrate origin/jungwon/cartoon-cel-specials-motion-v4 (13cc38a) with resume (aim 75, IP clean, QA 30/30)",
       "ahead_of_main": 0,
-      "behind_main": 8,
+      "behind_main": 10,
       "url": "https://github.com/emped-team/emped/tree/antigravity/2026-12-06-resume"
     },
     {
@@ -45,7 +45,7 @@
       "author": "임정혁",
       "subject": "Merge branch 'refs/heads/worktree-wf_c20192a1-08c-4' into claude/2026-12-04-takeover",
       "ahead_of_main": 0,
-      "behind_main": 26,
+      "behind_main": 28,
       "url": "https://github.com/emped-team/emped/tree/claude/2026-12-04-takeover"
     },
     {
@@ -59,7 +59,7 @@
       "author": "JVNGW0N",
       "subject": "feat(test): [TEST] 완전 백지 초기화 일체형 스트리노바 8캐릭터·멀티뷰 헤어 6종·의상 탭 테스트·매트 셰이더 + 날렵이/콤보/ZXC통합/8대 피격 개편",
       "ahead_of_main": 1,
-      "behind_main": 63,
+      "behind_main": 65,
       "url": "https://github.com/emped-team/emped/tree/jungwon/test-unified-strinova-rebuild"
     },
     {
@@ -73,7 +73,7 @@
       "author": "JVNGW0N",
       "subject": "feat(v7): 스트리노바/원신/ZZZ 여성 헤드 5종·가발 8종 재생성, 거리보정 아웃라인, 모션·콤보·필살기·본 추적 VFX 전면 개편",
       "ahead_of_main": 0,
-      "behind_main": 63,
+      "behind_main": 65,
       "url": "https://github.com/emped-team/emped/tree/jungwon/cartoon-cel-specials-motion-v4"
     },
     {
@@ -87,11 +87,25 @@
       "author": "JVNGW0N",
       "subject": "feat(tripo): 고폴리곤(14.7K~19.4K) 카툰 가발 10종 추가 (Tripo3D H3.5 8K, 안면 캐비티 정리·UV 심 웰딩 완료, 50/100 페어 캘리브레이션 동기화)",
       "ahead_of_main": 2,
-      "behind_main": 98,
+      "behind_main": 100,
       "url": "https://github.com/emped-team/emped/tree/jungwon/female-cartoon-v3"
     }
   ],
   "recent_commits": [
+    {
+      "sha": "5961fec",
+      "date": "2026-12-06T13:42:21+09:00",
+      "author": "임정혁",
+      "subject": "fix(deploy): preserve last-known-good site/learning/wiki when external bioforge_wiki is mid-edit",
+      "url": "https://github.com/emped-team/emped/commit/5961fec"
+    },
+    {
+      "sha": "12851cf",
+      "date": "2026-12-06T13:41:47+09:00",
+      "author": "임정혁",
+      "subject": "chore(studio): refresh live telemetry for v1.2.1 and guard mid-flight wiki lint",
+      "url": "https://github.com/emped-team/emped/commit/12851cf"
+    },
     {
       "sha": "33ef341",
       "date": "2026-12-06T13:37:10+09:00",
@@ -103,7 +117,7 @@
       "sha": "1de2b9a",
       "date": "2026-12-06T13:37:08+09:00",
       "author": "임정혁",
-      "subject": "perf(release): Vulkan default, 79-tex BC7 VRAM opt (-58.5%), heavy-body prewarm (-88%), module hardening & emped-play purge",
+      "subject": "perf(release): Vulkan default, 79-tex BC7 VRAM opt (-58.5%), heavy-body prewarm (-88%), module hardening & legacy-mirror purge",
       "url": "https://github.com/emped-team/emped/commit/1de2b9a"
     },
     {
@@ -161,20 +175,6 @@
       "author": "임정혁",
       "subject": "feat(studio,rules): deploy 12-domain Module Map + full Ch.00-06 Wiki sync and lock RFC-001 4+1 parallel rules",
       "url": "https://github.com/emped-team/emped/commit/17d918c"
-    },
-    {
-      "sha": "c87f9e5",
-      "date": "2026-12-06T10:57:36+09:00",
-      "author": "임정혁",
-      "subject": "feat(harness,rfc002,rfc003): purge conflicting rules, add 0-token gd_aci_inspector, install & patch 7 Godot 4 skills",
-      "url": "https://github.com/emped-team/emped/commit/c87f9e5"
-    },
-    {
-      "sha": "2cda8a5",
-      "date": "2026-12-06T10:18:37+09:00",
-      "author": "임정혁",
-      "subject": "feat(edu,studio): add Ch.0 visual review textbook, 3-track + LLM Wiki hub, and live GitHub/Roadmap/4+1 studio command board",
-      "url": "https://github.com/emped-team/emped/commit/2cda8a5"
     }
   ],
   "releases": [

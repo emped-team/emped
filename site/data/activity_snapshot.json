@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-06T13:41:43+09:00",
+  "generated_at": "2026-12-06T13:47:56+09:00",
   "architecture_model": "모듈형 병렬 스튜디오 (12 Modules · Dynamic Parallel Swarm + 전문 감사관 2종)",
   "qa_summary": {
     "parallel_passed": 30,
@@ -342,10 +342,10 @@
       "branch": "main",
       "status": "active",
       "last_commit": {
-        "sha": "1de2b9a",
-        "date": "2026-12-06T13:37:08+09:00",
+        "sha": "12851cf",
+        "date": "2026-12-06T13:41:47+09:00",
         "author": "임정혁",
-        "subject": "perf(release): Vulkan default, 79-tex BC7 VRAM opt (-58.5%), heavy-body prewarm (-88%), module hardening & emped-play purge"
+        "subject": "chore(studio): refresh live telemetry for v1.2.1 and guard mid-flight wiki lint"
       },
       "token_today": "오늘 총합 21.18M (실측 원장)",
       "token_baseline_1204": "12.52M (구 3분 폴링)",
@@ -368,7 +368,7 @@
         "sha": "1de2b9a",
         "date": "2026-12-06T13:37:08+09:00",
         "author": "임정혁",
-        "subject": "perf(release): Vulkan default, 79-tex BC7 VRAM opt (-58.5%), heavy-body prewarm (-88%), module hardening & emped-play purge"
+        "subject": "perf(release): Vulkan default, 79-tex BC7 VRAM opt (-58.5%), heavy-body prewarm (-88%), module hardening & legacy-mirror purge"
       },
       "token_today": "독립 모듈 워커 탄력 투입",
       "token_baseline_1204": "11.50M (1,022 calls)",
@@ -391,7 +391,7 @@
         "sha": "1de2b9a",
         "date": "2026-12-06T13:37:08+09:00",
         "author": "임정혁",
-        "subject": "perf(release): Vulkan default, 79-tex BC7 VRAM opt (-58.5%), heavy-body prewarm (-88%), module hardening & emped-play purge"
+        "subject": "perf(release): Vulkan default, 79-tex BC7 VRAM opt (-58.5%), heavy-body prewarm (-88%), module hardening & legacy-mirror purge"
       },
       "token_today": "독립 모듈 워커 탄력 투입",
       "token_baseline_1204": "7.95M (657 calls)",
@@ -414,7 +414,7 @@
         "sha": "1de2b9a",
         "date": "2026-12-06T13:37:08+09:00",
         "author": "임정혁",
-        "subject": "perf(release): Vulkan default, 79-tex BC7 VRAM opt (-58.5%), heavy-body prewarm (-88%), module hardening & emped-play purge"
+        "subject": "perf(release): Vulkan default, 79-tex BC7 VRAM opt (-58.5%), heavy-body prewarm (-88%), module hardening & legacy-mirror purge"
       },
       "token_today": "독립 모듈 워커 탄력 투입",
       "token_baseline_1204": "6.57M (UI+Net+QA)",
@@ -435,10 +435,10 @@
       "branch": "main",
       "status": "active",
       "last_commit": {
-        "sha": "1de2b9a",
-        "date": "2026-12-06T13:37:08+09:00",
+        "sha": "12851cf",
+        "date": "2026-12-06T13:41:47+09:00",
         "author": "임정혁",
-        "subject": "perf(release): Vulkan default, 79-tex BC7 VRAM opt (-58.5%), heavy-body prewarm (-88%), module hardening & emped-play purge"
+        "subject": "chore(studio): refresh live telemetry for v1.2.1 and guard mid-flight wiki lint"
       },
       "token_today": "0토큰 프로파일러 + /studio/ 라이브 보드",
       "token_baseline_1204": "3.89M (구 3× EDU)",
@@ -498,6 +498,11 @@
   ],
   "handoff_logs": [
     {
+      "time": "2026-12-06 13:45",
+      "context": "main `5961fec`",
+      "summary": "총괄 v2: v1.2.1 P0 타PC 크래시·65배 BC7 VRAM 최적화·모듈 4대 지뢰·`legacy-mirror` 완전 제거 완료 — ① `project.godot` `d3d12→vulkan` 전환 + `export_d3d12=1` + `HeroCraft_호환모드_실행.bat`(`opengl3/gl_compatibility`) 동봉 + 실측 3드라이버(`vulkan`/`d3d12`/`opengl3`) 부팅·PNG 45프레임 무결함 PASS, ② 79장 모델 텍스처 BC7/BC5 압축 + 6체형 GLB/리타겟팅 스태거 프리워밍 + 그래픽 프리셋(낮음/보통/높음) + 셰이더 33종 워밍업으로 실측 VRAM `1,184→493 MB(-58.5%)`, ZIP `358→207 MB(-42.1%)`, `body_heavy` `2,181→268ms(-87.7%)`, `body_male_heavy` `1,985→176ms(-91.1%)`, `RGB8` 경고 `0건`, ③ 모듈 4대 지뢰 마감(`scripts/modules/*.uid` 9/9, `stress_weapons` 9조합 에러 0건, 6개 IP 접두사 97종 401건 오리지널화 `0건`, `class_name`/`static var` `0건`) + 공식 P1 백로그 4건(`P1-01`..`P1-04`) 등록, ④ `ljh-9809/legacy-mirror` 전수 제거(`git grep -i legacy-mirror` `0건`, `emped-team/emped:gh-pages` 단독 배포 `DEPLOY_SHA=9acfaba` HTTP 200) + 12모듈 동적 병렬 스튜디오 브랜딩 + 0토큰 시간·병목 프로파일러(`active=478.9m`, LLM `71.5%` / QA `14.4%` / 3D `2.5%` / 빌드 `2.3%`), ⑤ 전체 QA `30/30` + 룸룰 `117/0` + `doc_guardian`/`bridge` PASS, GitHub Release `v1.2.1-preview-20261206`(Latest) & `v1.2-preview-20261206`·`preview-win64` 갱신 완료. 일일 토큰 `21.18M` (`OVER_SOFT_CAP_15M` — 0토큰 대기 진입)."
+    },
+    {
       "time": "2026-12-06 12:35",
       "context": "main `e0f5de5`",
       "summary": "총괄 v2: Phase A·B·C 완료 & PC v1.2 릴리즈/웹 최종 배포 — ① Phase A(`17d918c`) `/studio/` 12-도메인 `#module-map` + `Ch.00~06` 위키 자동동기화 + `RFC-001` `4+1` 병렬룰 반영, ② Phase B(`127a455`→`8410264`) 정원님 `v4`(`13cc38a`) 통합(백업 `backup/2026-12-06-pre-v4-merge` 보존, 실험 브랜치 `cf96143` 미병합 확인) + `Aim 75°`/IP클린 보존 + 실GPU Forward+ `[3D-ART-AUDITOR]` 4장 PASS, ③ Phase C(`298bc82`→`b518c29`) 4인 병렬로 3대 모놀리스 `-3,566줄` 분리(`fighter_base` 5모듈 · `sd_character_rig` 2모듈 · `ui` 2모듈, `monolith_count: 5→0`) + `docs/jungwon/MODULE_OWNERSHIP_GUIDE.md` 등록 + 전체 QA **`30/30 FAILED=0`** + `verify_room_live_rules` **`117/0`** + `doc_guardian` PASS + 헤드리스 부팅 `EXIT=0`, ④ `HeroCraft.exe` (`435.92 MB`, `WIN_EXPORT_EXIT=0`, `WIN_SMOKE_HEADLESS_EXIT=0`) 실GPU D3D12 부팅 스샷(`herocraft_exe_boot.png`) 확인 및 GitHub Release `v1.2-preview-20261206`(Latest) + `preview-win64` 발행, ⑤ `/studio/`(`DEPLOY_SHA=238b691`, `DEPLOY_EXITS=0,0,0`) 라이브 HTTP 200 & `#module-map` 육안 확인. 일일 토큰 `17.13M` (`OVER_SOFT_CAP_15M` — 비핵심 자동정지·0토큰 대기 진입)."
@@ -551,11 +556,6 @@
       "time": "12-05 22:10",
       "context": "",
       "summary": "Claude: 버그 헌트 53건(반박 검증 완료, 실제 버그 18) → 11묶음 병렬 수정·반박 리뷰 후 전부 `takeover`에 병합(tip `83b8da1`, push 안 함). 고친 것: 대시·공중 X+C 뒤돌기, 밸런스 빠른 C,C,X에서 X 누락, 투사체가 직전 근접기 속성 물려받음, IP 차단 토큰 62→135 복구, AI 조준 잔류, 온라인 참가자 Z+V 비대칭, 경기 중 대기방이 진행 중 규칙 변경(대기방 초안 분리), 보스전/챌린지가 지난 캠페인 재실행, 캠페인 재도전 1스테이지, BGM 꺼짐인데 '재생 중' 표시, 마이페이지 카드 free() 크래시·포커스 소실, 튜토리얼 날렵이 누수·튜토리얼 중 온라인 MP 무한, 커스텀 랩 출전 덮어쓰기(잠복), 뚱이 던지기 위상, 뚱이 설명 현행화. 낡은 테스트 갱신(삭제 기능·IP 케이스 제거, 뮤테이션으로 실검증). 결정 필요: 걷기 관성(pillar1), 로비 기본 체형, 잽 판정 높이, 튜토리얼 이탈 처리, 커스텀 랩 존치, 대기방 챌린지 스테이지 고정."
-    },
-    {
-      "time": "12-05 16:30",
-      "context": "",
-      "summary": "Claude: 모션 작업 커밋 `5ee900e`(점프 관절 고정 해소, 기술별 이펙트 소켓, 판정 맞춤 리타임) + 자동 리치 이펙트 1차 `77f9de8`(`takeover`, push 안 함). 1차 이펙트는 평가 에이전트 3명 판정 \"가로 레이저·싼티\"(구조가 끊김 없는 한 줄, 시간축 없음, 동작 무시, 명도 대비 없음). 지금 컨셉 3종(링 정거장 / 다듬은 획 / 실제 휘두름 연장) 병렬 제작·렌더 → 심사 → 우승작 다듬기 진행 중. 버그 헌트 53건 → 11묶음 병렬 수정(각자 worktree, 반박 검토 포함) 진행 중."
     }
   ]
 }

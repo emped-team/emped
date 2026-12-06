@@ -43,6 +43,7 @@ KST = datetime.timezone(datetime.timedelta(hours=9))
 MONOLITH_LINE_THRESHOLD = 3500
 CODE_DIR_EXTS = {".gd", ".gdshader", ".py", ".ps1", ".mjs", ".js", ".ts", ".sh"}
 STANDALONE_EMPED_RE = re.compile(r"(?i)(?<![A-Za-z0-9_/-])EMPED(?![A-Za-z0-9_/-])")
+RETIRED_MIRROR_RE = re.compile(r"(?i)emped" + r"-play")
 
 MODULE_DOMAIN_SPECS: list[dict[str, Any]] = [
     {
@@ -235,6 +236,7 @@ def _sanitize_public_text(text: str) -> str:
     s = re.sub(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", "[redacted]", text)
     s = re.sub(r"[A-Za-z]:\\[^\s`'\"),]+", "[local-path]", s)
     s = re.sub(r"(?i)(?<![A-Za-z0-9_/-])EMPED(?![A-Za-z0-9_/-])", "HeroCraft", s)
+    s = RETIRED_MIRROR_RE.sub("legacy-mirror", s)
     s = s.replace("\ufeff", "").strip()
     return s
 
@@ -1221,6 +1223,9 @@ def run_self_test() -> int:
             return 1
         if STANDALONE_EMPED_RE.search(raw):
             print(f"SELF_TEST_FAIL retired_brand_leak={fname}")
+            return 1
+        if RETIRED_MIRROR_RE.search(raw):
+            print(f"SELF_TEST_FAIL retired_mirror_leak={fname}")
             return 1
         if fname == "module_map.json":
             domains = parsed.get("domains") or []
