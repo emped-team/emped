@@ -203,7 +203,9 @@ if (Test-Path $wikiBuildScript) {
   $siteWikiDst = Join-Path $ProjectPath "site\learning\wiki"
   if (Test-Path $siteWikiDst) { Remove-Item -Recurse -Force $siteWikiDst }
   New-Item -ItemType Directory -Force -Path $siteWikiDst | Out-Null
-  Copy-Item -Path (Join-Path $wikiDistDir "*") -Destination $siteWikiDst -Recurse -Force
+  Get-ChildItem -Path $wikiDistDir -Force | Where-Object { -not $_.Name.StartsWith("_") } | ForEach-Object {
+    Copy-Item -Path $_.FullName -Destination $siteWikiDst -Recurse -Force
+  }
   $siteWikiIndex = Join-Path $siteWikiDst "index.html"
   if (Test-Path $siteWikiIndex) {
     $wikiHtml = [System.IO.File]::ReadAllText($siteWikiIndex, [System.Text.Encoding]::UTF8)
@@ -252,6 +254,18 @@ if (Test-Path $VideosRoot) {
 }
 
 # 4. Stage clean temporary git directory and push to all 3 live URLs
+function Invoke-GitPushWithRetry {
+  param([string]$RemoteUrl, [string]$Refspec)
+  git -c http.version=HTTP/1.1 -c http.postBuffer=524288000 push -4 --force $RemoteUrl $Refspec
+  $rc = $LASTEXITCODE
+  if ($rc -ne 0) {
+    Start-Sleep -Seconds 3
+    git -c http.version=HTTP/1.1 -c http.postBuffer=524288000 push -4 --force $RemoteUrl $Refspec
+    $rc = $LASTEXITCODE
+  }
+  return $rc
+}
+
 $ts = Get-Date -Format "yyyyMMdd_HHmmss"
 $tmp = Join-Path $env:TEMP ("emped_deploy_" + $ts)
 if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp }
@@ -284,12 +298,9 @@ if ($PreviewOnly) {
   }
   $sha = (git rev-parse --short HEAD)
 
-  git -c http.version=HTTP/1.1 -c http.postBuffer=524288000 push -4 --force "https://github.com/emped-team/emped.git" "HEAD:gh-pages"
-  $e1 = $LASTEXITCODE
-  git -c http.version=HTTP/1.1 -c http.postBuffer=524288000 push -4 --force "https://github.com/ljh-9809/emped-play.git" "HEAD:main"
-  $e2 = $LASTEXITCODE
-  git -c http.version=HTTP/1.1 -c http.postBuffer=524288000 push -4 --force "https://github.com/JVNGW0N/emped.git" "HEAD:gh-pages"
-  $e3 = $LASTEXITCODE
+  $e1 = Invoke-GitPushWithRetry -RemoteUrl "https://github.com/emped-team/emped.git" -Refspec "HEAD:gh-pages"
+  $e2 = Invoke-GitPushWithRetry -RemoteUrl "https://github.com/ljh-9809/emped-play.git" -Refspec "HEAD:main"
+  $e3 = Invoke-GitPushWithRetry -RemoteUrl "https://github.com/JVNGW0N/emped.git" -Refspec "HEAD:gh-pages"
   Pop-Location
 } else {
   # Scenario A (Official PC Native Landing Root + /studio/ + optional best-effort /preview/):
@@ -315,12 +326,9 @@ if ($PreviewOnly) {
   git commit -m $Message | Out-Null
   $sha = (git rev-parse --short HEAD)
 
-  git -c http.version=HTTP/1.1 -c http.postBuffer=524288000 push -4 --force "https://github.com/emped-team/emped.git" "main:gh-pages"
-  $e1 = $LASTEXITCODE
-  git -c http.version=HTTP/1.1 -c http.postBuffer=524288000 push -4 --force "https://github.com/ljh-9809/emped-play.git" "main:main"
-  $e2 = $LASTEXITCODE
-  git -c http.version=HTTP/1.1 -c http.postBuffer=524288000 push -4 --force "https://github.com/JVNGW0N/emped.git" "main:gh-pages"
-  $e3 = $LASTEXITCODE
+  $e1 = Invoke-GitPushWithRetry -RemoteUrl "https://github.com/emped-team/emped.git" -Refspec "main:gh-pages"
+  $e2 = Invoke-GitPushWithRetry -RemoteUrl "https://github.com/ljh-9809/emped-play.git" -Refspec "main:main"
+  $e3 = Invoke-GitPushWithRetry -RemoteUrl "https://github.com/JVNGW0N/emped.git" -Refspec "main:gh-pages"
   Pop-Location
 }
 

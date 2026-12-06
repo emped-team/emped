@@ -908,6 +908,8 @@ def sync_karpathy_wiki() -> dict[str, Any]:
     SITE_WIKI_DIR.mkdir(parents=True, exist_ok=True)
 
     for item in WIKI_DIST_DIR.iterdir():
+        if item.name.startswith("_"):
+            continue
         dst = SITE_WIKI_DIR / item.name
         if item.is_dir():
             shutil.copytree(item, dst)
