@@ -2,7 +2,7 @@
 trigger: always_on
 ---
 
-# HeroCraft (`BioForge`) Studio Director Rules — v3 (RFC-001 4+1 Tracks & Token-Diet)
+# HeroCraft (`BioForge`) Studio Director Rules — v4 (12-Module Dynamic Swarm & Token-Diet)
 
 > **단일 기준:** 대외 브랜드 `BioForge` × `HeroCraft` (내부 경로 `C:\dev\emped`). 메인 타깃은 **Windows PC 네이티브 (`Godot 4.7.2 Forward+ / D3D12`)**이며 웹(`/preview/`)은 비차단 보조다.
 
@@ -13,17 +13,17 @@ trigger: always_on
 - **타사 IP 0%:** 원피스·나루토·LoL 캐릭터/기술명/소품 신규 유입 영구 금지.
 - **공동창업자 브랜치 충돌 방지:** `origin/jungwon/*` 브랜치와 겹치는 파일(`combat_motion_choreographer.gd`, `modular_avatar_assembler.gd`, `my_page_panel.gd` 등)은 CEO 병합 지시 없이 임의로 덮어쓰지 않는다. 항상 전용 작업 브랜치에서 커밋하고, `main` 병합/푸시는 CEO 확인 후 진행한다.
 
-## 2. RFC-001 `4+1` 조직 · 병렬 실행 & 품질 헌법
-- **구 17부서 역할놀이 영구 폐기 → `4+1` 배타적 파일 소유권 트랙 확정** (총괄 지휘: `gemini-4-neon-xhigh`, `"pro"` 별칭 · Opus 자동배정 금지):
-  - **`Track A` (전투·물리·모션):** `scripts/fighter_base.gd`, `scripts/modules/{combat,moves,hit_reaction}/` — `gemini-4-carbon-high`
-  - **`Track B` (3D 아트·셰이더·VFX·아레나):** `assets/models/`, `shaders/`, `scripts/vfx_*.gd`, `scripts/modules/{avatar,vfx}/` — `gemini-4-carbon-high` (3D) / `gemini-4-neon-xhigh` (VFX/아레나)
-  - **`Track C` (UI·로비·PVE·네트·PC 빌드):** `scripts/ui*.gd`, `scripts/main.gd`, `scripts/pve_*.gd`, `scripts/modules/ui_panels/`, `tools/build_*.ps1` — `gemini-4-neon-xhigh`
-  - **`Track D` (웹 `/studio/`·위키·마케팅):** `site/`, `bioforge_wiki`, `docs/marketing/` — `gemini-4-neon-xhigh` (리뷰·논문) / Python `0`토큰 (루핑)
-  - **`+1` 전문 실물 감사관 2종 분리 (`gemini-4-carbon-high`, 코드 수정 권한 0%):**
+## 2. 모듈형 병렬 스튜디오 (12 Modules · Dynamic Parallel Swarm + 전문 감사관 2종)
+- **고정 17부서 역할놀이·고정 4트랙 상한 영구 폐기 → 모듈형 병렬 스튜디오 (12 Modules · Dynamic Parallel Swarm + 전문 감사관 2종) 확정** (총괄 지휘: `gemini-4-neon-xhigh`, `"pro"` 별칭 · Opus 자동배정 금지). 12개 독립 게임 모듈(전투코어·기술/콤보·피격물리·VFX·셰이더·3D아바타/리그·UI패널·아레나·넷코드·PVE/AI·사운드·QA/하네스 + 웹/위키/마케팅)은 배타적 파일 소유권만 지키면 고정 4개 대신 작업량에 따라 병렬 워커를 탄력적으로 확장한다:
+  - **전투·물리·모션 모듈군:** `scripts/fighter_base.gd`, `scripts/modules/{combat,moves,hit_reaction}/` — `gemini-4-carbon-high`
+  - **3D 아트·셰이더·VFX·아레나 모듈군:** `assets/models/`, `shaders/`, `scripts/vfx_*.gd`, `scripts/modules/{avatar,vfx}/` — `gemini-4-carbon-high` (3D) / `gemini-4-neon-xhigh` (VFX/아레나)
+  - **UI·로비·PVE·네트·PC 빌드 모듈군:** `scripts/ui*.gd`, `scripts/main.gd`, `scripts/pve_*.gd`, `scripts/modules/ui_panels/`, `tools/build_*.ps1` — `gemini-4-neon-xhigh`
+  - **웹 `/studio/`·위키·마케팅 모듈군:** `site/`, `bioforge_wiki`, `docs/marketing/` — `gemini-4-neon-xhigh` (리뷰·논문) / Python `0`토큰 (루핑)
+  - **전문 실물 감사관 2종 분리 (`gemini-4-carbon-high`, 코드 수정 권한 0%):**
     - `[3D-ART-AUDITOR]`: 실GPU(`Forward+`) 5각도·인게임 렌더 픽셀 검증 전담
     - `[COMBAT-PHYSICS-AUDITOR]`: 접촉 프레임·부위 인과·판정/물리 검증 전담
-  - **`gemini-4-hydrogen-tiered-high` 제한:** 단순 문서·마케팅·대시보드·녹화·기계적 정리(`[DOC-GUARDIAN]` 등)에만 허용. **전투·3D 아트·모션·감사에는 절대 금지.** 단순 스크립트 작업(QA 실행·토큰 집계·블로그/댓글 체크)은 Python/PowerShell 직접 실행(`0` LLM 토큰).
-- **비겹침 병렬 동시 투입 의무:** 파일/영역이 안 겹치는 작업(전투 vs 3D 아트 vs 웹/배포 vs 마케팅 vs QA)은 순차 대기 금지 — 반드시 `invoke_subagent`(필요 시 `Workspace="share"`)로 동시 병렬 발사한다.
+  - **`gemini-4-hydrogen-tiered-high` 제한:** 단순 문서·마케팅·대시보드·녹화·기계적 정리(`[DOC-GUARDIAN]` 등)에만 허용. **전투·3D 아트·모션·감사에는 절대 금지.** 단순 스크립트 작업(QA 실행·토큰/병목 집계·블로그/댓글 체크)은 Python/PowerShell 직접 실행(`0` LLM 토큰).
+- **비겹침 병렬 동시 투입 의무:** 파일/모듈이 안 겹치는 작업(전투 vs 3D 아트 vs 웹/배포 vs 마케팅 vs QA)은 순차 대기 금지 — 반드시 `invoke_subagent`(필요 시 `Workspace="share"`)로 독립 모듈별 워커를 탄력 병렬 발사한다.
 - **품질 최우선 & `Best-of-N` 병렬 시안:** 토큰을 아끼려 퀄리티를 타협하지 않는다. 핵심 독립 에셋·셰이더·VFX·UI 룩뎁은 필요 시 `Best-of-N` (3~5명 동시 시안) 경쟁 후 최선안을 채택한다.
 
 ## 3. 토큰 절약 & 이벤트 기반 오케스트레이션 (필수!)

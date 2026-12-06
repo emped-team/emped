@@ -78,19 +78,14 @@
     "repo_url": "https://github.com/emped-team/emped",
     "mirror_urls": [
       {
-        "label": "Official (HeroCraft Live)",
+        "label": "Windows PC (.exe Release)",
+        "url": "https://github.com/emped-team/emped/releases/latest",
+        "note": "Primary Windows PC Native Forward+ (v1.2.1-preview-20261206)"
+      },
+      {
+        "label": "Official Hub (HeroCraft Live)",
         "url": "https://emped-team.github.io/emped/",
-        "note": "Primary GitHub Pages WebGL2"
-      },
-      {
-        "label": "Mirror 1 (Backup Server A)",
-        "url": "https://ljh-9809.github.io/emped-play/",
-        "note": "Secondary Mirror"
-      },
-      {
-        "label": "Mirror 2 (Backup Server B)",
-        "url": "https://jvngw0n.github.io/emped/",
-        "note": "Co-Founder Mirror"
+        "note": "Sole Official GitHub Pages Hub"
       }
     ],
     "updated_at": "2026-12-02 18:10 KST",
@@ -819,12 +814,12 @@
       ? data.desks.filter((d) => /^\d+$/.test(String(d.id)) && String(d.id) !== '0').length
       : 16;
     const hasAx = data.desks ? data.desks.some((d) => String(d.id) === 'ax') : true;
-    if (navSprint) navSprint.textContent = `HEROCRAFT · 4+1 TRACKS`;
+    if (navSprint) navSprint.textContent = `HEROCRAFT · 12-MODULE SWARM`;
     if (heroUpdated) heroUpdated.textContent = `UPDATED: ${data.updated_at}`;
     if (statSprint) statSprint.textContent = data.version || data.sprint;
     if (statQa) statQa.textContent = data.qa_status;
     if (statPerf) statPerf.textContent = data.perf_ms;
-    if (statDesks) statDesks.textContent = `4+1 TRACKS · CRITIC`;
+    if (statDesks) statDesks.textContent = `12 MODULES · SWARM + 2 AUDITORS`;
 
     updateCountsUI(data);
 

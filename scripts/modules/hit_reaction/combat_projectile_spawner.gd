@@ -1,4 +1,3 @@
-class_name CombatProjectileSpawner
 extends RefCounted
 
 ## Leaf module for FighterBase ranged projectile setup, item throws, and special projectile bursts.
@@ -31,7 +30,7 @@ static func spawn_custom_projectile(
 	var proj = proj_cls.new()
 	var spawn_pos: Vector3 = f._get_attack_emit_transform().origin + f.facing_dir * 0.16
 	var fire_dir := dir
-	var flat_ground_styles := ["kaido_gust", "amaterasu", "itachi_amaterasu", "lux_singularity", "lux_starlight", "magma_eruption", "akainu_magma_fist"]
+	var flat_ground_styles := ["drake_gust", "amaterasu", "raven_obsidian", "lux_singularity", "lux_starlight", "magma_eruption", "akainu_magma_fist"]
 	var is_flat_ground: bool = ((vfx_style in flat_ground_styles) or f._special_mode == "aim_cyber_laser") and absf(dir.y) < 0.15
 	if is_flat_ground:
 		var flat_fd := Vector3(dir.x, 0.0, dir.z)

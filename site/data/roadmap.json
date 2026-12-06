@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-06T12:32:55+09:00",
+  "generated_at": "2026-12-06T13:18:49+09:00",
   "project": "HeroCraft (BioForge)",
   "target_platform": "Windows PC Native (Godot 4.7.2 Forward+ / D3D12) · Steam 지향",
   "milestones": [
@@ -107,6 +107,64 @@
         }
       ],
       "remaining": "antigravity/2026-12-06-resume 검토 후 main 병합 · ENet UDP 서버 · Steam 페이지 준비"
+    }
+  ],
+  "p1_backlog": [
+    {
+      "id": "P1-01",
+      "priority": "P1",
+      "status": "open",
+      "status_label": "OPEN · POST-RELEASE",
+      "source": "Claude 크로스체크",
+      "module": "넷코드 · 마이페이지",
+      "title": "온라인 상대 화면 마이페이지 외형 미동기화",
+      "detail": "멀티플레이 상대 클라이언트 화면에서 마이페이지 커스텀 외형(체형·파츠·가발·컬러)이 실시간 동기화되지 않는 현상.",
+      "paths": [
+        "scripts/main.gd",
+        "scripts/ui/my_page_panel.gd"
+      ]
+    },
+    {
+      "id": "P1-02",
+      "priority": "P1",
+      "status": "open",
+      "status_label": "OPEN · POST-RELEASE",
+      "source": "Claude 크로스체크",
+      "module": "전투코어 · 모션",
+      "title": "공격 첫 프레임 0.3~0.68m 순간이동 / 발미끄러짐",
+      "detail": "지상 공격 시동 첫 프레임에서 루트 위치가 0.3~0.68m 급격히 이동하거나 지지발이 미끄러지는 현상.",
+      "paths": [
+        "scripts/fighter_base.gd",
+        "scripts/rig/combat_motion_choreographer.gd"
+      ]
+    },
+    {
+      "id": "P1-03",
+      "priority": "P1",
+      "status": "open",
+      "status_label": "OPEN · POST-RELEASE",
+      "source": "Claude 크로스체크",
+      "module": "기술/콤보 · 리깅",
+      "title": "글러브 X홀드 손/발 불일치",
+      "detail": "글러브 무기 장착 상태에서 강공격(X) 차지 홀드 시 모션과 히트 판정의 손·발 부위가 일치하지 않는 현상.",
+      "paths": [
+        "scripts/modules/moves/",
+        "scripts/rig/combat_motion_choreographer.gd"
+      ]
+    },
+    {
+      "id": "P1-04",
+      "priority": "P1",
+      "status": "open",
+      "status_label": "OPEN · POST-RELEASE",
+      "source": "Claude 크로스체크",
+      "module": "기술/콤보 · 체형 모션",
+      "title": "날렵이 C2→CX / 뚱이 VXC·X1·XH 모션 이음새",
+      "detail": "날렵이 C2→CX 파생과 뚱이 VXC·X1·XH 전이 구간에서 포즈 연결 끊김·스냅이 발생하는 현상.",
+      "paths": [
+        "scripts/jungwon_combo_profile.gd",
+        "scripts/rig/combat_motion_choreographer.gd"
+      ]
     }
   ],
   "decision_timeline": [

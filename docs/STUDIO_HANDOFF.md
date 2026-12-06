@@ -46,9 +46,8 @@
 
 ## 4. Live URLs & Infrastructure
 - **Primary GitHub Repo:** `https://github.com/emped-team/emped` (`origin/main`)
-- **Official WebGL2:** https://emped-team.github.io/emped/ (`emped-team/emped:gh-pages`)
-- **Mirror 1:** https://ljh-9809.github.io/emped-play/ (`ljh-9809/emped-play:main`)
-- **Mirror 2:** https://jvngw0n.github.io/emped/ (`JVNGW0N/emped:gh-pages`)
+- **Official Portal & Web Preview (Sole Deploy Target):** https://emped-team.github.io/emped/ (`emped-team/emped:gh-pages`) · Studio Board: https://emped-team.github.io/emped/studio/
+- **Windows PC Native Releases:** https://github.com/emped-team/emped/releases/latest
 - **Public Online Relay Server:** `wss://emped-relay.onrender.com` (`relay_server/server.mjs`)
 
 ---
@@ -72,3 +71,16 @@
 2. **Combat Feel & Audio Impact:** Per-character iconic attack SFX layers & dramatic awakening cut-in portraits using the new 19-hero GPU renders.
 3. **Multiplayer & Social Polish:** Online ranked/ELO leaderboard, quick-match queue, spectator mode, and WebRTC/low-latency relay interpolation tuning.
 4. **Live-Ops & Progression Depth:** Weapon skin unlocks, title/emblem cosmetics, weekly Endless Tower challenges, and cloud profile export/import code.
+
+---
+
+## 7. Official P1 Post-Release Backlog (`2026-12-06` Claude Cross-Check)
+
+> **Synced With:** `site/data/roadmap.json` (`/studio/#roadmap` 공식 P1 백로그 보드). 배포 직후 최우선 착수 대상으로 등록된 Claude 크로스체크 실결함 4건입니다.
+
+| ID | 우선순위 | 모듈 / 영역 | 공식 백로그 항목 | 상태 |
+| :---: | :---: | :--- | :--- | :---: |
+| `P1-01` | **P1** | 넷코드 · 마이페이지 (`scripts/main.gd`, `scripts/ui/my_page_panel.gd`) | **온라인 상대 화면 마이페이지 외형 미동기화** — 멀티플레이 상대 클라이언트에서 마이페이지 커스텀 외형(체형·파츠·가발·컬러)이 실시간 동기화되지 않는 현상 | `OPEN` |
+| `P1-02` | **P1** | 전투코어 · 모션 (`scripts/fighter_base.gd`, `scripts/rig/combat_motion_choreographer.gd`) | **공격 첫 프레임 `0.3~0.68m` 순간이동 / 발미끄러짐** — 지상 공격 시동 첫 프레임에서 루트 위치가 `0.3~0.68m` 급격히 점프하거나 지지발이 미끄러지는 현상 | `OPEN` |
+| `P1-03` | **P1** | 기술/콤보 · 리깅 (`scripts/modules/moves/`, `scripts/rig/combat_motion_choreographer.gd`) | **글러브 `X`홀드 손/발 불일치** — 글러브 무기 장착 상태에서 강공격(`X`) 차지 홀드 시 모션/히트 판정의 손·발 부위가 일치하지 않는 현상 | `OPEN` |
+| `P1-04` | **P1** | 기술/콤보 · 체형 모션 (`scripts/jungwon_combo_profile.gd`, `scripts/rig/combat_motion_choreographer.gd`) | **날렵이 `C2→CX` / 뚱이 `VXC·X1·XH` 모션 이음새** — 날렵이 `C2→CX` 파생과 뚱이 `VXC·X1·XH` 전이 구간에서 포즈 연결 끊김·스냅이 발생하는 현상 | `OPEN` |

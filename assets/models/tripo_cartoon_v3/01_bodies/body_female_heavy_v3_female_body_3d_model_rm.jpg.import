@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://y4cywobfgm7c"
-path="res://.godot/imported/body_female_heavy_v3_female_body_3d_model_rm.jpg-02ffd5d5931d909ee49236d331cc571c.ctex"
+path.bptc="res://.godot/imported/body_female_heavy_v3_female_body_3d_model_rm.jpg-02ffd5d5931d909ee49236d331cc571c.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "adc12f4f235118184bfd370a3d1ae635"
@@ -14,12 +15,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/tripo_cartoon_v3/01_bodies/body_female_heavy_v3_female_body_3d_model_rm.jpg"
-dest_files=["res://.godot/imported/body_female_heavy_v3_female_body_3d_model_rm.jpg-02ffd5d5931d909ee49236d331cc571c.ctex"]
+dest_files=["res://.godot/imported/body_female_heavy_v3_female_body_3d_model_rm.jpg-02ffd5d5931d909ee49236d331cc571c.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -39,5 +40,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=2048
 detect_3d/compress_to=1

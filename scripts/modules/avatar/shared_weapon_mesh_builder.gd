@@ -1,4 +1,3 @@
-class_name SharedWeaponMeshBuilder
 extends RefCounted
 
 # Leaf module for SDCharacterRig:
@@ -275,7 +274,7 @@ static func get_awakening_emit_transform(
 					s_off = Vector3(0.0, -0.68, 0.14)
 		if is_instance_valid(s_node):
 			return safe_node_global_transform(rig_root, s_node) * Transform3D(Basis.IDENTITY, s_off)
-	elif awakening_form == "kaido_dragon":
+	elif awakening_form == "drake_dragon":
 		var d_node: Node3D = null
 		var d_off := Vector3.ZERO
 		match socket_name:
@@ -298,7 +297,7 @@ static func get_awakening_emit_transform(
 				d_off = Vector3(0.0, 0.0, 0.24)
 		if is_instance_valid(d_node):
 			return safe_node_global_transform(rig_root, d_node) * Transform3D(Basis.IDENTITY, d_off)
-	elif awakening_form == "kaido_hybrid":
+	elif awakening_form == "drake_hybrid":
 		var h_node: Node3D = null
 		var h_off := Vector3.ZERO
 		match socket_name:

@@ -1,6 +1,6 @@
 extends RefCounted
 
-# Kaido Stage 2 Awakening: Azure Dragon Hybrid Form (kaido_hybrid / 청룡 인수형)
+# Kaido Stage 2 Awakening: Azure Dragon Hybrid Form (drake_hybrid / 청룡 인수형)
 # Faithful to ref_kaido_hybrid.png & VISUAL_SPEC.md 2-3:
 # - 7.2-head Hulking Giant Warrior (shoulder:waist:ankle = 2.45:1.0:1.25), replace_human_visual = true
 # - Sharp skin/scale contrast: muscular peach chest/abs/biceps/feet (#D69872) + X-scar

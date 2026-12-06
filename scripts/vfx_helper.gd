@@ -3619,9 +3619,9 @@ static func create_pve_telegraph_visual(parent: Node, tel: Dictionary) -> Dictio
 	var theme_mode := 0
 	if is_quake_fx:
 		theme_mode = 1
-	elif pat_name == "BOLO_BREATH_VOLLEY" or tel_id.begins_with("kaido_bolo"):
+	elif pat_name == "BOLO_BREATH_VOLLEY" or tel_id.begins_with("drake_inferno"):
 		theme_mode = 2
-	elif pat_name == "AMATERASU_TRIO" or tel_id.begins_with("itachi_amaterasu"):
+	elif pat_name == "AMATERASU_TRIO" or tel_id.begins_with("raven_obsidian"):
 		theme_mode = 3
 
 	var shape_mode := 0

@@ -1,4 +1,3 @@
-class_name CombatReachVfxModule
 extends RefCounted
 
 ## Leaf module for FighterBase attack VFX, blade trails, limb emit sockets, hitbox/VFX geometry
@@ -12,7 +11,7 @@ const SPECIAL_HITBOX_SPECS := {
 	"rasenshuriken": {"shape": "aoe", "radius": 4.6, "center_mode": "aim", "aim_default": 6.0},
 	"lightning_kirin": {"shape": "aoe", "radius": 3.8, "center_mode": "aim", "aim_default": 5.5},
 	"magma_meteor_rain": {"shape": "aoe", "radius": 4.5, "center_mode": "aim", "aim_default": 4.8},
-	"kaido_demolition_gust": {"shape": "melee", "radius": 2.2},
+	"drake_demolition_gust": {"shape": "melee", "radius": 2.2},
 	"ice_age": {"shape": "aoe", "radius": 4.0, "center_mode": "aim", "aim_default": 3.6},
 	"light_yasakani": {"shape": "aoe", "radius": 4.2, "center_mode": "aim", "aim_default": 5.5},
 	"aim_flame_storm": {"shape": "aoe", "radius": 2.9, "center_mode": "front", "front_offset": 2.5},
@@ -22,7 +21,7 @@ const SPECIAL_HITBOX_SPECS := {
 	"aim_gravity_pull": {"shape": "aoe", "radius": 4.6, "center_mode": "aim", "aim_default": 4.2},
 	"law_gamma_knife": {"shape": "aoe", "radius": 3.3, "center_mode": "aim", "aim_default": 4.8},
 	"aim_itachi_amaterasu": {"shape": "melee", "radius": 3.2},
-	"pain_chibaku": {"shape": "aoe", "radius": 4.8, "center_mode": "aim", "aim_default": 5.8},
+	"astra_planetoid": {"shape": "aoe", "radius": 4.8, "center_mode": "aim", "aim_default": 5.8},
 	"aim_pain_bansho": {"shape": "aoe", "radius": 5.2, "center_mode": "aim", "aim_default": 5.5},
 	"aim_pain_shinra": {"shape": "aoe", "radius": 4.8, "center_mode": "self"},
 	"aim_shanks_haki": {"shape": "aoe", "radius": 3.0, "center_mode": "self"},
@@ -30,17 +29,17 @@ const SPECIAL_HITBOX_SPECS := {
 	"aim_zed_e": {"shape": "aoe", "radius": 2.3, "center_mode": "self"},
 	"aim_lux_e": {"shape": "melee", "radius": 3.6},
 	"zed_death_mark": {"shape": "aoe", "radius": 2.8, "center_mode": "aim", "aim_default": 5.5},
-	"kaido_thunder_bagua": {"shape": "aoe", "radius": 3.0, "center_mode": "self"},
-	"kaido_flaming_dragon": {"shape": "aoe", "radius": 3.1, "center_mode": "front", "front_offset": 0.9},
+	"drake_thunder_blitz": {"shape": "aoe", "radius": 3.0, "center_mode": "self"},
+	"drake_flaming_dragon": {"shape": "aoe", "radius": 3.1, "center_mode": "front", "front_offset": 0.9},
 	"hammer_cyclone": {"shape": "aoe", "radius": 3.1, "center_mode": "self"},
 	"flame_eruption": {"shape": "aoe", "radius": 2.35, "center_mode": "front", "front_offset": 1.6},
 	"flame_meteor": {"shape": "aoe", "radius": 3.8, "center_mode": "self"},
 	"guard_counter": {"shape": "aoe", "radius": 2.94, "center_mode": "self"},
-	"kaido_bolo_breath": {"shape": "line", "length": 7.2, "width": 1.05, "awk_length": 9.6, "awk_width": 1.25},
-	"naruto_bijuu_beam": {"shape": "line", "length": 12.5, "width": 2.05},
+	"drake_inferno_breath": {"shape": "line", "length": 7.2, "width": 1.05, "awk_length": 9.6, "awk_width": 1.25},
+	"spiral_beast_beam": {"shape": "line", "length": 12.5, "width": 2.05},
 	"aim_shanks_slash": {"shape": "line", "length": 4.8, "width": 0.98},
 	"aim_itachi_fireball": {"shape": "line", "length": 8.2, "width": 1.45},
-	"itachi_susanoo": {"shape": "line", "length": 9.5, "width": 2.15},
+	"raven_colossus": {"shape": "line", "length": 9.5, "width": 2.15},
 	"aim_yasuo_q3": {"shape": "line", "length": 9.0, "width": 1.75},
 	"aim_lux_q": {"shape": "line", "length": 9.0, "width": 1.15},
 	"lux_final_spark": {"shape": "line", "length": 14.0, "width": 2.05},
@@ -53,7 +52,7 @@ const SPECIAL_HITBOX_SPECS := {
 	"leesin_dragon_kick": {"shape": "melee", "radius": 2.5},
 	"rubber_gatling": {"shape": "line", "length": 3.85, "width": 0.72},
 	"aim_chidori": {"shape": "melee", "radius": 2.5},
-	"zoro_sanzen_sekai": {"shape": "melee", "radius": 3.4},
+	"ronin_triple_horizon": {"shape": "melee", "radius": 3.4},
 	"aim_rasengan": {"shape": "melee", "radius": 2.5},
 	"aim_ice_time": {"shape": "melee", "radius": 2.5},
 	"aim_light_sword": {"shape": "melee", "radius": 2.5},
@@ -66,7 +65,7 @@ const SPECIAL_HITBOX_SPECS := {
 	"flame_rush": {"shape": "melee", "radius": 2.45},
 	"cyber_phantom": {"shape": "melee", "radius": 2.8},
 	"cyber_slash": {"shape": "melee", "radius": 2.9},
-	"kaido_ragnaraku": {"shape": "melee", "radius": 3.4},
+	"drake_cataclysm": {"shape": "melee", "radius": 3.4},
 	"awk_cyber_orbital": {"shape": "line", "length": 10.5, "width": 1.65},
 	"awk_cyber_dimension": {"shape": "melee", "radius": 4.0},
 	"awk_cyber_overdrive_dash": {"shape": "melee", "radius": 3.5},
@@ -98,7 +97,6 @@ const SPECIAL_HITBOX_SPECS := {
 const REACH_HIST_MAX := 6
 const REACH_SOCKETS: PackedStringArray = ["left_hand", "right_hand", "left_foot", "right_foot", "chest"]
 const REACH_MIRROR := {"left_hand": "right_hand", "right_hand": "left_hand", "left_foot": "right_foot", "right_foot": "left_foot"}
-static var _reach_hist_headless: int = -1
 
 # Reach-effect kind from the style the rig REALLY plays (CombatMotionChoreographer.resolve_body_morph_attack_style,
 # the same two steps as sd_character_rig), not the data label: balanced gloves C3 says axe slam but plays a hook,
@@ -241,7 +239,7 @@ static func get_active_limb_socket_name(f, is_secondary: bool = false) -> String
 	if f.is_awakened and f.accessory_id == CharacterStyleData.AccessoryId.RASENGAN_SCROLL:
 		return "left_hand" if is_secondary else "right_hand"
 
-	if arch in ["sword", "dual_sword", "heavy"] or (f.is_awakened and f.sd_rig != null and f.sd_rig._awakening_form in ["susanoo", "kaido_hybrid"]):
+	if arch in ["sword", "dual_sword", "heavy"] or (f.is_awakened and f.sd_rig != null and f.sd_rig._awakening_form in ["susanoo", "drake_hybrid"]):
 		return "left_weapon_tip" if is_secondary else "weapon_tip"
 
 	var is_kick_move: bool = (
@@ -632,7 +630,7 @@ static func get_move_hitbox_metrics(f, move: Dictionary, mode_override: String =
 		}
 
 	var m_rad := float(spec.get("radius", float(move.get("radius", 2.8))))
-	if mode in ["kaido_ragnaraku"] and move.has("radius"):
+	if mode in ["drake_cataclysm"] and move.has("radius"):
 		m_rad = float(move.get("radius", m_rad))
 	var mc_off := m_rad * 0.55
 	var meff := m_rad * 0.72 + 0.5
@@ -792,9 +790,7 @@ static func is_reach_martial(f) -> bool:
 static func sample_reach_history(f, delta: float, st_attack: int) -> void:
 	if f.state != st_attack or f._active_move.is_empty() or not f._is_reach_martial():
 		return
-	if _reach_hist_headless < 0:
-		_reach_hist_headless = 1 if DisplayServer.get_name() == "headless" else 0
-	if _reach_hist_headless == 1:
+	if DisplayServer.get_name() == "headless":
 		return
 	var ns := REACH_SOCKETS.size()
 	var key: int = f._reach_cast_key()

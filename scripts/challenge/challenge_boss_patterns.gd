@@ -420,7 +420,7 @@ static func _build_flame_warlord_pattern(
 			var rad := snappedf(clampf(3.7 * eff_scale, 8.2, 10.4), 0.1)
 			var punish_rec := 0.92 if not p2 else 0.82
 			var imm: Array[Dictionary] = [_make_fair_tel({
-				"id": "kaido_thunder_bagua_cone",
+				"id": "drake_thunder_blitz_cone",
 				"pattern": "THUNDER_BAGUA_SWEEP",
 				"label": "뇌격 분쇄 · 횡강타! (%s)" % boss_name,
 				"shape": "cone",
@@ -452,7 +452,7 @@ static func _build_flame_warlord_pattern(
 			var charge_s := snappedf(maxf(1.36, 1.54 * spd_mult), 0.01)
 			var punish_rec := 0.96 if not p2 else 0.86
 			var imm: Array[Dictionary] = [_make_fair_tel({
-				"id": "kaido_ragnaraku_slam",
+				"id": "drake_cataclysm_slam",
 				"pattern": "DRAGON_LEAP_SLAM",
 				"label": "천둥 낙하 · 도약 대지 분쇄!",
 				"shape": "circle",
@@ -485,7 +485,7 @@ static func _build_flame_warlord_pattern(
 			var p1_pos := _clamp_arena_xz(target_pos, 2.8, hx, hz)
 			var punish_rec := 0.95 if not p2 else 0.85
 			var imm: Array[Dictionary] = [_make_fair_tel({
-				"id": "kaido_bolo_1",
+				"id": "drake_inferno_1",
 				"pattern": "BOLO_BREATH_VOLLEY",
 				"label": "적열 화염 포효 · 1탄!",
 				"shape": "circle",
@@ -507,7 +507,7 @@ static func _build_flame_warlord_pattern(
 					"arena_half_x": hx,
 					"arena_half_z": hz,
 					"spec": _make_fair_tel({
-						"id": "kaido_bolo_2",
+						"id": "drake_inferno_2",
 						"pattern": "BOLO_BREATH_VOLLEY",
 						"label": "적열 화염 포효 · 2탄!",
 						"shape": "circle",
@@ -528,7 +528,7 @@ static func _build_flame_warlord_pattern(
 					"arena_half_x": hx,
 					"arena_half_z": hz,
 					"spec": _make_fair_tel({
-						"id": "kaido_bolo_3",
+						"id": "drake_inferno_3",
 						"pattern": "BOLO_BREATH_VOLLEY",
 						"label": "적열 화염 포효 · 3탄!",
 						"shape": "circle",
@@ -563,7 +563,7 @@ static func _build_flame_warlord_pattern(
 			var safe_ratio := 0.34
 			var punish_rec := 1.05 if not p2 else 0.92
 			var imm: Array[Dictionary] = [_make_fair_tel({
-				"id": "kaido_flaming_dragon_ring",
+				"id": "drake_flaming_dragon_ring",
 				"pattern": "FLAMING_DRAGON_SAFEZONE",
 				"label": "폭염 대재앙 · 화염 폭풍 링! (보스 발밑 안전지대)",
 				"shape": "ring",
@@ -617,7 +617,7 @@ static func _build_phantom_archon_pattern(
 			var rad := snappedf(clampf(3.7 * eff_scale, 8.2, 10.2), 0.1)
 			var punish_rec := 0.92 if not p2 else 0.82
 			var imm: Array[Dictionary] = [_make_fair_tel({
-				"id": "itachi_totsuka_cleave",
+				"id": "raven_seal_cleave",
 				"pattern": "TOTSUKA_CLEAVE",
 				"label": "심판의 대검 · 거신 아바타 대참격! (%s)" % boss_name,
 				"shape": "cone",
@@ -649,7 +649,7 @@ static func _build_phantom_archon_pattern(
 			var charge_s := snappedf(maxf(1.36, 1.52 * spd_mult), 0.01)
 			var punish_rec := 0.96 if not p2 else 0.86
 			var imm: Array[Dictionary] = [_make_fair_tel({
-				"id": "itachi_susanoo_slam",
+				"id": "raven_colossus_slam",
 				"pattern": "SUSANOO_METEOR_SLAM",
 				"label": "거신 아바타 · 주홍 대지 분쇄!",
 				"shape": "circle",
@@ -682,7 +682,7 @@ static func _build_phantom_archon_pattern(
 			var p1_pos := _clamp_arena_xz(target_pos, 2.8, hx, hz)
 			var punish_rec := 0.95 if not p2 else 0.85
 			var imm: Array[Dictionary] = [_make_fair_tel({
-				"id": "itachi_amaterasu_1",
+				"id": "raven_obsidian_1",
 				"pattern": "AMATERASU_TRIO",
 				"label": "암흑 화염 · 1식!",
 				"shape": "circle",
@@ -704,7 +704,7 @@ static func _build_phantom_archon_pattern(
 					"arena_half_x": hx,
 					"arena_half_z": hz,
 					"spec": _make_fair_tel({
-						"id": "itachi_amaterasu_2",
+						"id": "raven_obsidian_2",
 						"pattern": "AMATERASU_TRIO",
 						"label": "암흑 화염 · 2식!",
 						"shape": "circle",
@@ -725,7 +725,7 @@ static func _build_phantom_archon_pattern(
 					"arena_half_x": hx,
 					"arena_half_z": hz,
 					"spec": _make_fair_tel({
-						"id": "itachi_amaterasu_3",
+						"id": "raven_obsidian_3",
 						"pattern": "AMATERASU_TRIO",
 						"label": "암흑 화염 · 3식!",
 						"shape": "circle",
@@ -760,7 +760,7 @@ static func _build_phantom_archon_pattern(
 			var safe_ratio := 0.34
 			var punish_rec := 1.05 if not p2 else 0.92
 			var imm: Array[Dictionary] = [_make_fair_tel({
-				"id": "itachi_yata_ring",
+				"id": "raven_aegis_ring",
 				"pattern": "YATA_CATACLYSM_RING",
 				"label": "주홍 광탄 대결계! (보스 발밑 안전지대)",
 				"shape": "ring",

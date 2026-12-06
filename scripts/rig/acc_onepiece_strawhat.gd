@@ -186,8 +186,8 @@ static func _build_luffy(color: Color, left_hand: Node3D, right_hand: Node3D, he
 		var ribbon_mesh: ArrayMesh = MB.build_band_ring(0.27, 0.28, 0.078, 0.018, 24)
 		MB.add_mesh(hat_root, ribbon_mesh, red_cloth_mat, Vector3(0.0, 0.042, 0.0))
 
-		var luffy_hair_mat: ShaderMaterial = MB.make_toon_mat(Color(0.06, 0.06, 0.09), Color(0.22, 0.26, 0.38), 0.32, 0.013)
-		var luffy_hair_specs: Array = [
+		var elastic_hair_mat: ShaderMaterial = MB.make_toon_mat(Color(0.06, 0.06, 0.09), Color(0.22, 0.26, 0.38), 0.32, 0.013)
+		var elastic_hair_specs: Array = [
 			{"pos": Vector3(-0.110, -0.054, 0.160), "rot": Vector3(114.0, -18.0, -24.0), "len": 0.100, "r": 0.030, "cx": -0.02, "cz": 0.01},
 			{"pos": Vector3(-0.040, -0.050, 0.184), "rot": Vector3(112.0, -8.0, -12.0), "len": 0.095, "r": 0.028, "cx": -0.01, "cz": 0.01},
 			{"pos": Vector3(0.040, -0.050, 0.184), "rot": Vector3(112.0, 8.0, 12.0), "len": 0.095, "r": 0.028, "cx": 0.01, "cz": 0.01},
@@ -196,9 +196,9 @@ static func _build_luffy(color: Color, left_hand: Node3D, right_hand: Node3D, he
 			{"pos": Vector3(0.150, -0.072, 0.055), "rot": Vector3(132.0, 40.0, 22.0), "len": 0.120, "r": 0.032, "cx": 0.02, "cz": 0.01},
 			{"pos": Vector3(0.0, -0.130, -0.180), "rot": Vector3(-136.0, 0.0, 0.0), "len": 0.170, "r": 0.044, "cx": 0.0, "cz": -0.04},
 		]
-		for sp: Dictionary in luffy_hair_specs:
+		for sp: Dictionary in elastic_hair_specs:
 			var sm: ArrayMesh = MB.build_curved_horn(float(sp["len"]), float(sp["r"]), 0.006, float(sp["cx"]), float(sp["cz"]), 6, 8)
-			MB.add_mesh(hat_root, sm, luffy_hair_mat, sp["pos"] as Vector3, sp["rot"] as Vector3)
+			MB.add_mesh(hat_root, sm, elastic_hair_mat, sp["pos"] as Vector3, sp["rot"] as Vector3)
 
 	# --- TORSO: Iconic Golden-Yellow Pleated Waist Sash (Obi) + Captain Chest Detail ---
 	if torso != null:
@@ -351,13 +351,13 @@ static func _build_zoro(color: Color, left_hand: Node3D, right_hand: Node3D, hea
 		hair_root.name = "ZoroBandana"
 		head.add_child(hair_root)
 
-		var zoro_hair_mat: ShaderMaterial = MB.make_toon_mat(
+		var ronin_hair_mat: ShaderMaterial = MB.make_toon_mat(
 			Color(0.14, 0.44, 0.22), Color(0.36, 0.78, 0.46), 0.38, 0.015
 		)
-		MB.add_sphere(hair_root, 0.194, Vector3(0.0, 0.398, -0.022), zoro_hair_mat, Vector3(1.04, 0.90, 1.15))
-		MB.add_sphere(hair_root, 0.182, Vector3(0.0, 0.305, -0.092), zoro_hair_mat, Vector3(1.02, 1.02, 0.98))
-		MB.add_sphere(hair_root, 0.146, Vector3(0.0, 0.215, -0.118), zoro_hair_mat, Vector3(0.96, 0.85, 0.86))
-		var zoro_spikes: Array = [
+		MB.add_sphere(hair_root, 0.194, Vector3(0.0, 0.398, -0.022), ronin_hair_mat, Vector3(1.04, 0.90, 1.15))
+		MB.add_sphere(hair_root, 0.182, Vector3(0.0, 0.305, -0.092), ronin_hair_mat, Vector3(1.02, 1.02, 0.98))
+		MB.add_sphere(hair_root, 0.146, Vector3(0.0, 0.215, -0.118), ronin_hair_mat, Vector3(0.96, 0.85, 0.86))
+		var ronin_spikes: Array = [
 			{"pos": Vector3(0.0, 0.505, -0.015), "rot": Vector3(-18.0, 0.0, 0.0), "len": 0.13, "r": 0.048, "cx": 0.0, "cz": -0.04},
 			{"pos": Vector3(-0.078, 0.488, 0.020), "rot": Vector3(8.0, -14.0, 34.0), "len": 0.125, "r": 0.044, "cx": -0.03, "cz": -0.03},
 			{"pos": Vector3(0.078, 0.488, 0.020), "rot": Vector3(8.0, 14.0, -34.0), "len": 0.125, "r": 0.044, "cx": 0.03, "cz": -0.03},
@@ -375,9 +375,9 @@ static func _build_zoro(color: Color, left_hand: Node3D, right_hand: Node3D, hea
 			{"pos": Vector3(0.065, 0.310, -0.188), "rot": Vector3(-118.0, 14.0, -12.0), "len": 0.17, "r": 0.038, "cx": 0.015, "cz": -0.03},
 			{"pos": Vector3(0.0, 0.285, -0.198), "rot": Vector3(-124.0, 0.0, 0.0), "len": 0.18, "r": 0.042, "cx": 0.0, "cz": -0.04},
 		]
-		for zsp: Dictionary in zoro_spikes:
+		for zsp: Dictionary in ronin_spikes:
 			var zm: ArrayMesh = MB.build_curved_horn(float(zsp["len"]) * 1.15, float(zsp["r"]) * 0.92, 0.0035, float(zsp["cx"]), float(zsp["cz"]), 7, 8)
-			MB.add_mesh(hair_root, zm, zoro_hair_mat, zsp["pos"] as Vector3, zsp["rot"] as Vector3)
+			MB.add_mesh(hair_root, zm, ronin_hair_mat, zsp["pos"] as Vector3, zsp["rot"] as Vector3)
 
 		MB.add_mesh(
 			hair_root,

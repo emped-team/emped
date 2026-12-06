@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c75fyth0rgmcc"
-path="res://.godot/imported/head_female_03_sharp_human_female_head_3d_model_basecolor.jpg-3349c783baf90744ac9511242ce9ef19.ctex"
+path.bptc="res://.godot/imported/head_female_03_sharp_human_female_head_3d_model_basecolor.jpg-3349c783baf90744ac9511242ce9ef19.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "734314ea06b0721f59393140d9f8568b"
@@ -14,12 +15,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/tripo_v2/02_heads/head_female_03_sharp_human_female_head_3d_model_basecolor.jpg"
-dest_files=["res://.godot/imported/head_female_03_sharp_human_female_head_3d_model_basecolor.jpg-3349c783baf90744ac9511242ce9ef19.ctex"]
+dest_files=["res://.godot/imported/head_female_03_sharp_human_female_head_3d_model_basecolor.jpg-3349c783baf90744ac9511242ce9ef19.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -39,5 +40,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=1024
 detect_3d/compress_to=1

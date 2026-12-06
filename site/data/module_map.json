@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-06T12:32:55+09:00",
+  "generated_at": "2026-12-06T13:18:49+09:00",
   "repo": "emped-team/emped",
   "split_threshold_lines": 3500,
   "summary": {
     "domain_count": 12,
-    "total_lines": 94507,
+    "total_lines": 95081,
     "monolith_count": 0,
     "hybrid_count": 5,
     "modularized_count": 1,
@@ -20,11 +20,11 @@
       "id": "combat_core",
       "index": "01",
       "name_kr": "전투코어",
-      "owner": "Track A (전투/물리 Carbon)",
+      "owner": "전투·물리 모듈군 (Dynamic Swarm · Carbon)",
       "owner_group": "track_a",
       "qa": "verify_combat · verify_wave10_combat_depth",
       "status": "HYBRID",
-      "total_lines": 13501,
+      "total_lines": 13499,
       "max_file_lines": 11505,
       "extracted_count": 2,
       "module_dir": "scripts/modules/combat/",
@@ -45,32 +45,32 @@
       "extracted_files": [
         {
           "path": "scripts/modules/combat/combat_aim_targeting.gd",
-          "lines": 436,
+          "lines": 435,
           "over_threshold": false
         },
         {
           "path": "scripts/modules/combat/fighter_emote_controller.gd",
-          "lines": 186,
+          "lines": 185,
           "over_threshold": false
         }
       ],
       "last_commit": {
-        "sha": "298bc82",
-        "date": "2026-12-06T12:23:11+09:00",
+        "sha": "e0f5de5",
+        "date": "2026-12-06T12:32:59+09:00",
         "author": "임정혁",
-        "subject": "refactor(modules): extract 9 leaf modules (-3566 LOC across fighter_base, sd_character_rig, ui) + Jungwon module ownership guide (QA 30/30 PASS)",
-        "url": "https://github.com/emped-team/emped/commit/298bc82"
+        "subject": "chore(deploy): exclude internal wiki _audit_renders bloat and add transient push retry",
+        "url": "https://github.com/emped-team/emped/commit/e0f5de5"
       }
     },
     {
       "id": "moves_combos",
       "index": "02",
       "name_kr": "기술/콤보",
-      "owner": "공동창업자 정원 (v4 우선) + Track A",
+      "owner": "공동창업자 정원 (v4 우선) + 동적 병렬 스웜",
       "owner_group": "jungwon",
       "qa": "verify_signature_combo_trials · verify_3body_real_input_qa",
       "status": "MODULARIZED",
-      "total_lines": 2382,
+      "total_lines": 2381,
       "max_file_lines": 1453,
       "extracted_count": 1,
       "module_dir": "scripts/modules/moves/",
@@ -97,27 +97,27 @@
       "extracted_files": [
         {
           "path": "scripts/modules/moves/mypage_skill_executor.gd",
-          "lines": 272,
+          "lines": 271,
           "over_threshold": false
         }
       ],
       "last_commit": {
-        "sha": "298bc82",
-        "date": "2026-12-06T12:23:11+09:00",
+        "sha": "e0f5de5",
+        "date": "2026-12-06T12:32:59+09:00",
         "author": "임정혁",
-        "subject": "refactor(modules): extract 9 leaf modules (-3566 LOC across fighter_base, sd_character_rig, ui) + Jungwon module ownership guide (QA 30/30 PASS)",
-        "url": "https://github.com/emped-team/emped/commit/298bc82"
+        "subject": "chore(deploy): exclude internal wiki _audit_renders bloat and add transient push retry",
+        "url": "https://github.com/emped-team/emped/commit/e0f5de5"
       }
     },
     {
       "id": "hit_physics",
       "index": "03",
       "name_kr": "피격물리",
-      "owner": "Track A (전투/물리 Carbon)",
+      "owner": "전투·물리 모듈군 (Dynamic Swarm · Carbon)",
       "owner_group": "track_a",
       "qa": "verify_hit_reaction_matrix · verify_balance_metrics",
       "status": "HYBRID",
-      "total_lines": 7104,
+      "total_lines": 7103,
       "max_file_lines": 3913,
       "extracted_count": 1,
       "module_dir": "scripts/modules/hit_reaction/",
@@ -138,27 +138,27 @@
       "extracted_files": [
         {
           "path": "scripts/modules/hit_reaction/combat_projectile_spawner.gd",
-          "lines": 369,
+          "lines": 368,
           "over_threshold": false
         }
       ],
       "last_commit": {
-        "sha": "298bc82",
-        "date": "2026-12-06T12:23:11+09:00",
+        "sha": "e0f5de5",
+        "date": "2026-12-06T12:32:59+09:00",
         "author": "임정혁",
-        "subject": "refactor(modules): extract 9 leaf modules (-3566 LOC across fighter_base, sd_character_rig, ui) + Jungwon module ownership guide (QA 30/30 PASS)",
-        "url": "https://github.com/emped-team/emped/commit/298bc82"
+        "subject": "chore(deploy): exclude internal wiki _audit_renders bloat and add transient push retry",
+        "url": "https://github.com/emped-team/emped/commit/e0f5de5"
       }
     },
     {
       "id": "vfx",
       "index": "04",
       "name_kr": "VFX",
-      "owner": "공동창업자 정원 (셀 리본) + Track B",
+      "owner": "공동창업자 정원 (셀 리본) + 3D·VFX 모듈군",
       "owner_group": "jungwon",
       "qa": "verify_projectiles · verify_combat",
       "status": "HYBRID",
-      "total_lines": 9351,
+      "total_lines": 9347,
       "max_file_lines": 7615,
       "extracted_count": 1,
       "module_dir": "scripts/modules/vfx/",
@@ -185,16 +185,16 @@
       "extracted_files": [
         {
           "path": "scripts/modules/vfx/combat_reach_vfx.gd",
-          "lines": 1087,
+          "lines": 1083,
           "over_threshold": false
         }
       ],
       "last_commit": {
-        "sha": "298bc82",
-        "date": "2026-12-06T12:23:11+09:00",
+        "sha": "e0f5de5",
+        "date": "2026-12-06T12:32:59+09:00",
         "author": "임정혁",
-        "subject": "refactor(modules): extract 9 leaf modules (-3566 LOC across fighter_base, sd_character_rig, ui) + Jungwon module ownership guide (QA 30/30 PASS)",
-        "url": "https://github.com/emped-team/emped/commit/298bc82"
+        "subject": "chore(deploy): exclude internal wiki _audit_renders bloat and add transient push retry",
+        "url": "https://github.com/emped-team/emped/commit/e0f5de5"
       }
     },
     {
@@ -242,11 +242,11 @@
       "id": "avatar_rig",
       "index": "06",
       "name_kr": "3D아바타/리그",
-      "owner": "공동창업자 정원 (헤드5·가발8·모션) + Track B",
+      "owner": "공동창업자 정원 (헤드5·가발8·모션) + 3D 모듈군",
       "owner_group": "jungwon",
       "qa": "verify_modular_avatar · verify_rig_and_basics",
       "status": "HYBRID",
-      "total_lines": 13681,
+      "total_lines": 13920,
       "max_file_lines": 5911,
       "extracted_count": 2,
       "module_dir": "scripts/modules/avatar/",
@@ -254,7 +254,7 @@
         {
           "path": "scripts/rig/modular_avatar_assembler.gd",
           "kind": "file",
-          "lines": 2480,
+          "lines": 2721,
           "over_threshold": false
         },
         {
@@ -273,40 +273,40 @@
       "extracted_files": [
         {
           "path": "scripts/modules/avatar/rig_leg_ik_solver.gd",
-          "lines": 522,
+          "lines": 521,
           "over_threshold": false
         },
         {
           "path": "scripts/modules/avatar/shared_weapon_mesh_builder.gd",
-          "lines": 664,
+          "lines": 663,
           "over_threshold": false
         }
       ],
       "last_commit": {
-        "sha": "298bc82",
-        "date": "2026-12-06T12:23:11+09:00",
+        "sha": "e0f5de5",
+        "date": "2026-12-06T12:32:59+09:00",
         "author": "임정혁",
-        "subject": "refactor(modules): extract 9 leaf modules (-3566 LOC across fighter_base, sd_character_rig, ui) + Jungwon module ownership guide (QA 30/30 PASS)",
-        "url": "https://github.com/emped-team/emped/commit/298bc82"
+        "subject": "chore(deploy): exclude internal wiki _audit_renders bloat and add transient push retry",
+        "url": "https://github.com/emped-team/emped/commit/e0f5de5"
       }
     },
     {
       "id": "ui_panels",
       "index": "07",
       "name_kr": "UI패널",
-      "owner": "공동창업자 정원 (마이페이지 5탭) + Track C",
+      "owner": "공동창업자 정원 (마이페이지 5탭) + UI·시스템 모듈군",
       "owner_group": "jungwon",
       "qa": "test_ui_layout · verify_tutorial_and_ux",
       "status": "HYBRID",
-      "total_lines": 12696,
-      "max_file_lines": 9268,
+      "total_lines": 12770,
+      "max_file_lines": 9344,
       "extracted_count": 2,
       "module_dir": "scripts/modules/ui_panels/",
       "files": [
         {
           "path": "scripts/ui.gd",
           "kind": "file",
-          "lines": 9268,
+          "lines": 9344,
           "over_threshold": true
         },
         {
@@ -325,28 +325,28 @@
       "extracted_files": [
         {
           "path": "scripts/modules/ui_panels/combo_lab_hud_panel.gd",
-          "lines": 671,
+          "lines": 670,
           "over_threshold": false
         },
         {
           "path": "scripts/modules/ui_panels/command_guide_builder.gd",
-          "lines": 536,
+          "lines": 535,
           "over_threshold": false
         }
       ],
       "last_commit": {
-        "sha": "298bc82",
-        "date": "2026-12-06T12:23:11+09:00",
+        "sha": "e0f5de5",
+        "date": "2026-12-06T12:32:59+09:00",
         "author": "임정혁",
-        "subject": "refactor(modules): extract 9 leaf modules (-3566 LOC across fighter_base, sd_character_rig, ui) + Jungwon module ownership guide (QA 30/30 PASS)",
-        "url": "https://github.com/emped-team/emped/commit/298bc82"
+        "subject": "chore(deploy): exclude internal wiki _audit_renders bloat and add transient push retry",
+        "url": "https://github.com/emped-team/emped/commit/e0f5de5"
       }
     },
     {
       "id": "arena",
       "index": "08",
       "name_kr": "아레나",
-      "owner": "Track B (아레나/환경)",
+      "owner": "아레나·환경 모듈군 (Dynamic Swarm)",
       "owner_group": "track_b",
       "qa": "verify_closed_arena · verify_performance",
       "status": "CLEAN MODULE",
@@ -387,19 +387,19 @@
       "id": "netcode",
       "index": "09",
       "name_kr": "넷코드",
-      "owner": "Track C (네트워크/룸)",
+      "owner": "네트워크·룸 모듈군 (Dynamic Swarm)",
       "owner_group": "track_c",
       "qa": "verify_multiplayer · verify_netcode_latency · verify_room_live_rules (117/0)",
       "status": "CLEAN MODULE",
-      "total_lines": 3522,
-      "max_file_lines": 2534,
+      "total_lines": 3712,
+      "max_file_lines": 2724,
       "extracted_count": 0,
       "module_dir": null,
       "files": [
         {
           "path": "scripts/main.gd",
           "kind": "file",
-          "lines": 2534,
+          "lines": 2724,
           "over_threshold": false
         },
         {
@@ -422,7 +422,7 @@
       "id": "pve_ai",
       "index": "10",
       "name_kr": "PVE/AI",
-      "owner": "Track C (PVE/보스)",
+      "owner": "PVE·보스 모듈군 (Dynamic Swarm)",
       "owner_group": "track_c",
       "qa": "verify_pve · verify_challenge_mode (18/18)",
       "status": "CLEAN MODULE",
@@ -469,7 +469,7 @@
       "id": "sound",
       "index": "11",
       "name_kr": "사운드",
-      "owner": "Track C (오디오)",
+      "owner": "오디오 모듈군 (Dynamic Swarm)",
       "owner_group": "track_c",
       "qa": "verify_emote_and_bgm",
       "status": "CLEAN MODULE",
@@ -504,11 +504,11 @@
       "id": "qa_harness",
       "index": "12",
       "name_kr": "QA/하네스",
-      "owner": "+1 전문 감사관 2종 (3D 아트 + 전투/물리)",
+      "owner": "전문 감사관 2종 (3D 아트 + 전투/물리)",
       "owner_group": "auditor",
       "qa": "run_qa_parallel · doc_guardian · gd_aci_inspector",
       "status": "CLEAN MODULE",
-      "total_lines": 20786,
+      "total_lines": 20865,
       "max_file_lines": 2633,
       "extracted_count": 0,
       "module_dir": null,
@@ -528,14 +528,14 @@
         {
           "path": "tools/doc_guardian.py",
           "kind": "file",
-          "lines": 1235,
+          "lines": 1234,
           "over_threshold": false
         },
         {
           "path": "tests/",
           "kind": "directory",
           "file_count": 31,
-          "lines": 18954,
+          "lines": 19034,
           "max_file_lines": 2633,
           "largest_file": "verify_combat.gd",
           "over_threshold": false

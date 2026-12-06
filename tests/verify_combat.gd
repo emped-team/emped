@@ -235,7 +235,7 @@ func _run_all() -> void:
 	# 15) One Piece Zoro 3-Sword (mouth blade!) & Naruto Rasengan [7] Scroll
 	player.equip_accessory(CharacterStyleData.AccessoryId.RASENGAN_SCROLL)
 	var has_rasengan_orb := player.right_hand_attach.get_child_count() >= 2
-	_assert(player.accessory_id == CharacterStyleData.AccessoryId.RASENGAN_SCROLL and has_rasengan_orb, "naruto_rasengan_scroll_equipped")
+	_assert(player.accessory_id == CharacterStyleData.AccessoryId.RASENGAN_SCROLL and has_rasengan_orb, "spiral_vortex_scroll_equipped")
 
 	# 16) One Piece 3 Marine Admirals (Akainu Magma [8], Aokiji Ice + Freeze [9], Kizaru Light [0])!
 	main.start_mode(MainGame.GameMode.DUEL_1V1)
@@ -394,7 +394,7 @@ func _run_all() -> void:
 	await _step(18)
 	_assert(
 		k_c == "a_s_kaido_bolo" and k_x == "a_b_kaido_gust" and k_xc == "z_kaido_flaming_dragon" and k_dxc == "d_z_kaido_ragnaraku" and k_vxc == "j_z_kaido_twister",
-		"kaido_accessory_and_5_moves",
+		"drake_accessory_and_5_moves",
 		"c=%s x=%s xc=%s dxc=%s vxc=%s" % [k_c, k_x, k_xc, k_dxc, k_vxc]
 	)
 
@@ -413,20 +413,20 @@ func _run_all() -> void:
 	player.equip_accessory(CharacterStyleData.AccessoryId.OP_KAIDO)
 	await _step(4)
 	player.awakening_gauge = 100.0
-	var kaido_aw_ok: bool = player.try_activate_awakening()
+	var drake_aw_ok: bool = player.try_activate_awakening()
 	var dragon_children: int = player.sd_rig.awakening_rig_root.get_child_count()
 	await _step(4)
 	_assert(
-		aw_ok and kurama_children > 0 and bijuu_id == "z_bijuu_beam" and kaido_aw_ok and dragon_children > 0,
+		aw_ok and kurama_children > 0 and bijuu_id == "z_bijuu_beam" and drake_aw_ok and dragon_children > 0,
 		"awakening_kurama_and_kaido_forms",
-		"aw=%s kc=%d bijuu=%s kaw=%s dc=%d" % [str(aw_ok), kurama_children, bijuu_id, str(kaido_aw_ok), dragon_children]
+		"aw=%s kc=%d bijuu=%s kaw=%s dc=%d" % [str(aw_ok), kurama_children, bijuu_id, str(drake_aw_ok), dragon_children]
 	)
 
 	# 29) Accessory-matched basic C1 attacks differ per equipped accessory
 	player.reset_for_match(Vector3(-1.5, 0.05, 0.0), Vector3.RIGHT)
 	player.equip_accessory(CharacterStyleData.AccessoryId.OP_KAIDO)
 	player.try_weak_attack()
-	var kaido_c1_tag: String = str(player._active_move.get("acc_vfx_tag", ""))
+	var drake_c1_tag: String = str(player._active_move.get("acc_vfx_tag", ""))
 	await _step(18)
 	player.reset_for_match(Vector3(-1.5, 0.05, 0.0), Vector3.RIGHT)
 	player.equip_accessory(CharacterStyleData.AccessoryId.CYBER_BLADE)
@@ -434,9 +434,9 @@ func _run_all() -> void:
 	var cyber_c1_tag: String = str(player._active_move.get("acc_vfx_tag", ""))
 	await _step(18)
 	_assert(
-		kaido_c1_tag == "kaido_bagua" and cyber_c1_tag == "cyber_slash" and kaido_c1_tag != cyber_c1_tag,
+		drake_c1_tag == "drake_thunder_strike" and cyber_c1_tag == "cyber_slash" and drake_c1_tag != cyber_c1_tag,
 		"accessory_matched_basic_attacks",
-		"kaido=%s cyber=%s" % [kaido_c1_tag, cyber_c1_tag]
+		"kaido=%s cyber=%s" % [drake_c1_tag, cyber_c1_tag]
 	)
 
 	# 30) Sticky knockback on basic C1 while Dragon's Rage keeps full ring-out velocity
@@ -478,7 +478,7 @@ func _run_all() -> void:
 	player.equip_accessory(CharacterStyleData.AccessoryId.OP_KAIDO)
 	await _step(3)
 	player.awakening_gauge = 100.0
-	var kaido_aw := player.try_activate_awakening()
+	var drake_aw := player.try_activate_awakening()
 	var dragon_rig_count := 0
 	var d_stack: Array[Node] = [player.sd_rig.awakening_rig_root]
 	while not d_stack.is_empty():
@@ -494,9 +494,9 @@ func _run_all() -> void:
 	player.receive_hit(enemy, 2.8, Vector3.LEFT, 5.0, 0.0, 0.5, Color.WHITE)
 	var sa_kept_attack := (player.state == pre_sa_state and player.state != FighterBase.State.STUNNED)
 	_assert(
-		kaido_aw and dragon_rig_count >= 10 and dragon_c1_tag == "kaido_dragon_claw" and sa_kept_attack,
-		"kaido_dragon_form_hellkite_kit",
-		"aw=%s rig_cnt=%d c1=%s sa=%s state=%d" % [str(kaido_aw), dragon_rig_count, dragon_c1_tag, str(sa_kept_attack), player.state]
+		drake_aw and dragon_rig_count >= 10 and dragon_c1_tag == "drake_dragon_claw" and sa_kept_attack,
+		"drake_dragon_form_hellkite_kit",
+		"aw=%s rig_cnt=%d c1=%s sa=%s state=%d" % [str(drake_aw), dragon_rig_count, dragon_c1_tag, str(sa_kept_attack), player.state]
 	)
 
 	# 33) Floor decal renders well above flattened arena center medallion rings
@@ -1068,17 +1068,17 @@ func _run_all() -> void:
 	player.apply_style(CharacterStyleData.StyleId.WIND_SAMURAI, true)
 	player.equip_accessory(CharacterStyleData.AccessoryId.WIND_KATANA)
 	var wind_c4 := player._get_accessory_basic_move(player.style_cfg["c_combo"][3], "c", 3)
-	var zoro_x_chain := player._get_x_combo_chain()
-	var zoro_ok := bool(wind_c4.get("opens_chase", false)) and bool(zoro_x_chain[2].get("causes_bounce", false)) and float(zoro_x_chain[2].get("kb_horiz", 0.0)) >= 5.5
+	var ronin_x_chain := player._get_x_combo_chain()
+	var ronin_ok := bool(wind_c4.get("opens_chase", false)) and bool(ronin_x_chain[2].get("causes_bounce", false)) and float(ronin_x_chain[2].get("kb_horiz", 0.0)) >= 5.5
 
 	player.apply_style(CharacterStyleData.StyleId.BRAWLER, true)
 	player.equip_accessory(CharacterStyleData.AccessoryId.OP_KAIDO)
-	var kaido_c5 := player._get_accessory_basic_move(player.style_cfg["c_combo"][4], "c", 4)
+	var drake_c5 := player._get_accessory_basic_move(player.style_cfg["c_combo"][4], "c", 4)
 	player.is_awakened = true
 	player.awakening_stage = 2
-	var kaido_s2_c2 := player._get_accessory_basic_move(player.style_cfg["c_combo"][1], "c", 1)
-	var kaido_s2_x3: Dictionary = player._get_x_combo_chain()[2]
-	var kaido_bible_ok := bool(kaido_c5.get("causes_bounce", false)) and int(kaido_s2_c2.get("hits", 1)) >= 2 and bool(kaido_s2_x3.get("breaks_guard", false))
+	var drake_s2_c2 := player._get_accessory_basic_move(player.style_cfg["c_combo"][1], "c", 1)
+	var drake_s2_x3: Dictionary = player._get_x_combo_chain()[2]
+	var drake_bible_ok := bool(drake_c5.get("causes_bounce", false)) and int(drake_s2_c2.get("hits", 1)) >= 2 and bool(drake_s2_x3.get("breaks_guard", false))
 	player.is_awakened = false
 	player.awakening_stage = 0
 
@@ -1111,9 +1111,9 @@ func _run_all() -> void:
 	var mp_tiered_ok := float(CharacterStyleData.get_accessory_config(CharacterStyleData.AccessoryId.OP_KAIDO).get("mp_cost", 0.0)) >= 32.0
 
 	_assert(
-		combo_no_steal and spd_jmp_ok and esper_x_chase_ok and zoro_ok and kaido_bible_ok and leesin_ok and yasuo_stacked and yasuo_q3_consumed and mp_tiered_ok,
+		combo_no_steal and spd_jmp_ok and esper_x_chase_ok and ronin_ok and drake_bible_ok and leesin_ok and yasuo_stacked and yasuo_q3_consumed and mp_tiered_ok,
 		"pickup_stats_and_bible_enhancements",
-		"pick=%s stat=%s esp=%s zoro=%s kai=%s ls=%s y=%s/%s mp=%s" % [str(combo_no_steal), str(spd_jmp_ok), str(esper_x_chase_ok), str(zoro_ok), str(kaido_bible_ok), str(leesin_ok), str(yasuo_stacked), str(yasuo_q3_consumed), str(mp_tiered_ok)]
+		"pick=%s stat=%s esp=%s zoro=%s kai=%s ls=%s y=%s/%s mp=%s" % [str(combo_no_steal), str(spd_jmp_ok), str(esper_x_chase_ok), str(ronin_ok), str(drake_bible_ok), str(leesin_ok), str(yasuo_stacked), str(yasuo_q3_consumed), str(mp_tiered_ok)]
 	)
 
 	# 47) Enhancement + PVE bonus vs PVP 1.0x Fair Play neutralization
@@ -1843,7 +1843,7 @@ func _run_all() -> void:
 	player.awakening_used_this_round = false
 	var first_awk_ok: bool = player.try_activate_awakening() and player.awakening_used_this_round
 	player._awakening_stage_lock = 0.0
-	var kaido_s2_chain_ok: bool = player.try_activate_awakening() and player.awakening_stage == 2
+	var drake_s2_chain_ok: bool = player.try_activate_awakening() and player.awakening_stage == 2
 	player._end_awakening()
 	player.awakening_gauge = 100.0
 	var second_awk_blocked: bool = not player.try_activate_awakening()
@@ -1851,11 +1851,11 @@ func _run_all() -> void:
 	player.awakening_gauge = 100.0
 	var reset_reallows_awk: bool = not player.awakening_used_this_round and player.try_activate_awakening()
 	_assert(
-		atk_no_awk_gain and unguard_gain_ok and guard_gain_ok and first_awk_ok and kaido_s2_chain_ok and second_awk_blocked and reset_reallows_awk,
+		atk_no_awk_gain and unguard_gain_ok and guard_gain_ok and first_awk_ok and drake_s2_chain_ok and second_awk_blocked and reset_reallows_awk,
 		"awakening_charges_only_on_hit_taken_and_once_per_round",
 		"no_atk=%s unguard=%.1f guard=%.1f 1st=%s s2=%s blk=%s rst=%s" % [
 			str(atk_no_awk_gain), enemy.awakening_gauge, 6.5 if guard_gain_ok else -1.0,
-			str(first_awk_ok), str(kaido_s2_chain_ok), str(second_awk_blocked), str(reset_reallows_awk)
+			str(first_awk_ok), str(drake_s2_chain_ok), str(second_awk_blocked), str(reset_reallows_awk)
 		]
 	)
 
@@ -2493,7 +2493,7 @@ func _run_all() -> void:
 		await _step(1)
 		if player.active_rubber_stretch_len > 1.2:
 			saw_luffy_stretch = true
-	var luffy_line_hit := (enemy.hp < 300.0 and saw_luffy_stretch)
+	var elastic_line_hit := (enemy.hp < 300.0 and saw_luffy_stretch)
 	# Sidestep > 55 deg off axis (-1.3 + 0.9, z=1.8 -> 63 deg, 2.0m close) -> Luffy narrow line misses!
 	player.reset_for_match(Vector3(-1.3, 0.05, 0.0), Vector3.RIGHT)
 	enemy.reset_for_match(Vector3(-0.4, 0.05, 1.8), Vector3.LEFT)
@@ -2501,11 +2501,11 @@ func _run_all() -> void:
 	await _step(3)
 	player.try_weak_attack()
 	await _step(22)
-	var luffy_sidestep_miss := is_equal_approx(enemy.hp, 300.0)
+	var elastic_sidestep_miss := is_equal_approx(enemy.hp, 300.0)
 	player.state = FighterBase.State.IDLE
 	player.try_strong_attack()
 	await _step(2)
-	var luffy_gear3_tele := player.active_gear3_inflate
+	var elastic_titan_tele := player.active_gear3_inflate
 
 	# (b) Lee Sin tight CQC miss @2.2m & Q1 mark -> Z+X recast Q2!
 	player.reset_for_match(Vector3(-1.1, 0.05, 0.0), Vector3.RIGHT)
@@ -2578,22 +2578,22 @@ func _run_all() -> void:
 	enemy.reset_for_match(Vector3(0.7, 0.05, 0.0), Vector3.LEFT)
 	player.equip_accessory(CharacterStyleData.AccessoryId.OP_KAIDO)
 	await _step(3)
-	var kaido_c2 := player._get_accessory_basic_move(player.style_cfg["c_combo"][1], "c", 1)
-	var kaido_c2_kneel := bool(kaido_c2.get("kneel_stagger", false)) and float(kaido_c2.get("hitstop_bonus", 0.0)) >= 0.02
+	var drake_c2 := player._get_accessory_basic_move(player.style_cfg["c_combo"][1], "c", 1)
+	var drake_c2_kneel := bool(drake_c2.get("kneel_stagger", false)) and float(drake_c2.get("hitstop_bonus", 0.0)) >= 0.02
 	enemy.hp = 300.0
 	player.try_strong_attack()
 	await _step(18)
-	var kaido_hitstop_ok := kaido_c2_kneel and (FighterBase.HITSTOP_HEAVY + float(kaido_c2.get("hitstop_bonus", 0.0)) >= 0.108)
+	var drake_hitstop_ok := drake_c2_kneel and (FighterBase.HITSTOP_HEAVY + float(drake_c2.get("hitstop_bonus", 0.0)) >= 0.108)
 
 	_assert(
-		luffy_line_hit and luffy_sidestep_miss and luffy_gear3_tele
+		elastic_line_hit and elastic_sidestep_miss and elastic_titan_tele
 		and leesin_tight_miss and ls_mark_ok and ls_zx_q2_ok
-		and zed_swap_ok and law_room_up and law_amputate_ok and law_shambles_ok and kaido_hitstop_ok,
+		and zed_swap_ok and law_room_up and law_amputate_ok and law_shambles_ok and drake_hitstop_ok,
 		"elite6_tight_reach_and_3d_gimmicks",
 		"luffy=%s/%s/%s ls=%s/%s/%s zed=%s law=%s/%s/%s kaido=%s" % [
-			str(luffy_line_hit), str(luffy_sidestep_miss), str(luffy_gear3_tele),
+			str(elastic_line_hit), str(elastic_sidestep_miss), str(elastic_titan_tele),
 			str(leesin_tight_miss), str(ls_mark_ok), str(ls_zx_q2_ok),
-			str(zed_swap_ok), str(law_room_up), str(law_amputate_ok), str(law_shambles_ok), str(kaido_hitstop_ok)
+			str(zed_swap_ok), str(law_room_up), str(law_amputate_ok), str(law_shambles_ok), str(drake_hitstop_ok)
 		]
 	)
 

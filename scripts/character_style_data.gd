@@ -928,7 +928,7 @@ static func get_awakening_info(acc_id: AccessoryId) -> Dictionary:
 		AccessoryId.RASENGAN_SCROLL:
 			return {"form": "kurama_9tails", "title": "구미 차크라 모드 각성!!", "color": Color(1.0, 0.56, 0.08)}
 		AccessoryId.OP_KAIDO:
-			return {"form": "kaido_dragon", "title": "1단계 각성 · 완전 청룡 용폼!!", "color": Color(0.12, 0.78, 0.92)}
+			return {"form": "drake_dragon", "title": "1단계 각성 · 완전 청룡 용폼!!", "color": Color(0.12, 0.78, 0.92)}
 		AccessoryId.RUBBER_FIST:
 			return {"form": "gear5_nika", "title": "기어 5 · 태양신 니카 각성!!", "color": Color(0.98, 0.99, 1.0)}
 		AccessoryId.NARUTO_ITACHI:

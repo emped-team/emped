@@ -548,7 +548,7 @@ static func customize_move(
 			if is_awakened and awakening_stage >= 2:
 				# Stage 2: Azure Dragon Hybrid (인수형 카이도)
 				mv["fx_color"] = Color(0.56, 0.30, 1.0)
-				mv["acc_vfx_tag"] = "kaido_hybrid_bagua"
+				mv["acc_vfx_tag"] = "drake_hybrid_strike"
 				_apply_slot_labels(
 					mv, slot_kind, step,
 					["뇌명 팔재계 연격 1타", "패왕색 2연타!", "인수형 뇌명 회전타!", "패왕색 분쇄격!", "뇌명 팔재계 피니시!"],
@@ -576,7 +576,7 @@ static func customize_move(
 			elif is_awakened:
 				# Stage 1: Full Azure Dragon (청룡 카이도)
 				mv["fx_color"] = Color(0.16, 0.90, 1.0)
-				mv["acc_vfx_tag"] = "kaido_dragon_claw"
+				mv["acc_vfx_tag"] = "drake_dragon_claw"
 				_apply_slot_labels(
 					mv, slot_kind, step,
 					["청룡 발톱 베기", "청룡 화염구 연사!", "청룡 쌍발톱 2연타!", "청룡 꼬리 강타!", "청룡 포효 파쇄!"],
@@ -608,7 +608,7 @@ static func customize_move(
 			else:
 				# Base Kaido: slow heavy 2-handed kanabo 3-hit focus + tight 2.15~2.35m reach + c2 kneel + 0.11s hitstop!
 				mv["fx_color"] = Color(0.62, 0.22, 0.96)
-				mv["acc_vfx_tag"] = "kaido_bagua"
+				mv["acc_vfx_tag"] = "drake_thunder_strike"
 				_apply_slot_labels(
 					mv, slot_kind, step,
 					["팔재계 철봉 1타", "팔재계 복부 강타!", "뇌명 내리찍기!", "패기 횡타 후리기!", "대위덕 팔재계 강타!"],
@@ -1024,7 +1024,7 @@ static func customize_move(
 		CSD.AccessoryId.WIND_KATANA:
 			if is_awakened:
 				mv["fx_color"] = Color(0.46, 0.18, 0.96)
-				mv["acc_vfx_tag"] = "zoro_ashura"
+				mv["acc_vfx_tag"] = "ronin_tempest"
 				_apply_slot_labels(
 					mv, slot_kind, step,
 					["아수라 9검 일섬", "아수라 귀기 2연참!", "아수라 9검 난무!", "아수라 마구섬!", "아수라 발검 망자희!"],
@@ -1051,7 +1051,7 @@ static func customize_move(
 					mv["breaks_guard"] = true
 			else:
 				mv["fx_color"] = Color(0.24, 0.95, 0.56)
-				mv["acc_vfx_tag"] = "zoro_triple"
+				mv["acc_vfx_tag"] = "ronin_triple"
 				_apply_slot_labels(
 					mv, slot_kind, step,
 					["삼도류 · 귀참 1타", "삼도류 · 쌍검 2연참!", "삼도류 · 호랑이 3검!", "삼도류 · 흑승 대용권!", "삼도류 · 일대삼천!"],
@@ -1526,7 +1526,7 @@ static func customize_move(
 					mv["bounce_vy"] = 8.4
 			else:
 				mv["fx_color"] = Color(1.0, 0.56, 0.14)
-				mv["acc_vfx_tag"] = "naruto_clone"
+				mv["acc_vfx_tag"] = "spiral_clone"
 				_apply_slot_labels(
 					mv, slot_kind, step,
 					["분신 체술 1타", "그림자 분신 협공!", "우즈마키 연탄!", "분신 연속 돌려차기!", "나선 충격 피니시!"],
@@ -1643,7 +1643,7 @@ static func customize_move(
 					mv["spawns_projectile"] = true
 			else:
 				mv["fx_color"] = Color(0.92, 0.14, 0.22)
-				mv["acc_vfx_tag"] = "itachi_crow"
+				mv["acc_vfx_tag"] = "raven_crow"
 				_apply_slot_labels(
 					mv, slot_kind, step,
 					["까마귀 분신 환술 1타", "까마귀 분신 2연격!", "수리검 환술 투척!", "만화경 교차 타격!", "환술 폭발 피니시!"],
@@ -1702,7 +1702,7 @@ static func customize_move(
 					mv["spawns_projectile"] = true
 			else:
 				mv["fx_color"] = Color(0.68, 0.36, 1.0)
-				mv["acc_vfx_tag"] = "pain_rod"
+				mv["acc_vfx_tag"] = "astra_rod"
 				_apply_slot_labels(
 					mv, slot_kind, step,
 					["흑봉 찌르기 1타", "흑봉 쌍연격!", "척력파 충격탄!", "윤회안 흑봉 난무!", "소신라천정 피니시!"],
@@ -1955,7 +1955,7 @@ static func spawn_basic_vfx(
 	var yaw: float = atan2(dir.x, dir.z)
 
 	match vtag:
-		"kaido_bagua":
+		"drake_thunder_strike":
 			VFX.spawn_slash_arc(vfx_parent, front, dir, Color(0.60, 0.18, 0.96), Vector3(2.65 * sc, 0.30, 1.15), 0.22, tilt)
 			if is_c2:
 				VFX.spawn_slash_arc(vfx_parent, front + Vector3(0.0, 0.16, 0.0), dir, Color(0.84, 0.42, 1.0), Vector3(2.40 * sc, 0.24, 1.02), 0.20, -tilt)
@@ -1968,7 +1968,7 @@ static func spawn_basic_vfx(
 			SFX.play(vfx_parent, "hit_heavy" if is_heavy else "dash", -9.0, 0.78 if is_heavy else 0.92)
 			return true
 
-		"kaido_dragon_claw":
+		"drake_dragon_claw":
 			VFX.spawn_melee_smear(vfx_parent, front, dir, Color(0.16, 0.90, 1.0), "dragon_claw", sc * 1.24)
 			if is_c2 or slot_kind == "air_c":
 				VFX.spawn_burst(vfx_parent, tip, Color(1.0, 0.42, 0.08), 0.34, 2.8 * sc, 0.22)
@@ -1979,7 +1979,7 @@ static func spawn_basic_vfx(
 			SFX.play(vfx_parent, "special" if is_heavy else "dash", -8.5, 0.84)
 			return true
 
-		"kaido_hybrid_bagua":
+		"drake_hybrid_strike":
 			VFX.spawn_slash_arc(vfx_parent, front, dir, Color(0.58, 0.28, 1.0), Vector3(2.85 * sc, 0.32, 1.22), 0.22, tilt)
 			VFX.spawn_lightning_bolt(vfx_parent, origin, tip + dir * (1.2 * sc), Color(0.24, 0.92, 1.0), 6, 0.22)
 			if is_c2 or is_c3 or is_heavy:
@@ -2151,7 +2151,7 @@ static func spawn_basic_vfx(
 			SFX.play(vfx_parent, "hit_heavy" if is_heavy else "dash", -9.5, 1.15)
 			return true
 
-		"zoro_triple":
+		"ronin_triple":
 			if is_c1:
 				VFX.spawn_slash_arc(vfx_parent, front, dir, Color(0.24, 0.95, 0.56), Vector3(2.25 * sc, 0.22, 0.96), 0.17, 12.0)
 			elif is_c2:
@@ -2168,7 +2168,7 @@ static func spawn_basic_vfx(
 			SFX.play(vfx_parent, "hit_heavy" if is_heavy else "dash", -10.5, 1.28)
 			return true
 
-		"zoro_ashura":
+		"ronin_tempest":
 			VFX.spawn_slash_arc(vfx_parent, front, dir, Color(0.46, 0.18, 0.96), Vector3(2.70 * sc, 0.28, 1.16), 0.21, tilt)
 			VFX.spawn_slash_arc(vfx_parent, front + Vector3(0.0, 0.18, 0.0), dir, Color(0.24, 0.96, 0.62), Vector3(2.50 * sc, 0.26, 1.06), 0.21, -tilt)
 			VFX.spawn_slash_arc(vfx_parent, front + Vector3(0.0, 0.34, 0.0), dir, Color(0.68, 0.32, 1.0), Vector3(2.35 * sc, 0.24, 1.00), 0.20, 0.0)
@@ -2325,7 +2325,7 @@ static func spawn_basic_vfx(
 			SFX.play(vfx_parent, "hit_heavy" if is_heavy else "dash", -9.0, 0.76)
 			return true
 
-		"naruto_clone":
+		"spiral_clone":
 			var n_dir: Vector3 = (dir * 0.48 + Vector3.UP).normalized() if is_launcher else dir
 			var n_side: Vector3 = dir.cross(Vector3.UP).normalized()
 			VFX.spawn_punch_thrust(vfx_parent, origin + dir * 0.25, n_dir, Color(1.0, 0.56, 0.14), 1.38 * sc, 0.20)
@@ -2371,7 +2371,7 @@ static func spawn_basic_vfx(
 			SFX.play(vfx_parent, "special", -9.5, 1.24)
 			return true
 
-		"itachi_crow":
+		"raven_crow":
 			VFX.spawn_slash_arc(vfx_parent, front, dir, Color(0.92, 0.14, 0.22), Vector3(2.30 * sc, 0.24, 1.00), 0.19, tilt)
 			VFX.spawn_crow_swarm(vfx_parent, ground_pos, dir, 5 if (is_heavy or is_c2 or is_c3) else 3, 0.26)
 			if is_c4 or is_heavy or is_launcher:
@@ -2391,7 +2391,7 @@ static func spawn_basic_vfx(
 			SFX.play(vfx_parent, "hit_heavy" if is_heavy else "special", -8.0, 0.78)
 			return true
 
-		"pain_rod":
+		"astra_rod":
 			VFX.spawn_punch_thrust(vfx_parent, origin + dir * 0.25, dir, Color(0.68, 0.36, 1.0), 1.44 * sc, 0.20)
 			if is_c2:
 				VFX.spawn_slash_arc(vfx_parent, front, dir, Color(0.76, 0.42, 1.0), Vector3(2.25 * sc, 0.22, 0.98), 0.18, -18.0)

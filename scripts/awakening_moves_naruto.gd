@@ -170,7 +170,7 @@ static func _build_naruto_moves() -> Dictionary:
 			7.4, 0.080, 0.22, 0.21, 12.5, 4.0, 0.66, 2.6, col_bijuudama,
 			{
 				"fx_color_secondary": Color(1.0, 0.82, 0.24),
-				"spawns_projectile": true, "proj_kind": PROJ_FIRE_BALL, "vfx_style": "naruto_bijuu", "hits": 3, "tail_heavy": false,
+				"spawns_projectile": true, "proj_kind": PROJ_FIRE_BALL, "vfx_style": "spiral_beast", "hits": 3, "tail_heavy": false,
 				"proj_count": 3, "proj_spread_deg": 11.0, "proj_speed": 31.0, "proj_homing": 4.0,
 				"opens_chase": true, "breaks_guard": false, "causes_knockdown": false,
 				"shape": "projectile", "vfx_element": "flame", "acc_vfx_tag": "kurama_flame_bijuudama",
@@ -200,7 +200,7 @@ static func _build_naruto_moves() -> Dictionary:
 			22.5, 0.145, 0.28, 0.32, 22.0, 8.6, 1.08, 5.0, col_bijuudama,
 			{
 				"fx_color_secondary": Color(1.0, 0.78, 0.22),
-				"spawns_projectile": true, "proj_kind": PROJ_FIRE_BALL, "vfx_style": "naruto_bijuu", "hits": 1,
+				"spawns_projectile": true, "proj_kind": PROJ_FIRE_BALL, "vfx_style": "spiral_beast", "hits": 1,
 				"proj_count": 1, "proj_speed": 26.0, "proj_homing": 3.5, "aoe_radius": 5.0,
 				"breaks_guard": true, "hyper_armor": true, "super_armor": true,
 				"causes_knockdown": true, "causes_bounce": true, "bounce_vy": 8.4,
@@ -232,7 +232,7 @@ static func _build_naruto_moves() -> Dictionary:
 			11.4, 0.088, 0.58, 0.30, 18.5, 7.2, 0.94, 4.6, col_wind,
 			{
 				"fx_color_secondary": Color(1.0, 0.78, 0.24),
-				"spawns_projectile": true, "proj_kind": PROJ_SHURIKEN, "vfx_style": "naruto_rasenshuriken", "hits": 1,
+				"spawns_projectile": true, "proj_kind": PROJ_SHURIKEN, "vfx_style": "spiral_shuriken", "hits": 1,
 				"proj_count": 1, "proj_speed": 25.0, "proj_homing": 4.0, "aoe_radius": 4.6,
 				"breaks_guard": true, "causes_knockdown": true,
 				"causes_bounce": true, "bounce_vy": 8.4,
@@ -345,7 +345,7 @@ static func _build_itachi_moves() -> Dictionary:
 			7.8, 0.085, 0.22, 0.22, 13.0, 3.8, 0.66, 2.8, col_susanoo,
 			{
 				"fx_color_secondary": Color(1.0, 0.86, 0.34),
-				"spawns_projectile": true, "proj_kind": PROJ_SHURIKEN, "vfx_style": "itachi_yasaka", "hits": 3, "tail_heavy": false,
+				"spawns_projectile": true, "proj_kind": PROJ_SHURIKEN, "vfx_style": "raven_magatama", "hits": 3, "tail_heavy": false,
 				"proj_count": 3, "proj_spread_deg": 14.0, "proj_speed": 29.0, "proj_homing": 3.5,
 				"opens_chase": false, "breaks_guard": false, "causes_knockdown": false,
 				"shape": "projectile", "vfx_element": "flame", "acc_vfx_tag": "susanoo_yasaka_flame",
@@ -433,7 +433,7 @@ static func _build_pain_moves() -> Dictionary:
 			8.0, 0.090, 0.22, 0.23, 14.5, 4.4, 0.70, 3.2, col_rinnegan,
 			{
 				"fx_color_secondary": Color(1.0, 0.56, 0.20),
-				"spawns_projectile": true, "proj_kind": PROJ_ESPER_WAVE, "vfx_style": "pain_gravity", "hits": 3, "tail_heavy": false,
+				"spawns_projectile": true, "proj_kind": PROJ_ESPER_WAVE, "vfx_style": "astra_gravity", "hits": 3, "tail_heavy": false,
 				"proj_count": 3, "proj_spread_deg": 15.0, "proj_speed": 27.0, "proj_homing": 3.0,
 				"aoe_radius": 3.2,
 				"opens_chase": true, "breaks_guard": false, "causes_knockdown": false,

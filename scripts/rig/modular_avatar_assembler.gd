@@ -362,7 +362,20 @@ static var _jbip_to_def_cache: Dictionary = {}
 static var _mixamo_to_def_cache: Dictionary = {}
 static var _socket_calibration_cache: Dictionary = {}
 static var _shared_fighter_libs_by_gender: Dictionary = {}
+static var _shared_fighter_partial_libs: Dictionary = {}
+static var _shared_anim_tres_cache: Dictionary = {}
 static var _shared_glb_packed_cache: Dictionary = {}
+static var _fully_warmed_bodies: Dictionary = {}
+
+const FIGHTER_ANIM_LIB_KEYS: PackedStringArray = [
+	"",
+	"ual2",
+	"mixamo",
+	"mixamo_capoeira",
+	"mixamo_action_adventure",
+	"cmu",
+	"ext",
+]
 
 
 func get_skeleton() -> Skeleton3D:
@@ -1383,19 +1396,19 @@ func _instantiate_from_glb_or_scene(path: String) -> Node3D:
 	return _instantiate_cached_glb_or_scene(path)
 
 
-static func _instantiate_cached_glb_or_scene(path: String) -> Node3D:
+static func _ensure_cached_glb_packed(path: String) -> PackedScene:
 	if path.is_empty():
 		return null
 	if _shared_glb_packed_cache.has(path):
 		var cached_ps := _shared_glb_packed_cache[path] as PackedScene
 		if cached_ps != null:
-			return cached_ps.instantiate() as Node3D
+			return cached_ps
 
 	if path.begins_with("res://") and ResourceLoader.exists(path):
 		var res := ResourceLoader.load(path)
 		if res is PackedScene:
 			_shared_glb_packed_cache[path] = res
-			return (res as PackedScene).instantiate() as Node3D
+			return res as PackedScene
 
 	var abs_path := ProjectSettings.globalize_path(path) if path.begins_with("res://") else path
 	if not FileAccess.file_exists(abs_path):
@@ -1408,11 +1421,159 @@ static func _instantiate_cached_glb_or_scene(path: String) -> Node3D:
 		push_error("ModularAvatarAssembler: GLTFDocument failed (%d) for '%s'" % [err, abs_path])
 		return null
 	var scene_root := doc.generate_scene(state) as Node3D
-	if scene_root != null:
-		var ps := PackedScene.new()
-		if ps.pack(scene_root) == OK:
-			_shared_glb_packed_cache[path] = ps
-	return scene_root
+	if scene_root == null:
+		return null
+	var ps := PackedScene.new()
+	var pack_err := ps.pack(scene_root)
+	scene_root.free()
+	if pack_err == OK:
+		_shared_glb_packed_cache[path] = ps
+		return ps
+	return null
+
+
+static func _instantiate_cached_glb_or_scene(path: String) -> Node3D:
+	var ps := _ensure_cached_glb_packed(path)
+	if ps != null:
+		return ps.instantiate() as Node3D
+	if path.is_empty():
+		return null
+	var abs_path := ProjectSettings.globalize_path(path) if path.begins_with("res://") else path
+	if not FileAccess.file_exists(abs_path):
+		return null
+	var doc := GLTFDocument.new()
+	var state := GLTFState.new()
+	if doc.append_from_file(abs_path, state) != OK:
+		return null
+	return doc.generate_scene(state) as Node3D
+
+
+static func _resolve_prewarm_body_id(body_id: String) -> String:
+	if MODULAR_V2_BODIES.has(body_id):
+		return body_id
+	match body_id:
+		"body_agile":
+			return "body_female_agile"
+		"body_heavy":
+			return "body_male_heavy"
+		"body_balanced":
+			return "body_male_balanced"
+	return ""
+
+
+static func _default_head_and_wig_paths_for_body(v2_body_id: String) -> PackedStringArray:
+	var out: PackedStringArray = []
+	var is_female := v2_body_id.contains("_female_")
+	var is_male_heavy := v2_body_id == "body_male_heavy"
+	var head_id := "head_female_01_standard" if is_female else ("head_male_03_broad" if is_male_heavy else "head_male_01_standard")
+	var wig_id := "wig_02_bob_cut" if is_female else ("wig_07_undercut_slick" if is_male_heavy else "wig_01_spiky_short")
+	if MODULAR_V2_HEADS.has(head_id):
+		out.append(String(MODULAR_V2_HEADS[head_id]))
+	if MODULAR_V2_WIGS.has(wig_id):
+		out.append(String(MODULAR_V2_WIGS[wig_id]))
+	return out
+
+
+static func _remap_skeleton_bone_names_static(skel: Skeleton3D) -> void:
+	if skel == null:
+		return
+	for def_b in DEF_TO_JBIP_MAP.keys():
+		var jbip_b: String = DEF_TO_JBIP_MAP[def_b]
+		var bi := skel.find_bone(jbip_b)
+		if bi < 0 and DEF_TO_MIXAMO_MAP.has(def_b):
+			var mx_b: String = DEF_TO_MIXAMO_MAP[def_b]
+			bi = skel.find_bone(mx_b)
+			if bi < 0:
+				bi = skel.find_bone(mx_b.replace("mixamorig_", "mixamorig:"))
+		if bi >= 0:
+			skel.set_bone_name(bi, def_b)
+
+
+static func is_body_fully_prewarmed(body_id: String) -> bool:
+	var v2_id := _resolve_prewarm_body_id(body_id)
+	if v2_id.is_empty():
+		return false
+	var glb_path := String(MODULAR_V2_BODIES.get(v2_id, ""))
+	if glb_path.is_empty() or not _shared_glb_packed_cache.has(glb_path):
+		return false
+	return _fully_warmed_bodies.has(v2_id)
+
+
+static func prewarm_body_glb(body_id: String, warm_animations: bool = true) -> bool:
+	var v2_id := _resolve_prewarm_body_id(body_id)
+	var glb_path := String(MODULAR_V2_BODIES.get(v2_id, "")) if not v2_id.is_empty() else (body_id if body_id.begins_with("res://") else "")
+	if glb_path.is_empty() or not _asset_exists(glb_path):
+		return false
+	var ps := _ensure_cached_glb_packed(glb_path)
+	if ps == null:
+		return false
+	if not v2_id.is_empty():
+		for aux_path in _default_head_and_wig_paths_for_body(v2_id):
+			if _asset_exists(aux_path):
+				_ensure_cached_glb_packed(aux_path)
+	if warm_animations and not v2_id.is_empty() and not _fully_warmed_bodies.has(v2_id):
+		var temp_root := ps.instantiate() as Node3D
+		if temp_root != null:
+			var temp_skel := _find_first_skeleton_static(temp_root)
+			if temp_skel != null:
+				_remap_skeleton_bone_names_static(temp_skel)
+				var skel_rel_path := String(temp_root.get_path_to(temp_skel))
+				var cache_key := "%s|%s" % [v2_id, skel_rel_path]
+				if not _shared_fighter_libs_by_gender.has(cache_key):
+					var partial: Dictionary = _shared_fighter_partial_libs.get(cache_key, {}) as Dictionary
+					for lib_key in FIGHTER_ANIM_LIB_KEYS:
+						if not partial.has(lib_key):
+							partial[lib_key] = _build_single_fighter_anim_lib(lib_key, temp_skel, skel_rel_path)
+					partial["kk"] = AnimationLibrary.new()
+					_shared_fighter_libs_by_gender[cache_key] = partial
+					_shared_fighter_partial_libs.erase(cache_key)
+				_fully_warmed_bodies[v2_id] = true
+			temp_root.free()
+	return true
+
+
+static func prewarm_body_anim_lib_step(body_id: String, lib_key: String) -> bool:
+	var v2_id := _resolve_prewarm_body_id(body_id)
+	if v2_id.is_empty():
+		return false
+	if _fully_warmed_bodies.has(v2_id):
+		return true
+	var glb_path := String(MODULAR_V2_BODIES.get(v2_id, ""))
+	if glb_path.is_empty() or not _asset_exists(glb_path):
+		return false
+	var ps := _ensure_cached_glb_packed(glb_path)
+	if ps == null:
+		return false
+	var temp_root := ps.instantiate() as Node3D
+	if temp_root == null:
+		return false
+	var temp_skel := _find_first_skeleton_static(temp_root)
+	if temp_skel == null:
+		temp_root.free()
+		return false
+	var skel_rel_path := String(temp_root.get_path_to(temp_skel))
+	var cache_key := "%s|%s" % [v2_id, skel_rel_path]
+	if _shared_fighter_libs_by_gender.has(cache_key):
+		_fully_warmed_bodies[v2_id] = true
+		temp_root.free()
+		return true
+	var partial: Dictionary = _shared_fighter_partial_libs.get(cache_key, {}) as Dictionary
+	if not partial.has(lib_key):
+		_remap_skeleton_bone_names_static(temp_skel)
+		partial[lib_key] = _build_single_fighter_anim_lib(lib_key, temp_skel, skel_rel_path)
+		_shared_fighter_partial_libs[cache_key] = partial
+	var all_done := true
+	for k in FIGHTER_ANIM_LIB_KEYS:
+		if not partial.has(k):
+			all_done = false
+			break
+	if all_done:
+		partial["kk"] = AnimationLibrary.new()
+		_shared_fighter_libs_by_gender[cache_key] = partial
+		_shared_fighter_partial_libs.erase(cache_key)
+		_fully_warmed_bodies[v2_id] = true
+	temp_root.free()
+	return true
 
 
 func _find_first_skeleton(node: Node) -> Skeleton3D:
@@ -2091,6 +2252,26 @@ func set_hit_flash_amount(amount: float) -> void:
 			m.set_shader_parameter("flash_amount", clamped_amt)
 
 
+static func _build_single_fighter_anim_lib(lib_key: String, tgt_skel: Skeleton3D, skel_rel_path: String) -> AnimationLibrary:
+	match lib_key:
+		"":
+			return _retarget_glb_to_library(BASE_FIGHTER_GLB_PATH, tgt_skel, skel_rel_path, BASE_LOCOMOTION_CLIPS, BASE_LOOPING_CLIPS)
+		"ual2":
+			return _retarget_glb_to_library(UAL2_COMBAT_GLB_PATH, tgt_skel, skel_rel_path, UAL2_ESSENTIAL_CLIPS, UAL2_LOOPING_CLIPS)
+		"mixamo":
+			return _retarget_glb_to_library(MIXAMO_CORE_COMBAT_GLB, tgt_skel, skel_rel_path, PackedStringArray(), MIXAMO_CORE_LOOP_CLIPS)
+		"mixamo_capoeira":
+			return _retarget_glb_to_library(MIXAMO_CAPOEIRA_GLB, tgt_skel, skel_rel_path, PackedStringArray(), CAPOEIRA_LOOP_CLIPS)
+		"mixamo_action_adventure":
+			return _retarget_glb_to_library(MIXAMO_ACTION_ADVENTURE_GLB, tgt_skel, skel_rel_path, PackedStringArray(), ACTION_ADVENTURE_LOOP_CLIPS)
+		"cmu":
+			return _retarget_tres_to_library(CMU_MARTIAL_TRES, tgt_skel, skel_rel_path, PackedStringArray(), PackedStringArray(), 20.0)
+		"ext":
+			return _retarget_tres_to_library(EXTERNAL_CC0_COMBAT_TRES, tgt_skel, skel_rel_path, PackedStringArray(), EXTERNAL_CC0_LOOP_CLIPS, 20.0)
+		_:
+			return AnimationLibrary.new()
+
+
 func _mount_fighter_rig_animation_libraries(gender_key: String) -> void:
 	if _skeleton == null or _mannequin_root == null:
 		return
@@ -2101,17 +2282,16 @@ func _mount_fighter_rig_animation_libraries(gender_key: String) -> void:
 	if _shared_fighter_libs_by_gender.has(cache_key):
 		lib_bundle = _shared_fighter_libs_by_gender[cache_key] as Dictionary
 	else:
-		lib_bundle = {
-			"": _retarget_glb_to_library(BASE_FIGHTER_GLB_PATH, _skeleton, skel_rel_path, BASE_LOCOMOTION_CLIPS, BASE_LOOPING_CLIPS),
-			"ual2": _retarget_glb_to_library(UAL2_COMBAT_GLB_PATH, _skeleton, skel_rel_path, UAL2_ESSENTIAL_CLIPS, UAL2_LOOPING_CLIPS),
-			"mixamo": _retarget_glb_to_library(MIXAMO_CORE_COMBAT_GLB, _skeleton, skel_rel_path, PackedStringArray(), MIXAMO_CORE_LOOP_CLIPS),
-			"mixamo_capoeira": _retarget_glb_to_library(MIXAMO_CAPOEIRA_GLB, _skeleton, skel_rel_path, PackedStringArray(), CAPOEIRA_LOOP_CLIPS),
-			"mixamo_action_adventure": _retarget_glb_to_library(MIXAMO_ACTION_ADVENTURE_GLB, _skeleton, skel_rel_path, PackedStringArray(), ACTION_ADVENTURE_LOOP_CLIPS),
-			"cmu": _retarget_tres_to_library(CMU_MARTIAL_TRES, _skeleton, skel_rel_path, PackedStringArray(), PackedStringArray(), 20.0),
-			"ext": _retarget_tres_to_library(EXTERNAL_CC0_COMBAT_TRES, _skeleton, skel_rel_path, PackedStringArray(), EXTERNAL_CC0_LOOP_CLIPS, 20.0),
-			"kk": AnimationLibrary.new(),
-		}
+		lib_bundle = _shared_fighter_partial_libs.get(cache_key, {}) as Dictionary
+		for lib_key in FIGHTER_ANIM_LIB_KEYS:
+			if not lib_bundle.has(lib_key):
+				lib_bundle[lib_key] = _build_single_fighter_anim_lib(lib_key, _skeleton, skel_rel_path)
+		if not lib_bundle.has("kk"):
+			lib_bundle["kk"] = AnimationLibrary.new()
 		_shared_fighter_libs_by_gender[cache_key] = lib_bundle
+		_shared_fighter_partial_libs.erase(cache_key)
+	if MODULAR_V2_BODIES.has(gender_key):
+		_fully_warmed_bodies[gender_key] = true
 
 	for lib_name_v in lib_bundle.keys():
 		var lname := String(lib_name_v)
@@ -2134,7 +2314,11 @@ static func _retarget_tres_to_library(
 	var out_lib := AnimationLibrary.new()
 	if tgt_skel == null or not _asset_exists(tres_path) or not _asset_exists(BASE_FIGHTER_GLB_PATH):
 		return out_lib
-	var src_lib: AnimationLibrary = ResourceLoader.load(tres_path) as AnimationLibrary
+	var src_lib: AnimationLibrary = _shared_anim_tres_cache.get(tres_path, null) as AnimationLibrary
+	if src_lib == null:
+		src_lib = ResourceLoader.load(tres_path) as AnimationLibrary
+		if src_lib != null:
+			_shared_anim_tres_cache[tres_path] = src_lib
 	if src_lib == null:
 		return out_lib
 	var base_root := _instantiate_cached_glb_or_scene(BASE_FIGHTER_GLB_PATH)
@@ -2206,8 +2390,17 @@ static func _retarget_anim_dict_to_library(
 	if src_skel == null or tgt_skel == null or src_anims.is_empty():
 		return out_lib
 	var fps_use := clampf(sample_fps, 15.0, 60.0)
+	var src_count := src_skel.get_bone_count()
+	var tgt_count := tgt_skel.get_bone_count()
 
-	var tgt_to_src: Dictionary = {}
+	var tgt_to_src_arr := PackedInt32Array()
+	tgt_to_src_arr.resize(tgt_count)
+	tgt_to_src_arr.fill(-1)
+	var needed_src_mask := PackedByteArray()
+	needed_src_mask.resize(src_count)
+	var needed_tgt_mask := PackedByteArray()
+	needed_tgt_mask.resize(tgt_count)
+
 	for def_b in DEF_TO_JBIP_MAP.keys():
 		var jbip_b: String = DEF_TO_JBIP_MAP[def_b]
 		var s_idx := src_skel.find_bone(def_b)
@@ -2220,36 +2413,15 @@ static func _retarget_anim_dict_to_library(
 			if t_idx < 0:
 				t_idx = tgt_skel.find_bone(mx_b.replace("mixamorig_", "mixamorig:"))
 		if s_idx >= 0 and t_idx >= 0:
-			tgt_to_src[t_idx] = s_idx
-
-	var topo_src_indices: Array[int] = []
-	for s_bi in range(src_skel.get_bone_count()):
-		topo_src_indices.append(s_bi)
-	topo_src_indices.sort_custom(func(a: int, b: int) -> bool:
-		return _get_bone_depth_static(src_skel, a) < _get_bone_depth_static(src_skel, b)
-	)
-
-	var topo_tgt_indices: Array[int] = []
-	for t_bi in range(tgt_skel.get_bone_count()):
-		topo_tgt_indices.append(t_bi)
-	topo_tgt_indices.sort_custom(func(a: int, b: int) -> bool:
-		return _get_bone_depth_static(tgt_skel, a) < _get_bone_depth_static(tgt_skel, b)
-	)
-
-	var src_local_rest_xf: Array[Transform3D] = []
-	src_local_rest_xf.resize(src_skel.get_bone_count())
-	var src_global_rest_q_inv: Dictionary = {}
-	for s_bi in range(src_skel.get_bone_count()):
-		src_local_rest_xf[s_bi] = src_skel.get_bone_rest(s_bi)
-		src_global_rest_q_inv[s_bi] = src_skel.get_bone_global_rest(s_bi).basis.get_rotation_quaternion().inverse()
-
-	var tgt_global_rest_q: Array[Quaternion] = []
-	var tgt_local_rest_q: Array[Quaternion] = []
-	tgt_global_rest_q.resize(tgt_skel.get_bone_count())
-	tgt_local_rest_q.resize(tgt_skel.get_bone_count())
-	for t_bi in range(tgt_skel.get_bone_count()):
-		tgt_global_rest_q[t_bi] = tgt_skel.get_bone_global_rest(t_bi).basis.get_rotation_quaternion()
-		tgt_local_rest_q[t_bi] = tgt_skel.get_bone_rest(t_bi).basis.get_rotation_quaternion()
+			tgt_to_src_arr[t_idx] = s_idx
+			var cs := s_idx
+			while cs >= 0 and needed_src_mask[cs] == 0:
+				needed_src_mask[cs] = 1
+				cs = src_skel.get_bone_parent(cs)
+			var ct := t_idx
+			while ct >= 0 and needed_tgt_mask[ct] == 0:
+				needed_tgt_mask[ct] = 1
+				ct = tgt_skel.get_bone_parent(ct)
 
 	var s_hips := src_skel.find_bone("DEF-hips")
 	var t_hips := -1
@@ -2259,11 +2431,38 @@ static func _retarget_anim_dict_to_library(
 			t_hips = hi
 			break
 
-	var s_hips_rest_y := src_skel.get_bone_global_rest(s_hips).origin.y if s_hips >= 0 else 0.917
-	var t_hips_global_rest := tgt_skel.get_bone_global_rest(t_hips) if t_hips >= 0 else Transform3D.IDENTITY
-	var t_hips_parent := tgt_skel.get_bone_parent(t_hips) if t_hips >= 0 else -1
-	var t_hips_parent_global_inv := tgt_skel.get_bone_global_rest(t_hips_parent).affine_inverse() if t_hips_parent >= 0 else Transform3D.IDENTITY
-	var hips_scale_y := t_hips_global_rest.origin.y / maxf(s_hips_rest_y, 0.25)
+	var src_hips_chain := PackedInt32Array()
+	if s_hips >= 0:
+		var h_anc: Array[int] = []
+		var ch := s_hips
+		while ch >= 0:
+			needed_src_mask[ch] = 1
+			h_anc.append(ch)
+			ch = src_skel.get_bone_parent(ch)
+		h_anc.reverse()
+		src_hips_chain = PackedInt32Array(h_anc)
+
+	var src_parents := PackedInt32Array()
+	src_parents.resize(src_count)
+	var src_local_rest_q: Array[Quaternion] = []
+	src_local_rest_q.resize(src_count)
+	var src_local_rest_pos := PackedVector3Array()
+	src_local_rest_pos.resize(src_count)
+	var src_global_rest_q_inv: Array[Quaternion] = []
+	src_global_rest_q_inv.resize(src_count)
+	var topo_src_list: Array[int] = []
+	for s_bi in range(src_count):
+		src_parents[s_bi] = src_skel.get_bone_parent(s_bi)
+		var r_xf := src_skel.get_bone_rest(s_bi)
+		src_local_rest_q[s_bi] = r_xf.basis.get_rotation_quaternion()
+		src_local_rest_pos[s_bi] = r_xf.origin
+		src_global_rest_q_inv[s_bi] = src_skel.get_bone_global_rest(s_bi).basis.get_rotation_quaternion().inverse()
+		if needed_src_mask[s_bi] != 0:
+			topo_src_list.append(s_bi)
+	topo_src_list.sort_custom(func(a: int, b: int) -> bool:
+		return _get_bone_depth_static(src_skel, a) < _get_bone_depth_static(src_skel, b)
+	)
+	var topo_src_indices := PackedInt32Array(topo_src_list)
 
 	var fwd_z := -1.0
 	for lc in LEFT_UPPER_ARM_CANDIDATES:
@@ -2272,14 +2471,57 @@ static func _retarget_anim_dict_to_library(
 			var lx := tgt_skel.get_bone_global_rest(li).origin.x
 			fwd_z = 1.0 if lx > 0.01 else -1.0
 			break
-	var flip_q := Quaternion(Vector3.UP, PI) if fwd_z < 0.0 else Quaternion.IDENTITY
+	var need_flip := fwd_z < 0.0
+	var flip_q := Quaternion(Vector3.UP, PI) if need_flip else Quaternion.IDENTITY
 	var flip_q_inv := flip_q.inverse()
 
+	var tgt_parents := PackedInt32Array()
+	tgt_parents.resize(tgt_count)
+	var tgt_local_rest_q: Array[Quaternion] = []
+	tgt_local_rest_q.resize(tgt_count)
+	var tgt_retarget_rhs: Array[Quaternion] = []
+	tgt_retarget_rhs.resize(tgt_count)
+	var tgt_track_paths: Array[NodePath] = []
+	tgt_track_paths.resize(tgt_count)
+	var topo_tgt_list: Array[int] = []
+	for t_bi in range(tgt_count):
+		tgt_parents[t_bi] = tgt_skel.get_bone_parent(t_bi)
+		tgt_local_rest_q[t_bi] = tgt_skel.get_bone_rest(t_bi).basis.get_rotation_quaternion()
+		var s_mapped := tgt_to_src_arr[t_bi]
+		if s_mapped >= 0:
+			var tgt_g_q := tgt_skel.get_bone_global_rest(t_bi).basis.get_rotation_quaternion()
+			if need_flip:
+				tgt_retarget_rhs[t_bi] = src_global_rest_q_inv[s_mapped] * flip_q_inv * tgt_g_q
+			else:
+				tgt_retarget_rhs[t_bi] = src_global_rest_q_inv[s_mapped] * tgt_g_q
+			tgt_track_paths[t_bi] = NodePath("%s:%s" % [skel_rel_path, tgt_skel.get_bone_name(t_bi)])
+		if needed_tgt_mask[t_bi] != 0:
+			topo_tgt_list.append(t_bi)
+	topo_tgt_list.sort_custom(func(a: int, b: int) -> bool:
+		return _get_bone_depth_static(tgt_skel, a) < _get_bone_depth_static(tgt_skel, b)
+	)
+	var topo_tgt_indices := PackedInt32Array(topo_tgt_list)
+
+	var s_hips_rest_y := src_skel.get_bone_global_rest(s_hips).origin.y if s_hips >= 0 else 0.917
+	var t_hips_global_rest := tgt_skel.get_bone_global_rest(t_hips) if t_hips >= 0 else Transform3D.IDENTITY
+	var t_hips_parent := tgt_skel.get_bone_parent(t_hips) if t_hips >= 0 else -1
+	var t_hips_parent_global_inv := tgt_skel.get_bone_global_rest(t_hips_parent).affine_inverse() if t_hips_parent >= 0 else Transform3D.IDENTITY
+	var hips_scale_y := t_hips_global_rest.origin.y / maxf(s_hips_rest_y, 0.25)
+	var t_hips_path := NodePath("%s:%s" % [skel_rel_path, tgt_skel.get_bone_name(t_hips)]) if t_hips >= 0 else NodePath()
+
 	var use_filter := not filter_clips.is_empty()
-	var src_posed_xf: Array[Transform3D] = []
-	src_posed_xf.resize(src_skel.get_bone_count())
+	var src_posed_q: Array[Quaternion] = []
+	src_posed_q.resize(src_count)
 	var tgt_posed_q: Array[Quaternion] = []
-	tgt_posed_q.resize(tgt_skel.get_bone_count())
+	tgt_posed_q.resize(tgt_count)
+	var src_rot_track_arr := PackedInt32Array()
+	src_rot_track_arr.resize(src_count)
+	var src_pos_track_arr := PackedInt32Array()
+	src_pos_track_arr.resize(src_count)
+	var track_rot_arr := PackedInt32Array()
+	track_rot_arr.resize(tgt_count)
+	var prev_q_arr: Array[Quaternion] = []
+	prev_q_arr.resize(tgt_count)
 
 	for aname_v in src_anims.keys():
 		var aname := String(aname_v)
@@ -2291,8 +2533,8 @@ static func _retarget_anim_dict_to_library(
 		if s_anim == null or s_anim.length <= 0.01:
 			continue
 
-		var src_rot_tracks: Dictionary = {}
-		var src_pos_tracks: Dictionary = {}
+		src_rot_track_arr.fill(-1)
+		src_pos_track_arr.fill(-1)
 		for ti in range(s_anim.get_track_count()):
 			var tp_str := String(s_anim.track_get_path(ti))
 			var c_pos := tp_str.find(":")
@@ -2304,67 +2546,66 @@ static func _retarget_anim_dict_to_library(
 				continue
 			var tt := s_anim.track_get_type(ti)
 			if tt == Animation.TYPE_ROTATION_3D:
-				src_rot_tracks[s_bi] = ti
+				src_rot_track_arr[s_bi] = ti
 			elif tt == Animation.TYPE_POSITION_3D:
-				src_pos_tracks[s_bi] = ti
+				src_pos_track_arr[s_bi] = ti
 
 		var new_anim := Animation.new()
 		new_anim.length = s_anim.length
 		new_anim.loop_mode = Animation.LOOP_LINEAR if loop_clips.has(aname) else s_anim.loop_mode
 		new_anim.step = 1.0 / fps_use
 
-		var track_map_rot: Dictionary = {}
+		track_rot_arr.fill(-1)
 		for t_idx in topo_tgt_indices:
-			if not tgt_to_src.has(t_idx):
+			if tgt_to_src_arr[t_idx] < 0:
 				continue
 			var tr := new_anim.add_track(Animation.TYPE_ROTATION_3D)
-			new_anim.track_set_path(tr, NodePath("%s:%s" % [skel_rel_path, tgt_skel.get_bone_name(t_idx)]))
-			track_map_rot[t_idx] = tr
+			new_anim.track_set_path(tr, tgt_track_paths[t_idx])
+			track_rot_arr[t_idx] = tr
 
 		var hips_pos_track := -1
 		if t_hips >= 0 and s_hips >= 0:
 			hips_pos_track = new_anim.add_track(Animation.TYPE_POSITION_3D)
-			new_anim.track_set_path(hips_pos_track, NodePath("%s:%s" % [skel_rel_path, tgt_skel.get_bone_name(t_hips)]))
+			new_anim.track_set_path(hips_pos_track, t_hips_path)
 
 		var n_steps := maxi(2, int(round(s_anim.length * fps_use)) + 1)
-		var prev_q_by_bone: Dictionary = {}
 
 		for si in range(n_steps):
 			var t_sec := minf(float(si) / fps_use, s_anim.length)
 
-			# 1. Pure-math forward kinematics on source skeleton (works 100% off-tree)
+			# 1. Pure-math quaternion forward kinematics on needed source bones (works 100% off-tree)
 			for s_bi in topo_src_indices:
-				var sp := src_skel.get_bone_parent(s_bi)
-				var r_xf := src_local_rest_xf[s_bi]
-				var l_rot: Quaternion = s_anim.rotation_track_interpolate(int(src_rot_tracks[s_bi]), t_sec) if src_rot_tracks.has(s_bi) else r_xf.basis.get_rotation_quaternion()
-				var l_pos: Vector3 = s_anim.position_track_interpolate(int(src_pos_tracks[s_bi]), t_sec) if src_pos_tracks.has(s_bi) else r_xf.origin
-				var local_xf := Transform3D(Basis(l_rot), l_pos)
-				src_posed_xf[s_bi] = (src_posed_xf[sp] * local_xf) if sp >= 0 else local_xf
+				var sp := src_parents[s_bi]
+				var rt := src_rot_track_arr[s_bi]
+				var l_rot: Quaternion = s_anim.rotation_track_interpolate(rt, t_sec) if rt >= 0 else src_local_rest_q[s_bi]
+				src_posed_q[s_bi] = (src_posed_q[sp] * l_rot) if sp >= 0 else l_rot
 
 			# 2. Global delta rotation retarget onto target skeleton rest poses
 			for t_idx in topo_tgt_indices:
-				var p_idx := tgt_skel.get_bone_parent(t_idx)
+				var p_idx := tgt_parents[t_idx]
 				var p_global_q: Quaternion = tgt_posed_q[p_idx] if p_idx >= 0 else Quaternion.IDENTITY
-				if tgt_to_src.has(t_idx):
-					var s_idx: int = tgt_to_src[t_idx]
-					var s_cur_q := src_posed_xf[s_idx].basis.get_rotation_quaternion()
-					var delta_q: Quaternion = s_cur_q * (src_global_rest_q_inv[s_idx] as Quaternion)
-					if fwd_z < 0.0:
-						delta_q = flip_q * delta_q * flip_q_inv
-					var desired_g_q: Quaternion = (delta_q * tgt_global_rest_q[t_idx]).normalized()
+				var s_idx := tgt_to_src_arr[t_idx]
+				if s_idx >= 0:
+					var s_cur_q := src_posed_q[s_idx]
+					var desired_g_q: Quaternion = ((flip_q * s_cur_q) * tgt_retarget_rhs[t_idx]).normalized() if need_flip else (s_cur_q * tgt_retarget_rhs[t_idx]).normalized()
 					var local_pose_q: Quaternion = (p_global_q.inverse() * desired_g_q).normalized()
-					if prev_q_by_bone.has(t_idx) and (prev_q_by_bone[t_idx] as Quaternion).dot(local_pose_q) < 0.0:
+					if si > 0 and prev_q_arr[t_idx].dot(local_pose_q) < 0.0:
 						local_pose_q = -local_pose_q
-					prev_q_by_bone[t_idx] = local_pose_q
-					new_anim.rotation_track_insert_key(int(track_map_rot[t_idx]), t_sec, local_pose_q)
+					prev_q_arr[t_idx] = local_pose_q
+					new_anim.rotation_track_insert_key(track_rot_arr[t_idx], t_sec, local_pose_q)
 					tgt_posed_q[t_idx] = desired_g_q
 				else:
 					tgt_posed_q[t_idx] = (p_global_q * tgt_local_rest_q[t_idx]).normalized()
 
 			# 3. Hips vertical bounce retarget (XZ drift stripped cleanly)
 			if hips_pos_track >= 0:
-				var s_hy := src_posed_xf[s_hips].origin.y
-				var dy := (s_hy - s_hips_rest_y) * hips_scale_y
+				var cur_pos := Vector3.ZERO
+				for h_bi in src_hips_chain:
+					var hp := src_parents[h_bi]
+					var pt := src_pos_track_arr[h_bi]
+					var lp: Vector3 = s_anim.position_track_interpolate(pt, t_sec) if pt >= 0 else src_local_rest_pos[h_bi]
+					cur_pos = (cur_pos + src_posed_q[hp] * lp) if hp >= 0 else lp
+				var dy := (cur_pos.y - s_hips_rest_y) * hips_scale_y
 				var desired_g_origin := Vector3(
 					t_hips_global_rest.origin.x,
 					maxf(0.12, t_hips_global_rest.origin.y + dy),

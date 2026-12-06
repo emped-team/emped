@@ -2,7 +2,7 @@ extends RefCounted
 
 # Central dispatcher for EMPED crossover accessories (19x) and awakening
 # transformation forms (including Kaido's 2-stage Awakening:
-# Stage 1 `kaido_dragon` Full Azure Dragon -> Stage 2 `kaido_hybrid` Azure Dragon Hybrid).
+# Stage 1 `drake_dragon` Full Azure Dragon -> Stage 2 `drake_hybrid` Azure Dragon Hybrid).
 
 const CSD := preload("res://scripts/character_style_data.gd")
 const MB := preload("res://scripts/rig/rig_mesh_builder.gd")
@@ -29,9 +29,9 @@ static func build_awakening(
 ) -> Dictionary:
 	var result: Dictionary = {}
 	match form_id:
-		"kaido_dragon":
+		"drake_dragon":
 			result = AWK_KAIDO_DRAGON.build(root, rig, form_id, accent_col, accessory_id)
-		"kaido_hybrid":
+		"drake_hybrid":
 			result = AWK_KAIDO_HYBRID.build(root, rig, form_id, accent_col, accessory_id)
 		"susanoo":
 			result = AWK_SUSANOO.build(root, rig, form_id, accent_col, accessory_id)
@@ -86,7 +86,7 @@ static func get_stage2_awakening_info(acc_id: int) -> Dictionary:
 	match acc_id:
 		CSD.AccessoryId.OP_KAIDO:
 			return {
-				"form": "kaido_hybrid",
+				"form": "drake_hybrid",
 				"title": "최종 각성 · 청룡 인수형!!",
 				"color": Color(0.58, 0.18, 0.98),
 				"scale": 1.32,

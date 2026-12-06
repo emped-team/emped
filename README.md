@@ -3,7 +3,7 @@
 # HeroCraft (by BioForge) — 3D Action Arena
 
 **Windows PC 네이티브 (`Forward+` / D3D12) · PVE 2.5× 거대 보스 레이드 · 무한의 탑 로그라이트 · 단일 커스텀 파이터 3D 난투 액션**  
-*(3-체형 × 모듈러 아바타 v3 × 공용 무기 · 마우스 0% `Z·X·C·V` 순수 액션 · 17개 부서 + AX Team 스튜디오 파이프라인)*
+*(3-체형 × 모듈러 아바타 v3 × 공용 무기 · 마우스 0% `Z·X·C·V` 순수 액션 · 모듈형 병렬 스튜디오 (12 Modules · Dynamic Parallel Swarm + 전문 감사관 2종))*
 
 [![GitHub Repo](https://img.shields.io/badge/GitHub-emped--team%2Femped-181717?logo=github)](https://github.com/emped-team/emped)
 ![Godot 4.7.2](https://img.shields.io/badge/Godot-4.7.2-478CBF?logo=godotengine&logoColor=white)
@@ -12,7 +12,7 @@
 ![Fair Play](https://img.shields.io/badge/PVP-1.0x%20Fair%20Play-22C55E)
 ![QA Suites](https://img.shields.io/badge/Headless%20QA-9%20Suites%20PASS-A855F7)
 
-🌐 **[공식 웹 즉시 플레이 (GitHub Pages)](https://emped-team.github.io/emped/)** &nbsp;|&nbsp; 🏢 **[공식 스튜디오 홈페이지 &amp; 14개 부서 오피스 대시보드](https://emped-team.github.io/emped/studio/)** &nbsp;|&nbsp; 🎮 **[미러 웹 플레이](https://ljh-9809.github.io/emped-play/)** &nbsp;|&nbsp; 💻 **[Windows x64 최신 빌드](https://github.com/emped-team/emped/releases/latest)** &nbsp;|&nbsp; 📚 **[공식 위키 · 기획 허브](./docs/wiki/INDEX.md)**
+🌐 **[공식 PC/스튜디오 허브 (GitHub Pages)](https://emped-team.github.io/emped/)** &nbsp;|&nbsp; 🏢 **[모듈형 병렬 스튜디오 지휘판 (12 Modules)](https://emped-team.github.io/emped/studio/)** &nbsp;|&nbsp; 💻 **[Windows x64 최신 빌드](https://github.com/emped-team/emped/releases/latest)** &nbsp;|&nbsp; 📚 **[공식 위키 · 기획 허브](./docs/wiki/INDEX.md)**
 
 </div>
 
@@ -24,7 +24,7 @@
 - **키난타 프리즈 P0 버그 근절 (`1,425프레임` 퍼즈 `0에러`):** `42ms` Chord 디바운스(`XC_CHORD_DEBOUNCE`), 빈 `_active_move` 진입 가드, 7종 상태머신 워치독, 히트스톱 `0.24s` 상한, `BladeTrail3D` 링버퍼 클램프로 키 연타 멈춤을 완전히 제거했습니다 ([`verify_key_mash_stability.gd`](./tests/verify_key_mash_stability.gd)).
 - **공방 호흡 · `Z` 수동 락온 · 피격 1회 각성:** `HP 100` 기준 평타 `1.5~3` · 기술 `4~6.5` · 필살 `12`(`10.5~14`) 압축, 이동속도 `-24%`(`BASE_SPEED 5.5`), 5타/`2.1s` IPS 강제 다운(무콤 차단), 오토에임 제거 & `Z` 수동 3D 락온 레티클, 피격·가드 중심 라운드당 1회 각성 제한을 적용했습니다 ([`COMBAT_BALANCE_AND_STABILITY_SPEC.md`](./docs/COMBAT_BALANCE_AND_STABILITY_SPEC.md)).
 - **`+40%` 광활 아레나 & `2.5×` 거대 보스 레이드 (`25 shaders`):** 천공 콜로세움·네온 타워 옥상 면적을 `+40%` 확장하고, 4대 PVE 보스 `2.5×` 거대화 및 장판 텔레그래프(`vfx_pve_telegraph.gdshader` 포함 **25종** 커스텀 셰이더) 카운터 브레이크를 도입했습니다.
-- **9종 헤드리스 QA PASS & 14개 부서 체제:** 9종 자동화 QA(`compile_shaders` ~ `verify_key_mash_stability`) 전수 통과 및 총괄+14개 전문 부서 실시간 오피스 대시보드([`/studio/`](https://emped-team.github.io/emped/studio/))를 가동합니다.
+- **헤드리스 QA PASS & 모듈형 병렬 스튜디오:** 자동화 헤드리스 QA 스위트 전수 검증 및 **모듈형 병렬 스튜디오 (12 Modules · Dynamic Parallel Swarm + 전문 감사관 2종)** 실시간 지휘판([`/studio/`](https://emped-team.github.io/emped/studio/))을 가동합니다 — 독립 모듈별 배타적 파일 소유권을 바탕으로 고정 부서/트랙 수에 묶이지 않고 병렬 워커를 탄력적으로 확장합니다.
 
 ---
 
@@ -294,7 +294,7 @@ Godot_v4.7.2-stable_win64_console.exe --headless --path . --export-release "Wind
 
 | 분류 | 폴더 / 대표 문서 | 주요 내용 |
 | :--- | :--- | :--- |
-| **스튜디오 오피스 · 브랜드** | [`site/index.html`](./site/index.html) · [라이브 오피스 대시보드](https://emped-team.github.io/emped/studio/) | 14개 AI 전문 부서 실시간 15석 오피스 배치도 · Forward+/WebGL2 실사 콘택트 시트 · 조작법 |
+| **스튜디오 오피스 · 브랜드** | [`site/index.html`](./site/index.html) · [모듈형 병렬 스튜디오 지휘판](https://emped-team.github.io/emped/studio/) | 모듈형 병렬 스튜디오 (12 Modules · Dynamic Parallel Swarm + 전문 감사관 2종) 실시간 지휘판 · 12-도메인 모듈 맵 · 시간·병목 프로파일러 · 조작법 |
 | **전투 밸런스 · 안정성** | [`docs/COMBAT_BALANCE_AND_STABILITY_SPEC.md`](./docs/COMBAT_BALANCE_AND_STABILITY_SPEC.md) · [`docs/GETAMPED_COMBAT_AUDIT.md`](./docs/GETAMPED_COMBAT_AUDIT.md) | 키난타 P0 근절·워치독, HP 100 호흡·템포, IPS 무콤 차단, Z 수동 락온, 피격 1회 각성 |
 | **외부 3D · VRoid 파일럿** | [`docs/VROID_EXTERNAL_3D_PILOT_DESIGN.md`](./docs/VROID_EXTERNAL_3D_PILOT_DESIGN.md) | VRoid `.vrm`/`.glb` + 89클립 리타게팅 · WebGL2 예산 · 오리지널 IP 파일럿 파이프라인 |
 | **홍보 · 브레인스토밍** | [`docs/marketing/COMMUNITY_PR_PLAYBOOK.md`](./docs/marketing/COMMUNITY_PR_PLAYBOOK.md) · [`docs/IDEA_INBOX_AND_BRAINSTORM.md`](./docs/IDEA_INBOX_AND_BRAINSTORM.md) | 겟콤카/로사카페 개발일지·릴스 5편·IP 안전 Green Zone · 오리지널 신캐 10종 인큐베이터 |

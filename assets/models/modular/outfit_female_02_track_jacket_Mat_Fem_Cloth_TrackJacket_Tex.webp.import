@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://drg4g6178roek"
-path="res://.godot/imported/outfit_female_02_track_jacket_Mat_Fem_Cloth_TrackJacket_Tex.webp-9c3b42f0b74e05642a86393281d60bf5.ctex"
+path.bptc="res://.godot/imported/outfit_female_02_track_jacket_Mat_Fem_Cloth_TrackJacket_Tex.webp-9c3b42f0b74e05642a86393281d60bf5.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "6839ac992ae8f12f10ba46c813f53406"
@@ -14,12 +15,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/modular/outfit_female_02_track_jacket_Mat_Fem_Cloth_TrackJacket_Tex.webp"
-dest_files=["res://.godot/imported/outfit_female_02_track_jacket_Mat_Fem_Cloth_TrackJacket_Tex.webp-9c3b42f0b74e05642a86393281d60bf5.ctex"]
+dest_files=["res://.godot/imported/outfit_female_02_track_jacket_Mat_Fem_Cloth_TrackJacket_Tex.webp-9c3b42f0b74e05642a86393281d60bf5.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -39,5 +40,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=1024
 detect_3d/compress_to=1

@@ -107,14 +107,14 @@ func _run_all() -> void:
 		hero_primary_styles[st_resolved] = acc_i
 	_assert(hero_primary_styles.size() == 19, "all_19_heroes_resolve_to_19_distinct_styles", "unique=%d" % hero_primary_styles.size())
 
-	_assert(CombatProjectile.resolve_hero_vfx_style(6, CombatProjectile.ProjKind.SHURIKEN, "rasenshuriken", false) == "naruto_rasenshuriken", "naruto_variant_rasenshuriken")
-	_assert(CombatProjectile.resolve_hero_vfx_style(6, CombatProjectile.ProjKind.ESPER_WAVE, "", false) == "naruto_rasengan", "naruto_variant_rasengan")
-	_assert(CombatProjectile.resolve_hero_vfx_style(6, CombatProjectile.ProjKind.FIRE_BALL, "awk_bijuu", true) == "naruto_bijuu", "naruto_variant_bijuu")
-	_assert(CombatProjectile.resolve_hero_vfx_style(12, CombatProjectile.ProjKind.FIRE_BALL, "aim_fireball", false) == "itachi_crow_fire", "itachi_variant_crow_fire")
-	_assert(CombatProjectile.resolve_hero_vfx_style(12, CombatProjectile.ProjKind.SHURIKEN, "awk_a_s_itachi_yasaka", true) == "itachi_yasaka", "itachi_variant_yasaka")
-	_assert(CombatProjectile.resolve_hero_vfx_style(12, CombatProjectile.ProjKind.FIRE_BALL, "aim_amaterasu", false) == "itachi_amaterasu", "itachi_variant_amaterasu")
-	_assert(CombatProjectile.resolve_hero_vfx_style(18, CombatProjectile.ProjKind.FIRE_BALL, "kaido_boro_breath", false) == "kaido_boro_breath", "kaido_variant_boro_breath")
-	_assert(CombatProjectile.resolve_hero_vfx_style(18, CombatProjectile.ProjKind.TORNADO_MINI, "aim_kaido_gust", false) == "kaido_gust", "kaido_variant_gust")
+	_assert(CombatProjectile.resolve_hero_vfx_style(6, CombatProjectile.ProjKind.SHURIKEN, "rasenshuriken", false) == "spiral_shuriken", "spiral_variant_shuriken")
+	_assert(CombatProjectile.resolve_hero_vfx_style(6, CombatProjectile.ProjKind.ESPER_WAVE, "", false) == "spiral_vortex", "spiral_variant_vortex")
+	_assert(CombatProjectile.resolve_hero_vfx_style(6, CombatProjectile.ProjKind.FIRE_BALL, "awk_bijuu", true) == "spiral_beast", "spiral_variant_beast")
+	_assert(CombatProjectile.resolve_hero_vfx_style(12, CombatProjectile.ProjKind.FIRE_BALL, "aim_fireball", false) == "raven_crow_fire", "raven_variant_crow_fire")
+	_assert(CombatProjectile.resolve_hero_vfx_style(12, CombatProjectile.ProjKind.SHURIKEN, "awk_a_s_itachi_yasaka", true) == "raven_magatama", "raven_variant_magatama")
+	_assert(CombatProjectile.resolve_hero_vfx_style(12, CombatProjectile.ProjKind.FIRE_BALL, "aim_amaterasu", false) == "raven_obsidian", "raven_variant_obsidian")
+	_assert(CombatProjectile.resolve_hero_vfx_style(18, CombatProjectile.ProjKind.FIRE_BALL, "drake_flame_breath", false) == "drake_flame_breath", "drake_variant_flame_breath")
+	_assert(CombatProjectile.resolve_hero_vfx_style(18, CombatProjectile.ProjKind.TORNADO_MINI, "aim_kaido_gust", false) == "drake_gust", "drake_variant_gust")
 	_assert(CombatProjectile.resolve_hero_vfx_style(0, CombatProjectile.ProjKind.BAT_THROWN, "", false) == "", "bat_thrown_excluded_from_hero_style")
 	_assert(CombatProjectile.resolve_hero_vfx_style(0, CombatProjectile.ProjKind.BOMB_THROWN, "", false) == "", "bomb_thrown_excluded_from_hero_style")
 	_assert(CombatProjectile.resolve_hero_vfx_style(0, CombatProjectile.ProjKind.FIRE_BALL, "a_s_custom_flame_shot", false) == "", "custom_skill_excluded_from_hero_style")
@@ -138,7 +138,7 @@ func _run_all() -> void:
 		{"kind": CombatProjectile.ProjKind.ESPER_WAVE, "col": Color(0.68, 0.38, 1.0), "style": "gravity", "rad": 1.15, "lbl": "esper_gravity"},
 		{"kind": CombatProjectile.ProjKind.SONIC_WAVE, "col": Color(0.60, 0.95, 1.0), "style": "", "rad": 1.15, "lbl": "sonic_wave"},
 		{"kind": CombatProjectile.ProjKind.TORNADO_MINI, "col": Color(0.20, 0.86, 1.0), "style": "", "rad": 1.25, "lbl": "tornado_yasuo"},
-		{"kind": CombatProjectile.ProjKind.TORNADO_MINI, "col": Color(0.56, 0.30, 1.0), "style": "kaido_gust", "rad": 1.25, "lbl": "tornado_kaido"},
+		{"kind": CombatProjectile.ProjKind.TORNADO_MINI, "col": Color(0.56, 0.30, 1.0), "style": "drake_gust", "rad": 1.25, "lbl": "tornado_kaido"},
 		{"kind": CombatProjectile.ProjKind.BAT_THROWN, "col": Color(0.6, 0.35, 0.15), "style": "", "rad": 0.95, "lbl": "bat_thrown"},
 		{"kind": CombatProjectile.ProjKind.BOMB_THROWN, "col": Color(1.0, 0.4, 0.1), "style": "", "rad": 0.95, "lbl": "bomb_thrown"},
 	]
@@ -226,26 +226,26 @@ func _run_all() -> void:
 		{"acc": 1, "kind": CombatProjectile.ProjKind.CYBER_WAVE, "mid": "", "awk": false, "exp": "cyber_plasma_slash"},
 		{"acc": 2, "kind": CombatProjectile.ProjKind.ESPER_WAVE, "mid": "", "awk": false, "exp": "gravity_singularity"},
 		{"acc": 3, "kind": CombatProjectile.ProjKind.LIGHT_BOLT, "mid": "", "awk": false, "exp": "sasuke_chidori"},
-		{"acc": 4, "kind": CombatProjectile.ProjKind.CYBER_WAVE, "mid": "", "awk": false, "exp": "zoro_triple_slash"},
-		{"acc": 5, "kind": CombatProjectile.ProjKind.ESPER_WAVE, "mid": "", "awk": false, "exp": "luffy_rubber_fist"},
-		{"acc": 6, "kind": CombatProjectile.ProjKind.SHURIKEN, "mid": "rasenshuriken", "awk": false, "exp": "naruto_rasenshuriken"},
-		{"acc": 6, "kind": CombatProjectile.ProjKind.ESPER_WAVE, "mid": "", "awk": false, "exp": "naruto_rasengan"},
-		{"acc": 6, "kind": CombatProjectile.ProjKind.FIRE_BALL, "mid": "bijuu", "awk": true, "exp": "naruto_bijuu"},
+		{"acc": 4, "kind": CombatProjectile.ProjKind.CYBER_WAVE, "mid": "", "awk": false, "exp": "ronin_triple_slash"},
+		{"acc": 5, "kind": CombatProjectile.ProjKind.ESPER_WAVE, "mid": "", "awk": false, "exp": "elastic_rubber_fist"},
+		{"acc": 6, "kind": CombatProjectile.ProjKind.SHURIKEN, "mid": "rasenshuriken", "awk": false, "exp": "spiral_shuriken"},
+		{"acc": 6, "kind": CombatProjectile.ProjKind.ESPER_WAVE, "mid": "", "awk": false, "exp": "spiral_vortex"},
+		{"acc": 6, "kind": CombatProjectile.ProjKind.FIRE_BALL, "mid": "bijuu", "awk": true, "exp": "spiral_beast"},
 		{"acc": 7, "kind": CombatProjectile.ProjKind.FIRE_BALL, "mid": "", "awk": false, "exp": "akainu_magma_fist"},
 		{"acc": 8, "kind": CombatProjectile.ProjKind.ICE_SPEAR, "mid": "", "awk": false, "exp": "aokiji_ice_partisan"},
 		{"acc": 9, "kind": CombatProjectile.ProjKind.LIGHT_BOLT, "mid": "", "awk": false, "exp": "kizaru_yasakani"},
 		{"acc": 10, "kind": CombatProjectile.ProjKind.CYBER_WAVE, "mid": "", "awk": false, "exp": "law_room_slash"},
 		{"acc": 11, "kind": CombatProjectile.ProjKind.CYBER_WAVE, "mid": "", "awk": false, "exp": "shanks_haki_slash"},
-		{"acc": 12, "kind": CombatProjectile.ProjKind.FIRE_BALL, "mid": "", "awk": false, "exp": "itachi_crow_fire"},
-		{"acc": 12, "kind": CombatProjectile.ProjKind.SHURIKEN, "mid": "awk_yasaka", "awk": true, "exp": "itachi_yasaka"},
-		{"acc": 12, "kind": CombatProjectile.ProjKind.FIRE_BALL, "mid": "amaterasu", "awk": false, "exp": "itachi_amaterasu"},
-		{"acc": 13, "kind": CombatProjectile.ProjKind.ESPER_WAVE, "mid": "", "awk": false, "exp": "pain_gravity"},
+		{"acc": 12, "kind": CombatProjectile.ProjKind.FIRE_BALL, "mid": "", "awk": false, "exp": "raven_crow_fire"},
+		{"acc": 12, "kind": CombatProjectile.ProjKind.SHURIKEN, "mid": "awk_yasaka", "awk": true, "exp": "raven_magatama"},
+		{"acc": 12, "kind": CombatProjectile.ProjKind.FIRE_BALL, "mid": "amaterasu", "awk": false, "exp": "raven_obsidian"},
+		{"acc": 13, "kind": CombatProjectile.ProjKind.ESPER_WAVE, "mid": "", "awk": false, "exp": "astra_gravity"},
 		{"acc": 14, "kind": CombatProjectile.ProjKind.TORNADO_MINI, "mid": "", "awk": false, "exp": "yasuo_tornado"},
 		{"acc": 15, "kind": CombatProjectile.ProjKind.SONIC_WAVE, "mid": "", "awk": false, "exp": "leesin_sonic"},
 		{"acc": 16, "kind": CombatProjectile.ProjKind.SHURIKEN, "mid": "", "awk": false, "exp": "zed_shuriken"},
 		{"acc": 17, "kind": CombatProjectile.ProjKind.ESPER_WAVE, "mid": "", "awk": false, "exp": "lux_starlight"},
-		{"acc": 18, "kind": CombatProjectile.ProjKind.FIRE_BALL, "mid": "boro_breath", "awk": false, "exp": "kaido_boro_breath"},
-		{"acc": 18, "kind": CombatProjectile.ProjKind.TORNADO_MINI, "mid": "gust", "awk": false, "exp": "kaido_gust"},
+		{"acc": 18, "kind": CombatProjectile.ProjKind.FIRE_BALL, "mid": "boro_breath", "awk": false, "exp": "drake_flame_breath"},
+		{"acc": 18, "kind": CombatProjectile.ProjKind.TORNADO_MINI, "mid": "gust", "awk": false, "exp": "drake_gust"},
 	]
 	var sig_built: Array[CombatProjectile] = []
 	for h_i in hero_showcase_specs.size():

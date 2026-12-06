@@ -556,6 +556,9 @@ var _settings_sfx_mute_btn: Button = null
 var _settings_cam_dyn_btn: Button = null
 var _settings_cam_classic_btn: Button = null
 var _settings_cam_desc_lbl: Label = null
+var _settings_scroll: ScrollContainer = null
+var _settings_gfx_btns: Dictionary = {}
+var _settings_gfx_desc_lbl: Label = null
 var _settings_syncing: bool = false
 
 # Screen 8: PVP Victory/Taunt Emote Random Box Shop & Locker (_emote_shop_overlay)
@@ -1658,6 +1661,8 @@ func _apply_responsive_layout() -> void:
 			sb.add_theme_font_size_override("font_size", 10 if compact_w else 11)
 	if _settings_card != null:
 		_settings_card.custom_minimum_size.x = minf(660.0, maxf(480.0, vp_sz.x - 48.0)) if compact_w else 640.0
+	if _settings_scroll != null:
+		_settings_scroll.custom_minimum_size.y = minf(520.0, maxf(240.0, vp_sz.y - 160.0))
 	if _emote_shop_left_panel != null:
 		_emote_shop_left_panel.custom_minimum_size.x = 344.0 if compact_w else 388.0
 
@@ -3621,12 +3626,12 @@ func _update_preview_camera_framing(stage: Dictionary, form_id: String, rig_scal
 				half_w = 1.66
 				half_h = 1.32
 				target_y = 1.00
-			"kaido_dragon":
+			"drake_dragon":
 				preview_rig_scale = 0.72
 				half_w = 1.66
 				half_h = 1.46
 				target_y = 1.18
-			"kurama_9tails", "kaido_hybrid":
+			"kurama_9tails", "drake_hybrid":
 				preview_rig_scale = 0.88
 				half_w = 1.48
 				half_h = 1.24
@@ -3863,7 +3868,7 @@ func _sync_preview_rig(stage: Dictionary) -> void:
 		if _player.is_awakened:
 			var aw_col := acc_col
 			if awk_st_now >= 2 and _player.accessory_id == CharacterStyleData.AccessoryId.OP_KAIDO:
-				aw_form = "kaido_hybrid"
+				aw_form = "drake_hybrid"
 				aw_col = Color(0.58, 0.18, 0.98)
 			else:
 				var aw := CharacterStyleData.get_awakening_info(_player.accessory_id)
@@ -4172,7 +4177,7 @@ func _sync_waiting_room_3d_slot(idx: int, active: bool, style_id: CharacterStyle
 				if is_awakened:
 					var aw_col := acc_col
 					if is_instance_valid(_player) and _player.awakening_stage >= 2 and acc_id == CharacterStyleData.AccessoryId.OP_KAIDO:
-						aw_form = "kaido_hybrid"
+						aw_form = "drake_hybrid"
 						aw_col = Color(0.58, 0.18, 0.98)
 					else:
 						var aw := CharacterStyleData.get_awakening_info(acc_id)
@@ -4187,7 +4192,7 @@ func _sync_waiting_room_3d_slot(idx: int, active: bool, style_id: CharacterStyle
 			sl["rig_scale"] = r_scale
 			sl["arch"] = _get_slot_weapon_archetype(style_id, acc_id)
 			var yaw_base := 0.22 if idx == 0 else (0.14 if idx == 1 else (-0.14 if idx == 2 else -0.22))
-			if aw_form in ["susanoo", "kaido_dragon"]:
+			if aw_form in ["susanoo", "drake_dragon"]:
 				yaw_base = 0.34 if idx < 2 else -0.34
 			sl["base_yaw"] = yaw_base
 			_update_preview_camera_framing(sl, aw_form, r_scale, true)
@@ -8392,7 +8397,7 @@ func _build_settings_modal(parent: Control) -> void:
 	top_h.add_theme_constant_override("separation", 8)
 	sv.add_child(top_h)
 
-	var hdr := _make_panel_header_strip("♪ 설정 · BGM & 다이내믹 카메라", "HeroCraft · BioForge", COL_CYAN)
+	var hdr := _make_panel_header_strip("♪ 설정 · BGM · 카메라 · 그래픽", "HeroCraft · BioForge", COL_CYAN)
 	hdr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top_h.add_child(hdr)
 
@@ -8401,9 +8406,23 @@ func _build_settings_modal(parent: Control) -> void:
 	close_x.pressed.connect(toggle_settings_modal)
 	top_h.add_child(close_x)
 
+	_settings_scroll = ScrollContainer.new()
+	_settings_scroll.name = "SettingsScroll"
+	_settings_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_settings_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_settings_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_settings_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	_settings_scroll.custom_minimum_size = Vector2(0, 500)
+	sv.add_child(_settings_scroll)
+
+	var content_v := VBoxContainer.new()
+	content_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content_v.add_theme_constant_override("separation", 7)
+	_settings_scroll.add_child(content_v)
+
 	# 1) BGM Theme Selector (Auto + 4 Maple-inspired BGM tracks)
 	var bgm_box := _make_sub_panel(COL_GOLD)
-	sv.add_child(bgm_box)
+	content_v.add_child(bgm_box)
 	var bv := VBoxContainer.new()
 	bv.add_theme_constant_override("separation", 6)
 	bgm_box.add_child(bv)
@@ -8474,7 +8493,7 @@ func _build_settings_modal(parent: Control) -> void:
 
 	# 2) BGM & SFX Volume Sliders + Mute Toggles
 	var vol_box := _make_sub_panel(COL_BORDER)
-	sv.add_child(vol_box)
+	content_v.add_child(vol_box)
 	var vv := VBoxContainer.new()
 	vv.add_theme_constant_override("separation", 6)
 	vol_box.add_child(vv)
@@ -8562,7 +8581,7 @@ func _build_settings_modal(parent: Control) -> void:
 
 	# 3) Dynamic Telephoto Camera Tracking Toggle (40 deg Telephoto ON <-> 52 deg Classic Fixed)
 	var cam_box := _make_sub_panel(COL_CYAN)
-	sv.add_child(cam_box)
+	content_v.add_child(cam_box)
 	var cv := VBoxContainer.new()
 	cv.add_theme_constant_override("separation", 5)
 	cam_box.add_child(cv)
@@ -8593,8 +8612,49 @@ func _build_settings_modal(parent: Control) -> void:
 	UIShonenTheme.style_regular_label(_settings_cam_desc_lbl, 11, COL_SUBTEXT)
 	cv.add_child(_settings_cam_desc_lbl)
 
+	# 4) Graphics Quality Preset (low / medium / high)
+	var gfx_box := _make_sub_panel(COL_GOLD)
+	content_v.add_child(gfx_box)
+	var gv := VBoxContainer.new()
+	gv.add_theme_constant_override("separation", 5)
+	gfx_box.add_child(gv)
+	gv.add_child(_make_section_label("4. 그래픽 품질 프리셋"))
+
+	var gfx_btn_row := HBoxContainer.new()
+	gfx_btn_row.add_theme_constant_override("separation", 8)
+	gv.add_child(gfx_btn_row)
+
+	_settings_gfx_btns.clear()
+	for g_item in [
+		{"id": "low", "label": "낮음 (저사양)"},
+		{"id": "medium", "label": "보통 (권장 60fps)"},
+		{"id": "high", "label": "높음 (최고화질)"},
+	]:
+		var gid: String = str(g_item["id"])
+		var gbtn := _make_card_btn(str(g_item["label"]), true)
+		gbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		gbtn.custom_minimum_size = Vector2(0, 32)
+		gbtn.clip_text = true
+		gbtn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		gbtn.add_theme_font_size_override("font_size", 12)
+		var cap_preset := gid
+		gbtn.pressed.connect(func() -> void:
+			if _main != null and _main.has_method("apply_graphics_preset"):
+				_main.apply_graphics_preset(cap_preset, true)
+			_refresh_settings_modal()
+		)
+		gfx_btn_row.add_child(gbtn)
+		_settings_gfx_btns[gid] = gbtn
+
+	_settings_gfx_desc_lbl = Label.new()
+	_settings_gfx_desc_lbl.text = "MSAA 2x · FXAA · 3D 해상도 100% · 그림자 2048 · 절제 글로우 (권장 60fps)"
+	_settings_gfx_desc_lbl.clip_text = true
+	_settings_gfx_desc_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	UIShonenTheme.style_regular_label(_settings_gfx_desc_lbl, 11, COL_SUBTEXT)
+	gv.add_child(_settings_gfx_desc_lbl)
+
 	var done_btn := _make_pill_btn("설정 완료 · 돌아가기", COL_BLUE, true)
-	done_btn.custom_minimum_size = Vector2(0, 38)
+	done_btn.custom_minimum_size = Vector2(0, 36)
 	done_btn.pressed.connect(toggle_settings_modal)
 	sv.add_child(done_btn)
 
@@ -8673,6 +8733,22 @@ func _refresh_settings_modal() -> void:
 			if dyn_cam else
 			"52° 클래식 쿼터뷰 고정 시야 · 전통 아케이드 거리감 유지"
 		)
+
+	var gfx_preset := "medium"
+	if _main != null and _main.has_method("get_graphics_preset"):
+		gfx_preset = str(_main.get_graphics_preset())
+	for gid in _settings_gfx_btns.keys():
+		var gbtn: Button = _settings_gfx_btns[gid]
+		var gcol := COL_GREEN if str(gid) == "low" else (COL_GOLD if str(gid) == "high" else COL_CYAN)
+		_set_card_btn_active(gbtn, str(gid) == gfx_preset, gcol)
+	if _settings_gfx_desc_lbl:
+		match gfx_preset:
+			"low":
+				_settings_gfx_desc_lbl.text = "MSAA 끄기 · FXAA 끄기 · 3D 해상도 85% · 그림자 1024 · 포스트FX 끄기 (최고 FPS)"
+			"high":
+				_settings_gfx_desc_lbl.text = "MSAA 4x · FXAA · 3D 해상도 100% · 그림자 4096 · 글로우+SSAO (최고 화질)"
+			_:
+				_settings_gfx_desc_lbl.text = "MSAA 2x · FXAA · 3D 해상도 100% · 그림자 2048 · 절제 글로우 (권장 60fps)"
 	_settings_syncing = false
 
 func _settings_vol_text(vol_pct: int, muted: bool) -> String:

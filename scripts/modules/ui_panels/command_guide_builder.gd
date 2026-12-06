@@ -1,4 +1,3 @@
-class_name CommandGuideBuilder
 extends RefCounted
 
 const UIShonenTheme := preload("res://scripts/ui_shonen_theme.gd")

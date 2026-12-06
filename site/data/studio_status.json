@@ -1,8 +1,8 @@
 {
   "studio_name": "BioForge",
-  "sprint": "Sprint 47 · Token-Diet v2",
+  "sprint": "Sprint 48 · 12-Module Dynamic Swarm",
   "version": "v1.2-preview-20261206",
-  "qa_status": "29/30 QA (6A 대기) · 117/0 룸룰",
+  "qa_status": "30/30 QA · 117/0 룸룰",
   "perf_ms": "6.9ms (60fps)",
   "live_play_url": "./preview/",
   "windows_download_url": "https://github.com/emped-team/emped/releases/download/v1.2-preview-20261206/HeroCraft-win64.zip",
@@ -11,26 +11,21 @@
   "mirror_urls": [
     {
       "label": "Windows PC (.exe Release)",
-      "url": "https://github.com/emped-team/emped/releases/download/preview-win64/HeroCraft-win64.zip",
-      "note": "Primary Windows PC Native Forward+ (D3D12)"
+      "url": "https://github.com/emped-team/emped/releases/latest",
+      "note": "Primary Windows PC Native Forward+ (v1.2-preview-20261206)"
     },
     {
       "label": "Official Hub (BioForge)",
       "url": "https://emped-team.github.io/emped/",
-      "note": "PC/Steam Official Landing & Studio Portal"
+      "note": "Sole Official GitHub Pages Hub & Studio Portal"
     },
     {
-      "label": "Mirror 1 (Play Mirror)",
-      "url": "https://ljh-9809.github.io/emped-play/",
-      "note": "Secondary Mirror"
-    },
-    {
-      "label": "Mirror 2 (Co-Founder)",
-      "url": "https://jvngw0n.github.io/emped/",
-      "note": "Co-Founder Mirror"
+      "label": "GitHub Repository & Releases",
+      "url": "https://github.com/emped-team/emped",
+      "note": "Source Code & Release Archive"
     }
   ],
-  "updated_at": "2026-12-06 12:32 KST",
+  "updated_at": "2026-12-06 13:18 KST",
   "command_logs": [
     {
       "id": "S46-1230-PC-NATIVE",

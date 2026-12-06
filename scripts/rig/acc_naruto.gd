@@ -737,7 +737,7 @@ static func _build_naruto(
 	l_hand: Node3D,
 	r_hand: Node3D
 ) -> void:
-	var naruto_orange_mat: ShaderMaterial = MB.make_toon_mat(
+	var spiral_orange_mat: ShaderMaterial = MB.make_toon_mat(
 		Color(0.88, 0.42, 0.08),
 		Color(0.98, 0.72, 0.34),
 		0.36,
@@ -885,7 +885,7 @@ static func _build_naruto(
 		var h_n: Node3D = hand_node as Node3D
 		if h_n != null:
 			MB.add_mesh(h_n, MB.build_band_ring(0.048, 0.048, 0.088, 0.010, 14), black_cloth_mat, Vector3(0.0, -0.095, -0.018))
-			MB.add_mesh(h_n, MB.build_band_ring(0.050, 0.050, 0.020, 0.011, 14), naruto_orange_mat, Vector3(0.0, -0.055, -0.018))
+			MB.add_mesh(h_n, MB.build_band_ring(0.050, 0.050, 0.020, 0.011, 14), spiral_orange_mat, Vector3(0.0, -0.055, -0.018))
 
 	# --- BACK: Proportioned Mount Myoboku Sage Scroll + Shippuden Jacket Collar ---
 	if back_root != null:
@@ -957,7 +957,7 @@ static func _build_naruto(
 			Vector3(0.148, 0.195, 0.045),
 			Vector3(0.118, 0.165, 0.135),
 		])
-		MB.add_mesh(back_root, MB.build_lofted_tube(trim_collar, PackedFloat32Array([0.010, 0.012, 0.014, 0.012, 0.010]), 6, true, true), naruto_orange_mat)
+		MB.add_mesh(back_root, MB.build_lofted_tube(trim_collar, PackedFloat32Array([0.010, 0.012, 0.014, 0.012, 0.010]), 6, true, true), spiral_orange_mat)
 
 	# --- TORSO: Sculpted Shippuden Black Shoulder Yoke Straps (Zero Chest Clipping) + Zipper + Scroll Strap ---
 	if torso_root != null:
@@ -1094,9 +1094,9 @@ static func _build_itachi(
 		0.005
 	)
 
-	var itachi_hands: Array[Node3D] = [l_hand, r_hand]
-	for h_idx in itachi_hands.size():
-		var hand_node: Node3D = itachi_hands[h_idx]
+	var raven_hands: Array[Node3D] = [l_hand, r_hand]
+	for h_idx in raven_hands.size():
+		var hand_node: Node3D = raven_hands[h_idx]
 		if hand_node == null:
 			continue
 		var flip: float = -1.0 if h_idx == 0 else 1.0
@@ -1201,7 +1201,7 @@ static func _build_pain(
 		)
 		MB.add_sphere(head_root, 0.156, Vector3(0.0, 0.468, -0.018), orange_hair_mat, Vector3(1.06, 0.54, 1.16))
 
-		var pain_spikes: Array = [
+		var astra_spikes: Array = [
 			{"pos": Vector3(0.0, 0.518, 0.015), "rot": Vector3(-8.0, 0.0, 0.0), "len": 0.25, "r": 0.054, "cx": 0.0, "cz": -0.05},
 			{"pos": Vector3(-0.095, 0.492, 0.032), "rot": Vector3(10.0, -14.0, 32.0), "len": 0.24, "r": 0.050, "cx": -0.05, "cz": -0.04},
 			{"pos": Vector3(0.095, 0.492, 0.032), "rot": Vector3(10.0, 14.0, -32.0), "len": 0.24, "r": 0.050, "cx": 0.05, "cz": -0.04},
@@ -1213,8 +1213,8 @@ static func _build_pain(
 			{"pos": Vector3(-0.158, 0.370, 0.115), "rot": Vector3(154.0, 0.0, -16.0), "len": 0.18, "r": 0.034, "cx": 0.02, "cz": 0.03},
 			{"pos": Vector3(0.158, 0.370, 0.115), "rot": Vector3(154.0, 0.0, 16.0), "len": 0.18, "r": 0.034, "cx": -0.02, "cz": 0.03},
 		]
-		for p_idx in pain_spikes.size():
-			var ps: Dictionary = pain_spikes[p_idx]
+		for p_idx in astra_spikes.size():
+			var ps: Dictionary = astra_spikes[p_idx]
 			var sp_mesh: ArrayMesh = MB.build_curved_horn(
 				float(ps["len"]),
 				float(ps["r"]),
@@ -1245,9 +1245,9 @@ static func _build_pain(
 		Color(0.09, 0.09, 0.13), 0.88, 0.22, Color(0.55, 0.28, 0.95), 0.18, 0.011
 	)
 
-	var pain_hands: Array[Node3D] = [l_hand, r_hand]
-	for h_idx in pain_hands.size():
-		var hand_node: Node3D = pain_hands[h_idx]
+	var astra_hands: Array[Node3D] = [l_hand, r_hand]
+	for h_idx in astra_hands.size():
+		var hand_node: Node3D = astra_hands[h_idx]
 		if hand_node == null:
 			continue
 		var flip: float = -1.0 if h_idx == 0 else 1.0
