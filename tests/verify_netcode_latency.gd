@@ -283,7 +283,8 @@ func _verify_latency_profile(tag: String, rtt_ms: int, jitter_ms: int, loss_pct:
 	var t0 := Time.get_ticks_usec()
 	_emit_action_event(h_p1, "move_right", true)
 	await tick_frames.call(1)
-	var h_move_ms := float(Time.get_ticks_usec() - t0) / 1000.0 if (h_p1.global_position.x - h_x0 >= 0.02) else 999.0
+	# With Jungwon ground accel (GROUND_TURN_ACCEL=48 m/s^2), 1 physics tick moves ~0.0133m at 0.8 m/s.
+	var h_move_ms := float(Time.get_ticks_usec() - t0) / 1000.0 if (h_p1.global_position.x - h_x0 >= 0.01 and h_p1.velocity.x >= 0.5) else 999.0
 	_emit_action_event(h_p1, "move_right", false)
 	h_p1.input_blocked = true
 

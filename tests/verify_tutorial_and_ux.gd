@@ -123,7 +123,7 @@ func _run() -> void:
 		and main.hud._lobby_squad_hint_lbl != null
 		and main.hud._lobby_squad_hint_lbl.text.find("완전 변형") >= 0
 		and main.hud._lobby_acc_btns.size() == 3
-		and main.player.body_morph_id == BODY_MORPH.BODY_AGILE,
+		and main.player.body_morph_id == BODY_MORPH.BODY_BALANCED,
 		"lobby_3body_single_fighter_and_shared_weapons",
 		"acc_btns=%d bm=%s hint=%s" % [main.hud._lobby_acc_btns.size(), main.player.body_morph_id, main.hud._lobby_squad_hint_lbl.text]
 	)

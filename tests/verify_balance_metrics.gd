@@ -92,7 +92,7 @@ func _run_all() -> void:
 		enemy.input_blocked = false
 
 	# ------------------------------------------------------------------
-	# 1) Zero Ice Inertia: crisp walk stop (<=3f), crisp dash release, instant 180 reversal
+	# 1) Ground Inertia & Reversal (Jungwon feel: GROUND_STOP_DECEL=40, TURN_ACCEL=48, BRAKE=0.18s)
 	# ------------------------------------------------------------------
 	_release_inputs()
 	player.reset_for_match(Vector3(-2.0, 0.05, 0.0), Vector3.RIGHT)
@@ -104,7 +104,9 @@ func _run_all() -> void:
 	var walk_vx := absf(player.velocity.x)
 	_sim_action(player, "move_right", false)
 	await _step(3)
-	var stop_vx := Vector2(player.velocity.x, player.velocity.z).length()
+	var stop3f_vx := Vector2(player.velocity.x, player.velocity.z).length()
+	await _step(6)
+	var stop9f_vx := Vector2(player.velocity.x, player.velocity.z).length()
 
 	await _sim_double_tap_dash(player, "move_right")
 	await _step(8)
@@ -116,12 +118,12 @@ func _run_all() -> void:
 	await _step(3)
 	var rev_vx := player.velocity.x
 	_release_inputs()
-	await _step(10)
+	await _step(16) # DASH_RELEASE_GRACE (0.055s) + BRAKE_DURATION (0.18s) = 0.235s (~14.1f)
 	var full_stop_ok := (player.state == FighterBase.State.IDLE and Vector2(player.velocity.x, player.velocity.z).length() < 0.2)
 	_assert(
-		walk_vx >= 4.5 and stop_vx <= 0.55 and was_dashing and snap_left and rev_vx <= -2.5 and full_stop_ok,
+		walk_vx >= 4.5 and stop3f_vx <= walk_vx - 1.5 and stop9f_vx <= 0.25 and was_dashing and snap_left and rev_vx <= -2.5 and full_stop_ok,
 		"pillar1_zero_ice_inertia_crisp_stop_and_reversal",
-		"walk=%.2f stop3f=%.2f dash=%s snapL=%s revVx=%.2f idleStop=%s" % [walk_vx, stop_vx, str(was_dashing), str(snap_left), rev_vx, str(full_stop_ok)]
+		"walk=%.2f stop3f=%.2f stop9f=%.2f dash=%s snapL=%s revVx=%.2f idleStop=%s" % [walk_vx, stop3f_vx, stop9f_vx, str(was_dashing), str(snap_left), rev_vx, str(full_stop_ok)]
 	)
 
 	# ------------------------------------------------------------------
@@ -222,20 +224,20 @@ func _run_all() -> void:
 	)
 
 	# ------------------------------------------------------------------
-	# 3) Micro Soft Lock-On (<=3.2m +-50 deg = 100 deg FOV + <=2.8m post-passthrough) vs pure manual
+	# 3) Micro Soft Lock-On (<=3.2m +-37.5 deg = 75 deg FOV + <=2.8m post-passthrough) vs pure manual
 	# ------------------------------------------------------------------
 	_release_inputs()
 	player.reset_for_match(Vector3(0.0, 0.05, 0.0), Vector3.RIGHT)
-	enemy.reset_for_match(Vector3(1.5, 0.05, 0.8), Vector3.LEFT) # 1.7m ahead ~28 deg (inside 100 deg)
+	enemy.reset_for_match(Vector3(1.5, 0.05, 0.8), Vector3.LEFT) # 1.7m ahead ~28 deg (inside 75 deg)
 	player.equip_accessory(CharacterStyleData.AccessoryId.LOL_LEESIN)
 	await _step(4)
 	player.try_weak_attack()
 	var to_close := Vector3(enemy.global_position.x - player.global_position.x, 0.0, enemy.global_position.z - player.global_position.z).normalized()
 	var micro_close_ok := player.facing_dir.dot(to_close) >= 0.94
 
-	# Close sidestep target (~2.26m, ~65 deg > +-50 deg) MUST NOT snap!
+	# Close sidestep target (~2.2m, ~50 deg > +-37.5 deg) MUST NOT snap!
 	player.reset_for_match(Vector3(0.0, 0.05, 0.0), Vector3.RIGHT)
-	enemy.reset_for_match(Vector3(0.95, 0.05, 2.05), Vector3.LEFT)
+	enemy.reset_for_match(Vector3(1.41, 0.05, 1.69), Vector3.LEFT)
 	await _step(4)
 	player.try_weak_attack()
 	var flank_no_snap_ok := player.facing_dir.x > 0.95 and absf(player.facing_dir.z) < 0.05
