@@ -64,24 +64,31 @@ DEPT_LABELS: Dict[str, str] = {
     "17": "#17 예시콤보·실전검수",
 }
 
-# 2026-12-03 CEO Gemini-4-Unlimited Routing (Carbon High + Neon XHigh; Opus auto-routing & Hydrogen/'pro' BANNED!)
+# 2026-12-06 Token-Diet v2 3-Tier Quota-Smart Routing (Carbon Hard Core + Neon General + Hydrogen Non-Code Only; Opus auto/'pro' BANNED!)
 MODEL_CARBON_HIGH = "gemini-4-carbon-high"
 MODEL_NEON_XHIGH = "gemini-4-neon-xhigh"
+MODEL_HYDROGEN_HIGH = "gemini-4-hydrogen-tiered-high"
 
 CARBON_CRITICAL_DESKS = {"1", "4", "7", "11", "17"}
+HYDROGEN_NONCODE_DESKS = {"12", "13", "14", "15"}
 CARBON_ARCH_KEYWORDS = (
     "아키텍처", "구조 대개편", "대수술", "리팩토링", "architecture", "3d 구조",
-    "감사관", "audit", "art-auditor", "doc-guardian", "문서 가디언", "아트 감사",
+    "감사관", "audit", "art-auditor", "아트 감사",
     "마네킹", "모듈형 아바타",
+)
+HYDROGEN_ROUTINE_KEYWORDS = (
+    "doc-guardian", "문서 가디언", "블로그", "한줌", "마케팅", "대시보드", "녹화",
 )
 
 
 def resolve_worker_model(target_desks: List[str], prompt: str = "") -> str:
-    """Selects exact server-verified Gemini 4 model ID (NEVER Opus auto, Hydrogen, or 'pro' alias!)."""
+    """3-tier quota-smart Gemini 4 router (NEVER Opus auto or 'pro' alias; Hydrogen ONLY for non-code/docs/marketing!)."""
     desk_set = {str(d) for d in target_desks}
     low_p = (prompt or "").lower()
     if (desk_set & CARBON_CRITICAL_DESKS) or any(kw in low_p for kw in CARBON_ARCH_KEYWORDS):
         return MODEL_CARBON_HIGH
+    if (desk_set and desk_set.issubset(HYDROGEN_NONCODE_DESKS)) or any(kw in low_p for kw in HYDROGEN_ROUTINE_KEYWORDS):
+        return MODEL_HYDROGEN_HIGH
     return MODEL_NEON_XHIGH
 
 DEPT_KEYWORDS: Dict[str, Tuple[str, ...]] = {
@@ -761,10 +768,10 @@ def run_self_test(repo_root: Path) -> int:
                 assert "10" in disp_json.get("target_desks", [])
             print(f"[PASS] 5. /api/dispatch dry_run OK (target_desks={disp_json['target_desks']})")
 
-            # 6) 경로 탈출 차단 검증 + Gemini 4 무제한 투톱 부서별 모델 라우팅 검증 (Opus 자동배정/Hydrogen/pro 금지!)
+            # 6) 경로 탈출 차단 검증 + Token-Diet v2 3단 부서별 모델 라우팅 검증 (Opus 자동배정/pro 금지!)
             assert resolve_worker_model(["1"], "전투 콤보 수정") == MODEL_CARBON_HIGH
             assert resolve_worker_model(["0"], "ART-AUDITOR 3D 검수") == MODEL_CARBON_HIGH
-            assert resolve_worker_model(["0"], "DOC-GUARDIAN 문서 감사") == MODEL_CARBON_HIGH
+            assert resolve_worker_model(["0"], "DOC-GUARDIAN 문서 감사") == MODEL_HYDROGEN_HIGH
             assert resolve_worker_model(["7"], "리깅 모션 수정") == MODEL_CARBON_HIGH
             assert resolve_worker_model(["11"], "키난타 버그 수정") == MODEL_CARBON_HIGH
             assert resolve_worker_model(["17"], "실전검수 피격 확인") == MODEL_CARBON_HIGH
@@ -772,7 +779,8 @@ def run_self_test(repo_root: Path) -> int:
             assert resolve_worker_model(["9"], "납품 감사관 검수") == MODEL_CARBON_HIGH
             assert resolve_worker_model(["9"], "로비 UI 배포") == MODEL_NEON_XHIGH
             assert resolve_worker_model(["6"], "VFX 개선") == MODEL_NEON_XHIGH
-            print(f"[PASS] 6A. Gemini-4-unlimited routing verified (Carbon={MODEL_CARBON_HIGH}, Neon={MODEL_NEON_XHIGH}, Opus=OFF)")
+            assert resolve_worker_model(["12"], "블로그 원고 초안") == MODEL_HYDROGEN_HIGH
+            print(f"[PASS] 6A. Token-Diet v2 3-tier routing verified (Carbon={MODEL_CARBON_HIGH}, Neon={MODEL_NEON_XHIGH}, Hydrogen(non-code)={MODEL_HYDROGEN_HIGH}, Opus=OFF)")
             try:
                 urllib.request.urlopen(f"{base_url}/../tools/studio_command_bridge.py", timeout=2.0)
                 print("[FAIL] Path traversal was not blocked!", file=sys.stderr)
