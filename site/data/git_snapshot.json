@@ -1,21 +1,21 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-06T11:19:52+09:00",
+  "generated_at": "2026-12-06T12:23:11+09:00",
   "repo": "emped-team/emped",
   "repo_url": "https://github.com/emped-team/emped",
-  "current_local_branch": "antigravity/2026-12-06-resume",
-  "head_sha": "c87f9e5",
+  "current_local_branch": "antigravity/2026-12-06-modularize",
+  "head_sha": "298bc82",
   "branches": [
     {
       "name": "main",
       "ref": "origin/main",
       "role": "배포 기준 (Stable Main)",
       "owner_group": "main",
-      "sha": "8644464",
-      "full_sha": "8644464d90de37f685683bef2d21eb442afb7fb3",
-      "date": "2026-12-05T14:50:53+09:00",
+      "sha": "8410264",
+      "full_sha": "84102644312b9c30af1daae39e4802738503016e",
+      "date": "2026-12-06T11:54:25+09:00",
       "author": "임정혁",
-      "subject": "fix: 낙법 구르기·뚱이 평타 잔상·Z 뒤돌기·스킬 재시전·무기 교체 멈춤 수정, BGM 기본 꺼짐",
+      "subject": "Merge branch 'antigravity/2026-12-06-resume' (Jungwon v4 + RFC-001/002/003 + Aim 75 + /studio/ + Godot skills) into main",
       "ahead_of_main": 0,
       "behind_main": 0,
       "url": "https://github.com/emped-team/emped/tree/main"
@@ -25,13 +25,13 @@
       "ref": "antigravity/2026-12-06-resume",
       "role": "총괄 v2 작업 브랜치",
       "owner_group": "antigravity",
-      "sha": "c87f9e5",
-      "full_sha": "c87f9e5e59c67b88b4dcf693f96ea366ff98fac4",
-      "date": "2026-12-06T10:57:36+09:00",
+      "sha": "127a455",
+      "full_sha": "127a45579ddcaa3a7dea9bf44f0c2b3cd7656dd1",
+      "date": "2026-12-06T11:54:20+09:00",
       "author": "임정혁",
-      "subject": "feat(harness,rfc002,rfc003): purge conflicting rules, add 0-token gd_aci_inspector, install & patch 7 Godot 4 skills",
-      "ahead_of_main": 54,
-      "behind_main": 0,
+      "subject": "merge(v4): integrate origin/jungwon/cartoon-cel-specials-motion-v4 (13cc38a) with resume (aim 75, IP clean, QA 30/30)",
+      "ahead_of_main": 0,
+      "behind_main": 1,
       "url": "https://github.com/emped-team/emped/tree/antigravity/2026-12-06-resume"
     },
     {
@@ -44,8 +44,8 @@
       "date": "2026-12-06T03:54:24+09:00",
       "author": "임정혁",
       "subject": "Merge branch 'refs/heads/worktree-wf_c20192a1-08c-4' into claude/2026-12-04-takeover",
-      "ahead_of_main": 46,
-      "behind_main": 0,
+      "ahead_of_main": 0,
+      "behind_main": 19,
       "url": "https://github.com/emped-team/emped/tree/claude/2026-12-04-takeover"
     },
     {
@@ -58,8 +58,8 @@
       "date": "2026-12-06T07:35:20+09:00",
       "author": "JVNGW0N",
       "subject": "feat(test): [TEST] 완전 백지 초기화 일체형 스트리노바 8캐릭터·멀티뷰 헤어 6종·의상 탭 테스트·매트 셰이더 + 날렵이/콤보/ZXC통합/8대 피격 개편",
-      "ahead_of_main": 10,
-      "behind_main": 0,
+      "ahead_of_main": 1,
+      "behind_main": 56,
       "url": "https://github.com/emped-team/emped/tree/jungwon/test-unified-strinova-rebuild"
     },
     {
@@ -72,8 +72,8 @@
       "date": "2026-12-06T05:18:42+09:00",
       "author": "JVNGW0N",
       "subject": "feat(v7): 스트리노바/원신/ZZZ 여성 헤드 5종·가발 8종 재생성, 거리보정 아웃라인, 모션·콤보·필살기·본 추적 VFX 전면 개편",
-      "ahead_of_main": 9,
-      "behind_main": 0,
+      "ahead_of_main": 0,
+      "behind_main": 56,
       "url": "https://github.com/emped-team/emped/tree/jungwon/cartoon-cel-specials-motion-v4"
     },
     {
@@ -86,12 +86,40 @@
       "date": "2026-12-05T17:10:52+09:00",
       "author": "JVNGW0N",
       "subject": "feat(tripo): 고폴리곤(14.7K~19.4K) 카툰 가발 10종 추가 (Tripo3D H3.5 8K, 안면 캐비티 정리·UV 심 웰딩 완료, 50/100 페어 캘리브레이션 동기화)",
-      "ahead_of_main": 3,
-      "behind_main": 27,
+      "ahead_of_main": 2,
+      "behind_main": 91,
       "url": "https://github.com/emped-team/emped/tree/jungwon/female-cartoon-v3"
     }
   ],
   "recent_commits": [
+    {
+      "sha": "298bc82",
+      "date": "2026-12-06T12:23:11+09:00",
+      "author": "임정혁",
+      "subject": "refactor(modules): extract 9 leaf modules (-3566 LOC across fighter_base, sd_character_rig, ui) + Jungwon module ownership guide (QA 30/30 PASS)",
+      "url": "https://github.com/emped-team/emped/commit/298bc82"
+    },
+    {
+      "sha": "8410264",
+      "date": "2026-12-06T11:54:25+09:00",
+      "author": "임정혁",
+      "subject": "Merge branch 'antigravity/2026-12-06-resume' (Jungwon v4 + RFC-001/002/003 + Aim 75 + /studio/ + Godot skills) into main",
+      "url": "https://github.com/emped-team/emped/commit/8410264"
+    },
+    {
+      "sha": "127a455",
+      "date": "2026-12-06T11:54:20+09:00",
+      "author": "임정혁",
+      "subject": "merge(v4): integrate origin/jungwon/cartoon-cel-specials-motion-v4 (13cc38a) with resume (aim 75, IP clean, QA 30/30)",
+      "url": "https://github.com/emped-team/emped/commit/127a455"
+    },
+    {
+      "sha": "17d918c",
+      "date": "2026-12-06T11:22:27+09:00",
+      "author": "임정혁",
+      "subject": "feat(studio,rules): deploy 12-domain Module Map + full Ch.00-06 Wiki sync and lock RFC-001 4+1 parallel rules",
+      "url": "https://github.com/emped-team/emped/commit/17d918c"
+    },
     {
       "sha": "c87f9e5",
       "date": "2026-12-06T10:57:36+09:00",
@@ -147,34 +175,6 @@
       "author": "임정혁",
       "subject": "chore(director): Token-Diet v2 rules (event-driven 0-token wait, kill polling/zero-idle/3x-EDU, 3-tier Gemini routing)",
       "url": "https://github.com/emped-team/emped/commit/d1d2476"
-    },
-    {
-      "sha": "4f421f3",
-      "date": "2026-12-06T03:54:24+09:00",
-      "author": "임정혁",
-      "subject": "Merge branch 'refs/heads/worktree-wf_c20192a1-08c-4' into claude/2026-12-04-takeover",
-      "url": "https://github.com/emped-team/emped/commit/4f421f3"
-    },
-    {
-      "sha": "eb734ed",
-      "date": "2026-12-06T03:52:20+09:00",
-      "author": "임정혁",
-      "subject": "fix(motion): 리타임 감사 반영 - 부작용 되돌리기와 무브별 보정 (재생 타이밍만)",
-      "url": "https://github.com/emped-team/emped/commit/eb734ed"
-    },
-    {
-      "sha": "ef1a014",
-      "date": "2026-12-06T03:27:23+09:00",
-      "author": "임정혁",
-      "subject": "chore: 리치 이펙트 마스크·셰이더 .uid 추가",
-      "url": "https://github.com/emped-team/emped/commit/ef1a014"
-    },
-    {
-      "sha": "72efe4c",
-      "date": "2026-12-06T03:27:03+09:00",
-      "author": "임정혁",
-      "subject": "Merge branch 'refs/heads/worktree-wf_ba62a02f-ae8-1' into claude/2026-12-04-takeover",
-      "url": "https://github.com/emped-team/emped/commit/72efe4c"
     }
   ],
   "releases": [

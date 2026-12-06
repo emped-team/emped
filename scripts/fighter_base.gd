@@ -189,6 +189,11 @@ const EMOTE_CATALOG := preload("res://scripts/emote_gacha_catalog.gd")
 const EMOTE_ANIMATOR := preload("res://scripts/rig/emote_animator.gd")
 const EMOTE_TAGLINE_FONT := preload("res://assets/fonts/NanumGothic-Regular.ttf")
 const EMOTE_TAGLINE_Y_OFFSET := 2.465
+const COMBAT_REACH_VFX := preload("res://scripts/modules/vfx/combat_reach_vfx.gd")
+const MYPAGE_SKILL_EXEC := preload("res://scripts/modules/moves/mypage_skill_executor.gd")
+const COMBAT_AIM_TARGETING := preload("res://scripts/modules/combat/combat_aim_targeting.gd")
+const COMBAT_PROJ_SPAWNER := preload("res://scripts/modules/hit_reaction/combat_projectile_spawner.gd")
+const FIGHTER_EMOTE_CTRL := preload("res://scripts/modules/combat/fighter_emote_controller.gd")
 const ENABLE_WAKEUP_CAPSULE_SHELL := false
 const CLIFF_MELEE_MAX_DY := 0.65
 const GLOBAL_KB_HORIZ_SCALE := 0.78
@@ -514,128 +519,22 @@ var _active_emote_tagline_lbl: Node = null
 var _local_emote_net_grace: float = 0.0
 
 func _is_emote_grounded_now() -> bool:
-	return is_on_floor() or (global_position.y <= 0.32 and absf(velocity.y) < 1.2) or _has_ground_below(0.45)
+	return FIGHTER_EMOTE_CTRL.is_emote_grounded_now(self)
 
 func _clear_emote_tagline_label() -> void:
-	if is_instance_valid(_active_emote_tagline_lbl):
-		var lbl_node := _active_emote_tagline_lbl
-		_active_emote_tagline_lbl = null
-		if lbl_node is Node3D:
-			(lbl_node as Node3D).visible = false
-		var par := lbl_node.get_parent()
-		if par != null:
-			par.remove_child(lbl_node)
-		lbl_node.free()
-	else:
-		_active_emote_tagline_lbl = null
+	FIGHTER_EMOTE_CTRL.clear_emote_tagline_label(self)
 
 func _spawn_emote_tagline_label(tagline: String, acc_col: Color, vfx_style: String, duration: float) -> void:
-	if tagline == "" or not VfxQualityFlags.is_enabled("ENABLE_COMBAT_TEXT_POPUPS", VfxQualityFlags.ENABLE_COMBAT_TEXT_POPUPS):
-		return
-	var host_parent: Node = vfx_parent if is_instance_valid(vfx_parent) else self
-	var lbl := Label3D.new()
-	lbl.name = "EmoteTaglineLabel"
-	lbl.font = EMOTE_TAGLINE_FONT
-	lbl.text = tagline
-	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	lbl.no_depth_test = true
-	lbl.font_size = 56
-	lbl.outline_size = 14
-	lbl.pixel_size = 0.0034
-	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	lbl.modulate = acc_col.lightened(0.16)
-	lbl.modulate.a = 1.0
-	lbl.outline_modulate = Color(0.04, 0.05, 0.11, 0.98)
-	var tag_y := 2.48 if vfx_style == "golden_crown" else EMOTE_TAGLINE_Y_OFFSET
-	var tag_x := 0.0
-	if vfx_style == "neon_l_hologram":
-		# Offset horizontally beside the 3D Neon "L" hologram (head_y + 0.44) so zero overlap while staying inside 38-deg closeup!
-		tag_x = 0.46
-		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	lbl.set_meta("_emote_tag_offset", Vector3(tag_x, tag_y, 0.0))
-	host_parent.add_child(lbl)
-	lbl.global_position = global_position + Vector3(tag_x, tag_y, 0.0)
-	_active_emote_tagline_lbl = lbl
-
-	var eff_dur := maxf(1.6, duration)
-	var tween := lbl.create_tween()
-	tween.set_parallel(true)
-	tween.tween_property(lbl, "global_position:y", global_position.y + minf(2.50, tag_y + 0.02), eff_dur * 0.72).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	tween.tween_property(lbl, "modulate:a", 0.0, eff_dur * 0.25).set_delay(eff_dur * 0.75)
-	tween.chain().tween_callback(lbl.queue_free)
+	FIGHTER_EMOTE_CTRL.spawn_emote_tagline_label(self, tagline, acc_col, vfx_style, duration)
 
 func start_emote(emote_id: String, is_victory: bool = false, emit_net_signal: bool = true) -> bool:
-	var clean_id := emote_id.strip_edges()
-	if clean_id == "" and is_victory:
-		clean_id = "emote_dust_shoulder"
-	if not EMOTE_CATALOG.has_emote(clean_id) or is_dead_or_respawning:
-		return false
-	if not is_victory:
-		if freeze_timer > 0.0 or not _is_emote_grounded_now() or not (state in [State.IDLE, State.MOVE]):
-			return false
-		state = State.IDLE
-		velocity.x = 0.0
-		velocity.z = 0.0
-	else:
-		_active_move = {}
-		_attack_phase = ""
-		_special_mode = ""
-		if guard_shield:
-			guard_shield.visible = false
-		velocity.x = 0.0
-		velocity.z = 0.0
-		knockback_vel = Vector3.ZERO
-		_hitstun_timer = 0.0
-		if state != State.DEAD:
-			state = State.IDLE
-		facing_dir = Vector3(0.0, 0.0, 1.0)
-
-	_clear_emote_tagline_label()
-	EMOTE_ANIMATOR.clear_emote_vfx(self)
-	if sd_rig != null:
-		EMOTE_ANIMATOR.clear_emote_vfx(sd_rig)
-
-	active_emote_id = clean_id
-	active_emote_elapsed = 0.0
-	active_emote_is_victory = is_victory
-	_local_emote_net_grace = 0.48
-	_active_emote_vfx = EMOTE_ANIMATOR.spawn_emote_vfx(sd_rig if sd_rig != null else self, clean_id, self)
-	if sd_rig != null and sd_rig.has_method("apply_active_emote"):
-		sd_rig.apply_active_emote(clean_id, 0.0, 0.0)
-	_update_visual_facing()
-
-	var info := EMOTE_CATALOG.get_emote(clean_id)
-	var sfx_key := str(info.get("sfx", "emote_taunt_spark"))
-	SfxHelper.play(self, sfx_key, -4.2)
-	var tagline := str(info.get("tagline", ""))
-	var acc_col: Color = info.get("accent_color", Color(1.0, 0.84, 0.28)) as Color
-	var vfx_style := str(info.get("vfx_style", "none"))
-	var dur_em := float(info.get("duration", 2.6))
-	_spawn_emote_tagline_label(tagline, acc_col, vfx_style, dur_em)
-	if emit_net_signal:
-		emote_started.emit(clean_id, is_victory)
-	return true
+	return FIGHTER_EMOTE_CTRL.start_emote(self, emote_id, is_victory, emit_net_signal, State.IDLE, State.MOVE, State.DEAD)
 
 func cancel_emote(emit_net_signal: bool = true) -> void:
-	var had_emote := (active_emote_id != "")
-	_clear_emote_tagline_label()
-	if not had_emote and _active_emote_vfx == null and get_node_or_null(EMOTE_ANIMATOR.EMOTE_VFX_NODE_NAME) == null:
-		return
-	active_emote_id = ""
-	active_emote_elapsed = 0.0
-	active_emote_is_victory = false
-	_local_emote_net_grace = 0.0
-	_active_emote_vfx = null
-	EMOTE_ANIMATOR.clear_emote_vfx(self)
-	if sd_rig != null:
-		EMOTE_ANIMATOR.clear_emote_vfx(sd_rig)
-		if sd_rig.has_method("reset_active_emote"):
-			sd_rig.reset_active_emote()
-		else:
-			EMOTE_ANIMATOR.reset_emote_pose(sd_rig)
-	_update_visual_facing()
-	if had_emote and emit_net_signal:
-		emote_cancelled.emit()
+	FIGHTER_EMOTE_CTRL.cancel_emote(self, emit_net_signal)
+
+func _update_emote(delta: float) -> void:
+	FIGHTER_EMOTE_CTRL.update_emote_physics(self, delta, State.IDLE, State.STUNNED, State.DOWNED, State.DEAD)
 
 func reset_pve_modifiers(preserve_ratios: bool = true) -> void:
 	pve_atk_mult = 1.0
@@ -803,32 +702,17 @@ func _get_skill_source_cfg() -> Dictionary:
 	return accessory_cfg
 
 func set_mypage_skill_loadout(loadout: Dictionary) -> void:
-	if loadout.is_empty():
-		mypage_skill_loadout = {}
-		return
-	mypage_skill_loadout = {
-		"skill_zc": str(loadout.get("skill_zc", "zc_base")).strip_edges(),
-		"skill_zx": str(loadout.get("skill_zx", "zx_base")).strip_edges(),
-		"skill_zxc": str(loadout.get("skill_zxc", "zxc_base")).strip_edges(),
-	}
+	MYPAGE_SKILL_EXEC.set_mypage_skill_loadout(self, loadout)
 
 func _get_active_mypage_skill_id(slot: String) -> String:
-	if body_morph_id == "" or mypage_skill_loadout.is_empty():
-		return ""
-	var sid := str(mypage_skill_loadout.get(slot, "")).strip_edges()
-	if sid == "" or sid.ends_with("_base") or sid.ends_with("_none"):
-		return ""
-	return sid
+	return MYPAGE_SKILL_EXEC.get_active_mypage_skill_id(self, slot)
 
 func _get_special_cost(is_dash: bool = false, is_air: bool = false) -> float:
 	var slot_key := "j_x" if is_air else ("d_x" if is_dash else "a_x")
 	if slot_key == "a_x":
-		var mp_zxc_id := _get_active_mypage_skill_id("skill_zxc")
-		if mp_zxc_id != "":
-			var meta := MY_PAGE_STORE.get_skill_meta("skill_zxc", mp_zxc_id)
-			var c_val := float(meta.get("mp_cost", 40.0))
-			if c_val > 0.0:
-				return c_val * pve_mp_cost_mult
+		var mp_zxc_cost := MYPAGE_SKILL_EXEC.get_mypage_slot_mp_cost(self, "skill_zxc", 40.0)
+		if mp_zxc_cost >= 0.0:
+			return mp_zxc_cost
 	if body_morph_id != "" and style_cfg.has("specials"):
 		var sp_map: Dictionary = style_cfg["specials"] as Dictionary
 		if sp_map.has(slot_key):
@@ -846,12 +730,9 @@ func _get_special_cost(is_dash: bool = false, is_air: bool = false) -> float:
 	return base * pve_mp_cost_mult
 
 func _get_aim_weak_cost() -> float:
-	var mp_zc_id := _get_active_mypage_skill_id("skill_zc")
-	if mp_zc_id != "":
-		var meta := MY_PAGE_STORE.get_skill_meta("skill_zc", mp_zc_id)
-		var c_val := float(meta.get("mp_cost", 20.0))
-		if c_val > 0.0:
-			return c_val * pve_mp_cost_mult
+	var mp_zc_cost := MYPAGE_SKILL_EXEC.get_mypage_slot_mp_cost(self, "skill_zc", 20.0)
+	if mp_zc_cost >= 0.0:
+		return mp_zc_cost
 	if body_morph_id != "" and style_cfg.has("specials"):
 		var sp_map: Dictionary = style_cfg["specials"] as Dictionary
 		if sp_map.has("a_s"):
@@ -863,12 +744,9 @@ func _get_aim_weak_cost() -> float:
 	return float(_get_skill_source_cfg().get("aim_weak_mp_cost", 12.0)) * pve_mp_cost_mult
 
 func _get_aim_strong_cost() -> float:
-	var mp_zx_id := _get_active_mypage_skill_id("skill_zx")
-	if mp_zx_id != "":
-		var meta := MY_PAGE_STORE.get_skill_meta("skill_zx", mp_zx_id)
-		var c_val := float(meta.get("mp_cost", 25.0))
-		if c_val > 0.0:
-			return c_val * pve_mp_cost_mult
+	var mp_zx_cost := MYPAGE_SKILL_EXEC.get_mypage_slot_mp_cost(self, "skill_zx", 25.0)
+	if mp_zx_cost >= 0.0:
+		return mp_zx_cost
 	if body_morph_id != "" and style_cfg.has("specials"):
 		var sp_map: Dictionary = style_cfg["specials"] as Dictionary
 		if sp_map.has("a_b"):
@@ -2539,52 +2417,7 @@ func _restore_net_move_dict(am: String, ms: String, es: String, hz: String) -> D
 	return mv
 
 func _spawn_puppet_attack_swing_fx() -> void:
-	if _puppet_swing_fx_done or _active_move.is_empty() or not is_instance_valid(vfx_parent):
-		return
-	_puppet_swing_fx_done = true
-	SfxHelper.play(vfx_parent, "swing", -9.5, randf_range(0.95, 1.08))
-	var sp_mode := str(_active_move.get("special_mode", ""))
-	var elem_id := _resolve_move_vfx_element(_active_move, sp_mode)
-	var rad := clampf(float(_active_move.get("radius", 2.1)), 1.8, 3.2)
-	var eff_rad := clampf(rad * 0.72, 1.3, 2.4)
-	var fx_col: Color = _active_move.get("fx_color", style_cfg.get("color", Color.CYAN)) as Color
-	var is_heavy := bool(_active_move.get("causes_knockdown", false)) or bool(_active_move.get("is_finisher", false))
-	var tilt := 12.0
-	var mv_id := str(_active_move.get("id", ""))
-	if mv_id in ["x1", "x2", "charge_break"]:
-		tilt = 82.0
-	elif mv_id in ["c2", "d_c", "d_x"]:
-		tilt = -22.0
-	elif mv_id in ["air_c", "air_x", "air_c2", "air_x_slam"]:
-		tilt = 48.0
-	if _is_martial_diet_basic_move(_active_move, sp_mode):
-		var waist_pos := global_position + Vector3(0.0, 0.95, 0.0)
-		var sock_name := str(_active_move.get("emit_socket", "right_hand"))
-		var limb_pos := _get_attack_emit_transform(sock_name).origin
-		if not limb_pos.is_finite() or limb_pos.distance_to(waist_pos) > 2.2:
-			limb_pos = waist_pos + facing_dir * 0.28
-		VfxHelper.spawn_martial_limb_whip(
-			vfx_parent,
-			limb_pos,
-			facing_dir,
-			clampf(rad * 0.62, 0.95, 1.60),
-			tilt,
-			is_heavy
-		)
-		return
-	VfxHelper.spawn_elemental_attack_vfx(
-		vfx_parent,
-		global_position + Vector3(0.0, 0.95, 0.0),
-		facing_dir,
-		elem_id,
-		rad,
-		eff_rad,
-		fx_col,
-		is_heavy,
-		0.85,
-		tilt,
-		0.20
-	)
+	COMBAT_REACH_VFX.spawn_puppet_attack_swing_fx(self)
 
 func _advance_net_attack_progress(delta: float) -> void:
 	if state != State.ATTACK or _active_move.is_empty():
@@ -3068,14 +2901,7 @@ func _physics_process(delta: float) -> void:
 			clear_ctrl.call("clear_otg_ring", self)
 
 	# Decay combat windows
-	if _local_emote_net_grace > 0.0:
-		_local_emote_net_grace = maxf(0.0, _local_emote_net_grace - delta)
-	if active_emote_id != "":
-		if is_dead_or_respawning or state in [State.STUNNED, State.DOWNED, State.DEAD]:
-			cancel_emote()
-		elif not active_emote_is_victory:
-			if state != State.IDLE or not is_on_floor() or _get_desired_move_vector().length_squared() > 0.01 or _is_dash_held() or _is_guard_held() or _is_aiming():
-				cancel_emote()
+	_update_emote(delta)
 	if _guard_counter_timer > 0.0:
 		_guard_counter_timer = maxf(0.0, _guard_counter_timer - delta)
 	if _airborne_chase_grace_timer > 0.0:
@@ -3672,37 +3498,8 @@ func _rig_update_pose(delta: float, st: int, grounded: bool, spd_ratio: float, a
 	if sd_rig == null:
 		return
 	_suppress_c_grade_wakeup_capsule()
-	if net_client_puppet and _local_emote_net_grace > 0.0:
-		_local_emote_net_grace = maxf(0.0, _local_emote_net_grace - delta)
-	if active_emote_id != "":
-		if is_dead_or_respawning or st in [int(State.STUNNED), int(State.DOWNED), int(State.DEAD)]:
-			cancel_emote(false)
-		elif not active_emote_is_victory and (st != int(State.IDLE) or not grounded):
-			cancel_emote(false)
-		else:
-			active_emote_elapsed += delta
-			var info_em := EMOTE_CATALOG.get_emote(active_emote_id)
-			var dur_em := maxf(0.5, float(info_em.get("duration", 2.4)))
-			if not bool(info_em.get("loop", true)) and not active_emote_is_victory and active_emote_elapsed >= dur_em:
-				cancel_emote()
-			else:
-				if is_instance_valid(_active_emote_tagline_lbl) and _active_emote_tagline_lbl is Node3D:
-					var tag_lbl := _active_emote_tagline_lbl as Node3D
-					var tag_off: Vector3 = tag_lbl.get_meta("_emote_tag_offset", Vector3(0.0, EMOTE_TAGLINE_Y_OFFSET, 0.0)) as Vector3
-					tag_lbl.global_position.x = global_position.x + tag_off.x
-					tag_lbl.global_position.z = global_position.z + tag_off.z
-					tag_lbl.global_position.y = clampf(tag_lbl.global_position.y, global_position.y + 2.46, global_position.y + 2.52)
-				if sd_rig.has_method("set_contact_fit_target"):
-					sd_rig.call("set_contact_fit_target", false)
-				if sd_rig.has_method("apply_active_emote"):
-					sd_rig.apply_active_emote(active_emote_id, active_emote_elapsed, delta)
-				else:
-					EMOTE_ANIMATOR.apply_emote_pose(sd_rig, active_emote_id, active_emote_elapsed, delta, body_morph_id)
-				if not is_instance_valid(_active_emote_vfx):
-					_active_emote_vfx = get_node_or_null(EMOTE_ANIMATOR.EMOTE_VFX_NODE_NAME) as Node3D
-				if is_instance_valid(_active_emote_vfx):
-					EMOTE_ANIMATOR.update_emote_vfx(_active_emote_vfx, active_emote_elapsed, delta)
-				return
+	if FIGHTER_EMOTE_CTRL.update_emote_rig(self, delta, st, grounded, State.IDLE, State.STUNNED, State.DOWNED, State.DEAD):
+		return
 	var motion_style := ""
 	var rig_combo_step := 0
 	var contact_limb := ""
@@ -3753,288 +3550,31 @@ func _rig_update_pose(delta: float, st: int, grounded: bool, spd_ratio: float, a
 		sd_rig.update_pose(delta, st, grounded, spd_ratio, atk_phase, move_id, atk_prog, arch, phase_prog)
 
 func _clear_blade_trails() -> void:
-	_trail_active_emitting = false
-	_trail_move_id = ""
-	_trail_has_prev_primary = false
-	_trail_has_prev_secondary = false
-	_trail_swing_vel_primary = Vector3.ZERO
-	if is_instance_valid(_blade_trail_primary):
-		_blade_trail_primary.clear_trail()
-	if is_instance_valid(_blade_trail_secondary):
-		_blade_trail_secondary.clear_trail()
+	COMBAT_REACH_VFX.clear_blade_trails(self)
 
 func _freeze_blade_trails_on_hitstop() -> void:
-	if is_instance_valid(_blade_trail_primary) and _blade_trail_primary.is_active():
-		_blade_trail_primary.tick(0.0)
-	if is_instance_valid(_blade_trail_secondary) and _blade_trail_secondary.is_active():
-		_blade_trail_secondary.tick(0.0)
+	COMBAT_REACH_VFX.freeze_blade_trails_on_hitstop(self)
 
 func _resolve_trail_colors() -> Array[Color]:
-	var base_col: Color = accessory_cfg.get("color", style_cfg.get("color", Color(0.28, 0.86, 1.0)))
-	var p_col := base_col.lightened(0.22)
-	var s_col := base_col.lerp(Color(1.0, 0.94, 0.72), 0.32)
-	if body_morph_id != "":
-		var accent_b: Color = style_cfg.get("accent", s_col) as Color
-		return [p_col, accent_b]
-	match accessory_id:
-		CharacterStyleData.AccessoryId.WIND_KATANA:
-			p_col = Color(0.76, 0.26, 1.0) # Enma violet Conqueror Haki
-			s_col = Color(0.18, 0.96, 0.56) # Kitetsu / Wado emerald slash
-		CharacterStyleData.AccessoryId.CYBER_BLADE:
-			if is_awakened:
-				p_col = Color(0.24, 0.96, 1.0)
-				s_col = Color(1.0, 0.86, 0.26)
-		CharacterStyleData.AccessoryId.GRAVITY_HAMMER:
-			if is_awakened:
-				p_col = Color(0.72, 0.36, 1.0)
-				s_col = Color(1.0, 0.84, 0.28)
-		CharacterStyleData.AccessoryId.LOL_YASUO:
-			if is_awakened:
-				p_col = Color(1.0, 0.28, 0.08)
-				s_col = Color(1.0, 0.72, 0.20)
-		CharacterStyleData.AccessoryId.LOL_LEESIN:
-			if is_awakened:
-				p_col = Color(0.32, 0.92, 1.0)
-				s_col = Color(1.0, 0.86, 0.24)
-			else:
-				p_col = Color(1.0, 0.74, 0.14)
-				s_col = Color(1.0, 0.42, 0.08)
-		CharacterStyleData.AccessoryId.LOL_ZED:
-			if is_awakened:
-				p_col = Color(0.86, 0.22, 1.0)
-				s_col = Color(1.0, 0.42, 0.80)
-		CharacterStyleData.AccessoryId.LOL_LUX:
-			if is_awakened:
-				p_col = Color(1.0, 0.94, 0.46)
-				s_col = Color(0.88, 0.68, 1.0)
-		CharacterStyleData.AccessoryId.RASENGAN_SCROLL:
-			if is_awakened:
-				p_col = Color(1.0, 0.68, 0.10)
-				s_col = Color(1.0, 0.42, 0.06)
-			else:
-				p_col = Color(0.26, 0.88, 1.0)
-				s_col = Color(1.0, 0.64, 0.14)
-		CharacterStyleData.AccessoryId.RUBBER_FIST:
-			p_col = Color(0.96, 0.16, 0.22)
-			s_col = Color(1.0, 0.58, 0.18)
-		CharacterStyleData.AccessoryId.NARUTO_ITACHI:
-			p_col = Color(0.98, 0.42, 0.10) if is_awakened else Color(0.92, 0.12, 0.16)
-			s_col = Color(0.98, 0.76, 0.22)
-		CharacterStyleData.AccessoryId.OP_KAIDO:
-			p_col = Color(0.84, 0.22, 1.0)
-			s_col = Color(1.0, 0.38, 0.22)
-	return [p_col, s_col]
+	return COMBAT_REACH_VFX.resolve_trail_colors(self)
 
-# Bare-handed 뚱이 reports archetype "heavy", which drew a fake 1.15m blade ribbon floating past the fist.
 func _trail_arch() -> String:
-	var arch := get_weapon_archetype()
-	if arch in ["sword", "dual_sword", "heavy"] and body_morph_id != "" and body_weapon_id == BODY_MORPH.WEAPON_BARE and held_item_type != FieldItem.ItemType.POWER_BAT:
-		return "bare_hand"
-	return arch
+	return COMBAT_REACH_VFX.trail_arch(self)
 
 func _get_active_limb_socket_name(is_secondary: bool = false) -> String:
-	var arch := _trail_arch()
-	var move_id := str(_active_move.get("id", ""))
-	var sock := str(_active_move.get("emit_socket", ""))
-	var mstyle := str(_active_move.get("motion_style", ""))
-
-	if is_awakened and accessory_id == CharacterStyleData.AccessoryId.RASENGAN_SCROLL:
-		return "left_hand" if is_secondary else "right_hand"
-
-	if arch in ["sword", "dual_sword", "heavy"] or (is_awakened and sd_rig != null and sd_rig._awakening_form in ["susanoo", "kaido_hybrid"]):
-		return "left_weapon_tip" if is_secondary else "weapon_tip"
-
-	var is_kick_move := (
-		sock == "right_foot" or sock == "left_foot"
-		or mstyle in [
-			"roundhouse_kick", "air_dive_kick", "sky_kick_launch", "aqua_rising_launch",
-			"bounce_axe_slam", "agile_sand_kick", "agile_spin_launch", "bal_bounce_kick",
-			"bal_vxc_bounce", "agile_air_kick", "agile_rapid_kick",
-		]
-		or _special_mode in ["morph_agile_sand_kick", "morph_agile_zx_launch", "morph_agile_kick", "morph_bal_zx_bounce", "morph_bal_dxc_extend", "morph_bal_vxc_extend"]
-		or (arch == "fist" and move_id in SDCharacterRig.ATTACK_KICK_IDS)
-		or (accessory_id == CharacterStyleData.AccessoryId.LOL_LEESIN and (move_id in ["c3", "c4", "c5", "x2", "d_x", "air_c", "air_x", "aim_leesin_q2", "leesin_dragon_kick", "leesin_resonating_drop"] or move_id.begins_with("awk_z_leesin") or move_id.begins_with("awk_j_z_leesin")))
-	)
-	if is_kick_move:
-		if is_secondary:
-			return "right_foot" if sock == "left_foot" else "left_foot"
-		return "left_foot" if sock == "left_foot" else "right_foot"
-
-	var primary_left := (sock == "left_hand" or mstyle == "jab_left")
-	if is_secondary:
-		return "right_hand" if primary_left else "left_hand"
-	return "left_hand" if primary_left else "right_hand"
+	return COMBAT_REACH_VFX.get_active_limb_socket_name(self, is_secondary)
 
 func _get_exact_limb_floor_pos(socket_override: String = "") -> Vector3:
-	var floor_y := global_position.y + 0.04
-	var sock := socket_override if socket_override != "" else _get_active_limb_socket_name(false)
-	if sd_rig != null and sd_rig.has_method("get_limb_bone_pair_world"):
-		var pair: Array[Vector3] = sd_rig.get_limb_bone_pair_world(sock)
-		if pair.size() >= 2 and pair[1].is_finite():
-			var tip_xz := Vector2(pair[1].x - global_position.x, pair[1].z - global_position.z)
-			if tip_xz.length() <= 1.65:
-				return Vector3(pair[1].x, floor_y, pair[1].z)
-	var f := Vector3(facing_dir.x, 0.0, facing_dir.z)
-	f = f.normalized() if f.length_squared() > 0.001 else Vector3.FORWARD
-	return Vector3(global_position.x + f.x * 0.65, floor_y, global_position.z + f.z * 0.65)
+	return COMBAT_REACH_VFX.get_exact_limb_floor_pos(self, socket_override)
 
 func _sample_trail_segment(is_secondary: bool) -> Array[Vector3]:
-	var sock := _get_active_limb_socket_name(is_secondary)
-	if sd_rig != null and sd_rig.has_method("get_limb_bone_pair_world"):
-		var pair: Array[Vector3] = sd_rig.get_limb_bone_pair_world(sock)
-		if pair.size() >= 2 and pair[0].is_finite() and pair[1].is_finite():
-			return pair
-	var f := Vector3(facing_dir.x, 0.0, facing_dir.z)
-	f = f.normalized() if f.length_squared() > 0.001 else Vector3.FORWARD
-	var xf := sd_rig.get_attack_emit_transform(sock)
-	return [xf.origin - f * 0.20, xf.origin + f * 0.22]
+	return COMBAT_REACH_VFX.sample_trail_segment(self, is_secondary)
 
 func _update_blade_trails(delta: float) -> void:
-	_sample_reach_history(delta)
-	if _blade_trail_primary == null or sd_rig == null:
-		return
-	var move_id := str(_active_move.get("id", ""))
-	var in_swing_window := false
-	if state == State.ATTACK and not is_dead_or_respawning and not _active_move.is_empty():
-		var prog := _compute_current_attack_progress()
-		var phase_prog := prog.y
-		if _attack_phase == "active":
-			in_swing_window = true
-		elif _attack_phase == "windup" and phase_prog >= 0.72:
-			in_swing_window = true
-		elif _attack_phase == "recovery" and phase_prog <= 0.12:
-			in_swing_window = true
-
-	if in_swing_window:
-		var arch := _trail_arch()
-		var mstyle := str(_active_move.get("motion_style", ""))
-		var is_two_hand_heavy := (
-			mstyle in ["heavy_two_hand_overhead", "heavy_two_hand_swing", "heavy_ground_pound", "heavy_quake_burst", "savage_ground_slam"]
-			or _special_mode in ["morph_heavy_zx_pound", "morph_heavy_zxc", "morph_heavy_vxc_slam", "morph_heavy_air_fin", "morph_heavy_hand_clap"]
-		)
-		var want_dual := (
-			arch == "dual_sword"
-			or is_two_hand_heavy
-			or (is_awakened and accessory_id == CharacterStyleData.AccessoryId.RASENGAN_SCROLL)
-			or mstyle == "rapid_flurry"
-		)
-		var trail_key := move_id + "|" + _special_mode
-		if not _trail_active_emitting or _trail_move_id != trail_key:
-			var cols := _resolve_trail_colors()
-			var move_fx_col: Color = _active_move.get("fx_color", cols[0]) as Color
-			var pri_c := cols[0]
-			var sec_c := cols[1]
-			if body_morph_id == BODY_MORPH.BODY_AGILE:
-				pri_c = Color(0.20, 0.88, 1.0).lerp(move_fx_col, 0.28)
-				sec_c = Color(0.42, 0.96, 1.0)
-			elif body_morph_id == BODY_MORPH.BODY_BALANCED:
-				pri_c = Color(1.0, 0.62, 0.18).lerp(move_fx_col, 0.35)
-				sec_c = Color(1.0, 0.42, 0.14)
-			elif body_morph_id == BODY_MORPH.BODY_HEAVY:
-				pri_c = Color(1.0, 0.44, 0.10).lerp(move_fx_col, 0.30)
-				sec_c = Color(1.0, 0.68, 0.18)
-			var ink := Color(0.05, 0.03, 0.08)
-			var is_wpn := arch in ["sword", "dual_sword", "heavy"]
-			var width := 0.84 if is_wpn else (1.02 if body_morph_id == BODY_MORPH.BODY_HEAVY else (0.92 if body_morph_id == BODY_MORPH.BODY_BALANCED else 0.86))
-			var life := 0.25 if is_wpn else (0.24 if body_morph_id == BODY_MORPH.BODY_HEAVY else 0.21)
-			var elem_id := _resolve_move_vfx_element(_active_move, _special_mode)
-			_blade_trail_primary.begin_trail(pri_c, ink, width, life, elem_id)
-			if want_dual and _blade_trail_secondary != null:
-				_blade_trail_secondary.begin_trail(sec_c, ink, width * 0.96, life, elem_id)
-			elif _blade_trail_secondary != null:
-				_blade_trail_secondary.end_trail()
-			_trail_active_emitting = true
-			_trail_move_id = trail_key
-			_trail_has_prev_primary = false
-			_trail_has_prev_secondary = false
-			_trail_swing_vel_primary = Vector3.ZERO
-
-		var safe_dt := maxf(delta, 0.008)
-		var min_w := 0.36 if arch in ["sword", "dual_sword", "heavy"] else (0.30 if body_morph_id == BODY_MORPH.BODY_HEAVY else (0.25 if body_morph_id == BODY_MORPH.BODY_BALANCED else 0.22))
-		var seg0 := _sample_trail_segment(false)
-		var vel0 := ((seg0[1] - _trail_prev_tip_primary) / safe_dt) if _trail_has_prev_primary else Vector3.ZERO
-		_trail_prev_tip_primary = seg0[1]
-		_trail_has_prev_primary = true
-		if vel0.length_squared() > 0.25:
-			_trail_swing_vel_primary = vel0
-		_blade_trail_primary.push_limb_bone_sample(seg0[0], seg0[1], vel0, min_w)
-		_blade_trail_primary.tick(delta)
-
-		if want_dual and _blade_trail_secondary != null:
-			var seg1 := _sample_trail_segment(true)
-			var vel1 := ((seg1[1] - _trail_prev_tip_secondary) / safe_dt) if _trail_has_prev_secondary else Vector3.ZERO
-			_trail_prev_tip_secondary = seg1[1]
-			_trail_has_prev_secondary = true
-			_blade_trail_secondary.push_limb_bone_sample(seg1[0], seg1[1], vel1, min_w * 0.96)
-			_blade_trail_secondary.tick(delta)
-		elif _blade_trail_secondary != null and _blade_trail_secondary.is_active():
-			_blade_trail_secondary.tick(delta)
-	else:
-		if _trail_active_emitting:
-			_trail_active_emitting = false
-			_trail_move_id = ""
-			_trail_has_prev_primary = false
-			_trail_has_prev_secondary = false
-			_blade_trail_primary.end_trail()
-			if _blade_trail_secondary != null:
-				_blade_trail_secondary.end_trail()
-		if _blade_trail_primary.is_active():
-			_blade_trail_primary.tick(delta)
-		if _blade_trail_secondary != null and _blade_trail_secondary.is_active():
-			_blade_trail_secondary.tick(delta)
-
+	COMBAT_REACH_VFX.update_blade_trails(self, delta, State.ATTACK)
 
 func _get_attack_emit_transform(socket_name: String = "") -> Transform3D:
-	var sock := socket_name if socket_name != "" else str(_active_move.get("emit_socket", ""))
-	if sock == "":
-		sock = "weapon_tip" if get_weapon_archetype() in ["sword", "dual_sword", "heavy"] else "right_hand"
-	if sd_rig and sd_rig.has_method("get_attack_emit_transform"):
-		var xf: Variant = sd_rig.call("get_attack_emit_transform", sock)
-		if xf is Transform3D and (xf as Transform3D).origin.is_finite():
-			return xf as Transform3D
-	if sd_rig:
-		var node_map := {
-			"right_hand": "right_hand_attach",
-			"left_hand": "left_hand_attach",
-			"right_foot": "RightFoot",
-			"left_foot": "LeftFoot",
-			"weapon_tip": "WeaponTip",
-			"mouth": "Mouth",
-			"chest": "accessory_torso_attach",
-		}
-		var n_name := str(node_map.get(sock, ""))
-		if n_name != "":
-			var node := sd_rig.find_child(n_name, true, false)
-			if node is Node3D and (node as Node3D).is_inside_tree():
-				var xf_node := (node as Node3D).global_transform
-				if sock == "weapon_tip":
-					var reach_w := float(style_cfg.get("reach_mult", 1.0)) if style_cfg else 1.0
-					var f_w := Vector3(facing_dir.x, 0.0, facing_dir.z).normalized() if facing_dir.length_squared() > 0.001 else Vector3.FORWARD
-					return Transform3D(Basis.looking_at(f_w, Vector3.UP), xf_node.origin + f_w * (0.45 * reach_w))
-				return xf_node
-	var f := Vector3(facing_dir.x, 0.0, facing_dir.z)
-	f = f.normalized() if f.length_squared() > 0.001 else Vector3.FORWARD
-	var right := f.cross(Vector3.UP).normalized()
-	var reach := float(style_cfg.get("reach_mult", 1.0)) if style_cfg else 1.0
-	var vis_h := visual_root.scale.y if visual_root else 1.0
-	var rig_h := (sd_rig.scale.y if sd_rig else 1.0) * vis_h
-	var off := Vector3(0.0, 1.0, 0.0) + f * 0.42
-	match sock:
-		"right_hand":
-			off = Vector3(0.0, 1.05 * rig_h, 0.0) + f * (0.45 * rig_h) + right * (0.22 * rig_h)
-		"left_hand":
-			off = Vector3(0.0, 1.05 * rig_h, 0.0) + f * (0.45 * rig_h) - right * (0.22 * rig_h)
-		"right_foot":
-			off = Vector3(0.0, 0.55 * rig_h, 0.0) + f * (0.52 * rig_h) + right * (0.16 * rig_h)
-		"left_foot":
-			off = Vector3(0.0, 0.55 * rig_h, 0.0) + f * (0.52 * rig_h) - right * (0.16 * rig_h)
-		"weapon_tip":
-			off = Vector3(0.0, 0.98 * rig_h, 0.0) + f * (0.85 * reach * rig_h)
-		"mouth":
-			off = Vector3(0.0, 1.42 * rig_h, 0.0) + f * (0.28 * rig_h)
-		"chest":
-			off = Vector3(0.0, 0.96 * rig_h, 0.0) + f * (0.30 * rig_h)
-	return Transform3D(Basis.looking_at(f, Vector3.UP), global_position + off)
+	return COMBAT_REACH_VFX.get_attack_emit_transform(self, socket_name)
 
 
 func _apply_rig_hit_reaction(kind: String, world_hit_dir: Vector3, intensity: float, advance_seq: bool = true) -> void:
@@ -5038,58 +4578,10 @@ func _release_grabbed_stun() -> void:
 	_grabbed_target = null
 
 static func _is_passthrough_mode(mode_name: String) -> bool:
-	return mode_name in [
-		"dash_attack", "flame_rush", "cyber_phantom", "aim_chidori", "zoro_sanzen_sekai",
-		"aim_rasengan", "aim_ice_time", "aim_light_sword", "aim_law_radio",
-		"shanks_kamusari", "aim_yasuo_e", "aim_leesin_q2", "yasuo_last_breath",
-		"naruto_twin_rasen", "kaido_ragnaraku", "kaido_flaming_dragon",
-		"itachi_crow_dash", "pain_asura_rush", "zed_shadow_dash", "lux_prism_dash",
-		"leesin_iron_rush", "luffy_jet_rifle", "sasuke_lightning_dash",
-		"magma_hound_dash", "ice_capsule_dash", "light_kick_beam",
-		"law_takt_surge", "shanks_charge", "yasuo_gale_dash", "zoro_asura_dash",
-		"aim_hiraishin", "aim_law_shambles",
-		"awk_cyber_overdrive_dash", "awk_cyber_dimension", "awk_yasuo_gale_twin",
-		"awk_yasuo_hellfire_dash", "awk_yasuo_nightbringer_r", "awk_leesin_dragon_rush",
-		"awk_zed_nebula_dash", "awk_zed_galaxy_mark", "awk_lux_prism_rush"
-	] or mode_name.ends_with("_dash") or mode_name.ends_with("_rush")
+	return COMBAT_AIM_TARGETING.is_passthrough_mode(mode_name)
 
 func _apply_micro_soft_lock_on() -> void:
-	if _is_aiming() or _aim_was_active or is_dead_or_respawning:
-		return
-	var is_post_passthrough := _passthrough_lock_timer > 0.0
-	var max_dist := PASSTHROUGH_LOCK_RADIUS if is_post_passthrough else MICRO_LOCK_RADIUS
-	var max_y := 2.2 if is_post_passthrough else 1.8
-	var flat_face := Vector3(facing_dir.x, 0.0, facing_dir.z)
-	flat_face = flat_face.normalized() if flat_face.length_squared() > 0.001 else Vector3.FORWARD
-	var best_target: FighterBase = null
-	var best_score := 9999.0
-	for node in get_tree().get_nodes_in_group("fighters"):
-		if node == self or not is_instance_valid(node) or is_allied_with(node):
-			continue
-		var other := node as FighterBase
-		if other == null or other.is_dead_or_respawning or other.is_invincible():
-			continue
-		if absf(other.global_position.y - global_position.y) > max_y:
-			continue
-		var diff := other.global_position - global_position
-		diff.y = 0.0
-		var d := diff.length()
-		if d < 0.02 or d > max_dist:
-			continue
-		var dir_n := diff / d
-		var dot := flat_face.dot(dir_n)
-		if not is_post_passthrough and dot < MICRO_LOCK_COS_LIMIT:
-			continue
-		var score := d - dot * 0.45
-		if score < best_score:
-			best_score = score
-			best_target = other
-	if is_instance_valid(best_target):
-		var to_t := best_target.global_position - global_position
-		to_t.y = 0.0
-		if to_t.length_squared() > 0.001:
-			facing_dir = to_t.normalized()
-			_update_visual_facing()
+	COMBAT_AIM_TARGETING.apply_micro_soft_lock_on(self)
 
 func _is_roll_endpoint_safe(offset: Vector3) -> bool:
 	var dest := global_position + offset
@@ -5154,26 +4646,7 @@ func try_aqua_rising_launch() -> bool:
 	return true
 
 func _find_nearby_bounced_enemy(max_dist: float = 3.8) -> FighterBase:
-	var best: FighterBase = null
-	var best_d := max_dist
-	var flat_face := Vector3(facing_dir.x, 0.0, facing_dir.z)
-	flat_face = flat_face.normalized() if flat_face.length_squared() > 0.001 else Vector3.FORWARD
-	for node in get_tree().get_nodes_in_group("fighters"):
-		if node == self or not is_instance_valid(node) or is_allied_with(node):
-			continue
-		var tf := node as FighterBase
-		if tf == null or tf.is_dead_or_respawning or tf.state != State.STUNNED:
-			continue
-		if tf.hit_state == HitState.GROUND_BOUNCE or (tf._victim_jw_bounce_count >= 1 and (not tf.is_on_floor() or tf.global_position.y > 0.12)):
-			var d := global_position.distance_to(tf.global_position)
-			if d <= best_d:
-				var flat_to := Vector3(tf.global_position.x - global_position.x, 0.0, tf.global_position.z - global_position.z)
-				var flat_d := flat_to.length()
-				if flat_d >= 0.35 and flat_face.dot(flat_to / flat_d) < MICRO_LOCK_COS_LIMIT:
-					continue
-				best_d = d
-				best = tf
-	return best
+	return COMBAT_AIM_TARGETING.find_nearby_bounced_enemy(self, max_dist, State.STUNNED, HitState.GROUND_BOUNCE) as FighterBase
 
 
 func _can_bounce_followup_cancel_now() -> bool:
@@ -5181,20 +4654,7 @@ func _can_bounce_followup_cancel_now() -> bool:
 
 
 func _find_nearby_airborne_stunned_enemy(max_dist: float = 6.6) -> FighterBase:
-	var best: FighterBase = null
-	var best_d := max_dist
-	for node in get_tree().get_nodes_in_group("fighters"):
-		if node == self or not is_instance_valid(node) or is_allied_with(node):
-			continue
-		var tf := node as FighterBase
-		if tf == null or tf.is_dead_or_respawning or tf.state != State.STUNNED:
-			continue
-		if not tf.is_on_floor() or tf.velocity.y > 1.8 or tf.global_position.y > 0.30:
-			var d := global_position.distance_to(tf.global_position)
-			if d <= best_d:
-				best_d = d
-				best = tf
-	return best
+	return COMBAT_AIM_TARGETING.find_nearby_airborne_stunned_enemy(self, max_dist, State.STUNNED) as FighterBase
 
 func _reset_victim_combo_state(keep_ips_flag: bool = false) -> void:
 	_victim_combo_hits = 0
@@ -6601,248 +6061,25 @@ func _start_guard_counter() -> void:
 	_begin_attack_state()
 
 func get_aim_point(default_dist: float = 4.8) -> Vector3:
-	if _is_aiming() or _aim_was_active:
-		if is_instance_valid(_aim_locked_target) and not _aim_locked_target.is_dead_or_respawning:
-			return _aim_locked_target.global_position
-		if _aim_was_active and aim_cursor_pos.is_finite() and not aim_cursor_pos.is_zero_approx():
-			return aim_cursor_pos
-		var front_t := _find_enemy_in_direction(facing_dir, maxf(default_dist, 5.5))
-		if is_instance_valid(front_t):
-			return front_t.global_position
-	return global_position + facing_dir * default_dist
+	return COMBAT_AIM_TARGETING.get_aim_point(self, default_dist)
 
 func _get_locked_aim_point(default_dist: float = 5.5) -> Vector3:
-	if _has_locked_aim_point:
-		return _locked_aim_point
-	return get_aim_point(default_dist)
+	return COMBAT_AIM_TARGETING.get_locked_aim_point(self, default_dist)
 
 func _find_safe_blink_pos(target_pos: Vector3, desired_pos: Vector3, max_drop: float = 2.4) -> Vector3:
-	var w3d := get_world_3d()
-	if w3d == null:
-		return desired_pos
-	var space_state := w3d.direct_space_state
-	if space_state == null:
-		return desired_pos
-	var base_dir := target_pos - desired_pos
-	base_dir.y = 0.0
-	if base_dir.length_squared() < 0.001:
-		base_dir = facing_dir
-	else:
-		base_dir = base_dir.normalized()
-	var candidates: Array[Vector3] = [
-		desired_pos,
-		target_pos + base_dir * 1.45,
-		target_pos + base_dir.rotated(Vector3.UP, PI * 0.5) * 1.45,
-		target_pos + base_dir.rotated(Vector3.UP, -PI * 0.5) * 1.45,
-		target_pos,
-		global_position,
-	]
-	for c in candidates:
-		var from_p := Vector3(c.x, maxf(c.y, target_pos.y) + 1.8, c.z)
-		var to_p := Vector3(c.x, c.y - max_drop, c.z)
-		var q := PhysicsRayQueryParameters3D.create(from_p, to_p)
-		q.collision_mask = 1
-		var hit := space_state.intersect_ray(q)
-		if not hit.is_empty():
-			var floor_y: float = hit["position"].y
-			var out := c
-			out.y = maxf(c.y, floor_y + 0.05)
-			return out
-	return global_position
+	return COMBAT_AIM_TARGETING.find_safe_blink_pos(self, target_pos, desired_pos, max_drop)
 
 func _find_magnet_target(cursor: Vector3, max_dist: float, snap_radius: float = 2.2) -> FighterBase:
-	var best: FighterBase = null
-	var best_d := snap_radius
-	for node in get_tree().get_nodes_in_group("fighters"):
-		if node == self or not is_instance_valid(node) or is_allied_with(node):
-			continue
-		var f := node as FighterBase
-		if f == null or f.is_dead_or_respawning:
-			continue
-		if global_position.distance_to(f.global_position) > max_dist + 0.5:
-			continue
-		var d := Vector2(cursor.x - f.global_position.x, cursor.z - f.global_position.z).length()
-		if d <= best_d:
-			best_d = d
-			best = f
-	return best
+	return COMBAT_AIM_TARGETING.find_magnet_target(self, cursor, max_dist, snap_radius) as FighterBase
 
 func _find_enemy_in_direction(dir_n: Vector3, max_dist: float, exclude: FighterBase = null, range_3d: bool = false, min_dot: float = MICRO_LOCK_COS_LIMIT) -> FighterBase:
-	# range_3d: gate max_dist on true 3D distance (same reach as _find_nearest_enemy) instead of flat distance.
-	# Default min_dot = MICRO_LOCK_COS_LIMIT (cos(37.5 deg) ≈ 0.793353 -> front 75-deg cone).
-	var flat_dir := Vector3(dir_n.x, 0.0, dir_n.z)
-	if flat_dir.length_squared() < 0.001:
-		flat_dir = Vector3.FORWARD
-	else:
-		flat_dir = flat_dir.normalized()
-	var best: FighterBase = null
-	var best_score := -1.0
-	for node in get_tree().get_nodes_in_group("fighters"):
-		if node == self or node == exclude or not is_instance_valid(node) or is_allied_with(node):
-			continue
-		var f := node as FighterBase
-		if f == null or f.is_dead_or_respawning:
-			continue
-		if range_3d and global_position.distance_to(f.global_position) > max_dist:
-			continue
-		var to_f := f.global_position - global_position
-		to_f.y = 0.0
-		var d := to_f.length()
-		if d < 0.05 or d > max_dist:
-			continue
-		var dot := flat_dir.dot(to_f / d)
-		if dot >= min_dot:
-			var score := dot * 2.0 - (d / maxf(max_dist, 1.0)) * 0.5
-			if score > best_score:
-				best_score = score
-				best = f
-	return best
+	return COMBAT_AIM_TARGETING.find_enemy_in_direction(self, dir_n, max_dist, exclude, range_3d, min_dot) as FighterBase
 
 func update_aim_lock_on(delta: float = 0.016) -> void:
-	if not (state in [State.IDLE, State.MOVE, State.AIMING]):
-		return
-	# Authentic GetAmped Z Lock-On: stationary stance, crisp auto-lock on nearest enemy,
-	# direction keys switch lock target or smoothly steer manual aim cursor within TEC range!
-	_aim_anim_t += delta
-	_aim_switch_cd = maxf(0.0, _aim_switch_cd - delta)
-	var max_r := get_aim_range()
-	var aim_in := _get_aim_input_vector()
-	var prev_locked := _aim_locked_target
-
-	if not _aim_was_active:
-		_aim_was_active = true
-		_aim_manual_mode = false
-		_aim_locked_target = _find_enemy_in_direction(facing_dir, max_r)  # front cone only: Z never spins you to an enemy behind
-		if is_instance_valid(_aim_locked_target):
-			aim_cursor_pos = _aim_locked_target.global_position
-		else:
-			aim_cursor_pos = global_position + facing_dir * minf(4.8, max_r)
-	else:
-		if aim_in.length_squared() > 0.04:
-			var dir_n := aim_in.normalized()
-			var switched := false
-			if _aim_switch_cd <= 0.0:
-				var other := _find_enemy_in_direction(dir_n, max_r, _aim_locked_target, false, 0.45)
-				if is_instance_valid(other):
-					_aim_locked_target = other
-					_aim_manual_mode = false
-					_aim_switch_cd = 0.22
-					switched = true
-			if not switched:
-				var keep_lock := false
-				if not _aim_manual_mode and is_instance_valid(_aim_locked_target) and not _aim_locked_target.is_dead_or_respawning:
-					var to_cur_t := _aim_locked_target.global_position - global_position
-					to_cur_t.y = 0.0
-					if to_cur_t.length() <= max_r + 1.0 and to_cur_t.length() > 0.05 and dir_n.dot(to_cur_t.normalized()) >= 0.45:
-						keep_lock = true
-				if keep_lock:
-					aim_cursor_pos = _aim_locked_target.global_position
-				else:
-					_aim_manual_mode = true
-					_aim_locked_target = null
-					var next_cur := aim_cursor_pos + dir_n * (11.5 * delta)
-					next_cur.y = global_position.y
-					var off := Vector2(next_cur.x - global_position.x, next_cur.z - global_position.z)
-					if off.length() > max_r:
-						off = off.normalized() * max_r
-					aim_cursor_pos = Vector3(global_position.x + off.x, global_position.y, global_position.z + off.y)
-					var magnet := _find_magnet_target(aim_cursor_pos, max_r, 1.8)
-					if is_instance_valid(magnet):
-						_aim_locked_target = magnet
-						_aim_manual_mode = false
-						aim_cursor_pos = magnet.global_position
-					else:
-						facing_dir = facing_dir.lerp(dir_n, clampf(delta * 18.0, 0.0, 1.0)).normalized()
-			else:
-				aim_cursor_pos = _aim_locked_target.global_position
-		else:
-			if not _aim_manual_mode and is_instance_valid(_aim_locked_target) and not _aim_locked_target.is_dead_or_respawning and global_position.distance_to(_aim_locked_target.global_position) <= max_r + 1.2:
-				aim_cursor_pos = _aim_locked_target.global_position
-			elif _aim_manual_mode and Vector2(aim_cursor_pos.x - global_position.x, aim_cursor_pos.z - global_position.z).length() <= max_r + 1.0:
-				var m_t := _find_magnet_target(aim_cursor_pos, max_r, 1.6)
-				if is_instance_valid(m_t):
-					_aim_locked_target = m_t
-					_aim_manual_mode = false
-					aim_cursor_pos = m_t.global_position
-			else:
-				_aim_manual_mode = false
-				_aim_locked_target = _find_enemy_in_direction(facing_dir, max_r)  # front cone only: Z never spins you to an enemy behind
-				if is_instance_valid(_aim_locked_target):
-					aim_cursor_pos = _aim_locked_target.global_position
-				else:
-					aim_cursor_pos = global_position + facing_dir * minf(4.8, max_r)
-
-	if is_instance_valid(_aim_locked_target) and _aim_locked_target != prev_locked:
-		SfxHelper.play(vfx_parent, "ukemi", -14.0, 1.75)
-
-	var to_cur := aim_cursor_pos - global_position
-	to_cur.y = 0.0
-	if to_cur.length_squared() > 0.01 and state in [State.IDLE, State.MOVE, State.AIMING]:
-		facing_dir = to_cur.normalized()
-
-	var is_locked := is_instance_valid(_aim_locked_target)
-	var col := Color(0.22, 0.96, 1.0, 0.96) if is_locked else Color(0.28, 0.88, 1.0, 0.78)
-
-	# Keep range perimeter ring & trajectory dots hidden (clean arcade lock-on!)
-	if aim_range_ring:
-		aim_range_ring.visible = false
-	for d in aim_dots:
-		d.visible = false
-
-	# 1) Crisp Pulsing Under-Foot Cyan-Gold Lock-On Brackets at locked target / aim cursor
-	if aim_ring:
-		aim_ring.visible = true
-		aim_ring.global_position = Vector3(aim_cursor_pos.x, aim_cursor_pos.y + 0.10, aim_cursor_pos.z)
-		aim_ring.rotate_y(delta * (3.6 if is_locked else 1.8))
-		var pulse := 1.0 + sin(_aim_anim_t * 10.0) * (0.11 if is_locked else 0.04)
-		aim_ring.scale = Vector3(pulse, 1.0, pulse)
-		if _aim_ring_mat:
-			_aim_ring_mat.albedo_color = col
-			_aim_ring_mat.emission = Color(col.r, col.g, col.b)
-
-	# 2) Crisp Rotating Cyan-Gold Diamond Target Ring above locked target
-	if aim_crosshair:
-		if is_locked:
-			aim_crosshair.visible = true
-			var bob := sin(_aim_anim_t * 9.5) * 0.14
-			aim_crosshair.global_position = _aim_locked_target.global_position + Vector3(0.0, 2.45 + bob, 0.0)
-			aim_crosshair.rotate_y(delta * 4.5)
-		else:
-			aim_crosshair.visible = false
-
-	# 3) Thin Cyan-Gold Laser Sight Line between fighter and target/cursor while Z is held
-	if _aim_line:
-		var line_start := global_position + Vector3(0.0, 0.88, 0.0)
-		var line_end := (
-			_aim_locked_target.global_position + Vector3(0.0, 0.88, 0.0)
-			if is_locked
-			else Vector3(aim_cursor_pos.x, global_position.y + 0.88, aim_cursor_pos.z)
-		)
-		var diff := line_end - line_start
-		var dist := diff.length()
-		if dist > 0.25 and diff.is_finite():
-			_aim_line.visible = true
-			_aim_line.global_position = (line_start + line_end) * 0.5
-			_aim_line.scale = Vector3(1.0, 1.0, dist)
-			if absf(diff.normalized().dot(Vector3.UP)) < 0.99:
-				_aim_line.look_at(line_end, Vector3.UP)
-			if _aim_line_mat:
-				_aim_line_mat.albedo_color = Color(0.24, 0.96, 1.0, 0.82 if is_locked else 0.45)
-				_aim_line_mat.emission = Color(0.24, 0.96, 1.0)
-		else:
-			_aim_line.visible = false
+	COMBAT_AIM_TARGETING.update_aim_lock_on(self, delta, State.IDLE, State.MOVE, State.AIMING)
 
 func set_aim_visual(show_ring: bool) -> void:
-	if not show_ring:
-		_aim_was_active = false
-		_aim_manual_mode = false
-		_aim_locked_target = null
-		if aim_range_ring: aim_range_ring.visible = false
-		if aim_ring: aim_ring.visible = false
-		if aim_crosshair: aim_crosshair.visible = false
-		if _aim_line: _aim_line.visible = false
-		for d in aim_dots:
-			d.visible = false
+	COMBAT_AIM_TARGETING.set_aim_visual(self, show_ring)
 
 func _resolve_special_slot_move(slot_key: String, ctx: Dictionary = {}) -> Dictionary:
 	var eff_acc := get_effective_skill_accessory_id()
@@ -6963,14 +6200,8 @@ func try_aim_weak() -> void:
 		_update_visual_facing()
 	SfxHelper.play(vfx_parent, "special", -9.0, 1.32 if leesin_q2_now else 1.25)
 
-	var mp_zc_id := _get_active_mypage_skill_id("skill_zc")
-	if mp_zc_id != "":
-		var mp_zc_mv := _build_mypage_skill_move("skill_zc", mp_zc_id)
-		if not mp_zc_mv.is_empty():
-			_special_mode = str(mp_zc_mv.get("special_mode", ""))
-			_active_move = mp_zc_mv
-			_begin_attack_state()
-			return
+	if MYPAGE_SKILL_EXEC.try_execute_mypage_slot(self, "skill_zc", false):
+		return
 	if body_morph_id != "" and style_cfg.has("specials"):
 		var bm_zc: Dictionary = (style_cfg["specials"] as Dictionary).get("a_s", {}) as Dictionary
 		if not bm_zc.is_empty():
@@ -7073,14 +6304,8 @@ func try_aim_strong() -> void:
 		_update_visual_facing()
 	SfxHelper.play(vfx_parent, "special", -7.0, 0.95)
 
-	var mp_zx_id := _get_active_mypage_skill_id("skill_zx")
-	if mp_zx_id != "":
-		var mp_zx_mv := _build_mypage_skill_move("skill_zx", mp_zx_id)
-		if not mp_zx_mv.is_empty():
-			_special_mode = str(mp_zx_mv.get("special_mode", ""))
-			_active_move = mp_zx_mv
-			_begin_attack_state()
-			return
+	if MYPAGE_SKILL_EXEC.try_execute_mypage_slot(self, "skill_zx", false):
+		return
 	if body_morph_id != "" and style_cfg.has("specials"):
 		var bm_zx: Dictionary = (style_cfg["specials"] as Dictionary).get("a_b", {}) as Dictionary
 		if not bm_zx.is_empty():
@@ -7118,116 +6343,10 @@ func _is_active_ultimate_move() -> bool:
 	return bool(_active_move.get("is_ultimate", false)) or _special_mode.ends_with("_zxc") or _special_mode.begins_with("mypage_zxc_")
 
 func _build_mypage_skill_move(slot: String, skill_id: String) -> Dictionary:
-	var meta := MY_PAGE_STORE.get_skill_meta(slot, skill_id)
-	var col: Color = meta.get("accent", Color(1.0, 0.72, 0.20)) as Color
-	var lbl := str(meta.get("label", "필살기"))
-	var mp_c := float(meta.get("mp_cost", 30.0))
-	match skill_id:
-		"zc_shock_pulse":
-			return {
-				"id": "a_s_mp_shock", "label": lbl + "!", "special_mode": "mypage_zc_shock_pulse",
-				"damage": 4.8, "windup": 0.08, "active": 0.16, "recovery": 0.18,
-				"kb_horiz": 6.5, "kb_vert": 1.2, "hitstun": 0.48, "radius": 3.4,
-				"mp_cost": mp_c, "gains_mp": false, "opens_chase": false, "spawns_projectile": false,
-				"fx_color": col, "motion_style": "bal_push_kick", "vfx_element": "martial_impact",
-			}
-		"zc_gravity_field":
-			return {
-				"id": "a_s_mp_grav", "label": lbl + "!", "special_mode": "mypage_zc_gravity_field",
-				"damage": 5.2, "windup": 0.10, "active": 0.18, "recovery": 0.20,
-				"kb_horiz": 1.5, "kb_vert": 0.6, "hitstun": 0.62, "radius": 3.6,
-				"mp_cost": mp_c, "gains_mp": false, "opens_chase": false, "spawns_projectile": false,
-				"fx_color": col, "motion_style": "heavy_hand_clap", "vfx_element": "martial_impact",
-			}
-		"zc_counter_step":
-			return {
-				"id": "a_s_mp_step", "label": lbl + "!", "special_mode": "mypage_zc_counter_step",
-				"damage": 5.4, "windup": 0.07, "active": 0.16, "recovery": 0.18,
-				"kb_horiz": 5.0, "kb_vert": 1.4, "hitstun": 0.56, "radius": 2.9,
-				"mp_cost": mp_c, "gains_mp": false, "opens_chase": false, "spawns_projectile": false,
-				"fx_color": col, "motion_style": "bal_duck_hook", "vfx_element": "martial_impact",
-			}
-		"zx_rising_drive":
-			return {
-				"id": "a_b_mp_rise", "label": lbl + "!", "special_mode": "mypage_zx_rising_drive",
-				"damage": 6.4, "windup": 0.09, "active": 0.18, "recovery": 0.22,
-				"kb_horiz": 2.4, "kb_vert": 10.6, "hitstun": 0.78, "radius": 2.9,
-				"mp_cost": mp_c, "gains_mp": false, "opens_chase": body_morph_id == BODY_MORPH.BODY_AGILE,
-				"spawns_projectile": false, "fx_color": col, "motion_style": "sky_kick_launch", "vfx_element": "martial_impact",
-			}
-		"zx_chase_rush":
-			return {
-				"id": "a_b_mp_rush", "label": lbl + "!", "special_mode": "mypage_zx_chase_rush",
-				"damage": 7.2, "hits": 2, "windup": 0.08, "active": 0.24, "recovery": 0.22,
-				"kb_horiz": 6.0, "kb_vert": 3.4, "hitstun": 0.72, "radius": 3.0,
-				"mp_cost": mp_c, "gains_mp": false, "opens_chase": body_morph_id == BODY_MORPH.BODY_AGILE,
-				"spawns_projectile": false, "fx_color": col, "motion_style": "agile_double_kick", "vfx_element": "martial_impact",
-			}
-		"zx_bound_crush":
-			return {
-				"id": "a_b_mp_bound", "label": lbl + "!", "special_mode": "mypage_zx_bound_crush",
-				"damage": 6.8, "windup": 0.11, "active": 0.18, "recovery": 0.22,
-				"kb_horiz": 2.2, "kb_vert": 2.4, "hitstun": 0.80, "radius": 3.0,
-				"causes_bounce": true, "bounce_vy": 8.6, "mp_cost": mp_c, "gains_mp": false,
-				"opens_chase": false, "spawns_projectile": false, "fx_color": col,
-				"motion_style": "bounce_axe_slam", "vfx_element": "martial_impact",
-			}
-		"zxc_quake_homerun":
-			return {
-				"id": "z_mp_quake", "label": lbl + "!!", "special_mode": "mypage_zxc_quake_homerun",
-				"damage": 14.2, "windup": 0.16, "active": 0.22, "recovery": 0.30,
-				"kb_horiz": 22.0, "kb_vert": 7.2, "hitstun": 1.05, "radius": 3.9,
-				"mp_cost": mp_c, "gains_mp": false, "breaks_guard": true, "causes_knockdown": true,
-				"otg_capable": true, "hyper_armor": true, "is_ultimate": true, "hitstop_bonus": 0.03,
-				"spawns_projectile": false, "fx_color": col, "motion_style": "heavy_quake_burst", "vfx_element": "martial_impact",
-			}
-		"zxc_tempest_burst":
-			return {
-				"id": "z_mp_tempest", "label": lbl + "!!", "special_mode": "mypage_zxc_tempest_burst",
-				"damage": 12.8, "hits": 3, "windup": 0.14, "active": 0.34, "recovery": 0.28,
-				"kb_horiz": 16.0, "kb_vert": 6.0, "hitstun": 0.96, "radius": 3.4,
-				"mp_cost": mp_c, "gains_mp": false, "breaks_guard": true, "causes_knockdown": true,
-				"hyper_armor": true, "is_ultimate": true, "hitstop_bonus": 0.025,
-				"spawns_projectile": false, "fx_color": col, "motion_style": "mixamo_hurricane_kick", "vfx_element": "martial_impact",
-			}
-		"zxc_aegis_breaker":
-			return {
-				"id": "z_mp_aegis", "label": lbl + "!!", "special_mode": "mypage_zxc_aegis_breaker",
-				"damage": 13.6, "windup": 0.15, "active": 0.22, "recovery": 0.28,
-				"kb_horiz": 17.5, "kb_vert": 5.4, "hitstun": 1.02, "radius": 3.3,
-				"mp_cost": mp_c, "gains_mp": false, "breaks_guard": true, "causes_knockdown": true,
-				"otg_capable": true, "hyper_armor": true, "is_ultimate": true, "hitstop_bonus": 0.03,
-				"spawns_projectile": false, "fx_color": col, "motion_style": "heavy_two_hand_overhead", "vfx_element": "martial_impact",
-			}
-	return {}
+	return MYPAGE_SKILL_EXEC.build_mypage_skill_move(self, slot, skill_id)
 
 func _prepare_ultimate_presentation(title: String, accent_col: Color) -> void:
-	_active_move["hyper_armor"] = true
-	_active_move["is_ultimate"] = true
-	_ultimate_chase_target = null
-	_ultimate_surge_active = false
-	var near_ult := _find_nearest_enemy(5.2)
-	if is_instance_valid(near_ult) and not near_ult.is_dead_or_respawning:
-		_ultimate_chase_target = near_ult
-		var to_u := near_ult.global_position - global_position
-		to_u.y = 0.0
-		if to_u.length_squared() > 0.002:
-			facing_dir = to_u.normalized()
-			_update_visual_facing()
-		_ultimate_surge_active = (to_u.length() > 1.10)
-	VfxHelper.spawn_shockwave_ring_exact(vfx_parent, global_position + Vector3(0.0, 0.20, 0.0), accent_col, 2.35, 0.26)
-	VfxHelper.spawn_burst(vfx_parent, global_position + Vector3(0.0, 1.05, 0.0), accent_col, 0.34, 1.65, 0.22)
-	SfxHelper.play(vfx_parent, "special", -3.8, 0.86)
-	if camera_rig:
-		if camera_rig.has_method("trigger_ultimate_startup"):
-			camera_rig.trigger_ultimate_startup(global_position + Vector3(0.0, 1.0, 0.0), accent_col)
-		else:
-			camera_rig.kick_fov(-6.0, 0.28)
-			camera_rig.set_dramatic_focus(global_position + Vector3(0.0, 1.0, 0.0), 0.52, 0.32)
-	var clean_title := title.strip_edges()
-	if clean_title == "":
-		clean_title = str(_active_move.get("label", "필살기 발동!!"))
-	ultimate_triggered.emit(self, clean_title, accent_col, _special_mode)
+	MYPAGE_SKILL_EXEC.prepare_ultimate_presentation(self, title, accent_col)
 
 func try_ultimate_special() -> void:
 	if active_emote_id != "" and not active_emote_is_victory:
@@ -7317,15 +6436,8 @@ func try_special_skill(force_ultimate: bool = false, forced_slot: String = "") -
 	SfxHelper.play(vfx_parent, "special", -7.0)
 
 	if not is_air and not (was_dashing and not was_aiming):
-		var mp_zxc_id := _get_active_mypage_skill_id("skill_zxc")
-		if mp_zxc_id != "":
-			var mp_zxc_mv := _build_mypage_skill_move("skill_zxc", mp_zxc_id)
-			if not mp_zxc_mv.is_empty():
-				_special_mode = str(mp_zxc_mv.get("special_mode", ""))
-				_active_move = mp_zxc_mv
-				_prepare_ultimate_presentation(str(_active_move.get("label", "필살기 발동!!")), _active_move.get("fx_color", Color(1.0, 0.74, 0.16)) as Color)
-				_begin_attack_state()
-				return
+		if MYPAGE_SKILL_EXEC.try_execute_mypage_slot(self, "skill_zxc", true):
+			return
 	if body_morph_id != "" and style_cfg.has("specials"):
 		var bm_slot := "j_x" if is_air else ("d_x" if (was_dashing and not was_aiming) else "a_x")
 		var bm_sp: Dictionary = (style_cfg["specials"] as Dictionary).get(bm_slot, {}) as Dictionary
@@ -8891,37 +8003,7 @@ func _handle_active_frames(windup: float, active: float) -> void:
 		if _multi_hit_stage == 0:
 			_multi_hit_stage = 1
 			_attack_hit_done = true
-			var wave_col := Color(0.60, 0.95, 1.0)
-			var muzzle := _get_attack_emit_transform("right_hand").origin + facing_dir * 0.16
-			VfxHelper.spawn_shockwave_ring(vfx_parent, muzzle, wave_col, 0.25, 2.4, 0.20)
-			VfxHelper.spawn_burst(vfx_parent, muzzle, Color(0.86, 0.98, 1.0), 0.24, 1.6, 0.16)
-			SfxHelper.play(vfx_parent, "dash", -5.5, 1.48)
-			if projectiles_parent != null:
-				var qproj := CombatProjectile.new()
-				projectiles_parent.add_child(qproj)
-				qproj.global_position = muzzle
-				qproj.setup({
-					"kind": CombatProjectile.ProjKind.SONIC_WAVE,
-					"owner": self,
-					"hero_acc_id": get_effective_skill_accessory_id(),
-					"move_id": str(_active_move.get("id", "aim_leesin_q")),
-					"is_awakened": is_awakened,
-					"vfx_style": "leesin_sonic",
-					"velocity": facing_dir * (30.0 * PROJ_SPEED_SCALE),
-					"gravity": 0.0,
-					"damage": float(_active_move.get("damage", 4.5)),
-					"kb_horiz": float(_active_move.get("kb_horiz", 4.0)),
-					"kb_vert": float(_active_move.get("kb_vert", 1.5)),
-					"hitstun": float(_active_move.get("hitstun", 0.50)),
-					"hit_radius": 1.05,
-					"is_strong_mp": false,
-					"gains_mp": false,
-					"sonic_mark_duration": 4.0,
-					"hit_reaction_kind": str(_active_move.get("hit_reaction_kind", "light")),
-					"homing": 0.0,
-					"color": wave_col,
-					"lifetime": 0.42,
-				})
+			COMBAT_PROJ_SPAWNER.spawn_leesin_sonic_wave(self, CombatProjectile)
 		return
 
 	if _special_mode == "aim_leesin_q2":
@@ -9320,37 +8402,7 @@ func _handle_active_frames(windup: float, active: float) -> void:
 		active_zed_shadow_timer = 4.5
 		active_zed_shadow_attack_timer = 0.28
 		_zed_shadow_vfx_cd = 0.0
-		for deg in [-12.0, 0.0, 12.0]:
-			var d := facing_dir.rotated(Vector3.UP, deg_to_rad(deg))
-			_spawn_custom_projectile(CombatProjectile.ProjKind.SHURIKEN, d, 32.0, 0.72, 2.0, 8.5, 2.2, 0.52, false, 2.2, false, 0.0, 0.0, "zed_shuriken")
-		# Mirror shuriken from Living Shadow position!
-		if projectiles_parent != null:
-			var sh_proj := CombatProjectile.new()
-			projectiles_parent.add_child(sh_proj)
-			sh_proj.global_position = active_zed_shadow_pos + Vector3(0.0, 1.0, 0.0) + active_zed_shadow_facing * 0.45
-			sh_proj.setup({
-				"kind": CombatProjectile.ProjKind.SHURIKEN,
-				"owner": self,
-				"hero_acc_id": get_effective_skill_accessory_id(),
-				"move_id": "aim_zed_q_mirror",
-				"is_awakened": is_awakened,
-				"vfx_style": "zed_shuriken",
-				"velocity": active_zed_shadow_facing * (32.0 * PROJ_SPEED_SCALE),
-				"gravity": 0.0,
-				"damage": 1.8,
-				"kb_horiz": 4.5,
-				"kb_vert": 1.4,
-				"hitstun": 0.50,
-				"hit_radius": 0.72,
-				"is_strong_mp": false,
-				"gains_mp": false,
-				"homing": 2.0,
-				"color": Color(0.92, 0.14, 0.50),
-				"lifetime": 1.15,
-			})
-		VfxHelper.spawn_shadow_clone_rush(vfx_parent, global_position, active_zed_shadow_pos, Color(0.88, 0.14, 0.48))
-		VfxHelper.spawn_slash_arc_exact(vfx_parent, global_position + Vector3(0.0, 1.0, 0.0) + facing_dir * 1.1, facing_dir, Color(0.92, 0.14, 0.50), 1.8, 0.20, 12.0, "shadow_cyber")
-		SfxHelper.play(vfx_parent, "dash", -6.0, 1.55)
+		COMBAT_PROJ_SPAWNER.spawn_zed_shadow_shuriken_burst(self, CombatProjectile)
 		return
 
 	if _special_mode == "aim_zed_e":
@@ -9817,22 +8869,7 @@ func _handle_active_frames(windup: float, active: float) -> void:
 		stats_changed.emit()
 
 func _find_enemy_inside_law_room() -> FighterBase:
-	if active_law_room_timer <= 0.0:
-		return null
-	var best: FighterBase = null
-	var best_d := INF
-	for node in get_tree().get_nodes_in_group("fighters"):
-		if node == self or not is_instance_valid(node) or is_allied_with(node):
-			continue
-		var tf := node as FighterBase
-		if tf == null or tf.is_dead_or_respawning:
-			continue
-		if tf.global_position.distance_to(active_law_room_pos) <= active_law_room_radius:
-			var d := tf.global_position.distance_to(global_position)
-			if d < best_d:
-				best_d = d
-				best = tf
-	return best
+	return COMBAT_AIM_TARGETING.find_enemy_inside_law_room(self) as FighterBase
 
 func _perform_move_basic_hit(
 	is_last: bool,
@@ -9946,358 +8983,20 @@ func _perform_move_basic_hit(
 
 	return hit_any
 
-const SPECIAL_HITBOX_SPECS := {
-	"flame_emperor": {"shape": "aoe", "radius": 3.9, "center_mode": "aim", "aim_default": 5.5},
-	"rasenshuriken": {"shape": "aoe", "radius": 4.6, "center_mode": "aim", "aim_default": 6.0},
-	"lightning_kirin": {"shape": "aoe", "radius": 3.8, "center_mode": "aim", "aim_default": 5.5},
-	"magma_meteor_rain": {"shape": "aoe", "radius": 4.5, "center_mode": "aim", "aim_default": 4.8},
-	"kaido_demolition_gust": {"shape": "melee", "radius": 2.2},
-	"ice_age": {"shape": "aoe", "radius": 4.0, "center_mode": "aim", "aim_default": 3.6},
-	"light_yasakani": {"shape": "aoe", "radius": 4.2, "center_mode": "aim", "aim_default": 5.5},
-	"aim_flame_storm": {"shape": "aoe", "radius": 2.9, "center_mode": "front", "front_offset": 2.5},
-	"aim_zoro_tatsumaki": {"shape": "aoe", "radius": 3.4, "center_mode": "front", "front_offset": 1.4},
-	"aim_shadow_clone": {"shape": "aoe", "radius": 3.0, "center_mode": "aim", "aim_default": 5.0},
-	"aim_gravity_smash": {"shape": "aoe", "radius": 4.2, "center_mode": "front", "front_offset": 1.8},
-	"aim_gravity_pull": {"shape": "aoe", "radius": 4.6, "center_mode": "aim", "aim_default": 4.2},
-	"law_gamma_knife": {"shape": "aoe", "radius": 3.3, "center_mode": "aim", "aim_default": 4.8},
-	"aim_itachi_amaterasu": {"shape": "melee", "radius": 3.2},
-	"pain_chibaku": {"shape": "aoe", "radius": 4.8, "center_mode": "aim", "aim_default": 5.8},
-	"aim_pain_bansho": {"shape": "aoe", "radius": 5.2, "center_mode": "aim", "aim_default": 5.5},
-	"aim_pain_shinra": {"shape": "aoe", "radius": 4.8, "center_mode": "self"},
-	"aim_shanks_haki": {"shape": "aoe", "radius": 3.0, "center_mode": "self"},
-	"aim_leesin_e": {"shape": "aoe", "radius": 2.5, "center_mode": "self"},
-	"aim_zed_e": {"shape": "aoe", "radius": 2.3, "center_mode": "self"},
-	"aim_lux_e": {"shape": "melee", "radius": 3.6},
-	"zed_death_mark": {"shape": "aoe", "radius": 2.8, "center_mode": "aim", "aim_default": 5.5},
-	"kaido_thunder_bagua": {"shape": "aoe", "radius": 3.0, "center_mode": "self"},
-	"kaido_flaming_dragon": {"shape": "aoe", "radius": 3.1, "center_mode": "front", "front_offset": 0.9},
-	"hammer_cyclone": {"shape": "aoe", "radius": 3.1, "center_mode": "self"},
-	"flame_eruption": {"shape": "aoe", "radius": 2.35, "center_mode": "front", "front_offset": 1.6},
-	"flame_meteor": {"shape": "aoe", "radius": 3.8, "center_mode": "self"},
-	"guard_counter": {"shape": "aoe", "radius": 2.94, "center_mode": "self"},
-	"kaido_bolo_breath": {"shape": "line", "length": 7.2, "width": 1.05, "awk_length": 9.6, "awk_width": 1.25},
-	"naruto_bijuu_beam": {"shape": "line", "length": 12.5, "width": 2.05},
-	"aim_shanks_slash": {"shape": "line", "length": 4.8, "width": 0.98},
-	"aim_itachi_fireball": {"shape": "line", "length": 8.2, "width": 1.45},
-	"itachi_susanoo": {"shape": "line", "length": 9.5, "width": 2.15},
-	"aim_yasuo_q3": {"shape": "line", "length": 9.0, "width": 1.75},
-	"aim_lux_q": {"shape": "line", "length": 9.0, "width": 1.15},
-	"lux_final_spark": {"shape": "line", "length": 14.0, "width": 2.05},
-	"aim_magma_meigo": {"shape": "line", "length": 8.0, "width": 1.40},
-	"aim_magma_eruption": {"shape": "melee", "radius": 2.6},
-	"aim_light_yata": {"shape": "line", "length": 7.6, "width": 1.15},
-	"aim_fireball": {"shape": "line", "length": 7.2, "width": 1.15},
-	"aim_rubber_pistol": {"shape": "line", "length": 5.4, "width": 0.72},
-	"aim_rubber_bazooka": {"shape": "line", "length": 3.6, "width": 0.92},
-	"leesin_dragon_kick": {"shape": "melee", "radius": 2.5},
-	"rubber_gatling": {"shape": "line", "length": 3.85, "width": 0.72},
-	"aim_chidori": {"shape": "melee", "radius": 2.5},
-	"zoro_sanzen_sekai": {"shape": "melee", "radius": 3.4},
-	"aim_rasengan": {"shape": "melee", "radius": 2.5},
-	"aim_ice_time": {"shape": "melee", "radius": 2.5},
-	"aim_light_sword": {"shape": "melee", "radius": 2.5},
-	"aim_law_radio": {"shape": "melee", "radius": 1.9},
-	"aim_law_shambles": {"shape": "melee", "radius": 2.1},
-	"shanks_kamusari": {"shape": "melee", "radius": 2.6},
-	"aim_yasuo_e": {"shape": "melee", "radius": 2.5},
-	"yasuo_last_breath": {"shape": "melee", "radius": 3.6},
-	"aim_hiraishin": {"shape": "melee", "radius": 2.6},
-	"flame_rush": {"shape": "melee", "radius": 2.45},
-	"cyber_phantom": {"shape": "melee", "radius": 2.8},
-	"cyber_slash": {"shape": "melee", "radius": 2.9},
-	"kaido_ragnaraku": {"shape": "melee", "radius": 3.4},
-	"awk_cyber_orbital": {"shape": "line", "length": 10.5, "width": 1.65},
-	"awk_cyber_dimension": {"shape": "melee", "radius": 4.0},
-	"awk_cyber_overdrive_dash": {"shape": "melee", "radius": 3.5},
-	"awk_gravity_blackhole": {"shape": "aoe", "radius": 5.8, "center_mode": "aim", "aim_default": 5.2},
-	"awk_gravity_earthshatter": {"shape": "aoe", "radius": 4.4, "center_mode": "front", "front_offset": 2.0},
-	"awk_gravity_meteor_impact": {"shape": "aoe", "radius": 5.4, "center_mode": "aim", "aim_default": 5.5},
-	"awk_gravity_vortex_spin": {"shape": "aoe", "radius": 3.6, "center_mode": "self"},
-	"awk_gravity_nebula_drop": {"shape": "aoe", "radius": 4.8, "center_mode": "self"},
-	"awk_yasuo_crimson_tornado": {"shape": "line", "length": 10.8, "width": 2.00},
-	"awk_yasuo_gale_twin": {"shape": "melee", "radius": 3.5},
-	"awk_yasuo_nightbringer_r": {"shape": "melee", "radius": 4.0},
-	"awk_yasuo_hellfire_dash": {"shape": "melee", "radius": 3.6},
-	"awk_yasuo_sky_rend": {"shape": "aoe", "radius": 4.6, "center_mode": "self"},
-	"awk_leesin_thunder_resonate": {"shape": "aoe", "radius": 4.4, "center_mode": "self"},
-	"awk_leesin_storm_rage": {"shape": "melee", "radius": 4.2},
-	"awk_leesin_dragon_rush": {"shape": "melee", "radius": 3.7},
-	"awk_leesin_thunder_drop": {"shape": "aoe", "radius": 4.6, "center_mode": "self"},
-	"awk_zed_shadow_cross": {"shape": "aoe", "radius": 4.2, "center_mode": "self"},
-	"awk_zed_galaxy_mark": {"shape": "aoe", "radius": 4.8, "center_mode": "aim", "aim_default": 5.5},
-	"awk_zed_nebula_dash": {"shape": "melee", "radius": 3.6},
-	"awk_zed_cosmic_drop": {"shape": "aoe", "radius": 4.5, "center_mode": "self"},
-	"awk_lux_cosmic_bind": {"shape": "line", "length": 11.0, "width": 1.45},
-	"awk_lux_singularity": {"shape": "melee", "radius": 4.6},
-	"awk_lux_super_spark": {"shape": "line", "length": 16.5, "width": 2.55},
-	"awk_lux_prism_rush": {"shape": "melee", "radius": 3.7},
-	"awk_lux_starlight_drop": {"shape": "aoe", "radius": 4.8, "center_mode": "self"},
-}
+const SPECIAL_HITBOX_SPECS := COMBAT_REACH_VFX.SPECIAL_HITBOX_SPECS
 
 func _resolve_move_vfx_element(move: Dictionary, mode_override: String = "") -> String:
-	var m_tag := "%s_%s_%s" % [
-		str(move.get("id", "")),
-		str(move.get("acc_vfx_tag", "")),
-		mode_override if mode_override != "" else str(move.get("special_mode", ""))
-	]
-	var elem_acc := int(move.get("source_accessory_id", get_effective_skill_accessory_id()))
-	return VfxHelper.resolve_accessory_element(elem_acc, is_awakened, awakening_stage, m_tag)
+	return COMBAT_REACH_VFX.resolve_move_vfx_element(self, move, mode_override)
 
 ## Single Source of Truth returning unified hitbox + VFX geometry metrics for any move.
 func _get_move_hitbox_metrics(move: Dictionary, mode_override: String = "") -> Dictionary:
-	var mode := mode_override if mode_override != "" else str(move.get("special_mode", _special_mode))
-	var spec: Dictionary = SPECIAL_HITBOX_SPECS.get(mode, {})
-	var shape := str(spec.get("shape", "melee"))
-	if spec.is_empty():
-		if bool(move.get("awakened_skill", false)):
-			var awk_shape := str(move.get("shape", move.get("hitbox_shape", "melee")))
-			var awk_slot := str(move.get("awakened_slot", move.get("slot", "")))
-			if awk_shape == "line":
-				var al_len := float(move.get("line_length", move.get("length", maxf(7.5, float(move.get("radius", 3.2)) * 2.5))))
-				var al_wid := float(move.get("line_width", move.get("width", maxf(1.3, float(move.get("radius", 3.2)) * 0.45))))
-				if al_len <= 0.1:
-					al_len = maxf(7.5, float(move.get("radius", 3.2)) * 2.5)
-				if al_wid <= 0.1:
-					al_wid = maxf(1.3, float(move.get("radius", 3.2)) * 0.45)
-				return {
-					"shape": "line",
-					"raw_radius": al_wid,
-					"center_offset": al_len * 0.5,
-					"eff_radius": al_wid,
-					"reach_len": al_len,
-					"half_width": al_wid,
-					"length": al_len,
-					"aim_default": 0.0,
-					"center_mode": "front",
-				}
-			elif awk_shape == "aoe":
-				var aa_rad := float(move.get("aoe_radius", move.get("radius", 4.0)))
-				if aa_rad <= 0.1:
-					aa_rad = float(move.get("radius", 4.0))
-				var aa_aim := float(move.get("aim_default", 5.0))
-				var default_cm := "self" if (awk_slot == "j_x" or aa_aim <= 0.5) else ("front" if awk_slot == "a_b" else "aim")
-				var aa_cm := str(move.get("center_mode", default_cm))
-				var aa_off := float(move.get("front_offset", clampf(aa_aim * 0.45, 1.8, 2.4) if aa_cm == "front" else 0.0))
-				return {
-					"shape": "aoe",
-					"raw_radius": aa_rad,
-					"center_offset": aa_off,
-					"eff_radius": aa_rad,
-					"reach_len": aa_off + aa_rad,
-					"half_width": aa_rad,
-					"length": aa_rad * 2.0,
-					"aim_default": aa_aim,
-					"center_mode": aa_cm,
-				}
-		if str(move.get("hitbox_shape", "")) == "line_stretch" and move.has("melee_reach"):
-			var sl_len := float(move.get("melee_reach", 3.2))
-			var sl_wid := float(move.get("melee_line_width", 0.68))
-			return {
-				"shape": "line",
-				"raw_radius": sl_wid,
-				"center_offset": sl_len * 0.5,
-				"eff_radius": sl_wid,
-				"reach_len": sl_len,
-				"half_width": sl_wid,
-				"length": sl_len,
-				"aim_default": 0.0,
-				"center_mode": "front",
-				"arc_dot": 0.35,
-			}
-		if move.has("melee_reach"):
-			var mr := float(move.get("melee_reach", 1.90))
-			var has_explicit_w := move.has("melee_width")
-			var mw := float(move.get("melee_width", clampf(mr * 0.30, 0.52, 0.68)))
-			var ma := float(move.get("melee_arc_dot", 0.22))
-			var eff_r := mw if has_explicit_w else maxf(mw, mr * 0.38)
-			var c_off := maxf(0.28, mr - eff_r)
-			return {
-				"shape": "melee",
-				"raw_radius": mr,
-				"center_offset": c_off,
-				"eff_radius": eff_r,
-				"reach_len": mr,
-				"half_width": mw,
-				"length": mr,
-				"aim_default": 0.0,
-				"center_mode": "front",
-				"arc_dot": ma,
-			}
-		var reach_mult := 1.0 if mode == "bat_swing" else float(style_cfg.get("reach_mult", 1.0))
-		var raw_rad := float(move.get("radius", 2.2)) * reach_mult
-		var c_off := raw_rad * 0.55
-		var eff_rad := raw_rad * 0.72 + 0.5
-		return {
-			"shape": "melee",
-			"raw_radius": raw_rad,
-			"center_offset": c_off,
-			"eff_radius": eff_rad,
-			"reach_len": c_off + eff_rad,
-			"half_width": eff_rad,
-			"length": c_off + eff_rad,
-			"aim_default": 0.0,
-			"center_mode": "front",
-			"arc_dot": -0.20,
-		}
-
-	if shape == "line":
-		var l_len := float(spec.get("awk_length" if is_awakened and spec.has("awk_length") else "length", 8.0))
-		var l_wid := float(spec.get("awk_width" if is_awakened and spec.has("awk_width") else "width", 1.5))
-		return {
-			"shape": "line",
-			"raw_radius": l_wid,
-			"center_offset": l_len * 0.5,
-			"eff_radius": l_wid,
-			"reach_len": l_len,
-			"half_width": l_wid,
-			"length": l_len,
-			"aim_default": 0.0,
-			"center_mode": "front",
-		}
-
-	if shape == "aoe":
-		var a_rad := float(spec.get("radius", float(move.get("radius", 3.5))))
-		if move.has("radius") and mode in ["flame_meteor", "guard_counter", "aim_gravity_smash"]:
-			a_rad = float(move.get("radius", a_rad))
-		var c_mode := str(spec.get("center_mode", "self"))
-		var f_off := float(spec.get("front_offset", 0.0))
-		return {
-			"shape": "aoe",
-			"raw_radius": a_rad,
-			"center_offset": f_off,
-			"eff_radius": a_rad,
-			"reach_len": f_off + a_rad,
-			"half_width": a_rad,
-			"length": a_rad * 2.0,
-			"aim_default": float(spec.get("aim_default", 5.0)),
-			"center_mode": c_mode,
-		}
-
-	var m_rad := float(spec.get("radius", float(move.get("radius", 2.8))))
-	if mode in ["kaido_ragnaraku"] and move.has("radius"):
-		m_rad = float(move.get("radius", m_rad))
-	var mc_off := m_rad * 0.55
-	var meff := m_rad * 0.72 + 0.5
-	return {
-		"shape": "melee",
-		"raw_radius": m_rad,
-		"center_offset": mc_off,
-		"eff_radius": meff,
-		"reach_len": mc_off + meff,
-		"half_width": meff,
-		"length": mc_off + meff,
-		"aim_default": 0.0,
-		"center_mode": "front",
-	}
+	return COMBAT_REACH_VFX.get_move_hitbox_metrics(self, move, mode_override)
 
 func _is_martial_diet_basic_move(mv: Dictionary, sp_mode: String) -> bool:
-	if body_morph_id != BODY_MORPH.BODY_BALANCED and body_morph_id != BODY_MORPH.BODY_AGILE and body_morph_id != BODY_MORPH.BODY_HEAVY:
-		return false
-	if body_weapon_id != BODY_MORPH.WEAPON_BARE and body_weapon_id != BODY_MORPH.WEAPON_GLOVES:
-		return false
-	if bool(mv.get("is_special_skill", false)) or bool(mv.get("awakened_skill", false)):
-		return false
-	var mid := str(mv.get("id", ""))
-	if mid in ["morph_bal_charge_bounce", "morph_agile_charge_launch"]:
-		return false
-	return sp_mode == "" or sp_mode in ["dash_attack", "brawler_air_c", "agile_air_chain", "air_dive"]
+	return COMBAT_REACH_VFX.is_martial_diet_basic_move(self, mv, sp_mode)
 
 func _spawn_attack_vfx() -> void:
-	var move_id: String = str(_active_move.get("id", ""))
-	var base_col: Color = _active_move.get("fx_color", Color.WHITE)
-	var acc_col: Color = accessory_cfg.get("color", base_col)
-	var col: Color = base_col.lerp(acc_col, 0.55)
-	var elem_id := _resolve_move_vfx_element(_active_move, _special_mode)
-	var vfx_ctrl := _get_hit_state_vfx_controller()
-	var sp_req_prog := float(_active_move.get("impact_progress", 0.0))
-	if sp_req_prog <= 0.0 and vfx_ctrl and vfx_ctrl.has_method("spawn_archetype_special_vfx") and (_special_mode.begins_with("morph_") or _special_mode.begins_with("jw_")):
-		var sp_col := Color(0.88, 0.72, 0.44) if _special_mode == "morph_agile_sand_kick" else (Color(0.24, 0.90, 1.0) if _special_mode == "morph_agile_zxc" else col)
-		vfx_ctrl.call("spawn_archetype_special_vfx", _special_mode, global_position, facing_dir, sp_col)
-	var m := _get_move_hitbox_metrics(_active_move, _special_mode)
-	var reach_len := float(m["reach_len"])
-	var eff_rad := float(m["eff_radius"])
-	var center_off := float(m["center_offset"])
-	var waist_pos := global_position + Vector3(0.0, 0.95, 0.0)
-	var is_heavy := (
-		bool(_active_move.get("breaks_guard", false))
-		or bool(_active_move.get("causes_knockdown", false))
-		or move_id in ["c4", "c5", "x1", "x2", "d_x", "air_x", "charge_break"]
-	)
-
-	var tilt := 12.0
-	var dur := 0.22 if is_heavy else 0.18
-	if move_id in ["x1", "x2", "charge_break"]:
-		tilt = 82.0
-		dur = 0.25
-	elif move_id in ["c2", "d_c", "d_x"]:
-		tilt = -22.0
-	elif move_id in ["c3", "c4", "c_chase"]:
-		tilt = 18.0
-	elif move_id in ["air_c", "air_x", "x_chase", "x_chase_1", "x_chase_2"]:
-		tilt = 48.0
-
-	if _is_martial_diet_basic_move(_active_move, _special_mode):
-		# #10 Phase 2: Real Skeleton3D bone-tracked BladeTrail3D ribbons hug the moving limb 1:1!
-		# Removed redundant floating hardcoded-offset spawn_martial_limb_whip & empty-air rising vortex.
-		var diet_ms := str(_active_move.get("motion_style", ""))
-		var is_heavy_pound := (diet_ms in ["heavy_ground_pound", "heavy_two_hand_overhead", "heavy_quake_burst"] or _special_mode in ["morph_heavy_zx_pound", "morph_heavy_zxc"])
-		if is_heavy:
-			if not is_heavy_pound and is_on_floor():
-				VfxHelper.spawn_foot_dust(vfx_parent, global_position + Vector3(0.0, 0.08, 0.0), Color(0.90, 0.86, 0.78))
-			SfxHelper.play(vfx_parent, "ground_bounce" if is_heavy_pound else "dash", -7.0 if is_heavy_pound else -11.0, 0.82 if is_heavy_pound else 0.96)
-		else:
-			SfxHelper.play(vfx_parent, "dash", -14.0, 1.38 if move_id == "c2" else 1.25)
-		return
-
-	# Unified 6-element multi-layer attack VFX calibrated 1:1 to exact _perform_melee_check bounds
-	VfxHelper.spawn_elemental_attack_vfx(
-		vfx_parent,
-		waist_pos,
-		facing_dir,
-		elem_id,
-		reach_len,
-		eff_rad,
-		col,
-		is_heavy,
-		center_off,
-		tilt,
-		dur
-	)
-
-	# Bespoke character accent kept strictly inside exact reach_len!
-	if body_morph_id == "" and not _has_rig_body_morph() and accessory_id == CharacterStyleData.AccessoryId.RUBBER_FIST and move_id in ["c1", "c2", "c3", "c4", "c5", "x1", "x2", "x3", "d_c", "d_x", "charge_break"]:
-		var r_limb := str(_active_move.get("rubber_limb", "right_arm"))
-		var r_sock := "right_foot" if r_limb == "right_leg" else ("left_hand" if r_limb == "left_arm" else "right_hand")
-		var emit_pos := _get_attack_emit_transform(r_sock).origin
-		var fwd_off := clampf((emit_pos - global_position).dot(facing_dir), 0.0, reach_len * 0.5)
-		var arm_thick := clampf(eff_rad * (0.48 if bool(_active_move.get("gear3_inflate", false)) else 0.34), 0.24, 0.44)
-		VfxHelper.spawn_rubber_arm(vfx_parent, emit_pos, facing_dir, maxf(0.9, reach_len - fwd_off), arm_thick, dur)
-
-	# #10 Phase 2: Bone-tracked BladeTrail3D owns launch/axe arcs; ground slam locks strictly to exact limb floor spot!
-	var vfx_ms := str(_active_move.get("motion_style", ""))
-	if vfx_ms == "aqua_rising_launch" or vfx_ms == "sky_upper_launch" or vfx_ms == "sky_kick_launch":
-		if camera_rig:
-			camera_rig.add_shake(0.32)
-			camera_rig.add_fov_punch(2.8)
-	elif vfx_ms == "savage_ground_slam":
-		if is_on_floor():
-			VfxHelper.spawn_ground_slam_impact(vfx_parent, _get_exact_limb_floor_pos(), col, 1.05)
-		SfxHelper.play(vfx_parent, "ground_bounce", -3.5, 0.76)
-		if camera_rig:
-			camera_rig.add_shake(0.62)
-			camera_rig.add_fov_punch(4.0)
-			camera_rig.trigger_impact_frame(1, col, 0.14)
-	elif vfx_ms == "bounce_axe_slam":
-		SfxHelper.play(vfx_parent, "ground_bounce", -5.0, 1.02)
-		if camera_rig:
-			camera_rig.add_shake(0.40)
-			camera_rig.add_fov_punch(3.0)
-
-	if is_heavy:
-		VfxHelper.spawn_foot_dust(vfx_parent, global_position + Vector3(0.0, 0.14, 0.0), col)
-		SfxHelper.play(vfx_parent, "dash", -11.0, 0.96)
-	else:
-		SfxHelper.play(vfx_parent, "dash", -14.0, 1.38 if move_id == "c2" else 1.25)
+	COMBAT_REACH_VFX.spawn_attack_vfx(self)
 
 func _perform_melee_check(
 	radius: float,
@@ -10432,360 +9131,46 @@ var _reach_whip_dur: float = 0.0
 # (sampled right after the rig pose update, only while a martial body attacks, never headless). Velocities at the
 # check bend the reach path, pick the move's kind when its style is unknown, and catch a move whose data names the
 # wrong side (the mirror limb that is really out front and moving wins).
-const REACH_HIST_MAX := 6
-const REACH_SOCKETS: PackedStringArray = ["left_hand", "right_hand", "left_foot", "right_foot", "chest"]
-const REACH_MIRROR := {"left_hand": "right_hand", "right_hand": "left_hand", "left_foot": "right_foot", "right_foot": "left_foot"}
-static var _reach_hist_headless: int = -1
 var _reach_hist_pos := PackedVector3Array()  # REACH_SOCKETS.size() entries per sample
 var _reach_hist_time := PackedFloat64Array()
 var _reach_hist_seq: int = -1
 var _reach_hist_clock: float = 0.0
 
-const REACH_CHOREO := preload("res://scripts/rig/combat_motion_choreographer.gd")
-# Reach-effect kind from the style the rig REALLY plays (CombatMotionChoreographer.resolve_body_morph_attack_style,
-# the same two steps as sd_character_rig), not the data label: balanced gloves C3 says axe slam but plays a hook,
-# agile dash C says low sweep but plays a flying kick. Styles not listed fall back to the limb's velocity.
-const REACH_STYLE_KIND := {
-	"mixamo_lead_jab": "jab", "mixamo_cross_punch": "jab", "mixamo_body_jab_cross": "jab", "jab_left": "jab",
-	"cross_right": "jab", "rapid_flurry": "jab", "mixamo_knee_jabs_uppercut": "jab",
-	"mixamo_hook_punch": "hook", "bal_duck_hook": "hook", "mocap_accad_body_hook": "hook", "body_hook_left": "hook",
-	"mixamo_mutant_punch": "hook", "mixamo_elbow_punch": "hook", "mixamo_mutant_swiping": "hook",
-	"mixamo_uppercut": "rise", "uppercut_launch": "rise", "sky_kick_launch": "rise", "sky_upper_launch": "rise",
-	"aqua_rising_launch": "rise",
-	"mixamo_roundhouse_kick": "round", "roundhouse_kick": "round", "mixamo_mma_kick": "round",
-	"mixamo_martelo_kick": "round", "mixamo_meia_lua": "round",
-	"mixamo_side_kick": "piston", "mixamo_chapa_kick": "piston", "mixamo_flying_kick": "piston",
-	"mixamo_drop_kick": "piston", "mixamo_bencao_kick": "piston", "knee_strike": "piston", "dash_shoulder_ram": "piston",
-	"mixamo_chapa_giratoria": "spin", "mixamo_hurricane_kick": "spin", "mixamo_spinning_back_kick": "spin",
-	"mixamo_armada_kick": "spin", "mocap_tkd_jump_spin_kick": "spin", "mocap_tkd_spin_combo": "spin",
-	"bounce_axe_slam": "chop", "mocap_accad_axe_kick": "chop", "mixamo_heavy_slam": "chop", "overhead_slam": "chop",
-	"heavy_air_slam": "chop",
-	"heavy_ground_pound": "pound", "savage_ground_slam": "pound", "mocap_m2m_ground_pound": "pound",
-	"low_sweep_kick": "sweep", "agile_sand_kick": "sweep",
-	"heavy_hand_clap": "push",
-}
-# Styles whose rig strikes with a different limb than the data socket names (balanced gloves X-hold says right_hand
-# but plays the same leg axe kick as bare): the reach effect starts from the limb that really strikes.
-const REACH_STYLE_SOCKET := {"bounce_axe_slam": "right_foot", "mocap_accad_axe_kick": "right_foot"}
-# jw_agile_air_upper: Jungwon's 2.65 m slash arc + vortex swallow the whole span (an arrival inside it never reads)
-const REACH_NO_AUTO_MODES: PackedStringArray = ["bat_swing", "guard_counter", "charge_break", "jw_agile_air_upper"]
-# Where Jungwon's own special effect already draws, the auto rings step aside. special_mode: [x_min, floor_x,
-# drop_release, drop_rings]; x_min / floor_x = horizontal distance ahead of the attacker below which mid rings /
-# floor marks are skipped; drop_release: the special owns the limb end too (and a contact inside its span draws
-# nothing at all); drop_rings: no mid rings anywhere (release + arrival only).
-const REACH_JW_COVER := {
-	"morph_agile_sand_kick": [2.90, 2.90, true, true],   # sand fan 0.45-2.9 m
-	"morph_bal_duck_hook": [2.20, 0.00, true, false],    # two dash streaks ~2.0 m + spark at 0.95 m
-	"morph_heavy_hand_clap": [2.20, 3.00, true, false],  # sonic ring 0.55 -> 2.07 m
-	"morph_agile_zx_launch": [2.10, 1.50, false, false], # rising ring at the feet + air lines + whip to ~2.1 m
-	"morph_bal_zx_bounce": [0.00, 2.50, false, false],   # floor ring at 0.95 m, r -> 1.55
-	"morph_heavy_dxc_lockon": [1.90, 2.90, true, true],  # chest-high ring 0.45 -> 1.65 m + floor ring / crater
-	"morph_agile_zxc": [2.20, 2.30, false, false],       # 3 focus rings at 0.9 m + side air lines
-	"morph_bal_zxc": [2.20, 2.80, true, false],          # floor ring + 2 chest rings + streak ~2.0 m
-	"morph_bal_charge_bounce": [0.00, 3.60, false, false], # X-hold MAX: the red charge disc covers the floor to the victim
-}
-const REACH_JW_FALLBACK := [0.00, 2.10, false, false]   # any other morph_ / jw_ mode: Jungwon's fallback floor ring
-const REACH_JW_NONE := [0.00, 0.00, false, false]
-
 func _reach_cast_key() -> int:
-	return _net_atk_seq if net_client_puppet else _attack_cast_seq
+	return COMBAT_REACH_VFX.reach_cast_key(self)
 
 func _is_reach_martial() -> bool:
-	return body_morph_id in [BODY_MORPH.BODY_BALANCED, BODY_MORPH.BODY_AGILE, BODY_MORPH.BODY_HEAVY] and body_weapon_id in [BODY_MORPH.WEAPON_BARE, BODY_MORPH.WEAPON_GLOVES]
+	return COMBAT_REACH_VFX.is_reach_martial(self)
 
 func _sample_reach_history(delta: float) -> void:
-	if state != State.ATTACK or _active_move.is_empty() or not _is_reach_martial():
-		return
-	if _reach_hist_headless < 0:
-		_reach_hist_headless = 1 if DisplayServer.get_name() == "headless" else 0
-	if _reach_hist_headless == 1:
-		return
-	var ns := REACH_SOCKETS.size()
-	if _reach_hist_seq != _reach_cast_key():
-		_reach_hist_seq = _reach_cast_key()
-		_reach_hist_pos.clear()
-		_reach_hist_time.clear()
-	_reach_hist_clock += maxf(delta, 0.0)
-	var now := _reach_hist_clock
-	var n := _reach_hist_time.size()
-	if n == 0 or now - _reach_hist_time[n - 1] >= 0.004:
-		if n >= REACH_HIST_MAX:
-			_reach_hist_pos = _reach_hist_pos.slice(ns)
-			_reach_hist_time.remove_at(0)
-		_reach_hist_time.append(now)
-		_reach_hist_pos.resize(_reach_hist_time.size() * ns)
-	var base := (_reach_hist_time.size() - 1) * ns
-	for s in ns:
-		var p := _get_attack_emit_transform(REACH_SOCKETS[s]).origin
-		_reach_hist_pos[base + s] = p if p.is_finite() else Vector3.INF
+	COMBAT_REACH_VFX.sample_reach_history(self, delta, State.ATTACK)
 
-## A socket's velocity (m/s) at the check from the history (window = the last 3 samples); ZERO without history
-## or on a teleport-sized jump (>= 40 m/s).
 func _reach_sock_velocity(sock: String, cur: Vector3) -> Vector3:
-	var s := REACH_SOCKETS.find(sock)
-	var n := _reach_hist_time.size()
-	if s < 0 or _reach_hist_seq != _reach_cast_key() or n < 2:
-		return Vector3.ZERO
-	var i0 := maxi(0, n - 3)
-	var dt := _reach_hist_time[n - 1] - _reach_hist_time[i0]
-	var p0 := _reach_hist_pos[i0 * REACH_SOCKETS.size() + s]
-	if dt < 0.008 or not p0.is_finite():
-		return Vector3.ZERO
-	var v := (cur - p0) / dt
-	return v if v.is_finite() and v.length() < 40.0 else Vector3.ZERO
+	return COMBAT_REACH_VFX.reach_sock_velocity(self, sock, cur)
 
-## Where the reach effect should aim on the victim: its real body centre. Standing victims keep the usual waist
-## height; downed / OTG / airborne ones use their spine bones (a lying body's centre is ~0.25 m off the floor, the
-## old fixed +0.9 m aimed the effect over it). Call BEFORE the hit snaps the victim into its reaction pose.
 func _reach_victim_center() -> Vector3:
-	var lying := state == State.DOWNED or _down_hit_recovery or hit_state == HitState.DOWNED_OTG_PICKUP
-	if not lying and (is_on_floor() or net_client_puppet):
-		return global_position + Vector3(0.0, 0.9, 0.0)
-	if sd_rig != null and sd_rig.has_method("get_hit_zone_world_point"):
-		var c: Vector3 = sd_rig.call("get_hit_zone_world_point", "body")
-		if c.is_finite() and c.distance_to(global_position) < 2.0:
-			c.y = clampf(c.y, global_position.y + 0.12, global_position.y + 1.1)
-			return c
-	return global_position + Vector3(0.0, 0.25 if lying else 0.9, 0.0)
+	return COMBAT_REACH_VFX.reach_victim_center(self, State.DOWNED, HitState.DOWNED_OTG_PICKUP)
 
-# Martial bodies (bare/gloves): the limb whip and the special-move effects stop ~1-1.5m out while the hit volume
-# reaches 3-4m, so long hits landed with nothing drawn between limb and target. At the check that LANDS (range /
-# timing untouched; whiffs draw nothing) the controller draws the air pressure that crossed that gap, shaped by
-# the move itself (see _draw_reach_vfx / HitStateVfxController.play_reach_vfx).
-## hit: the check's real arguments (kb_h, kb_v, strong, breaks_guard, knockdown, bounce) + the victim's state
-## before the hit (tstate: ground / downed / juggle).
 func _spawn_reach_streak(origin_pos: Vector3, dir_use: Vector3, hit_target: FighterBase, hit_center: Vector3, hit: Dictionary = {}) -> void:
-	if hit_target == null or not is_instance_valid(hit_target) or not hit_center.is_finite():
-		return
-	if state != State.ATTACK or not origin_pos.is_equal_approx(global_position):
-		return
-	# multi-hit specials space their hits >= 80 ms apart; single-hit moves draw once per cast (_draw_reach_vfx)
-	if _attack_cast_seq == _reach_streak_seq and _attack_elapsed - _reach_streak_at < 0.075:
-		return
-	if _draw_reach_vfx(origin_pos, dir_use, hit_target, hit_center, _hitstop_timer, is_on_floor(), hit):
-		_reach_streak_at = _attack_elapsed
+	COMBAT_REACH_VFX.spawn_reach_streak(self, origin_pos, dir_use, hit_target, hit_center, hit, State.ATTACK)
 
-## Online clients: every fighter there is a puppet and the melee check above never runs, so the victim side calls
-## this when a snapshot shows it just lost HP. The attacker is the martial puppet mid-attack facing it within reach;
-## the same effect is drawn from the snapshot data already there (no new network messages).
 func _notify_reach_hit_on_puppet() -> void:
-	if not net_client_puppet or not is_inside_tree():
-		return
-	var best: FighterBase = null
-	var best_score := -1.0
-	for node in get_tree().get_nodes_in_group("fighters"):
-		var f := node as FighterBase
-		if f == null or f == self or not is_instance_valid(f) or not f.net_client_puppet or f.is_dead_or_respawning:
-			continue
-		if f.state != State.ATTACK or f._active_move.is_empty() or f._attack_phase == "windup" or not f._is_reach_martial() or f.is_allied_with(self):
-			continue
-		var to := Vector3(global_position.x - f.global_position.x, 0.0, global_position.z - f.global_position.z)
-		var dist := to.length()
-		if dist < 1.5 or dist > 5.6:
-			continue
-		var facing := Vector3(f.facing_dir.x, 0.0, f.facing_dir.z).normalized()
-		var score := facing.dot(to / dist)
-		if score > 0.6 and score > best_score:
-			best_score = score
-			best = f
-	if best != null:
-		best._spawn_reach_streak_puppet(self)
+	COMBAT_REACH_VFX.notify_reach_hit_on_puppet(self, State.ATTACK)
 
 func _spawn_reach_streak_puppet(victim: FighterBase) -> void:
-	var now := Time.get_ticks_msec() * 0.001
-	if _reach_cast_key() == _reach_streak_seq and now - _reach_streak_at < 0.075:
-		return
-	var dir_use := Vector3(facing_dir.x, 0.0, facing_dir.z)
-	if dir_use.length_squared() < 0.0001:
-		return
-	var grounded := absf(velocity.y) < 1.2 and global_position.y < victim.global_position.y + 0.3
-	if _draw_reach_vfx(global_position, dir_use.normalized(), victim, victim._reach_victim_center(), 0.05, grounded):
-		_reach_streak_at = now
+	COMBAT_REACH_VFX.spawn_reach_streak_puppet(self, victim)
 
-## The style the rig really plays for the active move (same two steps as sd_character_rig.update_pose).
 func _reach_resolved_style() -> String:
-	var mid := str(_active_move.get("id", ""))
-	var arch := get_weapon_archetype()
-	var rs := REACH_CHOREO.resolve_motion_style(str(_active_move.get("motion_style", "")), mid, arch, _resolve_rig_combo_step(), int(State.ATTACK))
-	return REACH_CHOREO.resolve_body_morph_attack_style(body_morph_id, mid, rs, arch)
+	return COMBAT_REACH_VFX.reach_resolved_style(self, State.ATTACK)
 
-## Kind of reach effect (controller REACH_KIND) for the move in hand. Order matters: modes with their own picture
-## -> dives -> the played style -> the limb's velocity at the check. "" = draw nothing.
 func _reach_classify(rs: String, sock: String, limb: Vector3, limb_vel: Vector3, fwd: Vector3, grounded: bool) -> String:
-	if _special_mode in REACH_NO_AUTO_MODES:
-		return ""
-	if _special_mode == "air_dive" or (sock == "chest" and not grounded):
-		return "dive"
-	var k := str(REACH_STYLE_KIND.get(rs, ""))
-	if k != "":
-		return k
-	var foot := sock.ends_with("foot")
-	var sp := limb_vel.length()
-	if sp >= 2.0:
-		var vn := limb_vel / sp
-		if vn.y > 0.5:
-			return "rise"
-		if vn.y < -0.5:
-			return "chop"
-		if absf(vn.dot(fwd.cross(Vector3.UP).normalized())) > 0.55:
-			return "round" if foot else "hook"
-	if not grounded and velocity.y < -3.5:
-		return "dive"
-	if foot and grounded and limb.y - global_position.y < 0.35:
-		return "sweep"
-	return "piston" if foot else "jab"
+	return COMBAT_REACH_VFX.reach_classify(self, rs, sock, limb, limb_vel, fwd, grounded)
 
 func _reach_socket_pos(sock: String, waist: Vector3, dir_use: Vector3) -> Vector3:
-	var p := _get_attack_emit_transform(sock).origin
-	if not p.is_finite() or p.distance_to(waist) > 2.2:
-		p = waist + dir_use * 0.28
-	return p
+	return COMBAT_REACH_VFX.reach_socket_pos(self, sock, waist, dir_use)
 
 func _draw_reach_vfx(origin_pos: Vector3, dir_use: Vector3, victim: FighterBase, center: Vector3, hold: float, grounded: bool, hit: Dictionary = {}) -> bool:
-	if not VfxQualityFlags.is_enabled("ENABLE_AUTO_REACH_VFX", VfxQualityFlags.ENABLE_AUTO_REACH_VFX) or not _is_reach_martial():
-		return false
-	var mv := _active_move
-	var key := _reach_cast_key()
-	var hits := maxi(1, int(mv.get("hits", 1)))
-	if hits <= 1 and key == _reach_streak_seq:
-		return false  # one wave per cast: a dive / air kick checks every tick until it connects
-	var waist := origin_pos + Vector3(0.0, 0.95, 0.0)
-	var rs := _reach_resolved_style()
-	# the striking limb: the move's socket (or the limb the played style really strikes with), unless its mirror is
-	# clearly the limb out front: well ahead and out, or ahead and moving faster (a flying kick's folded leg vs the
-	# extended one both move at the body's speed)
-	var sock := str(mv.get("emit_socket", "right_hand"))
-	if sock.ends_with("hand") and REACH_STYLE_SOCKET.has(rs):
-		sock = str(REACH_STYLE_SOCKET[rs])
-	var limb := _reach_socket_pos(sock, waist, dir_use)
-	var limb_vel := _reach_sock_velocity(sock, limb)
-	var mirror := str(REACH_MIRROR.get(sock, ""))
-	if mirror != "":
-		var m_pos := _reach_socket_pos(mirror, waist, dir_use)
-		var m_vel := _reach_sock_velocity(mirror, m_pos)
-		var ahead := (m_pos - limb).dot(dir_use)
-		if (ahead > 0.45 and (m_pos - origin_pos).dot(dir_use) >= 0.50) or (ahead > 0.30 and m_vel.length() > maxf(3.0, 1.2 * limb_vel.length())):
-			sock = mirror
-			limb = m_pos
-			limb_vel = m_vel
-	limb.y = clampf(limb.y, origin_pos.y + 0.15, origin_pos.y + 2.0)
-	var kind := _reach_classify(rs, sock, limb, limb_vel, dir_use, grounded)
-	if kind == "":
-		return false
-	# contact: the victim's body surface (~0.28 m capsule), at the height of the zone the move strikes; a lying /
-	# juggled victim is aimed at where its body really is (state taken BEFORE the hit)
-	var feet := victim.global_position
-	var tstate := str(hit.get("tstate", ""))
-	if tstate == "":
-		tstate = "downed" if center.y < feet.y + 0.6 else "ground"
-	elif tstate == "ground" and center.y < feet.y + 0.6:
-		tstate = "downed"
-	var zone := str(mv.get("hit_zone", ""))
-	if zone == "low" and limb.y - feet.y > 0.90:
-		zone = ""  # the data says sliding kick but the rig plays a high flying kick: the limb's own height wins
-	var crumple := bool(mv.get("kneel_stagger", false)) or "body_crumple" in [str(mv.get("ground_reaction", "")), str(mv.get("fighter_hit_reaction", ""))]
-	var flat_in := Vector3(center.x - limb.x, 0.0, center.z - limb.z)
-	if flat_in.dot(dir_use) < 1.20:
-		return false  # the limb is already at the victim: nothing crossed a gap
-	var d_flat := flat_in.normalized()
-	var surf := Vector3(center.x, 0.0, center.z) - d_flat * 0.28
-	# early check (the limb not out yet, e.g. a spin kick's foot still behind): the wave starts at the hip and its
-	# height says nothing about where the strike lands
-	var limb_fwd := (limb - origin_pos).dot(dir_use)
-	var early := limb_fwd < 0.50 and not kind in ["sweep", "pound", "dive", "push"]
-	# the struck zone is a height BAND the limb's own height is kept inside (the wave arrives along the limb line)
-	var band := Vector2(0.55, 1.15)
-	match zone:
-		"head":
-			band = Vector2(1.05, 1.28)
-		"body":
-			band = Vector2(0.80, 1.05)
-		"low":
-			band = Vector2(0.30, 0.60)
-		"launcher":
-			band = Vector2(0.60, 0.88)  # under the chest: Jungwon's launch rings keep the body
-		"slam":
-			band = Vector2(0.95, 1.30)
-	var ty := clampf(limb.y, feet.y + band.x, feet.y + band.y)
-	if early:
-		ty = feet.y + (band.x + band.y) * 0.5
-	elif not kind in ["chop", "dive"]:
-		ty = clampf(ty, limb.y - 0.45, limb.y + 0.45)  # the zone bends the line, it never snaps it
-	if crumple:
-		ty -= 0.08
-	var standing := tstate == "ground"
-	if standing and kind == "rise":
-		ty = clampf(feet.y + maxf(band.y, 0.80), limb.y, limb.y + 0.80)  # a launch lands at the belly, not the knee the foot starts from
-	elif standing and kind in ["chop", "dive"]:
-		ty = clampf(ty, feet.y + 0.95, feet.y + 1.15)  # dropped onto the shoulder line, not over the head the raised limb points at
-	if tstate == "downed" or tstate == "juggle":
-		ty = center.y
-	if kind == "sweep":
-		ty = feet.y + 0.12
-	elif standing:
-		ty = clampf(ty, feet.y + 0.25, center.y + 0.50)
-	ty = minf(ty, feet.y + 1.45)
-	var tip := Vector3(surf.x, ty, surf.z)
-	var path_from := (waist.lerp(limb, 0.5) + dir_use * 0.20) if early else limb
-	# Jungwon's own special effect keeps its span; so does the basic-move limb whip while it is still on screen
-	var cover: Array = REACH_JW_COVER.get(_special_mode, REACH_JW_FALLBACK if (_special_mode.begins_with("morph_") or _special_mode.begins_with("jw_")) else REACH_JW_NONE)
-	var x_min := float(cover[0])
-	var whip := _reach_whip_seq == key and _attack_elapsed - _reach_whip_at < _reach_whip_dur
-	if whip:
-		x_min = maxf(x_min, _reach_whip_end + 0.05)
-	# a contact inside Jungwon's own special / the whip draws nothing: that effect already draws the hit there
-	var tip_fwd := (tip - origin_pos).dot(dir_use)
-	if float(cover[0]) > 0.0 and tip_fwd < float(cover[0]) - 0.20:
-		return false
-	if whip and tip_fwd - 0.26 < _reach_whip_end + 0.15:
-		return false
-	var body_r := 0.40
-	if collision_shape and collision_shape.shape is CapsuleShape3D:
-		body_r = (collision_shape.shape as CapsuleShape3D).radius
-	var vfx_ctrl := _get_hit_state_vfx_controller()
-	if vfx_ctrl == null:
-		return false
-	var idx := _multi_hit_stage - 1 if (hits > 1 and _multi_hit_stage > 0) else (_reach_hit_index + 1 if key == _reach_streak_seq else 0)
-	_reach_hit_index = idx
-	_reach_streak_seq = key
-	var last := idx >= hits - 1
-	var kb_h := float(hit.get("kb_h", mv.get("kb_horiz", 0.0)))
-	var kb_v := float(hit.get("kb_v", mv.get("kb_vert", 0.0)))
-	var launch := kb_v >= 8.0 or zone == "launcher"
-	var wu := float(mv.get("windup", 0.12))
-	var mid := str(mv.get("id", ""))
-	var beat := 0
-	if mid.length() == 2 and (mid[0] == "c" or mid[0] == "x") and mid[1].is_valid_int():
-		beat = clampi(int(mid[1]) - 1, 0, 2)
-	var col := HitStateVfxController.COL_REACH_AGILE if body_morph_id == BODY_MORPH.BODY_AGILE else (HitStateVfxController.COL_REACH_HEAVY if body_morph_id == BODY_MORPH.BODY_HEAVY else HitStateVfxController.COL_REACH_BALANCED)
-	var body := "agile" if body_morph_id == BODY_MORPH.BODY_AGILE else ("heavy" if body_morph_id == BODY_MORPH.BODY_HEAVY else "balanced")
-	var air := not grounded
-	vfx_ctrl.call("play_reach_vfx", path_from, tip, kind == "sweep", col, key, {
-		"kind": kind, "body": body, "gloves": body_weapon_id == BODY_MORPH.WEAPON_GLOVES,
-		"side": 1 if sock.begins_with("right") else (-1 if sock.begins_with("left") else 0), "hand": sock.ends_with("hand"),  # chest (belly press / shoulder ram) is neither
-		"hit_index": idx, "hits": hits, "last": last,
-		"floor_y": minf(origin_pos.y, feet.y), "root": origin_pos, "fwd": dir_use, "feet": feet,
-		"swing": limb_vel, "body_vel": velocity, "hold": hold, "motion": rs, "tstate": tstate,
-		"early": early, "air": air, "falling": air and velocity.y < -3.0,
-		# a real rush only: combo step-ins (agile C3 / sky kicks, 6-7.4 m/s) are not dashes
-		"dash": _special_mode == "dash_attack" or mv.has("dash_lunge_dist") or float(mv.get("step_in_impulse", 0.0)) >= 10.0,
-		"strong": bool(hit.get("strong", false)) or bool(mv.get("is_strong_mp", false)) or bool(mv.get("hyper_armor", false)),
-		"finisher": last and (bool(mv.get("chain_finisher", false)) or bool(hit.get("knockdown", mv.get("causes_knockdown", false))) or hits > 1),
-		"guard_break": last and (bool(hit.get("breaks_guard", false)) or bool(mv.get("breaks_guard", false))),
-		"bounce": bool(hit.get("bounce", mv.get("causes_bounce", false))),
-		"echo": bool(mv.get("jw_mp_second_bounce", false)),
-		"crumple": crumple, "launch": launch, "charged": _special_mode.contains("charge"),
-		"spike": kb_v <= -4.0 or zone == "slam",
-		"push": kb_h >= 8.0 and not launch,
-		"corkscrew": float(mv.get("self_lift_vy", 0.0)) > 0.0,
-		"rhythm": -1 if wu <= 0.09 else (1 if wu >= 0.20 else 0),
-		"elem": str(mv.get("vfx_element", "")), "fx_color": mv.get("fx_color", col),
-		"sand": rs == "agile_sand_kick", "beat": beat, "move_hash": hash(mid + rs), "damage": float(mv.get("damage", 4.0)),
-		"kb_h": kb_h, "kb_v": kb_v,
-		"cover_x": x_min, "cover_x_jw": float(cover[0]), "floor_x": float(cover[1]), "whip": whip,
-		"drop_release": bool(cover[2]) or whip, "drop_rings": bool(cover[3]), "body_r": body_r,
-	})
-	return true
+	return COMBAT_REACH_VFX.draw_reach_vfx(self, origin_pos, dir_use, victim, center, hold, grounded, hit)
 
 func _perform_melee_check_origin(
 	origin_pos: Vector3,
@@ -10965,152 +9350,10 @@ func _perform_aoe_at(
 				on_attack_landed(is_strong_mp, target, opens_chase, true, false, was_blocked, target_was_downed)
 
 func _spawn_custom_projectile(kind: CombatProjectile.ProjKind, dir: Vector3, speed: float, hit_rad: float, dmg: float, kbh: float, kbv: float, stun: float, breaks_g: bool = false, homing: float = 0.0, causes_kd: bool = false, sonic_mark_dur: float = 0.0, explode_rad: float = 0.0, vfx_style: String = "", proj_lifetime: float = 1.4, opens_ch: bool = false) -> void:
-	if projectiles_parent == null:
-		return
-	var proj := CombatProjectile.new()
-	var spawn_pos := _get_attack_emit_transform().origin + facing_dir * 0.16
-	var fire_dir := dir
-	var flat_ground_styles := ["kaido_gust", "amaterasu", "itachi_amaterasu", "lux_singularity", "lux_starlight", "magma_eruption", "akainu_magma_fist"]
-	var is_flat_ground := ((vfx_style in flat_ground_styles) or _special_mode == "aim_cyber_laser") and absf(dir.y) < 0.15
-	if is_flat_ground:
-		var flat_fd := Vector3(dir.x, 0.0, dir.z)
-		flat_fd = flat_fd.normalized() if flat_fd.length_squared() > 0.001 else facing_dir
-		spawn_pos = global_position + Vector3(0.0, 0.92, 0.0) + flat_fd * 0.68
-		fire_dir = flat_fd
-	elif bool(_active_move.get("awakened_skill", false)):
-		var base_orig := global_position + Vector3(0.0, 0.95, 0.0) + facing_dir * 0.45
-		if (spawn_pos - global_position).dot(facing_dir) > 1.05:
-			spawn_pos = base_orig.lerp(spawn_pos, 0.30)
-		if spawn_pos.y > global_position.y + 1.25 or spawn_pos.y < global_position.y + 0.55:
-			spawn_pos.y = global_position.y + 0.95
-		if str(_active_move.get("awakened_slot", "")) != "j_x" and fire_dir.y > -0.10:
-			var flat_d := Vector3(fire_dir.x, 0.0, fire_dir.z)
-			if flat_d.length_squared() > 0.001:
-				var aim_p := global_position + Vector3(0.0, 0.95, 0.0) + flat_d.normalized() * 3.2
-				fire_dir = (aim_p - spawn_pos).normalized()
-	projectiles_parent.add_child(proj)
-	proj.global_position = spawn_pos
-	var z_lock := _aim_locked_target if (homing > 0.0 and (_is_aiming() or _aim_was_active) and is_instance_valid(_aim_locked_target) and not _aim_locked_target.is_dead_or_respawning) else null
-	var eff_acc_id := get_effective_skill_accessory_id()
-	var eff_move_id := str(_active_move.get("id", ""))
-	if eff_move_id == "" and _special_mode != "":
-		eff_move_id = _special_mode
-	var eff_style := vfx_style
-	if eff_style == "" and eff_acc_id >= 0:
-		eff_style = CombatProjectile.resolve_hero_vfx_style(eff_acc_id, kind, eff_move_id, is_awakened)
-	proj.setup({
-		"kind": kind,
-		"owner": self,
-		"hero_acc_id": eff_acc_id,
-		"move_id": eff_move_id,
-		"is_awakened": is_awakened,
-		"locked_target": z_lock,
-		"velocity": fire_dir * (speed * PROJ_SPEED_SCALE),
-		"gravity": 0.0,
-		"damage": dmg,
-		"kb_horiz": kbh,
-		"kb_vert": kbv,
-		"hitstun": stun,
-		"hit_radius": hit_rad,
-		"explode_radius": explode_rad,
-		"is_strong_mp": false,
-		"gains_mp": false,
-		"breaks_guard": breaks_g,
-		"causes_knockdown": causes_kd,
-		"opens_chase": opens_ch,
-		"sonic_mark_duration": sonic_mark_dur,
-		"homing": homing if z_lock != null else 0.0,
-		"hit_reaction_kind": str(_active_move.get("hit_reaction_kind", "")),
-		"vfx_style": eff_style,
-		"color": _active_move.get("fx_color", Color.WHITE),
-		"lifetime": proj_lifetime,
-	})
+	COMBAT_PROJ_SPAWNER.spawn_custom_projectile(self, CombatProjectile, int(kind), dir, speed, hit_rad, dmg, kbh, kbv, stun, breaks_g, homing, causes_kd, sonic_mark_dur, explode_rad, vfx_style, proj_lifetime, opens_ch)
 
 func _spawn_move_projectile() -> void:
-	if projectiles_parent == null or _active_move.is_empty():
-		return
-	var proj := CombatProjectile.new()
-	var spawn_pos := _get_attack_emit_transform().origin + facing_dir * 0.16
-	var dir := facing_dir
-
-	var lock_t := _locked_proj_target
-	_locked_proj_target = null
-	if is_instance_valid(lock_t) and not lock_t.is_dead_or_respawning:
-		dir = ((lock_t.global_position + Vector3(0.0, 0.9, 0.0)) - spawn_pos).normalized()
-	elif (_is_aiming() or _aim_was_active) and is_instance_valid(_aim_locked_target) and not _aim_locked_target.is_dead_or_respawning:
-		dir = ((_aim_locked_target.global_position + Vector3(0.0, 0.9, 0.0)) - spawn_pos).normalized()
-
-	var kind := CombatProjectile.ProjKind.ESPER_WAVE
-	var speed := 24.0
-	var hit_rad := 1.05
-	var custom_kind: int = int(_active_move.get("proj_kind", -1))
-	if _special_mode == "cyber_slash":
-		kind = CombatProjectile.ProjKind.CYBER_WAVE
-		speed = 22.0
-		hit_rad = 1.65
-		dir = Vector3(facing_dir.x, 0.0, facing_dir.z).normalized()
-	elif custom_kind >= 0:
-		kind = custom_kind as CombatProjectile.ProjKind
-		match kind:
-			CombatProjectile.ProjKind.CYBER_WAVE:
-				speed = 24.0
-				hit_rad = 1.50
-				dir = Vector3(facing_dir.x, 0.0, facing_dir.z).normalized()
-			CombatProjectile.ProjKind.SHURIKEN:
-				speed = 30.0
-				hit_rad = 0.95
-			CombatProjectile.ProjKind.LIGHT_BOLT:
-				speed = 32.0
-				hit_rad = 0.95
-			CombatProjectile.ProjKind.FIRE_BALL:
-				speed = 25.0
-				hit_rad = 1.15
-			CombatProjectile.ProjKind.ICE_SPEAR:
-				speed = 27.0
-				hit_rad = 1.00
-			CombatProjectile.ProjKind.TORNADO_MINI:
-				speed = 21.0
-				hit_rad = 1.35
-			CombatProjectile.ProjKind.SONIC_WAVE:
-				speed = 30.0
-				hit_rad = 1.05
-	elif style_id == CharacterStyleData.StyleId.SPY:
-		kind = CombatProjectile.ProjKind.SPY_KUNAI
-		speed = 26.0
-		hit_rad = 0.85
-
-	projectiles_parent.add_child(proj)
-	proj.global_position = spawn_pos
-	var eff_acc_id := get_effective_skill_accessory_id()
-	var eff_move_id := str(_active_move.get("id", ""))
-	if eff_move_id == "" and _special_mode != "":
-		eff_move_id = _special_mode
-	var eff_style := str(_active_move.get("vfx_style", ""))
-	if eff_style == "" and eff_acc_id >= 0:
-		eff_style = CombatProjectile.resolve_hero_vfx_style(eff_acc_id, kind, eff_move_id, is_awakened)
-	proj.setup({
-		"kind": kind,
-		"owner": self,
-		"hero_acc_id": eff_acc_id,
-		"move_id": eff_move_id,
-		"is_awakened": is_awakened,
-		"velocity": dir * (speed * PROJ_SPEED_SCALE),
-		"gravity": 0.0,
-		"damage": _active_move.get("damage", 5.0),
-		"kb_horiz": _active_move.get("kb_horiz", 10.0),
-		"kb_vert": _active_move.get("kb_vert", 3.0),
-		"hitstun": _active_move.get("hitstun", 0.48),
-		"hit_radius": hit_rad,
-		"is_strong_mp": _active_move.get("is_strong_mp", false),
-		"gains_mp": false,
-		"breaks_guard": bool(_active_move.get("breaks_guard", false)),
-		"causes_knockdown": bool(_active_move.get("causes_knockdown", false)),
-		"opens_chase": bool(_active_move.get("opens_chase", false)),
-		"hit_reaction_kind": str(_active_move.get("hit_reaction_kind", "")),
-		"vfx_style": eff_style,
-		"color": _active_move.get("fx_color", Color.WHITE),
-		"lifetime": 1.4,
-	})
+	COMBAT_PROJ_SPAWNER.spawn_move_projectile(self, CombatProjectile)
 
 func _record_combo_hit_damage(dmg_dealt: float) -> void:
 	if dmg_dealt <= 0.0:
@@ -12075,43 +10318,13 @@ func _trigger_death(reason: String) -> void:
 	ko_or_ringout.emit(self, reason)
 
 func _soft_lock_on(radius: float = SOFT_LOCK_RADIUS) -> void:
-	var target := _find_enemy_in_direction(facing_dir, radius)
-	if is_instance_valid(target):
-		var to_t := target.global_position - global_position
-		to_t.y = 0.0
-		if to_t.length_squared() > 0.001:
-			facing_dir = to_t.normalized()
-			_update_visual_facing()
+	COMBAT_AIM_TARGETING.soft_lock_on(self, radius)
 
 func _find_nearest_enemy(max_dist: float) -> FighterBase:
-	var best: FighterBase = null
-	var best_d := max_dist
-	for node in get_tree().get_nodes_in_group("fighters"):
-		if node == self or not is_instance_valid(node) or is_allied_with(node):
-			continue
-		var f := node as FighterBase
-		if f == null or f.is_dead_or_respawning:
-			continue
-		var d := global_position.distance_to(f.global_position)
-		if d <= best_d:
-			best_d = d
-			best = f
-	return best
+	return COMBAT_AIM_TARGETING.find_nearest_enemy(self, max_dist) as FighterBase
 
 func _find_nearest_field_item(max_dist: float) -> FieldItem:
-	var best: FieldItem = null
-	var best_d := max_dist
-	for node in get_tree().get_nodes_in_group("field_items"):
-		if not is_instance_valid(node):
-			continue
-		var item := node as FieldItem
-		if item == null:
-			continue
-		var d := Vector2(global_position.x - item.global_position.x, global_position.z - item.global_position.z).length()
-		if d <= best_d and absf(global_position.y - item.global_position.y) <= 1.8:
-			best_d = d
-			best = item
-	return best
+	return COMBAT_AIM_TARGETING.find_nearest_field_item(self, max_dist)
 
 func _pickup_item(item: FieldItem) -> void:
 	held_item_type = item.item_type
@@ -12133,66 +10346,7 @@ func _start_throw_windup() -> void:
 	VfxHelper.spawn_burst(vfx_parent, global_position + Vector3(0.0, 0.2, 0.0), Color(0.9, 0.9, 0.9), 0.2, 1.5, 0.14)
 
 func _release_held_item_throw() -> void:
-	if held_item_type == -1 or projectiles_parent == null:
-		return
-
-	var item_type_copy := held_item_type
-	held_item_type = -1
-	held_item_durability = 0
-	_rebuild_held_item_visual()
-	stats_changed.emit()
-
-	var spawn_pos := global_position + Vector3(0.0, 1.1, 0.0) + facing_dir * 0.75
-	var target_node: FighterBase = _throw_target if ((_is_aiming() or _aim_was_active) and is_instance_valid(_throw_target) and not _throw_target.is_dead_or_respawning) else (_aim_locked_target if ((_is_aiming() or _aim_was_active) and is_instance_valid(_aim_locked_target) and not _aim_locked_target.is_dead_or_respawning) else null)
-
-	var proj := CombatProjectile.new()
-	projectiles_parent.add_child(proj)
-	proj.global_position = spawn_pos
-
-	if item_type_copy == FieldItem.ItemType.POWER_BAT:
-		var dir := facing_dir
-		if is_instance_valid(target_node):
-			dir = ((target_node.global_position + Vector3(0.0, 0.9, 0.0)) - spawn_pos).normalized()
-		proj.setup({
-			"kind": CombatProjectile.ProjKind.BAT_THROWN,
-			"owner": self,
-			"velocity": dir * (24.0 * PROJ_SPEED_SCALE),
-			"gravity": 0.0,
-			"damage": 5.8,
-			"kb_horiz": 15.5,
-			"kb_vert": 4.2,
-			"hitstun": 0.75,
-			"hit_radius": 0.95,
-			"is_strong_mp": true,
-			"gains_mp": false,
-			"color": Color(0.6, 0.35, 0.15),
-			"lifetime": 1.6,
-		})
-	else:
-		var land_pos := global_position + facing_dir * 7.0
-		if is_instance_valid(target_node):
-			land_pos = target_node.global_position + Vector3(0.0, 0.25, 0.0)
-		var g := 22.0
-		var horiz_dist := Vector2(land_pos.x - spawn_pos.x, land_pos.z - spawn_pos.z).length()
-		var flight_t := clampf(horiz_dist / (13.5 * PROJ_SPEED_SCALE), 0.20, 0.95)
-		var v_xz := Vector3(land_pos.x - spawn_pos.x, 0.0, land_pos.z - spawn_pos.z) / flight_t
-		var v_y := (land_pos.y - spawn_pos.y + 0.5 * g * flight_t * flight_t) / flight_t
-		proj.setup({
-			"kind": CombatProjectile.ProjKind.BOMB_THROWN,
-			"owner": self,
-			"velocity": Vector3(v_xz.x, v_y, v_xz.z),
-			"gravity": g,
-			"damage": 6.4,
-			"kb_horiz": 17.5,
-			"kb_vert": 6.2,
-			"hitstun": 0.85,
-			"hit_radius": 0.75,
-			"explode_radius": 3.8,
-			"is_strong_mp": true,
-			"gains_mp": false,
-			"color": Color(1.0, 0.4, 0.1),
-			"lifetime": 2.2,
-		})
+	COMBAT_PROJ_SPAWNER.release_held_item_throw(self, CombatProjectile)
 
 func is_invincible() -> bool:
 	return invincible_timer > 0.0 or wakeup_invincible_timer > 0.0
@@ -12737,107 +10891,7 @@ func _handle_body_morph_active_frames(windup: float, active: float, active_progr
 			_perform_melee_check(rad, dmg, kbh, kbv, stun, false, false, col, true, true)
 
 func _handle_mypage_skill_active_frames(_windup: float, _active: float, active_progress: float) -> void:
-	var dmg: float = float(_active_move.get("damage", 6.0))
-	var kbh: float = float(_active_move.get("kb_horiz", 8.0))
-	var kbv: float = float(_active_move.get("kb_vert", 3.0))
-	var stun: float = float(_active_move.get("hitstun", 0.65))
-	var rad: float = float(_active_move.get("radius", 3.2))
-	var col: Color = _active_move.get("fx_color", Color(1.0, 0.74, 0.18)) as Color
-	var lbl: String = str(_active_move.get("label", "필살기!!"))
-	var breaks_g: bool = bool(_active_move.get("breaks_guard", false))
-	var causes_kd: bool = bool(_active_move.get("causes_knockdown", false))
-	var opens_ch: bool = bool(_active_move.get("opens_chase", false))
-	var c_bounce: bool = bool(_active_move.get("causes_bounce", false))
-	var b_vy: float = float(_active_move.get("bounce_vy", 8.4))
-
-	if _special_mode in ["mypage_zx_chase_rush", "mypage_zxc_tempest_burst"]:
-		var total_hits: int = maxi(1, int(_active_move.get("hits", 2)))
-		var is_ult_mp := (_special_mode == "mypage_zxc_tempest_burst")
-		while _multi_hit_stage < total_hits and active_progress >= float(_multi_hit_stage) / float(total_hits):
-			var is_fin := (_multi_hit_stage == total_hits - 1)
-			_multi_hit_stage += 1
-			if is_fin:
-				_attack_hit_done = true
-			var sub_dmg := dmg * (0.44 if is_fin else (0.56 / float(maxi(1, total_hits - 1))))
-			var hit_p := global_position + facing_dir * 0.95 + Vector3(0.0, 0.90, 0.0)
-			VfxHelper.spawn_burst(vfx_parent, hit_p, col, 0.42 if is_fin else 0.24, 2.4 if is_fin else 1.4, 0.22)
-			if is_fin:
-				VfxHelper.spawn_shockwave_ring_exact(vfx_parent, global_position + Vector3(0.0, 0.18, 0.0) + facing_dir * 1.0, col, rad * 0.85, 0.26)
-				VfxHelper.spawn_floating_text(vfx_parent, global_position + Vector3(0.0, 2.45, 0.0), lbl, col, 1.08 if is_ult_mp else 0.92)
-			SfxHelper.play(vfx_parent, "hit_heavy" if is_fin else "hit_light", -4.2, 0.96 + float(_multi_hit_stage) * 0.08)
-			var landed_m := false
-			if is_ult_mp:
-				var prev_ul := _attack_landed_this_move
-				_perform_aoe_at(global_position + facing_dir * 0.85, rad, sub_dmg, kbh if is_fin else 1.2, kbv if is_fin else 2.2, stun if is_fin else 0.62, false, col, is_fin and breaks_g, is_fin and causes_kd, 0.0, false, 0.0, is_fin and opens_ch)
-				landed_m = _attack_landed_this_move or prev_ul
-			else:
-				landed_m = _perform_melee_check(rad, sub_dmg, kbh if is_fin else 0.6, kbv if is_fin else 2.4, stun if is_fin else 0.56, false, is_fin and opens_ch, col, false, false, 0.0, false, 0.0)
-			if is_ult_mp and is_fin and landed_m and camera_rig:
-				camera_rig.add_shake(0.68)
-				camera_rig.add_fov_punch(5.0)
-				camera_rig.trigger_slowmo(0.30, 0.08)
-				camera_rig.trigger_impact_frame(1, col, 0.075)
-		return
-
-	if _attack_hit_done:
-		return
-	_attack_hit_done = true
-	_multi_hit_stage = maxi(_multi_hit_stage, 1)
-	var center := global_position + facing_dir * 1.15
-	match _special_mode:
-		"mypage_zc_shock_pulse":
-			VfxHelper.spawn_shockwave_ring_exact(vfx_parent, center + Vector3(0.0, 0.95, 0.0), col, 1.85, 0.22)
-			VfxHelper.spawn_floating_text(vfx_parent, global_position + Vector3(0.0, 2.30, 0.0), lbl, col, 0.88)
-			SfxHelper.play(vfx_parent, "hit_heavy", -5.0, 1.15)
-			_perform_melee_check(rad, dmg, kbh, kbv, stun, false, false, col, false, false)
-		"mypage_zc_gravity_field":
-			VfxHelper.spawn_shockwave_ring_exact(vfx_parent, center + Vector3(0.0, 0.16, 0.0), col, rad * 0.82, 0.30)
-			VfxHelper.spawn_floating_text(vfx_parent, global_position + Vector3(0.0, 2.30, 0.0), lbl, col, 0.88)
-			SfxHelper.play(vfx_parent, "guard_break", -5.5, 0.88)
-			_perform_aoe_at(center, rad, dmg, kbh, kbv, stun, false, col, false, false)
-		"mypage_zc_counter_step":
-			VfxHelper.spawn_burst(vfx_parent, center + Vector3(0.0, 0.90, 0.0), col, 0.34, 1.8, 0.20)
-			VfxHelper.spawn_floating_text(vfx_parent, global_position + Vector3(0.0, 2.30, 0.0), lbl, col, 0.88)
-			SfxHelper.play(vfx_parent, "hit_heavy", -5.0, 1.22)
-			_perform_melee_check(rad, dmg, kbh, kbv, stun, false, false, col, false, false)
-		"mypage_zx_rising_drive":
-			VfxHelper.spawn_rising_launch_vortex(vfx_parent, center, col, 1.05)
-			VfxHelper.spawn_floating_text(vfx_parent, global_position + Vector3(0.0, 2.38, 0.0), lbl, col, 0.94)
-			SfxHelper.play(vfx_parent, "hit_heavy", -4.2, 1.26)
-			_perform_melee_check(rad, dmg, kbh, kbv, stun, false, opens_ch, col, false, false)
-		"mypage_zx_bound_crush":
-			VfxHelper.spawn_ground_slam_impact(vfx_parent, center, facing_dir, col, rad * 0.38, false)
-			VfxHelper.spawn_floating_text(vfx_parent, global_position + Vector3(0.0, 2.38, 0.0), lbl, col, 0.96)
-			SfxHelper.play(vfx_parent, "ground_bounce", -4.0, 1.02)
-			_perform_melee_check(rad, dmg, kbh, kbv, stun, false, false, col, false, false, 0.0, c_bounce, b_vy)
-		"mypage_zxc_quake_homerun":
-			VfxHelper.spawn_ground_slam_impact(vfx_parent, center, facing_dir, col, rad * 0.48, false)
-			VfxHelper.spawn_shockwave_ring_exact(vfx_parent, center + Vector3(0.0, 0.18, 0.0), col, rad * 0.95, 0.30)
-			VfxHelper.spawn_floating_text(vfx_parent, global_position + Vector3(0.0, 2.52, 0.0), lbl, col, 1.16)
-			SfxHelper.play(vfx_parent, "ko", -3.0, 0.78)
-			if camera_rig:
-				camera_rig.add_shake(0.76)
-				camera_rig.add_fov_punch(5.4)
-			var prev_qh := _attack_landed_this_move
-			_perform_aoe_at(center, rad, dmg, kbh, kbv, stun, false, col, true, true, 0.0, false, 0.0, false)
-			var q_hit := _attack_landed_this_move and not prev_qh
-			if q_hit and camera_rig:
-				camera_rig.trigger_slowmo(0.28, 0.09)
-				camera_rig.trigger_impact_frame(1, col, 0.075)
-		"mypage_zxc_aegis_breaker":
-			VfxHelper.spawn_burst(vfx_parent, center + Vector3(0.0, 0.95, 0.0), col, 0.56, 3.1, 0.26)
-			VfxHelper.spawn_ground_slam_impact(vfx_parent, center, facing_dir, col, rad * 0.42, false)
-			VfxHelper.spawn_floating_text(vfx_parent, global_position + Vector3(0.0, 2.52, 0.0), lbl, col, 1.16)
-			SfxHelper.play(vfx_parent, "guard_break", -3.0, 0.84)
-			if camera_rig:
-				camera_rig.add_shake(0.74)
-				camera_rig.add_fov_punch(5.2)
-			var prev_ah := _attack_landed_this_move
-			_perform_aoe_at(center, rad, dmg, kbh, kbv, stun, false, col, true, true, 0.0, false, 0.0, false)
-			var a_hit := _attack_landed_this_move and not prev_ah
-			if a_hit and camera_rig:
-				camera_rig.trigger_slowmo(0.28, 0.09)
-				camera_rig.trigger_impact_frame(1, col, 0.075)
+	MYPAGE_SKILL_EXEC.handle_mypage_skill_active_frames(self, _windup, _active, active_progress)
 func _trigger_awakened_cam_impact(col: Color, is_ult: bool, shake_amp: float = 0.72, fov_amp: float = 5.4) -> void:
 	if camera_rig == null:
 		return
@@ -13308,39 +11362,10 @@ func _execute_awakened_active_frames(windup: float, active: float, active_progre
 	return true
 
 func _spawn_awakened_aoe_vfx(center: Vector3, a_rad: float, elem_id: String, col: Color, is_ult: bool, freeze_t: float) -> void:
-	if freeze_t > 0.0 or elem_id == "ice":
-		VfxHelper.spawn_ice_spikes(vfx_parent, center, 14 if is_ult else 9, a_rad, 0.58)
-		VfxHelper.spawn_energy_dome(vfx_parent, center, a_rad * 0.92, col, 0.44)
-	elif elem_id in ["flame", "magma"]:
-		VfxHelper.spawn_flame_pillar(vfx_parent, center, 7.2 if is_ult else 5.0, a_rad * 0.92, col, 0.52)
-		VfxHelper.spawn_floor_decal(vfx_parent, center, a_rad, "magma", 2.4 if is_ult else 1.6)
-	elif elem_id == "lightning_haki":
-		VfxHelper.spawn_haki_lightning(vfx_parent, center + Vector3(0.0, 0.9, 0.0), a_rad, 10 if is_ult else 7, 0.42)
-		VfxHelper.spawn_double_shell_orb(vfx_parent, center + Vector3(0.0, 1.0, 0.0), a_rad * 0.85, Color.WHITE, col, 0.46)
-	elif elem_id == "wind_blade":
-		VfxHelper.spawn_dragon_twister(vfx_parent, center, a_rad * 0.62, 5.4 if is_ult else 4.0, col, 0.56)
-		VfxHelper.spawn_double_shell_orb(vfx_parent, center + Vector3(0.0, 1.0, 0.0), a_rad * 0.72, Color.WHITE, col, 0.42)
-	else:
-		VfxHelper.spawn_double_shell_orb(vfx_parent, center + Vector3(0.0, 1.0, 0.0), a_rad, Color.WHITE, col, 0.50)
-		VfxHelper.spawn_energy_dome(vfx_parent, center, a_rad * 0.90, col, 0.44)
-	VfxHelper.spawn_shockwave_ring_exact(vfx_parent, center + Vector3(0.0, 0.16, 0.0), col, a_rad, 0.34 if is_ult else 0.28)
+	COMBAT_REACH_VFX.spawn_awakened_aoe_vfx(self, center, a_rad, elem_id, col, is_ult, freeze_t)
 
 func _resolve_awakened_proj_kind(raw_pk: int, elem_id: String) -> CombatProjectile.ProjKind:
-	if raw_pk >= 0 and raw_pk <= int(CombatProjectile.ProjKind.TORNADO_MINI):
-		return raw_pk as CombatProjectile.ProjKind
-	match elem_id:
-		"flame", "magma":
-			return CombatProjectile.ProjKind.FIRE_BALL
-		"ice", "ice_prism":
-			return CombatProjectile.ProjKind.ICE_SPEAR
-		"wind_blade":
-			return CombatProjectile.ProjKind.TORNADO_MINI
-		"lightning_haki":
-			return CombatProjectile.ProjKind.LIGHT_BOLT
-		"shadow_cyber":
-			return CombatProjectile.ProjKind.CYBER_WAVE
-		_:
-			return CombatProjectile.ProjKind.ESPER_WAVE
+	return COMBAT_PROJ_SPAWNER.resolve_awakened_proj_kind(CombatProjectile, raw_pk, elem_id) as CombatProjectile.ProjKind
 
 func _execute_generic_awakened_active_frames(
 	windup: float,
@@ -13451,32 +11476,7 @@ func _execute_generic_awakened_active_frames(
 	_multi_hit_stage = maxi(_multi_hit_stage, 1)
 
 	if spawns_proj:
-		var raw_pcnt := int(_active_move.get("proj_count", 0))
-		var p_cnt := maxi(1, raw_pcnt if raw_pcnt > 0 else hit_cnt)
-		var pk := _resolve_awakened_proj_kind(int(_active_move.get("proj_kind", -1)), elem_id)
-		var p_spd := float(_active_move.get("proj_speed", 0.0))
-		if p_spd <= 1.0:
-			p_spd = 28.0
-		var p_homing := float(_active_move.get("proj_homing", 0.0))
-		if p_homing <= 0.0:
-			p_homing = 4.5
-		var p_spread := float(_active_move.get("proj_spread_deg", 0.0))
-		var exp_r := float(_active_move.get("aoe_radius", rad)) if (shape == "aoe" or (p_cnt == 1 and float(_active_move.get("aoe_radius", 0.0)) >= 3.2)) else 0.0
-		var sub_d := dmg if p_cnt == 1 else maxf(dmg / float(p_cnt), dmg * 0.40)
-		var base_dir := (facing_dir + Vector3(0.0, -0.40, 0.0)).normalized() if slot == "j_x" else facing_dir
-		var span_deg := clampf(p_spread, 14.0, 48.0) if p_cnt >= 3 else clampf(p_spread, 10.0, 22.0)
-		var awk_vfx_style := str(_active_move.get("vfx_style", ""))
-		for i in p_cnt:
-			var frac := 0.0 if p_cnt <= 1 else (float(i) / float(p_cnt - 1) - 0.5)
-			var spread_deg := frac * span_deg
-			var pdir := base_dir.rotated(Vector3.UP, deg_to_rad(spread_deg))
-			var hit_r := clampf(rad * 0.42, 1.05, 1.85)
-			_spawn_custom_projectile(pk, pdir, p_spd, hit_r, sub_d, kbh if p_cnt == 1 else maxf(kbh * 0.72, 10.0), kbv, stun, breaks_g, p_homing, causes_kd, 0.0, exp_r, awk_vfx_style)
-		VfxHelper.spawn_burst(vfx_parent, global_position + Vector3(0.0, 1.0, 0.0) + facing_dir * 1.1, col, 0.60, maxf(rad, 2.8), 0.28)
-		VfxHelper.spawn_shockwave_ring_exact(vfx_parent, global_position + Vector3(0.0, 0.9, 0.0) + facing_dir * 1.2, col, maxf(rad * 0.85, 2.4), 0.24)
-		if is_ult or slot == "a_b":
-			_trigger_awakened_cam_impact(col, is_ult, 0.78 if is_ult else 0.58, 5.8 if is_ult else 4.4)
-		SfxHelper.play(vfx_parent, "ko" if is_ult else "special", -4.5, 1.15)
+		COMBAT_PROJ_SPAWNER.spawn_awakened_projectile_burst(self, dmg, kbh, kbv, stun, rad, col, elem_id, shape, slot, hit_cnt, breaks_g, causes_kd, is_ult)
 	elif shape == "line":
 		var l_len := float(gm["length"])
 		var l_wid := float(gm["half_width"])

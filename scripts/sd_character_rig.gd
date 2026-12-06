@@ -15,6 +15,8 @@ const HERO_GIMMICK_RIG := preload("res://scripts/rig/hero_gimmick_rig.gd")
 const BODY_MORPH := preload("res://scripts/body_morph_data.gd")
 const EMOTE_ANIMATOR := preload("res://scripts/rig/emote_animator.gd")
 const MODULAR_ASSEMBLER := preload("res://scripts/rig/modular_avatar_assembler.gd")
+const SHARED_WEAPON_BUILDER := preload("res://scripts/modules/avatar/shared_weapon_mesh_builder.gd")
+const LEG_IK_SOLVER := preload("res://scripts/modules/avatar/rig_leg_ik_solver.gd")
 const BASE_MODEL_PATH := "res://assets/models/base_fighter.glb"
 const UAL2_GLB_PATH := "res://assets/models/animations/combat_ual2.glb"
 const MIXAMO_CORE_GLB_PATH := "res://assets/models/animations/mixamo/mixamo_core_combat.glb"
@@ -540,35 +542,10 @@ func _find_animation_player(node: Node) -> AnimationPlayer:
 	return null
 
 func _find_bone_name(skel: Skeleton3D, candidates: PackedStringArray) -> String:
-	if skel == null:
-		return ""
-	for cand in candidates:
-		if skel.find_bone(cand) >= 0:
-			return cand
-	var bone_count: int = skel.get_bone_count()
-	for cand in candidates:
-		var cand_l: String = cand.to_lower()
-		for bi in bone_count:
-			var bn: String = skel.get_bone_name(bi)
-			if bn.to_lower() == cand_l:
-				return bn
-	for cand in candidates:
-		var cand_l: String = cand.to_lower()
-		for bi in bone_count:
-			var bn: String = skel.get_bone_name(bi)
-			if bn.to_lower().find(cand_l) != -1:
-				return bn
-	return ""
+	return SHARED_WEAPON_BUILDER.find_bone_name(skel, candidates)
 
 func _create_bone_attachment(skel: Skeleton3D, attach_name: String, candidates: PackedStringArray) -> BoneAttachment3D:
-	var bone_name: String = _find_bone_name(skel, candidates)
-	if bone_name == "":
-		return null
-	var ba := BoneAttachment3D.new()
-	ba.name = attach_name
-	ba.bone_name = bone_name
-	skel.add_child(ba)
-	return ba
+	return SHARED_WEAPON_BUILDER.create_bone_attachment(skel, attach_name, candidates)
 
 func _build_glb_rig(glb_instance: Node3D, skel: Skeleton3D) -> void:
 	_use_glb_model = true
@@ -752,87 +729,19 @@ func _build_glb_rig(glb_instance: Node3D, skel: Skeleton3D) -> void:
 		_sync_bone_attachments()
 
 func _compute_rest_basis_conversion(target_skel: Skeleton3D, cands: PackedStringArray) -> Basis:
-	if target_skel == null or _base_skeleton == null or target_skel == _base_skeleton:
-		return Basis.IDENTITY
-	var t_bn := _find_bone_name(target_skel, cands)
-	var b_bn := _find_bone_name(_base_skeleton, cands)
-	if t_bn == "" or b_bn == "":
-		return Basis.IDENTITY
-	var t_idx := target_skel.find_bone(t_bn)
-	var b_idx := _base_skeleton.find_bone(b_bn)
-	if t_idx < 0 or b_idx < 0:
-		return Basis.IDENTITY
-	var v_basis := target_skel.get_bone_global_rest(t_idx).basis.orthonormalized()
-	var b_basis := _base_skeleton.get_bone_global_rest(b_idx).basis.orthonormalized()
-	return v_basis.inverse() * b_basis
+	return SHARED_WEAPON_BUILDER.compute_rest_basis_conversion(target_skel, _base_skeleton, cands)
 
 func _reparent_single_bone_attach(ba: BoneAttachment3D, target_skel: Skeleton3D, cands: PackedStringArray) -> void:
-	if not is_instance_valid(ba) or not is_instance_valid(target_skel):
-		return
-	var bn := _find_bone_name(target_skel, cands)
-	if ba.get_parent() != target_skel:
-		if ba.get_parent() != null:
-			ba.get_parent().remove_child(ba)
-		ba.bone_idx = mini(ba.bone_idx, target_skel.get_bone_count() - 1)
-		target_skel.add_child(ba)
-	if bn != "":
-		ba.bone_name = bn
-		ba.bone_idx = target_skel.find_bone(bn)
+	SHARED_WEAPON_BUILDER.reparent_single_bone_attach(ba, target_skel, cands)
 
 func _rebind_bone_attachments_to_skeleton(target_skel: Skeleton3D, use_modular_v3_basis: bool) -> void:
-	if target_skel == null:
-		return
-	_reparent_single_bone_attach(_head_bone_attach, target_skel, HEAD_BONE_CANDIDATES)
-	_reparent_single_bone_attach(_chest_bone_attach, target_skel, CHEST_BONE_CANDIDATES)
-	_reparent_single_bone_attach(_hips_bone_attach, target_skel, HIPS_BONE_CANDIDATES)
-	_reparent_single_bone_attach(_right_hand_bone_attach, target_skel, RIGHT_HAND_BONE_CANDIDATES)
-	_reparent_single_bone_attach(_left_hand_bone_attach, target_skel, LEFT_HAND_BONE_CANDIDATES)
-	_reparent_single_bone_attach(_right_foot_bone_attach, target_skel, RIGHT_FOOT_BONE_CANDIDATES)
-	_reparent_single_bone_attach(_left_foot_bone_attach, target_skel, LEFT_FOOT_BONE_CANDIDATES)
-
-	if not use_modular_v3_basis:
-		if accessory_head_attach != null and _base_socket_xforms.has("head"):
-			accessory_head_attach.transform = _base_socket_xforms["head"] as Transform3D
-		if accessory_back_attach != null and _base_socket_xforms.has("back"):
-			accessory_back_attach.transform = _base_socket_xforms["back"] as Transform3D
-		if accessory_torso_attach != null and _base_socket_xforms.has("torso"):
-			accessory_torso_attach.transform = _base_socket_xforms["torso"] as Transform3D
-		if right_hand_attach != null and _base_socket_xforms.has("right_hand"):
-			right_hand_attach.transform = _base_socket_xforms["right_hand"] as Transform3D
-		if left_hand_attach != null and _base_socket_xforms.has("left_hand"):
-			left_hand_attach.transform = _base_socket_xforms["left_hand"] as Transform3D
-		if right_foot_attach != null and _base_socket_xforms.has("right_foot"):
-			right_foot_attach.transform = _base_socket_xforms["right_foot"] as Transform3D
-		if left_foot_attach != null and _base_socket_xforms.has("left_foot"):
-			left_foot_attach.transform = _base_socket_xforms["left_foot"] as Transform3D
-		return
-
-	var rel_hd := _compute_rest_basis_conversion(target_skel, HEAD_BONE_CANDIDATES)
-	var rel_ch := _compute_rest_basis_conversion(target_skel, CHEST_BONE_CANDIDATES)
-	var rel_rh := _compute_rest_basis_conversion(target_skel, RIGHT_HAND_BONE_CANDIDATES)
-	var rel_lh := _compute_rest_basis_conversion(target_skel, LEFT_HAND_BONE_CANDIDATES)
-	var rel_rf := _compute_rest_basis_conversion(target_skel, RIGHT_FOOT_BONE_CANDIDATES)
-	var rel_lf := _compute_rest_basis_conversion(target_skel, LEFT_FOOT_BONE_CANDIDATES)
-
-	if accessory_head_attach != null and _base_socket_xforms.has("head"):
-		var b_hd := _base_socket_xforms["head"] as Transform3D
-		accessory_head_attach.transform = Transform3D(rel_hd * b_hd.basis, rel_hd * b_hd.origin)
-	if accessory_back_attach != null and _base_socket_xforms.has("back"):
-		var b_bk := _base_socket_xforms["back"] as Transform3D
-		accessory_back_attach.transform = Transform3D(rel_ch * b_bk.basis, rel_ch * b_bk.origin)
-	if accessory_torso_attach != null and _base_socket_xforms.has("torso"):
-		var b_tr := _base_socket_xforms["torso"] as Transform3D
-		accessory_torso_attach.transform = Transform3D(rel_ch * b_tr.basis, rel_ch * b_tr.origin)
-	if right_hand_attach != null:
-		right_hand_attach.transform = Transform3D(rel_rh, rel_rh * Vector3(0.0, 0.068, 0.014))
-	if left_hand_attach != null:
-		left_hand_attach.transform = Transform3D(rel_lh, rel_lh * Vector3(0.0, 0.068, 0.014))
-	if right_foot_attach != null and _base_socket_xforms.has("right_foot"):
-		var b_rf := _base_socket_xforms["right_foot"] as Transform3D
-		right_foot_attach.transform = Transform3D(rel_rf * b_rf.basis, rel_rf * b_rf.origin)
-	if left_foot_attach != null and _base_socket_xforms.has("left_foot"):
-		var b_lf := _base_socket_xforms["left_foot"] as Transform3D
-		left_foot_attach.transform = Transform3D(rel_lf * b_lf.basis, rel_lf * b_lf.origin)
+	SHARED_WEAPON_BUILDER.rebind_bone_attachments_to_skeleton(
+		target_skel, _base_skeleton, use_modular_v3_basis,
+		{"head": _head_bone_attach, "chest": _chest_bone_attach, "hips": _hips_bone_attach, "right_hand": _right_hand_bone_attach, "left_hand": _left_hand_bone_attach, "right_foot": _right_foot_bone_attach, "left_foot": _left_foot_bone_attach},
+		{"head": accessory_head_attach, "back": accessory_back_attach, "torso": accessory_torso_attach, "right_hand": right_hand_attach, "left_hand": left_hand_attach, "right_foot": right_foot_attach, "left_foot": left_foot_attach},
+		_base_socket_xforms,
+		{"head": HEAD_BONE_CANDIDATES, "chest": CHEST_BONE_CANDIDATES, "hips": HIPS_BONE_CANDIDATES, "right_hand": RIGHT_HAND_BONE_CANDIDATES, "left_hand": LEFT_HAND_BONE_CANDIDATES, "right_foot": RIGHT_FOOT_BONE_CANDIDATES, "left_foot": LEFT_FOOT_BONE_CANDIDATES}
+	)
 
 func _refresh_bound_skeleton_caches() -> void:
 	_floor_foot_bone_ids = PackedInt32Array()
@@ -878,22 +787,7 @@ func _restore_base_glb_rig_from_modular_v3() -> void:
 		_face_patch_mesh_inst.visible = not _is_vroid_or_external_mesh
 
 func _calibrate_vroid_socket_offsets() -> void:
-	# VRoid J_Bip_* skeletons use Y-up head origin at neck base and X-aligned hand palms;
-	# adjust attachment offsets so EMPED accessories & weapons seat cleanly without touching base_fighter.glb.
-	if _skeleton == null:
-		return
-	var has_jbip: bool = (_skeleton.find_bone("J_Bip_C_Head") >= 0 or _skeleton.find_bone("J_Bip_R_Hand") >= 0)
-	if not has_jbip:
-		return
-	if accessory_head_attach != null:
-		accessory_head_attach.position = Vector3(0.0, -0.055, 0.01)
-		accessory_head_attach.scale = Vector3.ONE * 0.50
-	if right_hand_attach != null:
-		right_hand_attach.position = Vector3(-0.075, 0.0, 0.015)
-		right_hand_attach.rotation_degrees = Vector3(0.0, 0.0, -90.0)
-	if left_hand_attach != null:
-		left_hand_attach.position = Vector3(0.075, 0.0, 0.015)
-		left_hand_attach.rotation_degrees = Vector3(0.0, 0.0, 90.0)
+	SHARED_WEAPON_BUILDER.calibrate_vroid_socket_offsets(_skeleton, accessory_head_attach, right_hand_attach, left_hand_attach)
 
 func _apply_glb_toon_materials(node: Node) -> void:
 	if node is MeshInstance3D:
@@ -1532,28 +1426,10 @@ func _sync_glb_region_uniforms(forearm_skin: float = 0.0, trim_col: Color = Colo
 
 
 func _get_cached_unshaded_mat(key: String, col: Color, emit_col: Color = Color(-1.0, 0.0, 0.0), emit_energy: float = 0.0) -> StandardMaterial3D:
-	if _rig_static_mat_cache.has(key):
-		return _rig_static_mat_cache[key]
-	var m := StandardMaterial3D.new()
-	m.albedo_color = col
-	if emit_col.r >= 0.0:
-		m.emission_enabled = true
-		m.emission = emit_col
-		m.emission_energy_multiplier = emit_energy
-	else:
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_rig_static_mat_cache[key] = m
-	return m
+	return SHARED_WEAPON_BUILDER.get_cached_unshaded_mat(_rig_static_mat_cache, key, col, emit_col, emit_energy)
 
 func _get_cached_torus(inner_r: float, outer_r: float) -> TorusMesh:
-	var key := "rt:%.4f:%.4f" % [inner_r, outer_r]
-	var tm: TorusMesh = _rig_prim_cache.get(key, null)
-	if tm == null:
-		tm = TorusMesh.new()
-		tm.inner_radius = inner_r
-		tm.outer_radius = outer_r
-		_rig_prim_cache[key] = tm
-	return tm
+	return SHARED_WEAPON_BUILDER.get_cached_torus(_rig_prim_cache, inner_r, outer_r)
 
 func _build_glb_anime_face_and_hair(style_id: CharacterStyleData.StyleId) -> void:
 	# Multi-layered sculpted anime hair mounted on HeadBoneAttach/StyleOrnaments (14+ parts >= 10 invariant).
@@ -1977,25 +1853,11 @@ func set_active_attack_context(contact_limb: String, hit_zone: String = "") -> v
 		_choreographer.active_hit_zone = hit_zone
 
 func _find_rig_bone(def_name: String) -> int:
-	if _skeleton == null:
-		return -1
-	var bi := _skeleton.find_bone(def_name)
-	if bi >= 0:
-		return bi
-	var jbip: String = str(MODULAR_ASSEMBLER.DEF_TO_JBIP_MAP.get(def_name, ""))
-	if jbip != "":
-		return _skeleton.find_bone(jbip)
-	return -1
+	return LEG_IK_SOLVER.find_rig_bone(_skeleton, def_name)
 
 func _get_knee_bone_global_transform(is_right: bool) -> Transform3D:
-	if _skeleton != null and _skeleton.is_inside_tree():
-		var b_name := "DEF-shin.R" if is_right else "DEF-shin.L"
-		var bi := _find_rig_bone(b_name)
-		if bi >= 0:
-			var g_xf := _skeleton.global_transform * _skeleton.get_bone_global_pose(bi)
-			return g_xf
-	var fallback: Node3D = right_knee_pivot if is_right else left_knee_pivot
-	return _safe_node_global_transform(fallback)
+	var g_xf: Variant = LEG_IK_SOLVER.try_get_knee_bone_global_transform(_skeleton, is_right)
+	return g_xf as Transform3D if g_xf is Transform3D else _safe_node_global_transform(right_knee_pivot if is_right else left_knee_pivot)
 
 func get_attack_emit_transform(socket_name: String = "right_hand") -> Transform3D:
 	if body_pivot == null:
@@ -2058,23 +1920,13 @@ func get_attack_emit_transform(socket_name: String = "right_hand") -> Transform3
 			return _safe_node_global_transform(rh_node)
 
 func _resolve_cached_limb_bone_idx(key: String, candidates: PackedStringArray) -> int:
-	if _skeleton == null:
-		return -1
 	if _limb_pair_cache_skel != _skeleton:
 		_limb_pair_cache_skel = _skeleton
 		_limb_pair_bone_idx.clear()
-	if _limb_pair_bone_idx.has(key):
-		return int(_limb_pair_bone_idx[key])
-	var bn := _find_bone_name(_skeleton, candidates)
-	var bi := _skeleton.find_bone(bn) if bn != "" else -1
-	_limb_pair_bone_idx[key] = bi
-	return bi
+	return LEG_IK_SOLVER.resolve_cached_limb_bone_idx(_skeleton, _limb_pair_bone_idx, key, candidates)
 
 func _get_skeleton_bone_world_pos(bone_idx: int) -> Vector3:
-	if _skeleton == null or bone_idx < 0 or bone_idx >= _skeleton.get_bone_count():
-		return Vector3(INF, INF, INF)
-	var sk_xf := _skeleton.global_transform if _skeleton.is_inside_tree() else _skeleton.transform
-	return (sk_xf * _skeleton.get_bone_global_pose(bone_idx)).origin
+	return LEG_IK_SOLVER.get_skeleton_bone_world_pos(_skeleton, bone_idx)
 
 ## Returns real 3D [proximal_joint_world, distal_tip_world] directly from Skeleton3D.get_bone_global_pose()
 ## for 1:1 bone-tracked cel ribbon trails & exact 3D contact-point hit impacts.
@@ -2082,14 +1934,10 @@ func get_limb_bone_pair_world(socket_name: String = "right_hand") -> Array[Vecto
 	if body_pivot == null:
 		var o := global_position if is_inside_tree() else position
 		return [o, o + Vector3(0.0, 0.24, 0.0)]
-
-	# Awakening animal/giant rigs use dedicated transform sockets
 	if (_awakening_hide_human or _awakening_replace_human) and not _awakening_anim_parts.is_empty():
 		var axf := get_attack_emit_transform(socket_name)
 		var adir := (-axf.basis.z).normalized() if axf.basis.z.length_squared() > 0.0001 else Vector3.FORWARD
 		return [axf.origin - adir * 0.24, axf.origin + adir * 0.32]
-
-	# Weapon tip pairs: [Hand world pos, WeaponTip world pos]
 	if socket_name == "weapon_tip" or socket_name == "left_weapon_tip":
 		var is_left_w := (socket_name == "left_weapon_tip")
 		var hand_xf := get_attack_emit_transform("left_hand" if is_left_w else "right_hand")
@@ -2101,232 +1949,20 @@ func get_limb_bone_pair_world(socket_name: String = "right_hand") -> Array[Vecto
 				var w_fwd := (-hand_xf.basis.z).normalized() if hand_xf.basis.z.length_squared() > 0.0001 else Vector3.FORWARD
 				t_p = b_p + w_fwd * 0.95
 			return [b_p, t_p]
-
-	# Direct Skeleton3D bone-pair sampling (handles DEF-*, J_Bip_*, mixamorig_*, mixamorig:*, Humanoid)
-	if _skeleton != null and _skeleton.is_inside_tree():
-		match socket_name:
-			"right_hand":
-				var fa_i := _resolve_cached_limb_bone_idx("fa_r", RIGHT_FOREARM_BONE_CANDIDATES)
-				var h_i := _resolve_cached_limb_bone_idx("h_r", RIGHT_HAND_BONE_CANDIDATES)
-				if fa_i >= 0 and h_i >= 0:
-					var prox := _get_skeleton_bone_world_pos(fa_i)
-					var hand_p := _get_skeleton_bone_world_pos(h_i)
-					if prox.is_finite() and hand_p.is_finite():
-						var h_dir := (hand_p - prox)
-						var h_n := h_dir.normalized() if h_dir.length_squared() > 0.0004 else Vector3.FORWARD
-						return [prox, hand_p + h_n * 0.14]
-			"left_hand":
-				var fa_i := _resolve_cached_limb_bone_idx("fa_l", LEFT_FOREARM_BONE_CANDIDATES)
-				var h_i := _resolve_cached_limb_bone_idx("h_l", LEFT_HAND_BONE_CANDIDATES)
-				if fa_i >= 0 and h_i >= 0:
-					var prox := _get_skeleton_bone_world_pos(fa_i)
-					var hand_p := _get_skeleton_bone_world_pos(h_i)
-					if prox.is_finite() and hand_p.is_finite():
-						var h_dir := (hand_p - prox)
-						var h_n := h_dir.normalized() if h_dir.length_squared() > 0.0004 else Vector3.FORWARD
-						return [prox, hand_p + h_n * 0.14]
-			"right_foot":
-				var sh_i := _resolve_cached_limb_bone_idx("sh_r", RIGHT_SHIN_BONE_CANDIDATES)
-				var f_i := _resolve_cached_limb_bone_idx("f_r", RIGHT_FOOT_BONE_CANDIDATES)
-				var t_i := _resolve_cached_limb_bone_idx("t_r", RIGHT_TOE_BONE_CANDIDATES)
-				if sh_i >= 0 and (f_i >= 0 or t_i >= 0):
-					var prox := _get_skeleton_bone_world_pos(sh_i)
-					var foot_p := _get_skeleton_bone_world_pos(f_i if f_i >= 0 else t_i)
-					var toe_p := _get_skeleton_bone_world_pos(t_i) if t_i >= 0 else foot_p
-					if prox.is_finite() and foot_p.is_finite():
-						var toe_dir := (toe_p - foot_p) if (t_i >= 0 and toe_p.is_finite() and toe_p.distance_squared_to(foot_p) > 0.0004) else (foot_p - prox)
-						var t_n := toe_dir.normalized() if toe_dir.length_squared() > 0.0004 else Vector3.FORWARD
-						var base_tip := toe_p if (t_i >= 0 and toe_p.is_finite()) else foot_p
-						return [prox, base_tip + t_n * 0.16]
-			"left_foot":
-				var sh_i := _resolve_cached_limb_bone_idx("sh_l", LEFT_SHIN_BONE_CANDIDATES)
-				var f_i := _resolve_cached_limb_bone_idx("f_l", LEFT_FOOT_BONE_CANDIDATES)
-				var t_i := _resolve_cached_limb_bone_idx("t_l", LEFT_TOE_BONE_CANDIDATES)
-				if sh_i >= 0 and (f_i >= 0 or t_i >= 0):
-					var prox := _get_skeleton_bone_world_pos(sh_i)
-					var foot_p := _get_skeleton_bone_world_pos(f_i if f_i >= 0 else t_i)
-					var toe_p := _get_skeleton_bone_world_pos(t_i) if t_i >= 0 else foot_p
-					if prox.is_finite() and foot_p.is_finite():
-						var toe_dir := (toe_p - foot_p) if (t_i >= 0 and toe_p.is_finite() and toe_p.distance_squared_to(foot_p) > 0.0004) else (foot_p - prox)
-						var t_n := toe_dir.normalized() if toe_dir.length_squared() > 0.0004 else Vector3.FORWARD
-						var base_tip := toe_p if (t_i >= 0 and toe_p.is_finite()) else foot_p
-						return [prox, base_tip + t_n * 0.16]
-			_:
-				var fa_d := _resolve_cached_limb_bone_idx("fa_r", RIGHT_FOREARM_BONE_CANDIDATES)
-				var h_d := _resolve_cached_limb_bone_idx("h_r", RIGHT_HAND_BONE_CANDIDATES)
-				if fa_d >= 0 and h_d >= 0:
-					var prox := _get_skeleton_bone_world_pos(fa_d)
-					var hand_p := _get_skeleton_bone_world_pos(h_d)
-					if prox.is_finite() and hand_p.is_finite():
-						var h_dir := (hand_p - prox)
-						var h_n := h_dir.normalized() if h_dir.length_squared() > 0.0004 else Vector3.FORWARD
-						return [prox, hand_p + h_n * 0.14]
-
-	# Fallback when primitive rig is active (no Skeleton3D)
+	if _limb_pair_cache_skel != _skeleton:
+		_limb_pair_cache_skel = _skeleton
+		_limb_pair_bone_idx.clear()
+	var skel_pair: Array[Vector3] = LEG_IK_SOLVER.sample_skeleton_limb_bone_pair_world(_skeleton, _limb_pair_bone_idx, socket_name)
+	if not skel_pair.is_empty():
+		return skel_pair
 	var fxf := get_attack_emit_transform(socket_name)
-	var f_prox := fxf.origin - fxf.basis.y * 0.24
-	var f_dist := fxf.origin + fxf.basis.z * 0.22
-	return [f_prox, f_dist]
+	return [fxf.origin - fxf.basis.y * 0.24, fxf.origin + fxf.basis.z * 0.22]
 
 func _get_awakening_emit_transform(socket_name: String) -> Variant:
-	var p := _awakening_anim_parts
-	if _awakening_form == "kurama_9tails":
-		var k_node: Node3D = null
-		var k_off := Vector3.ZERO
-		match socket_name:
-			"mouth":
-				k_node = p.get("bijuu_orb", null) as Node3D
-				if k_node == null:
-					k_node = p.get("head", null) as Node3D
-					k_off = Vector3(0.0, 0.03, 0.40)
-			"left_hand", "left_weapon_tip":
-				k_node = p.get("fl_paw", null) as Node3D
-				k_off = Vector3(0.0, 0.02, 0.16)
-			"right_hand", "weapon_tip":
-				k_node = p.get("fr_paw", null) as Node3D
-				k_off = Vector3(0.0, 0.02, 0.16)
-			"left_foot":
-				k_node = p.get("rl_paw", null) as Node3D
-				k_off = Vector3(0.0, 0.02, 0.14)
-			"right_foot":
-				k_node = p.get("rr_paw", null) as Node3D
-				k_off = Vector3(0.0, 0.02, 0.14)
-			"chest":
-				k_node = p.get("spine_front", null) as Node3D
-				if k_node == null:
-					k_node = p.get("spine_center", null) as Node3D
-				k_off = Vector3(0.0, 0.0, 0.18)
-		if is_instance_valid(k_node):
-			return _safe_node_global_transform(k_node) * Transform3D(Basis.IDENTITY, k_off)
-	elif _awakening_form == "susanoo" or p.has("totsuka"):
-		var s_node: Node3D = null
-		var s_off := Vector3.ZERO
-		match socket_name:
-			"weapon_tip":
-				s_node = p.get("totsuka", null) as Node3D
-				s_off = Vector3(0.0, 0.12, 1.48)
-			"right_hand":
-				s_node = p.get("totsuka", null) as Node3D
-				if s_node == null:
-					s_node = p.get("r_elbow", null) as Node3D
-			"left_hand", "left_weapon_tip":
-				s_node = p.get("yata", null) as Node3D
-				if s_node == null:
-					s_node = p.get("l_elbow", null) as Node3D
-			"mouth":
-				s_node = p.get("head", null) as Node3D
-				s_off = Vector3(0.0, 0.10, 0.30)
-			"chest":
-				s_node = p.get("heart_core", null) as Node3D
-				if s_node == null:
-					s_node = p.get("upper", null) as Node3D
-			"left_foot", "right_foot":
-				var legs_v: Variant = p.get("legs", null)
-				if legs_v is Array and (legs_v as Array).size() >= 2:
-					var l_arr := legs_v as Array
-					s_node = (l_arr[0] if socket_name == "left_foot" else l_arr[1]) as Node3D
-					s_off = Vector3(0.0, -0.68, 0.14)
-		if is_instance_valid(s_node):
-			return _safe_node_global_transform(s_node) * Transform3D(Basis.IDENTITY, s_off)
-	elif _awakening_form == "kaido_dragon":
-		var d_node: Node3D = null
-		var d_off := Vector3.ZERO
-		match socket_name:
-			"mouth":
-				d_node = p.get("breath_core", null) as Node3D
-			"left_hand", "left_weapon_tip":
-				d_node = p.get("front_fore_l", null) as Node3D
-				d_off = Vector3(0.0, -0.02, 0.28)
-			"right_hand", "weapon_tip":
-				d_node = p.get("front_fore_r", null) as Node3D
-				d_off = Vector3(0.0, -0.02, 0.30)
-			"left_foot":
-				d_node = p.get("hind_leg_l", null) as Node3D
-				d_off = Vector3(0.0, -0.28, 0.14)
-			"right_foot":
-				d_node = p.get("hind_leg_r", null) as Node3D
-				d_off = Vector3(0.0, -0.28, 0.14)
-			"chest":
-				d_node = p.get("dragon_root", null) as Node3D
-				d_off = Vector3(0.0, 0.0, 0.24)
-		if is_instance_valid(d_node):
-			return _safe_node_global_transform(d_node) * Transform3D(Basis.IDENTITY, d_off)
-	elif _awakening_form == "kaido_hybrid":
-		var h_node: Node3D = null
-		var h_off := Vector3.ZERO
-		match socket_name:
-			"weapon_tip":
-				h_node = p.get("kanabo", null) as Node3D
-				h_off = Vector3(0.0, 1.42, 0.0)
-			"right_hand":
-				h_node = p.get("r_elbow", null) as Node3D
-				h_off = Vector3(0.0, 0.02, 0.38)
-			"left_hand", "left_weapon_tip":
-				h_node = p.get("l_elbow", null) as Node3D
-				h_off = Vector3(0.0, 0.02, 0.38)
-			"mouth":
-				h_node = p.get("head", null) as Node3D
-				h_off = Vector3(0.0, 0.10, 0.24)
-			"chest":
-				h_node = p.get("upper", null) as Node3D
-				h_off = Vector3(0.0, 0.26, 0.22)
-			"left_foot", "right_foot":
-				var h_legs: Variant = p.get("legs", null)
-				if h_legs is Array and (h_legs as Array).size() >= 2:
-					var h_arr := h_legs as Array
-					h_node = (h_arr[0] if socket_name == "left_foot" else h_arr[1]) as Node3D
-					h_off = Vector3(0.0, -0.64, 0.10)
-		if is_instance_valid(h_node):
-			return _safe_node_global_transform(h_node) * Transform3D(Basis.IDENTITY, h_off)
-	elif _awakening_replace_human:
-		var r_node: Node3D = null
-		var r_off := Vector3.ZERO
-		match socket_name:
-			"weapon_tip":
-				if p.has("sword_pivot"):
-					r_node = p.get("sword_pivot", null) as Node3D
-					r_off = Vector3(0.0, 0.06, 1.22)
-				else:
-					r_node = p.get("fore_r", null) as Node3D
-					r_off = Vector3(0.0, -0.36, 0.08)
-			"right_hand":
-				r_node = p.get("fore_r", null) as Node3D
-				r_off = Vector3(0.0, -0.34, 0.05)
-			"left_hand", "left_weapon_tip":
-				r_node = p.get("fore_l", null) as Node3D
-				r_off = Vector3(0.0, -0.34, 0.05)
-			"right_foot":
-				r_node = p.get("knee_r", null) as Node3D
-				r_off = Vector3(0.0, -0.46, 0.08)
-			"left_foot":
-				r_node = p.get("knee_l", null) as Node3D
-				r_off = Vector3(0.0, -0.46, 0.08)
-			"chest":
-				r_node = p.get("body_root", null) as Node3D
-				r_off = Vector3(0.0, 0.26, 0.20)
-			"mouth":
-				r_node = p.get("head", null) as Node3D
-				if r_node == null:
-					r_node = p.get("dragon_head", null) as Node3D
-				r_off = Vector3(0.0, 0.06, 0.26)
-		if is_instance_valid(r_node):
-			return _safe_node_global_transform(r_node) * Transform3D(Basis.IDENTITY, r_off)
-	return null
+	return SHARED_WEAPON_BUILDER.get_awakening_emit_transform(self, _awakening_form, _awakening_replace_human, _awakening_anim_parts, socket_name)
 
 func _safe_node_global_transform(node: Node3D) -> Transform3D:
-	if node == null:
-		return global_transform if is_inside_tree() else transform
-	if node.is_inside_tree():
-		return node.global_transform
-	var xform := Transform3D.IDENTITY
-	var cur: Node = node
-	while cur != null and cur is Node3D:
-		var c3 := cur as Node3D
-		xform = Transform3D(c3.basis, c3.position) * xform
-		if cur == self:
-			break
-		cur = cur.get_parent()
-	return xform
+	return SHARED_WEAPON_BUILDER.safe_node_global_transform(self, node)
 
 func set_contact_fit_target(
 	active: bool,
@@ -2345,56 +1981,10 @@ func set_contact_fit_target(
 
 # World-space anatomical aim point for a hit zone on THIS fighter (used by attackers for contact-fit).
 func get_hit_zone_world_point(zone: String) -> Vector3:
-	var base := global_position + Vector3(0.0, 1.0, 0.0)
-	if _skeleton == null or not _skeleton.is_inside_tree():
-		return base
-	var names: PackedStringArray
-	match zone:
-		"head":
-			names = PackedStringArray(["DEF-head", "DEF-neck"])
-		"low":
-			names = PackedStringArray(["DEF-foot.L", "DEF-foot.R", "DEF-shin.L", "DEF-shin.R"])
-		"launcher":
-			names = PackedStringArray(["DEF-spine.002", "DEF-spine.003"])
-		"slam":
-			names = PackedStringArray(["DEF-spine.002", "DEF-spine.003"])
-		_:
-			names = PackedStringArray(["DEF-spine.001", "DEF-spine.002"])
-	var acc := Vector3.ZERO
-	var cnt := 0
-	for n in names:
-		var bi := _find_rig_bone(n)
-		if bi >= 0:
-			acc += (_skeleton.global_transform * _skeleton.get_bone_global_pose(bi)).origin
-			cnt += 1
-	return acc / float(cnt) if cnt > 0 else base
+	return LEG_IK_SOLVER.get_hit_zone_world_point(_skeleton, global_position, zone)
 
 func _contact_limb_bone(limb: String) -> int:
-	if _skeleton == null:
-		return -1
-	var use_toe_tip: bool = (_choreographer != null and _choreographer.active_hit_zone == "launcher")
-	match limb:
-		"left_hand":
-			return _find_rig_bone("DEF-hand.L")
-		"right_hand":
-			return _find_rig_bone("DEF-hand.R")
-		"left_foot":
-			if use_toe_tip:
-				var tl := _find_rig_bone("DEF-toe.L")
-				if tl >= 0:
-					return tl
-			return _find_rig_bone("DEF-foot.L")
-		"right_foot":
-			if use_toe_tip:
-				var tr := _find_rig_bone("DEF-toe.R")
-				if tr >= 0:
-					return tr
-			return _find_rig_bone("DEF-foot.R")
-		"left_knee":
-			return _find_rig_bone("DEF-shin.L")
-		"right_knee":
-			return _find_rig_bone("DEF-shin.R")
-	return -1
+	return LEG_IK_SOLVER.contact_limb_bone(_skeleton, limb, _choreographer != null and _choreographer.active_hit_zone == "launcher")
 
 func _ensure_leg_ik_bones() -> bool:
 	if _skeleton == null:
@@ -2402,207 +1992,48 @@ func _ensure_leg_ik_bones() -> bool:
 	if _leg_ik_bound_skel == _skeleton and _leg_ik_bones.size() == 8:
 		return _leg_ik_bones[0] >= 0 and _leg_ik_bones[4] >= 0
 	_leg_ik_bound_skel = _skeleton
-	_leg_ik_bones = PackedInt32Array()
-	for n in ["DEF-thigh.L", "DEF-shin.L", "DEF-foot.L", "DEF-toe.L", "DEF-thigh.R", "DEF-shin.R", "DEF-foot.R", "DEF-toe.R"]:
-		_leg_ik_bones.append(_find_rig_bone(n))
-	if _leg_ik_bones[2] >= 0 and _leg_ik_bones[3] >= 0:
-		var fr: Vector3 = _skeleton.get_bone_global_rest(_leg_ik_bones[2]).origin
-		var tr: Vector3 = _skeleton.get_bone_global_rest(_leg_ik_bones[3]).origin
-		_plant_ankle_dy_sk = clampf(fr.y - tr.y, 0.05, 0.16)
+	_leg_ik_bones = LEG_IK_SOLVER.build_leg_ik_bones(_skeleton)
+	_plant_ankle_dy_sk = LEG_IK_SOLVER.compute_plant_ankle_dy_sk(_skeleton, _leg_ik_bones, _plant_ankle_dy_sk)
 	return _leg_ik_bones[0] >= 0 and _leg_ik_bones[4] >= 0
 
 func _bone_world(bi: int) -> Vector3:
-	return (_skeleton.global_transform * _skeleton.get_bone_global_pose(bi)).origin
+	return LEG_IK_SOLVER.bone_world(_skeleton, bi)
 
-# Pre-multiply a bone's skeleton-space rotation by r (about its own origin) while keeping its parent intact.
 func _rotate_bone_global(bi: int, r: Quaternion) -> void:
-	var pi := _skeleton.get_bone_parent(bi)
-	var pq := Quaternion.IDENTITY
-	if pi >= 0:
-		pq = _skeleton.get_bone_global_pose(pi).basis.orthonormalized().get_rotation_quaternion()
-	var lq: Quaternion = _skeleton.get_bone_pose_rotation(bi)
-	_skeleton.set_bone_pose_rotation(bi, (pq.inverse() * r * pq * lq).normalized())
+	LEG_IK_SOLVER.rotate_bone_global(_skeleton, bi, r)
 
 static func _arc_quat(from_v: Vector3, to_v: Vector3) -> Quaternion:
-	if from_v.length_squared() < 1e-8 or to_v.length_squared() < 1e-8:
-		return Quaternion.IDENTITY
-	var a := from_v.normalized()
-	var b := to_v.normalized()
-	if a.dot(b) > 0.99999:
-		return Quaternion.IDENTITY
-	if a.dot(b) < -0.9999:
-		var ax := a.cross(Vector3.UP)
-		if ax.length_squared() < 1e-6:
-			ax = a.cross(Vector3.RIGHT)
-		return Quaternion(ax.normalized(), PI)
-	return Quaternion(a, b)
+	return LEG_IK_SOLVER.arc_quat(from_v, to_v)
 
-# Rotate bone `bi` about its origin so its child `ci` reaches world height `target_y` (keeps horizontal heading & length).
 func _aim_segment_to_world_height(bi: int, ci: int, target_y: float, blend: float = 1.0, fallback_dir: Vector3 = Vector3.ZERO) -> void:
-	if bi < 0 or ci < 0 or blend <= 0.001:
-		return
-	var sk_xf: Transform3D = _skeleton.global_transform
-	var p_sk: Vector3 = _skeleton.get_bone_global_pose(bi).origin
-	var c_sk: Vector3 = _skeleton.get_bone_global_pose(ci).origin
-	var p_w: Vector3 = sk_xf * p_sk
-	var c_w: Vector3 = sk_xf * c_sk
-	var seg: Vector3 = c_w - p_w
-	var seg_len: float = seg.length()
-	if seg_len < 0.01:
-		return
-	var dy: float = clampf(lerpf(c_w.y, target_y, blend) - p_w.y, -seg_len * 0.995, seg_len * 0.995)
-	var hz := Vector3(seg.x, 0.0, seg.z)
-	if hz.length_squared() < 1e-5:
-		hz = fallback_dir if fallback_dir.length_squared() > 1e-5 else global_transform.basis.z
-		hz.y = 0.0
-	var dest_w: Vector3 = p_w + hz.normalized() * sqrt(maxf(0.0, seg_len * seg_len - dy * dy)) + Vector3(0.0, dy, 0.0)
-	var dest_sk: Vector3 = sk_xf.affine_inverse() * dest_w
-	_rotate_bone_global(bi, _arc_quat(c_sk - p_sk, dest_sk - p_sk))
+	LEG_IK_SOLVER.aim_segment_to_world_height(_skeleton, global_transform, bi, ci, target_y, blend, fallback_dir)
 
-# Analytic two-bone (thigh/shin) IK in skeleton space toward a world-space ankle target; knee bends in its current plane.
 func _solve_leg_two_bone(th: int, sh: int, ft: int, target_w: Vector3, blend: float) -> void:
-	if th < 0 or sh < 0 or ft < 0 or blend <= 0.001:
-		return
-	var sk_xf: Transform3D = _skeleton.global_transform
-	var foot_gq: Quaternion = _skeleton.get_bone_global_pose(ft).basis.orthonormalized().get_rotation_quaternion()
-	var h: Vector3 = _skeleton.get_bone_global_pose(th).origin
-	var k: Vector3 = _skeleton.get_bone_global_pose(sh).origin
-	var a: Vector3 = _skeleton.get_bone_global_pose(ft).origin
-	var t_sk: Vector3 = sk_xf.affine_inverse() * target_w
-	t_sk = a.lerp(t_sk, clampf(blend, 0.0, 1.0))
-	var l1: float = h.distance_to(k)
-	var l2: float = k.distance_to(a)
-	var to_t: Vector3 = t_sk - h
-	if to_t.length_squared() < 1e-6 or l1 < 0.01 or l2 < 0.01:
-		return
-	var d: float = clampf(to_t.length(), absf(l1 - l2) + 0.004, l1 + l2 - 0.004)
-	var u: Vector3 = to_t.normalized()
-	var pole: Vector3 = (k - h) - u * (k - h).dot(u)
-	if pole.length_squared() < 0.0004:
-		var fwd_sk := Vector3(0.0, 0.25, 1.0)
-		pole = fwd_sk - u * fwd_sk.dot(u)
-		if pole.length_squared() < 1e-6:
-			return
-	pole = pole.normalized()
-	var ca: float = (l1 * l1 - l2 * l2 + d * d) / (2.0 * d)
-	var hgt: float = sqrt(maxf(0.0, l1 * l1 - ca * ca))
-	var k2: Vector3 = h + u * ca + pole * hgt
-	_rotate_bone_global(th, _arc_quat(k - h, k2 - h))
-	var kn: Vector3 = _skeleton.get_bone_global_pose(sh).origin
-	var an: Vector3 = _skeleton.get_bone_global_pose(ft).origin
-	_rotate_bone_global(sh, _arc_quat(an - kn, (h + u * d) - kn))
-	# Keep the foot's prior world orientation (no ankle snapping from the knee correction).
-	var shq: Quaternion = _skeleton.get_bone_global_pose(sh).basis.orthonormalized().get_rotation_quaternion()
-	_skeleton.set_bone_pose_rotation(ft, (shq.inverse() * foot_gq).normalized())
+	LEG_IK_SOLVER.solve_leg_two_bone(_skeleton, th, sh, ft, target_w, blend)
 
 func _plant_ankle_height_w() -> float:
-	var sy: float = _skeleton.global_transform.basis.get_scale().y
-	return 0.042 + _plant_ankle_dy_sk * sy
+	return LEG_IK_SOLVER.plant_ankle_height_w(_skeleton, _plant_ankle_dy_sk)
 
-# Contact-fit: slide the body along its facing so the strike limb meets the victim's hit-zone surface
-# while guaranteeing attacker head/chest NEVER penetrates into the victim's torso.
 func _apply_contact_fit(fit_w: float, max_fwd: float, attack_phase: String, phase_prog: float) -> void:
-	last_contact_gap = -1.0
-	var desired_z: float = 0.0
-	var fwd: Vector3 = global_transform.basis.z
-	fwd.y = 0.0
-	var has_fwd: bool = fwd.length_squared() > 1e-6
-	if has_fwd:
-		fwd = fwd.normalized()
-	if _contact_fit_active and fit_w > 0.001 and _skeleton != null and has_fwd:
-		var bi := _contact_limb_bone(_contact_fit_limb)
-		if bi >= 0:
-			var c_w: Vector3 = _bone_world(bi)
-			var gap: float = (_contact_fit_point - c_w).dot(fwd) - _contact_fit_surface
-			last_contact_gap = gap
-			desired_z = clampf(gap, -0.34, max_fwd) * clampf(fit_w, 0.0, 1.0)
-			if attack_phase == "active":
-				_fit_hold_z = desired_z
-	if desired_z == 0.0 and attack_phase == "recovery" and absf(_fit_hold_z) > 0.001:
-		desired_z = _fit_hold_z * clampf(1.0 - phase_prog * 1.35, 0.0, 1.0)
-	elif desired_z == 0.0 and attack_phase != "active":
-		_fit_hold_z = 0.0
-	# Torso/head non-penetration cap during active & recovery frames:
-	if _contact_min_torso_sep > 0.01 and _skeleton != null and has_fwd and attack_phase in ["active", "recovery"]:
-		var max_front_proj: float = _contact_victim_origin.dot(fwd) - _contact_min_torso_sep
-		var cur_front_proj: float = -1e9
-		for t_bn in ["DEF-spine.003", "DEF-head", "DEF-spine.002"]:
-			var t_bi := _find_rig_bone(t_bn)
-			if t_bi >= 0:
-				cur_front_proj = maxf(cur_front_proj, _bone_world(t_bi).dot(fwd))
-		if cur_front_proj > -1e8 and (cur_front_proj + desired_z) > max_front_proj:
-			desired_z -= (cur_front_proj + desired_z) - max_front_proj
-			desired_z = maxf(desired_z, -0.45)
-	if absf(desired_z) > 0.0005:
-		body_pivot.position.z += desired_z
-		_applied_fit_z = desired_z
-	last_contact_fit_shift = desired_z
+	var use_toe: bool = (_choreographer != null and _choreographer.active_hit_zone == "launcher")
+	var res: Vector3 = LEG_IK_SOLVER.apply_contact_fit(_skeleton, global_transform, body_pivot, _contact_fit_active, _contact_fit_point, _contact_fit_surface, _contact_fit_limb, use_toe, _contact_victim_origin, _contact_min_torso_sep, _fit_hold_z, fit_w, max_fwd, attack_phase, phase_prog)
+	_fit_hold_z = res.y
+	last_contact_gap = res.z
+	if absf(res.x) > 0.0005:
+		_applied_fit_z = res.x
+	last_contact_fit_shift = res.x
 
-# Ground-contact leg pass (runs BEFORE safety floor clamp so crouched sweeps & kneels keep exact pelvis height).
 func _apply_ground_contact_legs(mode_l: int, mode_r: int, h_l: float, h_r: float, w: float) -> void:
-	if w <= 0.001 or (mode_l == LEG_IK_NONE and mode_r == LEG_IK_NONE):
+	if w <= 0.001 or (mode_l == LEG_IK_NONE and mode_r == LEG_IK_NONE) or not _ensure_leg_ik_bones():
 		return
-	if not _ensure_leg_ik_bones():
-		return
-	var floor_y: float = global_position.y
-	var w_c: float = clampf(w, 0.0, 1.0)
-	var fwd_w: Vector3 = global_transform.basis.z
-	fwd_w.y = 0.0
-	if fwd_w.length_squared() < 1e-6:
-		fwd_w = Vector3.BACK
-	else:
-		fwd_w = fwd_w.normalized()
-	# 1) Kneel: drop/raise the whole body so the kneeling knee joint rests cleanly on the floor.
-	var kneel_side: int = 0 if mode_l == LEG_IK_KNEEL else (4 if mode_r == LEG_IK_KNEEL else -1)
-	if kneel_side >= 0:
-		var knee_w: Vector3 = _bone_world(_leg_ik_bones[kneel_side + 1])
-		var knee_floor_h: float = 0.068 * _skeleton.global_transform.basis.get_scale().y
-		var dy: float = clampf((floor_y + knee_floor_h) - knee_w.y, -0.62, 0.30) * w_c
-		body_pivot.position.y += dy
-		_applied_kneel_dy = dy
-	var plant_h: float = _plant_ankle_height_w()
-	for side in [0, 4]:
-		var mode: int = mode_l if side == 0 else mode_r
-		var h_extra: float = h_l if side == 0 else h_r
-		var th: int = _leg_ik_bones[side]
-		var sh: int = _leg_ik_bones[side + 1]
-		var ft: int = _leg_ik_bones[side + 2]
-		var toe: int = _leg_ik_bones[side + 3]
-		match mode:
-			LEG_IK_PLANT:
-				var a_w: Vector3 = _bone_world(ft)
-				var tgt_y: float = floor_y + plant_h + maxf(0.0, h_extra)
-				_solve_leg_two_bone(th, sh, ft, Vector3(a_w.x, tgt_y, a_w.z), w_c)
-				if toe >= 0:
-					_aim_segment_to_world_height(ft, toe, floor_y + 0.042, w_c, fwd_w)
-			LEG_IK_HEIGHT:
-				var tgt_y2: float = floor_y + maxf(0.06, h_extra)
-				_aim_segment_to_world_height(th, ft, tgt_y2, w_c, fwd_w)
-				if toe >= 0:
-					_aim_segment_to_world_height(ft, toe, floor_y + maxf(0.044, h_extra - 0.038), w_c, fwd_w)
-			LEG_IK_KNEEL:
-				# Shin lies horizontally back along the floor (NO floating runner foot!) with toes resting on floor.
-				_aim_segment_to_world_height(sh, ft, floor_y + maxf(0.088, h_extra), w_c, -fwd_w)
-				if toe >= 0:
-					_aim_segment_to_world_height(ft, toe, floor_y + 0.042, w_c, -fwd_w)
+	var res: Vector2 = LEG_IK_SOLVER.apply_ground_contact_legs(_skeleton, global_transform, global_position, body_pivot, _leg_ik_bones, _plant_ankle_dy_sk, mode_l, mode_r, h_l, h_r, w)
+	if res.y > 0.5:
+		_applied_kneel_dy = res.x
 
 func _sync_bone_attachments() -> void:
 	if _modular_v3_active and _modular_assembler != null:
 		_modular_assembler.sync_sockets()
-	if _head_bone_attach != null:
-		_head_bone_attach.on_skeleton_update()
-	if _chest_bone_attach != null:
-		_chest_bone_attach.on_skeleton_update()
-	if _hips_bone_attach != null:
-		_hips_bone_attach.on_skeleton_update()
-	if _right_hand_bone_attach != null:
-		_right_hand_bone_attach.on_skeleton_update()
-	if _left_hand_bone_attach != null:
-		_left_hand_bone_attach.on_skeleton_update()
-	if _right_foot_bone_attach != null:
-		_right_foot_bone_attach.on_skeleton_update()
-	if _left_foot_bone_attach != null:
-		_left_foot_bone_attach.on_skeleton_update()
+	SHARED_WEAPON_BUILDER.sync_bone_attachments(_head_bone_attach, _chest_bone_attach, _hips_bone_attach, _right_hand_bone_attach, _left_hand_bone_attach, _right_foot_bone_attach, _left_foot_bone_attach)
 
 func sync_hit_seq(seq: int) -> void:
 	_last_synced_fighter_hit_seq = seq
@@ -3259,33 +2690,10 @@ func _update_glb_pose(
 	)
 	body_pivot.scale = body_pivot.scale.lerp(target_body_scale, body_blend)
 	if state == 14 and _skeleton != null:
-		# Ukemi roll: the blend out of the lying pose sank head/shoulders up to 0.45m into the floor; lift by the deficit.
-		# ponytail: scans every DEF- bone (~150) only during the 0.42s roll; cache indices if this ever spreads to other states
-		var floor_y: float = global_position.y + body_pivot.position.y
-		var low_y: float = INF
-		for bi in _skeleton.get_bone_count():
-			var bn: String = _skeleton.get_bone_name(bi)
-			if bn.begins_with("DEF-") and not (bn.contains("f_") or bn.contains("toe") or bn.contains("thumb") or bn.contains("palm")):
-				low_y = minf(low_y, (_skeleton.global_transform * _skeleton.get_bone_global_pose(bi).origin).y - floor_y)
-		if low_y < 0.06:
-			body_pivot.position.y = maxf(body_pivot.position.y, 0.06 - low_y)
+		LEG_IK_SOLVER.apply_ukemi_roll_floor_lift(_skeleton, body_pivot, global_position.y)
 	# Universal ALL-HERO Attack HIPS Yaw Stabilizer (restored pre-dd1a3d0 MOT-05 baseline):
-	# Guarantees NO attack clip or procedural strike ever leaves the character twisted sideways/backward!
 	if state == 4 and _skeleton != null and not is_mixamo_clip(_current_anim) and resolved_style != "spin_slash_360" and resolved_style != "aqua_rising_launch" and not _awakening_replace_human and not _awakening_hide_human:
-		var sh_l_i: int = _gimmick_bone_arm_l
-		var sh_r_i: int = _gimmick_bone_arm_r
-		if sh_l_i >= 0 and sh_r_i >= 0:
-			var p_l: Vector3 = body_pivot.transform * _skeleton.get_bone_global_pose(sh_l_i).origin
-			var p_r: Vector3 = body_pivot.transform * _skeleton.get_bone_global_pose(sh_r_i).origin
-			var sh_vec: Vector3 = p_l - p_r
-			sh_vec.y = 0.0
-			if sh_vec.length_squared() > 0.002:
-				var chest_fwd: Vector3 = sh_vec.cross(Vector3.UP).normalized()
-				var net_yaw: float = atan2(chest_fwd.x, chest_fwd.z)
-				var max_net_yaw: float = 0.45
-				if absf(net_yaw) > max_net_yaw:
-					var fix_yaw: float = net_yaw - clampf(net_yaw, -max_net_yaw, max_net_yaw)
-					body_pivot.rotation.y = wrapf(body_pivot.rotation.y - fix_yaw, -PI, PI)
+		LEG_IK_SOLVER.apply_attack_hips_yaw_stabilizer(_skeleton, body_pivot, _gimmick_bone_arm_l, _gimmick_bone_arm_r)
 	if _body_morph_id != "":
 		_apply_custom_proportions_to_skeleton()
 	# Wave 27: contact-fit lunge (strike limb meets victim surface, torso non-penetrating) + ground-contact leg solver.
@@ -3304,26 +2712,7 @@ func _update_glb_pose(
 		elif is_on_floor and not allow_hover and not is_mixamo_floor_clip:
 			if ik_mode_l != LEG_IK_NONE or ik_mode_r != LEG_IK_NONE:
 				_apply_ground_contact_legs(ik_mode_l, ik_mode_r, _choreographer.out_leg_ik_h_l, _choreographer.out_leg_ik_h_r, _choreographer.out_leg_ik_w)
-			# Universal Zero-GC Real-Time Foot-Bone Floor Grounding Safety Clamp:
-			if not _floor_foot_bone_ids.is_empty():
-				var floor_y_w: float = global_position.y
-				var sk_xf_c: Transform3D = _skeleton.global_transform
-				var min_foot_y: float = 999.0
-				for fbi in _floor_foot_bone_ids:
-					var fp_y: float = (sk_xf_c * _skeleton.get_bone_global_pose(fbi).origin).y - floor_y_w
-					if fp_y < min_foot_y:
-						min_foot_y = fp_y
-				if min_foot_y < 0.040:
-					var lift_dy: float = clampf(0.040 - min_foot_y, 0.0, 0.55)
-					body_pivot.position.y += lift_dy
-					if ik_mode_l == LEG_IK_KNEEL or ik_mode_r == LEG_IK_KNEEL:
-						_applied_kneel_dy += lift_dy
-				elif state == 4 and attack_phase == "recovery" and (attack_id == "d_c" or attack_id == "d_x" or attack_id == "dash_c" or attack_id == "dash_x") and min_foot_y > 0.14:
-					# Grounded DC/DX hard-brake foot lock: eliminates any airborne floating residue during Recovery!
-					var drop_w: float = clampf(phase_progress * 1.4, 0.25, 1.0)
-					var drop_dy: float = clampf((min_foot_y - 0.08) * drop_w, 0.0, 0.45)
-					body_pivot.position.y -= drop_dy
-					_applied_kneel_dy -= drop_dy
+			_applied_kneel_dy += LEG_IK_SOLVER.apply_floor_foot_clamp_and_lock(_skeleton, body_pivot, global_position.y, _floor_foot_bone_ids, state, attack_phase, attack_id, phase_progress, ik_mode_l == LEG_IK_KNEEL or ik_mode_r == LEG_IK_KNEEL)
 	_sync_bone_attachments()
 
 func _update_primitive_pose(
@@ -4246,36 +3635,10 @@ func apply_accessory_visuals(acc_id: int, acc_col: Color, held_item_visual: Node
 	return built
 
 func _collect_max_local_z(node: Node, rel_xform: Transform3D) -> float:
-	var max_z: float = 0.24
-	for ch in node.get_children():
-		if not (ch is Node3D) or ch.is_queued_for_deletion():
-			continue
-		var n3 := ch as Node3D
-		var ch_xform := rel_xform * Transform3D(n3.basis, n3.position)
-		if ch is MeshInstance3D:
-			var mi := ch as MeshInstance3D
-			if mi.mesh != null:
-				var aabb: AABB = mi.mesh.get_aabb()
-				var p0 := aabb.position
-				var sz := aabb.size
-				for ix in 2:
-					for iy in 2:
-						for iz in 2:
-							var corner := Vector3(
-								p0.x + (sz.x if ix == 1 else 0.0),
-								p0.y + (sz.y if iy == 1 else 0.0),
-								p0.z + (sz.z if iz == 1 else 0.0)
-							)
-							max_z = maxf(max_z, (ch_xform * corner).z)
-		max_z = maxf(max_z, _collect_max_local_z(n3, ch_xform))
-	return max_z
+	return SHARED_WEAPON_BUILDER.collect_max_local_z(node, rel_xform)
 
 func _capture_awk_xforms(node: Node, out: Array) -> void:
-	if node is Node3D:
-		var n3 := node as Node3D
-		out.append([n3, n3.position, n3.rotation, n3.scale, n3.visible])
-	for ch in node.get_children():
-		_capture_awk_xforms(ch, out)
+	SHARED_WEAPON_BUILDER.capture_awk_xforms(node, out)
 
 func set_awakening_form(form_id: String, accent_col: Color = Color(1.0, 0.55, 0.1), accessory_id: int = -1) -> void:
 	build()
@@ -4426,24 +3789,10 @@ func set_awakening_form(form_id: String, accent_col: Color = Color(1.0, 0.55, 0.
 		_set_human_body_visible(true)
 
 func _collect_awakening_shader_mats(node: Node) -> void:
-	if node == null:
-		return
-	if node is MeshInstance3D:
-		var mat := (node as MeshInstance3D).material_override
-		if mat is ShaderMaterial:
-			var sm := mat as ShaderMaterial
-			if not (sm in _awakening_fx_mats):
-				_awakening_fx_mats.append(sm)
-	for ch in node.get_children():
-		_collect_awakening_shader_mats(ch)
+	SHARED_WEAPON_BUILDER.collect_awakening_shader_mats(node, _awakening_fx_mats)
 
 func _disable_shadows_recursive(root_node: Node) -> void:
-	if root_node == null:
-		return
-	if root_node is GeometryInstance3D:
-		(root_node as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	for ch in root_node.get_children():
-		_disable_shadows_recursive(ch)
+	SHARED_WEAPON_BUILDER.disable_shadows_recursive(root_node)
 
 func _apply_flash_state(active: bool) -> void:
 	var val: float = 0.22 if active else 0.0
@@ -4511,71 +3860,16 @@ func _build_sculpted_fist(elbow_piv: Node3D, is_right: bool) -> void:
 	thumb_tip.rotation_degrees = Vector3(12.0, 0.0, side_in * 78.0)
 
 func _add_box(parent: Node3D, sz: Vector3, pos: Vector3, mat: Material, rot_deg: Vector3 = Vector3.ZERO) -> MeshInstance3D:
-	var key := "rb:%.4f:%.4f:%.4f" % [sz.x, sz.y, sz.z]
-	var bm: BoxMesh = _rig_prim_cache.get(key, null)
-	if bm == null:
-		bm = BoxMesh.new()
-		bm.size = sz
-		_rig_prim_cache[key] = bm
-	var mi := MeshInstance3D.new()
-	mi.mesh = bm
-	mi.position = pos
-	mi.rotation_degrees = rot_deg
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.material_override = mat
-	parent.add_child(mi)
-	return mi
+	return SHARED_WEAPON_BUILDER.add_box(_rig_prim_cache, parent, sz, pos, mat, rot_deg)
 
 func _add_sphere(parent: Node3D, rad: float, pos: Vector3, mat: Material) -> MeshInstance3D:
-	var key := "rs:%.4f" % rad
-	var sm: SphereMesh = _rig_prim_cache.get(key, null)
-	if sm == null:
-		sm = SphereMesh.new()
-		sm.radius = rad
-		sm.height = rad * 2.0
-		sm.radial_segments = 12
-		sm.rings = 6
-		_rig_prim_cache[key] = sm
-	var mi := MeshInstance3D.new()
-	mi.mesh = sm
-	mi.position = pos
-	mi.material_override = mat
-	parent.add_child(mi)
-	return mi
+	return SHARED_WEAPON_BUILDER.add_sphere(_rig_prim_cache, parent, rad, pos, mat)
 
 func _add_capsule(parent: Node3D, rad: float, height: float, pos: Vector3, mat: Material) -> MeshInstance3D:
-	var key := "rc:%.4f:%.4f" % [rad, height]
-	var cm: CapsuleMesh = _rig_prim_cache.get(key, null)
-	if cm == null:
-		cm = CapsuleMesh.new()
-		cm.radius = rad
-		cm.height = height
-		cm.radial_segments = 10
-		cm.rings = 4
-		_rig_prim_cache[key] = cm
-	var mi := MeshInstance3D.new()
-	mi.mesh = cm
-	mi.position = pos
-	mi.material_override = mat
-	parent.add_child(mi)
-	return mi
+	return SHARED_WEAPON_BUILDER.add_capsule(_rig_prim_cache, parent, rad, height, pos, mat)
 
 func _add_taper_cyl(parent: Node3D, top_r: float, bot_r: float, height: float, pos: Vector3, mat: Material) -> MeshInstance3D:
-	var key := "ry:%.4f:%.4f:%.4f" % [top_r, bot_r, height]
-	var cm: CylinderMesh = _rig_prim_cache.get(key, null)
-	if cm == null:
-		cm = CylinderMesh.new()
-		cm.top_radius = top_r
-		cm.bottom_radius = bot_r
-		cm.height = height
-		cm.radial_segments = 10
-		_rig_prim_cache[key] = cm
-	var mi := MeshInstance3D.new()
-	mi.mesh = cm
-	mi.position = pos
-	mi.material_override = mat
-	parent.add_child(mi)
-	return mi
+	return SHARED_WEAPON_BUILDER.add_taper_cyl(_rig_prim_cache, parent, top_r, bot_r, height, pos, mat)
 
 # ==============================================================================
 # BODY-MORPH PROPORTION & SOCKET HELPERS
@@ -4600,25 +3894,10 @@ func _clear_custom_modular_rig_state() -> void:
 				ch.queue_free()
 
 func _detach_pooled_accessory_nodes(sockets: Dictionary) -> void:
-	if _active_acc_key != "" and _accessory_pool.has(_active_acc_key):
-		var prev_entry: Dictionary = _accessory_pool[_active_acc_key]
-		var prev_s: Dictionary = prev_entry.get("sockets", {})
-		for sname in prev_s.keys():
-			var sock: Node3D = sockets.get(sname, null)
-			if sock == null:
-				continue
-			for pnode in prev_s[sname]:
-				if is_instance_valid(pnode) and (pnode as Node).get_parent() == sock:
-					sock.remove_child(pnode as Node)
-		_active_acc_key = ""
+	_active_acc_key = SHARED_WEAPON_BUILDER.detach_pooled_accessory_nodes(_active_acc_key, _accessory_pool, sockets)
 
 func _clear_socket_children_except(sock: Node3D, keep_node: Node = null) -> void:
-	if sock == null:
-		return
-	for ch in sock.get_children():
-		if ch != keep_node:
-			sock.remove_child(ch)
-			ch.queue_free()
+	SHARED_WEAPON_BUILDER.clear_socket_children_except(sock, keep_node)
 
 func _apply_custom_proportions_to_skeleton() -> void:
 	if _modular_v3_active and _modular_assembler != null:
@@ -4672,26 +3951,7 @@ func _build_custom_spiky_hair(orn_root: Node3D, hair_m: ShaderMaterial, full_cro
 		RIG_BUILDER.add_mesh(orn_root, nl, hair_m, Vector3(side * 0.085, 0.285, -0.185), Vector3(-130.0, side * 16.0, side * 12.0))
 
 func _build_core_aura_awakening(root: Node3D, accent_col: Color) -> Dictionary:
-	if root == null:
-		return {}
-	var aura_root := Node3D.new()
-	aura_root.name = "BodyMorphAuraAwakening"
-	root.add_child(aura_root)
-	var aura_m := RIG_BUILDER.make_aura_mat(accent_col, accent_col.lightened(0.42), 0.44, 1.8, 3.0, 4.6)
-	var ring_m := RIG_BUILDER.make_glow_mat(accent_col.lightened(0.18), 2.1, 0.85, 0.0)
-	RIG_BUILDER.add_mesh(aura_root, RIG_BUILDER.build_band_ring(0.70, 0.58, 0.035, 0.035, 24), ring_m, Vector3(0.0, -0.82, 0.0))
-	RIG_BUILDER.add_mesh(aura_root, RIG_BUILDER.build_band_ring(0.54, 0.46, 0.025, 0.025, 20), aura_m, Vector3(0.0, -0.25, 0.0))
-	return {
-		"hide_human_body": false,
-		"replace_human_visual": false,
-		"rig_scale": 1.05,
-		"hover_y": 0.0,
-		"chains": [],
-		"orbiters": [],
-		"anim_parts": {},
-		"palette": {"rim": accent_col.lightened(0.35)},
-		"custom_animate": Callable(),
-	}
+	return SHARED_WEAPON_BUILDER.build_core_aura_awakening(root, accent_col)
 
 func _configure_body_morph_proportions(body_id: String) -> void:
 	if _skeleton != null:
@@ -4838,87 +4098,7 @@ func apply_body_morph_visuals(body_id: String, held_item_visual: Node3D = null, 
 
 
 func _build_body_shared_boxing_gloves(body_id: String) -> void:
-	# Iconic glossy-crimson padded boxing gloves with white lace wrist cuff — SAME shared weapon on all 3 bodies!
-	var glove_red := RIG_BUILDER.make_toon_mat(Color(0.88, 0.10, 0.13), Color(1.0, 0.44, 0.36), 0.34, 0.016)
-	var cuff_white := RIG_BUILDER.make_toon_mat(Color(0.96, 0.95, 0.92), Color(1.0, 1.0, 0.98), 0.18, 0.012)
-	var accent_col := Color(0.24, 0.92, 1.0) if body_id == BODY_MORPH.BODY_AGILE else (Color(1.0, 0.66, 0.14) if body_id == BODY_MORPH.BODY_HEAVY else Color(0.98, 0.80, 0.22))
-	var trim_m := RIG_BUILDER.make_metal_mat(accent_col, 0.88, 0.22, Color(-1.0, 0.0, 0.0), 0.0, 0.010)
-	var g_scale_vec: Vector3
-	if _modular_v3_active:
-		g_scale_vec = Vector3.ONE * (1.04 if body_id == BODY_MORPH.BODY_AGILE else (0.94 if body_id == BODY_MORPH.BODY_HEAVY else 1.00))
-	else:
-		g_scale_vec = Vector3(1.18, 0.98, 1.18) if body_id == BODY_MORPH.BODY_AGILE else (Vector3(0.92, 1.20, 0.92) if body_id == BODY_MORPH.BODY_HEAVY else Vector3(1.08, 1.08, 1.08))
-	var glove_sphere := SphereMesh.new()
-	glove_sphere.radius = 0.118
-	glove_sphere.height = 0.236
-	glove_sphere.radial_segments = 16
-	glove_sphere.rings = 10
-	var thumb_sphere := SphereMesh.new()
-	thumb_sphere.radius = 0.058
-	thumb_sphere.height = 0.116
-	thumb_sphere.radial_segments = 12
-	thumb_sphere.rings = 8
-	var hand_pairs: Array = [[left_hand_attach, 1.0], [right_hand_attach, -1.0]]
-	for hp in hand_pairs:
-		var hand_sock: Node3D = hp[0] as Node3D
-		var inner_side: float = float(hp[1])
-		if hand_sock == null:
-			continue
-		var bg := Node3D.new()
-		bg.name = "BodySharedBoxingGlove"
-		bg.scale = g_scale_vec
-		hand_sock.add_child(bg)
-		# Plump iconic rounded boxing mitt dome
-		var dome := MeshInstance3D.new()
-		dome.mesh = glove_sphere
-		dome.material_override = glove_red
-		dome.position = Vector3(0.0, 0.028, 0.044)
-		dome.scale = Vector3(1.06, 0.96, 1.18)
-		bg.add_child(dome)
-		# Sculpted padded thumb lobe
-		var thumb := MeshInstance3D.new()
-		thumb.mesh = thumb_sphere
-		thumb.material_override = glove_red
-		thumb.position = Vector3(inner_side * 0.088, 0.012, 0.028)
-		thumb.scale = Vector3(0.88, 0.88, 1.15)
-		bg.add_child(thumb)
-		# Crisp white championship wrist cuff + body-accent trim stripe
-		RIG_BUILDER.add_cyl(bg, 0.078, 0.070, 0.135, Vector3(0.0, -0.090, -0.004), cuff_white, Vector3.ZERO, 14)
-		RIG_BUILDER.add_cyl(bg, 0.084, 0.084, 0.026, Vector3(0.0, -0.056, -0.004), trim_m, Vector3.ZERO, 14)
-
+	SHARED_WEAPON_BUILDER.build_body_shared_boxing_gloves(body_id, _modular_v3_active, left_hand_attach, right_hand_attach)
 
 func _build_body_shared_blade_sword(body_id: String) -> void:
-	# Exact same iconic steel saber/sword GLB wielded across all 3 bodies!
-	var wrap_m := RIG_BUILDER.make_toon_mat(Color(0.14, 0.15, 0.20), Color(0.40, 0.45, 0.56), 0.20, 0.011)
-	var accent_col := Color(0.24, 0.92, 1.0) if body_id == BODY_MORPH.BODY_AGILE else (Color(1.0, 0.62, 0.14) if body_id == BODY_MORPH.BODY_HEAVY else Color(0.98, 0.34, 0.24))
-	var trim_m := RIG_BUILDER.make_metal_mat(accent_col, 0.88, 0.20, Color(-1.0, 0.0, 0.0), 0.0, 0.009)
-	if not _modular_v3_active:
-		for hand_sock: Node3D in [left_hand_attach, right_hand_attach]:
-			if hand_sock == null:
-				continue
-			var sw_tape := Node3D.new()
-			sw_tape.name = "BodySharedSwordWristWrap"
-			hand_sock.add_child(sw_tape)
-			RIG_BUILDER.add_cyl(sw_tape, 0.060, 0.056, 0.11, Vector3(0.0, -0.080, -0.008), wrap_m, Vector3.ZERO, 12)
-			RIG_BUILDER.add_cyl(sw_tape, 0.064, 0.064, 0.020, Vector3(0.0, -0.052, -0.008), trim_m, Vector3.ZERO, 12)
-	if right_hand_attach != null:
-		var sw_root := Node3D.new()
-		sw_root.name = "BodySharedBladeSword"
-		var sw_scale_vec: Vector3
-		if _modular_v3_active:
-			sw_scale_vec = Vector3.ONE * (1.05 if body_id == BODY_MORPH.BODY_AGILE else (0.94 if body_id == BODY_MORPH.BODY_HEAVY else 1.00))
-		else:
-			sw_scale_vec = Vector3(1.18, 0.94, 1.12) if body_id == BODY_MORPH.BODY_AGILE else (Vector3(1.06, 1.24, 0.88) if body_id == BODY_MORPH.BODY_HEAVY else Vector3(0.98, 1.00, 0.94))
-		sw_root.scale = sw_scale_vec
-		right_hand_attach.add_child(sw_root)
-		var saber_glb := RIG_BUILDER.instantiate_weapon_glb("res://assets/models/weapons/sword_gryphon_saber.glb", true, Color(0.96, 0.98, 1.0))
-		if saber_glb != null:
-			saber_glb.rotation_degrees = Vector3(90.0, 0.0, 0.0)
-			sw_root.add_child(saber_glb)
-		else:
-			var steel_m := RIG_BUILDER.make_metal_mat(Color(0.84, 0.88, 0.94), 0.90, 0.18, Color(-1.0, 0.0, 0.0), 0.0, 0.014)
-			RIG_BUILDER.add_cyl(sw_root, 0.022, 0.020, 0.34, Vector3(0.0, 0.0, -0.11), wrap_m, Vector3(90.0, 0.0, 0.0), 10)
-			RIG_BUILDER.add_cyl(sw_root, 0.062, 0.062, 0.020, Vector3(0.0, 0.0, 0.068), trim_m, Vector3(90.0, 0.0, 0.0), 14)
-			RIG_BUILDER.add_mesh(sw_root, RIG_BUILDER.build_blade_mesh(1.32, 0.072, 0.022, 0.055, 10, false), steel_m, Vector3(0.0, 0.0, 0.080))
-		# Crisp subtle pommel/guard body-accent collar so the blade pops on both Sky & Neon stages!
-		RIG_BUILDER.add_cyl(sw_root, 0.052, 0.052, 0.018, Vector3(0.0, 0.0, 0.062), trim_m, Vector3(90.0, 0.0, 0.0), 14)
+	SHARED_WEAPON_BUILDER.build_body_shared_blade_sword(body_id, _modular_v3_active, left_hand_attach, right_hand_attach)
