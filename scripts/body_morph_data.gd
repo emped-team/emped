@@ -672,13 +672,13 @@ static func _build_agile() -> Dictionary:
 			"vfx_element": "lightning_haki", "hitstop_bonus": 0.020,
 		}),
 		"x_combo": [
-			_make_move("x1", "발목 스윕 킥 (강경직)", 3.4, 0.220, 0.130, 0.360, 0.20, 0.0, 0.80, 2.04, col_c, {
+			_make_move("x1", "발목 스윕 킥 (강경직)", 3.4, 0.220, 0.130, 0.320, 0.20, 0.0, 0.80, 2.04, col_c, {
 				"is_strong_mp": true, "kneel_stagger": true, "fighter_hit_reaction": "body_crumple",
 				"otg_capable": false, "causes_bounce": false,
 				"motion_style": "mixamo_bencao_kick", "emit_socket": "left_foot", "step_in_impulse": 5.8, "hitstop_bonus": 0.014,
 				"hit_zone": "low", "ground_reaction": "body_crumple", "air_reaction": "air_hit",
 			}),
-			_make_move("x2", "스카이 수직 올려차기!! (띄우기→[V]!)", 4.2, 0.232, 0.145, 0.380, 0.32, 12.6, 1.24, 2.22, col_s, {
+			_make_move("x2", "스카이 수직 올려차기!! (띄우기→[V]!)", 4.2, 0.215, 0.155, 0.435, 0.32, 12.6, 1.24, 2.22, col_s, {
 				"is_strong_mp": true, "opens_chase": true, "chain_finisher": true, "causes_bounce": false, "otg_capable": false,
 				"motion_style": "mocap_tkd_jump_spin_kick", "emit_socket": "right_foot", "step_in_impulse": 7.4,
 				"hit_zone": "launcher", "ground_reaction": "launch", "air_reaction": "launch",

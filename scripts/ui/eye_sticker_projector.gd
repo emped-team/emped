@@ -156,6 +156,11 @@ static func get_eye_texture(eye_id: String) -> Texture2D:
 static func apply_to_assembler(assembler: Node3D, eye_id: String, eye_transform: Dictionary = {}) -> bool:
 	if not is_instance_valid(assembler):
 		return false
+	# Unified Head+Body characters render seamless UV faces via FaceMat (zero floating quad/tampo pass!)
+	if assembler.has_method("is_unified_character") and bool(assembler.call("is_unified_character")):
+		if assembler.has_method("set_face_uv_transform") and not eye_transform.is_empty():
+			assembler.call("set_face_uv_transform", eye_transform)
+		return true
 	if not assembler.has_method("get_head_wig_socket"):
 		return false
 
@@ -201,7 +206,11 @@ static func apply_to_assembler(assembler: Node3D, eye_id: String, eye_transform:
 
 
 static func update_eye_transform_on_assembler(assembler: Node3D, eye_transform: Dictionary) -> bool:
-	if not is_instance_valid(assembler) or not assembler.has_method("get_head_wig_socket"):
+	if not is_instance_valid(assembler):
+		return false
+	if assembler.has_method("is_unified_character") and bool(assembler.call("is_unified_character")):
+		return bool(assembler.call("set_face_uv_transform", eye_transform)) if assembler.has_method("set_face_uv_transform") else true
+	if not assembler.has_method("get_head_wig_socket"):
 		return false
 	var sock: Node3D = assembler.get_head_wig_socket()
 	if not is_instance_valid(sock):

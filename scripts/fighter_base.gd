@@ -5951,8 +5951,9 @@ func _can_chain_cancel_now(_next_kind: String) -> bool:
 	if _attack_landed_this_move:
 		var hits_finished := (_attack_hit_done if (_special_mode == "" or total_hits <= 1) else (_multi_hit_stage >= total_hits))
 		if body_morph_id != "":
-			# Crisp 4-6F follow-through exposure on ground hit so chains connect smoothly without feeling sluggish!
-			return hits_finished and _attack_elapsed >= windup + active + maxf(recovery * 0.22, 0.065)
+			# Crisp follow-through exposure on ground hit (x1 holds a clean 0.125s retraction before x2 so X->X never chops mid-kick!)
+			var min_rec := maxf(recovery * 0.42, 0.125) if str(_active_move.get("id", "")) == "x1" else maxf(recovery * 0.22, 0.065)
+			return hits_finished and _attack_elapsed >= windup + active + min_rec
 		if hits_finished and (_is_just_frame_window_open() or _attack_elapsed >= windup + active + recovery * hit_ratio):
 			return true
 		return _attack_elapsed >= windup + active + recovery * hit_ratio

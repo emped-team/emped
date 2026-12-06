@@ -278,10 +278,10 @@ var _cutin_title_lbl: Label
 var _cutin_timer: float = 0.0
 
 # Dedicated Sleek Upper-Band [Z+XC / E] Ultimate Special Cut-In (0.36s total: 0.06s in -> 0.18s hold -> 0.12s out)
-const ULT_CUTIN_DURATION := 0.36
-const ULT_CUTIN_IN := 0.06
-const ULT_CUTIN_HOLD := 0.18
-const ULT_CUTIN_OUT := 0.12
+const ULT_CUTIN_DURATION := 0.92
+const ULT_CUTIN_IN := 0.08
+const ULT_CUTIN_HOLD := 0.62
+const ULT_CUTIN_OUT := 0.22
 var _ult_cutin_root: Control = null
 var _ult_cutin_banner: PanelContainer = null
 var _ult_cutin_style: StyleBoxFlat = null

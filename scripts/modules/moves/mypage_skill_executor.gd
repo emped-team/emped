@@ -156,15 +156,16 @@ static func prepare_ultimate_presentation(f, title: String, accent_col: Color) -
 			f.facing_dir = to_u.normalized()
 			f._update_visual_facing()
 		f._ultimate_surge_active = (to_u.length() > 1.10)
-	VfxHelper.spawn_shockwave_ring_exact(f.vfx_parent, f.global_position + Vector3(0.0, 0.20, 0.0), accent_col, 2.35, 0.26)
-	VfxHelper.spawn_burst(f.vfx_parent, f.global_position + Vector3(0.0, 1.05, 0.0), accent_col, 0.34, 1.65, 0.22)
-	SfxHelper.play(f.vfx_parent, "special", -3.8, 0.86)
+	VfxHelper.spawn_shockwave_ring_exact(f.vfx_parent, f.global_position + Vector3(0.0, 0.16, 0.0), accent_col, 2.85, 0.34)
+	VfxHelper.spawn_shockwave_ring_exact(f.vfx_parent, f.global_position + Vector3(0.0, 0.95, 0.0), accent_col.lightened(0.28), 2.15, 0.28)
+	VfxHelper.spawn_burst(f.vfx_parent, f.global_position + Vector3(0.0, 1.05, 0.0), accent_col, 0.48, 2.25, 0.28)
+	SfxHelper.play(f.vfx_parent, "special", -2.6, 0.82)
 	if f.camera_rig:
 		if f.camera_rig.has_method("trigger_ultimate_startup"):
 			f.camera_rig.trigger_ultimate_startup(f.global_position + Vector3(0.0, 1.0, 0.0), accent_col)
 		else:
-			f.camera_rig.kick_fov(-6.0, 0.28)
-			f.camera_rig.set_dramatic_focus(f.global_position + Vector3(0.0, 1.0, 0.0), 0.52, 0.32)
+			f.camera_rig.kick_fov(-9.0, 0.38)
+			f.camera_rig.set_dramatic_focus(f.global_position + Vector3(0.0, 1.0, 0.0), 0.65, 0.44)
 	var clean_title := title.strip_edges()
 	if clean_title == "":
 		clean_title = str(f._active_move.get("label", "필살기 발동!!"))
