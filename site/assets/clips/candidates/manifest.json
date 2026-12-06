@@ -8,12 +8,15 @@
     "pixel_format": "yuv420p",
     "fps": 30,
     "crf": 24,
-    "audio": "none",
-    "faststart": true
+    "audio": "aac",
+    "faststart": true,
+    "audio_bitrate": "144k",
+    "sample_rate": 48000,
+    "channels": 2
   },
   "total_clips": 10,
-  "total_bytes": 5261762,
-  "total_mb": 5.02,
+  "total_bytes": 6096418,
+  "total_mb": 5.81,
   "full_combat_reel": {
     "id": "v4_full_combat_10s",
     "path": "site/assets/clips/v4_full_combat_10s.mp4",
@@ -24,7 +27,7 @@
     "fps": 30,
     "frame_count": 300,
     "duration_sec": 10.0,
-    "bytes": 2198725,
+    "bytes": 2627877,
     "hud_visible": true,
     "hud_3d_portraits_baked": true,
     "fighters": {
@@ -63,7 +66,8 @@
     ],
     "verified_hits": 9,
     "verified_guard_counter": true,
-    "provenance": "Live Godot 4.7.2 Vulkan Forward+ MainGame DUEL_1V1 capture (fixed 60Hz, stride 2)"
+    "provenance": "Live Godot 4.7.2 Vulkan Forward+ MainGame DUEL_1V1 capture (fixed 60Hz, stride 2)",
+    "has_audio_aac": true
   },
   "candidates": [
     {
@@ -77,7 +81,7 @@
       "fps": 30,
       "frame_count": 90,
       "duration_sec": 3.0,
-      "bytes": 470395,
+      "bytes": 526950,
       "hud_visible": false,
       "source_asset": "Live HeroCraft v4 equipped combat_motion_choreographer + modular_avatar_assembler",
       "license": "HeroCraft Original (In-Engine)",
@@ -88,7 +92,8 @@
       ],
       "fighter_loadout": "body_female_agile + blade_sword vs body_male_balanced + boxing_gloves",
       "verified_hits": 5,
-      "provenance": "Live in-engine Vulkan Forward+ 3-hit C->C->C duel capture, HUD hidden"
+      "provenance": "Live in-engine Vulkan Forward+ 3-hit C->C->C duel capture, HUD hidden",
+      "has_audio_aac": true
     },
     {
       "id": "mot_ual2_combo3",
@@ -101,7 +106,7 @@
       "fps": 30,
       "frame_count": 90,
       "duration_sec": 3.0,
-      "bytes": 199246,
+      "bytes": 240906,
       "hud_visible": false,
       "source_asset": "res://assets/models/animations/combat_ual2.glb",
       "license": "CC0 1.0 (Quaternius Universal Animation Library 2)",
@@ -111,7 +116,8 @@
       "retarget_tracks": 52,
       "hand_motion_span_m": 1.566,
       "fighter_loadout": "body_female_agile + blade_sword (solo 3/4 showcase)",
-      "provenance": "Retargeted via ModularAvatarAssembler._retarget_glb_to_library onto v4 DEF skeleton in Sky Colosseum"
+      "provenance": "Retargeted via ModularAvatarAssembler._retarget_glb_to_library onto v4 DEF skeleton in Sky Colosseum",
+      "has_audio_aac": true
     },
     {
       "id": "mot_kaykit_combo3",
@@ -124,7 +130,7 @@
       "fps": 30,
       "frame_count": 90,
       "duration_sec": 3.0,
-      "bytes": 171358,
+      "bytes": 210825,
       "hud_visible": false,
       "source_asset": "res://assets/models/animations/emped_kaykit_cc0.tres",
       "license": "CC0 1.0 (KayKit Character Animations)",
@@ -136,7 +142,8 @@
       "retarget_tracks": 52,
       "hand_motion_span_m": 0.804,
       "fighter_loadout": "body_female_agile + blade_sword (solo 3/4 showcase)",
-      "provenance": "Retargeted via ModularAvatarAssembler._retarget_tres_to_library onto v4 DEF skeleton with 0.09s quaternion slerp crossfade"
+      "provenance": "Retargeted via ModularAvatarAssembler._retarget_tres_to_library onto v4 DEF skeleton with 0.09s quaternion slerp crossfade",
+      "has_audio_aac": true
     },
     {
       "id": "mot_v4_launcher_air",
@@ -149,7 +156,7 @@
       "fps": 30,
       "frame_count": 90,
       "duration_sec": 3.0,
-      "bytes": 493954,
+      "bytes": 541758,
       "hud_visible": false,
       "source_asset": "Live HeroCraft v4 equipped combat_motion_choreographer + modular_avatar_assembler",
       "license": "HeroCraft Original (In-Engine)",
@@ -162,7 +169,8 @@
       "fighter_loadout": "body_female_agile + blade_sword vs body_male_balanced + boxing_gloves",
       "verified_hits": 4,
       "max_launch_height_m": 2.32,
-      "provenance": "Live in-engine Vulkan Forward+ C->X somersault launcher + V jump aerial combo, HUD hidden"
+      "provenance": "Live in-engine Vulkan Forward+ C->X somersault launcher + V jump aerial combo, HUD hidden",
+      "has_audio_aac": true
     },
     {
       "id": "mot_cc0_upper_kick",
@@ -175,7 +183,7 @@
       "fps": 30,
       "frame_count": 90,
       "duration_sec": 3.0,
-      "bytes": 163353,
+      "bytes": 203577,
       "hud_visible": false,
       "source_asset": "res://assets/models/animations/emped_external_cc0_combat.tres",
       "license": "CC0 1.0 (ACCAD / External CC0 Combat Pack)",
@@ -187,7 +195,8 @@
       "retarget_tracks": 52,
       "hand_motion_span_m": 1.042,
       "fighter_loadout": "body_male_balanced + boxing_gloves (solo 3/4 showcase)",
-      "provenance": "Retargeted via ModularAvatarAssembler._retarget_tres_to_library onto v4 DEF skeleton with 0.09s quaternion slerp crossfade"
+      "provenance": "Retargeted via ModularAvatarAssembler._retarget_tres_to_library onto v4 DEF skeleton with 0.09s quaternion slerp crossfade",
+      "has_audio_aac": true
     },
     {
       "id": "mot_v4_hit_ukemi",
@@ -200,7 +209,7 @@
       "fps": 30,
       "frame_count": 90,
       "duration_sec": 3.0,
-      "bytes": 389454,
+      "bytes": 427118,
       "hud_visible": false,
       "source_asset": "Live HeroCraft v4 body-part hit reaction + VV combo escape (try_combo_escape)",
       "license": "HeroCraft Original (In-Engine)",
@@ -214,7 +223,8 @@
       "verified_hits": 3,
       "verified_ukemi_air_escape": true,
       "ukemi_trigger_height_m": 1.53,
-      "provenance": "Live in-engine jab stagger -> body hook -> launcher -> mid-air VV backflip ukemi escape, HUD hidden"
+      "provenance": "Live in-engine jab stagger -> body hook -> launcher -> mid-air VV backflip ukemi escape, HUD hidden",
+      "has_audio_aac": true
     },
     {
       "id": "mot_ual2_dodge_roll",
@@ -227,7 +237,7 @@
       "fps": 30,
       "frame_count": 90,
       "duration_sec": 3.0,
-      "bytes": 138085,
+      "bytes": 170774,
       "hud_visible": false,
       "source_asset": "res://assets/models/animations/combat_ual2.glb",
       "license": "CC0 1.0 (Quaternius Universal Animation Library 2)",
@@ -240,7 +250,8 @@
       "retarget_tracks": 52,
       "hand_motion_span_m": 1.152,
       "fighter_loadout": "body_female_agile + bare_fist (solo 3/4 showcase)",
-      "provenance": "Retargeted via ModularAvatarAssembler._retarget_glb_to_library onto v4 DEF skeleton with 0.08s quaternion slerp crossfade"
+      "provenance": "Retargeted via ModularAvatarAssembler._retarget_glb_to_library onto v4 DEF skeleton with 0.08s quaternion slerp crossfade",
+      "has_audio_aac": true
     },
     {
       "id": "vfx_cand_cel_multislash_3s",
@@ -253,7 +264,7 @@
       "fps": 30,
       "frame_count": 90,
       "duration_sec": 3.0,
-      "bytes": 483875,
+      "bytes": 539988,
       "hud_visible": false,
       "palette": "Non-Neon 3-Band Hard-Cel (Warm Ivory #FAF4E6, Burnished Gold #DFA038, Vermilion #B84228, Steel Slate #8FA3C2, Deep Sumi Ink #0D0914)",
       "source_asset": "Prototype 3-layer swept 3D crescent ribbon ArrayMesh + vfx_slash.gdshader + localized 0.22-0.30m directional cel impact shards",
@@ -265,7 +276,8 @@
       ],
       "fighter_loadout": "body_female_agile + blade_sword vs body_male_balanced + boxing_gloves",
       "verified_hits": 3,
-      "provenance": "Side-3/4 Sky Colosseum audit camera matching studio_before_3s/studio_after_3s framing; legacy cyan slash/starburst disabled during prototype pass"
+      "provenance": "Side-3/4 Sky Colosseum audit camera matching studio_before_3s/studio_after_3s framing; legacy cyan slash/starburst disabled during prototype pass",
+      "has_audio_aac": true
     },
     {
       "id": "vfx_cand_awk_shockwave_3s",
@@ -278,7 +290,7 @@
       "fps": 30,
       "frame_count": 90,
       "duration_sec": 3.0,
-      "bytes": 553317,
+      "bytes": 606645,
       "hud_visible": false,
       "palette": "Non-Neon Amber/Crimson Anime Cel (Parchment Ivory #FAF0DC, Burnished Amber #DC852E, Crimson #AD2924, Sandstone Dust #DAC49E, Deep Sumi Ink #0F0A14)",
       "source_asset": "Prototype 3D expanding beveled cel shockwave ring + organic Fresnel cel awakening dome + rising faceted stone/ember shards + flattened cel dust plumes + vfx_ground_decal.gdshader",
@@ -289,7 +301,8 @@
       ],
       "fighter_loadout": "body_male_balanced + boxing_gloves vs body_female_agile + bare_fist",
       "verified_hits": 2,
-      "provenance": "Side-3/4 Sky Colosseum audit camera matching studio_before_3s/studio_after_3s framing; strictly non-neon cel lookdev"
+      "provenance": "Side-3/4 Sky Colosseum audit camera matching studio_before_3s/studio_after_3s framing; strictly non-neon cel lookdev",
+      "has_audio_aac": true
     }
   ]
 }

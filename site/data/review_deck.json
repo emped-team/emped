@@ -1,6 +1,7 @@
 {
-  "schema_version": 1,
-  "generated_at": "2026-12-06T18:25:00+09:00",
+  "schema_version": 2,
+  "generated_at": "2026-12-06T19:15:00+09:00",
+  "audio_codec": "aac 48000Hz stereo",
   "founders": [
     {
       "id": "junghyuk",
@@ -28,11 +29,12 @@
       "categories": ["combo3"],
       "category_label": "기본 3타",
       "default_status": "adopted",
+      "has_audio_aac": true,
       "video": "../../assets/clips/candidates/mot_v4_combo3.mp4",
       "poster": "../../assets/clips/studio_after_3s.jpg",
       "source": "HeroCraft v4 현행 기준",
       "license": "BioForge Original",
-      "summary": "정면 75° 수동 판정과 잽→스트레이트→회전 피니시 3연타의 접촉 프레임·회수 리듬 기준 클립입니다."
+      "summary": "정면 75° 수동 판정과 잽→스트레이트→회전 피니시 3연타의 접촉 프레임·회수 리듬 기준 클립입니다. (🔊 48kHz 타격음 싱크 포함)"
     },
     {
       "id": "mot_ual2_combo3",
@@ -40,12 +42,13 @@
       "categories": ["combo3"],
       "category_label": "기본 3타",
       "default_status": "pending",
+      "has_audio_aac": true,
       "video": "../../assets/clips/candidates/mot_ual2_combo3.mp4",
       "poster": "../../assets/clips/studio_after_3s.jpg",
       "source": "Quaternius Universal Animation Library 2",
       "license": "CC0 1.0",
       "ref_url": "https://quaternius.itch.io/universal-animation-library-2",
-      "summary": "무료 CC0 비-Mixamo 근접 연타 후보. 어깨 회전과 상체 체중 이동이 자연스러운지 현행 v4와 비교합니다."
+      "summary": "무료 CC0 비-Mixamo 근접 연타 후보. 어깨 회전과 상체 체중 이동이 자연스러운지 현행 v4와 비교합니다. (🔊 48kHz 타격음 싱크 포함)"
     },
     {
       "id": "mot_kaykit_combo3",
@@ -53,12 +56,13 @@
       "categories": ["combo3"],
       "category_label": "기본 3타",
       "default_status": "pending",
+      "has_audio_aac": true,
       "video": "../../assets/clips/candidates/mot_kaykit_combo3.mp4",
       "poster": "../../assets/clips/studio_after_3s.jpg",
       "source": "KayKit Character Animations",
       "license": "CC0 1.0",
       "ref_url": "https://kaylousberg.itch.io/kaykit-character-animations",
-      "summary": "날렵이 체형에 어울리는 경쾌한 고속 연타 실루엣 후보. 선딜·후딜 회수 속도를 나란히 비교합니다."
+      "summary": "날렵이 체형에 어울리는 경쾌한 고속 연타 실루엣 후보. 선딜·후딜 회수 속도를 나란히 비교합니다. (🔊 48kHz 타격음 싱크 포함)"
     },
     {
       "id": "mot_v4_launcher_air",
@@ -66,11 +70,12 @@
       "categories": ["launcher", "air_combo"],
       "category_label": "띄우기 · 공중 콤보",
       "default_status": "adopted",
+      "has_audio_aac": true,
       "video": "../../assets/clips/candidates/mot_v4_launcher_air.mp4",
       "poster": "../../assets/clips/studio_after_3s.jpg",
       "source": "HeroCraft v4 현행 기준",
       "license": "BioForge Original",
-      "summary": "아래→위 올려차기 런처로 상대를 띄운 뒤 점프(V) 추격 콤보로 이어지는 현행 v4 표준 시퀀스입니다."
+      "summary": "아래→위 올려차기 런처로 상대를 띄운 뒤 점프(V) 추격 콤보로 이어지는 현행 v4 표준 시퀀스입니다. (🔊 48kHz 타격음 싱크 포함)"
     },
     {
       "id": "mot_cc0_upper_kick",
@@ -78,12 +83,13 @@
       "categories": ["launcher"],
       "category_label": "띄우기",
       "default_status": "pending",
+      "has_audio_aac": true,
       "video": "../../assets/clips/candidates/mot_cc0_upper_kick.mp4",
       "poster": "../../assets/clips/studio_after_3s.jpg",
       "source": "KevDev / External CC0 Martial Pack",
       "license": "CC0 1.0",
       "ref_url": "https://kevdev.itch.io/human-melee-animatons-free",
-      "summary": "명확한 하단→상단 어퍼컷과 회전 올려차기 궤적 후보. 실제 발·주먹 정점과 상향 발사 인과를 확인합니다."
+      "summary": "명확한 하단→상단 어퍼컷과 회전 올려차기 궤적 후보. 실제 발·주먹 정점과 상향 발사 인과를 확인합니다. (🔊 48kHz 타격음 싱크 포함)"
     },
     {
       "id": "mot_v4_hit_ukemi",
@@ -91,11 +97,12 @@
       "categories": ["hit4"],
       "category_label": "피격 4상태",
       "default_status": "adopted",
+      "has_audio_aac": true,
       "video": "../../assets/clips/candidates/mot_v4_hit_ukemi.mp4",
       "poster": "../../assets/clips/studio_after_3s.jpg",
       "source": "HeroCraft v4 현행 기준",
       "license": "BioForge Original",
-      "summary": "잽(제자리 경직) · 복부타(배 감싸기) · 런처(상향 발사) · 착지 V/VV 무적 낙법의 4단계 물리 반응을 검수합니다."
+      "summary": "잽(제자리 경직) · 복부타(배 감싸기) · 런처(상향 발사) · 착지 V/VV 무적 낙법의 4단계 물리 반응을 검수합니다. (🔊 48kHz 타격음 싱크 포함)"
     },
     {
       "id": "mot_ual2_dodge_roll",
@@ -103,12 +110,13 @@
       "categories": ["dodge"],
       "category_label": "회피/대시",
       "default_status": "pending",
+      "has_audio_aac": true,
       "video": "../../assets/clips/candidates/mot_ual2_dodge_roll.mp4",
       "poster": "../../assets/clips/studio_after_3s.jpg",
       "source": "Quaternius Universal Animation Library 2",
       "license": "CC0 1.0",
       "ref_url": "https://quaternius.itch.io/universal-animation-library-2",
-      "summary": "방향 ×2 대시 및 기상 회피 전환용 스텝·구르기 모션 후보. 발 미끄러짐과 관성 감속 일치도를 확인합니다."
+      "summary": "방향 ×2 대시 및 기상 회피 전환용 스텝·구르기 모션 후보. 발 미끄러짐과 관성 감속 일치도를 확인합니다. (🔊 48kHz 타격음 싱크 포함)"
     }
   ],
   "vfx": [
@@ -117,57 +125,62 @@
       "title": "기존 Kenney 평면 정지 PNG 이펙트 (Before)",
       "badge": "BEFORE · 기존",
       "default_status": "hold",
+      "has_audio_aac": true,
       "video": "../../assets/clips/studio_before_3s.mp4",
       "poster": "../../assets/clips/studio_before_3s.jpg",
       "source": "Kenney Particle Pack (구형 기준)",
       "license": "CC0 1.0",
-      "summary": "기존 평면 정지 PNG 빌보드와 과대 타격 범위가 혼재하던 개선 전 비교 기준 클립입니다."
+      "summary": "기존 평면 정지 PNG 빌보드와 과대 타격 범위가 혼재하던 개선 전 비교 기준 클립입니다. (🔊 48kHz 타격음 싱크 포함)"
     },
     {
       "id": "vfx_after_v4_cel",
       "title": "현행 v4 3밴드 비네온 셀 리본 & 본 추적 검기 (After)",
       "badge": "AFTER · 현행 v4",
       "default_status": "adopted",
+      "has_audio_aac": true,
       "video": "../../assets/clips/studio_after_3s.mp4",
       "poster": "../../assets/clips/studio_after_3s.jpg",
       "source": "HeroCraft v4 Cel Ribbon",
       "license": "BioForge Original",
-      "summary": "접촉 지점에만 손보다 약간 크게(0.18~0.34m) 터지는 비네온 3밴드 셀 리본과 본 추적 검기 채택본입니다."
+      "summary": "접촉 지점에만 손보다 약간 크게(0.18~0.34m) 터지는 비네온 3밴드 셀 리본과 본 추적 검기 채택본입니다. (🔊 48kHz 타격음 싱크 포함)"
     },
     {
       "id": "vfx_cand_cel_multislash",
       "title": "후보 A — 3밴드 하드 셀 다단 베기 아크 & 임팩트 스파크",
       "badge": "후보 A · Burnt Fish Lite 스타일",
       "default_status": "pending",
+      "has_audio_aac": true,
       "video": "../../assets/clips/candidates/vfx_cand_cel_multislash_3s.mp4",
       "poster": "../../assets/clips/studio_after_3s.jpg",
       "source": "Burnt Fish Lite 스타일 파일럿 비교",
       "license": "CC0 / Free Reference",
       "ref_url": "https://burnt-fish.itch.io/anime-hit-impact-vfx-lite",
       "ref_label": "Burnt Fish Lite (itch.io) ↗",
-      "summary": "형광 블룸 없이 선명한 3밴드 하드 셀 경계로 다단 베기 호선과 접촉 스파크를 강조한 후보 A입니다."
+      "summary": "형광 블룸 없이 선명한 3밴드 하드 셀 경계로 다단 베기 호선과 접촉 스파크를 강조한 후보 A입니다. (🔊 48kHz 타격음 싱크 포함)"
     },
     {
       "id": "vfx_cand_awk_shockwave",
       "title": "후보 B — 각성·필살 3D 링 충격파 & 지면 크레이터 버스트",
       "badge": "후보 B · Obssidian Free 스타일",
       "default_status": "pending",
+      "has_audio_aac": true,
       "video": "../../assets/clips/candidates/vfx_cand_awk_shockwave_3s.mp4",
       "poster": "../../assets/clips/studio_after_3s.jpg",
       "source": "Obssidian Free 스타일 파일럿 비교",
       "license": "Free Reference",
       "ref_url": "https://obssidian-art.itch.io/five-original-3d-attacks-free-for-your-next-godot-game",
       "ref_label": "Obssidian Free (itch.io) ↗",
-      "summary": "라운드 1회 각성(Q)·필살기(Z+XC) 전용 입체 3D 압력파 링과 지면 크레이터 파편을 강조한 후보 B입니다."
+      "summary": "라운드 1회 각성(Q)·필살기(Z+XC) 전용 입체 3D 압력파 링과 지면 크레이터 파편을 강조한 후보 B입니다. (🔊 48kHz 타격음 싱크 포함)"
     }
   ],
   "polish": {
     "featured_clip": {
       "id": "v4_full_combat_10s",
       "title": "HeroCraft v4 10초 실전투 풀 콤보 녹화",
+      "has_audio_aac": true,
       "video": "../../assets/clips/v4_full_combat_10s.mp4",
       "poster": "../../assets/clips/v4_hero_gameplay_3s.jpg",
-      "spec": "10s · Forward+ Vulkan · 60fps · 지상 콤보→런처→공중 추격→낙법 실플레이",
+      "spec": "10s · Forward+ Vulkan · 60fps · 🔊 48kHz 타격음 싱크 포함 · 지상 콤보→런처→공중 추격→낙법 실플레이",
       "default_status": "pending"
     },
     "hud_checks": [

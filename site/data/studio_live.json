@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-06T18:52:54+09:00",
+  "generated_at": "2026-12-06T19:28:09+09:00",
   "architecture_model": "모듈형 병렬 스튜디오 (12 Modules · Dynamic Parallel Swarm + 전문 감사관 2종)",
   "qa_summary": {
     "parallel_passed": 30,
@@ -350,10 +350,10 @@
       "branch": "main",
       "status": "active",
       "last_commit": {
-        "sha": "934b3bb",
-        "date": "2026-12-06T16:55:45+09:00",
+        "sha": "c446749",
+        "date": "2026-12-06T18:53:09+09:00",
         "author": "임정혁",
-        "subject": "feat(reels,marketing): ship Remotion Reels v2 factory, 19:30 delivery bundle & Blog Day 04 tracker"
+        "subject": "feat(ui,studio): ship Co-Founders Equal Rule, in-game HUD polish & Founders Review & Pick Studio (/studio/review/)"
       },
       "token_today": "오늘 총합 42.38M (실측 원장)",
       "token_baseline_1204": "12.52M (구 3분 폴링)",
@@ -419,10 +419,10 @@
       "branch": "main",
       "status": "verified",
       "last_commit": {
-        "sha": "1de2b9a",
-        "date": "2026-12-06T13:37:08+09:00",
+        "sha": "c446749",
+        "date": "2026-12-06T18:53:09+09:00",
         "author": "임정혁",
-        "subject": "perf(release): Vulkan default, 79-tex BC7 VRAM opt (-58.5%), heavy-body prewarm (-88%), module hardening & legacy-mirror purge"
+        "subject": "feat(ui,studio): ship Co-Founders Equal Rule, in-game HUD polish & Founders Review & Pick Studio (/studio/review/)"
       },
       "token_today": "독립 모듈 워커 탄력 투입",
       "token_baseline_1204": "6.57M (UI+Net+QA)",
@@ -443,10 +443,10 @@
       "branch": "main",
       "status": "active",
       "last_commit": {
-        "sha": "934b3bb",
-        "date": "2026-12-06T16:55:45+09:00",
+        "sha": "c446749",
+        "date": "2026-12-06T18:53:09+09:00",
         "author": "임정혁",
-        "subject": "feat(reels,marketing): ship Remotion Reels v2 factory, 19:30 delivery bundle & Blog Day 04 tracker"
+        "subject": "feat(ui,studio): ship Co-Founders Equal Rule, in-game HUD polish & Founders Review & Pick Studio (/studio/review/)"
       },
       "token_today": "0토큰 프로파일러 + /studio/ 라이브 보드",
       "token_baseline_1204": "3.89M (구 3× EDU)",
@@ -506,6 +506,11 @@
   ],
   "handoff_logs": [
     {
+      "time": "2026-12-06 18:55",
+      "context": "main `c446749` · `gh-pages` `52ee752`",
+      "summary": "총괄 v2: CEO P0 `1750`·`1756` 통합 완료 — ① 공동창업자 완전 동등 표기(`임정혁 · 공동창업자` / `우정원 · 공동창업자` `98px/98px` 대칭 · `BioForge Intelligence (LLM Wiki)` · `공동창업자 폰`, `FORBIDDEN_HITS=0`), ② 인게임 전투 HUD 5대 디테일 전면 정비(`combat_hud_polish.gd` + `.uid` 신설 · `\"날\"` 1글자 임시 박스 퇴출→1P·2P 대칭 `56×56` 1회 스냅샷 3D 얼굴 초상화 `active_subvp=0` · 체형 중복/회색 상단 버튼 제거→`Esc` 일시정지 메뉴 · 사선 베벨 게이지 · `outline>=4` 콤보 배지 · `[H]` 키캡 토글, Vulkan `1080p` 2장 육안 PASS), ③ 창업자 시사·선정실(`/studio/review/`) 5대 보드 오픈(39종 실오디오 청음실+WebAudio 3겹 믹서 · Vulkan `Forward+` 10초 실전투+3초 모션 7종+VFX 2종 신규 녹화 `missing=0` · Remotion v2 릴스 · `임정혁/우정원` 동등 픽 상태 `localStorage`/JSON 내보내기) + 상단 `BioForge Intelligence ↗` 독립 링크 분리(`site/learning/wiki/index.html` 이중 스크롤/`60px` 바/iframe 0건), ④ Chrome CDP `1280px`/`390px`(`sw=390`) 7장 육안 검수 PASS + 전체 QA `30/30 FAILED=0`(`verify_wave10` `static var` 제거 후 `10/0` · `verify_performance` PASS · `verify_tutorial_and_ux` `27/0`) + `verify_room_live_rules` `117/0` + `doc_guardian`/`bridge` PASS, `origin/jungwon/*` 무수정, `deploy_web.ps1 -SkipWebExport` 배포 완료(`52ee752`), 데몬 크론 6종 전원 가동 유지(19:30 정기 납품 자동 연계). 일일 토큰 `42.38M` (`active=1003.8m`)."
+    },
+    {
       "time": "2026-12-06 16:58",
       "context": "main `934b3bb` · `gh-pages` `08d8d5a`",
       "summary": "총괄 v2: 네이버 블로그 DAY 04 트래커 마감 + CEO P0 `1638` Remotion 릴스 공장 v2 인수 및 `07:30/19:30` 정기 납품 번들 통합 완료 — ① 네이버 블로그 DAY 04 기발행(`https://blog.naver.com/bioforgedev/224506141032`, `16:38 KST`, v4 실캡처 2장·대표사진 `v4_shot_03_xray_lockon.jpg`) 중복발행 차단(`SKIP_ALREADY_PUBLISHED_TODAY`) + `COMMUNITY_PR_PLAYBOOK.md` `#5`·`BLOG_DEVLOG_DRAFTS.md` 갱신·`comment_reply_loop.py --list-targets` `5/5` 등록 확인, ② Remotion 4 v2 소스(`tools/reels_studio/` · 렌더 워크스페이스 `[local-path]`) 이식 & `tools/build_reels_mp4.py`(v1 Pillow 슬라이드쇼) 공식 폐기 표기, ③ `site/assets/reels/pilot_01_combat_xray_30s.mp4`(`1080×1920`, `30fps`, `25.92s`, `12,228,904B` = `11.66MB`) 교체 및 핵심 6프레임(`[local-path]`) 육안 검수 `6/6 PASS`, ④ `deliveries.json`(`reels_url`·`reels_title`)·`reels_showcase.json`·`studio.js`(`릴스 시사 ▶`)·`send_delivery_report.py`(Gmail `릴스 시사본 ▶` 버튼 + Telegram `sendVideo` `1080×1920` 자동 동봉 · `auto_upload=false` 영구 고정, `--dry-run` `EXIT=0`) 통합 및 `deploy_web.ps1 -SkipWebExport` 배포(`08d8d5a`), ⑤ 데몬 크론 6종(`01:00/15:00`·`06:30`·`07:30/19:30`·`08:30`·`12:00/20:00`·`14:30`) 전원 가동 복구. *(대화 스텝 `~1,870` > `1,500` 로테이션 권고 구간 진입 — 신규 총괄 창 전환 시 본 `HANDOFF.md` 기준 즉시 인계 가능; `inbox/2026-12-06_1525_P1` `RFC-006`은 내일 `01:00 KST` `<15M` 자율 스프린트 큐 유지.)*"
@@ -559,11 +564,6 @@
       "time": "2026-12-06 03:25",
       "context": "takeover 모션 리타임 병합",
       "summary": "무술 기술 히트 체크 프레임에 팔다리 정렬(재생 타이밍만, 판정 틱 불변): 평범이 CCX·DXC·검X2 발이 무릎→허리, ZX 머리에 닿음, C2·DCX, 날렵이 C+X 스카이킥(6D-3 통과)·글러브C2·맨손C2·C3, 뚱이 X1·대시X(6F-2 통과)·글러브C2·JC·홈런. 감사 부작용(검C3·X홀드·X1→X2 전환·어퍼 정지) 되돌림. combo 28/1(6A만, 기존). 렌더: retime/engineer/round2/cmp/"
-    },
-    {
-      "time": "2026-12-06 03:10",
-      "context": "takeover ef1a014",
-      "summary": "리치 이펙트 다양화 병합(72efe4c): 레이저 선 → 압력파 링, 기술 데이터(실제 재생 스타일·hit_zone·넉백·무기)로 11종(잽/훅/라운드/피스톤/올려/스핀/내려찍기/다이브/밀기/쓸기/파운드) 갈림, 체형별 크기·색, 정원 이펙트 덮는 구간·헛방은 안 그림. combat 69/0, combo 26/3(기존 3건 동일). 남은 것: 게임 카메라에선 차이 줄어듦, 근거리(갭<1.2m) 미표시. 렌더: reach_vfx/diversify_showcase.png"
     }
   ]
 }

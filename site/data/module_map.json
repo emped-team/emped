@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-06T18:52:54+09:00",
+  "generated_at": "2026-12-06T19:28:09+09:00",
   "repo": "emped-team/emped",
   "split_threshold_lines": 3500,
   "summary": {
     "domain_count": 12,
-    "total_lines": 97143,
+    "total_lines": 97180,
     "monolith_count": 0,
     "hybrid_count": 5,
     "modularized_count": 1,
@@ -345,11 +345,11 @@
         }
       ],
       "last_commit": {
-        "sha": "1de2b9a",
-        "date": "2026-12-06T13:37:08+09:00",
+        "sha": "c446749",
+        "date": "2026-12-06T18:53:09+09:00",
         "author": "임정혁",
-        "subject": "perf(release): Vulkan default, 79-tex BC7 VRAM opt (-58.5%), heavy-body prewarm (-88%), module hardening & legacy-mirror purge",
-        "url": "https://github.com/emped-team/emped/commit/1de2b9a"
+        "subject": "feat(ui,studio): ship Co-Founders Equal Rule, in-game HUD polish & Founders Review & Pick Studio (/studio/review/)",
+        "url": "https://github.com/emped-team/emped/commit/c446749"
       }
     },
     {
@@ -483,7 +483,7 @@
       "owner_group": "track_c",
       "qa": "verify_emote_and_bgm",
       "status": "CLEAN MODULE",
-      "total_lines": 2594,
+      "total_lines": 2631,
       "max_file_lines": 1538,
       "extracted_count": 0,
       "module_dir": null,
@@ -497,7 +497,7 @@
         {
           "path": "scripts/sfx_helper.gd",
           "kind": "file",
-          "lines": 1056,
+          "lines": 1093,
           "over_threshold": false
         }
       ],

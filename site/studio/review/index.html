@@ -6,7 +6,7 @@
     <title>시사 · 선정실 — BioForge × HeroCraft Live Studio</title>
     <meta
       name="description"
-      content="임정혁 · 우정원 공동창업자 전용 시사·선정실: 39종 CC0 타격음·BGM 청음실 & 3겹 실시간 WebAudio 믹서, 모션 시사실, VFX 비교실, 10초 실전투·개편 HUD 1080p 검수 및 Remotion v2 9:16 릴스 시사."
+      content="임정혁 · 우정원 공동창업자 전용 시사·선정실: 3체형 × 3무기 × 6커맨드 소리 ON 54종 기술 매트릭스, 후보 모션·VFX 비교실, 10초 실전투·개편 HUD 1080p 검수, Remotion v2 9:16 릴스 및 39종 원음 라이브러리."
     />
     <meta name="theme-color" content="#F5F3EE" />
     <link
@@ -86,46 +86,64 @@
         <div class="masthead-meta">
           <span class="sync-chip mono" id="review-sync-chip">
             <span class="sync-dot" aria-hidden="true"></span>
-            <span id="review-sync-text">39종 오디오 · 모션 7종 · VFX 4종 · HUD 1080p · 릴스 v2</span>
+            <span id="review-sync-text">🔊 소리 ON 54종 기술 매트릭스 · 후보 11종 · 10초 실전투 · 릴스 v2</span>
           </span>
         </div>
       </div>
     </section>
 
-    <!-- Top Sticky Founder Reviewer & Pick Summary Bar -->
-    <div class="review-sticky-bar" id="review-sticky-bar" role="region" aria-label="공동창업자 검토자 전환 및 선정 요약 바">
+    <!-- Top Sticky Founder Reviewer, Global Volume & Pick Summary Bar -->
+    <div class="review-sticky-bar" id="review-sticky-bar" role="region" aria-label="공동창업자 검토자 전환, 전역 볼륨 및 선정 요약 바">
       <div class="container sticky-bar-inner">
-        <div class="founder-switcher" role="group" aria-label="현재 선정자 전환">
-          <span class="switcher-label mono">선정자</span>
-          <button
-            type="button"
-            class="founder-btn is-active"
-            data-founder="junghyuk"
-            aria-pressed="true"
-          >
-            임정혁 · 공동창업자
-          </button>
-          <button
-            type="button"
-            class="founder-btn"
-            data-founder="jungwon"
-            aria-pressed="false"
-          >
-            우정원 · 공동창업자
-          </button>
+        <div class="sticky-left-cluster">
+          <div class="founder-switcher" role="group" aria-label="현재 선정자 전환">
+            <span class="switcher-label mono">선정자</span>
+            <button
+              type="button"
+              class="founder-btn is-active"
+              data-founder="junghyuk"
+              aria-pressed="true"
+            >
+              임정혁 · 공동창업자
+            </button>
+            <button
+              type="button"
+              class="founder-btn"
+              data-founder="jungwon"
+              aria-pressed="false"
+            >
+              우정원 · 공동창업자
+            </button>
+          </div>
+
+          <div class="volume-control" role="group" aria-label="전역 시사 볼륨 조절">
+            <label class="volume-label mono" for="global-volume-slider" id="global-volume-label">🔊 볼륨</label>
+            <input
+              type="range"
+              id="global-volume-slider"
+              class="volume-slider"
+              min="0"
+              max="100"
+              step="1"
+              value="85"
+              aria-label="전역 시사 볼륨 퍼센트"
+            />
+            <span class="volume-readout mono" id="global-volume-readout">85%</span>
+          </div>
         </div>
 
         <nav class="board-jumps" aria-label="5개 시사 보드 바로가기">
-          <a class="board-jump-pill" href="#board-audio">① 39종 청음실</a>
-          <a class="board-jump-pill" href="#board-motion">② 모션 시사실</a>
-          <a class="board-jump-pill" href="#board-vfx">③ VFX 비교실</a>
-          <a class="board-jump-pill" href="#board-polish">④ 실전투·HUD 검수</a>
-          <a class="board-jump-pill" href="#board-reels">⑤ Remotion 릴스</a>
+          <a class="board-jump-pill" href="#board-matrix">① 체형×커맨드 시사실 (54)</a>
+          <a class="board-jump-pill" href="#board-candidates">② 후보 모션·VFX (소리 ON)</a>
+          <a class="board-jump-pill" href="#board-polish">③ 실전투·HUD 검수</a>
+          <a class="board-jump-pill" href="#board-reels">④ Remotion 릴스</a>
+          <a class="board-jump-pill" href="#board-audio" data-open-audio-details="true">⑤ 원음 39종</a>
         </nav>
 
         <div class="pick-summary-actions">
           <div class="pick-counters mono" id="pick-counters" aria-live="polite">
             <span class="cnt-chip is-adopt">채택 <strong id="cnt-adopt">0</strong></span>
+            <span class="cnt-chip is-fix">수정 필요 <strong id="cnt-fix">0</strong></span>
             <span class="cnt-chip is-hold">보류 <strong id="cnt-hold">0</strong></span>
             <span class="cnt-chip is-drop">탈락 <strong id="cnt-drop">0</strong></span>
           </div>
@@ -137,110 +155,104 @@
     </div>
 
     <main class="studio-main" id="main-content">
-      <!-- BOARD 1: Full 39-Track CC0 Audio Wall + 3-Layer Real-Time WebAudio Mixer -->
-      <section class="studio-section" id="board-audio" aria-labelledby="heading-board-audio">
+      <!-- BOARD 01 (HERO): 3 Bodies x 3 Weapons x 6 Commands Sound-ON Matrix -->
+      <section class="studio-section" id="board-matrix" aria-labelledby="heading-board-matrix">
         <div class="container">
           <div class="section-head">
             <div class="section-title-group">
               <span class="section-num mono">01</span>
-              <h2 class="section-heading" id="heading-board-audio">🔊 풀 타격음 · BGM 청음실 (39종 + 3겹 실시간 믹서)</h2>
+              <h2 class="section-heading" id="heading-board-matrix">🎮 「3체형 × 3무기 × 6커맨드」 소리 ON 기술 시사 매트릭스</h2>
             </div>
-            <span class="sfx-license-pill mono" id="audio-wall-meta">CC0 1.0 실녹음 35종 + 아레나 BGM 4종 · 총 39트랙</span>
-          </div>
-
-          <!-- 3-Layer Real-Time Hit Mix Tester -->
-          <div class="ve-figure mixer-panel" role="region" aria-labelledby="heading-mixer">
-            <div class="ve-figure-bar mixer-bar-dark">
-              <span class="ve-fig-id mono" id="heading-mixer">WEBAUDIO 3-LAYER HIT MIXER // Whoosh 0ms (−6dB) + Snap +60ms (0dB) + Thud +75ms (−2dB)</span>
-              <span class="mixer-engine-pill mono" id="mixer-status-pill">AudioContext 대기</span>
-            </div>
-
-            <div class="mixer-body">
-              <div class="mixer-presets-row" role="group" aria-label="3겹 타격음 즉시 테스트 프리셋">
-                <button type="button" class="mixer-preset-btn is-primary" data-preset="unarmed">
-                  <span aria-hidden="true">▶</span> 맨손 3겹 타격 테스트
-                </button>
-                <button type="button" class="mixer-preset-btn" data-preset="blade">
-                  <span aria-hidden="true">▶</span> 도검 참격 3겹 테스트
-                </button>
-                <button type="button" class="mixer-preset-btn" data-preset="hammer">
-                  <span aria-hidden="true">▶</span> 중력 해머 3겹 테스트
-                </button>
-                <label class="mixer-pitch-toggle">
-                  <input type="checkbox" id="mixer-random-pitch" checked />
-                  <span>랜덤 피치 ±8%</span>
-                </label>
-              </div>
-
-              <div class="mixer-timeline" aria-label="3겹 레이어 발동 타이밍 표시기">
-                <div class="timeline-slot" id="slot-whoosh">
-                  <span class="slot-time mono">0ms · −6dB (0.50)</span>
-                  <strong class="slot-role">L1 · Whoosh (휘두름)</strong>
-                  <select class="mixer-select" id="select-whoosh" aria-label="Whoosh 레이어 음원 선택"></select>
-                </div>
-                <div class="timeline-slot" id="slot-snap">
-                  <span class="slot-time mono">+60ms · 0dB (1.00)</span>
-                  <strong class="slot-role">L2 · Snap / Slash (접촉 어택)</strong>
-                  <select class="mixer-select" id="select-snap" aria-label="Snap 레이어 음원 선택"></select>
-                </div>
-                <div class="timeline-slot" id="slot-thud">
-                  <span class="slot-time mono">+75ms · −2dB (0.79)</span>
-                  <strong class="slot-role">L3 · Thud / Heavy (저역 바디)</strong>
-                  <select class="mixer-select" id="select-thud" aria-label="Thud 레이어 음원 선택"></select>
-                </div>
-              </div>
-
-              <div class="mixer-footer">
-                <button type="button" class="mixer-custom-play-btn" id="btn-play-custom-mix">
-                  ▶ 선택 조합 3겹 동시 재생
-                </button>
-                <span class="mixer-readout mono" id="mixer-readout" aria-live="polite">
-                  프리셋 또는 조합을 눌러 WebAudio 3겹 레이어 타격감을 실시간으로 확인하세요.
-                </span>
-              </div>
+            <div class="section-head-actions">
+              <span class="sfx-license-pill mono" id="matrix-meta-pill">54종 · AAC 48kHz 스테레오 타격음</span>
             </div>
           </div>
 
-          <!-- 8 Category Filter Tabs + Now Playing Bar -->
-          <div class="audio-controls-bar">
-            <div class="filter-tabs" id="audio-filter-tabs" role="tablist" aria-label="오디오 카테고리 필터">
-              <button type="button" class="filter-tab is-active" data-audio-cat="all" role="tab" aria-selected="true">전체 (39)</button>
-              <button type="button" class="filter-tab" data-audio-cat="snap" role="tab" aria-selected="false">맨손 타격(Snap)</button>
-              <button type="button" class="filter-tab" data-audio-cat="slash" role="tab" aria-selected="false">검/무기 베기(Slash)</button>
-              <button type="button" class="filter-tab" data-audio-cat="thud" role="tab" aria-selected="false">둔기/강타(Thud)</button>
-              <button type="button" class="filter-tab" data-audio-cat="whoosh" role="tab" aria-selected="false">바람 휘두름(Whoosh)</button>
-              <button type="button" class="filter-tab" data-audio-cat="guard" role="tab" aria-selected="false">가드/패리</button>
-              <button type="button" class="filter-tab" data-audio-cat="reaction" role="tab" aria-selected="false">피격/다운</button>
-              <button type="button" class="filter-tab" data-audio-cat="bgm" role="tab" aria-selected="false">BGM</button>
-            </div>
+          <!-- Tier 1: 3 Body Archetype Selector Tabs -->
+          <div class="matrix-tier-label mono">STEP 1 · 체형 선택 (3체형 각 18종)</div>
+          <div class="matrix-body-tabs" id="matrix-body-tabs" role="tablist" aria-label="3체형 아키타입 선택">
+            <button
+              type="button"
+              class="body-tab-btn is-active"
+              data-body-id="body_agile"
+              role="tab"
+              aria-selected="true"
+            >
+              <span class="body-tab-top">
+                <strong class="body-tab-title">⚡ 날씬이</strong>
+                <span class="body-progress-chip mono" data-body-progress="body_agile">18종 · 소리 ON · 0/18</span>
+              </span>
+              <span class="body-tab-sub">Agile · 공중 콤보형</span>
+            </button>
+            <button
+              type="button"
+              class="body-tab-btn"
+              data-body-id="body_balanced"
+              role="tab"
+              aria-selected="false"
+            >
+              <span class="body-tab-top">
+                <strong class="body-tab-title">🥊 평범이</strong>
+                <span class="body-progress-chip mono" data-body-progress="body_balanced">18종 · 소리 ON · 0/18</span>
+              </span>
+              <span class="body-tab-sub">Balanced · 지상 바운드형</span>
+            </button>
+            <button
+              type="button"
+              class="body-tab-btn"
+              data-body-id="body_heavy"
+              role="tab"
+              aria-selected="false"
+            >
+              <span class="body-tab-top">
+                <strong class="body-tab-title">🛡️ 뚱띠</strong>
+                <span class="body-progress-chip mono" data-body-progress="body_heavy">18종 · 소리 ON · 0/18</span>
+              </span>
+              <span class="body-tab-sub">Heavy · 풀차지·장외 강타형</span>
+            </button>
+          </div>
 
-            <div class="audio-now-playing mono" id="audio-now-playing" role="status" aria-live="polite">
-              <span id="audio-now-text">대기 중 · 트랙 카드의 [▶ 재생]을 누르면 즉시 청음됩니다.</span>
-              <button type="button" class="audio-stop-all-btn" id="btn-audio-stop-all" hidden>■ 정지</button>
+          <!-- Tier 2: Weapon Selector Row + Audio Callout -->
+          <div class="matrix-weapon-bar">
+            <div class="matrix-weapon-tabs" id="matrix-weapon-tabs" role="tablist" aria-label="무기 선택">
+              <button type="button" class="filter-tab is-active" data-weapon-id="bare_fist" role="tab" aria-selected="true">맨손</button>
+              <button type="button" class="filter-tab" data-weapon-id="boxing_gloves" role="tab" aria-selected="false">복싱 글러브</button>
+              <button type="button" class="filter-tab" data-weapon-id="blade_sword" role="tab" aria-selected="false">한 자루의 검</button>
+              <button type="button" class="filter-tab" data-weapon-id="all" role="tab" aria-selected="false">전체 무기 (18)</button>
+            </div>
+            <div class="matrix-helper-callout" role="note">
+              🔊 카드를 클릭하면 48kHz 3겹 타격음(Whoosh+Snap+Thud)과 함께 처음부터 소리 ON으로 반복 재생됩니다.
             </div>
           </div>
 
-          <!-- 39-Track Audio Cards Grid -->
-          <div class="audio-wall-grid" id="audio-wall-grid" aria-label="39종 CC0 타격음 및 BGM 목록">
-            <p class="loading-placeholder mono">39종 CC0 오디오 카탈로그 로딩 중…</p>
+          <!-- Tier 3: Command Video Card Grid -->
+          <div class="matrix-grid" id="matrix-cards-grid" aria-label="체형별 무기별 커맨드 시사 카드">
+            <p class="loading-placeholder mono">54종 소리 ON 기술 시사 매트릭스 로딩 중…</p>
           </div>
         </div>
       </section>
 
-      <!-- BOARD 2: Motion Reel Gallery (3s Auto-Loop MP4) -->
-      <section class="studio-section" id="board-motion" aria-labelledby="heading-board-motion">
+      <!-- BOARD 02: Unified Motion Candidates (7) & VFX Comparison (4) -->
+      <section class="studio-section" id="board-candidates" aria-labelledby="heading-board-candidates">
         <div class="container">
           <div class="section-head">
             <div class="section-title-group">
               <span class="section-num mono">02</span>
-              <h2 class="section-heading" id="heading-board-motion">⚔ 모션 시사실 (Motion Reel Gallery · 3초 루프)</h2>
+              <h2 class="section-heading" id="heading-board-candidates">⚔ 후보 모션 · VFX 비교실 (선정 대기 🟡 · 🔊 타격음 싱크 완료)</h2>
             </div>
             <div class="section-head-actions">
-              <span class="ve-fig-meta mono">현행 v4 vs 외부 CC0 후보 7종</span>
-              <button type="button" class="compare-toggle-btn mono" id="btn-motion-play-toggle" aria-pressed="false">
-                전체 일시정지
+              <a class="ref-ext-link mono" href="https://burnt-fish.itch.io/anime-hit-impact-vfx-lite" target="_blank" rel="noopener">Burnt Fish Lite ↗</a>
+              <a class="ref-ext-link mono" href="https://obssidian-art.itch.io/five-original-3d-attacks-free-for-your-next-godot-game" target="_blank" rel="noopener">Obssidian Free ↗</a>
+              <button type="button" class="compare-toggle-btn mono" id="btn-candidates-play-toggle" aria-pressed="false">
+                ▶ 전체 무음 미리보기
               </button>
             </div>
+          </div>
+
+          <!-- 2A. 7 CC0 / Reference Motion Candidates -->
+          <div class="subboard-header">
+            <h3 class="subboard-title mono" id="heading-motion-sub">2A // 모션 시사실 — 현행 v4 vs 외부 CC0 후보 7종 (🔊 48kHz 타격음 싱크 포함)</h3>
+            <span class="ve-fig-meta mono">카테고리 필터 + 카드 클릭 시 소리 ON 재생</span>
           </div>
 
           <div class="filter-tabs" id="motion-filter-tabs" role="tablist" aria-label="모션 카테고리 필터">
@@ -255,24 +267,11 @@
           <div class="reel-cards-grid" id="motion-cards-grid" aria-label="모션 시사 카드 목록">
             <p class="loading-placeholder mono">모션 시사 덱 로딩 중…</p>
           </div>
-        </div>
-      </section>
 
-      <!-- BOARD 3: VFX Audition Deck (Same-Camera 3s Comparison) -->
-      <section class="studio-section" id="board-vfx" aria-labelledby="heading-board-vfx">
-        <div class="container">
-          <div class="section-head">
-            <div class="section-title-group">
-              <span class="section-num mono">03</span>
-              <h2 class="section-heading" id="heading-board-vfx">✨ VFX / 이펙트 비교실 (동일 카메라 3초 비교)</h2>
-            </div>
-            <div class="section-head-actions">
-              <a class="ref-ext-link mono" href="https://burnt-fish.itch.io/anime-hit-impact-vfx-lite" target="_blank" rel="noopener">Burnt Fish Lite ↗</a>
-              <a class="ref-ext-link mono" href="https://obssidian-art.itch.io/five-original-3d-attacks-free-for-your-next-godot-game" target="_blank" rel="noopener">Obssidian Free ↗</a>
-              <button type="button" class="compare-toggle-btn mono" id="btn-vfx-play-toggle" aria-pressed="false">
-                전체 일시정지
-              </button>
-            </div>
+          <!-- 2B. 4 VFX Comparison Clips -->
+          <div class="subboard-header is-spaced">
+            <h3 class="subboard-title mono" id="heading-vfx-sub">2B // VFX / 이펙트 비교실 — 동일 카메라 3초 비교 4종 (🔊 48kHz 타격음 싱크 포함)</h3>
+            <span class="ve-fig-meta mono">구형 Kenney PNG vs 현행 v4 셀 리본 vs 비네온 후보 A/B</span>
           </div>
 
           <div class="vfx-compare-grid" id="vfx-cards-grid" aria-label="VFX 4종 비교 카드">
@@ -281,36 +280,32 @@
         </div>
       </section>
 
-      <!-- BOARD 4: Live Combat 10s + New HUD 1080p + Character v4 Polish + Founders Notes -->
+      <!-- BOARD 03: Live Combat 10s (Sound-ON) + New HUD 1080p + Character v4 Polish + Founders Notes -->
       <section class="studio-section" id="board-polish" aria-labelledby="heading-board-polish">
         <div class="container">
           <div class="section-head">
             <div class="section-title-group">
-              <span class="section-num mono">04</span>
-              <h2 class="section-heading" id="heading-board-polish">🎨 실전투 녹화 · HUD · 캐릭터 디테일 검수실</h2>
+              <span class="section-num mono">03</span>
+              <h2 class="section-heading" id="heading-board-polish">🎨 10초 실전투(소리 ON) · 개편 HUD 1080p · 캐릭터 검수실</h2>
             </div>
-            <span class="ve-fig-meta mono">10s COMBAT · 1080p HUD · v4 LOOKDEV</span>
+            <span class="ve-fig-meta mono">10s SOUND-ON COMBAT · 1080p HUD · v4 LOOKDEV</span>
           </div>
 
-          <!-- 4A. Featured 10s Full Combat Clip -->
+          <!-- 3A. Featured 10s Full Combat Clip (Sound-ON Click Control) -->
           <div class="ve-figure featured-combat-card" id="featured-combat-wrap">
             <div class="ve-figure-bar">
-              <span class="ve-fig-id mono">4A // 10초 실전투 풀 콤보 녹화 클립 (v4_full_combat_10s.mp4)</span>
+              <span class="ve-fig-id mono">3A // 10초 실전투 풀 콤보 녹화 클립 (v4_full_combat_10s.mp4)</span>
               <div class="compare-bar-controls">
-                <button type="button" class="compare-toggle-btn mono" id="btn-combat10-loop" aria-pressed="true">
-                  자동 반복 음소거 ON
-                </button>
+                <span class="sound-status-badge mono" id="combat-10s-sound-badge">🔊 실전투 타격음 포함</span>
               </div>
             </div>
             <div class="featured-combat-stage">
-              <div class="media-shell is-16x9">
+              <div class="media-shell is-16x9 sound-video-stage" id="combat-10s-stage">
                 <video
                   id="combat-10s-video"
                   class="featured-video"
-                  autoplay
                   loop
                   muted
-                  controls
                   playsinline
                   preload="metadata"
                   poster="../../assets/clips/v4_hero_gameplay_3s.jpg"
@@ -318,6 +313,11 @@
                 >
                   <source src="../../assets/clips/v4_full_combat_10s.mp4" type="video/mp4" />
                 </video>
+                <span class="video-hover-hint mono" aria-hidden="true">클릭 → 타격음 ON 🔊</span>
+                <div class="video-overlay-controls">
+                  <button type="button" class="video-sound-cta" id="btn-combat10-sound">▶ 소리 켜고 재생</button>
+                  <button type="button" class="video-mute-cta" id="btn-combat10-mute" hidden>🔇 음소거</button>
+                </div>
                 <div class="video-fallback-overlay" id="combat-10s-fallback" hidden>
                   <span class="mono">CLIP SYNC PENDING</span>
                   <strong>v4_full_combat_10s.mp4 녹화 클립 동기화 대기 중</strong>
@@ -326,18 +326,18 @@
               </div>
               <div class="featured-combat-footer" id="combat-10s-pick-slot">
                 <div class="featured-combat-meta">
-                  <strong>HeroCraft v4 10초 실전투 풀 콤보 · Vulkan Forward+ 60fps</strong>
-                  <span class="mono">지상 3타 → 런처 → 공중 추격 → 부위별 피격 · 낙법 실전 리듬 검수</span>
+                  <strong>HeroCraft v4 10초 실전투 풀 콤보 · Vulkan Forward+ 60fps · 🔊 48kHz 타격음 싱크 포함</strong>
+                  <span class="mono">지상 3타 → 런처 → 공중 추격 → 부위별 피격 · 낙법 실전 리듬 &amp; 3겹 타격음 검수</span>
                 </div>
                 <div class="pick-widget-host" data-pick-host="v4_full_combat_10s"></div>
               </div>
             </div>
           </div>
 
-          <!-- 4B. New HUD 1080p Stills (Side-by-Side) + Pass Checklist -->
+          <!-- 3B. New HUD 1080p Stills (Side-by-Side) + Pass Checklist -->
           <div class="ve-figure hud-check-card">
             <div class="ve-figure-bar">
-              <span class="ve-fig-id mono">4B // 신규 개편 HUD 1080p 실렌더 스틸 2장</span>
+              <span class="ve-fig-id mono">3B // 신규 개편 HUD 1080p 실렌더 스틸 2장</span>
               <div class="hud-checklist-strip" aria-label="HUD 검수 통과 항목">
                 <span class="check-pass-pill">✓ "날" 1글자 박스 0건</span>
                 <span class="check-pass-pill">✓ 3D 초상화 좌우 대칭</span>
@@ -404,10 +404,10 @@
             </div>
           </div>
 
-          <!-- 4C. Character v4 & X-Ray Stills Gallery -->
+          <!-- 3C. Character v4 & X-Ray Stills Gallery -->
           <div class="ve-figure char-gallery-card">
             <div class="ve-figure-bar">
-              <span class="ve-fig-id mono">4C // 캐릭터 v4 · 3D 락온 X-Ray · 마이페이지 스틸 갤러리</span>
+              <span class="ve-fig-id mono">3C // 캐릭터 v4 · 3D 락온 X-Ray · 마이페이지 스틸 갤러리</span>
               <span class="ve-fig-meta mono">클릭 시 원본 해상도 확대</span>
             </div>
             <div class="char-stills-grid">
@@ -465,10 +465,10 @@
             </div>
           </div>
 
-          <!-- 4D. Co-Founders Equal Defect / Comment Recorder -->
+          <!-- 3D. Co-Founders Equal Defect / Comment Recorder -->
           <div class="ve-figure comment-box-card" id="founders-comment-box">
             <div class="ve-figure-bar">
-              <span class="ve-fig-id mono">4D // 공동창업자 결함 · 코멘트 기록함 (임정혁 · 우정원 동등 기록)</span>
+              <span class="ve-fig-id mono">3D // 공동창업자 결함 · 코멘트 기록함 (임정혁 · 우정원 동등 기록)</span>
               <span class="ve-fig-meta mono" id="comment-sync-meta">로컬 자동 저장 · 복사 및 브릿지 전송 지원</span>
             </div>
             <div class="comment-box-body">
@@ -479,7 +479,8 @@
                     <button type="button" class="chip-btn" data-comment-founder="jungwon">우정원 · 공동창업자</button>
                   </div>
                   <div class="chip-row" id="comment-topic-chips" role="group" aria-label="코멘트 대상 영역">
-                    <button type="button" class="chip-btn is-selected" data-topic="오디오·타격음">오디오·타격음</button>
+                    <button type="button" class="chip-btn is-selected" data-topic="기술 매트릭스">기술 매트릭스</button>
+                    <button type="button" class="chip-btn" data-topic="오디오·타격음">오디오·타격음</button>
                     <button type="button" class="chip-btn" data-topic="모션·피격">모션·피격</button>
                     <button type="button" class="chip-btn" data-topic="VFX">VFX</button>
                     <button type="button" class="chip-btn" data-topic="HUD·캐릭터">HUD·캐릭터</button>
@@ -512,12 +513,12 @@
         </div>
       </section>
 
-      <!-- BOARD 5: Reels / Shorts Screening Room (Remotion v2 9:16) -->
+      <!-- BOARD 04: Reels / Shorts Screening Room (Remotion v2 9:16) -->
       <section class="studio-section" id="board-reels" aria-labelledby="heading-board-reels">
         <div class="container">
           <div class="section-head">
             <div class="section-title-group">
-              <span class="section-num mono">05</span>
+              <span class="section-num mono">04</span>
               <h2 class="section-heading" id="heading-board-reels">🎬 릴스 · 쇼츠 시사실 (Remotion v2 9:16)</h2>
             </div>
             <span class="reel-safety-pill mono">auto_upload=false · 공동창업자 폰 텔레그램 시사 전용</span>
@@ -592,6 +593,108 @@
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- BOARD 05: Collapsible 39-Track Individual Audio Library + WebAudio 3-Layer Mixer (Collapsed by Default) -->
+      <section class="studio-section" id="board-audio" aria-labelledby="heading-board-audio">
+        <div class="container">
+          <details class="audio-library-accordion" id="audio-library-details">
+            <summary class="audio-accordion-summary">
+              <div class="audio-summary-left">
+                <span class="section-num mono">05</span>
+                <h2 class="section-heading audio-summary-heading" id="heading-board-audio">
+                  🔊 개별 원음 라이브러리 39종 &amp; 3겹 실시간 믹서 열기 (CC0 실녹음 35종 + BGM 4종)
+                </h2>
+              </div>
+              <div class="audio-summary-right">
+                <span class="sfx-license-pill mono" id="audio-wall-meta">CC0 1.0 실녹음 35종 + 아레나 BGM 4종</span>
+                <span class="audio-accordion-chevron mono" aria-hidden="true">
+                  <span class="chevron-open-label">열기 ▾</span>
+                  <span class="chevron-close-label">접기 ▴</span>
+                </span>
+              </div>
+            </summary>
+
+            <div class="audio-accordion-body">
+              <!-- 3-Layer Real-Time Hit Mix Tester -->
+              <div class="ve-figure mixer-panel" role="region" aria-labelledby="heading-mixer">
+                <div class="ve-figure-bar mixer-bar-dark">
+                  <span class="ve-fig-id mono" id="heading-mixer">WEBAUDIO 3-LAYER HIT MIXER // Whoosh 0ms (−6dB) + Snap +60ms (0dB) + Thud +75ms (−2dB)</span>
+                  <span class="mixer-engine-pill mono" id="mixer-status-pill">AudioContext 대기</span>
+                </div>
+
+                <div class="mixer-body">
+                  <div class="mixer-presets-row" role="group" aria-label="3겹 타격음 즉시 테스트 프리셋">
+                    <button type="button" class="mixer-preset-btn is-primary" data-preset="unarmed">
+                      <span aria-hidden="true">▶</span> 맨손 3겹 타격 테스트
+                    </button>
+                    <button type="button" class="mixer-preset-btn" data-preset="blade">
+                      <span aria-hidden="true">▶</span> 도검 참격 3겹 테스트
+                    </button>
+                    <button type="button" class="mixer-preset-btn" data-preset="hammer">
+                      <span aria-hidden="true">▶</span> 중력 해머 3겹 테스트
+                    </button>
+                    <label class="mixer-pitch-toggle">
+                      <input type="checkbox" id="mixer-random-pitch" checked />
+                      <span>랜덤 피치 ±8%</span>
+                    </label>
+                  </div>
+
+                  <div class="mixer-timeline" aria-label="3겹 레이어 발동 타이밍 표시기">
+                    <div class="timeline-slot" id="slot-whoosh">
+                      <span class="slot-time mono">0ms · −6dB (0.50)</span>
+                      <strong class="slot-role">L1 · Whoosh (휘두름)</strong>
+                      <select class="mixer-select" id="select-whoosh" aria-label="Whoosh 레이어 음원 선택"></select>
+                    </div>
+                    <div class="timeline-slot" id="slot-snap">
+                      <span class="slot-time mono">+60ms · 0dB (1.00)</span>
+                      <strong class="slot-role">L2 · Snap / Slash (접촉 어택)</strong>
+                      <select class="mixer-select" id="select-snap" aria-label="Snap 레이어 음원 선택"></select>
+                    </div>
+                    <div class="timeline-slot" id="slot-thud">
+                      <span class="slot-time mono">+75ms · −2dB (0.79)</span>
+                      <strong class="slot-role">L3 · Thud / Heavy (저역 바디)</strong>
+                      <select class="mixer-select" id="select-thud" aria-label="Thud 레이어 음원 선택"></select>
+                    </div>
+                  </div>
+
+                  <div class="mixer-footer">
+                    <button type="button" class="mixer-custom-play-btn" id="btn-play-custom-mix">
+                      ▶ 선택 조합 3겹 동시 재생
+                    </button>
+                    <span class="mixer-readout mono" id="mixer-readout" aria-live="polite">
+                      프리셋 또는 조합을 눌러 WebAudio 3겹 레이어 타격감을 실시간으로 확인하세요.
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 8 Category Filter Tabs + Now Playing Bar -->
+              <div class="audio-controls-bar">
+                <div class="filter-tabs" id="audio-filter-tabs" role="tablist" aria-label="오디오 카테고리 필터">
+                  <button type="button" class="filter-tab is-active" data-audio-cat="all" role="tab" aria-selected="true">전체 (39)</button>
+                  <button type="button" class="filter-tab" data-audio-cat="snap" role="tab" aria-selected="false">맨손 타격(Snap)</button>
+                  <button type="button" class="filter-tab" data-audio-cat="slash" role="tab" aria-selected="false">검/무기 베기(Slash)</button>
+                  <button type="button" class="filter-tab" data-audio-cat="thud" role="tab" aria-selected="false">둔기/강타(Thud)</button>
+                  <button type="button" class="filter-tab" data-audio-cat="whoosh" role="tab" aria-selected="false">바람 휘두름(Whoosh)</button>
+                  <button type="button" class="filter-tab" data-audio-cat="guard" role="tab" aria-selected="false">가드/패리</button>
+                  <button type="button" class="filter-tab" data-audio-cat="reaction" role="tab" aria-selected="false">피격/다운</button>
+                  <button type="button" class="filter-tab" data-audio-cat="bgm" role="tab" aria-selected="false">BGM</button>
+                </div>
+
+                <div class="audio-now-playing mono" id="audio-now-playing" role="status" aria-live="polite">
+                  <span id="audio-now-text">대기 중 · 트랙 카드의 [▶ 재생]을 누르면 즉시 청음됩니다.</span>
+                  <button type="button" class="audio-stop-all-btn" id="btn-audio-stop-all" hidden>■ 정지</button>
+                </div>
+              </div>
+
+              <!-- 39-Track Audio Cards Grid -->
+              <div class="audio-wall-grid" id="audio-wall-grid" aria-label="39종 CC0 타격음 및 BGM 목록">
+                <p class="loading-placeholder mono">39종 CC0 오디오 카탈로그 로딩 중…</p>
+              </div>
+            </div>
+          </details>
         </div>
       </section>
     </main>

@@ -185,6 +185,32 @@ static var _pool: Array[AudioStreamPlayer] = []
 static var _pool_idx: int = 0
 static var _last_play_ms: Dictionary = {}
 static var _light_alt_toggle: bool = false
+static var _capture_active: bool = false
+static var _capture_clock_ms: float = 0.0
+static var _capture_events: Array[Dictionary] = []
+
+static func begin_event_capture() -> void:
+	_capture_active = true
+	_capture_clock_ms = 0.0
+	_capture_events.clear()
+	_last_play_ms.clear()
+
+static func advance_capture_clock_ms(dt_ms: float) -> void:
+	if _capture_active:
+		_capture_clock_ms += dt_ms
+
+static func end_event_capture() -> Array[Dictionary]:
+	var out: Array[Dictionary] = _capture_events.duplicate(true)
+	_capture_active = false
+	_capture_clock_ms = 0.0
+	_capture_events.clear()
+	_last_play_ms.clear()
+	return out
+
+static func _now_msec() -> int:
+	if _capture_active:
+		return int(round(_capture_clock_ms))
+	return Time.get_ticks_msec()
 
 static func set_master_volume_linear(vol: float) -> void:
 	var clamped := clampf(vol, 0.0, 1.0)
@@ -311,6 +337,7 @@ static func _load_external_ogg_path(res_path: String) -> AudioStream:
 		if FileAccess.file_exists(abs_path):
 			stream = AudioStreamOggVorbis.load_from_file(abs_path)
 	if stream != null:
+		stream.set_meta(&"_sfx_res_path", res_path)
 		if stream is AudioStreamOggVorbis:
 			(stream as AudioStreamOggVorbis).loop = false
 		elif stream is AudioStreamWAV:
@@ -327,6 +354,15 @@ static func _play_stream_direct(parent: Node, stream: AudioStream, volume_db: fl
 		return
 	if parent == null or not is_instance_valid(parent):
 		return
+	var eff_vol := clampf(volume_db + master_volume_db_offset, -80.0, 6.0)
+	var eff_pitch := clampf(pitch_scale, 0.5, 2.0)
+	if _capture_active:
+		_capture_events.append({
+			"ms": int(round(_capture_clock_ms)),
+			"res_path": String(stream.get_meta(&"_sfx_res_path", stream.resource_path)),
+			"volume_db": eff_vol,
+			"pitch_scale": eff_pitch,
+		})
 	if DisplayServer.get_name() == "headless":
 		return
 	var tree := parent.get_tree()
@@ -341,18 +377,18 @@ static func _play_stream_direct(parent: Node, stream: AudioStream, volume_db: fl
 		host_root.add_child(player)
 		_pool[idx] = player
 	player.stream = stream
-	player.volume_db = clampf(volume_db + master_volume_db_offset, -80.0, 6.0)
-	player.pitch_scale = clampf(pitch_scale, 0.5, 2.0)
+	player.volume_db = eff_vol
+	player.pitch_scale = eff_pitch
 	player.play()
 
 static func play_whoosh(parent: Node, material: String = "flesh_punch", is_heavy: bool = false, combo_step: int = 0) -> void:
 	if muted or master_volume_db_offset <= -59.5:
 		return
-	if parent == null or not is_instance_valid(parent) or DisplayServer.get_name() == "headless":
+	if parent == null or not is_instance_valid(parent) or (not _capture_active and DisplayServer.get_name() == "headless"):
 		return
 	var mat := _resolve_material_key(material)
 	var debounce_key := "mat_whoosh:%s" % mat
-	var now_ms := Time.get_ticks_msec()
+	var now_ms := _now_msec()
 	if _last_play_ms.has(debounce_key) and (now_ms - int(_last_play_ms[debounce_key])) < MATERIAL_DEBOUNCE_MS:
 		return
 	_last_play_ms[debounce_key] = now_ms
@@ -373,7 +409,7 @@ static func play_whoosh(parent: Node, material: String = "flesh_punch", is_heavy
 static func play_material_hit(parent: Node, material: String = "flesh_punch", tier: String = "light", combo_step: int = 0) -> void:
 	if muted or master_volume_db_offset <= -59.5:
 		return
-	if parent == null or not is_instance_valid(parent) or DisplayServer.get_name() == "headless":
+	if parent == null or not is_instance_valid(parent) or (not _capture_active and DisplayServer.get_name() == "headless"):
 		return
 	var mat := _resolve_material_key(material)
 	var tier_norm := tier.strip_edges().to_lower()
@@ -382,7 +418,7 @@ static func play_material_hit(parent: Node, material: String = "flesh_punch", ti
 	var slot := "hit_heavy" if is_heavy_tier else "hit_light"
 
 	var debounce_key := "mat_hit:%s:%s" % [mat, slot]
-	var now_ms := Time.get_ticks_msec()
+	var now_ms := _now_msec()
 	if _last_play_ms.has(debounce_key) and (now_ms - int(_last_play_ms[debounce_key])) < MATERIAL_DEBOUNCE_MS:
 		return
 	_last_play_ms[debounce_key] = now_ms
@@ -422,12 +458,12 @@ static func play_material_hit(parent: Node, material: String = "flesh_punch", ti
 static func play_material_guard(parent: Node, material: String = "flesh_punch", is_break: bool = false) -> void:
 	if muted or master_volume_db_offset <= -59.5:
 		return
-	if parent == null or not is_instance_valid(parent) or DisplayServer.get_name() == "headless":
+	if parent == null or not is_instance_valid(parent) or (not _capture_active and DisplayServer.get_name() == "headless"):
 		return
 	var mat := _resolve_material_key(material)
 	var slot := "guard_break" if is_break else "guard"
 	var debounce_key := "mat_guard:%s" % slot
-	var now_ms := Time.get_ticks_msec()
+	var now_ms := _now_msec()
 	if _last_play_ms.has(debounce_key) and (now_ms - int(_last_play_ms[debounce_key])) < MATERIAL_DEBOUNCE_MS:
 		return
 	_last_play_ms[debounce_key] = now_ms
@@ -455,11 +491,11 @@ static func play_material_guard(parent: Node, material: String = "flesh_punch", 
 static func play_material_special(parent: Node, material: String = "flesh_punch", is_ultimate: bool = false, combo_step: int = 0) -> void:
 	if muted or master_volume_db_offset <= -59.5:
 		return
-	if parent == null or not is_instance_valid(parent) or DisplayServer.get_name() == "headless":
+	if parent == null or not is_instance_valid(parent) or (not _capture_active and DisplayServer.get_name() == "headless"):
 		return
 	var mat := _resolve_material_key(material)
 	var debounce_key := "mat_special:%s" % ("ult" if is_ultimate else "sp")
-	var now_ms := Time.get_ticks_msec()
+	var now_ms := _now_msec()
 	if _last_play_ms.has(debounce_key) and (now_ms - int(_last_play_ms[debounce_key])) < DEBOUNCE_MS:
 		return
 	_last_play_ms[debounce_key] = now_ms
@@ -494,9 +530,9 @@ static func play(parent: Node, sfx_name: String, volume_db: float = -8.0, pitch_
 		return
 	if parent == null or not is_instance_valid(parent):
 		return
-	if DisplayServer.get_name() == "headless":
+	if not _capture_active and DisplayServer.get_name() == "headless":
 		return
-	var now_ms := Time.get_ticks_msec()
+	var now_ms := _now_msec()
 	if _last_play_ms.has(sfx_name) and (now_ms - int(_last_play_ms[sfx_name])) < DEBOUNCE_MS:
 		return
 	_last_play_ms[sfx_name] = now_ms
@@ -535,6 +571,7 @@ static func _get_external_stream(sfx_name: String) -> AudioStream:
 			if FileAccess.file_exists(abs_path):
 				stream = AudioStreamOggVorbis.load_from_file(abs_path)
 		if stream != null:
+			stream.set_meta(&"_sfx_res_path", path)
 			if stream is AudioStreamOggVorbis:
 				(stream as AudioStreamOggVorbis).loop = false
 			elif stream is AudioStreamWAV:
