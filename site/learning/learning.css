@@ -2785,3 +2785,156 @@ body {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* ---------- Flagship Ch.0 Review Paper & LLM Wiki Spotlight ---------- */
+.ch0-spotlight-band {
+  background: var(--paper);
+  padding: 22px 0 8px;
+}
+
+.ch0-spotlight-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.9fr);
+  gap: 24px;
+  background: var(--obsidian);
+  color: var(--obsidian-text);
+  border: 2px solid var(--ink);
+  border-left: 5px solid var(--vermilion);
+  border-radius: var(--radius-sm);
+  padding: 24px 26px;
+  align-items: center;
+}
+
+.ch0-kicker-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 11.5px;
+  color: var(--obsidian-muted);
+  margin-bottom: 10px;
+}
+
+.ch0-badge-vermilion {
+  display: inline-block;
+  padding: 2px 8px;
+  background: var(--vermilion);
+  color: #FFFFFF;
+  font-weight: 700;
+  border-radius: var(--radius-xs);
+}
+
+.ch0-spotlight-title {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2.3vw, 27px);
+  font-weight: 700;
+  line-height: 1.26;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.ch0-spotlight-desc {
+  margin: 0 0 16px;
+  font-size: 14.5px;
+  line-height: 1.62;
+  color: var(--obsidian-text);
+  opacity: 0.9;
+}
+
+.ch0-spotlight-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ch0-btn-primary,
+.ch0-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 13.5px;
+  font-weight: 700;
+  border-radius: var(--radius-xs);
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.ch0-btn-primary {
+  background: var(--vermilion);
+  border: 1.5px solid var(--vermilion);
+  color: #FFFFFF;
+}
+
+.ch0-btn-primary:hover {
+  background: var(--vermilion-hover);
+  border-color: var(--vermilion-hover);
+}
+
+.ch0-btn-secondary {
+  background: var(--obsidian-panel);
+  border: 1.5px solid var(--obsidian-border);
+  color: var(--obsidian-text);
+}
+
+.ch0-btn-secondary:hover {
+  border-color: var(--obsidian-text);
+  color: #FFFFFF;
+}
+
+.ch0-btn-primary:focus-visible,
+.ch0-btn-secondary:focus-visible {
+  outline: 2px solid var(--vermilion);
+  outline-offset: 2px;
+}
+
+.ch0-spotlight-metrics {
+  margin: 0;
+  padding: 16px 18px;
+  background: var(--obsidian-panel);
+  border: 1px solid var(--obsidian-border);
+  border-radius: var(--radius-sm);
+  display: grid;
+  gap: 12px;
+}
+
+.ch0-spotlight-metrics > div {
+  padding-top: 10px;
+  border-top: 1px solid var(--obsidian-border);
+}
+
+.ch0-spotlight-metrics > div:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+
+.ch0-spotlight-metrics dt {
+  font-size: 11px;
+  color: var(--obsidian-muted);
+  margin-bottom: 3px;
+}
+
+.ch0-spotlight-metrics dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.ch0-spotlight-metrics dd.is-vermilion {
+  color: #FF6B61;
+}
+
+.ch0-spotlight-metrics dd.is-emerald {
+  color: #4ADE80;
+}
+
+@media (max-width: 860px) {
+  .ch0-spotlight-card {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px 18px;
+  }
+}

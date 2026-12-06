@@ -1,0 +1,579 @@
+/* ==========================================================================
+   BioForge Live Development Command Boards Controller
+   - Board 1 (#git-live): Live GitHub API (branches / commits / releases) + git_snapshot.json fallback
+   - Board 2 (#roadmap): HeroCraft Master Milestones & Decision Process Timeline (roadmap.json)
+   - Board 3 (#office): Fact-Based 4+1 Track Activity + Token Ledger + Local Bridge Live Probe
+   ========================================================================== */
+
+(() => {
+  'use strict';
+
+  const GITHUB_API = 'https://api.github.com/repos/emped-team/emped';
+  const CACHE_KEY = 'bioforge_github_live_cache_v1';
+  const CACHE_TTL_MS = 60 * 1000;
+
+  let gitData = null;
+  let activityData = null;
+  let roadmapData = null;
+  let activeBranchFilter = 'all';
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function relTimeKo(iso) {
+    if (!iso) return '-';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return String(iso);
+    const diffMin = Math.floor((Date.now() - d.getTime()) / 60000);
+    if (diffMin < 1) return '방금 전';
+    if (diffMin < 60) return `${diffMin}분 전`;
+    const diffHr = Math.floor(diffMin / 60);
+    if (diffHr < 24) return `${diffHr}시간 전`;
+    const diffDay = Math.floor(diffHr / 24);
+    if (diffDay < 30) return `${diffDay}일 전`;
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function formatKstShort(iso) {
+    if (!iso) return '-';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return String(iso);
+    const kst = new Date(d.getTime() + 9 * 60 * 60 * 1000);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${kst.getUTCMonth() + 1}/${kst.getUTCDate()} ${pad(kst.getUTCHours())}:${pad(kst.getUTCMinutes())}`;
+  }
+
+  async function fetchJsonSafe(url) {
+    if (window.location.protocol === 'file:') return null;
+    try {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function inferGroup(branchName) {
+    const n = String(branchName || '');
+    if (n === 'main') return 'main';
+    if (n.startsWith('jungwon/')) return 'jungwon';
+    if (n.startsWith('antigravity/')) return 'antigravity';
+    if (n.startsWith('claude/')) return 'claude';
+    return 'other';
+  }
+
+  function inferRole(branchName) {
+    const n = String(branchName || '');
+    if (n === 'main') return '배포 기준 (Stable Main)';
+    if (n.startsWith('antigravity/')) return '총괄 v2 작업 브랜치';
+    if (n.startsWith('claude/')) return 'v1.1 릴리즈 기준선';
+    if (n.includes('strinova')) return '공동창업자 정원 · 스트리노바 8캐릭터 테스트';
+    if (n.includes('motion-v4')) return '공동창업자 정원 · 셀 룩뎁·필살기 v4';
+    if (n.includes('female-cartoon')) return '공동창업자 정원 · 카툰 가발 10종 v4';
+    if (n.startsWith('jungwon/')) return '공동창업자 정원 브랜치';
+    return '기능 브랜치';
+  }
+
+  /* ---------- Board 1: Live GitHub API + Static Snapshot Fallback ---------- */
+  async function hydrateFromGitHub(snapshot, forceRefresh = false) {
+    const base = snapshot
+      ? JSON.parse(JSON.stringify(snapshot))
+      : { repo: 'emped-team/emped', repo_url: 'https://github.com/emped-team/emped', branches: [], recent_commits: [], releases: [] };
+
+    if (!forceRefresh) {
+      try {
+        const raw = window.sessionStorage.getItem(CACHE_KEY);
+        if (raw) {
+          const cached = JSON.parse(raw);
+          if (cached && Date.now() - cached.ts < CACHE_TTL_MS && cached.data) {
+            return { data: cached.data, source: 'live-cache' };
+          }
+        }
+      } catch (_) {}
+    }
+
+    try {
+      const headers = { Accept: 'application/vnd.github+json' };
+      const [brRes, relRes, comRes] = await Promise.all([
+        fetch(`${GITHUB_API}/branches?per_page=30`, { headers }),
+        fetch(`${GITHUB_API}/releases?per_page=5`, { headers }),
+        fetch(`${GITHUB_API}/commits?per_page=10`, { headers }),
+      ]);
+      if (!brRes.ok) throw new Error(`GitHub branches HTTP ${brRes.status}`);
+
+      const remoteBranches = await brRes.json();
+      const remoteReleases = relRes.ok ? await relRes.json() : [];
+      const remoteCommits = comRes.ok ? await comRes.json() : [];
+
+      const byName = new Map();
+      (base.branches || []).forEach((b) => {
+        byName.set(b.name, Object.assign({}, b, { is_local_only: true }));
+      });
+
+      const priorityNames = new Set([
+        'main',
+        'claude/2026-12-04-takeover',
+        'antigravity/2026-12-06-resume',
+        'jungwon/test-unified-strinova-rebuild',
+        'jungwon/cartoon-cel-specials-motion-v4',
+        'jungwon/female-cartoon-v3',
+      ]);
+
+      const selectedRemote = (Array.isArray(remoteBranches) ? remoteBranches : [])
+        .filter((b) => {
+          const n = b && b.name ? String(b.name) : '';
+          if (!n || n.startsWith('archive/') || n.startsWith('backup/')) return false;
+          return priorityNames.has(n) || n.startsWith('jungwon/') || n.startsWith('antigravity/') || n.startsWith('claude/');
+        })
+        .slice(0, 8);
+
+      // Fetch latest commit metadata for selected remote branches (max 6 extra requests, cached 60s)
+      const commitFetches = await Promise.all(
+        selectedRemote.map(async (b) => {
+          const sha = b.commit && b.commit.sha ? b.commit.sha : '';
+          const existing = byName.get(b.name);
+          if (existing && existing.full_sha === sha) {
+            return Object.assign({}, existing, { is_local_only: false, is_live_github: true });
+          }
+          try {
+            const cr = await fetch(`${GITHUB_API}/commits/${sha}`, { headers });
+            if (cr.ok) {
+              const cj = await cr.json();
+              const msg = String((cj.commit && cj.commit.message) || '').split('\n')[0];
+              return {
+                name: b.name,
+                role: (existing && existing.role) || inferRole(b.name),
+                owner_group: inferGroup(b.name),
+                sha: sha.slice(0, 7),
+                full_sha: sha,
+                date: (cj.commit && cj.commit.committer && cj.commit.committer.date) || '',
+                author: (cj.commit && cj.commit.author && cj.commit.author.name) || 'team',
+                subject: msg,
+                ahead_of_main: existing ? existing.ahead_of_main : null,
+                behind_main: existing ? existing.behind_main : null,
+                url: `https://github.com/emped-team/emped/tree/${encodeURIComponent(b.name)}`,
+                is_local_only: false,
+                is_live_github: true,
+              };
+            }
+          } catch (_) {}
+          return {
+            name: b.name,
+            role: (existing && existing.role) || inferRole(b.name),
+            owner_group: inferGroup(b.name),
+            sha: sha.slice(0, 7),
+            full_sha: sha,
+            date: existing ? existing.date : '',
+            author: existing ? existing.author : '-',
+            subject: existing ? existing.subject : 'GitHub 원격 브랜치',
+            ahead_of_main: existing ? existing.ahead_of_main : null,
+            behind_main: existing ? existing.behind_main : null,
+            url: `https://github.com/emped-team/emped/tree/${encodeURIComponent(b.name)}`,
+            is_local_only: false,
+            is_live_github: true,
+          };
+        })
+      );
+
+      commitFetches.forEach((b) => byName.set(b.name, b));
+      base.branches = Array.from(byName.values()).sort((a, b) => {
+        if (a.name === 'main') return -1;
+        if (b.name === 'main') return 1;
+        return String(b.date || '').localeCompare(String(a.date || ''));
+      });
+
+      if (Array.isArray(remoteReleases) && remoteReleases.length) {
+        const cleanRels = remoteReleases
+          .filter((r) => r && !String(r.tag_name || '').toLowerCase().includes('paoke'))
+          .slice(0, 3)
+          .map((r, idx) => {
+            const assets = Array.isArray(r.assets) ? r.assets : [];
+            const zip = assets.find((a) => String(a.name || '').endsWith('.zip')) || assets[0] || null;
+            return {
+              tag_name: r.tag_name || '',
+              name: r.name || r.tag_name || '',
+              published_at: r.published_at || '',
+              html_url: r.html_url || '',
+              asset_name: zip ? zip.name : '',
+              asset_size_mb: zip ? Number((zip.size / (1024 * 1024)).toFixed(1)) : 0,
+              download_url: zip ? zip.browser_download_url : r.html_url || '',
+              is_latest: idx === 0,
+            };
+          });
+        if (cleanRels.length) base.releases = cleanRels;
+      }
+
+      if (Array.isArray(remoteCommits) && remoteCommits.length) {
+        const remoteList = remoteCommits.slice(0, 8).map((c) => ({
+          sha: String(c.sha || '').slice(0, 7),
+          date: (c.commit && c.commit.committer && c.commit.committer.date) || '',
+          author: (c.commit && c.commit.author && c.commit.author.name) || 'team',
+          subject: String((c.commit && c.commit.message) || '').split('\n')[0],
+          url: c.html_url || `https://github.com/emped-team/emped/commit/${c.sha}`,
+          branch_hint: 'main (remote)',
+        }));
+        // Keep local latest unpushed commits at top if they differ from remote main
+        const seen = new Set();
+        const merged = [];
+        (base.recent_commits || []).slice(0, 5).forEach((c) => {
+          if (!seen.has(c.sha)) {
+            seen.add(c.sha);
+            merged.push(Object.assign({}, c, { branch_hint: base.current_local_branch || 'resume' }));
+          }
+        });
+        remoteList.forEach((c) => {
+          if (!seen.has(c.sha)) {
+            seen.add(c.sha);
+            merged.push(c);
+          }
+        });
+        base.recent_commits = merged.slice(0, 10);
+      }
+
+      base.live_synced_at = new Date().toISOString();
+      try {
+        window.sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: base }));
+      } catch (_) {}
+      return { data: base, source: 'live-api' };
+    } catch (_) {
+      return { data: base, source: 'snapshot' };
+    }
+  }
+
+  function renderGitBoard(data, source) {
+    const pill = document.getElementById('git-source-pill');
+    const relHost = document.getElementById('git-releases-strip');
+    const brBody = document.getElementById('git-branches-body');
+    const comList = document.getElementById('git-commits-list');
+    const brCount = document.getElementById('git-branch-count');
+    if (!data) return;
+
+    if (pill) {
+      const isLive = source === 'live-api' || source === 'live-cache';
+      pill.className = `source-pill mono ${isLive ? 'is-live' : 'is-snapshot'}`;
+      pill.innerHTML = `<span class="source-dot" aria-hidden="true"></span>${
+        isLive ? 'LIVE GITHUB API' : 'STATIC GIT SNAPSHOT'
+      } · ${esc(formatKstShort(data.live_synced_at || data.generated_at))} KST`;
+    }
+
+    if (relHost) {
+      const rels = Array.isArray(data.releases) ? data.releases.slice(0, 3) : [];
+      relHost.innerHTML = rels
+        .map(
+          (r) => `
+          <article class="release-card${r.is_latest ? ' is-latest' : ''}">
+            <div>
+              <div class="release-top mono">
+                <span class="rel-tag">${r.is_latest ? 'LATEST · ' : ''}${esc(r.tag_name)}</span>
+                <span>${esc(relTimeKo(r.published_at))}</span>
+              </div>
+              <h3 class="release-title" style="margin-top:8px;">${esc(r.name || r.tag_name)}</h3>
+              <p class="release-meta mono" style="margin:4px 0 0;">
+                ${r.asset_name ? `${esc(r.asset_name)} (${esc(r.asset_size_mb)} MB)` : 'GitHub Release'}
+              </p>
+            </div>
+            <div class="release-actions">
+              ${
+                r.download_url
+                  ? `<a class="rel-link-btn is-primary mono" href="${esc(r.download_url)}" target="_blank" rel="noopener">PC .zip 다운로드 ↓</a>`
+                  : ''
+              }
+              <a class="rel-link-btn is-ghost mono" href="${esc(r.html_url)}" target="_blank" rel="noopener">릴리즈 노트 ↗</a>
+            </div>
+          </article>`
+        )
+        .join('');
+    }
+
+    if (brBody) {
+      const branches = (data.branches || []).filter(
+        (b) => activeBranchFilter === 'all' || b.owner_group === activeBranchFilter
+      );
+      if (brCount) brCount.textContent = `${branches.length} / ${(data.branches || []).length} BRANCHES`;
+      brBody.innerHTML = branches
+        .map((b) => {
+          let deltaHtml = '<span class="delta-pill is-base mono">BASE</span>';
+          if (b.name !== 'main') {
+            if (b.is_local_only && !b.is_live_github) {
+              deltaHtml = `<span class="delta-pill is-local mono">LOCAL +${b.ahead_of_main ?? '?'} (미푸시)</span>`;
+            } else if (b.owner_group === 'jungwon') {
+              deltaHtml = `<span class="delta-pill is-jungwon mono">정원 +${b.ahead_of_main ?? 'LIVE'}</span>`;
+            } else if (typeof b.ahead_of_main === 'number') {
+              deltaHtml = `<span class="delta-pill is-ahead mono">+${b.ahead_of_main} / -${b.behind_main ?? 0}</span>`;
+            } else {
+              deltaHtml = '<span class="delta-pill is-ahead mono">REMOTE LIVE</span>';
+            }
+          }
+          return `
+            <tr>
+              <td>
+                <a class="branch-name-link mono" href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.name)}</a>
+                <span class="branch-role">${esc(b.role || '')}</span>
+              </td>
+              <td>${deltaHtml}</td>
+              <td class="mono"><span class="sha-chip">${esc(b.sha)}</span></td>
+              <td>
+                <div style="font-size:13px;line-height:1.4;">${esc(b.subject)}</div>
+                <div class="mono" style="font-size:11px;color:var(--ink-soft);margin-top:3px;">${esc(b.author)} · ${esc(relTimeKo(b.date))}</div>
+              </td>
+            </tr>`;
+        })
+        .join('');
+    }
+
+    if (comList) {
+      const commits = (data.recent_commits || []).slice(0, 8);
+      comList.innerHTML = commits
+        .map(
+          (c) => `
+          <li>
+            <div class="commit-meta-row mono">
+              <span><a class="sha-chip" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.sha)}</a> ${c.branch_hint ? `· ${esc(c.branch_hint)}` : ''}</span>
+              <span>${esc(c.author)} · ${esc(relTimeKo(c.date))}</span>
+            </div>
+            <p class="commit-msg">${esc(c.subject)}</p>
+          </li>`
+        )
+        .join('');
+    }
+  }
+
+  /* ---------- Board 2: Master Roadmap & Decision Process ---------- */
+  function renderRoadmapBoard(data) {
+    const grid = document.getElementById('roadmap-milestones-grid');
+    const decList = document.getElementById('roadmap-decision-list');
+    if (!data) return;
+
+    if (grid) {
+      grid.innerHTML = (data.milestones || [])
+        .map(
+          (m) => `
+          <article class="milestone-card">
+            <div class="ms-top mono">
+              <span class="ms-code">${esc(m.code)}</span>
+              <span class="ms-status is-${esc(m.status)}">${esc(m.status_label)}</span>
+            </div>
+            <h3 class="ms-title">${esc(m.title)}</h3>
+            <div class="ms-progress-wrap">
+              <div class="ms-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Number(m.progress_pct || 0)}">
+                <div class="ms-progress-fill" style="width:${Math.min(100, Math.max(0, Number(m.progress_pct || 0)))}%"></div>
+              </div>
+              <span class="ms-progress-pct mono">${Number(m.progress_pct || 0)}%</span>
+            </div>
+            <p class="ms-summary">${esc(m.summary)}</p>
+            <ul class="ms-evidence-list">
+              ${(m.evidence_commits || [])
+                .map(
+                  (ec) => `
+                  <li>
+                    <a class="sha-chip mono milestone-link" href="https://github.com/emped-team/emped/commit/${esc(ec.sha)}" target="_blank" rel="noopener">${esc(ec.sha)}</a>
+                    <span>${esc(ec.note)}</span>
+                  </li>`
+                )
+                .join('')}
+            </ul>
+            <div class="ms-remaining"><strong>남은 과제:</strong> ${esc(m.remaining)}</div>
+          </article>`
+        )
+        .join('');
+    }
+
+    if (decList) {
+      decList.innerHTML = (data.decision_timeline || [])
+        .map(
+          (d) => `
+          <li class="decision-log-item">
+            <div class="dec-stamp mono">
+              <div>${esc(d.date)}</div>
+              <span class="dec-tag">${esc(d.tag)}</span>
+            </div>
+            <div class="dec-body">
+              <h4>${esc(d.title)}</h4>
+              <p>${esc(d.detail)}</p>
+            </div>
+          </li>`
+        )
+        .join('');
+    }
+  }
+
+  /* ---------- Board 3: Real Fact-Based Studio Operations + Local Bridge Probe ---------- */
+  async function probeLocalBridge() {
+    const h = window.location.hostname;
+    if (h !== '127.0.0.1' && h !== 'localhost') return null;
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 1400);
+      const res = await fetch('http://127.0.0.1:4173/api/live-status', { signal: ctrl.signal, cache: 'no-store' });
+      clearTimeout(t);
+      if (!res.ok) return null;
+      return await res.json();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function renderOpsBoard(data, bridgeLive) {
+    const strip = document.getElementById('ops-status-strip');
+    const grid = document.getElementById('ops-tracks-grid');
+    const handoffList = document.getElementById('ops-handoff-list');
+    const bridgeBadge = document.getElementById('ops-bridge-badge');
+    if (!data) return;
+
+    const runningCount =
+      bridgeLive && Array.isArray(bridgeLive.running_conversations)
+        ? bridgeLive.running_conversations.length
+        : 0;
+
+    if (bridgeBadge) {
+      if (bridgeLive) {
+        bridgeBadge.className = 'source-pill mono is-live';
+        bridgeBadge.innerHTML = `<span class="source-dot"></span>LOCAL BRIDGE LIVE · RUNNING ${runningCount}`;
+      } else {
+        bridgeBadge.className = 'source-pill mono is-snapshot';
+        bridgeBadge.innerHTML = `<span class="source-dot"></span>FACT SNAPSHOT (GIT + HANDOFF + TOKEN LEDGER)`;
+      }
+    }
+
+    if (strip) {
+      const qa = data.qa_summary || {};
+      const todayDepts = (data.token_ledger_today && data.token_ledger_today.departments) || [];
+      const todaySummary = todayDepts.map((d) => `${d.name} ${d.total}`).join(' · ') || '3.18M';
+      strip.innerHTML = `
+        <div class="ops-metric-card">
+          <span class="ops-metric-label mono">HEADLESS QA (REAL)</span>
+          <span class="ops-metric-val mono is-green">${qa.parallel_passed ?? 29}/${qa.parallel_total ?? 30} PASS</span>
+          <span class="ops-metric-sub">${esc(qa.room_live_rules || '117/0')} · 6A 1건 오너 결정 대기</span>
+        </div>
+        <div class="ops-metric-card">
+          <span class="ops-metric-label mono">TODAY TOKEN LEDGER (12-06)</span>
+          <span class="ops-metric-val mono is-green">3.18M / 15.0M</span>
+          <span class="ops-metric-sub">${esc(todaySummary)}</span>
+        </div>
+        <div class="ops-metric-card">
+          <span class="ops-metric-label mono">VS 12-04 BASELINE (PRE-DIET)</span>
+          <span class="ops-metric-val mono is-vermilion">58.0M → -94.5%</span>
+          <span class="ops-metric-sub">3분 폴링·무유휴·3×EDU 제거 효과</span>
+        </div>
+        <div class="ops-metric-card">
+          <span class="ops-metric-label mono">ACTIVE ARCHITECTURE</span>
+          <span class="ops-metric-val mono">4+1 TRACKS + 정원</span>
+          <span class="ops-metric-sub">장식 18책상 폐기 · 실측 커밋/토큰 매핑</span>
+        </div>`;
+    }
+
+    if (grid) {
+      grid.innerHTML = (data.tracks || [])
+        .map((t) => {
+          const isCritic = t.id === 'critic-auditor';
+          const isCo = t.id === 'cofounder-jungwon';
+          const cardCls = isCritic ? ' is-critic' : isCo ? ' is-cofounder' : t.status === 'active' ? ' is-running' : '';
+          const stateLabel =
+            t.status === 'active'
+              ? 'ACTIVE SESSION'
+              : t.status === 'parallel'
+                ? 'CO-FOUNDER PARALLEL'
+                : 'COMMIT VERIFIED';
+          const stateCls = t.status === 'active' ? 'is-live' : t.status === 'parallel' ? 'is-parallel' : 'is-verified';
+          const lc = t.last_commit || {};
+          return `
+            <article class="ops-track-card${cardCls}">
+              <div class="ops-track-top mono">
+                <span class="ops-code-pill">${esc(t.code)}</span>
+                <span class="ops-state-pill ${stateCls}">● ${stateLabel}</span>
+              </div>
+              <h3 class="ops-track-title">${esc(t.name)}</h3>
+              <div class="ops-track-model mono">${esc(t.model)} · BRANCH: ${esc(t.branch)}</div>
+              <p class="ops-track-work">${esc(t.actual_work)}</p>
+              <div class="ops-fact-meta">
+                <div class="ops-commit-line mono">
+                  <span class="ops-sha">${esc(lc.sha || '-')}</span>
+                  <span>${esc(lc.subject || '')}</span>
+                </div>
+                <div><strong>실측 토큰:</strong> ${esc(t.token_today)} <span class="mono">(12-04 기준: ${esc(t.token_baseline_1204)})</span></div>
+                <div><strong>검증 게이트:</strong> ${esc(t.verified_gate)}</div>
+              </div>
+            </article>`;
+        })
+        .join('');
+    }
+
+    if (handoffList) {
+      handoffList.innerHTML = (data.handoff_logs || [])
+        .slice(0, 8)
+        .map(
+          (h) => `
+          <li>
+            <span class="ops-handoff-time mono">${esc(h.time || '-')}${h.context ? `<br/>${esc(h.context)}` : ''}</span>
+            <span>${esc(h.summary)}</span>
+          </li>`
+        )
+        .join('');
+    }
+  }
+
+  function setupBranchFilters() {
+    const btns = Array.from(document.querySelectorAll('.branch-filter-btn'));
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeBranchFilter = btn.dataset.branchFilter || 'all';
+        btns.forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        if (gitData) renderGitBoard(gitData.data, gitData.source);
+      });
+    });
+
+    const refreshBtn = document.getElementById('git-live-refresh-btn');
+    if (refreshBtn) {
+      refreshBtn.addEventListener('click', async () => {
+        refreshBtn.disabled = true;
+        refreshBtn.textContent = '동기화 중...';
+        const snap = await fetchJsonSafe('./data/git_snapshot.json');
+        gitData = await hydrateFromGitHub(snap, true);
+        renderGitBoard(gitData.data, gitData.source);
+        refreshBtn.disabled = false;
+        refreshBtn.textContent = 'GitHub 새로고침';
+      });
+    }
+  }
+
+  async function initLiveBoards() {
+    setupBranchFilters();
+    const [gitSnap, actSnap, roadSnap, bridgeLive] = await Promise.all([
+      fetchJsonSafe('./data/git_snapshot.json'),
+      fetchJsonSafe('./data/activity_snapshot.json'),
+      fetchJsonSafe('./data/roadmap.json'),
+      probeLocalBridge(),
+    ]);
+
+    activityData = actSnap;
+    roadmapData = roadSnap;
+
+    if (roadmapData) renderRoadmapBoard(roadmapData);
+    if (activityData) renderOpsBoard(activityData, bridgeLive);
+
+    // Render snapshot immediately for instant first paint, then hydrate from live GitHub API
+    if (gitSnap) {
+      gitData = { data: gitSnap, source: 'snapshot' };
+      renderGitBoard(gitData.data, gitData.source);
+    }
+    gitData = await hydrateFromGitHub(gitSnap, false);
+    renderGitBoard(gitData.data, gitData.source);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLiveBoards);
+  } else {
+    initLiveBoards();
+  }
+})();

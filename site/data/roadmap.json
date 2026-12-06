@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-06T10:18:34+09:00",
+  "project": "HeroCraft (BioForge)",
+  "target_platform": "Windows PC Native (Godot 4.7.2 Forward+ / D3D12) · Steam 지향",
+  "milestones": [
+    {
+      "id": "M1",
+      "code": "MILESTONE 01",
+      "title": "코어 전투 · 피격 인과관계 · 조작 손맛",
+      "progress_pct": 88,
+      "status": "in_progress",
+      "status_label": "진행 중 (6A 결정 대기)",
+      "summary": "단일 파이터 순수 키보드(Z·X·C·V) 액션, 정면 75°(±37.5°) 조준 보정, 정원 걷기 관성, 11종 압력파 링 리치 VFX, 모션 리타임까지 실전 콤보 손맛을 완성하는 코어 축입니다.",
+      "evidence_commits": [
+        {
+          "sha": "8ae072e",
+          "note": "근접·조준 보정각 180°→정면 75°(±37.5°) 축소 (wave10 8/8 PASS)"
+        },
+        {
+          "sha": "19a2fbf",
+          "note": "정원 걷기 관성(DECEL 40/TURN 48/BRAKE 0.18) QA 정합 (balance 10/10, netcode 12/12)"
+        },
+        {
+          "sha": "72efe4c",
+          "note": "리치 이펙트 3컨셉 심사 → 압력파 링 11종 다양화 (combat 69/0)"
+        },
+        {
+          "sha": "eb734ed",
+          "note": "무술 기술 히트 체크 프레임 팔다리 모션 리타임 (combo 28/29)"
+        }
+      ],
+      "remaining": "평범이 잽(Trial 6A, hand_y=0.84) 복부 유지 vs 머리 높이 상향 오너 결정 후 30/30 QA 완성"
+    },
+    {
+      "id": "M2",
+      "code": "MILESTONE 02",
+      "title": "캐릭터 · 3D 아바타 · 공동창업자(정원) 셀 룩뎁 통합",
+      "progress_pct": 72,
+      "status": "in_progress",
+      "status_label": "정원 v4 병렬 개발 중",
+      "summary": "PC 65K 폴리곤 예산 해금, 체형별 외형 분리 저장, Tripo 3D 가발/헤드 교정을 거쳐 공동창업자 정원님의 스트리노바형 8캐릭터·셀 아웃라인·필살기 v4 통합을 준비하는 단계입니다.",
+      "evidence_commits": [
+        {
+          "sha": "c13f37e",
+          "note": "모듈러 아바타 v3.1/v3 본선 교체 · 독립 ART-AUDITOR 5/5 9/10 APPROVE"
+        },
+        {
+          "sha": "7dbce76",
+          "note": "3-체형별 외형 분리 저장 · 무기 교체 2~3ms 최적화(2041→179ms)"
+        },
+        {
+          "sha": "13cc38a",
+          "note": "[정원 브랜치] 스트리노바/원신/ZZZ형 헤드 5종·가발 8종·거리보정 아웃라인·필살기 v4"
+        },
+        {
+          "sha": "cf96143",
+          "note": "[정원 브랜치] 일체형 8캐릭터·멀티뷰 헤어 6종·의상 탭·8대 피격 개편 테스트"
+        }
+      ],
+      "remaining": "CEO 승인 시점에 origin/jungwon/* 브랜치 충돌 안전 병합 및 실GPU 5각도 검수"
+    },
+    {
+      "id": "M3",
+      "code": "MILESTONE 03",
+      "title": "UI · 로비 · 대기방 · PVE · 외부 IP 0% 정화",
+      "progress_pct": 80,
+      "status": "in_progress",
+      "status_label": "1차 정화 완료 (레거시 퇴역 남음)",
+      "summary": "단일 파이터 헌법(F1~F4 0건), 경기 중 대기방 초안 분리(117/0 PASS), 커스텀 랩 삭제, 챌린지 보스/스테이지 오리지널화까지 상업 출시 가능한 IP 안전선을 구축합니다.",
+      "evidence_commits": [
+        {
+          "sha": "169e2c5",
+          "note": "CustomFighterLab 완전 삭제 · op_whitebeard/챌린지 op_*/nr_* 제거 · doc_guardian PASS"
+        },
+        {
+          "sha": "83cec70",
+          "note": "대기방 초안 분리 · 단상 외형 정합 · verify_room_live_rules 117/0 PASS"
+        },
+        {
+          "sha": "83b8da1",
+          "note": "버그 헌트 53건 반박 검증 → 실버그 18건 11묶음 병렬 수정 & IP 필터 135토큰 복구"
+        }
+      ],
+      "remaining": "레거시 QA가 의존 중인 구 각성 스크립트·얼굴 텍스처 자산의 별도 퇴역 패스(CEO 승인 후)"
+    },
+    {
+      "id": "M4",
+      "code": "MILESTONE 04",
+      "title": "PC 네이티브(HeroCraft.exe) · Steam · 전용 서버 · 외부 테스트",
+      "progress_pct": 48,
+      "status": "planned",
+      "status_label": "테스트판 v1.1 출고 · 서버 예정",
+      "summary": "Windows PC Forward+(D3D12) 단일 실행파일 자동 빌드·GitHub 릴리즈 배포를 가동했으며, 다음 단계로 ENet UDP 권한 서버·Steam Networking·외부 클로즈드 테스트를 준비합니다.",
+      "evidence_commits": [
+        {
+          "sha": "4f421f3",
+          "note": "HeroCraft.exe 385.8MB 빌드 & 한글 릴리즈 v1.1-preview-20261206 게시"
+        },
+        {
+          "sha": "d1d2476",
+          "note": "Token-Diet v2 운영체제(0토큰 대기·3단 모델 라우팅·납품 2회+아침 EDU 1회)"
+        },
+        {
+          "sha": "3e025d3",
+          "note": "run_qa_parallel.ps1 PS5.1 단일실패 @() 보완 · /studio/ 실시간 지휘판 구축"
+        }
+      ],
+      "remaining": "antigravity/2026-12-06-resume 검토 후 main 병합 · ENet UDP 서버 · Steam 페이지 준비"
+    }
+  ],
+  "decision_timeline": [
+    {
+      "date": "2026-12-06 09:56",
+      "tag": "DECISION · QA & IP",
+      "title": "조준 75° 축소 · 정원 걷기 관성 유지 · 커스텀 랩 삭제 · Token-Diet v2 가동",
+      "detail": "공동창업자 피드백(180° 턴 어색함)을 정면 75°(±37.5°)로 즉각 반영하고, 로비 평범이·정원 걷기 관성을 정식 기준으로 못 박음. 12-04 58.0M/일 폭주 원인(3분 폴링·1만 스텝·3×EDU)을 제거해 3.18M으로 안정화."
+    },
+    {
+      "date": "2026-12-06 04:20",
+      "tag": "RELEASE · v1.1",
+      "title": "압력파 링 11종 리치 VFX + 모션 리타임 + v1.1-preview-20261206 출고",
+      "detail": "1차 가로 레이저 이펙트가 평가 에이전트 3명에게 전원 반려된 뒤, 3컨셉 경쟁(링 정거장/붓획/궤적 연장)으로 링 정거장 우승안을 도출해 11계열 기술별로 다양화하고 exe 385.8MB 릴리즈 완료."
+    },
+    {
+      "date": "2026-12-05 22:10",
+      "tag": "ITERATION · BUG HUNT",
+      "title": "버그 헌트 53건 반박 검증 → 실버그 18건 11묶음 워크트리 병렬 해결",
+      "detail": "대기방 초안 분리, 투사체 근접기 속성 오염 차단, AI 조준 잔류, BGM 표시 불일치, IP 차단 토큰 62→135 복구 등 실전 결함 18건을 격리 워크트리에서 상호 반박 리뷰 후 병합."
+    },
+    {
+      "date": "2026-12-04 12:30",
+      "tag": "ARCHITECTURE · AUDIT",
+      "title": "Windows PC Forward+ 단일 메인 전환 & 최초 독립 듀얼 Carbon 감사관 9/10 통과",
+      "detail": "웹 14.5K 족쇄와 F1~F4 잔재를 영구 제거하고 65K PC 예산 해금. 자가승인 시절 백색 종이인형·허공 별스파크 결함을 독립 [ART-AUDITOR] 반려로 교정 후 최초 5/5 9/10 APPROVE 달성."
+    }
+  ]
+}

@@ -1,11 +1,11 @@
 {
   "studio_name": "BioForge",
-  "sprint": "Sprint 46",
-  "version": "v0.50.0-pc-native",
-  "qa_status": "31/31 QA",
+  "sprint": "Sprint 47 · Token-Diet v2",
+  "version": "v1.1-preview-20261206",
+  "qa_status": "29/30 QA (6A 대기) · 117/0 룸룰",
   "perf_ms": "6.9ms (60fps)",
   "live_play_url": "./preview/",
-  "windows_download_url": "https://github.com/emped-team/emped/releases/download/preview-win64/HeroCraft-win64.zip",
+  "windows_download_url": "https://github.com/emped-team/emped/releases/latest",
   "fallback_play_url": "https://emped-team.github.io/emped/",
   "repo_url": "https://github.com/emped-team/emped",
   "mirror_urls": [
@@ -30,7 +30,7 @@
       "note": "Co-Founder Mirror"
     }
   ],
-  "updated_at": "2026-12-04 12:30 KST",
+  "updated_at": "2026-12-06 10:18 KST",
   "command_logs": [
     {
       "id": "S46-1230-PC-NATIVE",

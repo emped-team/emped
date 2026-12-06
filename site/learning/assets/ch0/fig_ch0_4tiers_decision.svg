@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 410" role="img" aria-label="AI 에이전트 4단계 스펙트럼과 작업 토폴로지 의사결정 도식">
+  <rect width="960" height="410" fill="#FAF8F4" stroke="#14151A" stroke-width="2" rx="4"/>
+  <!-- Header Strip -->
+  <rect x="0" y="0" width="960" height="44" fill="#14151A" rx="3"/>
+  <text x="24" y="27" font-family="JetBrains Mono, Consolas, monospace" font-size="13" font-weight="700" fill="#FAF8F4" letter-spacing="0.06em">FIG 01 // 4-TIER AGENT SPECTRUM &amp; TOPOLOGY DECISION ROUTER</text>
+  <text x="936" y="27" text-anchor="end" font-family="JetBrains Mono, Consolas, monospace" font-size="12" fill="#E5392D" font-weight="700">COST 1x → 15x · TOPOLOGY FIT</text>
+
+  <!-- 4 Horizontal Tier Nodes -->
+  <!-- Tier 1 -->
+  <rect x="24" y="68" width="210" height="126" fill="#F5F3EE" stroke="#14151A" stroke-width="1.5" rx="4"/>
+  <text x="38" y="92" font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="700" fill="#717582">TIER 01 · COST 1x</text>
+  <text x="38" y="114" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="16" font-weight="700" fill="#14151A">일반 챗봇</text>
+  <text x="38" y="137" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="12.5" fill="#4C505B">1회 생성 → 종료</text>
+  <text x="38" y="156" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="12.5" fill="#4C505B">현실 반증 도구 없음</text>
+  <text x="38" y="180" font-family="JetBrains Mono, Consolas, monospace" font-size="11" fill="#717582">용도: 단순 요약 · 번역</text>
+
+  <!-- Arrow 1->2 -->
+  <path d="M234 131 L254 131" stroke="#14151A" stroke-width="1.5" fill="none"/>
+  <polygon points="254,127 262,131 254,135" fill="#14151A"/>
+
+  <!-- Tier 2 -->
+  <rect x="262" y="68" width="210" height="126" fill="#F5F3EE" stroke="#1D4ED8" stroke-width="1.8" rx="4"/>
+  <text x="276" y="92" font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="700" fill="#1D4ED8">TIER 02 · $0.34~$0.70</text>
+  <text x="276" y="114" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="16" font-weight="700" fill="#14151A">고정 워크플로우</text>
+  <text x="276" y="137" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="12.5" fill="#4C505B">위치 특정 → 수정 → 테스트</text>
+  <text x="276" y="156" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="12.5" fill="#1D4ED8" font-weight="700">Agentless SWE-Lite 32.0%</text>
+  <text x="276" y="180" font-family="JetBrains Mono, Consolas, monospace" font-size="11" fill="#717582">용도: 정형 반복 · 0토큰 스크립트</text>
+
+  <!-- Arrow 2->3 -->
+  <path d="M472 131 L492 131" stroke="#14151A" stroke-width="1.5" fill="none"/>
+  <polygon points="492,127 500,131 492,135" fill="#14151A"/>
+
+  <!-- Tier 3 (Focal 1: Single Agent + Harness) -->
+  <rect x="500" y="68" width="210" height="126" fill="#FFFFFF" stroke="#16A34A" stroke-width="2.2" rx="4"/>
+  <circle cx="692" cy="86" r="11" fill="#16A34A"/>
+  <text x="692" y="90" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="700" fill="#FFFFFF">1</text>
+  <text x="514" y="92" font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="700" fill="#16A34A">TIER 03 · COST ~4x</text>
+  <text x="514" y="114" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="16" font-weight="700" fill="#14151A">단일 에이전트 + 하네스</text>
+  <text x="514" y="137" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="12.5" fill="#4C505B">ACI(+10.7%p) · CodeAct(+20.7%p)</text>
+  <text x="514" y="156" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="12.5" fill="#16A34A" font-weight="700">순차·단일파일 코딩 최적</text>
+  <text x="514" y="180" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" fill="#717582">SWE-agent · Biomni · Claude</text>
+
+  <!-- Arrow 3->4 -->
+  <path d="M710 131 L730 131" stroke="#14151A" stroke-width="1.5" fill="none"/>
+  <polygon points="730,127 738,131 730,135" fill="#14151A"/>
+
+  <!-- Tier 4 (Focal 2: Centralized Multi-Agent + Critic) -->
+  <rect x="738" y="68" width="198" height="126" fill="#FEECEB" stroke="#E5392D" stroke-width="2.2" rx="4"/>
+  <circle cx="918" cy="86" r="11" fill="#E5392D"/>
+  <text x="918" y="90" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="700" fill="#FFFFFF">2</text>
+  <text x="752" y="92" font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="700" fill="#E5392D">TIER 04 · COST ~15x</text>
+  <text x="752" y="114" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="16" font-weight="700" fill="#14151A">중앙통제 멀티에이전트</text>
+  <text x="752" y="137" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="12.5" fill="#4C505B">독립 병렬 탐색 + 외부 Critic</text>
+  <text x="752" y="156" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="12.5" fill="#E5392D" font-weight="700">병렬 +80.8~90.2% / 순차 독</text>
+  <text x="752" y="180" font-family="JetBrains Mono, Consolas, monospace" font-size="11" fill="#717582">Virtual Lab · AI Co-Scientist</text>
+
+  <!-- Bottom Decision Router Box -->
+  <rect x="24" y="218" width="912" height="168" fill="#F5F3EE" stroke="#C5BFB2" stroke-width="1.5" stroke-dasharray="6 4" rx="4"/>
+  <text x="42" y="244" font-family="JetBrains Mono, Consolas, monospace" font-size="12" font-weight="700" fill="#14151A">EMPIRICAL ROUTING RULE (GOOGLE/MIT 2025 · MAST 2025 · ANTHROPIC 2025)</text>
+
+  <!-- 3 Routing Outcomes -->
+  <rect x="42" y="260" width="278" height="108" fill="#FAF8F4" stroke="#14151A" stroke-width="1.4" rx="4"/>
+  <text x="56" y="284" font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="700" fill="#1D4ED8">CASE A // 정형 반복·감사 스크립트</text>
+  <text x="56" y="308" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="14" font-weight="700" fill="#14151A">→ Python / Hook (0토큰)</text>
+  <text x="56" y="330" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="12.5" fill="#4C505B">QA 실행 · 토큰 집계 · 위키 린트 ·</text>
+  <text x="56" y="349" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="12.5" fill="#4C505B">0토큰 이벤트 대기는 LLM 호출 금지</text>
+
+  <rect x="340" y="260" width="278" height="108" fill="#FAF8F4" stroke="#16A34A" stroke-width="1.6" rx="4"/>
+  <text x="354" y="284" font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="700" fill="#16A34A">CASE B // 순차 의존·단일 파일 수정</text>
+  <text x="354" y="308" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="14" font-weight="700" fill="#14151A">→ 단일 집중 에이전트 + 테스트</text>
+  <text x="354" y="330" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="12.5" fill="#4C505B">순차 작업에 멀티에이전트 투입 시</text>
+  <text x="354" y="349" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="12.5" fill="#E5392D" font-weight="700">-39% ~ -70% 성능 역행 (실측)</text>
+
+  <rect x="638" y="260" width="280" height="108" fill="#FAF8F4" stroke="#E5392D" stroke-width="1.6" rx="4"/>
+  <text x="652" y="284" font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="700" fill="#E5392D">CASE C // 비겹침 병렬 탐색·다중 모듈</text>
+  <text x="652" y="308" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="14" font-weight="700" fill="#14151A">→ 워크트리 병렬 + 독립 Critic</text>
+  <text x="652" y="330" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="12.5" fill="#4C505B">독립 병렬 오류 17.2x → 중앙 검증 4.4x</text>
+  <text x="652" y="349" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="12.5" fill="#16A34A" font-weight="700">배타적 소유권 + 물리 검증기 필수</text>
+</svg>

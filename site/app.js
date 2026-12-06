@@ -819,12 +819,12 @@
       ? data.desks.filter((d) => /^\d+$/.test(String(d.id)) && String(d.id) !== '0').length
       : 16;
     const hasAx = data.desks ? data.desks.some((d) => String(d.id) === 'ax') : true;
-    if (navSprint) navSprint.textContent = `${data.sprint.toUpperCase()} · ${internalCount}-DIV${hasAx ? ' + AX' : ''}`;
+    if (navSprint) navSprint.textContent = `HEROCRAFT · 4+1 TRACKS`;
     if (heroUpdated) heroUpdated.textContent = `UPDATED: ${data.updated_at}`;
-    if (statSprint) statSprint.textContent = data.sprint;
+    if (statSprint) statSprint.textContent = data.version || data.sprint;
     if (statQa) statQa.textContent = data.qa_status;
     if (statPerf) statPerf.textContent = data.perf_ms;
-    if (statDesks) statDesks.textContent = `${data.desks.length} / ${data.desks.length} ONLINE`;
+    if (statDesks) statDesks.textContent = `4+1 TRACKS · CRITIC`;
 
     updateCountsUI(data);
 
@@ -2966,7 +2966,7 @@
   }
 
   async function loadDeliveryData() {
-    const emptyData = { version: 1, updated: '', slots: ['07:30', '12:30', '19:30'], deliveries: [] };
+    const emptyData = { version: 1, updated: '', slots: ['07:30', '19:30'], deliveries: [] };
     if (window.location.protocol === 'file:') {
       return emptyData;
     }
@@ -3038,7 +3038,7 @@
 
     const slots = Array.isArray(deliveryData.slots) && deliveryData.slots.length
       ? deliveryData.slots
-      : ['07:30', '12:30', '19:30'];
+      : ['07:30', '19:30'];
     const deliveries = Array.isArray(deliveryData.deliveries) ? deliveryData.deliveries : [];
 
     const byKey = new Map();
@@ -3284,7 +3284,7 @@
   function setupScrollSpy() {
     const progressBar = document.getElementById('scroll-progress-bar');
     const navLinks = Array.from(document.querySelectorAll('.site-nav a[data-section]'));
-    const targets = ['overview', 'deliveries', 'learning', 'office', 'gallery', 'changelog', 'controls']
+    const targets = ['overview', 'git-live', 'roadmap', 'office', 'deliveries', 'learning', 'gallery', 'changelog', 'controls']
       .map((id) => ({ id, el: document.getElementById(id) }))
       .filter((t) => t.el);
 
@@ -3330,17 +3330,17 @@
     studioData = await loadStudioData();
     resolvePlayLinks(studioData);
     hydrateMeta(studioData);
-    renderFloorplan(studioData);
-    renderDeskPills(studioData);
+    if (document.getElementById('floorplan-svg')) {
+      renderFloorplan(studioData);
+      renderDeskPills(studioData);
+      selectDesk('0');
+    }
 
     const deliveryData = await loadDeliveryData();
     renderDeliveryCalendar(deliveryData);
 
     const learningData = await loadLearningPreviewData();
     renderLearningPreview(learningData);
-
-    // Default active desk: #0 총괄디렉터
-    selectDesk('0');
   }
 
   if (document.readyState === 'loading') {
