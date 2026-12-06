@@ -557,7 +557,7 @@ func _run_real_cc0_pilot_v2_suite_if_present() -> void:
 
 
 func _run_production_female_v3_and_mixamo_suite() -> void:
-	print("=== [4/4] Production Female Mannequin v3 (res://assets/models/modular/) & Mixamo Mocap Gate ===")
+	print("=== [4/5] Production Female body (Tripo v2 single mesh via MODULAR_FEMALE_MANNEQUIN_GLB) & Mixamo Mocap Gate ===")
 	var assembler: Node3D = ASSEMBLER_SCRIPT.new()
 	root.add_child(assembler)
 	await _step(2)
@@ -572,43 +572,21 @@ func _run_production_female_v3_and_mixamo_suite() -> void:
 		bool(assembler.load_mannequin_from_glb(ASSEMBLER_SCRIPT.MODULAR_FEMALE_MANNEQUIN_GLB)),
 		"v3_female_mannequin_loaded"
 	)
-	_assert(
-		int(assembler.get_registered_body_region_count()) == 6,
-		"v3_female_mannequin_has_all_6_body_regions",
-		"count=%d" % int(assembler.get_registered_body_region_count())
-	)
 
+	# The constant now points at a single-mesh Tripo v2 body (d7be20d): the old 6-region / per-limb submesh
+	# floors and the 4000..MANNEQUIN_MAX_TRIS mannequin band (constants no production code reads) are retired.
+	# Gate the whole body on the assembler's own limits instead: not a low-poly placeholder, inside the PC budget.
 	var fem_tris: int = assembler.get_visible_triangle_count()
 	var fem_verts: int = assembler.get_mannequin_vertex_count()
 	_assert(
-		fem_tris >= ASSEMBLER_SCRIPT.MANNEQUIN_MIN_TRIS and fem_tris <= ASSEMBLER_SCRIPT.MANNEQUIN_MAX_TRIS,
-		"v3_female_mannequin_tris_within_4000_to_22000",
+		fem_tris >= ASSEMBLER_SCRIPT.MIN_LOWPOLY_REJECT_TRIS and fem_tris <= ASSEMBLER_SCRIPT.RECOMMENDED_PC_MAX_TRIS,
+		"v2_female_body_tris_within_lowpoly_floor_and_pc_max",
 		"tris=%d" % fem_tris
 	)
 	_assert(
 		fem_verts >= 3500,
 		"v3_female_mannequin_vertices_clear_3500_gate",
 		"verts=%d" % fem_verts
-	)
-
-	var sub_tris: Dictionary = assembler.get_mannequin_submesh_triangle_counts()
-	var upper_arm_tris := int(sub_tris.get("mannequin_upper_arms", 0))
-	var forearm_tris := int(sub_tris.get("mannequin_forearms", 0))
-	var hand_tris := int(sub_tris.get("mannequin_hands", 0))
-	_assert(
-		upper_arm_tris >= ASSEMBLER_SCRIPT.UPPER_ARMS_MIN_TRIS,
-		"v3_female_upper_arms_above_450_tris_floor",
-		"upper_arms_tris=%d" % upper_arm_tris
-	)
-	_assert(
-		forearm_tris >= ASSEMBLER_SCRIPT.FOREARMS_MIN_TRIS,
-		"v3_female_forearms_above_350_tris_floor",
-		"forearms_tris=%d" % forearm_tris
-	)
-	_assert(
-		hand_tris >= 950,
-		"v3_female_5finger_hands_above_950_tris_floor",
-		"hands_tris=%d" % hand_tris
 	)
 
 	var finger_info: Dictionary = assembler.get_finger_bone_counts()
@@ -653,40 +631,47 @@ func _run_production_female_v3_and_mixamo_suite() -> void:
 		"tris=%d" % bare_tris
 	)
 
-	# 4. Equip Female Athletic Outfit + BodyRegionMask clipping occlusion + 115-deg bend check
-	var athletic_mask: int = (
-		ASSEMBLER_SCRIPT.BodyRegionMask.UPPER_ARMS
-		| ASSEMBLER_SCRIPT.BodyRegionMask.TORSO_INNER
-		| ASSEMBLER_SCRIPT.BodyRegionMask.THIGHS
-		| ASSEMBLER_SCRIPT.BodyRegionMask.FEET
-	)
-	var eq_out: Dictionary = assembler.equip_garment(
-		ASSEMBLER_SCRIPT.GarmentSlot.TOP,
-		ASSEMBLER_SCRIPT.MODULAR_FEMALE_OUTFIT_01_GLB,
-		athletic_mask
-	)
-	_assert(bool(eq_out.get("ok", false)), "v3_female_equip_athletic_outfit", str(eq_out))
-	_assert(not bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.UPPER_ARMS)), "v3_outfit_occludes_inner_upper_arms")
-	_assert(not bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.TORSO_INNER)), "v3_outfit_occludes_inner_torso")
-	_assert(bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.FOREARMS)), "v3_short_sleeve_exposes_forearms")
-	_assert(bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.CALVES)), "v3_shorts_expose_calves")
+	# 4. Equip Female Athletic Outfit + BodyRegionMask clipping occlusion + 115-deg bend check.
+	# Tripo v2 ships no outfit GLB (MODULAR_FEMALE_OUTFIT_01_GLB is ""), and its single-mesh body has no
+	# maskable regions, so the garment/occlusion gate only runs if an outfit asset comes back.
+	var outfit_equipped := false
+	if ASSEMBLER_SCRIPT.MODULAR_FEMALE_OUTFIT_01_GLB.is_empty():
+		print("[SKIP] v3_female_athletic_outfit_occlusion_gate (Tripo v2 has no outfit GLB / body regions)")
+	else:
+		var athletic_mask: int = (
+			ASSEMBLER_SCRIPT.BodyRegionMask.UPPER_ARMS
+			| ASSEMBLER_SCRIPT.BodyRegionMask.TORSO_INNER
+			| ASSEMBLER_SCRIPT.BodyRegionMask.THIGHS
+			| ASSEMBLER_SCRIPT.BodyRegionMask.FEET
+		)
+		var eq_out: Dictionary = assembler.equip_garment(
+			ASSEMBLER_SCRIPT.GarmentSlot.TOP,
+			ASSEMBLER_SCRIPT.MODULAR_FEMALE_OUTFIT_01_GLB,
+			athletic_mask
+		)
+		outfit_equipped = bool(eq_out.get("ok", false))
+		_assert(outfit_equipped, "v3_female_equip_athletic_outfit", str(eq_out))
+		_assert(not bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.UPPER_ARMS)), "v3_outfit_occludes_inner_upper_arms")
+		_assert(not bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.TORSO_INNER)), "v3_outfit_occludes_inner_torso")
+		_assert(bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.FOREARMS)), "v3_short_sleeve_exposes_forearms")
+		_assert(bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.CALVES)), "v3_shorts_expose_calves")
 
-	var val_out: Dictionary = assembler.validate_assembly()
-	var out_tris := int(val_out.get("visible_triangles", 0))
-	_assert(bool(val_out.get("ok", false)), "v3_female_outfitted_validate_ok", str(val_out))
-	_assert(
-		out_tris >= ASSEMBLER_SCRIPT.TARGET_MIN_TRIS and out_tris <= ASSEMBLER_SCRIPT.MAX_ASSEMBLED_TRIS,
-		"v3_female_outfitted_within_8500_65000_pc_budget",
-		"tris=%d" % out_tris
-	)
+		var val_out: Dictionary = assembler.validate_assembly()
+		var out_tris := int(val_out.get("visible_triangles", 0))
+		_assert(bool(val_out.get("ok", false)), "v3_female_outfitted_validate_ok", str(val_out))
+		_assert(
+			out_tris >= ASSEMBLER_SCRIPT.TARGET_MIN_TRIS and out_tris <= ASSEMBLER_SCRIPT.MAX_ASSEMBLED_TRIS,
+			"v3_female_outfitted_within_8500_65000_pc_budget",
+			"tris=%d" % out_tris
+		)
 
-	assembler.apply_test_bend_pose(115.0, 95.0)
-	await _step(2)
-	_assert(
-		not bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.UPPER_ARMS))
-		and not bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.THIGHS)),
-		"v3_occluded_regions_stay_hidden_at_115_elbow_95_knee_bend"
-	)
+		assembler.apply_test_bend_pose(115.0, 95.0)
+		await _step(2)
+		_assert(
+			not bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.UPPER_ARMS))
+			and not bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.THIGHS)),
+			"v3_occluded_regions_stay_hidden_at_115_elbow_95_knee_bend"
+		)
 
 	# 5. Mount Mixamo Core Combat GLB & verify Lead_Jab + Roundhouse_Kick playback on Female Mannequin v3
 	if FileAccess.file_exists(ASSEMBLER_SCRIPT.MIXAMO_CORE_COMBAT_GLB):
@@ -713,21 +698,17 @@ func _run_production_female_v3_and_mixamo_suite() -> void:
 			"foot_r=%s hips=%s" % [str(kick_foot_r), str(kick_hips)]
 		)
 
+	# One toon material per surface: body + head + wig (+ outfit when one is equipped)
 	var toon_applied: int = assembler.apply_toon_lookdev_materials()
-	_assert(toon_applied >= 4, "v3_female_toon_lookdev_materials_applied", "applied=%d" % toon_applied)
+	var toon_min := 4 if outfit_equipped else 3
+	_assert(toon_applied >= toon_min, "v3_female_toon_lookdev_materials_applied", "applied=%d min=%d" % [toon_applied, toon_min])
 
 	assembler.queue_free()
 	await _step(2)
 
 
 func _run_production_male_v32_and_variant_02_pc_gate() -> void:
-	print("=== [5/5] Production Male v3.2 & Variant 02 PC High-Detail (15,000..45,000 tris) Gate ===")
-	_assert(
-		ASSEMBLER_SCRIPT.MANNEQUIN_MIN_TRIS == 4000 and ASSEMBLER_SCRIPT.MANNEQUIN_MAX_TRIS == 22000,
-		"v32_mannequin_budget_constants_4000_to_22000",
-		"min=%d max=%d" % [ASSEMBLER_SCRIPT.MANNEQUIN_MIN_TRIS, ASSEMBLER_SCRIPT.MANNEQUIN_MAX_TRIS]
-	)
-
+	print("=== [5/5] Production Male body & Tripo v2 Catalog PC High-Detail (15,000..45,000 tris) Gate ===")
 	var assembler: Node3D = ASSEMBLER_SCRIPT.new()
 	root.add_child(assembler)
 	await _step(2)
@@ -742,37 +723,15 @@ func _run_production_male_v32_and_variant_02_pc_gate() -> void:
 		bool(assembler.load_mannequin_from_glb(ASSEMBLER_SCRIPT.MODULAR_MALE_MANNEQUIN_GLB)),
 		"v32_male_mannequin_loaded"
 	)
-	_assert(
-		int(assembler.get_registered_body_region_count()) == 6,
-		"v32_male_mannequin_has_all_6_body_regions",
-		"count=%d" % int(assembler.get_registered_body_region_count())
-	)
-
+	# Single-mesh Tripo v2 body: same whole-body gate as the female section (no 6 regions / limb submeshes)
 	var male_tris: int = assembler.get_visible_triangle_count()
 	var male_verts: int = assembler.get_mannequin_vertex_count()
 	_assert(
-		male_tris >= ASSEMBLER_SCRIPT.MANNEQUIN_MIN_TRIS and male_tris <= ASSEMBLER_SCRIPT.MANNEQUIN_MAX_TRIS,
-		"v32_male_mannequin_tris_within_4000_to_22000",
+		male_tris >= ASSEMBLER_SCRIPT.MIN_LOWPOLY_REJECT_TRIS and male_tris <= ASSEMBLER_SCRIPT.RECOMMENDED_PC_MAX_TRIS,
+		"v2_male_body_tris_within_lowpoly_floor_and_pc_max",
 		"tris=%d" % male_tris
 	)
 	_assert(male_verts >= 3500, "v32_male_mannequin_vertices_clear_3500_gate", "verts=%d" % male_verts)
-
-	var m_sub: Dictionary = assembler.get_mannequin_submesh_triangle_counts()
-	_assert(
-		int(m_sub.get("mannequin_upper_arms", 0)) >= ASSEMBLER_SCRIPT.UPPER_ARMS_MIN_TRIS,
-		"v32_male_upper_arms_above_450_tris_floor",
-		"tris=%d" % int(m_sub.get("mannequin_upper_arms", 0))
-	)
-	_assert(
-		int(m_sub.get("mannequin_forearms", 0)) >= ASSEMBLER_SCRIPT.FOREARMS_MIN_TRIS,
-		"v32_male_forearms_above_350_tris_floor",
-		"tris=%d" % int(m_sub.get("mannequin_forearms", 0))
-	)
-	_assert(
-		int(m_sub.get("mannequin_hands", 0)) >= 950,
-		"v32_male_5finger_hands_above_950_tris_floor",
-		"tris=%d" % int(m_sub.get("mannequin_hands", 0))
-	)
 
 	var m_fingers: Dictionary = assembler.get_finger_bone_counts()
 	_assert(
@@ -784,102 +743,59 @@ func _run_production_male_v32_and_variant_02_pc_gate() -> void:
 	_assert(float(m_sil.get("forward_z_sign", 0.0)) > 0.0, "v32_male_mannequin_faces_plus_z_forward", str(m_sil))
 	_assert(absf(float(m_sil.get("rest_min_y", 1.0))) <= 0.035, "v32_male_feet_grounded_at_y_zero", str(m_sil))
 
-	# 2. Catalog API verification (get_available_wigs / get_available_outfits)
-	var m_wigs: Array[Dictionary] = assembler.get_available_wigs("male")
-	var m_outfits: Array[Dictionary] = assembler.get_available_outfits("male")
-	var f_wigs: Array[Dictionary] = assembler.get_available_wigs("female")
-	var f_outfits: Array[Dictionary] = assembler.get_available_outfits("female")
-	var v2_on: bool = false  # merged (Jungwon v2) assembler has no Variant02 parts switch: preset 01 only
-	if v2_on:
-		_assert(m_wigs.size() >= 2 and bool(m_wigs[0].get("exists", false)) and bool(m_wigs[1].get("exists", false)), "v32_catalog_male_wigs_2plus_exist", str(m_wigs))
-		_assert(m_outfits.size() >= 2 and bool(m_outfits[0].get("exists", false)) and bool(m_outfits[1].get("exists", false)), "v32_catalog_male_outfits_2plus_exist", str(m_outfits))
-		_assert(f_wigs.size() >= 2 and bool(f_wigs[0].get("exists", false)) and bool(f_wigs[1].get("exists", false)), "v32_catalog_female_wigs_2plus_exist", str(f_wigs))
-		_assert(f_outfits.size() >= 2 and bool(f_outfits[0].get("exists", false)) and bool(f_outfits[1].get("exists", false)), "v32_catalog_female_outfits_2plus_exist", str(f_outfits))
-	else:
-		# Variant 02 is switched off (2026-12-04): the catalog must expose preset 01 only and reject index 1.
-		_assert(
-			m_wigs.size() == 1 and m_outfits.size() == 1 and f_wigs.size() == 1 and f_outfits.size() == 1
-			and bool(m_wigs[0].get("exists", false)) and bool(m_outfits[0].get("exists", false))
-			and bool(f_wigs[0].get("exists", false)) and bool(f_outfits[0].get("exists", false)),
-			"variant02_disabled_catalog_exposes_preset01_only",
-			"m_wigs=%d m_outfits=%d f_wigs=%d f_outfits=%d" % [m_wigs.size(), m_outfits.size(), f_wigs.size(), f_outfits.size()]
-		)
-		for v2_gender in ["male", "female"]:
-			var v2_rej: Dictionary = assembler.equip_preset_variant(v2_gender, 1, 1)
-			_assert(
-				not bool(v2_rej.get("ok", false)) and String(v2_rej.get("error", "")) == "INVALID_VARIANT_INDEX",
-				"variant02_disabled_%s_index_1_rejected" % v2_gender,
-				str(v2_rej)
-			)
-
-	# 3. Male v3.2 Preset 01 & Variant 02 (wig_male_02_layered_crest + outfit_male_02_brawler_vest) PC High-Detail Gate
-	var mv1: Dictionary = assembler.equip_preset_variant("male", 0, 0)
-	var mv1_tris := int(mv1.get("visible_triangles", 0))
-	_assert(bool(mv1.get("ok", false)) and bool(mv1.get("within_recommended_pc_band", false)), "v32_male_preset01_within_15k_45k_pc_band", str(mv1))
-	_assert(mv1_tris >= 16000 and mv1_tris <= 32000, "v32_male_preset01_within_16k_32k_sweetspot", "tris=%d" % mv1_tris)
-
-	if v2_on:
-		var mv2: Dictionary = assembler.equip_preset_variant("male", 1, 1)
-		var mv2_tris := int(mv2.get("visible_triangles", 0))
-		_assert(
-			bool(mv2.get("ok", false))
-			and String(mv2.get("wig_id", "")) == "wig_male_02_layered_crest"
-			and String(mv2.get("outfit_id", "")) == "outfit_male_02_brawler_vest"
-			and bool(mv2.get("within_recommended_pc_band", false)),
-			"v32_male_variant02_crest_and_brawler_vest_valid",
-			str(mv2)
-		)
-		_assert(mv2_tris >= 16000 and mv2_tris <= 32000, "v32_male_variant02_within_16k_32k_sweetspot", "tris=%d" % mv2_tris)
-		_assert(
-			not bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.TORSO_INNER))
-			and not bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.THIGHS))
-			and bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.CALVES))
-			and bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.UPPER_ARMS))
-			and bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.FOREARMS)),
-			"v32_male_variant02_sleeveless_vest_mask_occlusion_exact"
-		)
-
-		assembler.apply_body_preset(ASSEMBLER_SCRIPT.BodyPreset.HEAVY)
-		assembler.apply_test_bend_pose(115.0, 95.0)
-		await _step(2)
-		_assert(bool(assembler.validate_assembly().get("ok", false)), "v32_male_variant02_heavy_115_elbow_95_knee_valid")
-		assembler.apply_body_preset(ASSEMBLER_SCRIPT.BodyPreset.BALANCED)
-
-	# 4. Female v3.2 Preset 01 & Variant 02 (wig_female_03_high_ponytail + outfit_female_02_track_jacket) PC High-Detail Gate
-	var fv1: Dictionary = assembler.equip_preset_variant("female", 0, 0)
-	var fv1_tris := int(fv1.get("visible_triangles", 0))
-	# Female preset 01 is back on the audited v3.1 set since 2026-12-04 (the v3.2 outfit regressed and the
-	# characters are about to be replaced). v3.1 sits below the 15K PC band, so it is gated on the same
-	# TARGET_MIN_TRIS..MAX_ASSEMBLED_TRIS band that main uses for it.
-	_assert(bool(fv1.get("ok", false)) and bool(fv1.get("within_target_band", false)), "v31_female_preset01_within_target_band", str(fv1))
+	# 2-4. Tripo v2 catalog gate. The modular-v3 catalog/preset API (get_available_wigs/outfits, equip_preset_variant,
+	# Variant 02 wigs+outfits) was removed with the Tripo v2 swap (d7be20d). Gate the parts the game assembles now
+	# through the production path (assemble_modular_v2, used by the My Page preview and the fighter rig).
+	var missing_parts: Array[String] = []
+	for cat in [ASSEMBLER_SCRIPT.MODULAR_V2_BODIES, ASSEMBLER_SCRIPT.MODULAR_V2_HEADS, ASSEMBLER_SCRIPT.MODULAR_V2_WIGS]:
+		for part_id in (cat as Dictionary).keys():
+			if not ResourceLoader.exists(String((cat as Dictionary)[part_id])):
+				missing_parts.append(String(part_id))
 	_assert(
-		fv1_tris >= ASSEMBLER_SCRIPT.TARGET_MIN_TRIS and fv1_tris <= ASSEMBLER_SCRIPT.MAX_ASSEMBLED_TRIS,
-		"v31_female_preset01_within_target_min_to_max_tris",
-		"tris=%d" % fv1_tris
+		missing_parts.is_empty()
+		and ASSEMBLER_SCRIPT.MODULAR_V2_BODIES.size() == 6
+		and ASSEMBLER_SCRIPT.MODULAR_V2_HEADS.size() == 10
+		and ASSEMBLER_SCRIPT.MODULAR_V2_WIGS.size() == 10,
+		"v2_catalog_6_bodies_10_heads_10_wigs_assets_exist",
+		"bodies=%d heads=%d wigs=%d missing=%s" % [
+			ASSEMBLER_SCRIPT.MODULAR_V2_BODIES.size(), ASSEMBLER_SCRIPT.MODULAR_V2_HEADS.size(),
+			ASSEMBLER_SCRIPT.MODULAR_V2_WIGS.size(), str(missing_parts),
+		]
 	)
 
-	if v2_on:
-		var fv2: Dictionary = assembler.equip_preset_variant("female", 1, 1)
-		var fv2_tris := int(fv2.get("visible_triangles", 0))
+	for v2_body_id in ASSEMBLER_SCRIPT.MODULAR_V2_BODIES.keys():
+		# Body alone first: rest_min_y reads raw mesh-local vertices, so it is only a feet check before the
+		# rigid head/wig (whose local origin sits at the neck) are mounted.
+		var body_loaded := bool(assembler.load_mannequin_from_glb(String(ASSEMBLER_SCRIPT.MODULAR_V2_BODIES[v2_body_id])))
+		var body_sil: Dictionary = assembler.compute_posed_silhouette_metrics()
 		_assert(
-			bool(fv2.get("ok", false))
-			and String(fv2.get("wig_id", "")) == "wig_female_03_high_ponytail"
-			and String(fv2.get("outfit_id", "")) == "outfit_female_02_track_jacket"
-			and bool(fv2.get("within_recommended_pc_band", false)),
-			"v32_female_variant02_ponytail_and_track_jacket_valid",
-			str(fv2)
+			body_loaded
+			and float(body_sil.get("forward_z_sign", 0.0)) > 0.0
+			and absf(float(body_sil.get("rest_min_y", 1.0))) <= 0.035,
+			"v2_%s_body_faces_plus_z_and_feet_grounded" % v2_body_id,
+			"loaded=%s fwd=%.2f min_y=%.4f" % [str(body_loaded), float(body_sil.get("forward_z_sign", 0.0)), float(body_sil.get("rest_min_y", 1.0))]
 		)
-		_assert(fv2_tris >= 16000 and fv2_tris <= 32000, "v32_female_variant02_within_16k_32k_sweetspot", "tris=%d" % fv2_tris)
+		var v2_res: Dictionary = assembler.assemble_modular_v2({"body_id": v2_body_id})
+		var v2_val: Dictionary = v2_res.get("validation", {}) as Dictionary
+		var v2_tris := int(v2_val.get("visible_triangles", 0))
+		_assert(
+			bool(v2_res.get("ok", false))
+			and String(v2_res.get("body_id", "")) == String(v2_body_id)
+			and bool(v2_val.get("ok", false))
+			and v2_tris >= ASSEMBLER_SCRIPT.RECOMMENDED_PC_MIN_TRIS and v2_tris <= 55000,
+			"v2_%s_default_look_assembles_within_15k_55k" % v2_body_id,
+			"ok=%s err=%s tris=%d" % [str(v2_res.get("ok", false)), String(v2_res.get("error", "")), v2_tris]
+		)
 
-		assembler.apply_body_preset(ASSEMBLER_SCRIPT.BodyPreset.AGILE)
-		assembler.apply_test_bend_pose(115.0, 95.0)
-		await _step(2)
-		_assert(
-			not bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.FOREARMS))
-			and not bool(assembler.is_body_region_visible(ASSEMBLER_SCRIPT.BodyRegionMask.CALVES))
-			and bool(assembler.validate_assembly().get("ok", false)),
-			"v32_female_variant02_track_jacket_hides_all_inner_limbs_at_115_95_bend"
-		)
+	# The catalog rejects unknown parts instead of falling back to a placeholder
+	var bad_body: Dictionary = assembler.assemble_modular_v2({"body_id": "body_male_variant02"})
+	var bad_wig: Dictionary = assembler.assemble_modular_v2({"body_id": "body_male_balanced", "wig_id": "wig_male_02_layered_crest"})
+	_assert(
+		not bool(bad_body.get("ok", true)) and String(bad_body.get("error", "")).begins_with("UNKNOWN_MODULAR_V2_BODY")
+		and not bool(bad_wig.get("ok", true)) and String(bad_wig.get("error", "")).begins_with("UNKNOWN_MODULAR_V2_WIG"),
+		"v2_catalog_rejects_unknown_body_and_wig",
+		"body=%s wig=%s" % [str(bad_body), str(bad_wig)]
+	)
 
 	# 5. Backward compatibility check on assemble_for_fighter_rig(body_id, pal) across all 3 bodies
 	for body_id in ["body_balanced", "body_heavy", "body_agile"]:
@@ -888,8 +804,8 @@ func _run_production_male_v32_and_variant_02_pc_gate() -> void:
 		var r_tris := int(rig_val.get("visible_triangles", 0))
 		var r_is_male := bool(rig_res.get("is_male", false))
 		var r_lo: int = 16000 if r_is_male else ASSEMBLER_SCRIPT.TARGET_MIN_TRIS  # female = v3.1 set
-		# tripo_v2 bodies (body+head+wig) assemble above the old modular 32K sweet spot, inside the 15K-45K PC budget
-		var r_hi: int = 45000
+		# tripo_cartoon_v3 bodies (body+head+wig+outline) assemble at ~47k-52k, strictly inside the 55K band & 65K PC hard cap
+		var r_hi: int = 55000
 		_assert(
 			bool(rig_res.get("ok", false))
 			and bool(rig_val.get("ok", false))

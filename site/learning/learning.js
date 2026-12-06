@@ -24,10 +24,10 @@
   const DEFAULT_TRACKS = {
     gamedev: {
       id: 'gamedev',
-      label: '게임개발 6단계 교과서',
-      icon: '🎮',
+      label: 'Track 2 · HeroCraft 게임공학 (Game Engineering)',
+      icon: '02',
       description:
-        'Step 1 뼈대부터 Step 6 QA·스튜디오 운영까지, 비전공 대표님이 책 넘기듯 차례로 읽는 게임개발 입문서예요.',
+        'Step 1 뼈대부터 Step 6 QA·스튜디오 운영까지, 비전공 대표님이 책 넘기듯 차례로 읽는 HeroCraft 게임공학 입문서예요.',
       stages: [
         { stage: 1, code: 'Step 1', title: '뼈대 · 리깅', desc: '씬 · 53본 리깅 · 히트박스 · 3박자 프레임' },
         { stage: 2, code: 'Step 2', title: '손맛 · 상태머신', desc: '상태머신 · 입력 버퍼 · 워치독 · 타격감' },
@@ -39,10 +39,10 @@
     },
     'ai-harness': {
       id: 'ai-harness',
-      label: 'AI · MCP · 에이전트 하네싱',
-      icon: '🤖',
+      label: 'Track 1 · AI 에이전트 아키텍처 & 하네스 (Agent Systems)',
+      icon: '01',
       description:
-        'LLM 원리부터 룰·스킬·훅·MCP, 그리고 17개 부서 멀티에이전트 하네싱까지 실무 순서대로 익혀요.',
+        'Ch.0 총론 리뷰 논문을 시작으로 LLM 원리, Rule·Skill·MCP·Hook 4계층, 그리고 4+1 실전 트랙과 독립 감사관 하네싱까지 익혀요.',
       stages: [
         { stage: 1, code: 'H-1', title: 'LLM · 컨텍스트', desc: '토큰 · 컨텍스트 윈도우 · 프롬프트 캐시' },
         { stage: 2, code: 'H-2', title: '룰 · 스킬 · 훅', desc: 'AGENTS.md 헌법 · SKILL.md 매뉴얼 · 자동 훅' },
@@ -54,8 +54,8 @@
     },
     papers: {
       id: 'papers',
-      label: '거물급 논문 계보 도서관',
-      icon: '📄',
+      label: 'Track 3 · 거물급 논문 딥다이브 (Paper Lab)',
+      icon: '03',
       description:
         "단순 추가순이 아니라 '기술이 어떻게 진화했는지' 계보 흐름대로 정리한 오픈액세스 핵심 Figure 해설 도서관이에요.",
       subtracks: [
@@ -826,14 +826,14 @@
       if (wrap) wrap.setAttribute('aria-valuenow', String(pct));
     };
 
-    // Parse URL params cleanly (backward-compatible with ?tab=paper / ?tab=hanjum)
+    // Parse URL params cleanly (default: Track 1 Agent Systems; backward-compatible with ?tab=gamedev / ?tab=hanjum / ?tab=paper)
     const params = new URLSearchParams(window.location.search);
-    const rawTab = (params.get('tab') || 'gamedev').toLowerCase();
-    let activeTab = 'gamedev';
-    if (rawTab === 'ai-harness' || rawTab === 'ai' || rawTab === 'harness') activeTab = 'ai-harness';
+    const rawTab = (params.get('tab') || 'ai-harness').toLowerCase();
+    let activeTab = 'ai-harness';
+    if (rawTab === 'gamedev' || rawTab === 'game' || rawTab === 'hanjum') activeTab = 'gamedev';
     else if (rawTab === 'papers' || rawTab === 'paper') activeTab = 'papers';
     else if (rawTab === 'glossary' || rawTab === 'dict') activeTab = 'glossary';
-    else activeTab = 'gamedev';
+    else activeTab = 'ai-harness';
 
     let sortMode = params.get('sort') === 'latest' ? 'latest' : 'curriculum';
     let glossaryCat = params.get('cat') || 'all';

@@ -42,5 +42,5 @@ This workspace (`emped` — public brand **BioForge / HeroCraft**) is a Godot 4.
 3. **3D Fighter Loadout (내 정보 / 마이룸)**: Interactive 360° rotatable 3D fighter pedestal, 3-Body / Modular Avatar / Shared Weapon & Skill Tome loadout, 5-stat bars (`STR/TEC/SPD/JMP/DEF`), PVP 1.0× Fair Play, and move command guide.
 
 ## 4. Multi-Agent Team Workflow
-- Follow [emped_studio_director.md](emped_studio_director.md) (14-division Studio Roster, strict disjoint file ownership, real GPU visual eye-inspection, 9-suite headless QA, and 3-target WebGL2 + `/studio/` deploy). Visual Reference Bible lives in `.agents/skills/emped-agent-team/references/visual_bible.md`.
+- 오케스트레이션 · PC 네이티브(`Godot 4.7.2 Forward+`) 빌드 · QA 기준은 [emped_studio_director.md](emped_studio_director.md) 단일 정본을 따른다. Visual Reference Bible lives in `.agents/skills/emped-agent-team/references/visual_bible.md`.
 

@@ -1,15 +1,15 @@
 {
   "version": 3,
   "merged_all_tracks": true,
-  "updated_at": "2026-12-04 19:30 KST",
+  "updated_at": "2026-12-06 10:15 KST",
   "hub_title": "BioForge 교육 자료실",
-  "hub_subtitle": "비전공 공동대표 2인이 Step 1부터 책 넘기듯 읽는 HeroCraft 게임개발 6단계 교과서 · AI 하네싱 6단계 · 거물급 논문 계보 · 85개 그림 용어사전",
+  "hub_subtitle": "Track 1 AI 에이전트 아키텍처 & 하네스 · Track 2 HeroCraft 게임공학 · Track 3 거물급 논문 딥다이브 · 그림 용어사전",
   "tracks": {
     "gamedev": {
       "id": "gamedev",
-      "label": "게임개발 6단계 교과서",
-      "icon": "🎮",
-      "description": "Step 1 뼈대부터 Step 6 QA·스튜디오 운영까지, 비전공 대표님이 책 넘기듯 차례로 읽는 게임개발 입문서예요.",
+      "label": "Track 2 · HeroCraft 게임공학 (Game Engineering)",
+      "icon": "02",
+      "description": "Step 1 뼈대부터 Step 6 QA·스튜디오 운영까지, 책 넘기듯 차례로 읽는 HeroCraft 게임공학 입문서예요.",
       "stages": [
         {
           "stage": 1,
@@ -51,9 +51,9 @@
     },
     "ai-harness": {
       "id": "ai-harness",
-      "label": "AI · MCP · 에이전트 하네싱",
-      "icon": "🤖",
-      "description": "LLM 원리부터 룰·스킬·훅·MCP, 그리고 17개 부서 멀티에이전트 하네싱까지 실무 순서대로 익혀요.",
+      "label": "Track 1 · AI 에이전트 아키텍처 & 하네스 (Agent Systems)",
+      "icon": "01",
+      "description": "Ch.0 총론 리뷰 논문을 시작으로 LLM 원리, Rule·Skill·MCP·Hook 4계층, 그리고 4+1 실전 트랙과 독립 감사관 하네싱까지 익혀요.",
       "stages": [
         {
           "stage": 1,

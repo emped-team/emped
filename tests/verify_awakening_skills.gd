@@ -392,22 +392,22 @@ func _run_all() -> void:
 	var q2_hit_ok := (q1_awk_id == "awk_a_s_leesin_sonic" and marked_ok and q2_awk_id == "awk_a_s_leesin_q2" and enemy.hp < pre_q2_hp - 4.0)
 	var leesin_dbg := "q1=%s,mark=%s,q2=%s,hp=%.1f->%.1f" % [q1_awk_id, str(marked_ok), q2_awk_id, pre_q2_hp, enemy.hp]
 
-	# 4d) Custom Lab isolation even if is_awakened is true
+	# 4d) 3-Body mode isolation even if is_awakened is forced true
 	player.reset_for_match(Vector3(-1.0, 0.02, 0.0), Vector3.RIGHT)
 	await _settle_on_floor(player)
-	player.apply_custom_lab_loadout(CustomFighterLab.get_demo_preset_config("barebones"), true)
+	player.equip_body_morph(BodyMorphData.BODY_BALANCED, true)
 	player.is_awakened = true
 	player.mp = 100.0
 	player.try_special_skill()
-	var custom_mid := str(player._active_move.get("id", ""))
-	var custom_isolated_ok := (custom_mid == "z_custom_burst" and not bool(player._active_move.get("awakened_skill", false)))
+	var body_mid := str(player._active_move.get("id", ""))
+	var body_isolated_ok := (body_mid != "" and not bool(player._active_move.get("awakened_skill", false)))
 	player.is_awakened = false
 
 	_assert(
-		lux_gb_ok and cyber_ha_ok and q2_hit_ok and custom_isolated_ok,
-		"awakened_guard_break_hyper_armor_leesin_q2_and_custom_isolation",
-		"lux_gb=%s(%s) cyber_ha=%s(%s) leesin_q2=%s(%s) custom=%s(id=%s)" % [
-			str(lux_gb_ok), lux_dbg, str(cyber_ha_ok), cyber_dbg, str(q2_hit_ok), leesin_dbg, str(custom_isolated_ok), custom_mid
+		lux_gb_ok and cyber_ha_ok and q2_hit_ok and body_isolated_ok,
+		"awakened_guard_break_hyper_armor_leesin_q2_and_3body_isolation",
+		"lux_gb=%s(%s) cyber_ha=%s(%s) leesin_q2=%s(%s) body3=%s(id=%s)" % [
+			str(lux_gb_ok), lux_dbg, str(cyber_ha_ok), cyber_dbg, str(q2_hit_ok), leesin_dbg, str(body_isolated_ok), body_mid
 		]
 	)
 

@@ -1,0 +1,212 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-06T11:19:52+09:00",
+  "repo": "emped-team/emped",
+  "repo_url": "https://github.com/emped-team/emped",
+  "current_local_branch": "antigravity/2026-12-06-resume",
+  "head_sha": "c87f9e5",
+  "branches": [
+    {
+      "name": "main",
+      "ref": "origin/main",
+      "role": "배포 기준 (Stable Main)",
+      "owner_group": "main",
+      "sha": "8644464",
+      "full_sha": "8644464d90de37f685683bef2d21eb442afb7fb3",
+      "date": "2026-12-05T14:50:53+09:00",
+      "author": "임정혁",
+      "subject": "fix: 낙법 구르기·뚱이 평타 잔상·Z 뒤돌기·스킬 재시전·무기 교체 멈춤 수정, BGM 기본 꺼짐",
+      "ahead_of_main": 0,
+      "behind_main": 0,
+      "url": "https://github.com/emped-team/emped/tree/main"
+    },
+    {
+      "name": "antigravity/2026-12-06-resume",
+      "ref": "antigravity/2026-12-06-resume",
+      "role": "총괄 v2 작업 브랜치",
+      "owner_group": "antigravity",
+      "sha": "c87f9e5",
+      "full_sha": "c87f9e5e59c67b88b4dcf693f96ea366ff98fac4",
+      "date": "2026-12-06T10:57:36+09:00",
+      "author": "임정혁",
+      "subject": "feat(harness,rfc002,rfc003): purge conflicting rules, add 0-token gd_aci_inspector, install & patch 7 Godot 4 skills",
+      "ahead_of_main": 54,
+      "behind_main": 0,
+      "url": "https://github.com/emped-team/emped/tree/antigravity/2026-12-06-resume"
+    },
+    {
+      "name": "claude/2026-12-04-takeover",
+      "ref": "claude/2026-12-04-takeover",
+      "role": "v1.1 릴리즈 기준선",
+      "owner_group": "claude",
+      "sha": "4f421f3",
+      "full_sha": "4f421f399a464e3fd345689f9cf4a4451af5fc44",
+      "date": "2026-12-06T03:54:24+09:00",
+      "author": "임정혁",
+      "subject": "Merge branch 'refs/heads/worktree-wf_c20192a1-08c-4' into claude/2026-12-04-takeover",
+      "ahead_of_main": 46,
+      "behind_main": 0,
+      "url": "https://github.com/emped-team/emped/tree/claude/2026-12-04-takeover"
+    },
+    {
+      "name": "jungwon/test-unified-strinova-rebuild",
+      "ref": "origin/jungwon/test-unified-strinova-rebuild",
+      "role": "공동창업자 정원 · 스트리노바 8캐릭터 테스트",
+      "owner_group": "jungwon",
+      "sha": "cf96143",
+      "full_sha": "cf96143b9d4f7e84faf61e0a6ee4b93e9d2d7055",
+      "date": "2026-12-06T07:35:20+09:00",
+      "author": "JVNGW0N",
+      "subject": "feat(test): [TEST] 완전 백지 초기화 일체형 스트리노바 8캐릭터·멀티뷰 헤어 6종·의상 탭 테스트·매트 셰이더 + 날렵이/콤보/ZXC통합/8대 피격 개편",
+      "ahead_of_main": 10,
+      "behind_main": 0,
+      "url": "https://github.com/emped-team/emped/tree/jungwon/test-unified-strinova-rebuild"
+    },
+    {
+      "name": "jungwon/cartoon-cel-specials-motion-v4",
+      "ref": "origin/jungwon/cartoon-cel-specials-motion-v4",
+      "role": "공동창업자 정원 · 셀 룩뎁·필살기 v4",
+      "owner_group": "jungwon",
+      "sha": "13cc38a",
+      "full_sha": "13cc38aa3b34f9f29f0688e38b3e0a6e3b423c88",
+      "date": "2026-12-06T05:18:42+09:00",
+      "author": "JVNGW0N",
+      "subject": "feat(v7): 스트리노바/원신/ZZZ 여성 헤드 5종·가발 8종 재생성, 거리보정 아웃라인, 모션·콤보·필살기·본 추적 VFX 전면 개편",
+      "ahead_of_main": 9,
+      "behind_main": 0,
+      "url": "https://github.com/emped-team/emped/tree/jungwon/cartoon-cel-specials-motion-v4"
+    },
+    {
+      "name": "jungwon/female-cartoon-v3",
+      "ref": "origin/jungwon/female-cartoon-v3",
+      "role": "공동창업자 정원 · 카툰 가발 10종 v4",
+      "owner_group": "jungwon",
+      "sha": "3b46db8",
+      "full_sha": "3b46db8ff713a127e6e6c0942c46f81ae7754c83",
+      "date": "2026-12-05T17:10:52+09:00",
+      "author": "JVNGW0N",
+      "subject": "feat(tripo): 고폴리곤(14.7K~19.4K) 카툰 가발 10종 추가 (Tripo3D H3.5 8K, 안면 캐비티 정리·UV 심 웰딩 완료, 50/100 페어 캘리브레이션 동기화)",
+      "ahead_of_main": 3,
+      "behind_main": 27,
+      "url": "https://github.com/emped-team/emped/tree/jungwon/female-cartoon-v3"
+    }
+  ],
+  "recent_commits": [
+    {
+      "sha": "c87f9e5",
+      "date": "2026-12-06T10:57:36+09:00",
+      "author": "임정혁",
+      "subject": "feat(harness,rfc002,rfc003): purge conflicting rules, add 0-token gd_aci_inspector, install & patch 7 Godot 4 skills",
+      "url": "https://github.com/emped-team/emped/commit/c87f9e5"
+    },
+    {
+      "sha": "2cda8a5",
+      "date": "2026-12-06T10:18:37+09:00",
+      "author": "임정혁",
+      "subject": "feat(edu,studio): add Ch.0 visual review textbook, 3-track + LLM Wiki hub, and live GitHub/Roadmap/4+1 studio command board",
+      "url": "https://github.com/emped-team/emped/commit/2cda8a5"
+    },
+    {
+      "sha": "3e025d3",
+      "date": "2026-12-06T09:55:55+09:00",
+      "author": "임정혁",
+      "subject": "fix(qa): wrap Where-Object in @() in run_qa_parallel.ps1 for PowerShell 5.1 single-failure count",
+      "url": "https://github.com/emped-team/emped/commit/3e025d3"
+    },
+    {
+      "sha": "169e2c5",
+      "date": "2026-12-06T09:46:26+09:00",
+      "author": "임정혁",
+      "subject": "refactor(ip,cleanup): remove CustomFighterLab, purge op_whitebeard/IP boss residue, register PATCH_INTEGRATION_GUIDE",
+      "url": "https://github.com/emped-team/emped/commit/169e2c5"
+    },
+    {
+      "sha": "a9efce0",
+      "date": "2026-12-06T09:46:26+09:00",
+      "author": "임정혁",
+      "subject": "chore(director): update studio schedule rules (2x daily delivery, 1x Neon XHigh morning EDU, light marketing crons)",
+      "url": "https://github.com/emped-team/emped/commit/a9efce0"
+    },
+    {
+      "sha": "19a2fbf",
+      "date": "2026-12-06T09:32:04+09:00",
+      "author": "임정혁",
+      "subject": "test(qa): align lobby default balanced body and Jungwon walk inertia thresholds",
+      "url": "https://github.com/emped-team/emped/commit/19a2fbf"
+    },
+    {
+      "sha": "8ae072e",
+      "date": "2026-12-06T09:28:00+09:00",
+      "author": "임정혁",
+      "subject": "fix(combat): tighten melee and aim-assist lock-on cone to front 75 deg (+-37.5 deg)",
+      "url": "https://github.com/emped-team/emped/commit/8ae072e"
+    },
+    {
+      "sha": "d1d2476",
+      "date": "2026-12-06T09:14:35+09:00",
+      "author": "임정혁",
+      "subject": "chore(director): Token-Diet v2 rules (event-driven 0-token wait, kill polling/zero-idle/3x-EDU, 3-tier Gemini routing)",
+      "url": "https://github.com/emped-team/emped/commit/d1d2476"
+    },
+    {
+      "sha": "4f421f3",
+      "date": "2026-12-06T03:54:24+09:00",
+      "author": "임정혁",
+      "subject": "Merge branch 'refs/heads/worktree-wf_c20192a1-08c-4' into claude/2026-12-04-takeover",
+      "url": "https://github.com/emped-team/emped/commit/4f421f3"
+    },
+    {
+      "sha": "eb734ed",
+      "date": "2026-12-06T03:52:20+09:00",
+      "author": "임정혁",
+      "subject": "fix(motion): 리타임 감사 반영 - 부작용 되돌리기와 무브별 보정 (재생 타이밍만)",
+      "url": "https://github.com/emped-team/emped/commit/eb734ed"
+    },
+    {
+      "sha": "ef1a014",
+      "date": "2026-12-06T03:27:23+09:00",
+      "author": "임정혁",
+      "subject": "chore: 리치 이펙트 마스크·셰이더 .uid 추가",
+      "url": "https://github.com/emped-team/emped/commit/ef1a014"
+    },
+    {
+      "sha": "72efe4c",
+      "date": "2026-12-06T03:27:03+09:00",
+      "author": "임정혁",
+      "subject": "Merge branch 'refs/heads/worktree-wf_ba62a02f-ae8-1' into claude/2026-12-04-takeover",
+      "url": "https://github.com/emped-team/emped/commit/72efe4c"
+    }
+  ],
+  "releases": [
+    {
+      "tag_name": "v1.1-preview-20261206",
+      "name": "HeroCraft 테스트판 (2026-12-06)",
+      "published_at": "2026-12-05T19:14:59Z",
+      "html_url": "https://github.com/emped-team/emped/releases/tag/v1.1-preview-20261206",
+      "asset_name": "HeroCraft-win64.zip",
+      "asset_size_mb": 308.3,
+      "download_url": "https://github.com/emped-team/emped/releases/download/v1.1-preview-20261206/HeroCraft-win64.zip",
+      "is_latest": true
+    },
+    {
+      "tag_name": "v1.0-preview-20261205",
+      "name": "HeroCraft 테스트판 (2026-12-05)",
+      "published_at": "2026-12-05T05:53:28Z",
+      "html_url": "https://github.com/emped-team/emped/releases/tag/v1.0-preview-20261205",
+      "asset_name": "HeroCraft-win64.zip",
+      "asset_size_mb": 308.3,
+      "download_url": "https://github.com/emped-team/emped/releases/download/v1.0-preview-20261205/HeroCraft-win64.zip",
+      "is_latest": false
+    },
+    {
+      "tag_name": "preview-win64",
+      "name": "HeroCraft Windows PC Native (2026-12-04 12:23 +09:00ST · d02f1aa)",
+      "published_at": "2026-12-04T03:24:39Z",
+      "html_url": "https://github.com/emped-team/emped/releases/tag/preview-win64",
+      "asset_name": "HeroCraft-win64.zip",
+      "asset_size_mb": 69.5,
+      "download_url": "https://github.com/emped-team/emped/releases/download/preview-win64/HeroCraft-win64.zip",
+      "is_latest": false
+    }
+  ]
+}

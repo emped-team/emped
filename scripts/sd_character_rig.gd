@@ -12,7 +12,6 @@ const RIG_BUILDER := preload("res://scripts/rig/rig_mesh_builder.gd")
 const HERO_COLOR_SCRIPT := preload("res://scripts/rig/hero_color_script.gd")
 const MOTION_CHOREOGRAPHER := preload("res://scripts/rig/combat_motion_choreographer.gd")
 const HERO_GIMMICK_RIG := preload("res://scripts/rig/hero_gimmick_rig.gd")
-const CUSTOM_LAB := preload("res://scripts/custom_fighter_lab.gd")
 const BODY_MORPH := preload("res://scripts/body_morph_data.gd")
 const EMOTE_ANIMATOR := preload("res://scripts/rig/emote_animator.gd")
 const MODULAR_ASSEMBLER := preload("res://scripts/rig/modular_avatar_assembler.gd")
@@ -85,6 +84,24 @@ const RIGHT_FOOT_BONE_CANDIDATES: PackedStringArray = [
 const LEFT_FOOT_BONE_CANDIDATES: PackedStringArray = [
 	"DEF-foot.L", "LeftFoot", "J_Bip_L_Foot", "mixamorig_LeftFoot", "mixamorig:LeftFoot", "foot.L",
 ]
+const RIGHT_FOREARM_BONE_CANDIDATES: PackedStringArray = [
+	"DEF-forearm.R", "RightLowerArm", "J_Bip_R_LowerArm", "mixamorig_RightForeArm", "mixamorig:RightForeArm", "forearm.R",
+]
+const LEFT_FOREARM_BONE_CANDIDATES: PackedStringArray = [
+	"DEF-forearm.L", "LeftLowerArm", "J_Bip_L_LowerArm", "mixamorig_LeftForeArm", "mixamorig:LeftForeArm", "forearm.L",
+]
+const RIGHT_SHIN_BONE_CANDIDATES: PackedStringArray = [
+	"DEF-shin.R", "RightLowerLeg", "J_Bip_R_LowerLeg", "mixamorig_RightLeg", "mixamorig:RightLeg", "shin.R",
+]
+const LEFT_SHIN_BONE_CANDIDATES: PackedStringArray = [
+	"DEF-shin.L", "LeftLowerLeg", "J_Bip_L_LowerLeg", "mixamorig_LeftLeg", "mixamorig:LeftLeg", "shin.L",
+]
+const RIGHT_TOE_BONE_CANDIDATES: PackedStringArray = [
+	"DEF-toe.R", "RightToes", "J_Bip_R_ToeBase", "mixamorig_RightToeBase", "mixamorig:RightToeBase", "toe.R",
+]
+const LEFT_TOE_BONE_CANDIDATES: PackedStringArray = [
+	"DEF-toe.L", "LeftToes", "J_Bip_L_ToeBase", "mixamorig_LeftToeBase", "mixamorig:LeftToeBase", "toe.L",
+]
 const LOOPING_CLIP_NAMES: PackedStringArray = [
 	"Idle", "Sword_Idle", "Jog_Fwd", "Walk", "Sprint", "Jump", "Crouch_Idle", "Spell_Simple_Idle", "Pistol_Idle",
 ]
@@ -146,6 +163,8 @@ static var _external_glb_scene_cache: Dictionary = {}
 var _external_model_path: String = ""
 var _is_vroid_or_external_mesh: bool = false
 var _skeleton: Skeleton3D = null
+var _limb_pair_cache_skel: Skeleton3D = null
+var _limb_pair_bone_idx: Dictionary = {}
 var _anim_player: AnimationPlayer = null
 var _head_bone_attach: BoneAttachment3D = null
 var _chest_bone_attach: BoneAttachment3D = null
@@ -176,6 +195,7 @@ var _hit_reaction_restart: bool = false
 var _bound_compress_ratio: float = 0.0
 var _hit_state_id: int = 0
 var _active_move_id: String = ""
+var _prev_move_id: String = ""
 var _prev_attack_phase: String = ""
 var _prev_state: int = 0
 var _awakening_form: String = ""
@@ -201,8 +221,6 @@ var _cur_face_expr: String = "neutral"
 var _custom_neutral_face_path: String = ""
 var _awakening_pool: Dictionary = {}
 var _active_awk_key: String = ""
-var _custom_modular_active: bool = false
-var _custom_modular_cfg: Dictionary = {}
 var _body_morph_id: String = ""
 var _body_weapon_id: String = "bare_fist"
 var _base_skeleton: Skeleton3D = null
@@ -214,7 +232,6 @@ var _base_socket_xforms: Dictionary = {}
 var _custom_body_vec: Vector3 = Vector3.ONE
 var _custom_bone_scales: Dictionary = {}
 var _custom_wants_hair: bool = true
-var _custom_weapon_archetype: String = "fist"
 var _hero_gimmick_rig: HeroGimmickRig = null
 var _fighter_owner: Node = null
 var _invincible_alpha_last: float = 1.0
@@ -348,17 +365,19 @@ func build() -> void:
 	if _shared_outline_mat == null:
 		_shared_outline_mat = ShaderMaterial.new()
 		_shared_outline_mat.shader = OUTLINE_SHADER
-		_shared_outline_mat.set_shader_parameter("outline_color", HERO_COLOR_SCRIPT.CLOTH_INDIGO_INK)
-		_shared_outline_mat.set_shader_parameter("skin_outline_color", HERO_COLOR_SCRIPT.SKIN_SEPIA_INK)
-		_shared_outline_mat.set_shader_parameter("outline_width", 0.017)
+		_shared_outline_mat.set_shader_parameter("outline_color", Color(0.05, 0.04, 0.09, 1.0))
+		_shared_outline_mat.set_shader_parameter("skin_outline_color", Color(0.14, 0.07, 0.08, 1.0))
+		_shared_outline_mat.set_shader_parameter("outline_width", 0.015)
+		_shared_outline_mat.set_shader_parameter("distance_scale_strength", 1.0)
 	_outline_mat = _shared_outline_mat
 
 	_primary_outline_mat = ShaderMaterial.new()
 	_primary_outline_mat.shader = OUTLINE_SHADER
-	_primary_outline_mat.set_shader_parameter("outline_color", HERO_COLOR_SCRIPT.CLOTH_INDIGO_INK)
-	_primary_outline_mat.set_shader_parameter("skin_outline_color", HERO_COLOR_SCRIPT.SKIN_SEPIA_INK)
-	_primary_outline_mat.set_shader_parameter("outline_width", 0.017)
-	_primary_outline_mat.set_shader_parameter("albedo_blend", 0.16)
+	_primary_outline_mat.set_shader_parameter("outline_color", Color(0.05, 0.04, 0.09, 1.0))
+	_primary_outline_mat.set_shader_parameter("skin_outline_color", Color(0.14, 0.07, 0.08, 1.0))
+	_primary_outline_mat.set_shader_parameter("outline_width", 0.015)
+	_primary_outline_mat.set_shader_parameter("distance_scale_strength", 1.0)
+	_primary_outline_mat.set_shader_parameter("albedo_blend", 0.14)
 
 	_primary_mat = _make_toon_mat(Color(0.22, 0.44, 0.82), Color(0.62, 0.84, 0.96))
 	_primary_mat.next_pass = _primary_outline_mat
@@ -368,13 +387,13 @@ func build() -> void:
 	_skin_mat.set_shader_parameter("specular_strength", 0.0)
 	_skin_mat.set_shader_parameter("rim_strength", 0.07)
 	_skin_mat.set_shader_parameter("sss_strength", 0.22)
-	_skin_mat.next_pass = _get_cached_outline_mat(HERO_COLOR_SCRIPT.SKIN_SEPIA_INK, 0.013)
+	_skin_mat.next_pass = _get_cached_outline_mat(Color(0.14, 0.07, 0.08, 1.0), 0.0115)
 	_hair_mat = _make_toon_mat(Color(0.12, 0.13, 0.20), Color(0.48, 0.60, 0.84))
 	_hair_mat.set_shader_parameter("material_surface_type", HERO_COLOR_SCRIPT.SURFACE_HAIR)
 	_hair_mat.set_shader_parameter("specular_strength", 0.0)
 	_hair_mat.set_shader_parameter("hair_angel_ring_strength", 1.15)
 	_hair_mat.set_shader_parameter("rim_strength", 0.14)
-	_hair_mat.next_pass = _get_cached_outline_mat(HERO_COLOR_SCRIPT.CLOTH_INDIGO_INK, 0.015)
+	_hair_mat.next_pass = _get_cached_outline_mat(Color(0.05, 0.04, 0.09, 1.0), 0.013)
 	_inner_mat = _make_toon_mat(Color(0.90, 0.89, 0.85), Color(0.84, 0.88, 0.94))
 	_inner_mat.set_shader_parameter("rim_strength", 0.12)
 	_pants_mat = _make_toon_mat(Color(0.16, 0.19, 0.28), Color(0.46, 0.54, 0.72))
@@ -1751,7 +1770,7 @@ func _update_face_expression(state: int, active_hit_kind: String, attack_phase: 
 	if target_expr == _cur_face_expr:
 		return
 	_cur_face_expr = target_expr
-	var neutral_override := _custom_neutral_face_path if (_custom_modular_active or _body_morph_id != "") else ""
+	var neutral_override := _custom_neutral_face_path if _body_morph_id != "" else ""
 	var tex_path := _get_face_expr_tex_path(_active_acc_id, target_expr, neutral_override)
 	_face_patch_mesh_inst.material_override = RIG_BUILDER.get_cached_face_mat(tex_path)
 
@@ -1782,11 +1801,12 @@ static func _get_cached_outline_mat(col: Color, width: float = 0.016, albedo_hin
 	var m := ShaderMaterial.new()
 	m.shader = OUTLINE_SHADER
 	m.set_shader_parameter("outline_color", col)
-	m.set_shader_parameter("skin_outline_color", HERO_COLOR_SCRIPT.SKIN_SEPIA_INK)
+	m.set_shader_parameter("skin_outline_color", Color(0.14, 0.07, 0.08, 1.0))
 	m.set_shader_parameter("outline_width", width)
+	m.set_shader_parameter("distance_scale_strength", 1.0)
 	if albedo_hint.r >= 0.0:
 		m.set_shader_parameter("surface_albedo_hint", albedo_hint)
-		m.set_shader_parameter("albedo_blend", 0.16)
+		m.set_shader_parameter("albedo_blend", 0.14)
 	_rig_static_mat_cache[key] = m
 	return m
 
@@ -2036,6 +2056,117 @@ func get_attack_emit_transform(socket_name: String = "right_hand") -> Transform3
 				_right_hand_bone_attach.on_skeleton_update()
 			var rh_node: Node3D = right_hand_attach if right_hand_attach != null else right_elbow_pivot
 			return _safe_node_global_transform(rh_node)
+
+func _resolve_cached_limb_bone_idx(key: String, candidates: PackedStringArray) -> int:
+	if _skeleton == null:
+		return -1
+	if _limb_pair_cache_skel != _skeleton:
+		_limb_pair_cache_skel = _skeleton
+		_limb_pair_bone_idx.clear()
+	if _limb_pair_bone_idx.has(key):
+		return int(_limb_pair_bone_idx[key])
+	var bn := _find_bone_name(_skeleton, candidates)
+	var bi := _skeleton.find_bone(bn) if bn != "" else -1
+	_limb_pair_bone_idx[key] = bi
+	return bi
+
+func _get_skeleton_bone_world_pos(bone_idx: int) -> Vector3:
+	if _skeleton == null or bone_idx < 0 or bone_idx >= _skeleton.get_bone_count():
+		return Vector3(INF, INF, INF)
+	var sk_xf := _skeleton.global_transform if _skeleton.is_inside_tree() else _skeleton.transform
+	return (sk_xf * _skeleton.get_bone_global_pose(bone_idx)).origin
+
+## Returns real 3D [proximal_joint_world, distal_tip_world] directly from Skeleton3D.get_bone_global_pose()
+## for 1:1 bone-tracked cel ribbon trails & exact 3D contact-point hit impacts.
+func get_limb_bone_pair_world(socket_name: String = "right_hand") -> Array[Vector3]:
+	if body_pivot == null:
+		var o := global_position if is_inside_tree() else position
+		return [o, o + Vector3(0.0, 0.24, 0.0)]
+
+	# Awakening animal/giant rigs use dedicated transform sockets
+	if (_awakening_hide_human or _awakening_replace_human) and not _awakening_anim_parts.is_empty():
+		var axf := get_attack_emit_transform(socket_name)
+		var adir := (-axf.basis.z).normalized() if axf.basis.z.length_squared() > 0.0001 else Vector3.FORWARD
+		return [axf.origin - adir * 0.24, axf.origin + adir * 0.32]
+
+	# Weapon tip pairs: [Hand world pos, WeaponTip world pos]
+	if socket_name == "weapon_tip" or socket_name == "left_weapon_tip":
+		var is_left_w := (socket_name == "left_weapon_tip")
+		var hand_xf := get_attack_emit_transform("left_hand" if is_left_w else "right_hand")
+		var tip_xf := get_attack_emit_transform(socket_name)
+		var b_p := hand_xf.origin
+		var t_p := tip_xf.origin
+		if b_p.is_finite() and t_p.is_finite():
+			if b_p.distance_squared_to(t_p) < 0.04:
+				var w_fwd := (-hand_xf.basis.z).normalized() if hand_xf.basis.z.length_squared() > 0.0001 else Vector3.FORWARD
+				t_p = b_p + w_fwd * 0.95
+			return [b_p, t_p]
+
+	# Direct Skeleton3D bone-pair sampling (handles DEF-*, J_Bip_*, mixamorig_*, mixamorig:*, Humanoid)
+	if _skeleton != null and _skeleton.is_inside_tree():
+		match socket_name:
+			"right_hand":
+				var fa_i := _resolve_cached_limb_bone_idx("fa_r", RIGHT_FOREARM_BONE_CANDIDATES)
+				var h_i := _resolve_cached_limb_bone_idx("h_r", RIGHT_HAND_BONE_CANDIDATES)
+				if fa_i >= 0 and h_i >= 0:
+					var prox := _get_skeleton_bone_world_pos(fa_i)
+					var hand_p := _get_skeleton_bone_world_pos(h_i)
+					if prox.is_finite() and hand_p.is_finite():
+						var h_dir := (hand_p - prox)
+						var h_n := h_dir.normalized() if h_dir.length_squared() > 0.0004 else Vector3.FORWARD
+						return [prox, hand_p + h_n * 0.14]
+			"left_hand":
+				var fa_i := _resolve_cached_limb_bone_idx("fa_l", LEFT_FOREARM_BONE_CANDIDATES)
+				var h_i := _resolve_cached_limb_bone_idx("h_l", LEFT_HAND_BONE_CANDIDATES)
+				if fa_i >= 0 and h_i >= 0:
+					var prox := _get_skeleton_bone_world_pos(fa_i)
+					var hand_p := _get_skeleton_bone_world_pos(h_i)
+					if prox.is_finite() and hand_p.is_finite():
+						var h_dir := (hand_p - prox)
+						var h_n := h_dir.normalized() if h_dir.length_squared() > 0.0004 else Vector3.FORWARD
+						return [prox, hand_p + h_n * 0.14]
+			"right_foot":
+				var sh_i := _resolve_cached_limb_bone_idx("sh_r", RIGHT_SHIN_BONE_CANDIDATES)
+				var f_i := _resolve_cached_limb_bone_idx("f_r", RIGHT_FOOT_BONE_CANDIDATES)
+				var t_i := _resolve_cached_limb_bone_idx("t_r", RIGHT_TOE_BONE_CANDIDATES)
+				if sh_i >= 0 and (f_i >= 0 or t_i >= 0):
+					var prox := _get_skeleton_bone_world_pos(sh_i)
+					var foot_p := _get_skeleton_bone_world_pos(f_i if f_i >= 0 else t_i)
+					var toe_p := _get_skeleton_bone_world_pos(t_i) if t_i >= 0 else foot_p
+					if prox.is_finite() and foot_p.is_finite():
+						var toe_dir := (toe_p - foot_p) if (t_i >= 0 and toe_p.is_finite() and toe_p.distance_squared_to(foot_p) > 0.0004) else (foot_p - prox)
+						var t_n := toe_dir.normalized() if toe_dir.length_squared() > 0.0004 else Vector3.FORWARD
+						var base_tip := toe_p if (t_i >= 0 and toe_p.is_finite()) else foot_p
+						return [prox, base_tip + t_n * 0.16]
+			"left_foot":
+				var sh_i := _resolve_cached_limb_bone_idx("sh_l", LEFT_SHIN_BONE_CANDIDATES)
+				var f_i := _resolve_cached_limb_bone_idx("f_l", LEFT_FOOT_BONE_CANDIDATES)
+				var t_i := _resolve_cached_limb_bone_idx("t_l", LEFT_TOE_BONE_CANDIDATES)
+				if sh_i >= 0 and (f_i >= 0 or t_i >= 0):
+					var prox := _get_skeleton_bone_world_pos(sh_i)
+					var foot_p := _get_skeleton_bone_world_pos(f_i if f_i >= 0 else t_i)
+					var toe_p := _get_skeleton_bone_world_pos(t_i) if t_i >= 0 else foot_p
+					if prox.is_finite() and foot_p.is_finite():
+						var toe_dir := (toe_p - foot_p) if (t_i >= 0 and toe_p.is_finite() and toe_p.distance_squared_to(foot_p) > 0.0004) else (foot_p - prox)
+						var t_n := toe_dir.normalized() if toe_dir.length_squared() > 0.0004 else Vector3.FORWARD
+						var base_tip := toe_p if (t_i >= 0 and toe_p.is_finite()) else foot_p
+						return [prox, base_tip + t_n * 0.16]
+			_:
+				var fa_d := _resolve_cached_limb_bone_idx("fa_r", RIGHT_FOREARM_BONE_CANDIDATES)
+				var h_d := _resolve_cached_limb_bone_idx("h_r", RIGHT_HAND_BONE_CANDIDATES)
+				if fa_d >= 0 and h_d >= 0:
+					var prox := _get_skeleton_bone_world_pos(fa_d)
+					var hand_p := _get_skeleton_bone_world_pos(h_d)
+					if prox.is_finite() and hand_p.is_finite():
+						var h_dir := (hand_p - prox)
+						var h_n := h_dir.normalized() if h_dir.length_squared() > 0.0004 else Vector3.FORWARD
+						return [prox, hand_p + h_n * 0.14]
+
+	# Fallback when primitive rig is active (no Skeleton3D)
+	var fxf := get_attack_emit_transform(socket_name)
+	var f_prox := fxf.origin - fxf.basis.y * 0.24
+	var f_dist := fxf.origin + fxf.basis.z * 0.22
+	return [f_prox, f_dist]
 
 func _get_awakening_emit_transform(socket_name: String) -> Variant:
 	var p := _awakening_anim_parts
@@ -2657,6 +2788,7 @@ func update_pose(
 	_hit_reaction_restart = false
 	_prev_attack_phase = eff_attack_phase
 	_prev_attack_id = attack_id
+	_prev_move_id = _active_move_id
 	_prev_state = state
 	_was_airborne = not is_on_floor
 
@@ -2673,7 +2805,7 @@ func update_pose(
 	_update_face_expression(state, face_hit_k, eff_attack_phase)
 	if _hero_gimmick_rig != null:
 		var atk_hit_k: String = _hit_reaction_kind if (_hit_reaction_timer > 0.0 and state != 4) else ""
-		var suppress_legacy_gimmick: bool = (_body_morph_id != "" or _custom_modular_active)
+		var suppress_legacy_gimmick: bool = (_body_morph_id != "")
 		var gimmick_acc_id: int = -1 if suppress_legacy_gimmick else _active_acc_id
 		var sp_g: String = "" if suppress_legacy_gimmick else _get_lol_stance_profile(_active_acc_id)
 		var b_xf: Transform3D = body_pivot.transform if body_pivot != null else Transform3D.IDENTITY
@@ -2732,6 +2864,8 @@ func _update_glb_pose(
 		_choreographer.body_morph_profile = _body_morph_id
 		_choreographer.bound_compress_ratio = _bound_compress_ratio
 		_choreographer.hit_state_id = _hit_state_id
+		var owner_vel: Variant = _fighter_owner.get("velocity") if _fighter_owner != null else null
+		_choreographer.air_vy = (owner_vel as Vector3).y if owner_vel is Vector3 else 0.0
 	var resolved_style: String = ""
 	if state == 4:
 		resolved_style = MOTION_CHOREOGRAPHER.resolve_motion_style(motion_style, attack_id, weapon_archetype, combo_step, state)
@@ -2741,7 +2875,8 @@ func _update_glb_pose(
 
 	var active_hit_kind: String = _hit_reaction_kind if (_hit_reaction_timer > 0.0 and state != 4) else ""
 	var hit_prog: float = 0.0
-	var was_downed_or_getup: bool = (_prev_state == 10 or _prev_state == 14 or MIXAMO_FLOOR_CLIPS.has(_current_anim))
+	# falling_to_roll also plays as the plain jump's descent (state 0/1 in the air); that is not a floor clip yet
+	var was_downed_or_getup: bool = (_prev_state == 10 or _prev_state == 14 or (MIXAMO_FLOOR_CLIPS.has(_current_anim) and (is_on_floor or state > 1)))
 	if active_hit_kind != "":
 		if (active_hit_kind == "downed" or active_hit_kind == "hard_knockdown") and state == 10:
 			hit_prog = clampf(_downed_elapsed / 0.72, 0.0, 1.0)
@@ -2790,12 +2925,13 @@ func _update_glb_pose(
 							blend = 0.08
 							speed = 1.0
 							restart = true
-						elif _current_anim == "mixamo_action_adventure/jumping_up" and _choreographer != null and _choreographer._mixamo_clip_elapsed < 0.25:
+						elif _current_anim == "mixamo_action_adventure/jumping_up" and _choreographer != null and (_choreographer._mixamo_clip_elapsed < 0.25 or _choreographer.air_vy > 0.0):
 							clip_name = _current_anim
 							blend = 0.08
 							speed = 1.0
 						else:
-							clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/falling_idle", "ual2/NinjaJump_Idle", "Jump"]))
+							# falling_idle barely moves (<20 deg over its loop) and read as a frozen pose; the start of falling_to_roll reaches the legs down for the landing
+							clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/falling_to_roll", "mixamo_action_adventure/falling_idle", "ual2/NinjaJump_Idle", "Jump"]))
 							blend = 0.14
 							speed = 0.95
 					elif _landing_timer > 0.0:
@@ -2841,12 +2977,13 @@ func _update_glb_pose(
 							blend = 0.08
 							speed = 1.0
 							restart = true
-						elif _current_anim == "mixamo_action_adventure/jumping_up" and _choreographer != null and _choreographer._mixamo_clip_elapsed < 0.25:
+						elif _current_anim == "mixamo_action_adventure/jumping_up" and _choreographer != null and (_choreographer._mixamo_clip_elapsed < 0.25 or _choreographer.air_vy > 0.0):
 							clip_name = _current_anim
 							blend = 0.08
 							speed = 1.0
 						else:
-							clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/falling_idle", "ual2/NinjaJump_Idle", "Jump"]))
+							# falling_idle barely moves (<20 deg over its loop) and read as a frozen pose; the start of falling_to_roll reaches the legs down for the landing
+							clip_name = _pick_anim(PackedStringArray(["mixamo_action_adventure/falling_to_roll", "mixamo_action_adventure/falling_idle", "ual2/NinjaJump_Idle", "Jump"]))
 							blend = 0.14
 							speed = 0.95
 					elif _landing_timer > 0.0:
@@ -2974,13 +3111,16 @@ func _update_glb_pose(
 				speed = 1.10
 				restart = (_prev_state != 12)
 			6, 7: # THROW_WINDUP / THROW_RECOVERY
-				if _body_morph_id == BODY_MORPH.BODY_HEAVY:
-					clip_name = _pick_anim(PackedStringArray(["mixamo_overhaul/heavy_slam", "mixamo_overhaul/mutant_punch", "ual2/OverhandThrow", "Punch_Cross"]))
-				else:
-					clip_name = _pick_anim(ANIM_THROW, "throw")
 				blend = 0.10
 				speed = 1.18
-				restart = (_prev_state != state)
+				if _body_morph_id == BODY_MORPH.BODY_HEAVY:
+					clip_name = _pick_anim(PackedStringArray(["mixamo_overhaul/heavy_slam", "mixamo_overhaul/mutant_punch", "ual2/OverhandThrow", "Punch_Cross"]))
+					# One clip across 6 -> 7 (the choreographer phases it on the throw clock). Re-playing the same mixamo clip
+					# at 6 -> 7 left an AnimationPlayer crossfade that runs at the 0.001 mixamo speed, freezing the recovery pose.
+					restart = (_prev_state != 6 and _prev_state != 7)
+				else:
+					clip_name = _pick_anim(ANIM_THROW, "throw")
+					restart = (_prev_state != state)
 			14: # WAKEUP_ROLL (NEVER Roll_RM or 8.33s Getting_Up!)
 				if _body_morph_id == BODY_MORPH.BODY_AGILE:
 					clip_name = _pick_anim(PackedStringArray(["mixamo/Kip_Up", "mixamo_action_adventure/falling_to_roll", "Roll"]))
@@ -3007,7 +3147,7 @@ func _update_glb_pose(
 					clip_name = _pick_anim(ANIM_ATK_CROSS, "atk_cross")
 				blend = 0.10
 				speed = 1.08 if (resolved_style == "jab_left" or resolved_style == "cross_right") else 1.00
-				restart = (_prev_state != 4 or _prev_attack_id != attack_id)
+				restart = (_prev_state != 4 or _prev_attack_id != attack_id or _prev_move_id != _active_move_id or (_prev_attack_phase != "" and _prev_attack_phase != "windup" and attack_phase == "windup"))
 			_:
 				clip_name = _pick_anim(ANIM_IDLE_DEFAULT, "idle")
 				blend = 0.16
@@ -3146,7 +3286,7 @@ func _update_glb_pose(
 				if absf(net_yaw) > max_net_yaw:
 					var fix_yaw: float = net_yaw - clampf(net_yaw, -max_net_yaw, max_net_yaw)
 					body_pivot.rotation.y = wrapf(body_pivot.rotation.y - fix_yaw, -PI, PI)
-	if _custom_modular_active or _body_morph_id != "":
+	if _body_morph_id != "":
 		_apply_custom_proportions_to_skeleton()
 	# Wave 27: contact-fit lunge (strike limb meets victim surface, torso non-penetrating) + ground-contact leg solver.
 	var ik_mode_l: int = LEG_IK_NONE
@@ -3882,7 +4022,7 @@ func _get_gimmick_bone_local(bone_idx: int, fallback: Vector3) -> Vector3:
 				p = (cur_n as Node3D).transform * p
 			cur_n = cur_n.get_parent()
 		return p
-	if _custom_modular_active or _body_morph_id != "":
+	if _body_morph_id != "":
 		p = _skeleton.transform * p
 	if _glb_root != null and _glb_root != _skeleton:
 		p = _glb_root.transform * p
@@ -3979,7 +4119,7 @@ func _set_human_body_visible(vis: bool) -> void:
 		if _face_patch_mesh_inst:
 			_face_patch_mesh_inst.visible = (vis and not _is_vroid_or_external_mesh)
 		if style_ornament_root:
-			if _custom_modular_active or _body_morph_id != "":
+			if _body_morph_id != "":
 				style_ornament_root.visible = (vis and not _is_vroid_or_external_mesh and _custom_wants_hair)
 			else:
 				style_ornament_root.visible = (vis and not _is_vroid_or_external_mesh and not _acc_provides_own_full_hair(_active_acc_id))
@@ -4014,7 +4154,7 @@ func _set_human_body_visible(vis: bool) -> void:
 
 func apply_accessory_visuals(acc_id: int, acc_col: Color, held_item_visual: Node3D = null) -> bool:
 	build()
-	if _custom_modular_active or _body_morph_id != "" or _modular_v3_active:
+	if _body_morph_id != "" or _modular_v3_active:
 		_body_morph_id = ""
 		_body_weapon_id = BODY_MORPH.WEAPON_BARE
 		_clear_custom_modular_rig_state()
@@ -4174,9 +4314,6 @@ func set_awakening_form(form_id: String, accent_col: Color = Color(1.0, 0.55, 0.
 				_apply_palette_to_rig_mats(b_pal)
 			if _modular_v3_active and _modular_assembler != null:
 				_modular_toon_mats = _modular_assembler.apply_body_palette_lookdev(_body_morph_id, b_pal, _modular_assembler.get_loaded_gender() == "male")
-			return
-		if _custom_modular_active:
-			_apply_custom_clothing_palette_and_meshes(str(_custom_modular_cfg.get("top_id", "none")), str(_custom_modular_cfg.get("bottom_id", "none")))
 			return
 		if not _saved_style_cfg.is_empty():
 			_apply_style_uniforms_only(_saved_style_id, _saved_style_cfg)
@@ -4441,21 +4578,12 @@ func _add_taper_cyl(parent: Node3D, top_r: float, bot_r: float, height: float, p
 	return mi
 
 # ==============================================================================
-# MODULAR CUSTOM FIGHTER LAB RIGGING (Barebones + Body Presets + Parts)
+# BODY-MORPH PROPORTION & SOCKET HELPERS
 # ==============================================================================
 
-func is_custom_modular_active() -> bool:
-	return _custom_modular_active
-
-func get_custom_weapon_archetype() -> String:
-	return _custom_weapon_archetype
-
 func _clear_custom_modular_rig_state() -> void:
-	_custom_modular_active = false
-	_custom_modular_cfg = {}
 	_custom_body_vec = Vector3.ONE
 	_custom_wants_hair = true
-	_custom_weapon_archetype = "fist"
 	_built_ornament_style_id = -999
 	if _glb_root != null:
 		_glb_root.scale = Vector3.ONE
@@ -4513,297 +4641,6 @@ func _register_custom_bone_scale(bone_names: PackedStringArray, scl: Vector3) ->
 		if bi >= 0:
 			_custom_bone_scales[bi] = scl
 
-func _configure_custom_body_proportions(body_type: String) -> void:
-	if _skeleton != null:
-		for b_idx_v in _custom_bone_scales.keys():
-			var bi := int(b_idx_v)
-			if bi >= 0 and bi < _skeleton.get_bone_count():
-				_skeleton.set_bone_pose_scale(bi, Vector3.ONE)
-	_custom_bone_scales.clear()
-	var b_presets := CUSTOM_LAB.get_body_presets()
-	var b_cfg: Dictionary = b_presets.get(body_type, b_presets["standard"])
-	_custom_body_vec = b_cfg.get("rig_scale", Vector3.ONE) as Vector3
-	match body_type:
-		"slim":
-			_register_custom_bone_scale(PackedStringArray(["DEF-spine.002", "DEF-spine.003"]), Vector3(0.95, 1.0, 0.95))
-			_register_custom_bone_scale(PackedStringArray(["DEF-upper_arm.L", "DEF-upper_arm.R"]), Vector3(0.95, 1.0, 0.95))
-			_register_custom_bone_scale(PackedStringArray(["DEF-thigh.L", "DEF-thigh.R"]), Vector3(0.92, 1.0, 0.92))
-			_register_custom_bone_scale(PackedStringArray(["DEF-head"]), Vector3(1.06, 0.98, 1.06))
-		"tall":
-			_register_custom_bone_scale(PackedStringArray(["DEF-upper_arm.L", "DEF-upper_arm.R"]), Vector3(0.98, 1.05, 0.98))
-			_register_custom_bone_scale(PackedStringArray(["DEF-forearm.L", "DEF-forearm.R"]), Vector3(0.96, 1.06, 0.96))
-			_register_custom_bone_scale(PackedStringArray(["DEF-thigh.L", "DEF-thigh.R"]), Vector3(0.96, 1.04, 0.96))
-			_register_custom_bone_scale(PackedStringArray(["DEF-head"]), Vector3(1.04, 0.88, 1.04))
-		"heavy":
-			_register_custom_bone_scale(PackedStringArray(["DEF-spine.002"]), Vector3(1.08, 1.0, 1.06))
-			_register_custom_bone_scale(PackedStringArray(["DEF-spine.003"]), Vector3(1.12, 1.01, 1.08))
-			_register_custom_bone_scale(PackedStringArray(["DEF-upper_arm.L", "DEF-upper_arm.R"]), Vector3(1.10, 1.0, 1.10))
-			_register_custom_bone_scale(PackedStringArray(["DEF-forearm.L", "DEF-forearm.R"]), Vector3(1.08, 1.0, 1.08))
-			_register_custom_bone_scale(PackedStringArray(["DEF-thigh.L", "DEF-thigh.R"]), Vector3(1.10, 1.0, 1.10))
-			_register_custom_bone_scale(PackedStringArray(["DEF-head"]), Vector3(0.80, 0.96, 0.84))
-		_:
-			pass
-	_apply_custom_proportions_to_skeleton()
-
-func apply_modular_custom_config(cfg: Dictionary, held_item_visual: Node3D = null) -> void:
-	build()
-	if cfg.is_empty() or not bool(cfg.get("enabled", true)):
-		_clear_custom_modular_rig_state()
-		if not _saved_style_cfg.is_empty():
-			apply_style_visuals(_saved_style_id, _saved_style_cfg)
-		if _active_acc_id >= 0:
-			apply_accessory_visuals(_active_acc_id, Color.WHITE, held_item_visual)
-		return
-
-	var clean := CUSTOM_LAB.validate_and_sanitize_config(cfg)
-	if _modular_v3_active:
-		_restore_base_glb_rig_from_modular_v3()
-	_body_morph_id = ""
-	_body_weapon_id = BODY_MORPH.WEAPON_BARE
-	_custom_modular_active = true
-	_custom_modular_cfg = clean.duplicate(true)
-	_active_acc_id = -1
-	_built_ornament_style_id = -999
-	if _choreographer != null:
-		_choreographer.stance_profile = ""
-
-	var sockets: Dictionary = {
-		"left_hand": left_hand_attach,
-		"right_hand": right_hand_attach,
-		"head": accessory_head_attach,
-		"back": accessory_back_attach,
-		"torso": accessory_torso_attach,
-	}
-	_detach_pooled_accessory_nodes(sockets)
-	for sname in sockets.keys():
-		_clear_socket_children_except(sockets[sname] as Node3D, held_item_visual)
-	_clear_socket_children_except(style_ornament_root)
-	_clear_socket_children_except(left_foot_attach)
-	_clear_socket_children_except(right_foot_attach)
-
-	var body_type := str(clean["body_type"])
-	var face_id := str(clean["face_id"])
-	var head_id := str(clean["head_id"])
-	var top_id := str(clean["top_id"])
-	var bottom_id := str(clean["bottom_id"])
-	var weapon_id := str(clean["weapon_id"])
-	_custom_weapon_archetype = CUSTOM_LAB.get_weapon_archetype(clean)
-
-	# 1) Body Proportions
-	_configure_custom_body_proportions(body_type)
-
-	# 2) Face Texture + Optional 3D Sport Sunglasses Frame
-	var face_presets := CUSTOM_LAB.get_face_presets()
-	var face_tex_path := str((face_presets.get(face_id, face_presets["basic"]) as Dictionary)["tex_path"])
-	if _face_patch_mesh_inst != null:
-		_cur_face_expr = "neutral"
-		_custom_neutral_face_path = face_tex_path
-		_face_patch_mesh_inst.visible = not _is_vroid_or_external_mesh
-		_face_patch_mesh_inst.material_override = RIG_BUILDER.get_cached_face_mat(face_tex_path)
-	if face_id == "goggles" and accessory_head_attach != null:
-		_build_custom_3d_goggles_accent(accessory_head_attach)
-
-	# 3) Clothing Region Palette (Top + Bottom)
-	_apply_custom_clothing_palette_and_meshes(top_id, bottom_id)
-
-	# 4) Head / Hat Modular Parts
-	_build_custom_head_parts(head_id)
-
-	# 5) Weapons (Barehand / Wooden Sword / Steel Staff / Power Gauntlet)
-	_build_custom_weapon_parts(weapon_id)
-
-	# 6) Harmonize all modular part materials via HeroColorScript Look-Dev, recompute weapon tip reach & sync bone attachments
-	var custom_pal := HERO_COLOR_SCRIPT.get_custom_fighter_palette(top_id, bottom_id, head_id)
-	_cached_weapon_tip_z = _collect_max_local_z(right_hand_attach, Transform3D.IDENTITY) if right_hand_attach != null else 0.24
-	_cached_left_weapon_tip_z = _collect_max_local_z(left_hand_attach, Transform3D.IDENTITY) if left_hand_attach != null else 0.24
-	for sock_n: Node3D in [style_ornament_root, accessory_head_attach, accessory_back_attach, accessory_torso_attach, left_hand_attach, right_hand_attach, left_foot_attach, right_foot_attach]:
-		if sock_n != null:
-			_apply_lookdev_to_subtree(sock_n, custom_pal, held_item_visual, sock_n.name)
-			_disable_shadows_recursive(sock_n)
-	_sync_bone_attachments()
-
-func _apply_custom_clothing_palette_and_meshes(top_id: String, bottom_id: String) -> void:
-	var head_id := str(_custom_modular_cfg.get("head_id", "none"))
-	var pal := HERO_COLOR_SCRIPT.get_custom_fighter_palette(top_id, bottom_id, head_id)
-	_apply_palette_to_rig_mats(pal)
-	var skin_col := pal.get("skin", Color(0.93, 0.74, 0.60)) as Color
-
-	# 3D Torso costume props
-	if accessory_torso_attach != null:
-		_clear_socket_children_except(accessory_torso_attach)
-		if top_id == "red_vest":
-			var vest_root := Node3D.new()
-			vest_root.name = "CustomRedVest"
-			accessory_torso_attach.add_child(vest_root)
-			var red_m := RIG_BUILDER.make_toon_mat(Color(0.84, 0.14, 0.16), Color(1.0, 0.48, 0.36), 0.32, 0.013)
-			var skin_m := RIG_BUILDER.make_toon_mat(skin_col, Color(0.95, 0.72, 0.58), 0.12, 0.0)
-			var gold_m := RIG_BUILDER.make_metal_mat(Color(0.96, 0.78, 0.20), 0.85, 0.22, Color(-1.0, 0.0, 0.0), 0.0, 0.008)
-			var sash_m := RIG_BUILDER.make_toon_mat(Color(0.94, 0.74, 0.14), Color(1.0, 0.92, 0.48), 0.28, 0.012)
-			# Bare chest sternum strip showing open vest cleanly without boxy slabs
-			_add_box(vest_root, Vector3(0.072, 0.33, 0.022), Vector3(0.0, 0.24, 0.126), skin_m)
-			for side in [-1.0, 1.0]:
-				_add_box(vest_root, Vector3(0.044, 0.33, 0.024), Vector3(side * 0.056, 0.24, 0.126), red_m, Vector3(0.0, 0.0, -side * 6.0))
-				_add_sphere(vest_root, 0.014, Vector3(side * 0.054, 0.17 + (0.06 if side > 0.0 else 0.0), 0.142), gold_m)
-			RIG_BUILDER.add_mesh(vest_root, RIG_BUILDER.build_band_ring(0.170, 0.163, 0.056, 0.011, 20), sash_m, Vector3(0.0, 0.032, 0.0))
-		elif top_id == "martial_gi":
-			var gi_root := Node3D.new()
-			gi_root.name = "CustomMartialGi"
-			accessory_torso_attach.add_child(gi_root)
-			var gi_m := RIG_BUILDER.make_toon_mat(Color(0.86, 0.85, 0.80), Color(0.76, 0.78, 0.84), 0.24, 0.012)
-			var obi_m := RIG_BUILDER.make_toon_mat(Color(0.11, 0.12, 0.16), Color(0.32, 0.34, 0.44), 0.26, 0.012)
-			var gold_m := RIG_BUILDER.make_metal_mat(Color(0.92, 0.74, 0.22), 0.85, 0.22, Color(-1.0, 0.0, 0.0), 0.0, 0.008)
-			for side in [-1.0, 1.0]:
-				_add_box(gi_root, Vector3(0.038, 0.31, 0.022), Vector3(side * 0.036, 0.27, 0.128), gi_m, Vector3(0.0, 0.0, side * 14.0))
-			RIG_BUILDER.add_mesh(gi_root, RIG_BUILDER.build_band_ring(0.172, 0.164, 0.052, 0.012, 20), obi_m, Vector3(0.0, 0.032, 0.0))
-			_add_box(gi_root, Vector3(0.042, 0.042, 0.024), Vector3(0.0, 0.032, 0.172), obi_m)
-			for side in [-1.0, 1.0]:
-				var tail_pts := PackedVector3Array([
-					Vector3(side * 0.014, 0.018, 0.172),
-					Vector3(side * 0.044, -0.072, 0.186),
-					Vector3(side * 0.062, -0.165, 0.194),
-				])
-				RIG_BUILDER.add_mesh(gi_root, RIG_BUILDER.build_lofted_tube(tail_pts, PackedFloat32Array([0.020, 0.022, 0.016]), 6, true, true, Vector2(1.4, 0.45)), obi_m)
-			_add_box(gi_root, Vector3(0.020, 0.042, 0.008), Vector3(0.052, -0.132, 0.194), gold_m)
-		elif top_id == "street_jacket":
-			var jk_root := Node3D.new()
-			jk_root.name = "CustomStreetJacket"
-			accessory_torso_attach.add_child(jk_root)
-			var jk_m := RIG_BUILDER.make_toon_mat(Color(0.13, 0.18, 0.30), Color(0.28, 0.84, 1.0), 0.32, 0.014)
-			var cyan_m := RIG_BUILDER.make_metal_mat(Color(0.22, 0.82, 0.98), 0.72, 0.24, Color(0.18, 0.76, 0.96), 0.45, 0.008)
-			# High collar + zipper + fitted utility belt
-			RIG_BUILDER.add_mesh(jk_root, RIG_BUILDER.build_band_ring(0.155, 0.140, 0.082, 0.014, 18), jk_m, Vector3(0.0, 0.432, -0.005))
-			_add_box(jk_root, Vector3(0.018, 0.35, 0.014), Vector3(0.0, 0.24, 0.146), cyan_m)
-			RIG_BUILDER.add_mesh(jk_root, RIG_BUILDER.build_band_ring(0.170, 0.163, 0.044, 0.010, 20), cyan_m, Vector3(0.0, 0.035, 0.0))
-
-	# 3D Foot / Lower-leg props (DEF-foot space: +Y toward toes, +Z toward floor, -Y toward heel/ankle)
-	for f_idx in 2:
-		var foot_sock: Node3D = left_foot_attach if f_idx == 0 else right_foot_attach
-		if foot_sock == null:
-			continue
-		_clear_socket_children_except(foot_sock)
-		if bottom_id == "denim_sandals":
-			var snd_m := RIG_BUILDER.make_toon_mat(Color(0.62, 0.40, 0.20), Color(0.86, 0.66, 0.40), 0.25, 0.012)
-			var strap_m := RIG_BUILDER.make_toon_mat(Color(0.45, 0.28, 0.14), Color(0.75, 0.54, 0.32), 0.22, 0.010)
-			_add_box(foot_sock, Vector3(0.105, 0.235, 0.026), Vector3(0.0, 0.010, 0.062), snd_m)
-			_add_box(foot_sock, Vector3(0.112, 0.036, 0.068), Vector3(0.0, 0.045, 0.022), strap_m)
-		elif bottom_id == "gi_pants":
-			var tabi_m := RIG_BUILDER.make_toon_mat(Color(0.12, 0.14, 0.20), Color(0.32, 0.36, 0.48), 0.24, 0.010)
-			var strap_gi := RIG_BUILDER.make_toon_mat(Color(0.84, 0.83, 0.79), Color(0.72, 0.74, 0.80), 0.24, 0.010)
-			# Fitted martial tabi sole & ankle wrap snug around shin (no protruding hoop)
-			_add_box(foot_sock, Vector3(0.106, 0.238, 0.028), Vector3(0.0, 0.012, 0.060), tabi_m)
-			_add_box(foot_sock, Vector3(0.104, 0.034, 0.064), Vector3(0.0, 0.048, 0.020), strap_gi)
-			_add_box(foot_sock, Vector3(0.098, 0.055, 0.056), Vector3(0.0, -0.065, -0.025), strap_gi)
-		elif bottom_id == "combat_boots":
-			var boot_m := RIG_BUILDER.make_toon_mat(Color(0.09, 0.10, 0.14), Color(0.32, 0.38, 0.52), 0.30, 0.012)
-			var steel_m := RIG_BUILDER.make_metal_mat(Color(0.62, 0.68, 0.78), 0.85, 0.22, Color(-1.0, 0.0, 0.0), 0.0, 0.008)
-			_add_box(foot_sock, Vector3(0.112, 0.245, 0.044), Vector3(0.0, 0.014, 0.056), boot_m)
-			_add_box(foot_sock, Vector3(0.106, 0.072, 0.062), Vector3(0.0, 0.088, 0.030), steel_m)
-			_add_box(foot_sock, Vector3(0.102, 0.066, 0.068), Vector3(0.0, -0.075, -0.018), boot_m)
-			_add_box(foot_sock, Vector3(0.086, 0.026, 0.020), Vector3(0.0, -0.078, -0.055), steel_m)
-
-func _build_custom_3d_goggles_accent(head_attach: Node3D) -> void:
-	var gog := Node3D.new()
-	gog.name = "CustomSportGoggles"
-	# HeadBoneAttach -> AccessoryHeadAttach (y=-0.035, scale=0.52) -> eyes sit near local y=0.335, z=0.228
-	gog.position = Vector3(0.0, 0.338, 0.222)
-	head_attach.add_child(gog)
-	var frame_m := RIG_BUILDER.make_metal_mat(Color(0.95, 0.74, 0.18), 0.88, 0.22, Color(-1.0, 0.0, 0.0), 0.0, 0.008)
-	var lens_m := RIG_BUILDER.make_metal_mat(Color(0.10, 0.26, 0.44), 0.90, 0.14, Color(0.18, 0.62, 0.92), 0.45, 0.006)
-	_add_box(gog, Vector3(0.048, 0.016, 0.022), Vector3(0.0, 0.014, 0.012), frame_m)
-	for side in [-1.0, 1.0]:
-		_add_box(gog, Vector3(0.105, 0.056, 0.020), Vector3(side * 0.084, 0.0, 0.006), frame_m, Vector3(0.0, side * 14.0, 0.0))
-		_add_box(gog, Vector3(0.090, 0.042, 0.022), Vector3(side * 0.084, 0.0, 0.010), lens_m, Vector3(0.0, side * 14.0, 0.0))
-		_add_box(gog, Vector3(0.018, 0.016, 0.195), Vector3(side * 0.148, 0.012, -0.090), frame_m)
-
-func _build_custom_head_parts(head_id: String) -> void:
-	var hair_m: ShaderMaterial = _hair_mat
-	if hair_m == null:
-		hair_m = RIG_BUILDER.make_toon_mat(Color(0.12, 0.12, 0.17), Color(0.48, 0.52, 0.72), 0.16, 0.014)
-		hair_m.set_shader_parameter("material_surface_type", HERO_COLOR_SCRIPT.SURFACE_HAIR)
-		hair_m.set_shader_parameter("specular_strength", 0.0)
-		hair_m.set_shader_parameter("hair_angel_ring_strength", 0.54)
-
-	match head_id:
-		"none":
-			_custom_wants_hair = false
-			if style_ornament_root != null:
-				style_ornament_root.visible = false
-		"messy_hair":
-			_custom_wants_hair = true
-			if style_ornament_root != null:
-				style_ornament_root.visible = not _is_vroid_or_external_mesh
-				_build_custom_spiky_hair(style_ornament_root, hair_m, true)
-		"straw_hat":
-			_custom_wants_hair = true
-			if style_ornament_root != null:
-				style_ornament_root.visible = not _is_vroid_or_external_mesh
-				_build_custom_spiky_hair(style_ornament_root, hair_m, false)
-			if accessory_head_attach != null:
-				var hat_root := Node3D.new()
-				hat_root.name = "CustomStrawHat"
-				hat_root.position = Vector3(0.0, 0.415, -0.018)
-				hat_root.rotation_degrees = Vector3(-11.0, 0.0, 0.0)
-				accessory_head_attach.add_child(hat_root)
-				var hat_glb := RIG_BUILDER.instantiate_weapon_glb("res://assets/models/weapons/straw_hat_hero.glb", false)
-				if hat_glb != null:
-					hat_glb.scale = Vector3.ONE * 1.98
-					hat_root.add_child(hat_glb)
-				else:
-					var straw_m := RIG_BUILDER.make_toon_mat(Color(0.95, 0.78, 0.28), Color(1.0, 0.94, 0.64), 0.34, 0.015)
-					var band_m := RIG_BUILDER.make_toon_mat(Color(0.86, 0.14, 0.16), Color(1.0, 0.48, 0.42), 0.34, 0.014)
-					RIG_BUILDER.add_cyl(hat_root, 0.32, 0.62, 0.032, Vector3.ZERO, straw_m, Vector3.ZERO, 22)
-					RIG_BUILDER.add_sphere(hat_root, 0.32, Vector3(0.0, 0.04, 0.0), straw_m)
-					RIG_BUILDER.add_mesh(hat_root, RIG_BUILDER.build_band_ring(0.325, 0.312, 0.084, 0.018, 22), band_m, Vector3(0.0, 0.048, 0.0))
-		"red_bandana":
-			_custom_wants_hair = true
-			if style_ornament_root != null:
-				style_ornament_root.visible = not _is_vroid_or_external_mesh
-				_build_custom_spiky_hair(style_ornament_root, hair_m, true)
-			if accessory_head_attach != null:
-				var ban_root := Node3D.new()
-				ban_root.name = "CustomRedBandana"
-				accessory_head_attach.add_child(ban_root)
-				var ban_m := RIG_BUILDER.make_toon_mat(Color(0.88, 0.12, 0.16), Color(1.0, 0.50, 0.42), 0.36, 0.014)
-				RIG_BUILDER.add_mesh(ban_root, RIG_BUILDER.build_band_ring(0.205, 0.198, 0.056, 0.015, 24), ban_m, Vector3(0.0, 0.415, -0.008), Vector3(-8.0, 0.0, 0.0), Vector3(0.94, 1.0, 1.13))
-				RIG_BUILDER.add_sphere(ban_root, 0.038, Vector3(0.0, 0.418, -0.238), ban_m)
-				for side in [-1.0, 1.0]:
-					var t_pts := PackedVector3Array([
-						Vector3(side * 0.014, 0.412, -0.242),
-						Vector3(side * 0.078, 0.376, -0.352),
-						Vector3(side * 0.140, 0.310, -0.468),
-						Vector3(side * 0.190, 0.240, -0.575),
-					])
-					RIG_BUILDER.add_mesh(ban_root, RIG_BUILDER.build_lofted_tube(t_pts, PackedFloat32Array([0.026, 0.036, 0.028, 0.008]), 8, true, true, Vector2(1.4, 0.42)), ban_m)
-		"ninja_hood":
-			_custom_wants_hair = false
-			if style_ornament_root != null:
-				style_ornament_root.visible = false
-			if accessory_head_attach != null:
-				var hood_root := Node3D.new()
-				hood_root.name = "CustomNinjaHood"
-				accessory_head_attach.add_child(hood_root)
-				var hood_m := RIG_BUILDER.make_toon_mat(Color(0.11, 0.12, 0.18), Color(0.32, 0.40, 0.62), 0.32, 0.015)
-				var trim_m := RIG_BUILDER.make_metal_mat(Color(0.74, 0.78, 0.88), 0.88, 0.20, Color(-1.0, 0.0, 0.0), 0.0, 0.010)
-				var cloth_eye_m := RIG_BUILDER.make_toon_mat(Color(0.14, 0.16, 0.24), Color(0.38, 0.46, 0.68), 0.28, 0.012)
-				# Skull cowl pulled slightly back (-Z) so sharp eye strip + forehead plate remain fully visible
-				var h_dome := RIG_BUILDER.add_sphere(hood_root, 0.226, Vector3(0.0, 0.365, -0.058), hood_m)
-				h_dome.scale = Vector3(1.00, 1.06, 0.98)
-				var crown_c := RIG_BUILDER.add_sphere(hood_root, 0.198, Vector3(0.0, 0.470, -0.052), hood_m)
-				crown_c.scale = Vector3(1.00, 0.76, 1.02)
-				# Lower chin/jaw ninja mask leaving eye slit clear
-				RIG_BUILDER.add_mesh(hood_root, RIG_BUILDER.build_band_ring(0.196, 0.184, 0.120, 0.016, 22), cloth_eye_m, Vector3(0.0, 0.192, -0.012), Vector3(6.0, 0.0, 0.0), Vector3(0.94, 1.0, 1.08))
-				# Forehead headband + steel plate right above eyebrows
-				RIG_BUILDER.add_mesh(hood_root, RIG_BUILDER.build_band_ring(0.208, 0.198, 0.054, 0.014, 22), cloth_eye_m, Vector3(0.0, 0.412, -0.012), Vector3(-6.0, 0.0, 0.0), Vector3(0.96, 1.0, 1.12))
-				_add_box(hood_root, Vector3(0.165, 0.048, 0.018), Vector3(0.0, 0.418, 0.228), trim_m, Vector3(-6.0, 0.0, 0.0))
-				# Draped hood tail
-				for side in [-1.0, 1.0]:
-					var n_pts := PackedVector3Array([
-						Vector3(side * 0.012, 0.380, -0.245),
-						Vector3(side * 0.058, 0.320, -0.345),
-						Vector3(side * 0.095, 0.230, -0.420),
-					])
-					RIG_BUILDER.add_mesh(hood_root, RIG_BUILDER.build_lofted_tube(n_pts, PackedFloat32Array([0.022, 0.030, 0.010]), 7, true, true, Vector2(1.3, 0.42)), cloth_eye_m)
-
 func _build_custom_spiky_hair(orn_root: Node3D, hair_m: ShaderMaterial, full_crown: bool) -> void:
 	if full_crown:
 		var cap := RIG_BUILDER.add_sphere(orn_root, 0.226, Vector3(0.0, 0.324, -0.030), hair_m)
@@ -4819,7 +4656,6 @@ func _build_custom_spiky_hair(orn_root: Node3D, hair_m: ShaderMaterial, full_cro
 			var h_spike := RIG_BUILDER.build_curved_horn(float(sp_def[2]), float(sp_def[3]), 0.006, 0.0, -0.04, 6, 8)
 			RIG_BUILDER.add_mesh(orn_root, h_spike, hair_m, sp_def[0] as Vector3, sp_def[1] as Vector3)
 
-	# Forehead bangs & side locks framing face cleanly without covering eyes
 	for b_def in [
 		[Vector3(-0.122, 0.394, 0.142), Vector3(108.0, -14.0, -30.0), 0.105, 0.032],
 		[Vector3(-0.055, 0.410, 0.162), Vector3(106.0, -6.0, -14.0), 0.108, 0.034],
@@ -4834,53 +4670,6 @@ func _build_custom_spiky_hair(orn_root: Node3D, hair_m: ShaderMaterial, full_cro
 		RIG_BUILDER.add_mesh(orn_root, sb, hair_m, Vector3(side * 0.175, 0.255, 0.075), Vector3(145.0, side * 12.0, side * 16.0))
 		var nl := RIG_BUILDER.build_curved_horn(0.155, 0.038, 0.007, side * 0.02, -0.04, 6, 7)
 		RIG_BUILDER.add_mesh(orn_root, nl, hair_m, Vector3(side * 0.085, 0.285, -0.185), Vector3(-130.0, side * 16.0, side * 12.0))
-
-func _build_custom_weapon_parts(weapon_id: String) -> void:
-	match weapon_id:
-		"wooden_sword":
-			if right_hand_attach != null:
-				var bokken := Node3D.new()
-				bokken.name = "CustomWoodenSword"
-				bokken.rotation_degrees = Vector3(12.0, -14.0, 0.0)
-				right_hand_attach.add_child(bokken)
-				var wood_m := RIG_BUILDER.make_toon_mat(Color(0.76, 0.52, 0.26), Color(0.96, 0.78, 0.48), 0.26, 0.014)
-				var grip_m := RIG_BUILDER.make_toon_mat(Color(0.16, 0.14, 0.18), Color(0.38, 0.36, 0.44), 0.22, 0.012)
-				var guard_m := RIG_BUILDER.make_toon_mat(Color(0.28, 0.22, 0.18), Color(0.55, 0.46, 0.36), 0.24, 0.012)
-				# Grip extending along Z inside fist, tsuba guard, curved wooden blade along +Z
-				RIG_BUILDER.add_cyl(bokken, 0.022, 0.020, 0.34, Vector3(0.0, 0.0, -0.11), grip_m, Vector3(90.0, 0.0, 0.0), 10)
-				RIG_BUILDER.add_cyl(bokken, 0.056, 0.056, 0.018, Vector3(0.0, 0.0, 0.065), guard_m, Vector3(90.0, 0.0, 0.0), 14)
-				RIG_BUILDER.add_mesh(bokken, RIG_BUILDER.build_blade_mesh(1.18, 0.062, 0.024, 0.045, 10, false), wood_m, Vector3(0.0, 0.0, 0.075))
-		"steel_staff":
-			if right_hand_attach != null:
-				var staff := Node3D.new()
-				staff.name = "CustomSteelStaff"
-				right_hand_attach.add_child(staff)
-				var steel_m := RIG_BUILDER.make_metal_mat(Color(0.74, 0.80, 0.88), 0.88, 0.18, Color(-1.0, 0.0, 0.0), 0.0, 0.013)
-				var brass_m := RIG_BUILDER.make_metal_mat(Color(0.92, 0.72, 0.22), 0.90, 0.20, Color(-1.0, 0.0, 0.0), 0.0, 0.010)
-				var wrap_m := RIG_BUILDER.make_toon_mat(Color(0.18, 0.20, 0.28), Color(0.45, 0.52, 0.68), 0.26, 0.012)
-				# Balanced long bo-staff centered slightly forward in right hand (+Z forward, -Z tail)
-				RIG_BUILDER.add_cyl(staff, 0.024, 0.024, 1.72, Vector3(0.0, 0.0, 0.18), steel_m, Vector3(90.0, 0.0, 0.0), 14)
-				RIG_BUILDER.add_cyl(staff, 0.028, 0.028, 0.28, Vector3(0.0, 0.0, 0.0), wrap_m, Vector3(90.0, 0.0, 0.0), 12)
-				for cap_z in [-0.66, 1.02]:
-					RIG_BUILDER.add_cyl(staff, 0.032, 0.032, 0.055, Vector3(0.0, 0.0, cap_z), brass_m, Vector3(90.0, 0.0, 0.0), 14)
-					RIG_BUILDER.add_sphere(staff, 0.030, Vector3(0.0, 0.0, cap_z + (0.032 if cap_z > 0.0 else -0.032)), brass_m)
-		"power_gauntlet":
-			var armor_m := RIG_BUILDER.make_metal_mat(Color(0.24, 0.28, 0.36), 0.86, 0.20, Color(-1.0, 0.0, 0.0), 0.0, 0.014)
-			var plate_m := RIG_BUILDER.make_toon_mat(Color(0.16, 0.48, 0.88), Color(0.48, 0.90, 1.0), 0.42, 0.014)
-			var core_m := RIG_BUILDER.make_glow_mat(Color(0.26, 0.92, 1.0), 2.1, 0.95)
-			for hand_sock: Node3D in [left_hand_attach, right_hand_attach]:
-				if hand_sock == null:
-					continue
-				var g_root := Node3D.new()
-				g_root.name = "CustomPowerGauntlet"
-				hand_sock.add_child(g_root)
-				_add_box(g_root, Vector3(0.124, 0.112, 0.105), Vector3(0.0, 0.008, 0.016), armor_m)
-				_add_box(g_root, Vector3(0.104, 0.044, 0.032), Vector3(0.0, 0.042, 0.064), plate_m)
-				RIG_BUILDER.add_cyl(g_root, 0.072, 0.064, 0.135, Vector3(0.0, -0.095, -0.014), armor_m, Vector3.ZERO, 14)
-				RIG_BUILDER.add_sphere(g_root, 0.028, Vector3(0.0, 0.005, 0.074), core_m)
-				for ki in 4:
-					var kx: float = lerpf(-0.040, 0.040, float(ki) / 3.0)
-					RIG_BUILDER.add_sphere(g_root, 0.018, Vector3(kx, 0.035, 0.064), core_m)
 
 func _build_core_aura_awakening(root: Node3D, accent_col: Color) -> Dictionary:
 	if root == null:
@@ -4934,8 +4723,6 @@ func apply_body_morph_visuals(body_id: String, held_item_visual: Node3D = null, 
 	build()
 	if not BODY_MORPH.is_valid_body_id(body_id):
 		return
-	if _custom_modular_active:
-		_clear_custom_modular_rig_state()
 	var clean_w := weapon_id if BODY_MORPH.is_valid_weapon_id(weapon_id) else BODY_MORPH.WEAPON_BARE
 	_body_morph_id = body_id
 	_body_weapon_id = clean_w

@@ -256,13 +256,9 @@ func _dispatch_remote_action(act: String) -> void:
 			_rem_dash_burst_timer = REMOTE_DASH_BURST_GRACE
 			if not _try_remote_dash():
 				_rem_dash_buffer_timer = REMOTE_DASH_BUFFER_SEC
-		"jump":
+		"jump", "aim_jump":
+			# "aim_jump" (Z+V) only comes from older joiner builds; it is a plain jump like offline/host.
 			try_jump()
-		"aim_jump":
-			if body_morph_id != "":
-				try_aqua_rising_launch()
-			else:
-				try_jump()
 		"grab":
 			try_grab()
 		"c":

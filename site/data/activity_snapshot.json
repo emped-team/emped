@@ -1,0 +1,399 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-06T11:19:52+09:00",
+  "architecture_model": "4+1 Practical Tracks + Independent Critic + Co-Founder Parallel Axis (RFC-001)",
+  "qa_summary": {
+    "parallel_passed": 29,
+    "parallel_total": 30,
+    "pending_owner_decision": "Trial 6A (평범이 잽 높이 hand_y=0.84 복부 유지 vs 머리 상향)",
+    "room_live_rules": "117/0 PASS",
+    "doc_guardian": "DOC_GUARDIAN_PASS",
+    "bridge_self_test": "PASS"
+  },
+  "token_ledger_today": {
+    "date": "2026-12-06",
+    "departments": [
+      {
+        "name": "총괄디렉터",
+        "total": "3.60M",
+        "share": "56.4%",
+        "calls": 136,
+        "primary_model": "gemini-4-neon-xhigh 3.45M, gemini-4-carbon-high 134.1K"
+      },
+      {
+        "name": "CEO 비서",
+        "total": "1.75M",
+        "share": "27.4%",
+        "calls": 71,
+        "primary_model": "gemini-4-neon-xhigh 1.74M, unknown 9.2K"
+      },
+      {
+        "name": "QA·안정성 (#11)",
+        "total": "1.03M",
+        "share": "16.1%",
+        "calls": 53,
+        "primary_model": "gemini-4-neon-xhigh 706.0K, gemini-4-carbon-high 323.0K"
+      }
+    ],
+    "models": [
+      {
+        "model": "gemini-4-neon-xhigh",
+        "total": "5.89M",
+        "share": "92.4%"
+      },
+      {
+        "model": "gemini-4-carbon-high",
+        "total": "457.1K",
+        "share": "7.2%"
+      },
+      {
+        "model": "unknown",
+        "total": "27.9K",
+        "share": "0.4%"
+      }
+    ]
+  },
+  "token_ledger_baseline_1204": {
+    "date": "2026-12-04",
+    "departments": [
+      {
+        "name": "총괄디렉터",
+        "total": "12.52M",
+        "share": "21.6%",
+        "calls": 876,
+        "primary_model": "gemini-4-neon-xhigh 8.12M, gemini-4-carbon-high 4.33M"
+      },
+      {
+        "name": "전투·모션·PVE (#1/#2/#7)",
+        "total": "11.50M",
+        "share": "19.8%",
+        "calls": 1022,
+        "primary_model": "gemini-4-carbon-high 10.69M, gemini-4-neon-xhigh 540.2K"
+      },
+      {
+        "name": "아트·모델링 (#4/#16)",
+        "total": "7.95M",
+        "share": "13.7%",
+        "calls": 657,
+        "primary_model": "gemini-4-carbon-high 7.87M, unknown 84.8K"
+      },
+      {
+        "name": "UI·UX (#10)",
+        "total": "5.44M",
+        "share": "9.4%",
+        "calls": 124,
+        "primary_model": "gemini-4-neon-xhigh 4.92M, unknown 523.1K"
+      },
+      {
+        "name": "마케팅·교육 (#12/#13/EDU)",
+        "total": "3.89M",
+        "share": "6.7%",
+        "calls": 130,
+        "primary_model": "gemini-4-neon-xhigh 3.89M"
+      },
+      {
+        "name": "대표 개인 대화 (스튜디오 외)",
+        "total": "3.67M",
+        "share": "6.3%",
+        "calls": 434,
+        "primary_model": "gemini-4-neon-xhigh 3.66M, unknown 10.4K"
+      },
+      {
+        "name": "기타/미분류",
+        "total": "3.63M",
+        "share": "6.3%",
+        "calls": 234,
+        "primary_model": "gemini-4-carbon-high 1.88M, gemini-4-neon-xhigh 1.75M"
+      },
+      {
+        "name": "감사관 (ART/CARBON-AUDITOR)",
+        "total": "3.37M",
+        "share": "5.8%",
+        "calls": 245,
+        "primary_model": "gemini-4-carbon-high 3.37M"
+      },
+      {
+        "name": "CEO 비서",
+        "total": "1.89M",
+        "share": "3.3%",
+        "calls": 167,
+        "primary_model": "gemini-4-neon-xhigh 1.52M, claude-opus-5-5-high 359.6K"
+      },
+      {
+        "name": "AX 자동화팀",
+        "total": "1.72M",
+        "share": "3.0%",
+        "calls": 141,
+        "primary_model": "gemini-4-neon-xhigh 1.13M, gemini-4-carbon-high 588.6K"
+      },
+      {
+        "name": "그래픽스·아레나 (#5/#8)",
+        "total": "1.27M",
+        "share": "2.2%",
+        "calls": 106,
+        "primary_model": "gemini-4-neon-xhigh 1.27M"
+      },
+      {
+        "name": "네트워크 (#9)",
+        "total": "611.5K",
+        "share": "1.1%",
+        "calls": 36,
+        "primary_model": "gemini-4-neon-xhigh 611.5K"
+      },
+      {
+        "name": "QA·안정성 (#11)",
+        "total": "518.3K",
+        "share": "0.9%",
+        "calls": 55,
+        "primary_model": "gemini-4-neon-xhigh 518.3K"
+      }
+    ],
+    "models": [
+      {
+        "model": "gemini-4-carbon-high",
+        "total": "28.71M",
+        "share": "49.5%"
+      },
+      {
+        "model": "gemini-4-neon-xhigh",
+        "total": "27.93M",
+        "share": "48.2%"
+      },
+      {
+        "model": "unknown",
+        "total": "986.2K",
+        "share": "1.7%"
+      },
+      {
+        "model": "claude-opus-5-5-high",
+        "total": "359.6K",
+        "share": "0.6%"
+      }
+    ]
+  },
+  "tracks": [
+    {
+      "id": "director-v2",
+      "code": "COORD",
+      "name": "0. 총괄디렉터 v2 (비서+총괄 통합)",
+      "model": "Gemini 4 Neon (XHigh)",
+      "branch": "antigravity/2026-12-06-resume",
+      "status": "active",
+      "last_commit": {
+        "sha": "c87f9e5",
+        "date": "2026-12-06T10:57:36+09:00",
+        "author": "임정혁",
+        "subject": "feat(harness,rfc002,rfc003): purge conflicting rules, add 0-token gd_aci_inspector, install & patch 7 Godot 4 skills"
+      },
+      "token_today": "2.09M (총괄) + 1.09M (비서)",
+      "token_baseline_1204": "12.52M (구 3분 폴링)",
+      "verified_gate": "Token-Diet v2 · wait_for_event.ps1 0토큰 대기 · 크론 5종 확정",
+      "actual_work": "0915 P0 3건 완료(조준75°·QA정합·커스텀랩/IP정리) 및 0942 P1 Ch.0 시각 리뷰 논문 · /studio/ 실시간 지휘판 개편",
+      "owned_scope": [
+        ".agents/rules/emped_studio_director.md",
+        "docs/DOCS_REGISTRY.md",
+        "HANDOFF.md"
+      ]
+    },
+    {
+      "id": "track-a-combat",
+      "code": "TRACK A",
+      "name": "전투 · 물리 · 모션 (#1 · #7 · #10 · #11 · #17)",
+      "model": "Gemini 4 Carbon (High)",
+      "branch": "antigravity/2026-12-06-resume",
+      "status": "verified",
+      "last_commit": {
+        "sha": "169e2c5",
+        "date": "2026-12-06T09:46:26+09:00",
+        "author": "임정혁",
+        "subject": "refactor(ip,cleanup): remove CustomFighterLab, purge op_whitebeard/IP boss residue, register PATCH_INTEGRATION_GUIDE"
+      },
+      "token_today": "총괄 통합 실행 (0915 Task 1~2)",
+      "token_baseline_1204": "11.50M (1,022 calls)",
+      "verified_gate": "wave10 8/8 · balance 10/10 · netcode 12/12 · combo 28/29 (6A 오너 결정 대기)",
+      "actual_work": "근접/조준 보정각 180°→정면 75°(±37.5°) 축소, 정원 걷기 관성(DECEL 40/TURN 48/BRAKE 0.18) QA 기준 정합",
+      "owned_scope": [
+        "scripts/fighter_base.gd",
+        "tests/verify_wave10_combat_depth.gd",
+        "tests/verify_balance_metrics.gd"
+      ]
+    },
+    {
+      "id": "track-b-art-vfx",
+      "code": "TRACK B",
+      "name": "3D · 아바타 · VFX · 아레나 (#4 · #5 · #6 · #16)",
+      "model": "Carbon High (3D) / Neon (VFX)",
+      "branch": "claude/2026-12-04-takeover → resume",
+      "status": "verified",
+      "last_commit": {
+        "sha": "169e2c5",
+        "date": "2026-12-06T09:46:26+09:00",
+        "author": "임정혁",
+        "subject": "refactor(ip,cleanup): remove CustomFighterLab, purge op_whitebeard/IP boss residue, register PATCH_INTEGRATION_GUIDE"
+      },
+      "token_today": "0915 IP/리치 정리",
+      "token_baseline_1204": "7.95M (657 calls)",
+      "verified_gate": "verify_challenge_mode 18/18 · op_whitebeard/acc_onepiece_whitebeard.gd 삭제 완료",
+      "actual_work": "압력파 링 11종 리치 VFX(72efe4c) + 챌린지 보스 오리지널화(titan_colossus/titan_quake) · 정원 보호 4파일 무수정 유지",
+      "owned_scope": [
+        "scripts/vfx_helper.gd",
+        "scripts/rig/hero_color_script.gd",
+        "scripts/sd_character_rig.gd"
+      ]
+    },
+    {
+      "id": "track-c-ui-pve",
+      "code": "TRACK C",
+      "name": "UI · 로비 · PVE · 네트 · PC 빌드 (#2 · #3 · #8 · #9)",
+      "model": "Gemini 4 Neon (XHigh)",
+      "branch": "antigravity/2026-12-06-resume",
+      "status": "verified",
+      "last_commit": {
+        "sha": "169e2c5",
+        "date": "2026-12-06T09:46:26+09:00",
+        "author": "임정혁",
+        "subject": "refactor(ip,cleanup): remove CustomFighterLab, purge op_whitebeard/IP boss residue, register PATCH_INTEGRATION_GUIDE"
+      },
+      "token_today": "0915 Task 2~3 통합",
+      "token_baseline_1204": "6.57M (UI+Net+QA)",
+      "verified_gate": "verify_tutorial_and_ux 27/27 · verify_room_live_rules 117/0 · test_ui_layout 0위반",
+      "actual_work": "CustomFighterLab 100% 삭제(참조 0건), 로비 기본 체형 평범이 정합, 챌린지 18스테이지 op_*/nr_* ID 정화",
+      "owned_scope": [
+        "scripts/ui.gd",
+        "scripts/main.gd",
+        "scripts/challenge/",
+        "tools/build_windows.ps1"
+      ]
+    },
+    {
+      "id": "track-d-knowledge",
+      "code": "TRACK D",
+      "name": "지식 · Karpathy Wiki · 포털 · 마케팅 (#12 · #13 · #14 · EDU)",
+      "model": "Neon XHigh (EDU) / Python 0토큰 (마케팅)",
+      "branch": "antigravity/2026-12-06-resume",
+      "status": "active",
+      "last_commit": {
+        "sha": "c87f9e5",
+        "date": "2026-12-06T10:57:36+09:00",
+        "author": "임정혁",
+        "subject": "feat(harness,rfc002,rfc003): purge conflicting rules, add 0-token gd_aci_inspector, install & patch 7 Godot 4 skills"
+      },
+      "token_today": "0942 P1 집필·개편 진행",
+      "token_baseline_1204": "3.89M (구 3× EDU)",
+      "verified_gate": "WIKI_LINT_PASS (0 errors) · DOC_GUARDIAN_PASS · studio_command_bridge --self-test PASS",
+      "actual_work": "Ch.0 총론 시각 리뷰 논문(16문헌·arXiv 원문 Figure·BioForge 적합성 진단표) + /studio/ 실시간 지휘판 개편",
+      "owned_scope": [
+        "site/",
+        "site/learning/review-ch0.html",
+        "tools/generate_studio_live_data.py"
+      ]
+    },
+    {
+      "id": "critic-auditor",
+      "code": "+1 CRITIC",
+      "name": "독립 감사관 · QA 게이트 (ART/CARBON-AUDITOR)",
+      "model": "Gemini 4 Carbon (High) · 수정권한 0%",
+      "branch": "antigravity/2026-12-06-resume",
+      "status": "verified",
+      "last_commit": {
+        "sha": "3e025d3",
+        "date": "2026-12-06T09:55:55+09:00",
+        "author": "임정혁",
+        "subject": "fix(qa): wrap Where-Object in @() in run_qa_parallel.ps1 for PowerShell 5.1 single-failure count"
+      },
+      "token_today": "병렬 QA 30스위트 + 117룸룰 실측",
+      "token_baseline_1204": "3.37M (245 calls)",
+      "verified_gate": "전체 QA 29/30 PASS (미확정 6A만 1건) · run_qa_parallel.ps1 PS5.1 단일실패 @() 보완",
+      "actual_work": "Virtual Lab Scientific Critic 원리 적용 — 자가승인 금지, 재시도 최대 1회 상한, 실GPU/브라우저 눈검수",
+      "owned_scope": [
+        "tools/run_qa_parallel.ps1",
+        "tools/doc_guardian.py",
+        "tests/"
+      ]
+    },
+    {
+      "id": "cofounder-jungwon",
+      "code": "CO-FOUNDER",
+      "name": "공동창업자 우정원 · 캐릭터/셀/모션 v4 라인",
+      "model": "Human Co-Founder Branch (보호 경계 유지)",
+      "branch": "jungwon/test-unified-strinova-rebuild",
+      "status": "parallel",
+      "last_commit": {
+        "sha": "cf96143",
+        "date": "2026-12-06T07:35:20+09:00",
+        "author": "JVNGW0N",
+        "subject": "feat(test): [TEST] 완전 백지 초기화 일체형 스트리노바 8캐릭터·멀티뷰 헤어 6종·의상 탭 테스트·매트 셰이더 + 날렵이/콤보/ZXC통합/8대 피격 개편"
+      },
+      "token_today": "Human Branch (충돌 보호 4파일 무수정)",
+      "token_baseline_1204": "N/A",
+      "verified_gate": "combat_motion_choreographer · modular_avatar_assembler · my_page_panel · toon_*.gdshader 0줄 충돌",
+      "actual_work": "일체형 스트리노바 8캐릭터 · 멀티뷰 헤어 6종 · 거리보정 아웃라인 · 필살기/본 추적 VFX 전면 개편 진행 중",
+      "owned_scope": [
+        "origin/jungwon/test-unified-strinova-rebuild",
+        "origin/jungwon/cartoon-cel-specials-motion-v4"
+      ]
+    }
+  ],
+  "handoff_logs": [
+    {
+      "time": "2026-12-06 10:58",
+      "context": "antigravity/2026-12-06-resume",
+      "summary": "총괄 v2: `1050_P1` (`RFC-002` & `RFC-003` CEO 승인안) 완료 — ① 상충 `always_on` Rule 2건 정화(`emped_ceo_relay.md` `*/30` 제거, `emped_design_context.md` WebGL2/14-div 제거, `emped_studio_director.md` 51줄 유지 + 감사관 단일 턴 정렬 권고), ② 0토큰 Godot ACI `tools/gd_aci_inspector.py` 신설(`outline`/`view`/`check` `--self-test` PASS), ③ 검증된 Godot 4 스킬 7종(`.agents/skills/godot-*`) 온디맨드 설치 및 3대 헌법 가드 패치(단일 파이터·비네온 `Forward+`·Godot `4.7.2`), ④ 적용 전 기준선 `[local-path]` 적재(48h 후 `2026-12-08_rfc002_003_after_ledger.md` 환류 예정). `doc_guardian`/`bridge`/`aci`/`live_data` 전원 PASS, `origin/jungwon/*` 무수정, `main` 미푸시."
+    },
+    {
+      "time": "2026-12-06 10:18",
+      "context": "antigravity/2026-12-06-resume",
+      "summary": "총괄 v2: `0942_P1` 완료 — ① `Ch.0` 총론 시각 리뷰 논문(`site/learning/review-ch0.html`, 16편 1급 문헌·arXiv 원문 Figure 4종·Archify SVG 3종·인터랙티브 차트 3종·BioForge 실GPU Before/After·§7 적합성 진단표) + `/studio/learning/` 3대 트랙 개편 + Karpathy LLM Wiki(`site/learning/wiki/index.html`, `WIKI_LINT_PASS`) 동기화, ② `/studio/` 실시간 개발 지휘판 3대 보드(`#git-live` GitHub API+스냅샷, `#roadmap` 마스터 아키텍처·4대 마일스톤·결정 타임라인, `#office` 장식 18책상 폐기→`4+1` 실측 커밋/토큰/HANDOFF 보드) + `tools/generate_studio_live_data.py`. `doc_guardian` PASS, `bridge --self-test` PASS, `live_data --self-test` PASS, Chrome 실렌더 육안 검수 완료. `main` 미푸시, 0토큰 대기 진입."
+    },
+    {
+      "time": "2026-12-06 09:56",
+      "context": "antigravity/2026-12-06-resume 169e2c5+qa_fix",
+      "summary": "총괄 v2: `0915_P0` 3건 완료(`8ae072e` 정면 75° ±37.5° 조준보정, `19a2fbf` 로비 평범이·정원 걷기 관성 QA 정합, `a9efce0` 납품2회+아침EDU Neon XHigh 1회+마케팅 크론5종, `169e2c5` CustomFighterLab 삭제·`op_whitebeard`/챌린지 `op_`/`nr_` 제거·`PATCH_INTEGRATION_GUIDE` 등록, `run_qa_parallel.ps1` PS5.1 단일실패 `@()` 수정). 전체 QA 29/30(미확정 `Trial 6A`만 1건 실패), `verify_room_live_rules` 117/0, `doc_guardian` PASS, `studio_command_bridge --self-test` PASS, `origin/jungwon/*` 보호 4파일 무수정, `main` 미푸시. 일일 토큰 `3.18M`(총괄 `2.09M`, 비서 `1.09M`). 후속 `0942_P1` 착수."
+    },
+    {
+      "time": "2026-12-06 09:15",
+      "context": "antigravity/2026-12-06-resume d1d2476",
+      "summary": "CEO 비서: 제미나이 쿼터 100% 리셋 확인 후 Claude `4f421f3`에서 `antigravity/2026-12-06-resume` 분기. `.agents/rules/emped_studio_director.md` Token-Diet v2 압축(-75%, 3분 폴링·무유휴·하루3회 EDU/오라클 크론 폐지, `wait_for_event.ps1` 0토큰 대기, 3단 모델 라우팅) 커밋 + 신규 클린 세션 `0. 총괄디렉터 v2` 기동. 이번 스프린트 지시서 `inbox/2026-12-06_0915_P0_resume_token_diet_decisions_and_aim75.md` (조준 보정각 75°, 로비 평범이/정원 걷기 관성 QA 정합, 커스텀 랩·IP 잔재 정리, `origin/jungwon/*` 비충돌 유지)."
+    },
+    {
+      "time": "2026-12-06 04:20",
+      "context": "takeover 4f421f3 푸시",
+      "summary": "전체 QA 27/31(실패 4: balance pillar1·netcode h_move 걷기관성, combo 6A, tutorial lobby_3body — 전부 오너 결정 대기), room_live_rules 117/0, 병합트리 렌더 reach_vfx/mfinal_crop.png 확인. exe 빌드(-PublishRelease 없이) 385.8MB, exe 실행 화면 확인 후 한글 릴리즈 v1.1-preview-20261206 게시(대상 4f421f3, main 미변경). 사용자 세이브 backup4로 복구."
+    },
+    {
+      "time": "2026-12-06 03:25",
+      "context": "takeover 모션 리타임 병합",
+      "summary": "무술 기술 히트 체크 프레임에 팔다리 정렬(재생 타이밍만, 판정 틱 불변): 평범이 CCX·DXC·검X2 발이 무릎→허리, ZX 머리에 닿음, C2·DCX, 날렵이 C+X 스카이킥(6D-3 통과)·글러브C2·맨손C2·C3, 뚱이 X1·대시X(6F-2 통과)·글러브C2·JC·홈런. 감사 부작용(검C3·X홀드·X1→X2 전환·어퍼 정지) 되돌림. combo 28/1(6A만, 기존). 렌더: retime/engineer/round2/cmp/"
+    },
+    {
+      "time": "2026-12-06 03:10",
+      "context": "takeover ef1a014",
+      "summary": "리치 이펙트 다양화 병합(72efe4c): 레이저 선 → 압력파 링, 기술 데이터(실제 재생 스타일·hit_zone·넉백·무기)로 11종(잽/훅/라운드/피스톤/올려/스핀/내려찍기/다이브/밀기/쓸기/파운드) 갈림, 체형별 크기·색, 정원 이펙트 덮는 구간·헛방은 안 그림. combat 69/0, combo 26/3(기존 3건 동일). 남은 것: 게임 카메라에선 차이 줄어듦, 근거리(갭<1.2m) 미표시. 렌더: reach_vfx/diversify_showcase.png"
+    },
+    {
+      "time": "2026-12-06 02:50",
+      "context": "takeover 83cec70",
+      "summary": "룸·아바타 후속 수정 병합(b46d1b1·83cec70): 온라인 방장 R/다시하기/HQ/로비 시작이 대기방 초안 사용, 경기끝 방송 스테이지 덮어쓰기 제거, 챌린지 스테이지 고정은 직접 고른 경우만+문구 실제와 일치, PvE 버프창 멈춤 수정, 대기방 체형버튼 교체조건(진 뒤 허용), 대기방 단상/로비 미리보기 마이페이지 외형+무기. room_live_rules 117/0. 머리색 화면 차이(마이페이지 조명)는 결정 대기. 렌더: bugfix/room_followup/, bugfix/avatar_display/"
+    },
+    {
+      "time": "12-05 22:10",
+      "context": "",
+      "summary": "Claude: 리치 이펙트 컨셉 3종 심사 → 링 정거장(A) 우승, 다듬기 완료(`worktree-wf_ba62a02f-ae8-1` `0a7ef70`, 렌더 `reach_vfx\\cW5_full_crop.png`·`cW5_full_game_crop.png`). 기술 전수 조사(11계열 규칙표) 기반 다양화 진행 중. 합친 tip 전체 QA·렌더 재검증 진행 중."
+    },
+    {
+      "time": "12-05 22:10",
+      "context": "",
+      "summary": "Claude: 버그 헌트 53건(반박 검증 완료, 실제 버그 18) → 11묶음 병렬 수정·반박 리뷰 후 전부 `takeover`에 병합(tip `83b8da1`, push 안 함). 고친 것: 대시·공중 X+C 뒤돌기, 밸런스 빠른 C,C,X에서 X 누락, 투사체가 직전 근접기 속성 물려받음, IP 차단 토큰 62→135 복구, AI 조준 잔류, 온라인 참가자 Z+V 비대칭, 경기 중 대기방이 진행 중 규칙 변경(대기방 초안 분리), 보스전/챌린지가 지난 캠페인 재실행, 캠페인 재도전 1스테이지, BGM 꺼짐인데 '재생 중' 표시, 마이페이지 카드 free() 크래시·포커스 소실, 튜토리얼 날렵이 누수·튜토리얼 중 온라인 MP 무한, 커스텀 랩 출전 덮어쓰기(잠복), 뚱이 던지기 위상, 뚱이 설명 현행화. 낡은 테스트 갱신(삭제 기능·IP 케이스 제거, 뮤테이션으로 실검증). 결정 필요: 걷기 관성(pillar1), 로비 기본 체형, 잽 판정 높이, 튜토리얼 이탈 처리, 커스텀 랩 존치, 대기방 챌린지 스테이지 고정."
+    },
+    {
+      "time": "12-05 16:30",
+      "context": "",
+      "summary": "Claude: 모션 작업 커밋 `5ee900e`(점프 관절 고정 해소, 기술별 이펙트 소켓, 판정 맞춤 리타임) + 자동 리치 이펙트 1차 `77f9de8`(`takeover`, push 안 함). 1차 이펙트는 평가 에이전트 3명 판정 \"가로 레이저·싼티\"(구조가 끊김 없는 한 줄, 시간축 없음, 동작 무시, 명도 대비 없음). 지금 컨셉 3종(링 정거장 / 다듬은 획 / 실제 휘두름 연장) 병렬 제작·렌더 → 심사 → 우승작 다듬기 진행 중. 버그 헌트 53건 → 11묶음 병렬 수정(각자 worktree, 반박 검토 포함) 진행 중."
+    },
+    {
+      "time": "12-05 15:40",
+      "context": "",
+      "summary": "Claude: 판정-모션 감사 완료(`range_audit\\`): 구 판정 기술이 팔다리보다 1~3m 멀리 맞음, 뚱이는 0.2~0.6m 짧음, 뚱이 땅찍기 316~350ms 이른 판정. 수정은 대표 승인 대기. GPT 추천 스킬·모션 소스 확인: open-game-skills(MIT) 외엔 기존 `AX_SKILL_SCOUT_CATALOG.md`에 있거나 실재 불명·비상업."
+    }
+  ]
+}

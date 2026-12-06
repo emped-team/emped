@@ -88,6 +88,22 @@ const MOTION_STYLES: PackedStringArray = [
 	"heavy_hand_clap",
 	"heavy_ground_pound",
 	"heavy_air_slam",
+	"heavy_two_hand_overhead",
+	"heavy_two_hand_swing",
+	"heavy_breach_charge",
+	"heavy_quake_burst",
+	"heavy_backfist_air",
+	"heavy_hook_dash",
+	"heavy_upper_rush",
+	"agile_double_kick",
+	"agile_air_front_kick",
+	"bal_spin_kick",
+	"bal_push_kick",
+	"bal_roundhouse_ext",
+	"bal_air_side_kick",
+	"bal_heel_drop_bounce",
+	"bal_dive_axe_slam",
+	"bal_overhead_smash",
 ]
 
 const PROCEDURAL_SIGNATURE_STYLES: PackedStringArray = [
@@ -192,10 +208,10 @@ const _CLIPS_MIXAMO_MUTANT_SWIPING: PackedStringArray = ["mixamo/Mutant_Swiping"
 const _CLIPS_MIXAMO_ELBOW_PUNCH: PackedStringArray = ["mixamo/Elbow_Punch", "mixamo/Cross_Punch", "Idle"]
 const _CLIPS_MIXAMO_BODY_JAB_CROSS: PackedStringArray = ["mixamo/Body_Jab_Cross", "mixamo/Cross_Punch", "Idle"]
 const _CLIPS_MIXAMO_SIDE_KICK: PackedStringArray = ["mixamo/Side_Kick", "mixamo/Roundhouse_Kick", "Idle"]
-const _CLIPS_MIXAMO_SPINNING_BACK_KICK: PackedStringArray = ["mixamo/Kicking", "mixamo/Chapa_Giratoria_2", "Idle"]
+const _CLIPS_MIXAMO_SPINNING_BACK_KICK: PackedStringArray = ["ext/accad_spinning_back_kick", "mixamo/Kicking", "mixamo/Chapa_Giratoria_2", "Idle"]
 const _CLIPS_MIXAMO_DROP_KICK: PackedStringArray = ["mixamo/Drop_Kick", "mixamo/Flying_Kick", "Idle"]
 const _CLIPS_MIXAMO_HURRICANE_KICK: PackedStringArray = ["mixamo/Hurricane_Kick", "mixamo/Flying_Kick", "Idle"]
-const _CLIPS_MIXAMO_KNEE_JABS_UPPERCUT: PackedStringArray = ["mixamo/Uppercut", "mixamo/Mma_Kick", "Idle"]
+const _CLIPS_MIXAMO_KNEE_JABS_UPPERCUT: PackedStringArray = ["mixamo/Knee_Jabs_To_Uppercut", "mixamo/Uppercut", "mixamo/Mma_Kick", "Idle"]
 const _CLIPS_MIXAMO_SHOULDER_THROW: PackedStringArray = ["mixamo_overhaul/heavy_slam", "mixamo_overhaul/mutant_punch", "ual2/OverhandThrow", "Idle"]
 const _CLIPS_MIXAMO_HEAVY_SLAM: PackedStringArray = ["mixamo_overhaul/heavy_slam", "mixamo_overhaul/mutant_punch", "mixamo/Hook_Punch", "Idle"]
 const _CLIPS_MIXAMO_MUTANT_PUNCH: PackedStringArray = ["mixamo_overhaul/mutant_punch", "mixamo/Hook_Punch", "Idle"]
@@ -208,11 +224,27 @@ const _CLIPS_MOCAP_TKD_JUMP_SPIN_KICK: PackedStringArray = ["cmu/tkd_jump_spin_k
 const _CLIPS_MOCAP_TKD_SPIN_COMBO: PackedStringArray = ["cmu/tkd_spin_kick_combo", "mixamo/Kicking", "Idle"]
 const _CLIPS_MOCAP_ACCAD_AXE_KICK: PackedStringArray = ["ext/accad_axe_kick", "mixamo_capoeira/chapa_2", "Idle"]
 const _CLIPS_MOCAP_ACCAD_BODY_HOOK: PackedStringArray = ["ext/accad_body_hook_left", "mixamo/Body_Jab_Cross", "Idle"]
-const _CLIPS_MOCAP_M2M_GROUND_POUND: PackedStringArray = ["ext/m2m_attack_ground_pound", "mixamo_overhaul/heavy_slam", "Idle"]
+const _CLIPS_MOCAP_M2M_GROUND_POUND: PackedStringArray = ["ext/m2m_two_hand_overhead_slam", "mixamo_overhaul/heavy_slam", "Idle"]
 const _CLIPS_MOCAP_M2M_JUMP_SLAM: PackedStringArray = ["ext/m2m_jump_attack_slam", "mixamo_overhaul/heavy_slam", "Idle"]
 const _CLIPS_MIXAMO_SAND_KICK: PackedStringArray = ["mixamo_capoeira/rasteira_1", "mixamo/Side_Kick", "Idle"]
 const _CLIPS_MIXAMO_DUCK_EVADE: PackedStringArray = ["ext/accad_duck_evade_left", "mixamo/Hook_Punch", "Idle"]
 const _CLIPS_MIXAMO_HAND_CLAP: PackedStringArray = ["mixamo/Fighting_Idle", "Idle"]
+const _CLIPS_HEAVY_TWO_HAND_OVERHEAD: PackedStringArray = ["ext/m2m_two_hand_overhead_slam", "mixamo_overhaul/heavy_slam", "Idle"]
+const _CLIPS_HEAVY_TWO_HAND_SWING: PackedStringArray = ["ext/m2m_two_hand_horiz_swing", "mixamo/Mutant_Swiping", "Idle"]
+const _CLIPS_HEAVY_BREACH_CHARGE: PackedStringArray = ["mixamo_overhaul/mutant_punch", "mixamo/Fighting_Idle", "Idle"]
+const _CLIPS_HEAVY_QUAKE_BURST: PackedStringArray = ["ext/m2m_jump_attack_slam", "ext/m2m_two_hand_overhead_slam", "Idle"]
+const _CLIPS_HEAVY_BACKFIST_AIR: PackedStringArray = ["ext/accad_backfist_right", "mixamo/Hook_Punch", "Idle"]
+const _CLIPS_HEAVY_HOOK_DASH: PackedStringArray = ["ext/accad_hook_right", "mixamo/Hook_Punch", "Idle"]
+const _CLIPS_HEAVY_UPPER_RUSH: PackedStringArray = ["ext/accad_uppercut_right", "mixamo/Uppercut", "Idle"]
+const _CLIPS_AGILE_DOUBLE_KICK: PackedStringArray = ["ext/accad_double_kick", "cmu/tkd_spin_kick_combo", "Idle"]
+const _CLIPS_AGILE_AIR_FRONT_KICK: PackedStringArray = ["ext/m2m_kick_front", "mixamo/Flying_Kick", "Idle"]
+const _CLIPS_BAL_SPIN_KICK: PackedStringArray = ["ext/m2m_kick_spin", "mixamo_capoeira/meia_lua_de_compasso", "Idle"]
+const _CLIPS_BAL_PUSH_KICK: PackedStringArray = ["ext/accad_push_kick_right", "ext/m2m_kick_roundhouse", "Idle"]
+const _CLIPS_BAL_ROUNDHOUSE_EXT: PackedStringArray = ["ext/accad_roundhouse_right", "mixamo/Roundhouse_Kick", "Idle"]
+const _CLIPS_BAL_AIR_SIDE_KICK: PackedStringArray = ["ext/m2m_kick_side", "mixamo_capoeira/martelo_2", "Idle"]
+const _CLIPS_BAL_HEEL_DROP_BOUNCE: PackedStringArray = ["ext/accad_axe_kick", "mixamo/Roundhouse_Kick", "Idle"]
+const _CLIPS_BAL_DIVE_AXE_SLAM: PackedStringArray = ["ext/accad_axe_kick", "mixamo/Flying_Kick", "Idle"]
+const _CLIPS_BAL_OVERHEAD_SMASH: PackedStringArray = ["ext/m2m_two_hand_overhead_slam", "mixamo_overhaul/heavy_slam", "Idle"]
 const _CLIPS_MIXAMO_GUARD: PackedStringArray = ["mixamo/Center_Block", "ual2/Sword_Block", "Crouch_Idle", "Idle"]
 const _CLIPS_MIXAMO_HIT_HEAD: PackedStringArray = ["mixamo/Head_Hit", "Hit_Head", "Hit_Chest"]
 const _CLIPS_MIXAMO_HIT_BODY: PackedStringArray = ["mixamo/Standing_React_Large_From_Front", "mixamo/Hit_To_Body", "mixamo/Stomach_Hit", "Hit_Chest"]
@@ -388,6 +420,20 @@ var body_morph_profile: String = ""
 var hit_duration: float = 0.36
 var bound_compress_ratio: float = 0.0
 var hit_state_id: int = 0
+const DUCK_HOOK_SWING_PP := 0.55  # windup share spent ducking before the hook swing starts
+# Procedural strikes whose hit check runs on the first active tick: windup progress at which the strike itself starts.
+# The bones chase the active targets at <=26/s (~0.43 per tick), so starting the swing on that tick left the limb half-way
+# (sky kick toe at 0.24 m, axe-kick heel half down, sweep foot still beside the body) when the hit landed.
+const STRIKE_LEAD_PP := {"sky_kick_launch": 0.68, "low_sweep_kick": 0.76}
+# The axe slam leads only for the unarmed dive / landing slams (balanced jump X, V+X+C), whose hit lands as the heel reaches the
+# floor. The standing X-hold guard break and every sword chop (blade C3 helm splitter etc.) hit a standing target: there the
+# old one-tick snap onto the body is the contact frame, and a lead would drive the heel / blade through the body first.
+const STRIKE_LEAD_AXE_PP := {"air_x": 0.80, "morph_bal_vxc_extend": 0.80}
+var _duck_was_in_hook: bool = false
+var air_vy: float = 0.0  # owner's vertical speed (rig sets it every frame); drives the jump takeoff/descent clip phase
+var _air_vy_peak: float = 0.0  # launch speed of the current jump
+const THROW_CLIP_SPAN := 0.30  # fighter_base THROW_BRAKE_TIME (0.15, item leaves at its end) + THROW_RECOVERY_TIME (0.15)
+var _throw_elapsed: float = 0.0  # time since the current THROW_WINDUP started (states 6/7); drives the throw clip phase
 var active_move_id: String = ""
 var direct_track_assembler: Object = null
 var active_contact_limb: String = ""
@@ -776,8 +822,10 @@ func _pick_xfade_duration(prev_state: int, next_state: int, in_hit: bool) -> flo
 		return 0.024
 	if in_hit or next_state == 9:
 		return 0.055
+	if prev_state == 4 and next_state == 4:
+		return 0.064 # Organic ATTACK->ATTACK follow-through-to-windup continuity (0.058..0.074s)!
 	if next_state == 4:
-		return 0.035 # Limbs 0.030s / Spine 0.052s / Hips 0.068s per-part half-life!
+		return 0.038 # Snappy first-hit startup!
 	if next_state == 5:
 		return 0.045 # Crisp aerial/ground chase-dash entry!
 	if prev_state == 4 or prev_state == 9 or prev_state == 3:
@@ -789,8 +837,10 @@ func _pick_inert_mode(prev_state: int, next_state: int, in_hit: bool, hit_kind: 
 		return 3 # Fast 0.024s bounce floor-slam compression snap
 	if in_hit or next_state == 9 or next_state == 10:
 		return 2 # Hit reaction (limbs 0.042 / spine 0.055 / hips 0.062)
+	if prev_state == 4 and next_state == 4:
+		return 6 # Combo chain ATTACK->ATTACK follow-through-to-windup handoff (limbs 0.058 / spine 0.066 / hips 0.074)!
 	if next_state == 4 or next_state == 5:
-		return 1 # Attack entry / combo chain / CHASE_DASH cancel (limbs 0.030 / spine 0.052 / hips 0.068)
+		return 1 # Attack entry / CHASE_DASH cancel (limbs 0.036 / spine 0.054 / hips 0.068)
 	if prev_state == 4 or prev_state == 9 or prev_state == 10 or prev_state == 3:
 		return 4 # Post-attack / post-hit / brake return (0.080 ~ 0.095s)
 	return 0 # General locomotion / guard / jump (0.075 ~ 0.090s)
@@ -800,11 +850,25 @@ func _get_part_half_life(mode: int, part_group: int) -> float:
 	match mode:
 		3: # Bounce Phase A floor slam compression
 			hl = 0.024
-		1: # Attack entry / combo chain: crisp limb snap + smooth spine/hips C1 carry!
+		5: # Same-clip consecutive attack restart: crisp <= 0.045s all-part inertialization (0% rewind freeze!)
 			if part_group == 2:
-				hl = 0.030
+				hl = 0.028
 			elif part_group == 1:
-				hl = 0.052
+				hl = 0.036
+			else:
+				hl = 0.044
+		6: # Combo chain ATTACK->ATTACK: organic follow-through momentum flowing smoothly into next windup!
+			if part_group == 2:
+				hl = 0.058
+			elif part_group == 1:
+				hl = 0.066
+			else:
+				hl = 0.074
+		1: # First-hit attack entry / CHASE_DASH cancel: crisp limb snap + smooth spine/hips C1 carry!
+			if part_group == 2:
+				hl = 0.036
+			elif part_group == 1:
+				hl = 0.054
 			else:
 				hl = 0.068
 		2: # Hit reaction
@@ -847,11 +911,12 @@ func _capture_inertialization_offsets(mode: int) -> void:
 		if q_off.w < 0.0:
 			q_off = -q_off
 		_off_rot_vec[bi] = _quat_to_scaled_axis(q_off)
+		var vel_damp: float = 0.45 if mode == 5 else 0.72
 		var av: Vector3 = _prev_ang_vel[bi]
 		var av_len: float = av.length()
 		if av_len > 10.0:
 			av = av * (10.0 / av_len)
-		_off_ang_vel[bi] = av * 0.72
+		_off_ang_vel[bi] = av * vel_damp
 
 		var cur_p: Vector3 = _prev_frame_pos[bi]
 		var tgt_p: Vector3 = _skeleton.get_bone_pose_position(bi)
@@ -860,7 +925,7 @@ func _capture_inertialization_offsets(mode: int) -> void:
 		var lv_len: float = lv.length()
 		if lv_len > 6.0:
 			lv = lv * (6.0 / lv_len)
-		_off_lin_vel[bi] = lv * 0.72
+		_off_lin_vel[bi] = lv * vel_damp
 	_inert_mode = mode
 	_inert_active = true
 	_xfade_active = true
@@ -1029,23 +1094,28 @@ static func resolve_body_morph_attack_style(
 ) -> String:
 	if body_morph_id == "" or weapon_archetype == "sword" or weapon_archetype == "dual_sword":
 		return resolved_style
-	# Authoritative 3-Body × 2 (6 Dash Attacks) + Agile Air Combo Mixamo mocap routing (0% awkward Idle-procedural fallback!)
+	# Authoritative 3-Body × 2 (6 Dash Attacks) + Agile Air Combo Mixamo mocap routing:
+	# Respect any unique Mixamo/mocap resolved_style assigned by BodyMorphData; only replace legacy non-Mixamo fallbacks!
 	if attack_id == "d_c" or attack_id == "dash_c":
+		if is_mixamo_style(resolved_style):
+			return resolved_style
 		match body_morph_id:
 			"body_agile":
 				return "mixamo_flying_kick"
 			"body_balanced":
-				return resolved_style if is_mixamo_style(resolved_style) else "mixamo_cross_punch"
+				return "mixamo_cross_punch"
 			"body_heavy":
-				return "mixamo_mutant_punch"
+				return "heavy_hook_dash"
 	elif attack_id == "d_x" or attack_id == "dash_x":
+		if is_mixamo_style(resolved_style):
+			return resolved_style
 		match body_morph_id:
 			"body_agile":
 				return "mixamo_chapa_kick"
 			"body_balanced":
-				return "mixamo_roundhouse_kick"
+				return "mixamo_drop_kick"
 			"body_heavy":
-				return "mixamo_heavy_slam"
+				return "heavy_breach_charge"
 	elif body_morph_id == "body_agile":
 		if (attack_id == "air_x" or attack_id == "x_chase" or attack_id == "air_c_ext2") and not is_mixamo_style(resolved_style):
 			return "mocap_accad_axe_kick"
@@ -1180,11 +1250,9 @@ static func is_mixamo_style(style_name: String) -> bool:
 	return (
 		style_name.begins_with("mixamo_")
 		or style_name.begins_with("mocap_")
-		or style_name == "agile_sand_kick"
-		or style_name == "bal_duck_hook"
-		or style_name == "heavy_hand_clap"
-		or style_name == "heavy_ground_pound"
-		or style_name == "heavy_air_slam"
+		or style_name.begins_with("agile_")
+		or style_name.begins_with("bal_")
+		or style_name.begins_with("heavy_")
 	)
 
 static func is_mixamo_clip_name(clip_name: String) -> bool:
@@ -1266,6 +1334,38 @@ static func _pick_mixamo_style_clips(low_style: String) -> PackedStringArray:
 			return _CLIPS_MIXAMO_HOOK_PUNCH
 		"heavy_hand_clap":
 			return _CLIPS_MIXAMO_HAND_CLAP
+		"heavy_two_hand_overhead":
+			return _CLIPS_HEAVY_TWO_HAND_OVERHEAD
+		"heavy_two_hand_swing":
+			return _CLIPS_HEAVY_TWO_HAND_SWING
+		"heavy_breach_charge":
+			return _CLIPS_HEAVY_BREACH_CHARGE
+		"heavy_quake_burst":
+			return _CLIPS_HEAVY_QUAKE_BURST
+		"heavy_backfist_air":
+			return _CLIPS_HEAVY_BACKFIST_AIR
+		"heavy_hook_dash":
+			return _CLIPS_HEAVY_HOOK_DASH
+		"heavy_upper_rush":
+			return _CLIPS_HEAVY_UPPER_RUSH
+		"agile_double_kick":
+			return _CLIPS_AGILE_DOUBLE_KICK
+		"agile_air_front_kick":
+			return _CLIPS_AGILE_AIR_FRONT_KICK
+		"bal_spin_kick":
+			return _CLIPS_BAL_SPIN_KICK
+		"bal_push_kick":
+			return _CLIPS_BAL_PUSH_KICK
+		"bal_roundhouse_ext":
+			return _CLIPS_BAL_ROUNDHOUSE_EXT
+		"bal_air_side_kick":
+			return _CLIPS_BAL_AIR_SIDE_KICK
+		"bal_heel_drop_bounce":
+			return _CLIPS_BAL_HEEL_DROP_BOUNCE
+		"bal_dive_axe_slam":
+			return _CLIPS_BAL_DIVE_AXE_SLAM
+		"bal_overhead_smash":
+			return _CLIPS_BAL_OVERHEAD_SMASH
 	return _CLIPS_MIXAMO_CROSS_PUNCH
 
 func pick_base_clip_candidates(
@@ -1589,37 +1689,109 @@ func _get_active_mocap_clip() -> String:
 static var _DEFAULT_MIXAMO_ATTACK_WINDOW: PackedFloat32Array = PackedFloat32Array([0.14, 0.28, 0.28, 0.38, 0.62])
 static var _MIXAMO_ATTACK_WINDOWS: Dictionary = {
 	"mixamo/Lead_Jab": PackedFloat32Array([0.13, 0.22, 0.22, 0.30, 0.46]),
-	"mixamo/Cross_Punch": PackedFloat32Array([0.37, 0.46, 0.46, 0.54, 0.72]),
+	# Hit-check alignment (2026-12-05 retime): every move checks its hit at a fixed active pp, so these windows put the
+	# striking limb at (or just reaching) its extension on that tick. Hit timing / reach / damage are untouched.
+	# cross arm is out at u~0.55 (was checked at 0.51 with the fist still 0.45 m out)
+	"mixamo/Cross_Punch": PackedFloat32Array([0.37, 0.492, 0.492, 0.583, 0.72]),
 	"mixamo/Hook_Punch": PackedFloat32Array([0.31, 0.46, 0.46, 0.54, 0.74]),
-	"mixamo/Uppercut": PackedFloat32Array([0.14, 0.30, 0.30, 0.42, 0.72]),
+	# fist is at the chin at u~0.34 (dash C checks at active start) and keeps rising through the target over active
+	"mixamo/Uppercut": PackedFloat32Array([0.16, 0.333, 0.333, 0.42, 0.72]),
+	# kept as is for balanced X1 / dash X: with a target in front the active contact fit already puts the foot on the head at the
+	# check (u~0.38-0.39 is 89-94% of full extension); Z+X and agile C3 retime through _MIXAMO_MOVE_ATTACK_WINDOWS
 	"mixamo/Roundhouse_Kick": PackedFloat32Array([0.24, 0.34, 0.34, 0.42, 0.56]),
 	"mixamo/Mma_Kick": PackedFloat32Array([0.26, 0.36, 0.36, 0.45, 0.68]),
-	"mixamo/Chapa_Giratoria_2": PackedFloat32Array([0.54, 0.70, 0.70, 0.79, 0.99]),
+	# spin brings the foot out at u~0.75 (C->C->X / dash C+X checked at 0.72 with the foot at knee height). Windup still starts at
+	# 0.54 so the X1 -> X2 cancel keeps the leg fold and wide coil.
+	"mixamo/Chapa_Giratoria_2": PackedFloat32Array([0.54, 0.733, 0.733, 0.795, 0.99]),
 	"mixamo/Flying_Kick": PackedFloat32Array([0.10, 0.19, 0.19, 0.29, 0.48]),
-	"mixamo_overhaul/heavy_slam": PackedFloat32Array([0.16, 0.32, 0.32, 0.42, 0.68]),
+	"mixamo_overhaul/heavy_slam": PackedFloat32Array([0.16, 0.34, 0.34, 0.44, 0.70]),
 	"mixamo_overhaul/mutant_punch": PackedFloat32Array([0.06, 0.22, 0.22, 0.35, 0.68]),
 	"mixamo/Mutant_Swiping": PackedFloat32Array([0.22, 0.36, 0.36, 0.44, 0.64]),
-	"mixamo/Elbow_Punch": PackedFloat32Array([0.10, 0.20, 0.20, 0.28, 0.48]),
+	# elbow drives forward over u 0.28..0.38 (u 0.20..0.28 still has it behind the body)
+	"mixamo/Elbow_Punch": PackedFloat32Array([0.18, 0.28, 0.28, 0.40, 0.50]),
 	"mixamo/Body_Jab_Cross": PackedFloat32Array([0.07, 0.16, 0.16, 0.23, 0.41]),
 	"mixamo/Side_Kick": PackedFloat32Array([0.16, 0.29, 0.29, 0.38, 0.62]),
 	"mixamo/Kicking": PackedFloat32Array([0.36, 0.48, 0.48, 0.55, 0.71]),
 	"mixamo/Drop_Kick": PackedFloat32Array([0.28, 0.41, 0.41, 0.48, 0.66]),
-	"mixamo/Hurricane_Kick": PackedFloat32Array([0.36, 0.45, 0.45, 0.53, 0.65]),
-	"mixamo/Knee_Jabs_To_Uppercut": PackedFloat32Array([0.08, 0.15, 0.15, 0.19, 0.30]),
+	# leg sweeps out front at u~0.50; the first hit checks at active start, so windup ends there (was 0.45: hit landed mid-spin)
+	"mixamo/Hurricane_Kick": PackedFloat32Array([0.40, 0.50, 0.50, 0.58, 0.70]),
+	"mixamo/Knee_Jabs_To_Uppercut": PackedFloat32Array([0.545, 0.605, 0.605, 0.647, 0.735]),
 	"mixamo/Shoulder_Throw_Aggressor": PackedFloat32Array([0.26, 0.33, 0.33, 0.37, 0.47]),
 	"mixamo_capoeira/martelo_2": PackedFloat32Array([0.18, 0.31, 0.31, 0.42, 0.65]),
-	"mixamo_capoeira/chapa_2": PackedFloat32Array([0.18, 0.34, 0.34, 0.48, 0.74]),
+	# push kick is out at u~0.40 and stays there (dash X / Z+X checked at 0.37 with the leg still chambered)
+	"mixamo_capoeira/chapa_2": PackedFloat32Array([0.18, 0.39, 0.39, 0.53, 0.74]),
 	"mixamo_capoeira/bencao": PackedFloat32Array([0.06, 0.17, 0.17, 0.27, 0.53]),
 	"mixamo_capoeira/armada": PackedFloat32Array([0.22, 0.34, 0.34, 0.43, 0.68]),
 	"mixamo_capoeira/meia_lua_de_compasso": PackedFloat32Array([0.24, 0.38, 0.38, 0.47, 0.72]),
 	"mixamo_capoeira/rasteira_1": PackedFloat32Array([0.14, 0.28, 0.28, 0.40, 0.54]),
 	"cmu/tkd_jump_spin_kick": PackedFloat32Array([0.16, 0.32, 0.32, 0.44, 0.72]),
 	"cmu/tkd_spin_kick_combo": PackedFloat32Array([0.16, 0.32, 0.32, 0.44, 0.72]),
-	"ext/accad_axe_kick": PackedFloat32Array([0.32, 0.48, 0.48, 0.62, 0.78]),
-	"ext/accad_body_hook_left": PackedFloat32Array([0.12, 0.26, 0.26, 0.38, 0.68]),
+	"ext/accad_axe_kick": PackedFloat32Array([0.28, 0.50, 0.50, 0.65, 0.84]),
+	# left hook lands at u~0.33-0.40 (was checked at 0.34 with the fist 0.13 m out)
+	"ext/accad_body_hook_left": PackedFloat32Array([0.12, 0.32, 0.32, 0.44, 0.68]),
 	"ext/accad_duck_evade_left": PackedFloat32Array([0.20, 0.44, 0.44, 0.54, 0.72]),
-	"ext/m2m_attack_ground_pound": PackedFloat32Array([0.02, 0.12, 0.12, 0.20, 0.34]),
-	"ext/m2m_jump_attack_slam": PackedFloat32Array([0.28, 0.42, 0.42, 0.53, 0.71]),
+	"ext/m2m_attack_ground_pound": PackedFloat32Array([0.02, 0.175, 0.175, 0.245, 0.335]),
+	"ext/m2m_jump_attack_slam": PackedFloat32Array([0.20, 0.44, 0.44, 0.54, 0.79]),
+	"ext/m2m_two_hand_overhead_slam": PackedFloat32Array([0.06, 0.30, 0.30, 0.43, 0.74]),
+	"ext/m2m_two_hand_horiz_swing": PackedFloat32Array([0.04, 0.26, 0.26, 0.39, 0.80]),
+	"ext/m2m_kick_breach": PackedFloat32Array([0.14, 0.34, 0.34, 0.45, 0.68]),
+	"ext/m2m_power_burst_awaken": PackedFloat32Array([0.08, 0.19, 0.37, 0.425, 0.56]),
+	"ext/accad_backfist_right": PackedFloat32Array([0.16, 0.30, 0.30, 0.41, 0.62]),
+	"ext/accad_hook_right": PackedFloat32Array([0.16, 0.33, 0.33, 0.45, 0.76]),
+	"ext/accad_uppercut_right": PackedFloat32Array([0.16, 0.36, 0.36, 0.50, 0.88]),
+	"ext/accad_double_kick": PackedFloat32Array([0.14, 0.30, 0.30, 0.44, 0.74]),
+	"ext/m2m_kick_front": PackedFloat32Array([0.14, 0.25, 0.25, 0.36, 0.60]),
+	"ext/m2m_kick_spin": PackedFloat32Array([0.04, 0.24, 0.24, 0.35, 0.62]),
+	"ext/accad_push_kick_right": PackedFloat32Array([0.18, 0.42, 0.42, 0.58, 0.90]),
+	"ext/accad_roundhouse_right": PackedFloat32Array([0.01, 0.17, 0.17, 0.32, 0.66]),
+	"ext/m2m_kick_side": PackedFloat32Array([0.10, 0.24, 0.24, 0.36, 0.62]),
+	"ext/accad_spinning_back_kick": PackedFloat32Array([0.16, 0.35, 0.35, 0.48, 0.74]),
+}
+
+# Per-move windows for clips that other moves share (a shared clip window would move those too). Key: clip -> move id -> window.
+# Same 5-point layout as _MIXAMO_ATTACK_WINDOWS; only attack playback (state 4) reads these, item throws keep the clip window.
+static var _MIXAMO_MOVE_ATTACK_WINDOWS: Dictionary = {
+	# Heavy X1 / dash X: the downward blow crosses the target's chest at u~0.355 (was checked at 0.33 with the hand still
+	# overhead); active then crushes on to the floor (u~0.39-0.45), so the blade trail and the floor impact stay in active
+	"mixamo_overhaul/heavy_slam": {
+		"x1": PackedFloat32Array([0.16, 0.355, 0.355, 0.455, 0.68]),
+		"d_x": PackedFloat32Array([0.16, 0.355, 0.355, 0.455, 0.68]),
+		"dash_x": PackedFloat32Array([0.16, 0.355, 0.355, 0.455, 0.68]),
+	},
+	# Heavy dash C / dash C+X check at active start, where the C1 window still has the fist cocked (C1 checks later and is fine)
+	"mixamo_overhaul/mutant_punch": {
+		"d_c": PackedFloat32Array([0.06, 0.28, 0.28, 0.41, 0.68]),
+		"dash_c": PackedFloat32Array([0.06, 0.28, 0.28, 0.41, 0.68]),
+		"morph_heavy_dxc_lockon": PackedFloat32Array([0.06, 0.28, 0.28, 0.41, 0.68]),
+	},
+	# Heavy X-hold home run: arm is out at u~0.49 (the duck hook's impact point). Windup ends at 0.475 so the fist is still
+	# driving forward into the check instead of parking for 3 ticks. C2 / balanced C3 keep the clip window
+	"mixamo/Hook_Punch": {
+		"jw_heavy_charge_homerun": PackedFloat32Array([0.31, 0.475, 0.475, 0.56, 0.74]),
+	},
+	# Balanced dash C -> X blowback: kick is out at u~0.40-0.44 (was checked at 0.38 with the knee still up); Agile C1 checks
+	# later in active and keeps the clip window
+	"mixamo/Mma_Kick": {
+		"jw_bal_blowback": PackedFloat32Array([0.26, 0.38, 0.38, 0.48, 0.68]),
+	},
+	# Balanced Z+X+C: second hit at active pp~0.55 rises from the chin towards the forehead (the dash C window would hold the fist
+	# still between the two hits)
+	"mixamo/Uppercut": {
+		"morph_bal_zxc": PackedFloat32Array([0.16, 0.333, 0.333, 0.40, 0.72]),
+	},
+	"mixamo/Roundhouse_Kick": {
+		# Balanced Z+X checks at active start against a target 1.8 m out: the clip window still had only the knee up there
+		# (foot 0.5 m short of the head). The leg is out at u~0.38-0.43; active ends at 0.44, before the leg drops (later u slides
+		# the foot down the target's body and turns the trail into a vertical stripe)
+		"morph_bal_zx_bounce": PackedFloat32Array([0.24, 0.383, 0.383, 0.44, 0.56]),
+		# Agile C3 checks 2 ticks into active: it reaches the head-high apex there and holds it through the hitstop frame
+		"c3": PackedFloat32Array([0.24, 0.375, 0.375, 0.41, 0.56]),
+	},
+	# Agile C2: in a chain the target is crouched in hitstun and the C2 check came with the foot still rising past its head
+	# (h 1.48 m); the head-high strike lands at u~0.33. Balanced / agile jump C keep the clip window.
+	"mixamo_capoeira/martelo_2": {
+		"c2": PackedFloat32Array([0.16, 0.27, 0.27, 0.38, 0.65]),
+	},
 }
 
 static func _is_locomotion_cycle_clip(c: String) -> bool:
@@ -1632,8 +1804,10 @@ static func _is_locomotion_cycle_clip(c: String) -> bool:
 
 func _apply_heavy_hand_clap_overlay(attack_phase: String, phase_progress: float) -> void:
 	# Grounded Fighting_Idle lower body + thunderous Hulk shockwave two-hand clap on upper body!
-	# Windup (0..0.78) flings both arms wide open (±78 deg), late windup (0.78..1.0) accelerates forward,
-	# Active (0.0..0.28) slams both palms tight together at center chest (+Z >= 0.40m, dist <= 0.16m) and holds impact!
+	# Windup (0..0.70) flings both arms wide open (±78 deg), late windup (0.70..1.0) swings them shut,
+	# Active holds both palms tight together at center chest (+Z >= 0.40m, dist <= 0.16m) through the impact!
+	# The hit checks on the first active tick, so the clap now closes over the last ~70ms of windup (the arm slew limit needs
+	# ~4 ticks for the 1.9 rad swing); it used to start closing there and was only 60% shut when the hit landed.
 	if _skeleton == null:
 		return
 	var pp: float = clampf(phase_progress, 0.0, 1.0)
@@ -1642,8 +1816,8 @@ func _apply_heavy_hand_clap_overlay(attack_phase: String, phase_progress: float)
 	var ua_drop: float = 0.20
 	var fa_yaw: float = 0.36
 	if attack_phase == "windup":
-		if pp < 0.78:
-			var t0: float = pp / 0.78
+		if pp < 0.70:
+			var t0: float = pp / 0.70
 			var e0: float = t0 * t0 * (3.0 - 2.0 * t0)
 			# Chest puffs back (-0.18), BOTH arms swing wide open horizontally (~±78 deg opening telegraph!)
 			sp_x = lerpf(0.0, -0.18, e0)
@@ -1652,23 +1826,21 @@ func _apply_heavy_hand_clap_overlay(attack_phase: String, phase_progress: float)
 			fa_yaw = lerpf(0.40, 0.18, e0)
 			out_body_pos = Vector3(0.0, 0.0, lerpf(0.0, -0.06, e0))
 		else:
-			var t1: float = (pp - 0.78) / 0.22
+			var t1: float = (pp - 0.70) / 0.30
 			var e1: float = t1 * t1
-			# Late windup explosive forward surge so hands are ALREADY rushing forward at active pp=0!
-			sp_x = lerpf(-0.18, 0.02, e1)
-			ua_yaw = lerpf(0.46, -0.68, e1)
-			ua_drop = lerpf(0.14, 0.17, e1)
-			fa_yaw = lerpf(0.18, 0.30, e1)
-			out_body_pos = Vector3(0.0, 0.0, lerpf(-0.06, 0.04, e1))
+			# Late windup explosive swing: palms meet at center chest as the windup ends
+			sp_x = lerpf(-0.18, 0.24, e1)
+			ua_yaw = lerpf(0.46, -1.42, e1)
+			ua_drop = lerpf(0.14, 0.20, e1)
+			fa_yaw = lerpf(0.18, 0.58, e1)
+			out_body_pos = Vector3(0.0, 0.0, lerpf(-0.06, 0.14, e1))
 	elif attack_phase == "active":
-		# Crisp slam shut by pp=0.20 (hands clap dead center at +Z >= 0.40m, dist <= 0.14m) then crushing shockwave hold!
-		var slam_t: float = clampf(pp / 0.20, 0.0, 1.0)
-		var snap: float = 1.0 - pow(1.0 - slam_t, 2.2)
-		sp_x = lerpf(0.02, 0.24, snap)
-		ua_yaw = lerpf(-0.78, -1.42, snap)
-		ua_drop = lerpf(0.17, 0.20, snap)
-		fa_yaw = lerpf(0.32, 0.58, snap)
-		out_body_pos = Vector3(0.0, 0.0, lerpf(0.04, 0.14, snap))
+		# Palms stay clapped dead center (+Z >= 0.40m, dist <= 0.14m) for the crushing shockwave hold
+		sp_x = 0.24
+		ua_yaw = -1.42
+		ua_drop = 0.20
+		fa_yaw = 0.58
+		out_body_pos = Vector3(0.0, 0.0, 0.14)
 		out_contact_fit = 0.88
 		out_contact_fit_max = 0.46
 	else:
@@ -1739,6 +1911,353 @@ func _apply_dash_brake_grounding(phase_progress: float) -> void:
 	out_body_rot = Vector3.ZERO
 	out_body_pos.y = 0.0
 
+# Per-clip model-space Y counter-rotation (radians) so consecutive combo hits stay aligned forward along +Z
+# without jarring 90°~160° sideways hips pops between clips! (Zero per-frame GC — static pre-cached Dictionary.)
+static var _MIXAMO_CLIP_YAW_FIX: Dictionary = {
+	"mixamo/Lead_Jab": 0.55,
+	"mixamo/Cross_Punch": 0.46,
+	"mixamo/Hook_Punch": 0.50,
+	"mixamo/Uppercut": 0.56,
+	"mixamo/Flying_Kick": 0.48,
+	"mixamo/Mma_Kick": -0.34,
+	"mixamo/Roundhouse_Kick": -0.26,
+	"mixamo_overhaul/heavy_slam": 0.22,
+	"mixamo_capoeira/martelo_2": 0.44,
+	"ext/accad_backfist_right": -0.62,
+	"ext/accad_hook_right": -0.40,
+	"ext/accad_uppercut_right": -0.50,
+	"ext/accad_double_kick": -0.54,
+	"ext/accad_roundhouse_right": -0.34,
+	"ext/m2m_kick_side": -0.48,
+}
+
+func _apply_clip_yaw_continuity(clip_name: String) -> void:
+	if _skeleton == null or clip_name == "":
+		return
+	var yaw_fix: float = float(_MIXAMO_CLIP_YAW_FIX.get(clip_name, 0.0))
+	if absf(yaw_fix) < 0.005:
+		return
+	var hips_bi: int = _bone_idx[BoneSlot.HIPS]
+	if hips_bi < 0:
+		return
+	var q_yaw_local: Quaternion = _parent_rest_g_inv[BoneSlot.HIPS] * Quaternion(Vector3.UP, yaw_fix) * _parent_rest_g[BoneSlot.HIPS]
+	_skeleton.set_bone_pose_rotation(hips_bi, (q_yaw_local * _skeleton.get_bone_pose_rotation(hips_bi)).normalized())
+
+func _apply_bal_heel_drop_overlay(attack_phase: String, phase_progress: float) -> void:
+	# Balanced X2: Rising high-knee hop in Windup -> snapping vertical downward heel-drop crush in Active!
+	# Distinct from CCX's wide-arcing grounded Axe Kick while 100% physically honest for Ground Bounce!
+	if _skeleton == null:
+		return
+	var pp: float = clampf(phase_progress, 0.0, 1.0)
+	if attack_phase == "windup":
+		var e: float = pp * pp * (3.0 - 2.0 * pp)
+		out_body_pos = Vector3(0.0, 0.20 * sin(pp * PI * 0.65), lerpf(0.0, 0.08, e))
+		out_body_rot = Vector3(lerpf(0.0, -0.14, e), lerpf(0.0, -0.22, e), 0.0)
+		_apply_rest_target(BoneSlot.THIGH_R, Vector3(lerpf(-1.10, -1.78, e), 0.10, -0.14), 0.62 * e)
+		_apply_rest_target(BoneSlot.SHIN_R, Vector3(lerpf(1.65, 0.95, e), 0.0, 0.0), 0.58 * e)
+		_apply_rest_target(BoneSlot.THIGH_L, Vector3(-0.36 * e, 0.0, 0.12), 0.40 * e)
+		_apply_rest_target(BoneSlot.SHIN_L, Vector3(0.68 * e, 0.0, 0.0), 0.40 * e)
+	elif attack_phase == "active":
+		var snap: float = 1.0 - pow(1.0 - pp, 2.0)
+		out_body_pos = Vector3(0.0, lerpf(0.16, 0.0, snap), lerpf(0.10, 0.28, snap))
+		out_body_rot = Vector3(lerpf(-0.10, 0.26, snap), lerpf(-0.14, 0.16, snap), 0.0)
+		out_body_scale = Vector3(lerpf(0.96, 1.12, snap), lerpf(1.06, 0.88, snap), lerpf(0.96, 1.12, snap))
+		_apply_rest_target(BoneSlot.SPINE2, Vector3(0.32 * snap, 0.0, 0.0), 0.55)
+		_apply_rest_target(BoneSlot.SPINE3, Vector3(0.36 * snap, 0.0, 0.0), 0.55)
+	else:
+		var rec_e: float = _recovery_snap_u(pp, 0.12)
+		out_body_pos = Vector3(0.0, 0.0, lerpf(0.24, 0.0, rec_e))
+		out_body_rot = Vector3(lerpf(0.20, 0.0, rec_e), lerpf(0.12, 0.0, rec_e), 0.0)
+
+func _apply_bal_dive_axe_overlay(attack_phase: String, phase_progress: float) -> void:
+	# Balanced DX & DXC: Explosive forward-leaping meteor diving axe kick!
+	# High athletic leap (+0.38m) arching back in Windup -> steep downward crashing heel slam onto floor in Active!
+	if _skeleton == null:
+		return
+	var pp: float = clampf(phase_progress, 0.0, 1.0)
+	if attack_phase == "windup":
+		var e: float = sin(pp * PI * 0.5)
+		out_body_pos = Vector3(0.0, 0.38 * e, lerpf(-0.04, 0.14, e))
+		out_body_rot = Vector3(lerpf(0.0, -0.22, e), lerpf(0.0, -0.16, e), 0.0)
+		out_body_scale = Vector3(0.94, 1.10, 0.94)
+		_apply_rest_target(BoneSlot.THIGH_L, Vector3(-0.72 * e, 0.0, 0.14), 0.55 * e)
+		_apply_rest_target(BoneSlot.SHIN_L, Vector3(1.28 * e, 0.0, 0.0), 0.55 * e)
+	elif attack_phase == "active":
+		var dive: float = 1.0 - pow(1.0 - pp, 1.9)
+		out_body_pos = Vector3(0.0, lerpf(0.34, 0.0, dive), lerpf(0.14, 0.36, dive))
+		out_body_rot = Vector3(lerpf(-0.16, 0.30, dive), lerpf(-0.10, 0.14, dive), 0.0)
+		out_body_scale = Vector3(lerpf(0.95, 1.14, dive), lerpf(1.08, 0.86, dive), lerpf(0.95, 1.14, dive))
+		_apply_rest_target(BoneSlot.SPINE2, Vector3(0.34 * dive, 0.0, 0.0), 0.58)
+		_apply_rest_target(BoneSlot.SPINE3, Vector3(0.38 * dive, 0.0, 0.0), 0.58)
+	else:
+		var rec_e: float = _recovery_snap_u(pp, 0.14)
+		out_body_pos = Vector3(0.0, 0.0, lerpf(0.28, 0.0, rec_e))
+		out_body_rot = Vector3(lerpf(0.22, 0.0, rec_e), lerpf(0.10, 0.0, rec_e), 0.0)
+
+func _apply_bal_overhead_smash_overlay(attack_phase: String, phase_progress: float) -> void:
+	# Balanced ZX: Crisp MMA leaping overhead downward hammer-fist ground-bounce smash (emit_socket = right_hand)!
+	# Windup coils athletically FORWARD with tucked mini-hop knees & clenched hammer-fist cocked tightly above brow (ZERO "만세" stretch!)
+	if _skeleton == null:
+		return
+	var pp: float = clampf(phase_progress, 0.0, 1.0)
+	if attack_phase == "windup":
+		var e: float = pp * pp * (3.0 - 2.0 * pp)
+		var hop: float = sin(pp * PI * 0.85)
+		out_body_pos = Vector3(0.0, 0.16 * hop, lerpf(0.0, 0.04, e))
+		out_body_rot = Vector3(lerpf(0.0, 0.10, e), lerpf(0.0, -0.24, e), 0.0)
+		out_body_scale = Vector3(1.04, 0.94 + 0.10 * hop, 1.04)
+		_apply_rest_target(BoneSlot.HIPS, Vector3(0.08 * e, -0.14 * e, 0.0), 0.72 * e)
+		_apply_rest_target(BoneSlot.SPINE1, Vector3(0.08 * e, -0.10 * e, 0.0), 0.74 * e)
+		_apply_rest_target(BoneSlot.SPINE2, Vector3(0.10 * e, -0.16 * e, 0.0), 0.78 * e)
+		_apply_rest_target(BoneSlot.SPINE3, Vector3(0.08 * e, -0.20 * e, 0.0), 0.80 * e)
+		_apply_rest_target(BoneSlot.HEAD, Vector3(-0.16 * e, 0.24 * e, 0.0), 0.78 * e)
+		# Coiled MMA hammer-fist right above brow (external shoulder roll + sharp 95 deg elbow bend, ZERO wide surrender arms!) + tight left guard!
+		_apply_rest_target(BoneSlot.SHOULDER_R, Vector3(0.0, 0.24, -0.20), 0.82 * e)
+		_apply_rest_target(BoneSlot.UARM_R, Vector3(-1.05, 1.08, -0.78), 0.94 * e)
+		_apply_rest_target(BoneSlot.FARM_R, Vector3(0.0, 1.65, 0.0), 0.92 * e)
+		_apply_rest_target(BoneSlot.UARM_L, Vector3(-0.35, -1.14, -0.22), 0.88 * e)
+		_apply_rest_target(BoneSlot.FARM_L, Vector3(0.0, -1.58, 0.0), 0.86 * e)
+		# Tucked athletic mini-hop knees coiled to spring & smash down!
+		_apply_rest_target(BoneSlot.THIGH_L, Vector3(-0.78, 0.0, 0.16), 0.76 * e)
+		_apply_rest_target(BoneSlot.SHIN_L, Vector3(1.36, 0.0, 0.0), 0.74 * e)
+		_apply_rest_target(BoneSlot.THIGH_R, Vector3(-0.62, 0.0, -0.16), 0.76 * e)
+		_apply_rest_target(BoneSlot.SHIN_R, Vector3(1.18, 0.0, 0.0), 0.74 * e)
+	elif attack_phase == "active":
+		var slam: float = 1.0 - pow(1.0 - pp, 2.0)
+		# Athletic ~42 deg total forward lean so arms reach STRAIGHT FORWARD-DOWN (+Z/-Y) into target, NEVER tucked into stomach!
+		out_body_pos = Vector3(0.0, lerpf(0.04, -0.02, slam), lerpf(0.04, 0.26, slam))
+		out_body_rot = Vector3(lerpf(-0.04, 0.14, slam), lerpf(-0.10, 0.22, slam), 0.0)
+		out_body_scale = Vector3(lerpf(0.98, 1.12, slam), lerpf(1.04, 0.88, slam), lerpf(0.98, 1.12, slam))
+		_apply_rest_target(BoneSlot.HIPS, Vector3(0.10 * slam, 0.12 * slam, 0.0), 0.68)
+		_apply_rest_target(BoneSlot.SPINE1, Vector3(0.12 * slam, 0.10 * slam, 0.0), 0.76)
+		_apply_rest_target(BoneSlot.SPINE2, Vector3(0.16 * slam, 0.14 * slam, 0.0), 0.80)
+		_apply_rest_target(BoneSlot.SPINE3, Vector3(0.18 * slam, 0.18 * slam, 0.0), 0.82)
+		_apply_rest_target(BoneSlot.HEAD, Vector3(-0.22 * slam, -0.18 * slam, 0.0), 0.80)
+		_apply_rest_target(BoneSlot.UARM_R, Vector3(lerpf(-1.05, 0.0, slam), lerpf(1.08, 1.48, slam), lerpf(-0.78, 0.06, slam)), 0.94)
+		_apply_rest_target(BoneSlot.FARM_R, Vector3(0.0, lerpf(1.55, 0.12, slam), 0.0), 0.90)
+		_apply_rest_target(BoneSlot.UARM_L, Vector3(lerpf(-0.35, 0.0, slam), lerpf(-1.14, -1.26, slam), lerpf(-0.22, -0.10, slam)), 0.84)
+		_apply_rest_target(BoneSlot.FARM_L, Vector3(0.0, lerpf(-1.45, -0.18, slam), 0.0), 0.80)
+		out_contact_fit = 0.92
+		out_contact_fit_max = 0.48
+	else:
+		var rec_e: float = _recovery_snap_u(pp, 0.12)
+		var hold_w: float = 1.0 - rec_e
+		out_body_pos = Vector3(0.0, -0.02 * hold_w, lerpf(0.22, 0.0, rec_e))
+		out_body_rot = Vector3(0.12 * hold_w, 0.14 * hold_w, 0.0)
+		if hold_w > 0.02:
+			_apply_rest_target(BoneSlot.SPINE2, Vector3(0.16 * hold_w, 0.0, 0.0), 0.62 * hold_w)
+			_apply_rest_target(BoneSlot.UARM_R, Vector3(0.0, 1.38, 0.06), 0.68 * hold_w)
+
+func _apply_heavy_two_hand_overhead_overlay(attack_phase: String, phase_progress: float) -> void:
+	# Heavy X2: Wide-lunge clasped two-hand Titan Hammer Chop — forward-coiled Broly/Potemkin crown clasp (ZERO lean-back "만세"!)
+	if _skeleton == null:
+		return
+	var pp: float = clampf(phase_progress, 0.0, 1.0)
+	if attack_phase == "windup":
+		var e: float = pp * pp * (3.0 - 2.0 * pp)
+		out_body_pos = Vector3(0.0, -0.04 * e, lerpf(0.0, -0.04, e))
+		out_body_rot = Vector3(0.08 * e, 0.0, 0.0)
+		out_body_scale = Vector3(1.06, 0.94, 1.06)
+		_apply_rest_target(BoneSlot.HIPS, Vector3(0.08 * e, 0.0, 0.0), 0.76 * e)
+		_apply_rest_target(BoneSlot.SPINE1, Vector3(0.06 * e, 0.0, 0.0), 0.78 * e)
+		_apply_rest_target(BoneSlot.SPINE2, Vector3(0.08 * e, 0.0, 0.0), 0.80 * e)
+		_apply_rest_target(BoneSlot.SPINE3, Vector3(0.06 * e, 0.0, 0.0), 0.82 * e)
+		_apply_rest_target(BoneSlot.HEAD, Vector3(-0.18 * e, 0.0, 0.0), 0.80 * e)
+		# Elbows bent ~100 deg with external shoulder roll (-1.18 X) so BOTH massive fists clasp tightly ABOVE forehead/crown (Broly/Potemkin hammer coil!)
+		_apply_rest_target(BoneSlot.SHOULDER_R, Vector3(0.0, 0.24, -0.24), 0.86 * e)
+		_apply_rest_target(BoneSlot.UARM_R, Vector3(-1.18, 1.10, -0.76), 0.96 * e)
+		_apply_rest_target(BoneSlot.FARM_R, Vector3(0.0, 1.76, 0.0), 0.95 * e)
+		_apply_rest_target(BoneSlot.SHOULDER_L, Vector3(0.0, -0.24, 0.24), 0.86 * e)
+		_apply_rest_target(BoneSlot.UARM_L, Vector3(-1.18, -1.10, 0.76), 0.96 * e)
+		_apply_rest_target(BoneSlot.FARM_L, Vector3(0.0, -1.76, 0.0), 0.95 * e)
+		# Wide loaded power-stance knees ready to smash!
+		_apply_rest_target(BoneSlot.THIGH_L, Vector3(-0.54, 0.0, 0.24), 0.82 * e)
+		_apply_rest_target(BoneSlot.SHIN_L, Vector3(0.92, 0.0, 0.0), 0.78 * e)
+		_apply_rest_target(BoneSlot.THIGH_R, Vector3(-0.18, 0.0, -0.24), 0.82 * e)
+		_apply_rest_target(BoneSlot.SHIN_R, Vector3(0.46, 0.0, 0.0), 0.78 * e)
+	elif attack_phase == "active":
+		var slam: float = 1.0 - pow(1.0 - pp, 2.0)
+		# Crisp ~45 deg warrior forward lunge: BOTH fists drive OUT AND DOWN (+Z/+0.60m, -Y) toward target, BOTH feet grounded!
+		out_body_pos = Vector3(0.0, lerpf(0.02, -0.02, slam), lerpf(0.04, 0.24, slam))
+		out_body_rot = Vector3(lerpf(0.0, 0.12, slam), 0.0, 0.0)
+		out_body_scale = Vector3(lerpf(1.0, 1.14, slam), lerpf(1.02, 0.86, slam), lerpf(1.0, 1.12, slam))
+		_apply_rest_target(BoneSlot.HIPS, Vector3(0.10 * slam, 0.0, 0.0), 0.80)
+		_apply_rest_target(BoneSlot.SPINE1, Vector3(0.14 * slam, 0.0, 0.0), 0.85)
+		_apply_rest_target(BoneSlot.SPINE2, Vector3(0.18 * slam, 0.0, 0.0), 0.88)
+		_apply_rest_target(BoneSlot.SPINE3, Vector3(0.20 * slam, 0.0, 0.0), 0.90)
+		_apply_rest_target(BoneSlot.HEAD, Vector3(-0.24 * slam, 0.0, 0.0), 0.86)
+		var ax: float = lerpf(-1.18, 0.0, slam)
+		var ay: float = lerpf(1.10, 1.48, slam)
+		var az: float = lerpf(-0.76, 0.02, slam)
+		var fa: float = lerpf(1.68, 0.14, slam)
+		_apply_rest_target(BoneSlot.UARM_R, Vector3(ax, ay, az), 0.96)
+		_apply_rest_target(BoneSlot.FARM_R, Vector3(0.0, fa, 0.0), 0.92)
+		_apply_rest_target(BoneSlot.UARM_L, Vector3(ax, -ay, -az), 0.96)
+		_apply_rest_target(BoneSlot.FARM_L, Vector3(0.0, -fa, 0.0), 0.92)
+		# Wide planted split-lunge (rear right foot planted solidly on ground!)
+		_apply_rest_target(BoneSlot.THIGH_L, Vector3(-0.62, 0.0, 0.24), 0.84)
+		_apply_rest_target(BoneSlot.SHIN_L, Vector3(0.92, 0.0, 0.0), 0.80)
+		_apply_rest_target(BoneSlot.THIGH_R, Vector3(0.20, 0.0, -0.24), 0.84)
+		_apply_rest_target(BoneSlot.SHIN_R, Vector3(0.22, 0.0, 0.0), 0.80)
+		out_contact_fit = 0.90
+		out_contact_fit_max = 0.46
+	else:
+		var rec_e: float = _recovery_snap_u(pp, 0.14)
+		var hw: float = 1.0 - rec_e
+		out_body_pos = Vector3(0.0, -0.02 * hw, lerpf(0.20, 0.0, rec_e))
+		out_body_rot = Vector3(0.10 * hw, 0.0, 0.0)
+		out_body_scale = Vector3.ONE.lerp(Vector3(1.10, 0.90, 1.10), hw)
+		if hw > 0.02:
+			_apply_rest_target(BoneSlot.SPINE2, Vector3(0.16 * hw, 0.0, 0.0), 0.72 * hw)
+			_apply_rest_target(BoneSlot.UARM_R, Vector3(0.0, 1.40, 0.04), 0.74 * hw)
+			_apply_rest_target(BoneSlot.UARM_L, Vector3(0.0, -1.40, -0.04), 0.74 * hw)
+			_apply_rest_target(BoneSlot.THIGH_L, Vector3(-0.52, 0.0, 0.22), 0.68 * hw)
+			_apply_rest_target(BoneSlot.SHIN_L, Vector3(0.80, 0.0, 0.0), 0.65 * hw)
+			_apply_rest_target(BoneSlot.THIGH_R, Vector3(0.18, 0.0, -0.22), 0.68 * hw)
+
+func _apply_heavy_ground_pound_overlay(attack_phase: String, phase_progress: float) -> void:
+	# Heavy ZX: Colossal Hulk/Ben-style Wide Double-Fist Earth-Pound — forward-hunched gorilla coil (ZERO lean-back "만세"!)
+	if _skeleton == null:
+		return
+	var pp: float = clampf(phase_progress, 0.0, 1.0)
+	if attack_phase == "windup":
+		var e: float = pp * pp * (3.0 - 2.0 * pp)
+		out_body_pos = Vector3(0.0, -0.10 * e, -0.04 * e)
+		out_body_rot = Vector3(0.16 * e, 0.0, 0.0)
+		out_body_scale = Vector3(1.10, 0.90, 1.10)
+		_apply_rest_target(BoneSlot.HIPS, Vector3(0.12 * e, 0.0, 0.0), 0.86 * e)
+		_apply_rest_target(BoneSlot.SPINE1, Vector3(0.10 * e, 0.0, 0.0), 0.86 * e)
+		_apply_rest_target(BoneSlot.SPINE2, Vector3(0.12 * e, 0.0, 0.0), 0.88 * e)
+		_apply_rest_target(BoneSlot.SPINE3, Vector3(0.10 * e, 0.0, 0.0), 0.90 * e)
+		_apply_rest_target(BoneSlot.HEAD, Vector3(-0.26 * e, 0.0, 0.0), 0.86 * e)
+		# Forward-hunched Hulk/Ben gorilla earth-pound coil: wide flared elbows + sharply bent forearms lifting two boulder fists above brow/ears!
+		_apply_rest_target(BoneSlot.SHOULDER_R, Vector3(0.0, 0.14, -0.26), 0.88 * e)
+		_apply_rest_target(BoneSlot.UARM_R, Vector3(-1.32, 0.44, -0.78), 0.96 * e)
+		_apply_rest_target(BoneSlot.FARM_R, Vector3(0.0, 1.66, 0.0), 0.96 * e)
+		_apply_rest_target(BoneSlot.SHOULDER_L, Vector3(0.0, -0.14, 0.26), 0.88 * e)
+		_apply_rest_target(BoneSlot.UARM_L, Vector3(-1.32, -0.44, 0.78), 0.96 * e)
+		_apply_rest_target(BoneSlot.FARM_L, Vector3(0.0, -1.66, 0.0), 0.96 * e)
+		# Deep wide sumo crouch loaded like a coiled spring!
+		_apply_rest_target(BoneSlot.THIGH_L, Vector3(-0.72, 0.0, 0.44), 0.88 * e)
+		_apply_rest_target(BoneSlot.SHIN_L, Vector3(1.24, 0.0, 0.0), 0.86 * e)
+		_apply_rest_target(BoneSlot.THIGH_R, Vector3(-0.72, 0.0, -0.44), 0.88 * e)
+		_apply_rest_target(BoneSlot.SHIN_R, Vector3(1.24, 0.0, 0.0), 0.86 * e)
+	elif attack_phase == "active":
+		var slam: float = 1.0 - pow(1.0 - pp, 2.2)
+		# Low wide sumo-warrior earth-pound: torso ~55 deg forward, BOTH arms punching straight FORWARD-DOWN toward ground ahead!
+		out_body_pos = Vector3(0.0, lerpf(0.04, -0.12, slam), lerpf(0.02, 0.18, slam))
+		out_body_rot = Vector3(lerpf(0.0, 0.14, slam), 0.0, 0.0)
+		out_body_scale = Vector3(lerpf(1.02, 1.18, slam), lerpf(1.02, 0.82, slam), lerpf(1.02, 1.16, slam))
+		_apply_rest_target(BoneSlot.HIPS, Vector3(0.16 * slam, 0.0, 0.0), 0.90)
+		_apply_rest_target(BoneSlot.SPINE1, Vector3(0.18 * slam, 0.0, 0.0), 0.92)
+		_apply_rest_target(BoneSlot.SPINE2, Vector3(0.24 * slam, 0.0, 0.0), 0.94)
+		_apply_rest_target(BoneSlot.SPINE3, Vector3(0.26 * slam, 0.0, 0.0), 0.95)
+		_apply_rest_target(BoneSlot.HEAD, Vector3(-0.32 * slam, 0.0, 0.0), 0.90)
+		# Wide double-fist slam uncoiling from gorilla brow-coil straight OUT AND DOWN toward floor in front of knees!
+		var ax: float = lerpf(-1.32, 0.0, slam)
+		var ay: float = lerpf(0.44, 1.32, slam)
+		var az: float = lerpf(-0.78, 0.14, slam)
+		var fa: float = lerpf(1.58, 0.10, slam)
+		_apply_rest_target(BoneSlot.UARM_R, Vector3(ax, ay, az), 0.98)
+		_apply_rest_target(BoneSlot.FARM_R, Vector3(0.0, fa, 0.0), 0.95)
+		_apply_rest_target(BoneSlot.UARM_L, Vector3(ax, -ay, -az), 0.98)
+		_apply_rest_target(BoneSlot.FARM_L, Vector3(0.0, -fa, 0.0), 0.95)
+		_apply_rest_target(BoneSlot.THIGH_L, Vector3(-0.74, 0.0, 0.36), 0.90)
+		_apply_rest_target(BoneSlot.SHIN_L, Vector3(1.18, 0.0, 0.0), 0.88)
+		_apply_rest_target(BoneSlot.THIGH_R, Vector3(-0.68, 0.0, -0.36), 0.90)
+		_apply_rest_target(BoneSlot.SHIN_R, Vector3(1.12, 0.0, 0.0), 0.88)
+	else:
+		var rec_e: float = _recovery_snap_u(pp, 0.16)
+		var hw: float = 1.0 - rec_e
+		out_body_pos = Vector3(0.0, -0.10 * hw, lerpf(0.16, 0.0, rec_e))
+		out_body_rot = Vector3(0.12 * hw, 0.0, 0.0)
+		out_body_scale = Vector3.ONE.lerp(Vector3(1.14, 0.86, 1.14), hw)
+		if hw > 0.02:
+			_apply_rest_target(BoneSlot.HIPS, Vector3(0.14 * hw, 0.0, 0.0), 0.80 * hw)
+			_apply_rest_target(BoneSlot.SPINE2, Vector3(0.22 * hw, 0.0, 0.0), 0.82 * hw)
+			_apply_rest_target(BoneSlot.UARM_R, Vector3(0.0, 1.26, 0.14), 0.84 * hw)
+			_apply_rest_target(BoneSlot.UARM_L, Vector3(0.0, -1.26, -0.14), 0.84 * hw)
+			_apply_rest_target(BoneSlot.THIGH_L, Vector3(-0.68, 0.0, 0.34), 0.80 * hw)
+			_apply_rest_target(BoneSlot.SHIN_L, Vector3(1.10, 0.0, 0.0), 0.78 * hw)
+			_apply_rest_target(BoneSlot.THIGH_R, Vector3(-0.62, 0.0, -0.34), 0.80 * hw)
+			_apply_rest_target(BoneSlot.SHIN_R, Vector3(1.04, 0.0, 0.0), 0.78 * hw)
+
+func _apply_heavy_breach_charge_overlay(attack_phase: String, phase_progress: float) -> void:
+	# Heavy DX: Authentic Rushing Bulldozer Shoulder-Tackle / Brute Forward Lunge Ram (BOTH feet driving off ground!)
+	if _skeleton == null:
+		return
+	var pp: float = clampf(phase_progress, 0.0, 1.0)
+	if attack_phase == "windup":
+		var e: float = pp * pp * (3.0 - 2.0 * pp)
+		out_body_pos = Vector3(0.0, -0.06 * e, -0.08 * e)
+		out_body_rot = Vector3(0.16 * e, -0.48 * e, 0.0)
+		out_body_scale = Vector3(1.08, 0.92, 1.08)
+		_apply_rest_target(BoneSlot.SPINE2, Vector3(0.22 * e, -0.34 * e, 0.0), 0.84 * e)
+		_apply_rest_target(BoneSlot.SPINE3, Vector3(0.26 * e, -0.38 * e, 0.0), 0.86 * e)
+		_apply_rest_target(BoneSlot.UARM_R, Vector3(0.0, 0.88, 0.72), 0.90 * e)
+		_apply_rest_target(BoneSlot.FARM_R, Vector3(0.0, 1.65, 0.0), 0.90 * e)
+		_apply_rest_target(BoneSlot.UARM_L, Vector3(0.0, -0.55, -0.78), 0.80 * e)
+	elif attack_phase == "active":
+		var ram: float = 1.0 - pow(1.0 - pp, 1.8)
+		out_body_pos = Vector3(0.0, -0.03, lerpf(0.10, 0.36, ram))
+		out_body_rot = Vector3(0.16, lerpf(0.25, 0.68, ram), -0.14)
+		out_body_scale = Vector3(1.10, 0.94, 1.16)
+		_apply_rest_target(BoneSlot.HIPS, Vector3(0.14, 0.32, -0.08), 0.86)
+		_apply_rest_target(BoneSlot.SPINE2, Vector3(0.22, 0.40, -0.14), 0.92)
+		_apply_rest_target(BoneSlot.SPINE3, Vector3(0.24, 0.46, -0.16), 0.94)
+		_apply_rest_target(BoneSlot.HEAD, Vector3(-0.20, -0.74, 0.0), 0.90)
+		_apply_rest_target(BoneSlot.SHOULDER_R, Vector3(0.0, 0.42, 0.10), 0.92)
+		_apply_rest_target(BoneSlot.UARM_R, Vector3(0.0, 0.92, 0.68), 0.96)
+		_apply_rest_target(BoneSlot.FARM_R, Vector3(0.0, 1.48, 0.0), 0.95)
+		_apply_rest_target(BoneSlot.UARM_L, Vector3(0.0, 0.70, -0.62), 0.90)
+		_apply_rest_target(BoneSlot.FARM_L, Vector3(0.0, -0.55, 0.0), 0.86)
+		_apply_rest_target(BoneSlot.THIGH_L, Vector3(-0.68, 0.0, 0.18), 0.86)
+		_apply_rest_target(BoneSlot.SHIN_L, Vector3(0.96, 0.0, 0.0), 0.84)
+		_apply_rest_target(BoneSlot.THIGH_R, Vector3(0.28, 0.0, -0.18), 0.86)
+		_apply_rest_target(BoneSlot.SHIN_R, Vector3(0.26, 0.0, 0.0), 0.84)
+		out_contact_fit = 0.94
+		out_contact_fit_max = 0.50
+	else:
+		var rec_e: float = _recovery_snap_u(pp, 0.14)
+		var hw: float = 1.0 - rec_e
+		out_body_pos = Vector3(0.0, 0.0, lerpf(0.28, 0.0, rec_e))
+		out_body_rot = Vector3(0.12 * hw, 0.44 * hw, -0.08 * hw)
+		if hw > 0.02:
+			_apply_rest_target(BoneSlot.SPINE2, Vector3(0.18 * hw, 0.28 * hw, 0.0), 0.70 * hw)
+			_apply_rest_target(BoneSlot.UARM_R, Vector3(0.0, 0.88, 0.68), 0.70 * hw)
+
+func _apply_heavy_quake_burst_overlay(attack_phase: String, phase_progress: float) -> void:
+	# Heavy ZXC Ultimate: Titanic Leaping Earthshaker Double-Fist Slam on ext/m2m_jump_attack_slam!
+	# Windup soars SKY-HIGH with BOTH fists hoisted overhead -> Active plummets straight into earth crater!
+	if _skeleton == null:
+		return
+	var pp: float = clampf(phase_progress, 0.0, 1.0)
+	if attack_phase == "windup":
+		var leap_arc: float = sin(clampf(pp, 0.0, 1.0) * PI * 0.82)
+		out_body_pos = Vector3(0.0, 0.36 * leap_arc, lerpf(-0.06, 0.14, pp))
+		out_body_rot = Vector3(-0.14 * leap_arc, 0.0, 0.0)
+		out_body_scale = Vector3(0.95, 1.08, 0.95)
+		if leap_arc > 0.10:
+			_apply_rest_target(BoneSlot.UARM_R, Vector3(0.0, 0.24, -1.68), 0.72 * leap_arc)
+			_apply_rest_target(BoneSlot.FARM_R, Vector3(0.0, 0.36, 0.0), 0.65 * leap_arc)
+			_apply_rest_target(BoneSlot.UARM_L, Vector3(0.0, -0.24, 1.68), 0.72 * leap_arc)
+			_apply_rest_target(BoneSlot.FARM_L, Vector3(0.0, -0.36, 0.0), 0.65 * leap_arc)
+	elif attack_phase == "active":
+		var crash: float = 1.0 - pow(1.0 - pp, 2.2)
+		out_body_pos = Vector3(0.0, lerpf(0.16, -0.04, crash), lerpf(0.14, 0.30, crash))
+		out_body_rot = Vector3(lerpf(0.0, 0.14, crash), 0.0, 0.0)
+		out_body_scale = Vector3(lerpf(0.98, 1.18, crash), lerpf(1.04, 0.82, crash), lerpf(0.98, 1.16, crash))
+		_apply_rest_target(BoneSlot.UARM_L, Vector3(0.0, lerpf(-0.75, -1.36, crash), lerpf(0.95, -0.05, crash)), 0.70)
+		_apply_rest_target(BoneSlot.FARM_L, Vector3(0.0, -0.14, 0.0), 0.65)
+		out_contact_fit = 0.88
+		out_contact_fit_max = 0.48
+	else:
+		var rec_e: float = _recovery_snap_u(pp, 0.16)
+		var hw: float = 1.0 - rec_e
+		out_body_pos = Vector3(0.0, -0.03 * hw, lerpf(0.24, 0.0, rec_e))
+		out_body_rot = Vector3(0.12 * hw, 0.0, 0.0)
+		out_body_scale = Vector3.ONE.lerp(Vector3(1.12, 0.88, 1.12), hw)
+
 static func _default_hit_duration(hit_kind: String) -> float:
 	match hit_kind:
 		"light", "escape_tech_stand":
@@ -1768,7 +2287,11 @@ static func _default_hit_duration(hit_kind: String) -> float:
 		_:
 			return 0.34
 
-static func _get_mixamo_attack_window(clip_name: String) -> PackedFloat32Array:
+static func _get_mixamo_attack_window(clip_name: String, move_id: String = "") -> PackedFloat32Array:
+	if move_id != "" and _MIXAMO_MOVE_ATTACK_WINDOWS.has(clip_name):
+		var per_move: Dictionary = _MIXAMO_MOVE_ATTACK_WINDOWS[clip_name]
+		if per_move.has(move_id):
+			return per_move[move_id] as PackedFloat32Array
 	return _MIXAMO_ATTACK_WINDOWS.get(clip_name, _DEFAULT_MIXAMO_ATTACK_WINDOW) as PackedFloat32Array
 
 func _sync_mixamo_pose(
@@ -1795,14 +2318,19 @@ func _sync_mixamo_pose(
 	var safe_dt: float = maxf(delta, 0.0)
 	var flat_spd: float = maxf(move_speed_ratio, 0.0) * 4.65
 	if state == 4 and not in_hit:
-		var mw: PackedFloat32Array = _get_mixamo_attack_window(clip_name)
+		var mw: PackedFloat32Array = _get_mixamo_attack_window(clip_name, _last_attack_id)
 		var is_duck_hook: bool = (_last_attack_style.to_lower() == "bal_duck_hook" and clip_name == "mixamo/Hook_Punch")
 		var pp: float = clampf(phase_progress, 0.0, 1.0)
 		u = clampf(attack_progress, 0.0, 1.0)
 		if attack_phase == "windup":
 			# Anticipation coil build: smooth ease-in-out so shoulder twist / knee chamber reads crisply
 			var w_ease: float = lerpf(pp, pp * pp * (3.0 - 2.0 * pp), 0.38)
-			u = lerpf(0.04, 0.14, w_ease) if is_duck_hook else lerpf(mw[0], mw[1], w_ease)
+			if is_duck_hook:
+				# Duck (the dip itself is _apply_bal_duck_hook_overlay), then the hook starts swinging out of the duck late in windup
+				# so the dead-blend has ~60ms to bring the arm out before the hit check at active start
+				u = lerpf(0.06, 0.11, pp / DUCK_HOOK_SWING_PP) if pp < DUCK_HOOK_SWING_PP else lerpf(0.468, 0.508, (pp - DUCK_HOOK_SWING_PP) / (1.0 - DUCK_HOOK_SWING_PP))
+			else:
+				u = lerpf(mw[0], mw[1], w_ease)
 			out_contact_fit = 0.34 * w_ease
 			out_contact_fit_max = 0.28
 		elif attack_phase == "active":
@@ -1815,14 +2343,14 @@ func _sync_mixamo_pose(
 				a_ease = lerpf(0.72, 0.88, (pp - 0.55) / 0.30)
 			else:
 				a_ease = lerpf(0.88, 1.0, (pp - 0.85) / 0.15)
-			u = lerpf(0.44, 0.55, a_ease) if is_duck_hook else lerpf(mw[2], mw[3], a_ease)
+			u = lerpf(0.508, 0.588, a_ease) if is_duck_hook else lerpf(mw[2], mw[3], a_ease)  # hook arm is fully out at u~0.51 (90% at 0.49)
 			out_contact_fit = 0.94
 			out_contact_fit_max = 0.52
 		elif attack_phase == "recovery":
 			var rec_u: float = _recovery_snap_u(pp, 0.14)
 			var is_grounded_dash_atk: bool = (is_on_floor and (_last_attack_id == "d_c" or _last_attack_id == "dash_c" or _last_attack_id == "d_x" or _last_attack_id == "dash_x"))
 			if is_duck_hook:
-				u = lerpf(0.55, 0.72, rec_u)
+				u = lerpf(0.588, 0.72, rec_u)
 			elif is_grounded_dash_atk and clip_name == "mixamo/Flying_Kick":
 				# Grounded Agile DC brake-plant: rapid touchdown on right plant foot (u=0.45) -> both feet planted (u=0.59, <=1.50x)!
 				u = lerpf(0.35, 0.59, rec_u)
@@ -1834,6 +2362,17 @@ func _sync_mixamo_pose(
 				u = lerpf(0.56, 0.76, rec_u)
 			else:
 				u = lerpf(mw[3], mw[4], rec_u)
+	elif (state == 6 or state == 7) and not in_hit:
+		# Item throw (THROW_WINDUP 6 -> THROW_RECOVERY 7; Heavy plays the one-shot heavy_slam here): run the clip's strike on the
+		# throw's own clock instead of the free-running global one, so every throw shows the same motion.
+		# One strike-length of lead-in, strike starts when the item leaves (end of state 6), strike ends with the throw (~1.5x).
+		if _last_eval_state != 6 and _last_eval_state != 7:
+			_throw_elapsed = 0.0
+		else:
+			_throw_elapsed += safe_dt
+		var tw: PackedFloat32Array = _get_mixamo_attack_window(clip_name)
+		var strike_u: float = tw[3] - tw[2]
+		u = lerpf(tw[2] - strike_u, tw[3], clampf(_throw_elapsed / THROW_CLIP_SPAN, 0.0, 1.0))
 	elif state == 8 and clip_name == "mixamo/Center_Block":
 		u = 0.72 + 0.035 * sin(anim_time * 3.2)
 	elif in_hit or state == 10:
@@ -2059,8 +2598,12 @@ func _sync_mixamo_pose(
 			"mixamo_action_adventure/falling_idle":
 				u = fposmod((anim_time * 0.95) / maxf(anim.length, 0.1), 1.0)
 			"mixamo_action_adventure/jumping_up":
-				# Native 0.233s clip played over 0.26s (~0.90x near-native takeoff speed!)
+				# Phase = share of the launch speed already spent, so the arm swing / knee tuck keeps going until the apex
+				# (stepping off a ledge has no launch speed: native 0.233s clip over 0.26s instead)
+				_air_vy_peak = air_vy if _mixamo_clip_elapsed <= 0.0 else maxf(_air_vy_peak, air_vy)
 				var jt: float = clampf(_mixamo_clip_elapsed / 0.26, 0.0, 1.0)
+				if _air_vy_peak > 2.0:
+					jt = clampf(1.0 - air_vy / _air_vy_peak, 0.0, 1.0)
 				u = clampf(1.0 - pow(1.0 - jt, 1.30), 0.0, 0.99)
 			"mixamo_action_adventure/run_to_stop":
 				# Crisp 0.18s..0.32s brake deceleration window (u=0.18..0.52 = 0.29s span -> ~1.5x at 0.18s)
@@ -2070,8 +2613,12 @@ func _sync_mixamo_pose(
 				var hl_t: float = clampf(_mixamo_clip_elapsed / 0.24, 0.0, 1.0)
 				u = clampf(0.10 + (1.0 - pow(1.0 - hl_t, 1.40)) * 0.20, 0.10, 0.34)
 			"mixamo_action_adventure/falling_to_roll":
-				var ftr_t: float = clampf(_mixamo_clip_elapsed / 0.52, 0.0, 1.0)
-				u = clampf(0.42 + (1.0 - pow(1.0 - ftr_t, 1.30)) * 0.50, 0.42, 0.94)
+				if not is_on_floor:
+					# Jump descent: tucked knees (u=0) open toward the floor as the fall speeds up; feet touch at u~0.10
+					u = 0.085 * clampf(-air_vy / maxf(_air_vy_peak, 6.0), 0.0, 1.0)
+				else:
+					var ftr_t: float = clampf(_mixamo_clip_elapsed / 0.52, 0.0, 1.0)
+					u = clampf(0.42 + (1.0 - pow(1.0 - ftr_t, 1.30)) * 0.50, 0.42, 0.94)
 			_:
 				u = fposmod(anim_time / maxf(anim.length, 0.1), 1.0)
 	elif clip_name == "mixamo/Getting_Up":
@@ -2176,15 +2723,19 @@ func evaluate(
 		# Real Mixamo mocap playback with 54-bone Hybrid Dead-Blending Inertialization (C1 velocity-continuous!)
 		var entered_new_clip: bool = (mixamo_clip != _last_mixamo_clip or not last_used_mixamo_clip)
 		var move_id_changed: bool = (state == 4 and not in_hit and active_move_id != "" and active_move_id != _last_move_id_eval)
-		var state_attack_restarted: bool = (state == 4 and not in_hit and (_last_attack_id != attack_id or _last_attack_style != motion_style or move_id_changed))
+		var phase_restarted: bool = (state == 4 and not in_hit and _last_phase != "" and _last_phase != "windup" and attack_phase == "windup")
+		var state_attack_restarted: bool = (state == 4 and not in_hit and (_last_attack_id != attack_id or _last_attack_style != motion_style or move_id_changed or phase_restarted))
+		var same_clip_attack_restart: bool = (state_attack_restarted and mixamo_clip == _last_mixamo_clip and last_used_mixamo_clip)
 		var state_changed: bool = (prev_eval_state >= 0 and prev_eval_state != state)
 		var hit_changed: bool = (in_hit and hit_kind != _last_hit_kind_eval)
-		var duck_phase_snap: bool = (state == 4 and not in_hit and low_eval_style == "bal_duck_hook" and _last_phase == "windup" and attack_phase == "active")
+		var duck_in_hook: bool = (state == 4 and not in_hit and low_eval_style == "bal_duck_hook" and (attack_phase != "windup" or phase_progress >= DUCK_HOOK_SWING_PP))
+		var duck_phase_snap: bool = duck_in_hook and not _duck_was_in_hook
+		_duck_was_in_hook = duck_in_hook
 		var is_dash_atk_id: bool = (attack_id == "d_c" or attack_id == "dash_c" or attack_id == "d_x" or attack_id == "dash_x")
-		var dash_brake_snap: bool = (state == 4 and not in_hit and is_on_floor and is_dash_atk_id and _last_phase == "active" and attack_phase == "recovery" and (mixamo_clip == "mixamo/Flying_Kick" or mixamo_clip == "mixamo_capoeira/chapa_2" or mixamo_clip == "mixamo/Roundhouse_Kick"))
+		var dash_brake_snap: bool = (state == 4 and not in_hit and is_on_floor and is_dash_atk_id and _last_phase == "active" and attack_phase == "recovery" and (mixamo_clip == "mixamo/Flying_Kick" or mixamo_clip == "mixamo_capoeira/chapa_2" or mixamo_clip == "mixamo/Roundhouse_Kick" or mixamo_clip == "mixamo/Drop_Kick" or mixamo_clip == "ext/m2m_kick_breach"))
 		var need_inert: bool = (entered_new_clip or state_attack_restarted or state_changed or hit_changed or duck_phase_snap or dash_brake_snap)
-		var inert_mode: int = _pick_inert_mode(prev_eval_state, state, in_hit, hit_kind)
-		if mixamo_clip != _last_mixamo_clip:
+		var inert_mode: int = 5 if same_clip_attack_restart else _pick_inert_mode(prev_eval_state, state, in_hit, hit_kind)
+		if mixamo_clip != _last_mixamo_clip or state_attack_restarted:
 			_last_mixamo_clip = mixamo_clip
 			_mixamo_clip_elapsed = 0.0
 			if not _is_locomotion_cycle_clip(mixamo_clip):
@@ -2230,12 +2781,28 @@ func evaluate(
 			move_speed_ratio,
 			is_on_floor
 		)
-		if state == 4 and not in_hit and low_eval_style == "heavy_hand_clap":
-			_apply_heavy_hand_clap_overlay(attack_phase, phase_progress)
-		elif state == 4 and not in_hit and low_eval_style == "bal_duck_hook":
-			_apply_bal_duck_hook_overlay(attack_phase, phase_progress)
-		elif state == 4 and not in_hit and is_on_floor and is_dash_atk_id and attack_phase == "recovery":
-			_apply_dash_brake_grounding(phase_progress)
+		if state == 4 and not in_hit:
+			_apply_clip_yaw_continuity(mixamo_clip)
+			if low_eval_style == "heavy_hand_clap":
+				_apply_heavy_hand_clap_overlay(attack_phase, phase_progress)
+			elif low_eval_style == "bal_duck_hook":
+				_apply_bal_duck_hook_overlay(attack_phase, phase_progress)
+			elif low_eval_style == "bal_heel_drop_bounce":
+				_apply_bal_heel_drop_overlay(attack_phase, phase_progress)
+			elif low_eval_style == "bal_dive_axe_slam":
+				_apply_bal_dive_axe_overlay(attack_phase, phase_progress)
+			elif low_eval_style == "bal_overhead_smash":
+				_apply_bal_overhead_smash_overlay(attack_phase, phase_progress)
+			elif low_eval_style == "heavy_two_hand_overhead":
+				_apply_heavy_two_hand_overhead_overlay(attack_phase, phase_progress)
+			elif low_eval_style == "heavy_ground_pound" or low_eval_style == "mocap_m2m_ground_pound":
+				_apply_heavy_ground_pound_overlay(attack_phase, phase_progress)
+			elif low_eval_style == "heavy_breach_charge":
+				_apply_heavy_breach_charge_overlay(attack_phase, phase_progress)
+			elif low_eval_style == "heavy_quake_burst":
+				_apply_heavy_quake_burst_overlay(attack_phase, phase_progress)
+			if is_on_floor and is_dash_atk_id and attack_phase == "recovery":
+				_apply_dash_brake_grounding(phase_progress)
 		if need_inert:
 			_capture_inertialization_offsets(inert_mode)
 		_apply_pose_xfade(delta, state == 4 or in_hit, state == 4 and not in_hit and attack_phase == "active")
@@ -3564,6 +4131,17 @@ func _eval_attack(
 		out_wrap_yaw_on_entry = true
 	_was_active_spin = is_spin_active
 
+	# Late windup of these strikes already chases the active pose at its start (p=0), so the limb arrives with the hit check;
+	# the coil before the lead point (STRIKE_LEAD_PP / STRIKE_LEAD_AXE_PP) is untouched. Contact fit stays off until the real
+	# active phase.
+	var lead_pp: float = float(STRIKE_LEAD_PP.get(style, 2.0))
+	if style == "bounce_axe_slam" and not (weapon_archetype in SWORD_ARCHETYPES):
+		lead_pp = float(STRIKE_LEAD_AXE_PP.get(attack_id, 2.0))
+	var strike_lead: bool = (ph == "windup" and p >= lead_pp)
+	if strike_lead:
+		ph = "active"
+		p = 0.0
+
 	var ease_out: float = 1.0 - pow(1.0 - p, 2.2)
 
 	match style:
@@ -3711,70 +4289,90 @@ func _eval_attack(
 				_tw_arm_r = 0.78 * (1.0 - p * 0.65)
 
 		"sky_upper_launch":
-			# Unmistakable Grounded Skyward Launcher (Shoryuken / Rising Uppercut / Vertical Upward Sword Slash!)
-			# Keeps feet planted on the ground while rocketing fist/glove/blade straight up to the sky so player presses [V]!
+			# Dynamic Airborne/Rising Dragon-Punch (Shoryuken / ZZZ Ellen-style Rising Uppercut!):
+			# Coiled midair crouch-tuck Windup -> explosive skyward drive with lead RIGHT knee sharply tucked (~95+ deg),
+			# trailing LEFT leg extended diagonally back, torso twisted 45+ deg skyward, right fist driving diagonally up-forward!
+			# ZERO straight-legged standing doll pose in midair!
 			if ph == "windup":
-				out_body_pos = Vector3(0.0, -0.14, -0.06)
-				out_body_rot = Vector3(0.20, -0.44, 0.0)
+				out_body_pos = Vector3(0.0, -0.16, -0.06)
+				out_body_rot = Vector3(0.28, -0.58, -0.08)
 				out_body_scale = Vector3(1.12, 0.84, 1.10)
-				_tgt_hips = Vector3(0.24, -0.34, 0.0)
-				_tgt_spine = Vector3(0.42, -0.52, 0.0)
-				_tgt_head = Vector3(-0.34, 0.64, 0.0)
-				_tgt_sh_r = Vector3(0.0, -0.14, 0.22)
-				_tgt_ua_r = Vector3(0.0, 0.22, 1.24)
-				_tgt_fa_r = Vector3(0.0, 1.48, 0.0)
+				_tgt_hips = Vector3(0.26, -0.42, 0.0)
+				_tgt_spine = Vector3(0.46, -0.58, -0.08)
+				_tgt_head = Vector3(-0.34, 0.72, 0.0)
+				_tgt_sh_r = Vector3(0.0, -0.18, 0.28)
+				_tgt_ua_r = Vector3(0.0, 0.18, 1.28)
+				_tgt_fa_r = Vector3(0.0, 1.62, 0.0)
 				if weapon_archetype in SWORD_ARCHETYPES:
 					_tgt_hand_r = Vector3(0.55, 0.0, 0.0)
-				_tgt_ua_l = Vector3(0.0, -1.16, -0.38)
-				_tgt_fa_l = Vector3(0.0, -1.48, 0.0)
-				_tgt_th_l = Vector3(-0.84, 0.0, 0.14)
-				_tgt_sn_l = Vector3(1.52, 0.0, 0.0)
-				_tgt_ft_l = Vector3(-0.56, 0.0, 0.0)
-				_tgt_th_r = Vector3(-0.68, 0.0, -0.18)
-				_tgt_sn_r = Vector3(1.38, 0.0, 0.0)
-				_tgt_ft_r = Vector3(-0.48, 0.0, 0.0)
-				_tw_hips = 0.94
+				_tgt_ua_l = Vector3(0.0, -1.18, -0.34)
+				_tgt_fa_l = Vector3(0.0, -1.52, 0.0)
+				# Compact athletic midair coil-tuck on BOTH legs!
+				_tgt_th_r = Vector3(-1.18, 0.0, -0.18)
+				_tgt_sn_r = Vector3(1.78, 0.0, 0.0)
+				_tgt_ft_r = Vector3(0.38, 0.0, 0.0)
+				_tgt_th_l = Vector3(-1.02, 0.0, 0.18)
+				_tgt_sn_l = Vector3(1.62, 0.0, 0.0)
+				_tgt_ft_l = Vector3(0.35, 0.0, 0.0)
+				_tw_hips = 0.96
 				_tw_spine = 0.98
 				_tw_head = 0.94
 				_tw_arm_r = 1.0
-				_tw_arm_l = 0.94
-				_tw_leg_l = 0.94
-				_tw_leg_r = 0.94
+				_tw_arm_l = 0.96
+				_tw_leg_l = 0.98
+				_tw_leg_r = 0.98
 			elif ph == "active":
 				out_blend_speed = 24.0
-				var rise_t: float = clampf(0.72 + p * 1.28, 0.0, 1.0)
-				out_body_pos = Vector3(0.0, lerpf(0.01, 0.05, rise_t), lerpf(0.22, 0.34, rise_t))
-				out_body_rot = Vector3(lerpf(0.10, -0.22, rise_t), lerpf(-0.28, 0.42, rise_t), 0.0)
-				out_body_scale = Vector3(0.90, 1.18, 0.92)
-				_tgt_hips = Vector3(lerpf(0.12, -0.18, rise_t), lerpf(-0.14, 0.36, rise_t), 0.0)
-				_tgt_spine = Vector3(lerpf(0.18, -0.40, rise_t), lerpf(-0.20, 0.56, rise_t), 0.0)
-				_tgt_head = Vector3(lerpf(-0.10, 0.24, rise_t), lerpf(0.24, -0.68, rise_t), 0.0)
-				_tgt_sh_r = Vector3(0.0, 0.18, -0.40)
-				_tgt_ua_r = Vector3(0.0, lerpf(1.08, 0.62, rise_t), lerpf(0.45, -1.72, rise_t))
-				_tgt_fa_r = Vector3(0.0, lerpf(1.05, 0.10, rise_t), 0.0)
+				var rise_t: float = clampf(0.48 + ease_out * 0.52, 0.0, 1.0)
+				out_body_pos = Vector3(0.0, lerpf(0.04, 0.24, rise_t), lerpf(0.16, 0.34, rise_t))
+				out_body_rot = Vector3(lerpf(0.14, -0.20, rise_t), lerpf(-0.36, 0.72, rise_t), lerpf(-0.08, 0.14, rise_t))
+				out_body_scale = Vector3(0.92, 1.15, 0.94)
+				_tgt_hips = Vector3(lerpf(0.14, -0.18, rise_t), lerpf(-0.18, 0.52, rise_t), lerpf(-0.04, 0.12, rise_t))
+				_tgt_spine = Vector3(lerpf(0.22, -0.34, rise_t), lerpf(-0.24, 0.68, rise_t), lerpf(-0.06, 0.14, rise_t))
+				_tgt_head = Vector3(lerpf(-0.14, -0.22, rise_t), lerpf(0.28, -0.64, rise_t), 0.0)
+				_tgt_sh_r = Vector3(0.0, 0.24, -0.44)
+				_tgt_ua_r = Vector3(0.0, lerpf(1.06, 0.96, rise_t), lerpf(0.28, -1.28, rise_t))
+				_tgt_fa_r = Vector3(0.0, lerpf(1.18, 0.22, rise_t), 0.0)
 				if weapon_archetype in SWORD_ARCHETYPES:
 					_tgt_hand_r = Vector3(lerpf(0.25, -0.35, rise_t), 0.0, 0.0)
-				_tgt_ua_l = Vector3(0.0, -0.32, -0.86)
-				_tgt_fa_l = Vector3(0.0, -1.35, 0.0)
-				_tgt_th_l = Vector3(-0.46, 0.0, 0.14)
-				_tgt_sn_l = Vector3(0.68, 0.0, 0.0)
-				_tgt_th_r = Vector3(0.32, 0.0, -0.14)
-				_tgt_sn_r = Vector3(0.38, 0.0, 0.0)
-				_tw_hips = 0.96
+				_tgt_ua_l = Vector3(0.0, -0.24, -0.96)
+				_tgt_fa_l = Vector3(0.0, -1.28, 0.0)
+				# Classic Shoryuken asymmetric flying legs: RIGHT knee sharply tucked high (~95+ deg), LEFT leg trailing diagonally back!
+				_tgt_th_r = Vector3(lerpf(-1.18, -1.56, rise_t), 0.12, -0.22)
+				_tgt_sn_r = Vector3(lerpf(1.78, 1.98, rise_t), 0.0, 0.0)
+				_tgt_ft_r = Vector3(0.62, 0.0, 0.0)
+				_tgt_th_l = Vector3(lerpf(-0.30, 0.52, rise_t), -0.08, 0.18)
+				_tgt_sn_l = Vector3(lerpf(0.75, 0.42, rise_t), 0.0, 0.0)
+				_tgt_ft_l = Vector3(0.68, 0.0, 0.0)
+				_tw_hips = 0.98
 				_tw_spine = 1.0
 				_tw_head = 0.94
 				_tw_arm_r = 1.0
-				_tw_arm_l = 0.92
-				_tw_leg_l = 0.88
-				_tw_leg_r = 0.88
+				_tw_arm_l = 0.96
+				_tw_leg_l = 1.0
+				_tw_leg_r = 1.0
 			else:
-				out_body_pos = Vector3(0.0, lerpf(0.02, 0.0, p), lerpf(0.22, 0.0, p))
-				out_body_rot = Vector3(lerpf(-0.18, 0.0, p), lerpf(0.30, 0.0, p), 0.0)
-				_tgt_spine = Vector3(lerpf(-0.32, 0.04, p), lerpf(0.42, 0.0, p), 0.0)
-				_tgt_ua_r = Vector3(0.0, lerpf(0.62, 0.45, p), lerpf(-1.62, 0.85, p))
-				_tgt_fa_r = Vector3(0.0, lerpf(0.14, 1.35, p), 0.0)
-				_tw_spine = 0.84 * (1.0 - p * 0.65)
-				_tw_arm_r = 0.90 * (1.0 - p * 0.65)
+				# Graceful athletic midair tucked descent (NEVER bolt-upright straight mannequin legs!)
+				out_body_pos = Vector3(0.0, lerpf(0.18, 0.0, p), lerpf(0.24, 0.0, p))
+				out_body_rot = Vector3(lerpf(-0.16, 0.04, p), lerpf(0.56, 0.0, p), lerpf(0.10, 0.0, p))
+				_tgt_hips = Vector3(lerpf(-0.14, 0.06, p), lerpf(0.40, 0.0, p), 0.0)
+				_tgt_spine = Vector3(lerpf(-0.28, 0.08, p), lerpf(0.52, 0.0, p), 0.0)
+				_tgt_ua_r = Vector3(0.0, lerpf(0.74, 0.48, p), lerpf(-1.38, 0.65, p))
+				_tgt_fa_r = Vector3(0.0, lerpf(0.28, 1.28, p), 0.0)
+				_tgt_ua_l = Vector3(0.0, lerpf(-0.28, -0.78, p), lerpf(-0.92, -0.58, p))
+				_tgt_fa_l = Vector3(0.0, -1.25, 0.0)
+				_tgt_th_r = Vector3(lerpf(-1.48, -0.68, p), 0.0, -0.16)
+				_tgt_sn_r = Vector3(lerpf(1.88, 1.15, p), 0.0, 0.0)
+				_tgt_ft_r = Vector3(lerpf(0.55, 0.25, p), 0.0, 0.0)
+				_tgt_th_l = Vector3(lerpf(0.42, -0.45, p), 0.0, 0.14)
+				_tgt_sn_l = Vector3(lerpf(0.45, 0.88, p), 0.0, 0.0)
+				_tgt_ft_l = Vector3(lerpf(0.55, 0.20, p), 0.0, 0.0)
+				_tw_hips = 0.90 * (1.0 - p * 0.45)
+				_tw_spine = 0.92 * (1.0 - p * 0.45)
+				_tw_arm_r = 0.94 * (1.0 - p * 0.45)
+				_tw_arm_l = 0.88 * (1.0 - p * 0.45)
+				_tw_leg_r = 0.96 * (1.0 - p * 0.35)
+				_tw_leg_l = 0.94 * (1.0 - p * 0.35)
 
 		"sky_kick_launch":
 			# Athletic Sanji / Taekwondo Forward-Rising Sky-Kick Launcher!
@@ -4070,13 +4668,13 @@ func _eval_attack(
 				_tw_arm_l = 0.94
 			elif ph == "active":
 				out_blend_speed = 25.0
-				var drop_t: float = clampf(0.76 + p * 1.24, 0.0, 1.0)
-				out_body_pos = Vector3(0.0, lerpf(0.14, -0.01, drop_t), lerpf(0.18, 0.36, drop_t))
-				out_body_rot = Vector3(lerpf(-0.10, 0.26, drop_t), 0.12, 0.0)
+				var drop_t: float = clampf(0.42 + ease_out * 0.58, 0.0, 1.0)
+				out_body_pos = Vector3(0.0, lerpf(0.20, -0.02, drop_t), lerpf(0.14, 0.38, drop_t))
+				out_body_rot = Vector3(lerpf(-0.14, 0.34, drop_t), 0.12, 0.0)
 				out_body_scale = Vector3(lerpf(0.94, 1.16, drop_t), lerpf(1.10, 0.84, drop_t), lerpf(0.94, 1.16, drop_t))
-				_tgt_hips = Vector3(0.18 * drop_t, 0.12, 0.0)
-				_tgt_spine = Vector3(lerpf(-0.14, 0.52, drop_t), 0.20, 0.0)
-				_tgt_head = Vector3(-0.26 * drop_t, -0.22, 0.0)
+				_tgt_hips = Vector3(0.22 * drop_t, 0.12, 0.0)
+				_tgt_spine = Vector3(lerpf(-0.16, 0.58, drop_t), 0.20, 0.0)
+				_tgt_head = Vector3(-0.28 * drop_t, -0.22, 0.0)
 				if is_sword_chop:
 					_tgt_th_l = Vector3(-0.66, 0.0, 0.16)
 					_tgt_sn_l = Vector3(1.10, 0.0, 0.0)
@@ -4088,10 +4686,12 @@ func _eval_attack(
 					_tgt_ua_l = Vector3(0.0, -0.52, -0.82)
 					_tgt_fa_l = Vector3(0.0, -1.25, 0.0)
 				else:
-					_tgt_th_r = Vector3(lerpf(-1.95, -0.58, drop_t), 0.04, -0.10)
-					_tgt_sn_r = Vector3(lerpf(0.10, 0.62, drop_t), 0.0, 0.0)
-					_tgt_th_l = Vector3(0.32, 0.0, 0.12)
-					_tgt_sn_l = Vector3(0.42, 0.0, 0.0)
+					# Unmistakable high-to-low crashing downward heel-drop axe slam (starts overhead -2.06 -> slams straight down to -0.20!)
+					_tgt_th_r = Vector3(lerpf(-2.06, -0.20, drop_t), 0.04, -0.10)
+					_tgt_sn_r = Vector3(lerpf(0.12, 0.48, drop_t), 0.0, 0.0)
+					_tgt_ft_r = Vector3(lerpf(0.45, -0.18, drop_t), 0.0, 0.0)
+					_tgt_th_l = Vector3(lerpf(-0.62, 0.36, drop_t), 0.0, 0.14)
+					_tgt_sn_l = Vector3(lerpf(1.18, 0.54, drop_t), 0.0, 0.0)
 					_tgt_ua_r = Vector3(0.0, lerpf(0.55, 1.32, drop_t), lerpf(-1.15, 0.62, drop_t))
 					_tgt_fa_r = Vector3(0.0, 0.16, 0.0)
 					_tgt_ua_l = Vector3(0.0, -0.45, -0.78)
@@ -4100,7 +4700,7 @@ func _eval_attack(
 				_tw_spine = 0.98
 				_tw_head = 0.90
 				_tw_leg_r = 1.0
-				_tw_leg_l = 0.88
+				_tw_leg_l = 0.94
 				_tw_arm_r = 0.98
 				_tw_arm_l = 0.88
 			else:
@@ -5195,6 +5795,10 @@ func _eval_attack(
 				out_body_pos = Vector3(0.0, 0.0, lerpf(0.16, 0.0, p))
 				_tw_spine = 0.55 * (1.0 - p)
 				_tw_arm_r = 0.65 * (1.0 - p)
+
+	if strike_lead:
+		out_contact_fit = 0.0
+		out_contact_fit_max = 0.6
 
 func _step_bone_state(b: float) -> void:
 	_cur_hips_y_offset = lerpf(_cur_hips_y_offset, _tgt_hips_y_offset, b)

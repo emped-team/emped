@@ -161,8 +161,9 @@ func _run() -> void:
 			{"mode": MainGame.GameMode.HQ_TRAINING, "stage": ArenaBuilder.StageId.ROOFTOP_RING, "adv": true, "tag": "WaitingTrainingKaidoOnline"},
 		]
 		for rm in room_modes:
-			main.current_mode = rm["mode"]
-			main.selected_stage = rm["stage"]
+			# 대기방은 진행 중 경기 규칙이 아니라 대기방 초안을 보여 주므로, 대기방 카드를 눌러서 고른다
+			main.hud._room_mode_btns[rm["mode"]].pressed.emit()
+			main.hud._room_stage_btns[rm["stage"]].pressed.emit()
 			if main.hud._room_net_adv_box != null:
 				main.hud._room_net_adv_box.visible = bool(rm["adv"])
 			main.hud._refresh_room_overlay()
@@ -252,6 +253,15 @@ func _run() -> void:
 		if main.hud._settings_overlay == null or not main.hud._settings_overlay.visible or main.hud._settings_bgm_btns.size() != 5:
 			failed += 1
 			printerr("[SETTINGS MODAL] Not visible or missing BGM buttons at %s (btns=%d)" % [str(sz), main.hud._settings_bgm_btns.size()])
+		# BGM is off by default: the header must match the real mute state and the on/off switch must be visible
+		var bgm_hdr: String = main.hud._settings_active_bgm_lbl.text
+		var bgm_pwr: Button = main.hud._settings_bgm_power_btn
+		var bgm_off: bool = main.bgm.is_muted()
+		var hdr_ok := (bgm_hdr.contains("꺼짐") and not bgm_hdr.contains("재생 중")) if bgm_off else bgm_hdr.contains("재생 중")
+		var pwr_ok := bgm_pwr != null and bgm_pwr.is_visible_in_tree() and bgm_pwr.text.contains("켜기" if bgm_off else "끄기")
+		if not hdr_ok or not pwr_ok:
+			failed += 1
+			printerr("[SETTINGS BGM STATE] muted=%s header='%s' power='%s' at %s" % [str(bgm_off), bgm_hdr, bgm_pwr.text if bgm_pwr != null else "<none>", str(sz)])
 		failed += _check_visible_controls(main.hud, screen, "SettingsModal@%s" % str(sz))
 		checked += 1
 		main.hud.close_all_modals()

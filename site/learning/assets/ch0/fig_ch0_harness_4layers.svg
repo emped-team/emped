@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" role="img" aria-label="에이전트 하네스 4계층 아키텍처 Rule Skill MCP Hook">
+  <rect width="960" height="400" fill="#FAF8F4" stroke="#14151A" stroke-width="2" rx="4"/>
+  <rect x="0" y="0" width="960" height="44" fill="#14151A" rx="3"/>
+  <text x="24" y="27" font-family="JetBrains Mono, Consolas, monospace" font-size="13" font-weight="700" fill="#FAF8F4" letter-spacing="0.05em">FIG 02 // 4-LAYER AGENT HARNESS (PROGRESSIVE DISCLOSURE &amp; OS GATES)</text>
+  <text x="936" y="27" text-anchor="end" font-family="JetBrains Mono, Consolas, monospace" font-size="12" fill="#EAECEF">CONTEXT ROT DEFENSE</text>
+
+  <!-- Column Headers -->
+  <text x="42" y="74" font-family="JetBrains Mono, Consolas, monospace" font-size="11.5" font-weight="700" fill="#717582">LAYER</text>
+  <text x="206" y="74" font-family="JetBrains Mono, Consolas, monospace" font-size="11.5" font-weight="700" fill="#717582">LOAD TIMING</text>
+  <text x="366" y="74" font-family="JetBrains Mono, Consolas, monospace" font-size="11.5" font-weight="700" fill="#717582">MECHANISM &amp; RESEARCH BASIS</text>
+  <text x="752" y="74" font-family="JetBrains Mono, Consolas, monospace" font-size="11.5" font-weight="700" fill="#717582">ENFORCEMENT</text>
+  <line x1="24" y1="84" x2="936" y2="84" stroke="#C5BFB2" stroke-width="1.2"/>
+
+  <!-- Layer 1: Rule -->
+  <rect x="24" y="96" width="912" height="62" fill="#F5F3EE" stroke="#14151A" stroke-width="1.4" rx="4"/>
+  <rect x="34" y="108" width="148" height="38" fill="#14151A" rx="3"/>
+  <text x="108" y="132" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="13" font-weight="700" fill="#FAF8F4">01 / RULE</text>
+  <text x="206" y="123" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="13" font-weight="700" fill="#14151A">매 턴 상시 로드</text>
+  <text x="206" y="143" font-family="JetBrains Mono, Consolas, monospace" font-size="11" fill="#717582">권장 50~80줄 이하</text>
+  <text x="366" y="123" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="12.5" font-weight="600" fill="#14151A">최소 헌법만 유지 (BioForge 223→58줄 압축)</text>
+  <text x="366" y="143" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="11.5" fill="#4C505B">장문 상시 주입 시 Lost in the Middle · Context Rot</text>
+  <rect x="752" y="112" width="170" height="30" fill="#EBE7DE" stroke="#C5BFB2" rx="3"/>
+  <text x="837" y="131" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="700" fill="#4C505B">LLM ATTENTION (SOFT)</text>
+
+  <!-- Layer 2: Skill -->
+  <rect x="24" y="168" width="912" height="62" fill="#F5F3EE" stroke="#14151A" stroke-width="1.4" rx="4"/>
+  <rect x="34" y="180" width="148" height="38" fill="#1D4ED8" rx="3"/>
+  <text x="108" y="204" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="13" font-weight="700" fill="#FFFFFF">02 / SKILL</text>
+  <text x="206" y="195" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="13" font-weight="700" fill="#14151A">작업 시 온디맨드</text>
+  <text x="206" y="215" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" fill="#1D4ED8">Progressive Disclosure</text>
+  <text x="366" y="195" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="12.5" font-weight="600" fill="#14151A">필요할 때만 SKILL.md 로드 (hallmark · llm-wiki)</text>
+  <text x="366" y="215" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="11.5" fill="#4C505B">평소엔 이름+1줄만 유지해 컨텍스트 잡음 차단</text>
+  <rect x="752" y="184" width="170" height="30" fill="#EFF6FF" stroke="#1D4ED8" rx="3"/>
+  <text x="837" y="203" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="700" fill="#1D4ED8">ON-DEMAND SOP</text>
+
+  <!-- Layer 3: MCP / ACI -->
+  <rect x="24" y="240" width="912" height="62" fill="#F5F3EE" stroke="#14151A" stroke-width="1.4" rx="4"/>
+  <rect x="34" y="252" width="148" height="38" fill="#334155" rx="3"/>
+  <text x="108" y="276" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="13" font-weight="700" fill="#FFFFFF">03 / MCP · ACI</text>
+  <text x="206" y="267" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="13" font-weight="700" fill="#14151A">호출 시 동적 검색</text>
+  <text x="206" y="287" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" fill="#4C505B">Biomni 150툴 · 59DB</text>
+  <text x="366" y="267" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="12.5" font-weight="600" fill="#14151A">ACI (+10.7%p) · CodeAct Python (+20.7%p)</text>
+  <text x="366" y="287" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="11.5" fill="#4C505B">도구 100개 동시 주입 대신 필요 도구만 동적 검색</text>
+  <rect x="752" y="256" width="170" height="30" fill="#EBE7DE" stroke="#334155" rx="3"/>
+  <text x="837" y="275" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="700" fill="#14151A">TYPED TOOL + CODE</text>
+
+  <!-- Layer 4: Hook / Verifier (Focal Vermilion) -->
+  <rect x="24" y="312" width="912" height="68" fill="#FEECEB" stroke="#E5392D" stroke-width="2.2" rx="4"/>
+  <rect x="34" y="326" width="148" height="40" fill="#E5392D" rx="3"/>
+  <text x="108" y="351" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="13" font-weight="700" fill="#FFFFFF">04 / HOOK ★</text>
+  <text x="206" y="341" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="13" font-weight="700" fill="#E5392D">LLM 밖 결정론 실행</text>
+  <text x="206" y="361" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" fill="#14151A">토큰 0 · EXIT 0 / 1</text>
+  <text x="366" y="341" font-family="JetBrains Mono, Consolas, monospace" font-size="11.5" font-weight="700" fill="#14151A">run_qa · doc_guardian · wait_for_event · lint_wiki</text>
+  <text x="366" y="361" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="11.5" fill="#4C505B">검증 규칙을 코드 게이트로 내려 환각 자가승인 0%</text>
+  <rect x="752" y="330" width="170" height="32" fill="#16A34A" rx="3"/>
+  <text x="837" y="350" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="700" fill="#FFFFFF">HARD OS GATE (100%)</text>
+</svg>

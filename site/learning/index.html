@@ -39,8 +39,9 @@
         </a>
 
         <div class="hub-nav-actions">
+          <a class="btn-chip mono" href="./review-ch0.html">Ch.0 리뷰 논문</a>
+          <a class="btn-chip mono" href="./wiki/">LLM Wiki ↗</a>
           <a class="btn-chip mono" href="../blog/">개발 블로그</a>
-          <a class="btn-chip mono" href="../#deliveries">납품 캘린더</a>
           <a class="btn-chip btn-chip-vermilion" href="../">← BioForge 홈</a>
         </div>
       </div>
@@ -71,16 +72,16 @@
 
         <div class="hub-stats-box mono" aria-label="자료실 현황">
           <div class="hub-stat">
-            <span class="hub-stat-num" id="stat-gamedev-count">-</span>
-            <span class="hub-stat-label">게임개발 교과서</span>
+            <span class="hub-stat-num" id="stat-ai-count">-</span>
+            <span class="hub-stat-label">Track 1 · Agent Systems</span>
           </div>
           <div class="hub-stat">
-            <span class="hub-stat-num" id="stat-ai-count">-</span>
-            <span class="hub-stat-label">AI · 하네싱</span>
+            <span class="hub-stat-num" id="stat-gamedev-count">-</span>
+            <span class="hub-stat-label">Track 2 · Game Eng</span>
           </div>
           <div class="hub-stat">
             <span class="hub-stat-num" id="stat-papers-count">-</span>
-            <span class="hub-stat-label">거물급 논문</span>
+            <span class="hub-stat-label">Track 3 · Paper Lab</span>
           </div>
           <div class="hub-stat is-accent">
             <span class="hub-stat-num" id="stat-glossary-count">-</span>
@@ -90,19 +91,59 @@
       </div>
     </section>
 
+    <!-- Flagship Ch.0 Visual Review Paper & Karpathy LLM Wiki Spotlight -->
+    <section class="ch0-spotlight-band" aria-label="Ch.0 총론 시각 리뷰 논문 및 Karpathy LLM Wiki">
+      <div class="container">
+        <div class="ch0-spotlight-card">
+          <div class="ch0-spotlight-copy">
+            <div class="ch0-kicker-row mono">
+              <span class="ch0-badge-vermilion">CH.0 FLAGSHIP REVIEW PAPER</span>
+              <span>6대 1급 문헌 실증 · BIOFORGE 적합성 진단표</span>
+            </div>
+            <h2 class="ch0-spotlight-title">
+              AI 에이전트는 진짜 효과가 있는가, 아니면 비싼 역할놀이인가?
+            </h2>
+            <p class="ch0-spotlight-desc">
+              Anthropic · Stanford <em>Virtual Lab (Nature 2025)</em> · <em>Biomni</em> · UC Berkeley <em>MAST</em> · Google/MIT <em>Scaling Laws</em> · Chroma <em>Context Rot</em>까지 16편의 원문 Figure와 실측 차트로 총망라하고, 현재 우리 BioForge 스튜디오 구조(17부서 → <strong>4+1 실전 트랙</strong>) 적합성까지 비판적으로 진단한 총론 교과서입니다.
+            </p>
+            <div class="ch0-spotlight-actions">
+              <a class="ch0-btn-primary" href="./review-ch0.html">Ch.0 시각 리뷰 논문 읽기 →</a>
+              <a class="ch0-btn-secondary mono" href="./review-ch0.html#sec-7-diagnosis">§7 BioForge 적합성 진단표</a>
+              <a class="ch0-btn-secondary mono" href="./wiki/">Karpathy LLM Wiki ↗</a>
+            </div>
+          </div>
+
+          <dl class="ch0-spotlight-metrics mono" aria-label="Ch.0 핵심 실측 요약">
+            <div>
+              <dt>MAST 실패율 (1,642 트레이스)</dt>
+              <dd class="is-vermilion">41.4% ~ 86.7%</dd>
+            </div>
+            <div>
+              <dt>병렬 도약 vs 순차 역행</dt>
+              <dd class="is-emerald">+80.8~90.2% / -39~-70%</dd>
+            </div>
+            <div>
+              <dt>BioForge 실측 토큰 &amp; 개편안</dt>
+              <dd>58.0M → 3.18M · RFC-001 (4+1)</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
     <section class="hub-controls-section" aria-label="3대 트랙 및 그림 용어사전 탭">
       <div class="container">
         <div class="hub-primary-tabs" role="tablist" aria-label="교육 트랙 선택">
-          <button type="button" class="hub-tab-btn is-active" data-tab="gamedev" role="tab" aria-selected="true">
-            <span class="tab-label-main"><span class="tab-idx mono">01</span> 게임개발 6단계 교과서</span>
-            <span class="hub-tab-count mono" id="tab-count-gamedev">0</span>
-          </button>
-          <button type="button" class="hub-tab-btn" data-tab="ai-harness" role="tab" aria-selected="false">
-            <span class="tab-label-main"><span class="tab-idx mono">02</span> AI · MCP · 하네싱</span>
+          <button type="button" class="hub-tab-btn is-active" data-tab="ai-harness" role="tab" aria-selected="true">
+            <span class="tab-label-main"><span class="tab-idx mono">01</span> Track 1 · AI 에이전트 &amp; 하네스</span>
             <span class="hub-tab-count mono" id="tab-count-ai">0</span>
           </button>
+          <button type="button" class="hub-tab-btn" data-tab="gamedev" role="tab" aria-selected="false">
+            <span class="tab-label-main"><span class="tab-idx mono">02</span> Track 2 · HeroCraft 게임공학</span>
+            <span class="hub-tab-count mono" id="tab-count-gamedev">0</span>
+          </button>
           <button type="button" class="hub-tab-btn" data-tab="papers" role="tab" aria-selected="false">
-            <span class="tab-label-main"><span class="tab-idx mono">03</span> 거물급 논문 계보</span>
+            <span class="tab-label-main"><span class="tab-idx mono">03</span> Track 3 · 거물급 논문 딥다이브</span>
             <span class="hub-tab-count mono" id="tab-count-papers">0</span>
           </button>
           <button type="button" class="hub-tab-btn is-glossary-tab" data-tab="glossary" role="tab" aria-selected="false">
@@ -204,8 +245,8 @@
 
     <footer class="hub-footer">
       <div class="container hub-footer-inner mono">
-        <span>BioForge 교육개발 본부 · [EDU-1~4] HeroCraft 교과서 · AI 하네싱 · AX 논문 · 편집국</span>
-        <span>05:30 AX 논문 · 06:30 오늘의 한줌 · 매 납품 상시 재편집</span>
+        <span>BioForge 지식·교육 랩 · Track 1 Agent Systems · Track 2 Game Engineering · Track 3 Paper Lab</span>
+        <span>06:30 아침 한줌 + AX 논문 (Karpathy LLM Wiki 연동) · 전체 목차 재편집 주 1회(일)</span>
       </div>
     </footer>
 

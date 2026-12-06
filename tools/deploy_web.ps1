@@ -7,6 +7,7 @@
   [string]$VideosRoot = "C:\dev\emped_videos\deliveries",
   [string]$AuditRoot = "C:\dev\emped_ceo_relay\audit",
   [string]$ArtAuditRoot = "C:\dev\emped_ceo_relay\art_audit",
+  [string]$WikiRoot = "C:\dev\bioforge_wiki",
   [switch]$GateOnly,
   [Alias("Preview")]
   [switch]$PreviewOnly,
@@ -170,6 +171,49 @@ if (-not $SkipWebExport -and (Test-Path $GodotPath)) {
 }
 
 New-Item -ItemType File -Force -Path (Join-Path $buildWeb ".nojekyll") | Out-Null
+
+# 1B. Full Karpathy Wiki dist/ Auto-Sync (lint + build + copy dist/* + brand sanitize)
+$wikiBuildScript = Join-Path $WikiRoot "tools\build_html.py"
+$wikiLintScript = Join-Path $WikiRoot "tools\lint_wiki.py"
+$wikiDistDir = Join-Path $WikiRoot "dist"
+if (Test-Path $wikiBuildScript) {
+  $prevPyDontWrite = $env:PYTHONDONTWRITEBYTECODE
+  try {
+    $env:PYTHONDONTWRITEBYTECODE = "1"
+    if (Test-Path $wikiLintScript) {
+      py $wikiLintScript
+      if ($LASTEXITCODE -ne 0) {
+        Fail-DeployGate ("DEPLOY_BLOCKED: Karpathy Wiki lint failed (exit={0}): {1}" -f $LASTEXITCODE, $wikiLintScript)
+      }
+    }
+    py $wikiBuildScript
+    if ($LASTEXITCODE -ne 0) {
+      Fail-DeployGate ("DEPLOY_BLOCKED: Karpathy Wiki build failed (exit={0}): {1}" -f $LASTEXITCODE, $wikiBuildScript)
+    }
+  } finally {
+    if ($null -eq $prevPyDontWrite) {
+      Remove-Item Env:PYTHONDONTWRITEBYTECODE -ErrorAction SilentlyContinue
+    } else {
+      $env:PYTHONDONTWRITEBYTECODE = $prevPyDontWrite
+    }
+  }
+  if (-not (Test-Path $wikiDistDir)) {
+    Fail-DeployGate ("DEPLOY_BLOCKED: Karpathy Wiki dist directory not found: {0}" -f $wikiDistDir)
+  }
+  $siteWikiDst = Join-Path $ProjectPath "site\learning\wiki"
+  if (Test-Path $siteWikiDst) { Remove-Item -Recurse -Force $siteWikiDst }
+  New-Item -ItemType Directory -Force -Path $siteWikiDst | Out-Null
+  Copy-Item -Path (Join-Path $wikiDistDir "*") -Destination $siteWikiDst -Recurse -Force
+  $siteWikiIndex = Join-Path $siteWikiDst "index.html"
+  if (Test-Path $siteWikiIndex) {
+    $wikiHtml = [System.IO.File]::ReadAllText($siteWikiIndex, [System.Text.Encoding]::UTF8)
+    $wikiHtml = [regex]::Replace($wikiHtml, '(?i)(?<![A-Za-z0-9_/-])EMPED(?![A-Za-z0-9_/-])', 'HeroCraft')
+    [System.IO.File]::WriteAllText($siteWikiIndex, $wikiHtml, $utf8NoBom)
+  }
+  $wikiFigDir = Join-Path $siteWikiDst "assets\figures"
+  $wikiFigCount = if (Test-Path $wikiFigDir) { (Get-ChildItem -Path $wikiFigDir -Filter "*.png" -File).Count } else { 0 }
+  Write-Host ("WIKI_SYNC_OK figures={0} dst={1}" -f $wikiFigCount, $siteWikiDst)
+}
 
 # 2. Copy site/ into build/web/studio/ (excluding .gdignore)
 $studioDst = Join-Path $buildWeb "studio"

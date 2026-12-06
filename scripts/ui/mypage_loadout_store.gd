@@ -7,7 +7,11 @@ extends RefCounted
 ## to user://emped_mypage_loadout.json.
 
 const SAVE_PATH := "user://emped_mypage_loadout.json"
+## Headless runs (QA suites) save here instead: the exe and headless tests share one user:// folder,
+## so tests must never read or overwrite the player's real My Page save (like main.gd's headless profile).
+const SAVE_PATH_HEADLESS := "user://emped_mypage_loadout_headless_tmp.json"
 const SCHEMA_VERSION := 2
+const LOOK_KEYS := ["head_id", "eye_style", "eye_spacing", "eye_offset_y", "eye_scale", "wig_id", "hair_tint", "skin_tint"]
 
 const BODY_CATALOG: Array[Dictionary] = [
 	{
@@ -48,7 +52,7 @@ const BODY_CATALOG: Array[Dictionary] = [
 		"body_morph_id": "body_heavy",
 		"role": "풀차지 장외",
 		"tagline": "묵직한 한 방 · 강직도 & 장외 홈런 특화",
-		"combo_skeleton": "대시X 강경직 → XC 가드무시 잡기 → X꾹 풀차지 홈런",
+		"combo_skeleton": "X→X 땅찍(바운드→대지 분쇄) → 누운 상대 X·C3·Z+X OTG 추가타",
 		"stats": {"hp": 116, "spd": 60, "atk": 96, "kb": 98},
 		"accent": Color(0.98, 0.74, 0.14),
 	},
@@ -90,7 +94,7 @@ const BODY_CATALOG: Array[Dictionary] = [
 		"body_morph_id": "body_heavy",
 		"role": "풀차지 장외",
 		"tagline": "파워 슬러거 · 슈퍼아머 & 장외 홈런 특화",
-		"combo_skeleton": "대시X 강경직 → XC 가드무시 잡기 → X꾹 풀차지 홈런",
+		"combo_skeleton": "X→X 땅찍(바운드→대지 분쇄) → 누운 상대 X·C3·Z+X OTG 추가타",
 		"stats": {"hp": 116, "spd": 60, "atk": 96, "kb": 98},
 		"accent": Color(0.98, 0.78, 0.22),
 	},
@@ -102,11 +106,11 @@ const HEAD_CATALOG: Array[Dictionary] = [
 	{"id": "head_male_03_broad", "label": "남성 03 · 강인형", "gender": "male", "tag": "굵직한 골격"},
 	{"id": "head_male_04_mature", "label": "남성 04 · 성숙형", "gender": "male", "tag": "중후한 인상"},
 	{"id": "head_male_05_youth", "label": "남성 05 · 소년형", "gender": "male", "tag": "경쾌한 윤곽"},
-	{"id": "head_female_01_standard", "label": "여성 01 · 표준형", "gender": "female", "tag": "균형 두상"},
-	{"id": "head_female_02_soft", "label": "여성 02 · 소프트형", "gender": "female", "tag": "부드러운 곡선"},
-	{"id": "head_female_03_sharp", "label": "여성 03 · 샤프형", "gender": "female", "tag": "시크한 윤곽"},
-	{"id": "head_female_04_mature", "label": "여성 04 · 성숙형", "gender": "female", "tag": "단아한 비율"},
-	{"id": "head_female_05_cute", "label": "여성 05 · 큐트형", "gender": "female", "tag": "생기있는 윤곽"},
+	{"id": "head_female_01_standard", "label": "여성 01 · 계란형 (표준)", "gender": "female", "tag": "카툰 계란형"},
+	{"id": "head_female_02_soft", "label": "여성 02 · 통통 볼살 (뚱이)", "gender": "female", "tag": "통통한 볼살"},
+	{"id": "head_female_03_sharp", "label": "여성 03 · 날렵 V라인", "gender": "female", "tag": "얄쌍한 턱선"},
+	{"id": "head_female_04_mature", "label": "여성 04 · 시크 도도형", "gender": "female", "tag": "세련된 윤곽"},
+	{"id": "head_female_05_cute", "label": "여성 05 · 큐트 베이비페이스", "gender": "female", "tag": "발랄 베이비"},
 ]
 
 const EYE_STYLE_CATALOG: Array[Dictionary] = [
@@ -424,9 +428,9 @@ static func get_default_loadout() -> Dictionary:
 
 static func get_eye_transform(loadout: Dictionary) -> Dictionary:
 	return {
-		"spacing": clampf(float(loadout.get("eye_spacing", 0.0)), -0.35, 0.35),
-		"offset_y": clampf(float(loadout.get("eye_offset_y", 0.0)), -0.12, 0.12),
-		"scale": clampf(float(loadout.get("eye_scale", 1.0)), 0.75, 1.30),
+		"spacing": snappedf(clampf(float(loadout.get("eye_spacing", 0.0)), -0.35, 0.35), 0.01),
+		"offset_y": snappedf(clampf(float(loadout.get("eye_offset_y", 0.0)), -0.20, 0.20), 0.01),
+		"scale": snappedf(clampf(float(loadout.get("eye_scale", 1.0)), 0.75, 1.30), 0.01),
 	}
 
 
@@ -512,9 +516,9 @@ static func sanitize_loadout(raw: Dictionary) -> Dictionary:
 		var b_gender := "female" if String(out["body_id"]).contains("_female_") else "male"
 		out["eye_style"] = get_default_eye_for_gender(b_gender)
 
-	out["eye_spacing"] = clampf(float(raw.get("eye_spacing", 0.0)), -0.35, 0.35)
-	out["eye_offset_y"] = clampf(float(raw.get("eye_offset_y", 0.0)), -0.12, 0.12)
-	out["eye_scale"] = clampf(float(raw.get("eye_scale", 1.0)), 0.75, 1.30)
+	out["eye_spacing"] = snappedf(clampf(float(raw.get("eye_spacing", 0.0)), -0.35, 0.35), 0.01)
+	out["eye_offset_y"] = snappedf(clampf(float(raw.get("eye_offset_y", 0.0)), -0.20, 0.20), 0.01)
+	out["eye_scale"] = snappedf(clampf(float(raw.get("eye_scale", 1.0)), 0.75, 1.30), 0.01)
 
 	var wig_id := String(raw.get("wig_id", out["wig_id"])).strip_edges()
 	if wig_id == "" or (wig_id in valid_wigs and _has_id(WIG_CATALOG, wig_id)):
@@ -544,8 +548,66 @@ static func sanitize_loadout(raw: Dictionary) -> Dictionary:
 	if _has_id(SKILL_ZXC_CATALOG, skill_zxc):
 		out["skill_zxc"] = skill_zxc
 
+	var looks_out := {}
+	var raw_looks: Variant = raw.get("looks", {})
+	if raw_looks is Dictionary:
+		for b in raw_looks:
+			if raw_looks[b] is Dictionary and _has_id(BODY_CATALOG, String(b)):
+				var l := sanitize_loadout((raw_looks[b] as Dictionary).merged({"body_id": String(b)}, true))
+				var keep := {}
+				for k in LOOK_KEYS:
+					keep[k] = l[k]
+				looks_out[String(b)] = keep
+	out["looks"] = looks_out
+
 	out["version"] = SCHEMA_VERSION
 	return out
+
+
+# Face/hair/eyes of a body nobody has styled yet (same as that build's in-game default avatar)
+static func default_look_for_body(body_id: String) -> Dictionary:
+	var female := body_id.contains("_female_")
+	var male_heavy := body_id == "body_male_heavy"
+	return {
+		"head_id": "head_female_01_standard" if female else ("head_male_03_broad" if male_heavy else "head_male_01_standard"),
+		"eye_style": get_default_eye_for_gender("female" if female else "male"),
+		"eye_spacing": 0.0,
+		"eye_offset_y": 0.0,
+		"eye_scale": 1.0,
+		"wig_id": "wig_02_bob_cut" if female else ("wig_07_undercut_slick" if male_heavy else "wig_01_spiky_short"),
+		"hair_tint": "natural",
+		"skin_tint": "natural",
+	}
+
+
+# Each body keeps its own face/hair/eyes: park the current look under the old body, bring back the new body's own.
+static func switch_body(loadout: Dictionary, new_body_id: String) -> Dictionary:
+	var out := sanitize_loadout(loadout)
+	var old_body := String(out["body_id"])
+	if new_body_id == old_body or not _has_id(BODY_CATALOG, new_body_id):
+		return out
+	var looks: Dictionary = out["looks"]
+	var cur := {}
+	for k in LOOK_KEYS:
+		cur[k] = out[k]
+	looks[old_body] = cur
+	var nxt: Dictionary = looks.get(new_body_id, default_look_for_body(new_body_id))
+	for k in LOOK_KEYS:
+		out[k] = nxt[k]
+	out["body_id"] = new_body_id
+	return sanitize_loadout(out)
+
+
+# Lobby build buttons (날렵/평범/뚱): the current gender's body of that build, unless only the other one was styled
+static func body_for_morph(loadout: Dictionary, morph_id: String) -> String:
+	var cur := String(loadout.get("body_id", ""))
+	if String(get_body_meta(cur).get("body_morph_id", "")) == morph_id:
+		return cur
+	var build := morph_id.trim_prefix("body_")
+	var mine := "body_%s_%s" % ["female" if cur.contains("_female_") else "male", build]
+	var other := "body_%s_%s" % ["male" if cur.contains("_female_") else "female", build]
+	var looks: Dictionary = loadout.get("looks", {}) as Dictionary
+	return other if (looks.has(other) and not looks.has(mine)) else mine
 
 
 static func to_assembler_config(loadout: Dictionary) -> Dictionary:
@@ -586,9 +648,13 @@ static func get_loadout_signature(loadout: Dictionary) -> String:
 	]
 
 
-static func save_mypage_loadout(loadout: Dictionary, path: String = SAVE_PATH) -> bool:
+static func get_save_path() -> String:
+	return SAVE_PATH_HEADLESS if DisplayServer.get_name() == "headless" else SAVE_PATH
+
+
+static func save_mypage_loadout(loadout: Dictionary, path: String = "") -> bool:
 	var clean := sanitize_loadout(loadout)
-	var target_path := path if not path.is_empty() else SAVE_PATH
+	var target_path := path if not path.is_empty() else get_save_path()
 	var f := FileAccess.open(target_path, FileAccess.WRITE)
 	if f == null:
 		return false
@@ -598,8 +664,8 @@ static func save_mypage_loadout(loadout: Dictionary, path: String = SAVE_PATH) -
 	return true
 
 
-static func load_mypage_loadout(path: String = SAVE_PATH) -> Dictionary:
-	var target_path := path if not path.is_empty() else SAVE_PATH
+static func load_mypage_loadout(path: String = "") -> Dictionary:
+	var target_path := path if not path.is_empty() else get_save_path()
 	if not FileAccess.file_exists(target_path):
 		return get_default_loadout()
 	var f := FileAccess.open(target_path, FileAccess.READ)

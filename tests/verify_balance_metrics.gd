@@ -44,6 +44,32 @@ func _sim_double_tap_dash(target: FighterBase, action: String) -> void:
 	await _step(2)
 	_sim_action(target, action, true)
 
+# Hit-confirm driver: fires inputs[0], then each next input ("c", "x", "dc" = dash C) once the
+# previous cast's hits have all landed. Returns the ids of the casts that landed, in order.
+func _hit_confirm_chain(player: FighterBase, inputs: Array, max_frames: int = 160) -> Array[String]:
+	var landed: Array[String] = []
+	var last_seq := -1
+	var idx := 0
+	for _f in max_frames:
+		if idx == landed.size() and idx < inputs.size():
+			var inp := str(inputs[idx])
+			if inp == "dc":
+				player.state = FighterBase.State.DASH
+				player.try_weak_attack()
+			elif inp == "c":
+				player.try_weak_attack()
+			else:
+				player.try_strong_attack()
+			idx += 1
+		await _step(1)
+		var seq: int = player._attack_cast_seq
+		if seq != last_seq and player.state == FighterBase.State.ATTACK and player._attack_landed_this_move and player._multi_hit_stage >= maxi(1, int(player._active_move.get("hits", 1))):
+			last_seq = seq
+			landed.append(str(player._active_move.get("id", "")))
+			if landed.size() >= inputs.size():
+				break
+	return landed
+
 func _run_all() -> void:
 	var scene := load("res://main.tscn") as PackedScene
 	var main := scene.instantiate()
@@ -66,7 +92,7 @@ func _run_all() -> void:
 		enemy.input_blocked = false
 
 	# ------------------------------------------------------------------
-	# 1) Zero Ice Inertia: crisp walk stop (<=3f), crisp dash release, instant 180 reversal
+	# 1) Ground Inertia & Reversal (Jungwon feel: GROUND_STOP_DECEL=40, TURN_ACCEL=48, BRAKE=0.18s)
 	# ------------------------------------------------------------------
 	_release_inputs()
 	player.reset_for_match(Vector3(-2.0, 0.05, 0.0), Vector3.RIGHT)
@@ -78,7 +104,9 @@ func _run_all() -> void:
 	var walk_vx := absf(player.velocity.x)
 	_sim_action(player, "move_right", false)
 	await _step(3)
-	var stop_vx := Vector2(player.velocity.x, player.velocity.z).length()
+	var stop3f_vx := Vector2(player.velocity.x, player.velocity.z).length()
+	await _step(6)
+	var stop9f_vx := Vector2(player.velocity.x, player.velocity.z).length()
 
 	await _sim_double_tap_dash(player, "move_right")
 	await _step(8)
@@ -90,81 +118,70 @@ func _run_all() -> void:
 	await _step(3)
 	var rev_vx := player.velocity.x
 	_release_inputs()
-	await _step(10)
+	await _step(16) # DASH_RELEASE_GRACE (0.055s) + BRAKE_DURATION (0.18s) = 0.235s (~14.1f)
 	var full_stop_ok := (player.state == FighterBase.State.IDLE and Vector2(player.velocity.x, player.velocity.z).length() < 0.2)
 	_assert(
-		walk_vx >= 4.5 and stop_vx <= 0.55 and was_dashing and snap_left and rev_vx <= -2.5 and full_stop_ok,
+		walk_vx >= 4.5 and stop3f_vx <= walk_vx - 1.5 and stop9f_vx <= 0.25 and was_dashing and snap_left and rev_vx <= -2.5 and full_stop_ok,
 		"pillar1_zero_ice_inertia_crisp_stop_and_reversal",
-		"walk=%.2f stop3f=%.2f dash=%s snapL=%s revVx=%.2f idleStop=%s" % [walk_vx, stop_vx, str(was_dashing), str(snap_left), rev_vx, str(full_stop_ok)]
+		"walk=%.2f stop3f=%.2f stop9f=%.2f dash=%s snapL=%s revVx=%.2f idleStop=%s" % [walk_vx, stop3f_vx, stop9f_vx, str(was_dashing), str(snap_left), rev_vx, str(full_stop_ok)]
 	)
 
 	# ------------------------------------------------------------------
-	# 2) Classic 3~4 Hit Combos (C->C->C->X, D+C->C->X, Single-Fighter Chain) + IPS Anti-Infinite
+	# 2) Classic 2~4 Hit Combos (3-body Jungwon kit) + Single-Fighter Chain + IPS Anti-Infinite
 	# ------------------------------------------------------------------
-	var combo_accs: Array = [
-		CharacterStyleData.AccessoryId.RUBBER_FIST,
-		CharacterStyleData.AccessoryId.RASENGAN_SCROLL,
-		CharacterStyleData.AccessoryId.LOL_YASUO,
-		CharacterStyleData.AccessoryId.LOL_LEESIN,
-		CharacterStyleData.AccessoryId.WIND_KATANA,
-	]
+	# The old C->C->C->X on the removed IP accessory roster is gone. Jungwon kit (d7be20d) per
+	# body x weapon: C1->C2->C3 is a 3-hit chain whose C3 knocks down, and C..X branches into
+	# cx_branch only at the body's cx_allowed_steps (agile [1,2], balanced [2], heavy [1]); the run below takes the last one.
 	var combo_ok := true
 	var combo_fail := ""
-	for acc in combo_accs:
-		player.reset_for_match(Vector3(-0.6, 0.05, 0.0), Vector3.RIGHT)
-		enemy.reset_for_match(Vector3(0.7, 0.05, 0.0), Vector3.LEFT)
-		(enemy as EnemyAIFighter).set_brain_mode(EnemyAIFighter.BrainMode.DUMMY_IDLE)
-		player.equip_accessory(acc)
-		enemy.max_hp = 300.0
-		enemy.hp = 300.0
-		await _step(5)
-		player.try_weak_attack() # C1
-		var got_cx_launch := false
-		var cur_step := 1
-		for _f in 140:
-			await _step(1)
-			var mid := str(player._active_move.get("id", ""))
-			if cur_step == 1 and mid == "c1" and player._attack_landed_this_move and player._multi_hit_stage >= maxi(1, int(player._active_move.get("hits", 1))):
-				cur_step = 2
-				player.try_weak_attack() # C2
-			elif cur_step == 2 and mid == "c2" and player._attack_landed_this_move and player._multi_hit_stage >= maxi(1, int(player._active_move.get("hits", 1))):
-				cur_step = 3
-				player.try_weak_attack() # C3
-			elif cur_step == 3 and mid == "c3" and player._attack_landed_this_move and player._multi_hit_stage >= maxi(1, int(player._active_move.get("hits", 1))):
-				cur_step = 4
-				player.try_strong_attack() # C->C->C->X (cx_branch)
-			elif mid == "cx_branch" and player._attack_landed_this_move:
-				got_cx_launch = true
-				break
-		if not got_cx_launch or not enemy._pending_knockdown and enemy.velocity.y < 3.0 and not (player._chase_window_timer > 0.0):
-			pass
-		if not got_cx_launch:
-			combo_ok = false
-			combo_fail += "[acc=%d step=%d mid=%s hp=%.1f]" % [int(acc), cur_step, str(player._active_move.get("id", "")), enemy.hp]
+	for bm in BodyMorphData.BODY_ORDER:
+		for w in BodyMorphData.WEAPON_ORDER:
+			for route in ["ccc", "cx"]:
+				player.equip_body_morph(bm, true)
+				player.equip_body_weapon(w, true)
+				player.reset_for_match(Vector3(-0.6, 0.05, 0.0), Vector3.RIGHT)
+				enemy.reset_for_match(Vector3(0.7, 0.05, 0.0), Vector3.LEFT)
+				(enemy as EnemyAIFighter).set_brain_mode(EnemyAIFighter.BrainMode.DUMMY_IDLE)
+				enemy.max_hp = 300.0
+				enemy.hp = 300.0
+				await _step(5)
+				var inputs: Array = ["c", "c", "c"]
+				var want: Array[String] = ["c1", "c2", "c3"]
+				if route == "cx":
+					var cx_steps: Array = player.style_cfg.get("cx_allowed_steps", [])
+					var cx_step := int(cx_steps.max()) if not cx_steps.is_empty() else 0
+					inputs = []
+					want = []
+					for si in cx_step:
+						inputs.append("c")
+						want.append("c%d" % (si + 1))
+					inputs.append("x")
+					want.append("cx_branch")
+				var got := await _hit_confirm_chain(player, inputs)
+				var route_kd := true
+				if route == "ccc":
+					route_kd = false
+					for _k in 30:
+						if enemy._pending_knockdown or enemy.state == FighterBase.State.DOWNED:
+							route_kd = true
+							break
+						await _step(1)
+				if want.size() < 2 or got != want or not route_kd:
+					combo_ok = false
+					combo_fail += "[%s/%s %s got=%s want=%s kd=%s]" % [bm, w, route, str(got), str(want), str(route_kd)]
 
-	# D+C -> C -> X check on Naruto
+	# D+C -> C -> X: balanced dash C pickup arms the C chain at step 1, so C (c2) -> X branches.
+	player.equip_body_morph(BodyMorphData.BODY_BALANCED, true)
+	player.equip_body_weapon(BodyMorphData.WEAPON_BARE, true)
 	player.reset_for_match(Vector3(-1.1, 0.05, 0.0), Vector3.RIGHT)
 	enemy.reset_for_match(Vector3(0.6, 0.05, 0.0), Vector3.LEFT)
-	player.equip_accessory(CharacterStyleData.AccessoryId.RASENGAN_SCROLL)
 	enemy.max_hp = 300.0
 	enemy.hp = 300.0
 	await _step(4)
-	player.state = FighterBase.State.DASH
-	player.try_weak_attack() # D+C
-	var dc_chain_ok := false
-	var dc_stage := 1
-	for _f in 120:
-		await _step(1)
-		var dmid := str(player._active_move.get("id", ""))
-		if dc_stage == 1 and dmid == "d_c" and player._attack_landed_this_move and player._multi_hit_stage >= maxi(1, int(player._active_move.get("hits", 1))):
-			dc_stage = 2
-			player.try_weak_attack() # C
-		elif dc_stage == 2 and (dmid == "c1" or dmid == "c2") and player._attack_landed_this_move and player._multi_hit_stage >= maxi(1, int(player._active_move.get("hits", 1))):
-			dc_stage = 3
-			player.try_strong_attack() # X launcher
-		elif dmid == "cx_branch" and player._attack_landed_this_move:
-			dc_chain_ok = true
-			break
+	var dc_got := await _hit_confirm_chain(player, ["dc", "c", "x"])
+	var dc_chain_ok := dc_got == ["d_c", "c2", "cx_branch"]
+	if not dc_chain_ok:
+		combo_fail += "[dc got=%s]" % str(dc_got)
 
 	# Single-Fighter Purity + Single-Fighter Follow-up IPS Accumulation + 5th-hit Forced KD Protection
 	var single_purity_ok := (
@@ -174,7 +191,6 @@ func _run_all() -> void:
 	)
 	player.reset_for_match(Vector3(-0.6, 0.05, 0.0), Vector3.RIGHT)
 	enemy.reset_for_match(Vector3(0.6, 0.05, 0.0), Vector3.LEFT)
-	player.equip_accessory(CharacterStyleData.AccessoryId.RUBBER_FIST)
 	enemy.max_hp = 300.0
 	enemy.hp = 300.0
 	await _step(4)
@@ -208,20 +224,20 @@ func _run_all() -> void:
 	)
 
 	# ------------------------------------------------------------------
-	# 3) Micro Soft Lock-On (<=3.2m +-50 deg = 100 deg FOV + <=2.8m post-passthrough) vs pure manual
+	# 3) Micro Soft Lock-On (<=3.2m +-37.5 deg = 75 deg FOV + <=2.8m post-passthrough) vs pure manual
 	# ------------------------------------------------------------------
 	_release_inputs()
 	player.reset_for_match(Vector3(0.0, 0.05, 0.0), Vector3.RIGHT)
-	enemy.reset_for_match(Vector3(1.5, 0.05, 0.8), Vector3.LEFT) # 1.7m ahead ~28 deg (inside 100 deg)
+	enemy.reset_for_match(Vector3(1.5, 0.05, 0.8), Vector3.LEFT) # 1.7m ahead ~28 deg (inside 75 deg)
 	player.equip_accessory(CharacterStyleData.AccessoryId.LOL_LEESIN)
 	await _step(4)
 	player.try_weak_attack()
 	var to_close := Vector3(enemy.global_position.x - player.global_position.x, 0.0, enemy.global_position.z - player.global_position.z).normalized()
 	var micro_close_ok := player.facing_dir.dot(to_close) >= 0.94
 
-	# Close sidestep target (~2.26m, ~65 deg > +-50 deg) MUST NOT snap!
+	# Close sidestep target (~2.2m, ~50 deg > +-37.5 deg) MUST NOT snap!
 	player.reset_for_match(Vector3(0.0, 0.05, 0.0), Vector3.RIGHT)
-	enemy.reset_for_match(Vector3(0.95, 0.05, 2.05), Vector3.LEFT)
+	enemy.reset_for_match(Vector3(1.41, 0.05, 1.69), Vector3.LEFT)
 	await _step(4)
 	player.try_weak_attack()
 	var flank_no_snap_ok := player.facing_dir.x > 0.95 and absf(player.facing_dir.z) < 0.05

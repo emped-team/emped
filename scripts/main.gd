@@ -28,9 +28,9 @@ const ELITE_SIX_ORDER: Array[CharacterStyleData.AccessoryId] = [
 	CharacterStyleData.AccessoryId.OP_KAIDO,
 ]
 const RIG_DISPATCHER := preload("res://scripts/rig/rig_dispatcher.gd")
-const CUSTOM_LAB := preload("res://scripts/custom_fighter_lab.gd")
 const BODY_MORPH := preload("res://scripts/body_morph_data.gd")
 const JUNGWON_PROFILE := preload("res://scripts/jungwon_combo_profile.gd")
+const MY_PAGE_STORE := preload("res://scripts/ui/mypage_loadout_store.gd")
 const TUTORIAL_DIR_SCRIPT := preload("res://scripts/tutorial_director.gd")
 const CHALLENGE_LAB_GATE := preload("res://scripts/challenge/challenge_lab_gate.gd")
 const CHALLENGE_DATA := preload("res://scripts/challenge/challenge_campaign_data.gd")
@@ -43,7 +43,6 @@ var bgm: BgmManager
 var pve: PveManager
 var progression: ProgressionManager
 var tutorial: TutorialDirector = null
-var active_custom_lab_config: Dictionary = {}
 var current_mode: GameMode = GameMode.HQ_TRAINING
 var selected_stage: ArenaBuilder.StageId = ArenaBuilder.StageId.SKY_ARENA
 var selected_ai_difficulty: EnemyAIFighter.Difficulty = EnemyAIFighter.Difficulty.NORMAL
@@ -100,6 +99,29 @@ func _init_default_player_loadout() -> void:
 	if not is_instance_valid(player):
 		return
 	player.equip_body_morph(BODY_MORPH.BODY_AGILE, true)
+	sync_player_mypage_skills()
+
+func sync_player_mypage_skills(force_in_headless: bool = false) -> void:
+	if not is_instance_valid(player):
+		return
+	if not force_in_headless and DisplayServer.get_name() == "headless":
+		return
+	if not FileAccess.file_exists(MY_PAGE_STORE.get_save_path()):
+		return
+	var loaded := MY_PAGE_STORE.load_mypage_loadout()
+	if not loaded.is_empty():
+		player.set_mypage_skill_loadout(loaded)
+
+func _on_fighter_ultimate_triggered(fighter: FighterBase, title: String, accent_col: Color, _special_mode: String) -> void:
+	if not is_instance_valid(hud) or not is_instance_valid(fighter):
+		return
+	var clean_title := title.strip_edges()
+	if clean_title == "":
+		clean_title = "필살기 발동!!"
+	if hud.has_method("show_ultimate_cutin"):
+		hud.call("show_ultimate_cutin", clean_title, accent_col, fighter.fighter_name)
+	elif hud.has_method("show_awakening_cutin"):
+		hud.show_awakening_cutin(clean_title, accent_col, fighter.fighter_name)
 
 func _pick_elite_opponents(count: int, exclude_acc: int = -1) -> Array[CharacterStyleData.AccessoryId]:
 	var pool: Array[CharacterStyleData.AccessoryId] = []
@@ -208,12 +230,14 @@ func _ready() -> void:
 	player.combo_updated.connect(_on_player_combo_metrics)
 	player.emote_started.connect(_on_local_player_emote_started)
 	player.emote_cancelled.connect(_on_local_player_emote_cancelled)
+	player.ultimate_triggered.connect(_on_fighter_ultimate_triggered)
 
 	enemy_ai.projectiles_parent = projectiles_node
 	enemy_ai.vfx_parent = effects_node
 	enemy_ai.camera_rig = camera_rig
 	enemy_ai.ko_or_ringout.connect(_on_fighter_ko_or_ringout)
 	enemy_ai.stats_changed.connect(_on_any_fighter_stats_changed)
+	enemy_ai.ultimate_triggered.connect(_on_fighter_ultimate_triggered)
 	player.guard_crushed.connect(_on_guard_crushed)
 	enemy_ai.guard_crushed.connect(_on_guard_crushed)
 
@@ -333,7 +357,21 @@ func _unhandled_input(event: InputEvent) -> void:
 func set_menu_open(is_open: bool) -> void:
 	_menu_open = is_open
 	player.input_blocked = is_open
+	if not is_open:
+		sync_player_mypage_skills()
 	_sync_bgm()
+
+func is_menu_open() -> bool:
+	return _menu_open
+
+# 지금 PvE 런의 웨이브 아레나 고정값(-1 = 웨이브마다 원래 아레나). R(start_mode)은 이 값을 그대로 다시 쓰고,
+# PvE 결과 '재도전'도 같은 값을 넘겨서 R과 같은 아레나로 다시 시작한다.
+func get_pve_stage_override() -> int:
+	return _pve_stage_override
+
+# 진행 중(또는 방금 끝난) 경기가 챌린지 캠페인인지. 대기방 초안이 이 경기에서 채워졌을 때 '전투 시작'이 같은 캠페인을 다시 여는 데 쓴다.
+func is_live_challenge_campaign() -> bool:
+	return current_mode == GameMode.CHALLENGE and _challenge_campaign_active
 
 func should_auto_start_tutorial(ignore_headless: bool = false, flag_path: String = TUTORIAL_DONE_FLAG_PATH) -> bool:
 	if not ignore_headless and DisplayServer.get_name() == "headless":
@@ -368,7 +406,6 @@ func start_tutorial() -> void:
 	_tutorial_active = true
 	selected_stage = ArenaBuilder.StageId.SKY_ARENA
 	dummy_mode = EnemyAIFighter.BrainMode.DUMMY_IDLE
-	active_custom_lab_config = {}
 	if hud != null:
 		hud.close_all_modals()
 	start_mode(GameMode.HQ_TRAINING)
@@ -387,9 +424,7 @@ func start_tutorial() -> void:
 
 func skip_tutorial(open_lobby: bool = true) -> void:
 	mark_tutorial_done()
-	_tutorial_active = false
-	if tutorial != null and tutorial.active:
-		tutorial.stop_tutorial(false)
+	_end_tutorial_session()
 	if is_instance_valid(enemy_ai) and current_mode == GameMode.HQ_TRAINING:
 		enemy_ai.fighter_name = "연습 샌드백"
 		enemy_ai.set_brain_mode(dummy_mode)
@@ -402,9 +437,18 @@ func _on_tutorial_state_changed(info: Dictionary) -> void:
 	if hud != null and hud.has_method("on_tutorial_state_changed"):
 		hud.on_tutorial_state_changed(info)
 
+# Every way out of the tutorial (skip, completion, another mode started) ends here: the tutorial forced
+# the agile body on the player, so give back the saved My Page body before the lobby or a match reads it.
+func _end_tutorial_session() -> void:
+	_tutorial_active = false
+	if tutorial != null and tutorial.active:
+		tutorial.stop_tutorial(false)
+	if hud != null and hud.has_method("restore_mypage_loadout"):
+		hud.restore_mypage_loadout()
+
 func _on_tutorial_completed(elapsed_sec: float) -> void:
 	mark_tutorial_done()
-	_tutorial_active = false
+	_end_tutorial_session()
 	if hud != null and hud.has_method("on_tutorial_completed"):
 		hud.on_tutorial_completed(elapsed_sec)
 
@@ -540,7 +584,7 @@ func _enforce_pve_enemy_core_aura(f: FighterBase) -> void:
 	var awk_col: Color = f.accessory_cfg.get("color", Color(1.0, 0.36, 0.14)) as Color
 	if f == _pve_boss_fighter and pve != null:
 		var bst := pve.get_boss_state()
-		awk_col = Color(0.62, 0.90, 1.0) if str(bst.get("boss_kit_id", "")) == "whitebeard_quake" else Color(1.0, 0.30, 0.12)
+		awk_col = Color(0.62, 0.90, 1.0) if str(bst.get("boss_kit_id", "")) == "titan_quake" else Color(1.0, 0.30, 0.12)
 	if f.sd_rig.has_method("set_awakening_form"):
 		f.sd_rig.set_awakening_form("core_aura", awk_col, int(f.accessory_id))
 	if f.sd_rig.has_method("get_awakening_rig_scale"):
@@ -611,7 +655,7 @@ func start_story_chapter(chapter_id: String = "", force_stage: int = -1) -> void
 func is_challenge_lab_unlocked() -> bool:
 	return CHALLENGE_LAB_GATE.is_challenge_unlocked()
 
-func start_challenge_campaign(campaign_id: String = "grand_line", start_stage: int = 1, bypass_gate_for_test: bool = false) -> bool:
+func start_challenge_campaign(campaign_id: String = "grand_line", start_stage: int = 1, bypass_gate_for_test: bool = false, force_stage: int = -1) -> bool:
 	if not bypass_gate_for_test and not CHALLENGE_LAB_GATE.is_challenge_unlocked():
 		return false
 	var camp := CHALLENGE_DATA.get_campaign(campaign_id)
@@ -620,7 +664,7 @@ func start_challenge_campaign(campaign_id: String = "grand_line", start_stage: i
 	selected_challenge_campaign_id = campaign_id
 	selected_challenge_stage_num = clampi(start_stage, 1, maxi(1, int(camp.get("stage_count", 6))))
 	_challenge_campaign_active = true
-	_pve_stage_override = -1
+	_pve_stage_override = force_stage
 	start_mode(GameMode.CHALLENGE)
 	return true
 
@@ -634,28 +678,16 @@ func start_boss_raid(raid_id: String = "") -> void:
 	_pve_stage_override = -1
 	start_mode(GameMode.RAID)
 
-func clear_custom_lab_mode() -> void:
-	active_custom_lab_config = {}
-	if is_instance_valid(player) and player.custom_lab_active:
-		player.apply_custom_lab_loadout({}, false)
-
-func start_custom_lab_test(cfg: Dictionary, mode: GameMode = GameMode.HQ_TRAINING) -> void:
-	var clean := CUSTOM_LAB.validate_and_sanitize_config(cfg)
-	clean["enabled"] = true
-	active_custom_lab_config = clean
-	var target_mode := mode if mode in [GameMode.HQ_TRAINING, GameMode.DUEL_1V1] else GameMode.HQ_TRAINING
-	start_mode(target_mode)
-
 func start_mode(mode: GameMode) -> void:
+	# Before the online branch too: the host's roster reads player.accessory_id, and the tutorial must not
+	# keep ticking (infinite MP) inside an online match
+	if not _entering_tutorial and _tutorial_active:
+		_end_tutorial_session()
+
 	# If currently Host of a multi-player room, launch online match for everyone!
 	if not _entering_tutorial and net != null and net.is_host() and net.peers.size() >= 2 and not _is_pve_mode(mode):
 		start_online_match(mode)
 		return
-
-	if not _entering_tutorial and _tutorial_active:
-		_tutorial_active = false
-		if tutorial != null and tutorial.active:
-			tutorial.stop_tutorial(false)
 
 	_pve_awaiting_buff = false
 	_pve_reward_granted = false
@@ -764,17 +796,17 @@ func start_mode(mode: GameMode) -> void:
 		_all_fighters.append(ally)
 		_all_fighters.append(red2)
 
-	if mode in [GameMode.HQ_TRAINING, GameMode.DUEL_1V1] and not active_custom_lab_config.is_empty() and bool(active_custom_lab_config.get("enabled", false)):
-		player.apply_custom_lab_loadout(active_custom_lab_config, true)
-	elif player.custom_lab_active:
-		player.apply_custom_lab_loadout({}, false)
-
+	sync_player_mypage_skills()
 	_sync_fighters_combat_profile()
 	_place_and_bind_fighters(is_hq)
 
 func start_online_match(mode: GameMode) -> void:
 	if not net.is_host():
 		return
+	# 온라인 방의 스테이지·스톡·아이템은 대기방 초안(=게스트에게 방송된 방 설정) 하나만 따른다.
+	# '전투 시작'뿐 아니라 R·'다시 하기'·로비/HQ 빠른 시작·연습장 버튼으로 열어도 같은 값이 시작 패킷에 실린다.
+	if is_instance_valid(hud):
+		hud.commit_room_draft_rules_for_online_start()
 	current_mode = mode
 	var roster: Array = []
 	var peer_list: Array = net.peers.duplicate()
@@ -844,6 +876,8 @@ func start_online_match(mode: GameMode) -> void:
 	_apply_online_start(start_pkt, true)
 
 func _apply_online_start(pkt: Dictionary, host_authority: bool) -> void:
+	if _tutorial_active:
+		_end_tutorial_session()
 	is_online_match = true
 	current_mode = int(pkt.get("mode", int(GameMode.DUEL_1V1))) as GameMode
 	if pkt.has("stage_key"):
@@ -906,6 +940,7 @@ func _apply_online_start(pkt: Dictionary, host_authority: bool) -> void:
 			rf.vfx_parent = effects_node
 			rf.camera_rig = camera_rig
 			rf.stats_changed.connect(_on_any_fighter_stats_changed)
+			rf.ultimate_triggered.connect(_on_fighter_ultimate_triggered)
 			if host_authority:
 				rf.ko_or_ringout.connect(_on_fighter_ko_or_ringout)
 				rf.guard_crushed.connect(_on_guard_crushed)
@@ -1159,6 +1194,7 @@ func _spawn_bot(bot_name: String, st_id: CharacterStyleData.StyleId, acc_id: Cha
 	bot.ko_or_ringout.connect(_on_fighter_ko_or_ringout)
 	bot.guard_crushed.connect(_on_guard_crushed)
 	bot.stats_changed.connect(_on_any_fighter_stats_changed)
+	bot.ultimate_triggered.connect(_on_fighter_ultimate_triggered)
 	add_child(bot)
 	bot.fighter_name = bot_name
 	bot.set_difficulty(selected_ai_difficulty)
@@ -1214,7 +1250,9 @@ func _finish_online_or_local_match(result: Dictionary) -> void:
 		elif bgm != null:
 			bgm.stop_bgm(0.8)
 		if is_online_match and net.is_host():
-			net.update_room_settings("", "", 0, int(selected_stage), 0)
+			# 스테이지는 다시 보내지 않는다: 방 설정의 스테이지는 경기 시작·방장의 대기방 선택 때 이미 방송됐고,
+			# 경기 중에 방장이 대기방에서 바꾼 값을 끝난 경기의 스테이지로 덮으면 게스트 대기방만 되돌아간다.
+			net.update_room_settings("", "", 0, -1, 0)
 			net.send_to_all({"k": "banner", "txt": win_txt, "over": true, "win_peer": win_peer, "win_team": win_team})
 	)
 
@@ -1498,7 +1536,7 @@ func _spawn_current_pve_wave() -> void:
 				wave_boss_scale = float(bstate.get("effective_boss_scale", sc_mult))
 			else:
 				wave_boss_scale = maxf(2.0, sc_mult)
-			var acc_col: Color = Color(0.76, 0.94, 1.0) if str(bstate.get("boss_kit_id", "")) == "whitebeard_quake" else ai_f.accessory_cfg.get("color", Color(1.0, 0.28, 0.14))
+			var acc_col: Color = Color(0.76, 0.94, 1.0) if str(bstate.get("boss_kit_id", "")) == "titan_quake" else ai_f.accessory_cfg.get("color", Color(1.0, 0.28, 0.14))
 			ai_f.set_boss_giant_scale(wave_boss_scale, false, acc_col)
 		elif sc_mult > 1.05:
 			if ai_f.visual_root:
@@ -1780,7 +1818,7 @@ func _on_pve_boss_enrage_completed(_awakening_form: String, awakening_title: Str
 		_enforce_pve_enemy_core_aura(_pve_boss_fighter)
 		var bstate := pve.get_boss_state() if pve != null else {}
 		_pve_boss_fighter.pve_atk_mult = _pve_boss_base_atk_mult * float(bstate.get("atk_mult", 1.16))
-		var col := Color(0.62, 0.90, 1.0) if str(bstate.get("boss_kit_id", "")) == "whitebeard_quake" else Color(1.0, 0.30, 0.12)
+		var col := Color(0.62, 0.90, 1.0) if str(bstate.get("boss_kit_id", "")) == "titan_quake" else Color(1.0, 0.30, 0.12)
 		var eff_sc := float(bstate.get("effective_boss_scale", 2.65))
 		_pve_boss_fighter.set_boss_giant_scale(eff_sc, true, col)
 		_pve_boss_telegraph_cd = 1.25

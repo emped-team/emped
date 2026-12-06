@@ -186,8 +186,8 @@ static func _build_grand_line_campaign() -> Dictionary:
 			"SKY_ARENA",
 			80.0,
 			[
-				_make_enemy("홍련 화염 권투사", CSD.StyleId.BRAWLER, CSD.AccessoryId.FLAME_GAUNTLET, 48.0, "EASY", Vector3(5.2, 0.35, -3.0), 0.72, false, false, 1.0, false, "op_ace"),
-				_make_enemy("탄성 스트라이커", CSD.StyleId.BRAWLER, CSD.AccessoryId.RUBBER_FIST, 52.0, "EASY", Vector3(5.2, 0.35, 3.0), 0.72, false, false, 1.0, false, "op_luffy"),
+				_make_enemy("홍련 화염 권투사", CSD.StyleId.BRAWLER, CSD.AccessoryId.FLAME_GAUNTLET, 48.0, "EASY", Vector3(5.2, 0.35, -3.0), 0.72, false, false, 1.0, false, "crimson_brawler"),
+				_make_enemy("탄성 스트라이커", CSD.StyleId.BRAWLER, CSD.AccessoryId.RUBBER_FIST, 52.0, "EASY", Vector3(5.2, 0.35, 3.0), 0.72, false, false, 1.0, false, "elastic_striker"),
 			]
 		),
 		_make_stage(
@@ -198,8 +198,8 @@ static func _build_grand_line_campaign() -> Dictionary:
 			"ROOFTOP_RING",
 			95.0,
 			[
-				_make_enemy("공간 왜곡 전술가", CSD.StyleId.ESPER, CSD.AccessoryId.OP_LAW, 64.0, "NORMAL", Vector3(5.4, 0.35, -3.2), 0.80, false, false, 1.0, false, "op_law"),
-				_make_enemy("기갑 광선 경비병", CSD.StyleId.SPY, CSD.AccessoryId.CYBER_BLADE, 56.0, "NORMAL", Vector3(5.4, 0.35, 3.2), 0.78, false, false, 1.08, false, "op_pacifista"),
+				_make_enemy("공간 왜곡 전술가", CSD.StyleId.ESPER, CSD.AccessoryId.OP_LAW, 64.0, "NORMAL", Vector3(5.4, 0.35, -3.2), 0.80, false, false, 1.0, false, "rift_tactician"),
+				_make_enemy("기갑 광선 경비병", CSD.StyleId.SPY, CSD.AccessoryId.CYBER_BLADE, 56.0, "NORMAL", Vector3(5.4, 0.35, 3.2), 0.78, false, false, 1.08, false, "armor_sentinel"),
 			]
 		),
 		_make_stage(
@@ -210,8 +210,8 @@ static func _build_grand_line_campaign() -> Dictionary:
 			"SKY_ARENA",
 			105.0,
 			[
-				_make_enemy("천공 질풍 검객", CSD.StyleId.WIND_SAMURAI, CSD.AccessoryId.WIND_KATANA, 72.0, "NORMAL", Vector3(5.8, 0.35, -3.4), 0.82, false, false, 1.0, false, "op_zoro"),
-				_make_enemy("중력 갑주 거인병", CSD.StyleId.BRAWLER, CSD.AccessoryId.GRAVITY_HAMMER, 76.0, "NORMAL", Vector3(5.8, 0.35, 3.4), 0.82, false, false, 1.22, false, "op_giant_guard"),
+				_make_enemy("천공 질풍 검객", CSD.StyleId.WIND_SAMURAI, CSD.AccessoryId.WIND_KATANA, 72.0, "NORMAL", Vector3(5.8, 0.35, -3.4), 0.82, false, false, 1.0, false, "sky_blade"),
+				_make_enemy("중력 갑주 거인병", CSD.StyleId.BRAWLER, CSD.AccessoryId.GRAVITY_HAMMER, 76.0, "NORMAL", Vector3(5.8, 0.35, 3.4), 0.82, false, false, 1.22, false, "gravity_juggernaut"),
 			]
 		),
 		_make_stage(
@@ -222,8 +222,8 @@ static func _build_grand_line_campaign() -> Dictionary:
 			"ROOFTOP_RING",
 			120.0,
 			[
-				_make_enemy("[중보스] 빙결 집행관", CSD.StyleId.ESPER, CSD.AccessoryId.ADMIRAL_ICE, 96.0, "HARD", Vector3(5.6, 0.35, -3.0), 0.86, false, false, 1.25, true, "op_aokiji"),
-				_make_enemy("광속 집행관", CSD.StyleId.SPY, CSD.AccessoryId.ADMIRAL_LIGHT, 78.0, "HARD", Vector3(5.6, 0.35, 3.2), 0.84, false, false, 1.12, false, "op_kizaru"),
+				_make_enemy("[중보스] 빙결 집행관", CSD.StyleId.ESPER, CSD.AccessoryId.ADMIRAL_ICE, 96.0, "HARD", Vector3(5.6, 0.35, -3.0), 0.86, false, false, 1.25, true, "frost_enforcer"),
+				_make_enemy("광속 집행관", CSD.StyleId.SPY, CSD.AccessoryId.ADMIRAL_LIGHT, 78.0, "HARD", Vector3(5.6, 0.35, 3.2), 0.84, false, false, 1.12, false, "prism_enforcer"),
 			],
 			{},
 			true
@@ -236,8 +236,8 @@ static func _build_grand_line_campaign() -> Dictionary:
 			"SKY_ARENA",
 			125.0,
 			[
-				_make_enemy("[중보스] 진홍 검제", CSD.StyleId.WIND_SAMURAI, CSD.AccessoryId.OP_SHANKS, 118.0, "HARD", Vector3(5.8, 0.35, -2.6), 0.88, false, false, 1.35, true, "op_shanks"),
-				_make_enemy("적월 성채 낭인 검객", CSD.StyleId.WIND_SAMURAI, CSD.AccessoryId.LOL_YASUO, 74.0, "HARD", Vector3(5.8, 0.35, 3.6), 0.82, false, false, 1.0, false, "op_wano_samurai"),
+				_make_enemy("[중보스] 진홍 검제", CSD.StyleId.WIND_SAMURAI, CSD.AccessoryId.OP_SHANKS, 118.0, "HARD", Vector3(5.8, 0.35, -2.6), 0.88, false, false, 1.35, true, "crimson_sovereign"),
+				_make_enemy("적월 성채 낭인 검객", CSD.StyleId.WIND_SAMURAI, CSD.AccessoryId.LOL_YASUO, 74.0, "HARD", Vector3(5.8, 0.35, 3.6), 0.82, false, false, 1.0, false, "citadel_ronin"),
 			],
 			{},
 			true
@@ -250,14 +250,14 @@ static func _build_grand_line_campaign() -> Dictionary:
 			"SKY_ARENA",
 			150.0,
 			[
-				_make_enemy("[BOSS] 폭염 투신", CSD.StyleId.BRAWLER, CSD.AccessoryId.OP_KAIDO, 210.0, "BOSS", Vector3(5.4, 0.35, 0.0), 0.92, true, false, 2.48, true, "op_kaido"),
-				_make_enemy("[호위] 홍련 화염 간부", CSD.StyleId.BRAWLER, CSD.AccessoryId.FLAME_GAUNTLET, 58.0, "HARD", Vector3(6.0, 0.35, -4.8), 0.78, false, true, 1.0, false, "op_king_guard"),
+				_make_enemy("[BOSS] 폭염 투신", CSD.StyleId.BRAWLER, CSD.AccessoryId.OP_KAIDO, 210.0, "BOSS", Vector3(5.4, 0.35, 0.0), 0.92, true, false, 2.48, true, "flame_colossus"),
+				_make_enemy("[호위] 홍련 화염 간부", CSD.StyleId.BRAWLER, CSD.AccessoryId.FLAME_GAUNTLET, 58.0, "HARD", Vector3(6.0, 0.35, -4.8), 0.78, false, true, 1.0, false, "flame_vanguard"),
 			],
 			{
-				"id": "boss_challenge_kaido",
+				"id": "boss_challenge_flame_warlord",
 				"name": "거대 폭염 투신",
-				"boss_kit_id": BOSS_PATS.KIT_KAIDO,
-				"challenge_character_id": "op_kaido",
+				"boss_kit_id": BOSS_PATS.KIT_FLAME_WARLORD,
+				"challenge_character_id": "flame_colossus",
 				"max_hp": 210.0,
 				"max_stagger": 66.0,
 				"stagger_duration": 4.8,
@@ -311,8 +311,8 @@ static func _build_marineford_campaign() -> Dictionary:
 			"SKY_ARENA",
 			85.0,
 			[
-				_make_enemy("요새 수비대 기갑 보초병", CSD.StyleId.SPY, CSD.AccessoryId.CYBER_BLADE, 50.0, "EASY", Vector3(5.2, 0.35, -3.0), 0.74, false, false, 1.12, false, "op_pacifista"),
-				_make_enemy("요새 수비대 광선 포격병", CSD.StyleId.ESPER, CSD.AccessoryId.LOL_LUX, 48.0, "EASY", Vector3(5.2, 0.35, 3.0), 0.74, false, false, 1.05, false, "op_marine_beam"),
+				_make_enemy("요새 수비대 기갑 보초병", CSD.StyleId.SPY, CSD.AccessoryId.CYBER_BLADE, 50.0, "EASY", Vector3(5.2, 0.35, -3.0), 0.74, false, false, 1.12, false, "fortress_sentinel"),
+				_make_enemy("요새 수비대 광선 포격병", CSD.StyleId.ESPER, CSD.AccessoryId.LOL_LUX, 48.0, "EASY", Vector3(5.2, 0.35, 3.0), 0.74, false, false, 1.05, false, "fortress_artillery"),
 			]
 		),
 		_make_stage(
@@ -323,8 +323,8 @@ static func _build_marineford_campaign() -> Dictionary:
 			"SKY_ARENA",
 			95.0,
 			[
-				_make_enemy("홍련 화염 권투사", CSD.StyleId.BRAWLER, CSD.AccessoryId.FLAME_GAUNTLET, 68.0, "NORMAL", Vector3(5.6, 0.35, -3.2), 0.80, false, false, 1.0, false, "op_ace"),
-				_make_enemy("탄성 스트라이커", CSD.StyleId.BRAWLER, CSD.AccessoryId.RUBBER_FIST, 66.0, "NORMAL", Vector3(5.6, 0.35, 3.2), 0.80, false, false, 1.0, false, "op_luffy"),
+				_make_enemy("홍련 화염 권투사", CSD.StyleId.BRAWLER, CSD.AccessoryId.FLAME_GAUNTLET, 68.0, "NORMAL", Vector3(5.6, 0.35, -3.2), 0.80, false, false, 1.0, false, "crimson_brawler"),
+				_make_enemy("탄성 스트라이커", CSD.StyleId.BRAWLER, CSD.AccessoryId.RUBBER_FIST, 66.0, "NORMAL", Vector3(5.6, 0.35, 3.2), 0.80, false, false, 1.0, false, "elastic_striker"),
 			]
 		),
 		_make_stage(
@@ -335,8 +335,8 @@ static func _build_marineford_campaign() -> Dictionary:
 			"ROOFTOP_RING",
 			115.0,
 			[
-				_make_enemy("빙결 집행관", CSD.StyleId.ESPER, CSD.AccessoryId.ADMIRAL_ICE, 80.0, "HARD", Vector3(5.6, 0.35, -3.2), 0.84, false, false, 1.15, false, "op_aokiji"),
-				_make_enemy("광속 집행관", CSD.StyleId.SPY, CSD.AccessoryId.ADMIRAL_LIGHT, 76.0, "HARD", Vector3(5.6, 0.35, 3.2), 0.84, false, false, 1.12, false, "op_kizaru"),
+				_make_enemy("빙결 집행관", CSD.StyleId.ESPER, CSD.AccessoryId.ADMIRAL_ICE, 80.0, "HARD", Vector3(5.6, 0.35, -3.2), 0.84, false, false, 1.15, false, "frost_enforcer"),
+				_make_enemy("광속 집행관", CSD.StyleId.SPY, CSD.AccessoryId.ADMIRAL_LIGHT, 76.0, "HARD", Vector3(5.6, 0.35, 3.2), 0.84, false, false, 1.12, false, "prism_enforcer"),
 			]
 		),
 		_make_stage(
@@ -347,8 +347,8 @@ static func _build_marineford_campaign() -> Dictionary:
 			"SKY_ARENA",
 			125.0,
 			[
-				_make_enemy("[중보스] 마그마 집행관", CSD.StyleId.BRAWLER, CSD.AccessoryId.ADMIRAL_MAGMA, 118.0, "HARD", Vector3(5.8, 0.35, -2.6), 0.88, false, false, 1.38, true, "op_akainu"),
-				_make_enemy("요새 수비대 거인 중갑병", CSD.StyleId.BRAWLER, CSD.AccessoryId.GRAVITY_HAMMER, 74.0, "HARD", Vector3(5.8, 0.35, 3.6), 0.82, false, false, 1.32, false, "op_giant_vice_admiral"),
+				_make_enemy("[중보스] 마그마 집행관", CSD.StyleId.BRAWLER, CSD.AccessoryId.ADMIRAL_MAGMA, 118.0, "HARD", Vector3(5.8, 0.35, -2.6), 0.88, false, false, 1.38, true, "magma_enforcer"),
+				_make_enemy("요새 수비대 거인 중갑병", CSD.StyleId.BRAWLER, CSD.AccessoryId.GRAVITY_HAMMER, 74.0, "HARD", Vector3(5.8, 0.35, 3.6), 0.82, false, false, 1.32, false, "fortress_heavy_guard"),
 			],
 			{},
 			true
@@ -361,8 +361,8 @@ static func _build_marineford_campaign() -> Dictionary:
 			"SKY_ARENA",
 			125.0,
 			[
-				_make_enemy("[중보스] 진홍 검제", CSD.StyleId.WIND_SAMURAI, CSD.AccessoryId.OP_SHANKS, 122.0, "HARD", Vector3(5.8, 0.35, -2.8), 0.88, false, false, 1.40, true, "op_shanks"),
-				_make_enemy("공간 왜곡 전술가", CSD.StyleId.ESPER, CSD.AccessoryId.OP_LAW, 74.0, "HARD", Vector3(5.8, 0.35, 3.6), 0.84, false, false, 1.0, false, "op_law"),
+				_make_enemy("[중보스] 진홍 검제", CSD.StyleId.WIND_SAMURAI, CSD.AccessoryId.OP_SHANKS, 122.0, "HARD", Vector3(5.8, 0.35, -2.8), 0.88, false, false, 1.40, true, "crimson_sovereign"),
+				_make_enemy("공간 왜곡 전술가", CSD.StyleId.ESPER, CSD.AccessoryId.OP_LAW, 74.0, "HARD", Vector3(5.8, 0.35, 3.6), 0.84, false, false, 1.0, false, "rift_tactician"),
 			],
 			{},
 			true
@@ -375,14 +375,14 @@ static func _build_marineford_campaign() -> Dictionary:
 			"SKY_ARENA",
 			155.0,
 			[
-				_make_enemy("[BOSS] 대지 거신 타이탄", CSD.StyleId.BRAWLER, CSD.AccessoryId.GRAVITY_HAMMER, 225.0, "BOSS", Vector3(5.4, 0.35, 0.0), 0.92, true, false, 2.45, true, "op_whitebeard"),
-				_make_enemy("[호위] 홍련 선봉 권투사", CSD.StyleId.BRAWLER, CSD.AccessoryId.FLAME_GAUNTLET, 60.0, "HARD", Vector3(6.0, 0.35, -4.8), 0.78, false, true, 1.0, false, "op_ace"),
+				_make_enemy("[BOSS] 대지 거신 타이탄", CSD.StyleId.BRAWLER, CSD.AccessoryId.GRAVITY_HAMMER, 225.0, "BOSS", Vector3(5.4, 0.35, 0.0), 0.92, true, false, 2.45, true, "titan_colossus"),
+				_make_enemy("[호위] 홍련 선봉 권투사", CSD.StyleId.BRAWLER, CSD.AccessoryId.FLAME_GAUNTLET, 60.0, "HARD", Vector3(6.0, 0.35, -4.8), 0.78, false, true, 1.0, false, "crimson_brawler"),
 			],
 			{
-				"id": "boss_challenge_whitebeard",
+				"id": "boss_challenge_titan",
 				"name": "대지 거신 타이탄",
-				"boss_kit_id": BOSS_PATS.KIT_WHITEBEARD,
-				"challenge_character_id": "op_whitebeard",
+				"boss_kit_id": BOSS_PATS.KIT_TITAN_QUAKE,
+				"challenge_character_id": "titan_colossus",
 				"max_hp": 225.0,
 				"max_stagger": 70.0,
 				"stagger_duration": 4.8,
@@ -400,9 +400,9 @@ static func _build_marineford_campaign() -> Dictionary:
 				"enrage_radius": 7.2,
 				"enrage_damage": 15.0,
 				"telegraphs": [
-					_make_fair_telegraph("wb_quake_punch_crack", "대지 진동 · 대기 균열 강타", "cone", 9.2, 1.48, 14.0, Color(0.76, 0.94, 1.0), 1, "self", 10.0, 3.0, 14.5, 0.34, 0.95, true),
-					_make_fair_telegraph("wb_naginata_quake_slam", "거신 창극 · 진동 분쇄", "circle", 6.0, 1.56, 15.0, Color(0.32, 0.74, 1.0), 1, "target", 10.0, 3.0, 15.5, 0.36, 1.00, true),
-					_make_fair_telegraph("wb_seaquake_tsunami_ring", "대격변 · 철벽 요새 대지진 링", "ring", 13.0, 1.90, 16.0, Color(0.32, 0.74, 1.0), 2, "self", 13.0, 3.0, 16.0, 0.34, 1.10, true),
+					_make_fair_telegraph("titan_quake_punch_crack", "대지 진동 · 대기 균열 강타", "cone", 9.2, 1.48, 14.0, Color(0.76, 0.94, 1.0), 1, "self", 10.0, 3.0, 14.5, 0.34, 0.95, true),
+					_make_fair_telegraph("titan_polearm_quake_slam", "거신 창극 · 진동 분쇄", "circle", 6.0, 1.56, 15.0, Color(0.32, 0.74, 1.0), 1, "target", 10.0, 3.0, 15.5, 0.36, 1.00, true),
+					_make_fair_telegraph("titan_seaquake_tsunami_ring", "대격변 · 철벽 요새 대지진 링", "ring", 13.0, 1.90, 16.0, Color(0.32, 0.74, 1.0), 2, "self", 13.0, 3.0, 16.0, 0.34, 1.10, true),
 				],
 			}
 		),
@@ -436,8 +436,8 @@ static func _build_ninja_war_campaign() -> Dictionary:
 			"SKY_ARENA",
 			85.0,
 			[
-				_make_enemy("회오리 기공 격투가", CSD.StyleId.BRAWLER, CSD.AccessoryId.RASENGAN_SCROLL, 52.0, "EASY", Vector3(5.2, 0.35, -3.0), 0.74, false, false, 1.0, false, "nr_naruto"),
-				_make_enemy("섬광 뇌전 자객", CSD.StyleId.SPY, CSD.AccessoryId.LIGHTNING_CLAW, 50.0, "EASY", Vector3(5.2, 0.35, 3.0), 0.74, false, false, 1.0, false, "nr_sasuke"),
+				_make_enemy("회오리 기공 격투가", CSD.StyleId.BRAWLER, CSD.AccessoryId.RASENGAN_SCROLL, 52.0, "EASY", Vector3(5.2, 0.35, -3.0), 0.74, false, false, 1.0, false, "vortex_brawler"),
+				_make_enemy("섬광 뇌전 자객", CSD.StyleId.SPY, CSD.AccessoryId.LIGHTNING_CLAW, 50.0, "EASY", Vector3(5.2, 0.35, 3.0), 0.74, false, false, 1.0, false, "volt_assassin"),
 			]
 		),
 		_make_stage(
@@ -448,8 +448,8 @@ static func _build_ninja_war_campaign() -> Dictionary:
 			"ROOFTOP_RING",
 			100.0,
 			[
-				_make_enemy("은밀 경비대 그림자 암살자", CSD.StyleId.SPY, CSD.AccessoryId.LOL_ZED, 66.0, "NORMAL", Vector3(5.4, 0.35, -3.2), 0.80, false, false, 1.0, false, "nr_anbu_shadow"),
-				_make_enemy("체술 달인 폭풍 무투가", CSD.StyleId.BRAWLER, CSD.AccessoryId.LOL_LEESIN, 68.0, "NORMAL", Vector3(5.4, 0.35, 3.2), 0.80, false, false, 1.0, false, "nr_taijutsu_master"),
+				_make_enemy("은밀 경비대 그림자 암살자", CSD.StyleId.SPY, CSD.AccessoryId.LOL_ZED, 66.0, "NORMAL", Vector3(5.4, 0.35, -3.2), 0.80, false, false, 1.0, false, "covert_shadow"),
+				_make_enemy("체술 달인 폭풍 무투가", CSD.StyleId.BRAWLER, CSD.AccessoryId.LOL_LEESIN, 68.0, "NORMAL", Vector3(5.4, 0.35, 3.2), 0.80, false, false, 1.0, false, "storm_monk"),
 			]
 		),
 		_make_stage(
@@ -460,8 +460,8 @@ static func _build_ninja_war_campaign() -> Dictionary:
 			"SKY_ARENA",
 			105.0,
 			[
-				_make_enemy("질풍의 심연 검성", CSD.StyleId.WIND_SAMURAI, CSD.AccessoryId.LOL_YASUO, 72.0, "NORMAL", Vector3(5.8, 0.35, -3.2), 0.82, false, false, 1.0, false, "nr_wind_shinobi"),
-				_make_enemy("광휘의 프리즘 마도사", CSD.StyleId.ESPER, CSD.AccessoryId.LOL_LUX, 66.0, "NORMAL", Vector3(5.8, 0.35, 3.2), 0.82, false, false, 1.0, false, "nr_light_kunoichi"),
+				_make_enemy("질풍의 심연 검성", CSD.StyleId.WIND_SAMURAI, CSD.AccessoryId.LOL_YASUO, 72.0, "NORMAL", Vector3(5.8, 0.35, -3.2), 0.82, false, false, 1.0, false, "gale_blade"),
+				_make_enemy("광휘의 프리즘 마도사", CSD.StyleId.ESPER, CSD.AccessoryId.LOL_LUX, 66.0, "NORMAL", Vector3(5.8, 0.35, 3.2), 0.82, false, false, 1.0, false, "prism_mage"),
 			]
 		),
 		_make_stage(
@@ -472,8 +472,8 @@ static func _build_ninja_war_campaign() -> Dictionary:
 			"SKY_ARENA",
 			120.0,
 			[
-				_make_enemy("[중보스] 폭풍 기공 투사", CSD.StyleId.BRAWLER, CSD.AccessoryId.RASENGAN_SCROLL, 108.0, "HARD", Vector3(5.8, 0.35, -2.8), 0.86, false, false, 1.25, true, "nr_sage_naruto"),
-				_make_enemy("각인 뇌전 자객", CSD.StyleId.SPY, CSD.AccessoryId.LIGHTNING_CLAW, 86.0, "HARD", Vector3(5.8, 0.35, 3.4), 0.84, false, false, 1.08, false, "nr_curse_sasuke"),
+				_make_enemy("[중보스] 폭풍 기공 투사", CSD.StyleId.BRAWLER, CSD.AccessoryId.RASENGAN_SCROLL, 108.0, "HARD", Vector3(5.8, 0.35, -2.8), 0.86, false, false, 1.25, true, "storm_qi_master"),
+				_make_enemy("각인 뇌전 자객", CSD.StyleId.SPY, CSD.AccessoryId.LIGHTNING_CLAW, 86.0, "HARD", Vector3(5.8, 0.35, 3.4), 0.84, false, false, 1.08, false, "sealed_volt_assassin"),
 			],
 			{},
 			true
@@ -486,8 +486,8 @@ static func _build_ninja_war_campaign() -> Dictionary:
 			"ROOFTOP_RING",
 			130.0,
 			[
-				_make_enemy("[중보스] 중력 심판관", CSD.StyleId.ESPER, CSD.AccessoryId.NARUTO_PAIN, 126.0, "HARD", Vector3(5.8, 0.35, -2.4), 0.88, false, false, 1.38, true, "nr_pain"),
-				_make_enemy("그림자 교단 호위병", CSD.StyleId.SPY, CSD.AccessoryId.LOL_ZED, 70.0, "HARD", Vector3(5.8, 0.35, 3.8), 0.82, false, false, 1.0, false, "nr_akatsuki_scout"),
+				_make_enemy("[중보스] 중력 심판관", CSD.StyleId.ESPER, CSD.AccessoryId.NARUTO_PAIN, 126.0, "HARD", Vector3(5.8, 0.35, -2.4), 0.88, false, false, 1.38, true, "gravity_arbiter"),
+				_make_enemy("그림자 교단 호위병", CSD.StyleId.SPY, CSD.AccessoryId.LOL_ZED, 70.0, "HARD", Vector3(5.8, 0.35, 3.8), 0.82, false, false, 1.0, false, "shadow_order_scout"),
 			],
 			{},
 			true
@@ -500,14 +500,14 @@ static func _build_ninja_war_campaign() -> Dictionary:
 			"SKY_ARENA",
 			150.0,
 			[
-				_make_enemy("[BOSS] 환영 대사제 · 거신 아바타", CSD.StyleId.ESPER, CSD.AccessoryId.NARUTO_ITACHI, 200.0, "BOSS", Vector3(5.4, 0.35, 0.0), 0.92, true, false, 2.38, true, "nr_itachi_susanoo"),
-				_make_enemy("[호위] 중력 심판관", CSD.StyleId.ESPER, CSD.AccessoryId.NARUTO_PAIN, 62.0, "HARD", Vector3(6.0, 0.35, -4.8), 0.78, false, true, 1.0, false, "nr_pain"),
+				_make_enemy("[BOSS] 환영 대사제 · 거신 아바타", CSD.StyleId.ESPER, CSD.AccessoryId.NARUTO_ITACHI, 200.0, "BOSS", Vector3(5.4, 0.35, 0.0), 0.92, true, false, 2.38, true, "phantom_colossus"),
+				_make_enemy("[호위] 중력 심판관", CSD.StyleId.ESPER, CSD.AccessoryId.NARUTO_PAIN, 62.0, "HARD", Vector3(6.0, 0.35, -4.8), 0.78, false, true, 1.0, false, "gravity_arbiter"),
 			],
 			{
-				"id": "boss_challenge_itachi",
+				"id": "boss_challenge_phantom_archon",
 				"name": "환영 대사제 · 완성체 거신 아바타",
-				"boss_kit_id": BOSS_PATS.KIT_SUSANOO_ITACHI,
-				"challenge_character_id": "nr_itachi_susanoo",
+				"boss_kit_id": BOSS_PATS.KIT_PHANTOM_ARCHON,
+				"challenge_character_id": "phantom_colossus",
 				"max_hp": 200.0,
 				"max_stagger": 64.0,
 				"stagger_duration": 4.6,

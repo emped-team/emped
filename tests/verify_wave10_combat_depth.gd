@@ -227,20 +227,32 @@ func _run_all() -> void:
 	await _step(30)
 
 	# Down OTG Hit grants STRONG_HIT_MP_GAIN (+3.0 MP)
+	# d7be20d strict OTG gate: only a victim in hit_state DOWNED_OTG_PICKUP (open _otg_window_timer)
+	# takes ONE down hit, and only from an otg_capable/hits_downed move. The old setup (force
+	# State.DOWNED + a plain weak attack) is refused by design, so knock down through
+	# _enter_downed_state and land the Heavy ground-pound C3 (otg_capable).
 	(enemy as EnemyAIFighter).set_brain_mode(EnemyAIFighter.BrainMode.DUMMY_IDLE)
 	enemy.try_guard(false)
+	var otg_prev_acc := player.accessory_id # restored after the OTG check so the later MP cases run unchanged
+	player.equip_body_morph(BodyMorphData.BODY_HEAVY, true)
 	player.reset_for_match(Vector3(-0.7, 0.05, 0.0), Vector3.RIGHT)
 	enemy.equip_accessory(CharacterStyleData.AccessoryId.FLAME_GAUNTLET)
 	enemy.reset_for_match(Vector3(0.7, 0.05, 0.0), Vector3.LEFT)
 	await _step(4)
-	enemy.state = FighterBase.State.DOWNED
-	enemy._hitstun_timer = 1.0
-	enemy._down_otg_used = false
-	enemy._down_hit_recovery = false
-	player.try_weak_attack()
-	var otg_hit := await _wait_for_hit(player)
+	enemy._last_attacker = player
+	enemy._enter_downed_state(false, enemy.global_position)
+	var otg_gate_open := enemy.hit_state == FighterBase.HitState.DOWNED_OTG_PICKUP and enemy._otg_window_timer > 0.0
+	player.mp = 0.0
+	player._combo_kind = "c"
+	player._combo_step = 2
+	player._combo_reset_timer = 0.85
+	player.try_weak_attack() # fires Heavy C3 ground pound directly
+	var otg_mv_ok := str(player._active_move.get("id", "")) == "c3" and bool(player._active_move.get("otg_capable", false))
+	var otg_hit := await _wait_for_hit(player, 60)
+	otg_hit = otg_hit and otg_gate_open and otg_mv_ok and enemy._down_otg_used
 	var mp_after_otg := player.mp
 	await _step(30)
+	player.equip_accessory(otg_prev_acc)
 
 	# Projectile hit grants 0.0 MP even with allow_mp_gain=true
 	player.mp = 25.0
@@ -273,7 +285,7 @@ func _run_all() -> void:
 	_assert(
 		weak_hit and is_equal_approx(mp_after_weak, 2.5) and strong_hit and is_equal_approx(mp_after_strong, 5.5) and gp_hit and is_equal_approx(mp_after_gp, 1.5) and otg_hit and is_equal_approx(mp_after_otg, 3.0) and proj_zero_mp,
 		"mp_basic_hit_only_25_30_15_otg30_proj0",
-		"w=%.2f s=%.2f gp=%.2f otg=%.2f" % [mp_after_weak, mp_after_strong - 2.5, mp_after_gp, mp_after_otg]
+		"w=%.2f s=%.2f gp=%.2f otg=%.2f(hit=%s)" % [mp_after_weak, mp_after_strong - 2.5, mp_after_gp, mp_after_otg, str(otg_hit)]
 	)
 	_assert(
 		zero_decay_ok and post_hit_mp_gain,
@@ -282,35 +294,68 @@ func _run_all() -> void:
 	)
 
 	# ==================================================================
-	# 4. Front 100-deg (+-50 deg, 3.2m) Micro Lock-On vs 55/65 deg Sidestep
+	# 4. Front 75-deg (+-37.5 deg, 3.2m) Aim-Assist Micro Lock-On vs 42/55/150/180 deg Sidestep/Rear
 	# ==================================================================
-	# Inside 100-deg (40 deg @ 2.5m) -> snaps cleanly
+	# Inside 75-deg (30 deg @ 2.5m) -> snaps cleanly
 	player.reset_for_match(Vector3(0.0, 0.05, 0.0), Vector3.RIGHT)
-	enemy.reset_for_match(Vector3(1.92, 0.05, 1.60), Vector3.LEFT) # ~2.5m, ~39.8 deg
+	enemy.reset_for_match(Vector3(2.165, 0.05, 1.25), Vector3.LEFT) # ~2.5m, ~30 deg (inside +-37.5 deg)
 	await _step(4)
 	player.try_weak_attack()
-	var to_40 := (enemy.global_position - player.global_position)
-	to_40.y = 0.0
-	var inside_100_ok := player.facing_dir.dot(to_40.normalized()) >= 0.96
+	var to_30 := (enemy.global_position - player.global_position)
+	to_30.y = 0.0
+	var inside_30_dot := player.facing_dir.dot(to_30.normalized())
+	var inside_75_ok := inside_30_dot >= 0.96
 
-	# Strictly outside 100-deg: 55 deg @ 2.2m -> MUST NOT snap!
+	# Just inside 75-deg (35 deg @ 2.4m) -> snaps cleanly
+	player.reset_for_match(Vector3(0.0, 0.05, 0.0), Vector3.RIGHT)
+	enemy.reset_for_match(Vector3(1.966, 0.05, 1.377), Vector3.LEFT) # ~2.4m, ~35 deg (inside +-37.5 deg)
+	await _step(4)
+	player.try_weak_attack()
+	var to_35 := (enemy.global_position - player.global_position)
+	to_35.y = 0.0
+	var inside_35_ok := player.facing_dir.dot(to_35.normalized()) >= 0.96
+
+	# Strictly outside 75-deg: 42 deg @ 2.4m -> MUST NOT snap!
+	player.reset_for_match(Vector3(0.0, 0.05, 0.0), Vector3.RIGHT)
+	enemy.reset_for_match(Vector3(1.784, 0.05, 1.606), Vector3.LEFT) # ~2.4m, ~42 deg (> 37.5 deg)
+	await _step(4)
+	player.try_weak_attack()
+	var outside_42_ok := player.facing_dir.x > 0.98 and absf(player.facing_dir.z) < 0.02
+
+	# 55 deg @ 2.2m -> MUST NOT snap!
 	player.reset_for_match(Vector3(0.0, 0.05, 0.0), Vector3.RIGHT)
 	enemy.reset_for_match(Vector3(1.26, 0.05, 1.80), Vector3.LEFT) # ~2.2m, ~55 deg
 	await _step(4)
 	player.try_weak_attack()
 	var outside_55_ok := player.facing_dir.x > 0.98 and absf(player.facing_dir.z) < 0.02
 
-	# 65 deg @ 2.26m -> MUST NOT snap!
+	# 150 deg rear-flank & 180 deg behind -> MUST NOT snap (no awkward 180 turn!)
 	player.reset_for_match(Vector3(0.0, 0.05, 0.0), Vector3.RIGHT)
-	enemy.reset_for_match(Vector3(0.95, 0.05, 2.05), Vector3.LEFT)
+	enemy.reset_for_match(Vector3(-1.90, 0.05, 1.10), Vector3.RIGHT) # ~2.2m, 150 deg
 	await _step(4)
 	player.try_weak_attack()
-	var outside_65_ok := player.facing_dir.x > 0.98 and absf(player.facing_dir.z) < 0.02
+	var outside_150_ok := player.facing_dir.x > 0.98 and absf(player.facing_dir.z) < 0.02
+
+	player.reset_for_match(Vector3(0.0, 0.05, 0.0), Vector3.RIGHT)
+	enemy.reset_for_match(Vector3(-1.80, 0.05, 0.0), Vector3.RIGHT) # 1.8m, 180 deg behind
+	await _step(4)
+	player.try_weak_attack()
+	var outside_180_ok := player.facing_dir.x > 0.98 and absf(player.facing_dir.z) < 0.02
+
+	# _find_enemy_in_direction (Z lock-on / body special lock) also enforces front 75-deg (+-37.5 deg)
+	player.reset_for_match(Vector3(0.0, 0.05, 0.0), Vector3.RIGHT)
+	enemy.reset_for_match(Vector3(2.165, 0.05, 1.25), Vector3.LEFT) # 30 deg
+	var dir_in30_ok := player._find_enemy_in_direction(Vector3.RIGHT, 5.0) == enemy
+	enemy.reset_for_match(Vector3(1.54, 0.05, 1.84), Vector3.LEFT) # ~50 deg (> 37.5 deg)
+	var dir_out50_ok := player._find_enemy_in_direction(Vector3.RIGHT, 5.0) == null
 
 	_assert(
-		inside_100_ok and outside_55_ok and outside_65_ok,
-		"front_100deg_micro_lock_strict_50deg_boundary",
-		"in40=%.3f out55=%s out65x=%.3f" % [player.facing_dir.dot(to_40.normalized()), str(outside_55_ok), player.facing_dir.x]
+		inside_75_ok and inside_35_ok and outside_42_ok and outside_55_ok and outside_150_ok and outside_180_ok and dir_in30_ok and dir_out50_ok,
+		"front_75deg_micro_lock_strict_37p5deg_boundary",
+		"in30=%.3f in35=%s out42=%s out55=%s out150=%s out180=%s dirIn30=%s dirOut50=%s" % [
+			inside_30_dot, str(inside_35_ok), str(outside_42_ok), str(outside_55_ok),
+			str(outside_150_ok), str(outside_180_ok), str(dir_in30_ok), str(dir_out50_ok)
+		]
 	)
 
 	# ==================================================================
