@@ -5,43 +5,16 @@
     <loc>https://emped-team.github.io/emped/learning/wiki/algorithms/algo01_big_o_and_data_structures</loc>
     <lastmod>2026-12-05T15:00:00.000Z</lastmod>
   </url><url>
-    <loc>https://emped-team.github.io/emped/learning/wiki/bioforge_rfc/rfc_001_studio_4plus1_architecture</loc>
+    <loc>https://emped-team.github.io/emped/learning/wiki/bio_ai/2025_swanson_virtual_lab</loc>
     <lastmod>2026-12-05T15:00:00.000Z</lastmod>
   </url><url>
-    <loc>https://emped-team.github.io/emped/learning/wiki/bioforge_rfc/rfc_002_herocraft_rule_hygiene_and_godot_aci</loc>
+    <loc>https://emped-team.github.io/emped/learning/wiki/bio_ai/2026_gottweis_ai_coscientist</loc>
     <lastmod>2026-12-05T15:00:00.000Z</lastmod>
   </url><url>
-    <loc>https://emped-team.github.io/emped/learning/wiki/bioforge_rfc/rfc_003_herocraft_verified_godot_skills</loc>
+    <loc>https://emped-team.github.io/emped/learning/wiki/bio_ai/2026_huang_biomni</loc>
     <lastmod>2026-12-05T15:00:00.000Z</lastmod>
   </url><url>
-    <loc>https://emped-team.github.io/emped/learning/wiki/bioforge_rfc/rfc_004_skill_1_godot_combat_xray</loc>
-    <lastmod>2026-12-05T15:00:00.000Z</lastmod>
-  </url><url>
-    <loc>https://emped-team.github.io/emped/learning/wiki/bioforge_rfc/rfc_005_skill_2_godot_vram_diet</loc>
-    <lastmod>2026-12-05T15:00:00.000Z</lastmod>
-  </url><url>
-    <loc>https://emped-team.github.io/emped/learning/wiki/bioforge_rfc/rfc_006_herocraft_free_vfx_motion_sfx_pilot</loc>
-    <lastmod>2026-12-05T15:00:00.000Z</lastmod>
-  </url><url>
-    <loc>https://emped-team.github.io/emped/learning/wiki/bioforge_rfc/rfc_007_skill_2_godot_move_showcase_ci</loc>
-    <lastmod>2026-12-05T15:00:00.000Z</lastmod>
-  </url><url>
-    <loc>https://emped-team.github.io/emped/learning/wiki/concepts/bioforge_signature_skills_showcase</loc>
-    <lastmod>2026-12-05T15:00:00.000Z</lastmod>
-  </url><url>
-    <loc>https://emped-team.github.io/emped/learning/wiki/concepts/critic_and_physical_verifiers</loc>
-    <lastmod>2026-12-05T15:00:00.000Z</lastmod>
-  </url><url>
-    <loc>https://emped-team.github.io/emped/learning/wiki/concepts/gamedev_skill_ecosystem_gap_analysis</loc>
-    <lastmod>2026-12-05T15:00:00.000Z</lastmod>
-  </url><url>
-    <loc>https://emped-team.github.io/emped/learning/wiki/concepts/harness_4_layers</loc>
-    <lastmod>2026-12-05T15:00:00.000Z</lastmod>
-  </url><url>
-    <loc>https://emped-team.github.io/emped/learning/wiki/concepts/herocraft_asset_sourcing_catalog</loc>
-    <lastmod>2026-12-05T15:00:00.000Z</lastmod>
-  </url><url>
-    <loc>https://emped-team.github.io/emped/learning/wiki/concepts/multi_agent_scaling_and_failure</loc>
+    <loc>https://emped-team.github.io/emped/learning/wiki/bio_ai/critic_and_physical_verifiers</loc>
     <lastmod>2026-12-05T15:00:00.000Z</lastmod>
   </url><url>
     <loc>https://emped-team.github.io/emped/learning/wiki/</loc>
@@ -95,9 +68,6 @@
     <loc>https://emped-team.github.io/emped/learning/wiki/papers/2025_snell_test_time_compute</loc>
     <lastmod>2026-12-05T15:00:00.000Z</lastmod>
   </url><url>
-    <loc>https://emped-team.github.io/emped/learning/wiki/papers/2025_swanson_virtual_lab</loc>
-    <lastmod>2026-12-05T15:00:00.000Z</lastmod>
-  </url><url>
     <loc>https://emped-team.github.io/emped/learning/wiki/papers/2025_xia_live_swe_agent</loc>
     <lastmod>2026-12-05T15:00:00.000Z</lastmod>
   </url><url>
@@ -105,12 +75,6 @@
     <lastmod>2026-12-05T15:00:00.000Z</lastmod>
   </url><url>
     <loc>https://emped-team.github.io/emped/learning/wiki/papers/2025_zhang_swebench_live</loc>
-    <lastmod>2026-12-05T15:00:00.000Z</lastmod>
-  </url><url>
-    <loc>https://emped-team.github.io/emped/learning/wiki/papers/2026_gottweis_ai_coscientist</loc>
-    <lastmod>2026-12-05T15:00:00.000Z</lastmod>
-  </url><url>
-    <loc>https://emped-team.github.io/emped/learning/wiki/papers/2026_huang_biomni</loc>
     <lastmod>2026-12-05T15:00:00.000Z</lastmod>
   </url><url>
     <loc>https://emped-team.github.io/emped/learning/wiki/papers/2026_kassis_scientific_agent_skills</loc>
@@ -147,5 +111,41 @@
     <lastmod>2026-12-05T15:00:00.000Z</lastmod>
   </url><url>
     <loc>https://emped-team.github.io/emped/learning/wiki/reviews/ch9_eval_observability_and_token_economics</loc>
+    <lastmod>2026-12-05T15:00:00.000Z</lastmod>
+  </url><url>
+    <loc>https://emped-team.github.io/emped/learning/wiki/reviews/harness_4_layers</loc>
+    <lastmod>2026-12-05T15:00:00.000Z</lastmod>
+  </url><url>
+    <loc>https://emped-team.github.io/emped/learning/wiki/reviews/multi_agent_scaling_and_failure</loc>
+    <lastmod>2026-12-05T15:00:00.000Z</lastmod>
+  </url><url>
+    <loc>https://emped-team.github.io/emped/learning/wiki/skills/bioforge_signature_skills_showcase</loc>
+    <lastmod>2026-12-05T15:00:00.000Z</lastmod>
+  </url><url>
+    <loc>https://emped-team.github.io/emped/learning/wiki/skills/gamedev_skill_ecosystem_gap_analysis</loc>
+    <lastmod>2026-12-05T15:00:00.000Z</lastmod>
+  </url><url>
+    <loc>https://emped-team.github.io/emped/learning/wiki/skills/rfc_002_herocraft_rule_hygiene_and_godot_aci</loc>
+    <lastmod>2026-12-05T15:00:00.000Z</lastmod>
+  </url><url>
+    <loc>https://emped-team.github.io/emped/learning/wiki/skills/rfc_004_skill_1_godot_combat_xray</loc>
+    <lastmod>2026-12-05T15:00:00.000Z</lastmod>
+  </url><url>
+    <loc>https://emped-team.github.io/emped/learning/wiki/skills/rfc_005_skill_2_godot_vram_diet</loc>
+    <lastmod>2026-12-05T15:00:00.000Z</lastmod>
+  </url><url>
+    <loc>https://emped-team.github.io/emped/learning/wiki/skills/rfc_007_skill_2_godot_move_showcase_ci</loc>
+    <lastmod>2026-12-05T15:00:00.000Z</lastmod>
+  </url><url>
+    <loc>https://emped-team.github.io/emped/learning/wiki/studio_ops/herocraft_asset_sourcing_catalog</loc>
+    <lastmod>2026-12-05T15:00:00.000Z</lastmod>
+  </url><url>
+    <loc>https://emped-team.github.io/emped/learning/wiki/studio_ops/rfc_001_studio_4plus1_architecture</loc>
+    <lastmod>2026-12-05T15:00:00.000Z</lastmod>
+  </url><url>
+    <loc>https://emped-team.github.io/emped/learning/wiki/studio_ops/rfc_003_herocraft_verified_godot_skills</loc>
+    <lastmod>2026-12-05T15:00:00.000Z</lastmod>
+  </url><url>
+    <loc>https://emped-team.github.io/emped/learning/wiki/studio_ops/rfc_006_herocraft_free_vfx_motion_sfx_pilot</loc>
     <lastmod>2026-12-05T15:00:00.000Z</lastmod>
   </url></urlset>

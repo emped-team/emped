@@ -1,21 +1,21 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-06T20:22:15+09:00",
+  "generated_at": "2026-12-06T21:14:42+09:00",
   "repo": "emped-team/emped",
   "repo_url": "https://github.com/emped-team/emped",
   "current_local_branch": "main",
-  "head_sha": "f094322",
+  "head_sha": "3fc249d",
   "branches": [
     {
       "name": "main",
       "ref": "origin/main",
       "role": "배포 기준 (Stable Main)",
       "owner_group": "main",
-      "sha": "f094322",
-      "full_sha": "f0943224b628350908ecdb0191cc0450936b3182",
-      "date": "2026-12-06T20:14:36+09:00",
+      "sha": "3fc249d",
+      "full_sha": "3fc249dcb39179a4248a62837f439958e81f232f",
+      "date": "2026-12-06T20:58:04+09:00",
       "author": "임정혁",
-      "subject": "docs(readme): purge legacy HeroCraft and third-party IP, launch BioForge x HeroCraft README",
+      "subject": "feat(tools,reels): standardize 0-token incremental shoot_studio.py workflow, 3-part quality gate & PatchNoteReel3Split auto-bridge",
       "ahead_of_main": 0,
       "behind_main": 0,
       "url": "https://github.com/emped-team/emped/tree/main"
@@ -31,7 +31,7 @@
       "author": "임정혁",
       "subject": "merge(v4): integrate origin/jungwon/cartoon-cel-specials-motion-v4 (13cc38a) with resume (aim 75, IP clean, QA 30/30)",
       "ahead_of_main": 0,
-      "behind_main": 23,
+      "behind_main": 25,
       "url": "https://github.com/emped-team/emped/tree/antigravity/2026-12-06-resume"
     },
     {
@@ -45,7 +45,7 @@
       "author": "임정혁",
       "subject": "Merge branch 'refs/heads/worktree-wf_c20192a1-08c-4' into claude/2026-12-04-takeover",
       "ahead_of_main": 0,
-      "behind_main": 41,
+      "behind_main": 43,
       "url": "https://github.com/emped-team/emped/tree/claude/2026-12-04-takeover"
     },
     {
@@ -59,7 +59,7 @@
       "author": "JVNGW0N",
       "subject": "feat(test): [TEST] 완전 백지 초기화 일체형 스트리노바 8캐릭터·멀티뷰 헤어 6종·의상 탭 테스트·매트 셰이더 + 날렵이/콤보/ZXC통합/8대 피격 개편",
       "ahead_of_main": 1,
-      "behind_main": 78,
+      "behind_main": 80,
       "url": "https://github.com/emped-team/emped/tree/jungwon/test-unified-strinova-rebuild"
     },
     {
@@ -73,7 +73,7 @@
       "author": "JVNGW0N",
       "subject": "feat(v7): 스트리노바/원신/ZZZ 여성 헤드 5종·가발 8종 재생성, 거리보정 아웃라인, 모션·콤보·필살기·본 추적 VFX 전면 개편",
       "ahead_of_main": 0,
-      "behind_main": 78,
+      "behind_main": 80,
       "url": "https://github.com/emped-team/emped/tree/jungwon/cartoon-cel-specials-motion-v4"
     },
     {
@@ -87,11 +87,25 @@
       "author": "JVNGW0N",
       "subject": "feat(tripo): 고폴리곤(14.7K~19.4K) 카툰 가발 10종 추가 (Tripo3D H3.5 8K, 안면 캐비티 정리·UV 심 웰딩 완료, 50/100 페어 캘리브레이션 동기화)",
       "ahead_of_main": 2,
-      "behind_main": 113,
+      "behind_main": 115,
       "url": "https://github.com/emped-team/emped/tree/jungwon/female-cartoon-v3"
     }
   ],
   "recent_commits": [
+    {
+      "sha": "3fc249d",
+      "date": "2026-12-06T20:58:04+09:00",
+      "author": "임정혁",
+      "subject": "feat(tools,reels): standardize 0-token incremental shoot_studio.py workflow, 3-part quality gate & PatchNoteReel3Split auto-bridge",
+      "url": "https://github.com/emped-team/emped/commit/3fc249d"
+    },
+    {
+      "sha": "f8c937f",
+      "date": "2026-12-06T20:44:34+09:00",
+      "author": "임정혁",
+      "subject": "feat(avatar-v3,review,reels,wiki): ship 72-clip v3 3-axis review studio, live sync, 3-split patchnote reel & Quartz 4 wiki",
+      "url": "https://github.com/emped-team/emped/commit/f8c937f"
+    },
     {
       "sha": "f094322",
       "date": "2026-12-06T20:14:36+09:00",
@@ -161,23 +175,19 @@
       "author": "임정혁",
       "subject": "feat(studio,combat,audio,reels): 5-tab portal, Combat X-Ray skill #1, 30 real CC0 SFX, 3s clips & Reels Pilot #1",
       "url": "https://github.com/emped-team/emped/commit/885585f"
-    },
-    {
-      "sha": "d13ec68",
-      "date": "2026-12-06T15:02:35+09:00",
-      "author": "임정혁",
-      "subject": "Merge branch 'antigravity/2026-12-06-web-visual-3tab' into main",
-      "url": "https://github.com/emped-team/emped/commit/d13ec68"
-    },
-    {
-      "sha": "af602f1",
-      "date": "2026-12-06T15:02:35+09:00",
-      "author": "임정혁",
-      "subject": "feat(web): 3-tab visual portal redesign, legacy media purge, 4 fresh v4 captures & WEB-UX-AUDITOR gate (9.4/10)",
-      "url": "https://github.com/emped-team/emped/commit/af602f1"
     }
   ],
   "releases": [
+    {
+      "tag_name": "v1.2.3-preview-20261206",
+      "name": "HeroCraft v1.2.3 Preview (2026-12-06)",
+      "published_at": "2026-12-06T11:47:06Z",
+      "html_url": "https://github.com/emped-team/emped/releases/tag/v1.2.3-preview-20261206",
+      "asset_name": "HeroCraft-win64.zip",
+      "asset_size_mb": 249.6,
+      "download_url": "https://github.com/emped-team/emped/releases/download/v1.2.3-preview-20261206/HeroCraft-win64.zip",
+      "is_latest": true
+    },
     {
       "tag_name": "v1.2.2-preview-20261206",
       "name": "HeroCraft v1.2.2 PC Native (HUD 리뉴얼 + CC0 타격음 30종 + 54종 소리ON 시사실)",
@@ -186,7 +196,7 @@
       "asset_name": "HeroCraft-win64.zip",
       "asset_size_mb": 207.5,
       "download_url": "https://github.com/emped-team/emped/releases/download/v1.2.2-preview-20261206/HeroCraft-win64.zip",
-      "is_latest": true
+      "is_latest": false
     },
     {
       "tag_name": "v1.2.1-preview-20261206",
@@ -216,16 +226,6 @@
       "asset_name": "HeroCraft-win64.zip",
       "asset_size_mb": 308.3,
       "download_url": "https://github.com/emped-team/emped/releases/download/v1.1-preview-20261206/HeroCraft-win64.zip",
-      "is_latest": false
-    },
-    {
-      "tag_name": "v1.0-preview-20261205",
-      "name": "HeroCraft 테스트판 (2026-12-05)",
-      "published_at": "2026-12-05T05:53:28Z",
-      "html_url": "https://github.com/emped-team/emped/releases/tag/v1.0-preview-20261205",
-      "asset_name": "HeroCraft-win64.zip",
-      "asset_size_mb": 308.3,
-      "download_url": "https://github.com/emped-team/emped/releases/download/v1.0-preview-20261205/HeroCraft-win64.zip",
       "is_latest": false
     }
   ]

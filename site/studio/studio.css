@@ -1196,10 +1196,17 @@ code {
    Tab 2: BioForge Tech & Own AI Skills 5-Card Showcase
    ========================================================================== */
 
+.section-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
 .tech-skills-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
 }
 
 .skill-card {
@@ -1261,6 +1268,26 @@ code {
   line-height: 1.54;
   color: var(--ink-dim);
   text-wrap: pretty;
+}
+
+.skill-card-link {
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cobalt);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-top: 1px dashed var(--border);
+  transition: color 140ms var(--ease-ui);
+}
+
+@media (hover: hover) {
+  .skill-card-link:hover {
+    color: var(--vermilion);
+  }
 }
 
 /* ==========================================================================
@@ -2604,10 +2631,6 @@ code {
 @media (max-width: 1080px) {
   .tech-skills-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .tech-skills-grid .skill-card:last-child {
-    grid-column: 1 / -1;
   }
 }
 

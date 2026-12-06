@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ko" dir="ltr"><head><title>Skill #2 · Move Showcase CI (증분 촬영·검문) · BioForge Intelligence</title><meta charset="utf-8"/><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&amp;family=Inter:ital,wght@0,400;0,600;1,400;1,600&amp;family=JetBrains Mono:wght@400;600&amp;display=swap"/><link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin="anonymous"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="og:site_name" content="BioForge Intelligence"/><meta property="og:title" content="Skill #2 · Move Showcase CI (증분 촬영·검문) · BioForge Intelligence"/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Skill #2 · Move Showcase CI (증분 촬영·검문) · BioForge Intelligence"/><meta name="twitter:description" content="RFC-007 · Skill #2 godot-move-showcase-ci — 선언형 3D 기술 매트릭스 증분 촬영 · 자동 불량 감지기 · 3축 웹 보드 시그니처 스킬 지도: 🏆 BioForge Intelligence 보유 스킬 쇼케이스 · Skill #1 RFC-004 godot-combat-xray ↔ 현재 제안서 Skill #2 godot-move-showcase-ci (RFC-007) · 패키지 초안 skills_r_and_d/godot-move-showcase-ci/SKILL.md (v0.1.0-draft) 💬 30초..."/><meta property="og:description" content="RFC-007 · Skill #2 godot-move-showcase-ci — 선언형 3D 기술 매트릭스 증분 촬영 · 자동 불량 감지기 · 3축 웹 보드 시그니처 스킬 지도: 🏆 BioForge Intelligence 보유 스킬 쇼케이스 · Skill #1 RFC-004 godot-combat-xray ↔ 현재 제안서 Skill #2 godot-move-showcase-ci (RFC-007) · 패키지 초안 skills_r_and_d/godot-move-showcase-ci/SKILL.md (v0.1.0-draft) 💬 30초..."/><meta property="og:image:alt" content="RFC-007 · Skill #2 godot-move-showcase-ci — 선언형 3D 기술 매트릭스 증분 촬영 · 자동 불량 감지기 · 3축 웹 보드 시그니처 스킬 지도: 🏆 BioForge Intelligence 보유 스킬 쇼케이스 · Skill #1 RFC-004 godot-combat-xray ↔ 현재 제안서 Skill #2 godot-move-showcase-ci (RFC-007) · 패키지 초안 skills_r_and_d/godot-move-showcase-ci/SKILL.md (v0.1.0-draft) 💬 30초..."/><meta property="og:image" content="https://emped-team.github.io/emped/learning/wiki/static/og-image.png"/><meta property="og:image:url" content="https://emped-team.github.io/emped/learning/wiki/static/og-image.png"/><meta name="twitter:image" content="https://emped-team.github.io/emped/learning/wiki/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="emped-team.github.io/emped/learning/wiki"/><meta property="og:url" content="https://emped-team.github.io/emped/learning/wiki/skills/rfc_007_skill_2_godot_move_showcase_ci"/><meta property="twitter:url" content="https://emped-team.github.io/emped/learning/wiki/skills/rfc_007_skill_2_godot_move_showcase_ci"/><link rel="icon" type="image/png" href="../static/icon.png"/><link rel="apple-touch-icon" href="../static/icon.png"/><link rel="stylesheet" as="style" crossorigin="anonymous" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"/><meta name="description" content="RFC-007 · Skill #2 godot-move-showcase-ci — 선언형 3D 기술 매트릭스 증분 촬영 · 자동 불량 감지기 · 3축 웹 보드 시그니처 스킬 지도: 🏆 BioForge Intelligence 보유 스킬 쇼케이스 · Skill #1 RFC-004 godot-combat-xray ↔ 현재 제안서 Skill #2 godot-move-showcase-ci (RFC-007) · 패키지 초안 skills_r_and_d/godot-move-showcase-ci/SKILL.md (v0.1.0-draft) 💬 30초..."/><meta name="generator" content="Quartz"/><link href="../index.css" rel="stylesheet" type="text/css" data-persist="true"/><style>.expand-button {
+  position: absolute;
+  display: flex;
+  float: right;
+  padding: 0.4rem;
+  margin: 0.3rem;
+  right: 0;
+  color: var(--gray);
+  border-color: var(--dark);
+  background-color: var(--light);
+  border: 1px solid;
+  border-radius: 5px;
+  opacity: 0;
+  transition: 0.2s;
+}
+.expand-button > svg {
+  fill: var(--light);
+  filter: contrast(0.3);
+}
+.expand-button:hover {
+  cursor: pointer;
+  border-color: var(--secondary);
+}
+.expand-button:focus {
+  outline: 0;
+}
+
+pre:hover > .expand-button {
+  opacity: 1;
+  transition: 0.2s;
+}
+
+#mermaid-container {
+  position: fixed;
+  contain: layout;
+  z-index: 999;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: none;
+  backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.5);
+}
+#mermaid-container.active {
+  display: inline-block;
+}
+#mermaid-container > #mermaid-space {
+  border: 1px solid var(--lightgray);
+  background-color: var(--light);
+  border-radius: 5px;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  height: 80vh;
+  width: 80vw;
+  overflow: hidden;
+}
+#mermaid-container > #mermaid-space > .mermaid-content {
+  position: relative;
+  transform-origin: 0 0;
+  transition: transform 0.1s ease;
+  overflow: visible;
+  min-height: 200px;
+  min-width: 200px;
+}
+#mermaid-container > #mermaid-space > .mermaid-content pre {
+  margin: 0;
+  border: none;
+}
+#mermaid-container > #mermaid-space > .mermaid-content svg {
+  max-width: none;
+  height: auto;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  background: var(--light);
+  border: 1px solid var(--lightgray);
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  z-index: 2;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--lightgray);
+  background: var(--light);
+  color: var(--dark);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  font-family: var(--bodyFont);
+  transition: all 0.2s ease;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:hover {
+  background: var(--lightgray);
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:active {
+  transform: translateY(1px);
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:nth-child(2) {
+  width: auto;
+  padding: 0 12px;
+  font-size: 14px;
+}
+/*# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VSb290IjoiQzpcXGRldlxcYmlvZm9yZ2Vfd2lraVxccXVhcnR6XFxxdWFydHpcXGNvbXBvbmVudHNcXHN0eWxlcyIsInNvdXJjZXMiOlsibWVybWFpZC5pbmxpbmUuc2NzcyJdLCJuYW1lcyI6W10sIm1hcHBpbmdzIjoiQUFBQTtFQUNFO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7RUFDQTs7QUFHRjtFQUNFO0VBQ0E7O0FBR0Y7RUFDRTs7O0FBS0Y7RUFDRTtFQUNBOzs7QUFJSjtFQUNFO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7O0FBRUE7RUFDRTs7QUFHRjtFQUNFO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7RUFDQTs7QUFHRjtFQUNFO0VBQ0E7O0FBSUo7RUFDRTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTs7QUFFQTtFQUNFOztBQUdGO0VBQ0U7O0FBSUY7RUFDRTtFQUNBO0VBQ0EiLCJzb3VyY2VzQ29udGVudCI6WyIuZXhwYW5kLWJ1dHRvbiB7XG4gIHBvc2l0aW9uOiBhYnNvbHV0ZTtcbiAgZGlzcGxheTogZmxleDtcbiAgZmxvYXQ6IHJpZ2h0O1xuICBwYWRkaW5nOiAwLjRyZW07XG4gIG1hcmdpbjogMC4zcmVtO1xuICByaWdodDogMDsgLy8gTk9URTogcmlnaHQgd2lsbCBiZSBzZXQgaW4gbWVybWFpZC5pbmxpbmUudHNcbiAgY29sb3I6IHZhcigtLWdyYXkpO1xuICBib3JkZXItY29sb3I6IHZhcigtLWRhcmspO1xuICBiYWNrZ3JvdW5kLWNvbG9yOiB2YXIoLS1saWdodCk7XG4gIGJvcmRlcjogMXB4IHNvbGlkO1xuICBib3JkZXItcmFkaXVzOiA1cHg7XG4gIG9wYWNpdHk6IDA7XG4gIHRyYW5zaXRpb246IDAuMnM7XG5cbiAgJiA+IHN2ZyB7XG4gICAgZmlsbDogdmFyKC0tbGlnaHQpO1xuICAgIGZpbHRlcjogY29udHJhc3QoMC4zKTtcbiAgfVxuXG4gICY6aG92ZXIge1xuICAgIGN1cnNvcjogcG9pbnRlcjtcbiAgICBib3JkZXItY29sb3I6IHZhcigtLXNlY29uZGFyeSk7XG4gIH1cblxuICAmOmZvY3VzIHtcbiAgICBvdXRsaW5lOiAwO1xuICB9XG59XG5cbnByZSB7XG4gICY6aG92ZXIgPiAuZXhwYW5kLWJ1dHRvbiB7XG4gICAgb3BhY2l0eTogMTtcbiAgICB0cmFuc2l0aW9uOiAwLjJzO1xuICB9XG59XG5cbiNtZXJtYWlkLWNvbnRhaW5lciB7XG4gIHBvc2l0aW9uOiBmaXhlZDtcbiAgY29udGFpbjogbGF5b3V0O1xuICB6LWluZGV4OiA5OTk7XG4gIGxlZnQ6IDA7XG4gIHRvcDogMDtcbiAgd2lkdGg6IDEwMHZ3O1xuICBoZWlnaHQ6IDEwMHZoO1xuICBvdmVyZmxvdzogaGlkZGVuO1xuICBkaXNwbGF5OiBub25lO1xuICBiYWNrZHJvcC1maWx0ZXI6IGJsdXIoNHB4KTtcbiAgYmFja2dyb3VuZDogcmdiYSgwLCAwLCAwLCAwLjUpO1xuXG4gICYuYWN0aXZlIHtcbiAgICBkaXNwbGF5OiBpbmxpbmUtYmxvY2s7XG4gIH1cblxuICAmID4gI21lcm1haWQtc3BhY2Uge1xuICAgIGJvcmRlcjogMXB4IHNvbGlkIHZhcigtLWxpZ2h0Z3JheSk7XG4gICAgYmFja2dyb3VuZC1jb2xvcjogdmFyKC0tbGlnaHQpO1xuICAgIGJvcmRlci1yYWRpdXM6IDVweDtcbiAgICBwb3NpdGlvbjogZml4ZWQ7XG4gICAgdG9wOiA1MCU7XG4gICAgbGVmdDogNTAlO1xuICAgIHRyYW5zZm9ybTogdHJhbnNsYXRlKC01MCUsIC01MCUpO1xuICAgIGhlaWdodDogODB2aDtcbiAgICB3aWR0aDogODB2dztcbiAgICBvdmVyZmxvdzogaGlkZGVuO1xuXG4gICAgJiA+IC5tZXJtYWlkLWNvbnRlbnQge1xuICAgICAgcG9zaXRpb246IHJlbGF0aXZlO1xuICAgICAgdHJhbnNmb3JtLW9yaWdpbjogMCAwO1xuICAgICAgdHJhbnNpdGlvbjogdHJhbnNmb3JtIDAuMXMgZWFzZTtcbiAgICAgIG92ZXJmbG93OiB2aXNpYmxlO1xuICAgICAgbWluLWhlaWdodDogMjAwcHg7XG4gICAgICBtaW4td2lkdGg6IDIwMHB4O1xuXG4gICAgICBwcmUge1xuICAgICAgICBtYXJnaW46IDA7XG4gICAgICAgIGJvcmRlcjogbm9uZTtcbiAgICAgIH1cblxuICAgICAgc3ZnIHtcbiAgICAgICAgbWF4LXdpZHRoOiBub25lO1xuICAgICAgICBoZWlnaHQ6IGF1dG87XG4gICAgICB9XG4gICAgfVxuXG4gICAgJiA+IC5tZXJtYWlkLWNvbnRyb2xzIHtcbiAgICAgIHBvc2l0aW9uOiBhYnNvbHV0ZTtcbiAgICAgIGJvdHRvbTogMjBweDtcbiAgICAgIHJpZ2h0OiAyMHB4O1xuICAgICAgZGlzcGxheTogZmxleDtcbiAgICAgIGdhcDogOHB4O1xuICAgICAgcGFkZGluZzogOHB4O1xuICAgICAgYmFja2dyb3VuZDogdmFyKC0tbGlnaHQpO1xuICAgICAgYm9yZGVyOiAxcHggc29saWQgdmFyKC0tbGlnaHRncmF5KTtcbiAgICAgIGJvcmRlci1yYWRpdXM6IDZweDtcbiAgICAgIGJveC1zaGFkb3c6IDAgMnB4IDRweCByZ2JhKDAsIDAsIDAsIDAuMSk7XG4gICAgICB6LWluZGV4OiAyO1xuXG4gICAgICAubWVybWFpZC1jb250cm9sLWJ1dHRvbiB7XG4gICAgICAgIGRpc3BsYXk6IGZsZXg7XG4gICAgICAgIGFsaWduLWl0ZW1zOiBjZW50ZXI7XG4gICAgICAgIGp1c3RpZnktY29udGVudDogY2VudGVyO1xuICAgICAgICB3aWR0aDogMzJweDtcbiAgICAgICAgaGVpZ2h0OiAzMnB4O1xuICAgICAgICBwYWRkaW5nOiAwO1xuICAgICAgICBib3JkZXI6IDFweCBzb2xpZCB2YXIoLS1saWdodGdyYXkpO1xuICAgICAgICBiYWNrZ3JvdW5kOiB2YXIoLS1saWdodCk7XG4gICAgICAgIGNvbG9yOiB2YXIoLS1kYXJrKTtcbiAgICAgICAgYm9yZGVyLXJhZGl1czogNHB4O1xuICAgICAgICBjdXJzb3I6IHBvaW50ZXI7XG4gICAgICAgIGZvbnQtc2l6ZTogMTZweDtcbiAgICAgICAgZm9udC1mYW1pbHk6IHZhcigtLWJvZHlGb250KTtcbiAgICAgICAgdHJhbnNpdGlvbjogYWxsIDAuMnMgZWFzZTtcblxuICAgICAgICAmOmhvdmVyIHtcbiAgICAgICAgICBiYWNrZ3JvdW5kOiB2YXIoLS1saWdodGdyYXkpO1xuICAgICAgICB9XG5cbiAgICAgICAgJjphY3RpdmUge1xuICAgICAgICAgIHRyYW5zZm9ybTogdHJhbnNsYXRlWSgxcHgpO1xuICAgICAgICB9XG5cbiAgICAgICAgLy8gU3R5bGUgdGhlIHJlc2V0IGJ1dHRvbiBkaWZmZXJlbnRseVxuICAgICAgICAmOm50aC1jaGlsZCgyKSB7XG4gICAgICAgICAgd2lkdGg6IGF1dG87XG4gICAgICAgICAgcGFkZGluZzogMCAxMnB4O1xuICAgICAgICAgIGZvbnQtc2l6ZTogMTRweDtcbiAgICAgICAgfVxuICAgICAgfVxuICAgIH1cbiAgfVxufVxuIl19 */</style><link href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../prescript.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../static/contentIndex.json").then(data => data.json())</script></head><body data-slug="skills/rfc_007_skill_2_godot_move_showcase_ci"><div id="quartz-root" class="page"><div id="quartz-body"><div class="left sidebar"><div class="page-title-wrap"><h2 class="page-title"><a href=".." class="page-title-link"><img class="page-logo" src="../static/icon.png" alt="BioForge logo" width="26" height="26"/><span>BioForge Intelligence</span></a></h2><p class="page-subtitle">BioForge 산하 독립 지식·AI 연구소</p><p class="page-founders">공동창업자 임정혁 · 우정원</p><a class="studio-return-pill" href="https://emped-team.github.io/emped/studio/review/" target="_blank" rel="noopener">🎬 Live Studio 시사·관제실 ↗</a></div><div class="spacer mobile-only"></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 1rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search"><button class="search-button"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>검색</p></button><div class="search-container"><div class="search-space"><input autocomplete="off" class="search-bar" name="search" type="text" aria-label="검색어를 입력하세요" placeholder="검색어를 입력하세요"/><div class="search-layout" data-preview="true"></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="다크 모드"><title>다크 모드</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="라이트 모드"><title>라이트 모드</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="리더 모드"><title>리더 모드</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="collapse" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sortFn&quot;:&quot;(a,b)=>{let folderOrder={skills:1,studio_ops:2,reviews:3,algorithms:4,bio_ai:5,papers:6},itemOrder={bioforge_signature_skills_showcase:1,rfc_004_skill_1_godot_combat_xray:2,rfc_007_skill_2_godot_move_showcase_ci:3,rfc_005_skill_2_godot_vram_diet:4,rfc_002_herocraft_rule_hygiene_and_godot_aci:5,gamedev_skill_ecosystem_gap_analysis:6,rfc_003_herocraft_verified_godot_skills:11,herocraft_asset_sourcing_catalog:12,rfc_006_herocraft_free_vfx_motion_sfx_pilot:13,rfc_001_studio_4plus1_architecture:14,ch0_ai_agent_empirical_review:20,ch1_context_window_physics:21,ch2_prompt_to_context_engineering:22,ch3_agent_loops_and_tool_interfaces:23,ch4_modern_harness_4_layers:24,ch5_memory_persistence_and_llm_wiki:25,ch6_workflows_vs_autonomous_agents:26,ch7_multi_agent_topology_and_modularity:27,ch8_critics_debate_and_physical_verifiers:28,ch9_eval_observability_and_token_economics:29,ch10_2026_frontier_living_chapter:30,harness_4_layers:31,multi_agent_scaling_and_failure:32,algo00_practical_cs_roadmap:40,algo01_big_o_and_data_structures:41,critic_and_physical_verifiers:50,\&quot;2025_swanson_virtual_lab\&quot;:51,\&quot;2026_gottweis_ai_coscientist\&quot;:52,\&quot;2026_huang_biomni\&quot;:53,\&quot;2024_liu_lost_in_the_middle\&quot;:61,\&quot;2025_modarressi_nolima\&quot;:62,\&quot;2022_wei_chain_of_thought\&quot;:63,\&quot;2024_zheng_personas_system_prompts\&quot;:64,\&quot;2024_tam_speak_freely_format_restrictions\&quot;:65,\&quot;2023_yao_react\&quot;:66,\&quot;2024_yang_swe_agent_aci\&quot;:67,\&quot;2024_wang_codeact\&quot;:68,\&quot;2026_kassis_scientific_agent_skills\&quot;:69,\&quot;2025_gan_rag_mcp_prompt_bloat\&quot;:70,\&quot;2025_xu_amem_agentic_memory\&quot;:71,\&quot;2025_chhikara_mem0_scalable_memory\&quot;:72,\&quot;2024_xia_agentless\&quot;:73,\&quot;2025_xia_live_swe_agent\&quot;:74,\&quot;2025_cemri_mast_multi_agent_failure\&quot;:75,\&quot;2025_kim_scaling_agent_systems\&quot;:76,\&quot;2025_cui_free_mad\&quot;:77,\&quot;2025_zhang_swebench_live\&quot;:78,\&quot;2025_snell_test_time_compute\&quot;:79,\&quot;2025_guo_deepseek_r1\&quot;:80};if(a.isFolder&amp;&amp;b.isFolder){let oa=folderOrder[a.slugSegment]??99,ob=folderOrder[b.slugSegment]??99;return oa!==ob?oa-ob:a.displayName.localeCompare(b.displayName,\&quot;ko\&quot;,{numeric:!0,sensitivity:\&quot;base\&quot;})}if(!a.isFolder&amp;&amp;!b.isFolder){let ia=itemOrder[a.slugSegment]??999,ib=itemOrder[b.slugSegment]??999;return ia!==ib?ia-ib:a.displayName.localeCompare(b.displayName,\&quot;ko\&quot;,{numeric:!0,sensitivity:\&quot;base\&quot;})}return a.isFolder?-1:1}&quot;,&quot;filterFn&quot;:&quot;node=>node.slugSegment!==\&quot;tags\&quot;&amp;&amp;node.slugSegment!==\&quot;assets\&quot;&quot;,&quot;mapFn&quot;:&quot;node=>{if(node.isFolder){let folderNames={skills:\&quot;\\u{1F3C6} \\uC790\\uCCB4 \\uAC1C\\uBC1C AI \\uC2A4\\uD0AC\&quot;,studio_ops:\&quot;\\u{1F3AE} \\uC624\\uD508 \\uC2A4\\uD0AC \\xB7 \\uC5D0\\uC14B \\xB7 \\uC2A4\\uD29C\\uB514\\uC624\&quot;,reviews:\&quot;\\u{1F4D8} AI \\uC5D0\\uC774\\uC804\\uD2B8 \\uAD50\\uACFC\\uC11C\&quot;,algorithms:\&quot;\\u{1F9EE} \\uC2E4\\uC804 CS \\xB7 \\uC54C\\uACE0\\uB9AC\\uC998\&quot;,bio_ai:\&quot;\\u{1F9EC} \\uBC14\\uC774\\uC624 \\xD7 AI \\uC5F0\\uAD6C\&quot;,papers:\&quot;\\u{1F4C4} AI \\uD575\\uC2EC \\uB17C\\uBB38 (20\\uD3B8)\&quot;};folderNames[node.slugSegment]&amp;&amp;(node.displayName=folderNames[node.slugSegment])}}&quot;}"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-52"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>지식 탐색기</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-52" class="explorer-content" aria-expanded="false" role="group"><ul class="explorer-ul overflow" id="list-0"><li class="overflow-end"></li></ul></div><template id="template-file"><li><a href="#"></a></li></template><template id="template-folder"><li><div class="folder-container"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="folder-icon"><polyline points="6 9 12 15 18 9"></polyline></svg><div><button class="folder-button"><span class="folder-title"></span></button></div></div><div class="folder-outer"><ul class="content"></ul></div></li></template></div></div><div class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs"><div class="breadcrumb-element"><a href="../">BioForge Intelligence</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../skills/">skills</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>Skill #2 · Move Showcase CI (증분 촬영·검문)</a></div></nav><h1 class="article-title">Skill #2 · Move Showcase CI (증분 촬영·검문)</h1><p show-comma="true" class="content-meta"><time datetime="2026-12-05T15:00:00.000Z">2026년 12월 06일</time><span>22 min read</span></p></div></div><article class="popover-hint"><h1 id="rfc-007--skill-2-godot-move-showcase-ci--선언형-3d-기술-매트릭스-증분-촬영--자동-불량-감지기--3축-웹-보드">RFC-007 · Skill #2 <code>godot-move-showcase-ci</code> — 선언형 3D 기술 매트릭스 증분 촬영 · 자동 불량 감지기 · 3축 웹 보드<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#rfc-007--skill-2-godot-move-showcase-ci--선언형-3d-기술-매트릭스-증분-촬영--자동-불량-감지기--3축-웹-보드" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1>
+<blockquote>
+<p><strong>시그니처 스킬 지도:</strong> <a href="../bioforge_signature_skills_showcase" class="internal alias" data-slug="bioforge_signature_skills_showcase">🏆 BioForge Intelligence 보유 스킬 쇼케이스</a> · Skill #1 <a href="../rfc_004_skill_1_godot_combat_xray" class="internal alias" data-slug="rfc_004_skill_1_godot_combat_xray">RFC-004 godot-combat-xray</a> ↔ <strong>현재 제안서 Skill #2 <code>godot-move-showcase-ci</code> (<code>RFC-007</code>)</strong> · 패키지 초안 <code>skills_r_and_d/godot-move-showcase-ci/SKILL.md</code> (<code>v0.1.0-draft</code>)</p>
+</blockquote>
+<blockquote class="callout abstract" data-callout="abstract">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>💬 30초 핵심 요약 </p></div>
+                  
+                </div>
+<div class="callout-content">
+<p>3D 액션 게임에서 동작·화려한 타격 효과(<code>VFX</code>)·효과음(<code>SFX</code>)을 하나 고칠 때마다 기술 영상 72개를 처음부터 다시 찍으면 시간이 폭증하고, 소리 빠진 영상이나 형광 화면 깨짐이 몰래 섞여 들어갑니다. <strong><code>godot-move-showcase-ci</code></strong> 는 촬영 목록표 한 장만으로 <strong>소리만 바뀌면 3D 화면을 다시 그리지 않고 5초 만에 소리만 새로 입히고, 바뀐 기술만 골라 찍으며, 무음·화면 깨짐·무기 누락을 AI 요금 0원으로 자동 차단해 웹 시사 보드까지 뽑아 주는 BioForge Intelligence의 2호 시그니처 오픈소스 스킬</strong>입니다!</p>
+</div>
+</blockquote>
+<hr/>
+<h2 id="1-핵심-약어--어원-사전-abbreviation--왜-이렇게-부를까">1. 핵심 약어 · 어원 사전 (<code>Abbreviation</code> &amp; “왜 이렇게 부를까?“)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#1-핵심-약어--어원-사전-abbreviation--왜-이렇게-부를까" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th style="text-align:left;">용어 (약어)</th><th style="text-align:left;">영어 원문 (Full Name)</th><th style="text-align:left;">💡 왜 이렇게 부를까? (어원 · 직역)</th><th style="text-align:left;">실전 핵심 뜻 &amp; 주의점</th></tr></thead><tbody><tr><td style="text-align:left;">✨ <strong><code>VFX</code> &amp; <code>SFX</code></strong></td><td style="text-align:left;"><strong>Visual Effects</strong> (시각 효과) · <strong>Sound Effects</strong> (효과음)</td><td style="text-align:left;">게임에서 타격 불꽃·검기처럼 <strong>눈에 보이는 효과</strong>(<code>Visual</code>)가 <code>VFX</code>, 타격음·바람소리처럼 <strong>귀에 들리는 효과</strong>(<code>Sound</code>)가 <code>SFX</code>입니다.</td><td style="text-align:left;">동작(모션)·<code>VFX</code>·<code>SFX</code> 3가지가 딱 맞아떨어져야 액션 게임 손맛이 완성됩니다.</td></tr><tr><td style="text-align:left;">🏭 <strong><code>CI</code></strong></td><td style="text-align:left;"><strong>Continuous Integration</strong> (지속적 통합)</td><td style="text-align:left;">개발자가 코드·모션·효과음을 바꿀 때마다 <strong>자동으로 촬영·검사해 본선에 합치는(통합하는) 상시 검문소</strong>라서 붙은 이름입니다.</td><td style="text-align:left;">72개 영상을 사람 눈으로 돌려 보는 수작업을 AI 요금 <code>0원</code> 자동 파이프라인으로 바꿉니다.</td></tr><tr><td style="text-align:left;">📋 <strong><code>Declarative Spec</code></strong></td><td style="text-align:left;"><strong>Declarative Specification</strong> (선언형 명세서)</td><td style="text-align:left;">라틴어 <em>declarare</em>(명확히 밝히다)가 어원입니다. 매번 촬영 코드를 고치며 <em>“어떻게 찍어라”</em> 명령하는 대신, <em>“무엇을 찍을지”</em> 목록표(<code>move_matrix_spec.json</code>)만 적어 두면 엔진이 알아서 찍는 방식입니다.</td><td style="text-align:left;">새 무기·기술이 늘어나도 코드를 안 건드리고 목록표에 1항목만 넣으면 끝납니다!</td></tr><tr><td style="text-align:left;">🧬 <strong><code>Incremental</code> &amp; <code>SHA-256</code></strong></td><td style="text-align:left;"><strong>Incremental Build</strong> (증분 빌드) · <strong>Secure Hash Algorithm 256-bit</strong></td><td style="text-align:left;">파일 내용에서 <strong>0과 1이 256개 이어진 고유 지문</strong>(글자 하나만 달라도 완전히 바뀜)을 뽑아, 어제와 지문이 다르면 바뀐(증가·변경된, <em>Incremental</em>) 기술만 골라 다시 찍는 원리입니다!</td><td style="text-align:left;">72개 중 2개만 고쳤을 때 전체 재촬영 대신 바뀐 2개만 약 10초 만에 끝냅니다.</td></tr><tr><td style="text-align:left;">🔊 <strong><code>PCM</code> &amp; <code>Soft Limiter</code></strong></td><td style="text-align:left;"><strong>Pulse-Code Modulation</strong> (디지털 소리 파형) · 소프트 리미터 (<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mop">tanh</span></span></span></span>)</td><td style="text-align:left;">소리를 초당 48,000번 숫자로 쪼갠 원시 파형이 <code>PCM</code>입니다. 타격음이 겹쳐 찢어지지 않게 <code>tanh</code>(쌍곡탄젠트, S자 곡선 함수) <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.89</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">tanh</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mord">/0.89</span><span class="mclose">)</span></span></span></span>로 부드럽게 눌러 주는 장치가 소프트 리미터입니다!</td><td style="text-align:left;">변환(<code>인코딩</code>) 후 최대 소리 꼭짓점(<code>PCM 피크</code>)이 <code>0.15</code> 미만이면 무음 불량으로 즉시 <code>FAIL</code> 처리합니다. <strong>🚨 주의:</strong> 오디오 트랙이 있어도 파형이 0이면 무음이라 피크 측정 필수!</td></tr><tr><td style="text-align:left;">🎬 <strong><code>H.264</code> / <code>CRF</code> / <code>+faststart</code></strong></td><td style="text-align:left;"><strong>ITU-T H.264 (AVC)</strong> · <strong>Constant Rate Factor</strong> · 웹 즉시 재생</td><td style="text-align:left;">국제전기통신연합(<code>ITU-T</code>) 영상 표준 <strong>H시리즈 264번째 규격</strong>이라 <code>H.264</code>라 부릅니다. <code>CRF</code>는 화질 기준 압축 눈금, <code>+faststart</code>는 파일 맨 앞 안내 정보(헤더)를 앞으로 옮겨 끝까지 내려받지 않고도 브라우저에서 즉시 스트리밍 재생하게 해 줍니다.</td><td style="text-align:left;">모든 클립을 <code>3.0 MB</code> 미만으로 자동 압축해 웹 시사 보드가 부드럽게 열립니다.</td></tr><tr><td style="text-align:left;">🚨 <strong><code>Forbidden-Pixel Gate</code></strong></td><td style="text-align:left;"><strong>Forbidden Pixel Gate</strong> (금지 화소 검문소)</td><td style="text-align:left;"><code>RGB</code>는 빛의 삼원색(<strong>R</strong>ed 빨강 · <strong>G</strong>reen 초록 · <strong>B</strong>lue 파랑, 각 <code>0~255</code>)입니다. 3D 표면 무늬(텍스처)나 빛 계산식(셰이더)이 깨지면 빨강·파랑은 높고 초록만 낮은 <strong>형광 분홍</strong>(마젠타 <code>R > 210, G &lt; 70, B > 180</code>)이 번집니다!</td><td style="text-align:left;">타격 순간 화면에서 이 금지 색 비율이 치솟으면 자동으로 출고를 막는 시각 검문소입니다.</td></tr></tbody></table></div>
+<hr/>
+<h2 id="2-4대-핵심-아키텍처--초고속-증분-파이프라인">2. 4대 핵심 아키텍처 &amp; 초고속 증분 파이프라인<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#2-4대-핵심-아키텍처--초고속-증분-파이프라인" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>HeroCraft 원천 코드(<code>record_move_matrix_clips.py</code> <code>937</code>줄 · <code>capture_move_matrix_batch.gd</code> <code>1,706</code>줄)의 <strong>[현재 구현 완료]</strong> 기반과 내부 증분 촬영 설계 기준(<code>2000_P1</code>)의 <strong>[증분 설계 목표(미구현)]</strong> 를 결합해, 어떤 Godot 4 3D 게임에도 이식되는 4단계 결정론 파이프라인으로 일반화했습니다.</p>
+<pre><button class="expand-button" aria-label="Expand mermaid diagram" data-view-component="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M3.72 3.72a.75.75 0 011.06 1.06L2.56 7h10.88l-2.22-2.22a.75.75 0 011.06-1.06l3.5 3.5a.75.75 0 010 1.06l-3.5 3.5a.75.75 0 11-1.06-1.06l2.22-2.22H2.56l2.22 2.22a.75.75 0 11-1.06 1.06l-3.5-3.5a.75.75 0 010-1.06l3.5-3.5z"></path></svg></button><code class="mermaid" data-clipboard="&quot;flowchart TD\r\n    SPEC[\&quot;① 선언형 스펙 · SHA-256 해시 판별&lt;br/>move_matrix_spec.json\&quot;]\r\n    SPEC -->|\&quot;--changed · --filter\&quot;| GODOT[\&quot;②A 변경분만 Godot 촬영 (~10초)\&quot;]\r\n    SPEC -->|\&quot;--audio-only (0s GPU)\&quot;| MIX[\&quot;②B 48kHz 병렬 재믹싱 (~5초)\&quot;]\r\n    GODOT --> MIX\r\n    MIX --> GATE[\&quot;③ 0토큰 3중 불량 감지기&lt;br/>무음(PCM &lt; 0.15) · 마젠타 · 무기 누락\&quot;]\r\n    GATE -->|\&quot;ALL PASS\&quot;| BOARD[\&quot;④ 모션·VFX·소리 3축 웹 보드 + 릴스 JSON\&quot;]&quot;">flowchart TD
+    SPEC[&quot;① 선언형 스펙 · SHA-256 해시 판별&lt;br/>move_matrix_spec.json&quot;]
+    SPEC -->|&quot;--changed · --filter&quot;| GODOT[&quot;②A 변경분만 Godot 촬영 (~10초)&quot;]
+    SPEC -->|&quot;--audio-only (0s GPU)&quot;| MIX[&quot;②B 48kHz 병렬 재믹싱 (~5초)&quot;]
+    GODOT --> MIX
+    MIX --> GATE[&quot;③ 0토큰 3중 불량 감지기&lt;br/>무음(PCM &lt; 0.15) · 마젠타 · 무기 누락&quot;]
+    GATE -->|&quot;ALL PASS&quot;| BOARD[&quot;④ 모션·VFX·소리 3축 웹 보드 + 릴스 JSON&quot;]
+</code><div id="mermaid-container" role="dialog"><div id="mermaid-space"><div class="mermaid-content"></div></div></div></pre>
+<p><em>도식 R7-1. <code>godot-move-showcase-ci</code>의 0토큰 결정론 증분 파이프라인 — 3D 렌더링을 생략하는 <code>--audio-only</code> (<code>②B</code>) 고속 차선과 SHA-256 변경분 촬영 (<code>②A</code>) 차선이 3중 불량 감지기 (<code>③</code>)를 거쳐 3축 웹 보드 (<code>④</code>)로 수렴한다.</em></p>
+<h3 id="실행-모드별-속도--gpu-부팅--구현-상태-비교표">실행 모드별 속도 · GPU 부팅 · 구현 상태 비교표<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#실행-모드별-속도--gpu-부팅--구현-상태-비교표" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th style="text-align:left;">명령줄(<code>CLI</code>) 모드 (<code>py scripts/shoot_showcase.py</code>)</th><th style="text-align:left;">언제 쓰는가?</th><th style="text-align:center;">Godot 3D 부팅</th><th style="text-align:center;">목표 소요 시간 (72클립 기준)</th><th style="text-align:left;">원천 구현 vs 설계 구분</th></tr></thead><tbody><tr><td style="text-align:left;"><strong><code>--audio-only</code></strong></td><td style="text-align:left;">효과음(<code>.ogg</code>)만 교체·밸런싱했을 때</td><td style="text-align:center;"><strong>0회 (완전 스킵)</strong></td><td style="text-align:center;"><strong>목표 <code>~5초</code> 컷</strong> (6워커 <code>ffmpeg</code>)</td><td style="text-align:left;">설계 목표 (<code>-c:v copy</code> 믹서 함수 원천 보유, 증분 CLI 미구현)</td></tr><tr><td style="text-align:left;"><strong><code>--filter archetype=... move=...</code></strong></td><td style="text-align:left;">특정 기술 1–3개만 급히 확인할 때</td><td style="text-align:center;">변경 1–3클립만</td><td style="text-align:center;"><strong>목표 <code>~10초</code> 컷</strong></td><td style="text-align:left;">설계 목표 (원천 <code>--clip=&lt;id></code> 단일 필터 확장)</td></tr><tr><td style="text-align:left;"><strong><code>--changed</code></strong></td><td style="text-align:left;">모션 <code>.glb</code> · 셰이더 · 스크립트 · SFX 변경분 자동 선별 시</td><td style="text-align:center;"><strong>SHA-256 불일치분만</strong></td><td style="text-align:center;">변경 수 비례 (목표 <code>~5–15초</code>)</td><td style="text-align:left;">설계 목표 (<code>move_matrix_cache.json</code> 미구현)</td></tr><tr><td style="text-align:left;"><strong><code>--all</code></strong></td><td style="text-align:left;">아바타·렌더러 대규모 개편 후 전체 클린 재촬영 시</td><td style="text-align:center;">1회 단일 기동 전수</td><td style="text-align:center;">전체 매트릭스 일괄 갱신</td><td style="text-align:left;"><strong>원천 구현 완료</strong> (<code>72</code> 매트릭스 + 쇼케이스 총 <code>85</code> MP4)</td></tr><tr><td style="text-align:left;"><strong><code>--verify-only</code></strong></td><td style="text-align:left;">기존 MP4 묶음의 무음·용량·금지픽셀 무결성만 재검사할 때</td><td style="text-align:center;"><strong>0회</strong></td><td style="text-align:center;">고속 전수 검증 (실측 예정)</td><td style="text-align:left;"><strong>스트림·PCM 게이트 원천 완료</strong> + 금지 RGB 설계 추가</td></tr></tbody></table></div>
+<hr/>
+<h2 id="3-범용-오픈소스-패키지-설계-skills_r_and_dgodot-move-showcase-ci">3. 범용 오픈소스 패키지 설계 (<code>skills_r_and_d/godot-move-showcase-ci/</code>)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#3-범용-오픈소스-패키지-설계-skills_r_and_dgodot-move-showcase-ci" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>프로젝트 전용 캐릭터 이름·경로를 모두 떼어 내고 <strong><code>move_matrix_spec.json</code> + 4메서드 <code>ShowcaseAdapter</code> 계약</strong>으로 분리했습니다. 현재 저장소에는 진입 스펙(<code>skills_r_and_d/godot-move-showcase-ci/SKILL.md</code>, <code>v0.1.0-draft</code>)과 범용 JSON 템플릿(<code>templates/move_matrix_spec.example.json</code>)이 공식 등재되었으며, 실행 스크립트와 웹 보드는 공동창업자 승인 후 패키징 예정입니다.</p>
+<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line><span>godot-move-showcase-ci/</span></span>
+<span data-line><span>├── SKILL.md                                # [등재 완료] skills.sh 표준 진입 매뉴얼</span></span>
+<span data-line><span>├── templates/</span></span>
+<span data-line><span>│   ├── move_matrix_spec.example.json       # [등재 완료] 어떤 3D 게임에도 쓰는 선언형 JSON 스펙</span></span>
+<span data-line><span>│   └── showcase_adapter.gd                 # [구현 예정] 4메서드 범용 GDScript 어댑터 계약</span></span>
+<span data-line><span>├── scripts/</span></span>
+<span data-line><span>│   ├── capture_matrix_batch.gd             # [구현 예정] 단일 기동 촬영기 (override.cfg 무오염)</span></span>
+<span data-line><span>│   ├── shoot_showcase.py                   # [구현 예정] --audio-only / --changed / --filter / --all CLI</span></span>
+<span data-line><span>│   └── verify_clips.py                     # [구현 예정] 3중 불량 감지기 (PCM≥0.15 · 금지RGB · 무기누락)</span></span>
+<span data-line><span>└── web_board/</span></span>
+<span data-line><span>    └── index.html                          # [구현 예정] 무백엔드 정적 모션·VFX·소리 3축 웹 리뷰 보드</span></span></code></pre></figure>
+<h3 id="31--4메서드-범용-어댑터-계약-showcaseadapter--오디오검문-설계">3.1 · 4메서드 범용 어댑터 계약 (<code>ShowcaseAdapter</code>) &amp; 오디오·검문 설계<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#31--4메서드-범용-어댑터-계약-showcaseadapter--오디오검문-설계" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="gdscript" data-theme="github-light github-dark"><code data-language="gdscript" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">class_name</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;"> ShowcaseAdapter</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">extends</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;"> Node</span></span>
+<span data-line> </span>
+<span data-line><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;"># 어떤 Godot 4 3D 게임이든 체형(archetype)·장비(loadout)·기술·측정 기록(telemetry) 4개만 연결합니다.</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">func</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;"> apply_archetype</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(archetype_id: </span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">String</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">-></span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;"> void</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">pass</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">func</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;"> equip_loadout</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(loadout_id: </span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">String</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">-></span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;"> void</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">pass</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">func</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;"> trigger_move</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(move_id: </span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">String</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, move_cfg: </span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">Dictionary</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">-></span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;"> void</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">pass</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">func</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;"> collect_frame_telemetry</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(loadout_id: </span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">String</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">-></span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;"> Dictionary</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">:</span></span>
+<span data-line><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;">    # 반환: {&quot;equip_mesh_visible&quot;: bool, &quot;hits_landed&quot;: int, &quot;total_damage&quot;: float, &quot;sfx_events&quot;: Array}</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">    return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> {}</span></span></code></pre></figure>
+<ul>
+<li><strong>오디오 정밀 믹싱 3단계 (HeroCraft 원천 실측 구현 계승):</strong>
+<ol>
+<li><strong>고속 디코드 &amp; 음높이 조정:</strong> 모든 <code>.ogg</code> 효과음을 <code>48kHz</code> 스테레오 원시 파형으로 메모리에 캐싱하고, <code>pitch_scale</code> (<code>0.5–2.0</code>)로 음높이·속도를 선형 변환합니다.</li>
+<li><strong>타임스탬프 합성 &amp; 소프트 리미터:</strong> <code>+7.5 dB</code> 음량 보정 후 엔진이 기록한 밀리초(<code>ms</code>) 시점에 정확히 얹고, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.89</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">tanh</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mord">/0.89</span><span class="mclose">)</span></span></span></span> 소프트 리미터로 소리 찢어짐을 차단합니다.</li>
+<li><strong>병렬 웹 영상 인코딩 (<code>workers=6</code>):</strong> 무료 영상·소리 변환기(<code>ffmpeg</code>)로 <code>H.264</code> + <code>AAC 144k</code> + <code>+faststart</code> MP4를 병렬 생성합니다. <em>(원천 실측 기준: 72매트릭스는 <code>crf 24 → 27</code> 2단계, 3종 쇼케이스는 <code>24 → 26 → 28 → 30</code> 4단계 및 <code>10초</code> 릴 <code>2.6 MB</code> 상한 / 범용 스킬 신규 기본값: <code>[24, 27, 30]</code>)</em></li>
+</ol>
+</li>
+</ul>
+<blockquote class="callout note is-collapsible is-collapsed" data-callout="note" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>🔧 오디오 · 영상 세부 공학 용어 풀이 (펼쳐 보기) </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<ul>
+<li><strong><code>ffmpeg</code> / <code>ffprobe</code>:</strong> 영상을 자르고 합치는 무료 표준 도구(<code>ffmpeg</code>)와 영상 속 해상도·소리 트랙 정보를 읽는 검사기(<code>ffprobe</code>)입니다.</li>
+<li><strong><code>pcm_f32le</code> / <code>선형 리샘플링</code>:</strong> 소리를 소수점 숫자 배열로 풀어 둔 형식과, 음높이를 바꿀 때 점과 점 사이를 직선으로 이어 새 파형을 만드는 기법입니다.</li>
+<li><strong><code>+7.5 dB 메이크업 게인</code> / <code>클리핑</code>:</strong> 음량 손실을 보상해 키우는 증폭(<code>Makeup Gain</code>)과, 소리가 최대 한계를 넘어 찌그러지는 현상(<code>Clipping</code>)을 뜻합니다.</li>
+<li><strong><code>override.cfg</code> 무오염:</strong> 게임 전역 설정 파일(<code>override.cfg</code>)이나 플레이어 저장 폴더(<code>user://</code>)를 건드리지 않고, 임시 raw 프레임도 Git 저장소 바깥에 격리하는 위생 원칙입니다.</li>
+</ul>
+</div>
+</blockquote>
+<ul>
+<li><strong>모션 · VFX · 소리 3축 웹 리뷰 보드 (<code>move_matrix.json</code> Schema v2):</strong>
+<ol>
+<li><strong>축 1 · 모션 (Motion):</strong> <code>체형 × 장비 × 기술</code> 필터 그리드, 프레임별 탐색, 무기 장착 확인(<code>equip_mesh_verified</code>, 원천 <code>blade_sword</code> 전용 검사를 모든 유무기 장비로 일반화) 배지.</li>
+<li><strong>축 2 · 이펙트 (VFX):</strong> 타격 순간 프레임(<code>키프레임</code>)의 금지 마젠타 RGB(<code>R > 210, G &lt; 70, B > 180</code>) 검사 통과 배지와 변경분 강조.</li>
+<li><strong>축 3 · 소리 (Sound):</strong> 휘두름(<code>whoosh_timestamps_ms</code>)·타격(<code>hit_timestamps_ms</code>) 시점 마커를 따라 브라우저에서 <strong>타격음 후보를 실시간으로 바꿔 들어 보고(오디션)</strong>, 변경 대표 TOP 3를 <code>latest_changed_clips.json</code>으로 내보내 <strong>3분할 패치노트 릴스</strong>와 자동 연결합니다.</li>
+</ol>
+</li>
+</ul>
+<hr/>
+<h2 id="4-schemamd-ab-실측-검증-규격--실전-판단-기준">4. <code>SCHEMA.md</code> A/B 실측 검증 규격 &amp; 실전 판단 기준<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#4-schemamd-ab-실측-검증-규격--실전-판단-기준" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<blockquote>
+<p><strong>통제 프로토콜 (<code>SCHEMA.md</code> 제4.2절):</strong> 동일 PC · GPU 드라이버 · <code>Godot 4.7.2</code> · 동일 72클립 매트릭스 과제에서 <code>Control A</code> (스킬 OFF · 전체 재촬영/수동 검수) vs <code>Treatment B</code> (스킬 ON · <code>godot-move-showcase-ci</code>)를 <strong><code>N ≥ 3</code>회 반복 계측해 중앙값(Median)과 최악값</strong>(Worst)을 <code>raw/bioforge_data/</code>에 시각 증거와 함께 적재해야 <code>status: verified</code>로 승격합니다.</p>
+</blockquote>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th style="text-align:left;">검증 항목</th><th style="text-align:left;">대조군 <code>Control A</code> (전체 재촬영 · 수동 검수)</th><th style="text-align:left;">실험군 <code>Treatment B</code> (<code>godot-move-showcase-ci</code>)</th><th style="text-align:left;">필수 합격 임계치 (<code>N ≥ 3</code> 반복 · 실측 예정)</th></tr></thead><tbody><tr><td style="text-align:left;"><strong>효과음 1종 수정 → 72클립 반영 시간</strong></td><td style="text-align:left;">3D 엔진 재부팅 + 72클립 전수 재촬영 (<code>Control A</code> 기준선 실측)</td><td style="text-align:left;"><code>--audio-only</code> 3D 스킵 병렬 재믹싱</td><td style="text-align:left;"><strong><code>≤ 10초</code></strong> (목표 <code>~5초</code>, <code>Control A</code> 대비 <strong><code>-90%+</code></strong>)</td></tr><tr><td style="text-align:left;"><strong>단일 기술 수정 → 증분 반영 시간</strong></td><td style="text-align:left;">수동 필터 수정 또는 전체 재촬영</td><td style="text-align:left;"><code>--changed</code> SHA-256 자동 선별 촬영</td><td style="text-align:left;"><strong>변경 클립만 정확히 재촬영 · <code>≤ 20초</code></strong></td></tr><tr><td style="text-align:left;"><strong>불량 클립 누출 (무음 · 마젠타 · 무기 누락)</strong></td><td style="text-align:left;">육안 검수 누락 시 웹/릴스 그대로 노출</td><td style="text-align:left;">3중 자동 감지기 (<code>PCM ≥ 0.15</code> · 금지 RGB · <code>visible</code>)</td><td style="text-align:left;"><strong>무음 <code>0건</code> · 금지픽셀 누출 <code>0건</code> · 무기 누락 <code>0건</code></strong></td></tr><tr><td style="text-align:left;"><strong>촬영·검수 파이프라인 LLM 토큰</strong></td><td style="text-align:left;">에이전트가 매번 스크립트 수정·로그 해석</td><td style="text-align:left;">결정론 CLI (<code>0토큰</code>) + 정적 3축 웹 보드</td><td style="text-align:left;"><strong>반복 촬영 시 LLM 입력 토큰 <code>0</code></strong></td></tr></tbody></table></div>
+<blockquote class="callout failure" data-callout="failure">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>❌ 하지 마라 (Anti-Pattern) </p></div>
+                  
+                </div>
+<div class="callout-content">
+<ul>
+<li>효과음 <code>.ogg</code> 파일 하나 바꿨다고 72개 3D 영상을 Godot으로 처음부터 다시 렌더링하기</li>
+<li>스크래치 raw 프레임(<code>.png</code> 수천 장)을 게임 Git 저장소 내부에 쌓거나 <code>override.cfg</code>를 건드리기</li>
+<li>영상에 오디오 트랙이 있다는 사실만 보고 실제 무음(<code>PCM peak &lt; 0.15</code>)·마젠타 깨짐·무기 누락을 검사하지 않고 배포하기</li>
+</ul>
+</div>
+</blockquote>
+<blockquote class="callout success" data-callout="success">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>✅ 이렇게 해라 (Skill #2 표준) </p></div>
+                  
+                </div>
+<div class="callout-content">
+<ul>
+<li><strong>선언형 분리:</strong> 체형·무기·기술·카메라·금지 RGB 규칙은 전부 <code>move_matrix_spec.json</code>에 두고, 게임 코드는 4메서드 <code>ShowcaseAdapter</code>만 연결</li>
+<li><strong>고속 증분 차선:</strong> 소리 수정엔 <code>--audio-only</code> (목표 <code>~5초</code>), 에셋 수정엔 <code>--changed</code> (SHA-256 캐시), 전체 개편엔 <code>--all</code> 사용</li>
+<li><strong>3축 시사 + 릴스 연계:</strong> <code>move_matrix.json</code>으로 모션·VFX·소리를 웹에서 한눈에 검수하고, <code>latest_changed_clips.json</code>으로 패치노트 릴스 자동화</li>
+</ul>
+</div>
+</blockquote>
+<h4 id="-실전-복붙-프롬프트--발동-타-godot-4-3d-프로젝트에-skill-2-이식-및-ab-검증-시">📋 실전 복붙 프롬프트 — [발동: 타 Godot 4 3D 프로젝트에 Skill #2 이식 및 A/B 검증 시]<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#-실전-복붙-프롬프트--발동-타-godot-4-3d-프로젝트에-skill-2-이식-및-ab-검증-시" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h4>
+<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line><span>[여기에 대상 Godot 4 프로젝트 경로, 캐릭터/장비 목록, 타격 효과음 폴더 경로를 붙여넣기]</span></span>
+<span data-line><span>RFC-007과 skills_r_and_d/godot-move-showcase-ci/SKILL.md 규격에 따라 godot-move-showcase-ci를 장착하고 A/B 검증을 진행해 줘:</span></span>
+<span data-line><span>1) templates/move_matrix_spec.example.json을 복사해 우리 프로젝트의 archetypes × loadouts × moves와 금지 RGB 규칙을 선언하고, 4메서드 ShowcaseAdapter만 연결하라 (override.cfg·user:// 무수정, raw 캐시는 Git 저장소 외부 배치).</span></span>
+<span data-line><span>2) 단일 변인 통제로 Control A(전체 재촬영) vs Treatment B(--audio-only / --changed)를 N ≥ 3회 반복 계측해 중앙값·최악값을 ab_metrics.json과 1:1 비교 캡처로 저장하라.</span></span>
+<span data-line><span>3) 합격 임계: --audio-only ≤ 10초(목표 ~5초), 무음(PCM &lt; 0.15)·금지픽셀·무기 누락 각 0건, 반복 촬영 LLM 토큰 0 달성 시에만 verified 승격.</span></span></code></pre></figure>
+<hr/>
+<h2 id="5--30초-쇼츠--릴스-스토리보드-초안-godot-move-showcase-ci--draft">5. 🎬 30초 쇼츠 · 릴스 스토리보드 초안 (<code>godot-move-showcase-ci</code> — Draft)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#5--30초-쇼츠--릴스-스토리보드-초안-godot-move-showcase-ci--draft" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<blockquote>
+<p><strong>상태:</strong> <code>초안(Draft)</code> — 실행 스크립트 구현 및 <code>SCHEMA.md</code> 제4.2절 A/B 실측(<code>N ≥ 3</code> 중앙값·최악값 + 시각 증거) 완료 시 <code>Verified Asset</code>으로 승격해 촬영·배포합니다.</p>
+</blockquote>
+<ul>
+<li><strong>포맷:</strong> 세로 <code>9:16</code> (<code>1080×1920</code>, <code>60fps</code>) · 총 <code>30초</code> · 목표: 인디·3D 게임 개발자 스크롤 정지 + GitHub/<code>skills.sh</code> 오픈소스 유입</li>
+<li><strong>원본 시각 증거 (구현·A/B 실측 후 적재 예정):</strong> <code>raw/bioforge_data/YYYY-MM-DD_godot_move_showcase_ci_ab_proof.mp4</code> + <code>ab_metrics.json</code></li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th style="text-align:center;">타임코드</th><th style="text-align:left;">비트 (Beat)</th><th style="text-align:left;">화면 연출 (<code>9:16</code> Visual — 상단 60% 실사/엔진)</th><th style="text-align:left;">화면 대형 자막 (<code>≤ 12자</code>)</th><th style="text-align:left;">내레이션 (<code>해요체</code> · 1–2문장)</th></tr></thead><tbody><tr><td style="text-align:center;"><strong><code>00:00–00:03</code></strong></td><td style="text-align:left;"><strong>① 훅 3초 (Hook)</strong></td><td style="text-align:left;">타이머 <code>00:05.0</code>이 끝나며 72개 3D 액션 기술 클립 그리드가 한 번에 켜지는 고속 컷 <strong>[구현·A/B 실측 후 촬영]</strong></td><td style="text-align:left;"><code>&quot;72개 영상 5초 컷?&quot;</code></td><td style="text-align:left;">”게임 효과음 하나 바꿨는데 기술 영상 72개를 또 다 찍고 계신가요?”</td></tr><tr><td style="text-align:center;"><strong><code>00:03–00:10</code></strong></td><td style="text-align:left;"><strong>② 문제 화면 (Before)</strong></td><td style="text-align:left;">느리게 도는 전체 재촬영 터미널 + 소리 없는 클립 + 형광 마젠타 번개가 튄 불량 컷 빨간 경고</td><td style="text-align:left;"><code>&quot;❌ 무음 · 마젠타 참사&quot;</code></td><td style="text-align:left;">”매번 다 다시 찍으면 시간도 터지고, 소리 빠진 영상이나 마젠타 깨짐이 몰래 섞여 들어가요.”</td></tr><tr><td style="text-align:center;"><strong><code>00:10–00:22</code></strong></td><td style="text-align:left;"><strong>③ 우리 스킬 화면 (After)</strong></td><td style="text-align:left;"><code>--audio-only</code> 5초 컷 진행 바 + 바뀐 기술만 골라 찍는 로그 + 금지픽셀 <code>FAIL</code> 즉시 적발 → 3축 웹 보드 실시간 사운드 교체 <strong>[구현·A/B 실측 후 촬영]</strong></td><td style="text-align:left;"><code>&quot;⚡ AI 요금 0원 검문&quot;</code></td><td style="text-align:left;">”목록표 한 장으로 바뀐 기술만 골라 찍고, 소리만 바꾸면 5초 만에 새로 입혀 줘요! 소리 빠짐과 마젠타 깨짐까지 자동 차단해 웹 시사 보드로 띄워 줍니다.”</td></tr><tr><td style="text-align:center;"><strong><code>00:22–00:30</code></strong></td><td style="text-align:left;"><strong>④ 결과 수치 &amp; 행동 유도 (<code>CTA</code>)</strong></td><td style="text-align:left;">Before(전수 재촬영) → After(<code>~5초</code> · <code>AI 요금 0원</code> · <code>불량 0건</code>) 스코어보드 <strong>[구현·A/B 실측 후 확정]</strong> + Skill #1 <code>Combat X-Ray</code> × Skill #2 <code>Move Showcase CI</code> 투톱 배지</td><td style="text-align:left;"><code>&quot;✅ 무료 오픈소스&quot;</code></td><td style="text-align:left;">”BioForge Intelligence의 2호 오픈소스 무기 Godot Move Showcase CI, 아무 Godot 4 게임에나 바로 써 보세요!”</td></tr></tbody></table></div>
+<ul>
+<li><strong>촬영·편집 체크리스트:</strong> <code>[ ]</code> 상단 15%·하단 25% UI 안전 여백 준수 · <code>[ ]</code> 실측 초(sec)·PCM·클립 수치 모두 <code>raw/</code> A/B 로그와 100% 일치 · <code>[ ]</code> GitHub 저장소 링크 고정 댓글 작성</li>
+</ul>
+<blockquote class="callout warning" data-callout="warning">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>공동창업자(임정혁 · 우정원) 승인 및 읽기 전용 경계 ( <code>status: draft</code>)</p></div>
+                  
+                </div>
+<div class="callout-content">
+<p>이 문서는 <code>C:\dev\HeroCraft</code>를 읽기 전용으로만 참조해 일반화한 <strong>BioForge Intelligence 2호 시그니처 오픈소스 스킬 제안서</strong>(RFC-007)입니다. 공동창업자(<strong>임정혁 · 우정원</strong>) 승인 시 독립 오픈소스 저장소로 패키징하고, <code>SCHEMA.md</code> 제4.2절 A/B 실측(<code>N ≥ 3</code> 중앙값·최악값 + 시각 증거) 통과 후 <code>status: verified</code>로 승격합니다. 관련 문서: <a href="../bioforge_signature_skills_showcase" class="internal alias" data-slug="bioforge_signature_skills_showcase">🏆 보유 스킬 쇼케이스</a> · <a href="../rfc_004_skill_1_godot_combat_xray" class="internal alias" data-slug="rfc_004_skill_1_godot_combat_xray">Skill 1호 godot-combat-xray</a>.</p>
+</div>
+</blockquote></article><hr/><div class="page-footer"></div></div><div class="right sidebar"><div class="graph"><h3>그래프 뷰</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:2,&quot;scale&quot;:1.15,&quot;repelForce&quot;:0.55,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:34,&quot;fontSize&quot;:0.65,&quot;opacityScale&quot;:1.2,&quot;showTags&quot;:false,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.92,&quot;repelForce&quot;:0.6,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:36,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1.1,&quot;showTags&quot;:false,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc desktop-only"><button type="button" class="toc-header" aria-controls="toc-45" aria-expanded="true"><h3>목차</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul id="list-1" class="toc-content overflow"><li class="depth-0"><a href="#rfc-007--skill-2-godot-move-showcase-ci--선언형-3d-기술-매트릭스-증분-촬영--자동-불량-감지기--3축-웹-보드" data-for="rfc-007--skill-2-godot-move-showcase-ci--선언형-3d-기술-매트릭스-증분-촬영--자동-불량-감지기--3축-웹-보드">RFC-007 · Skill #2 godot-move-showcase-ci — 선언형 3D 기술 매트릭스 증분 촬영 · 자동 불량 감지기 · 3축 웹 보드</a></li><li class="depth-1"><a href="#1-핵심-약어--어원-사전-abbreviation--왜-이렇게-부를까" data-for="1-핵심-약어--어원-사전-abbreviation--왜-이렇게-부를까">1. 핵심 약어 · 어원 사전 (Abbreviation &amp; “왜 이렇게 부를까?“)</a></li><li class="depth-1"><a href="#2-4대-핵심-아키텍처--초고속-증분-파이프라인" data-for="2-4대-핵심-아키텍처--초고속-증분-파이프라인">2. 4대 핵심 아키텍처 &amp; 초고속 증분 파이프라인</a></li><li class="depth-2"><a href="#실행-모드별-속도--gpu-부팅--구현-상태-비교표" data-for="실행-모드별-속도--gpu-부팅--구현-상태-비교표">실행 모드별 속도 · GPU 부팅 · 구현 상태 비교표</a></li><li class="depth-1"><a href="#3-범용-오픈소스-패키지-설계-skills_r_and_dgodot-move-showcase-ci" data-for="3-범용-오픈소스-패키지-설계-skills_r_and_dgodot-move-showcase-ci">3. 범용 오픈소스 패키지 설계 (skills_r_and_d/godot-move-showcase-ci/)</a></li><li class="depth-2"><a href="#31--4메서드-범용-어댑터-계약-showcaseadapter--오디오검문-설계" data-for="31--4메서드-범용-어댑터-계약-showcaseadapter--오디오검문-설계">3.1 · 4메서드 범용 어댑터 계약 (ShowcaseAdapter) &amp; 오디오·검문 설계</a></li><li class="depth-1"><a href="#4-schemamd-ab-실측-검증-규격--실전-판단-기준" data-for="4-schemamd-ab-실측-검증-규격--실전-판단-기준">4. SCHEMA.md A/B 실측 검증 규격 &amp; 실전 판단 기준</a></li><li class="depth-1"><a href="#5--30초-쇼츠--릴스-스토리보드-초안-godot-move-showcase-ci--draft" data-for="5--30초-쇼츠--릴스-스토리보드-초안-godot-move-showcase-ci--draft">5. 🎬 30초 쇼츠 · 릴스 스토리보드 초안 (godot-move-showcase-ci — Draft)</a></li><li class="overflow-end"></li></ul></div></div><footer class><p><strong>BioForge Intelligence</strong> (BioForge 산하 독립 지식·AI 연구소) · <strong>공동창업자 임정혁 · 우정원 (Co-Founders)</strong> · Powered by Quartz v4.5.2 © 2026</p><ul><li><a href="../skills/bioforge_signature_skills_showcase">🏆 보유 스킬 쇼케이스</a></li><li><a href="../reviews/ch0_ai_agent_empirical_review">📘 AI 에이전트 교과서</a></li><li><a href="../algorithms/algo00_practical_cs_roadmap">🧮 실전 CS·알고리즘</a></li><li><a href="https://emped-team.github.io/emped/studio/review/">🎬 Live Studio 대시보드 ↗</a></li></ul></footer></div></div></body><script type="application/javascript" data-persist="true">function n(){let t=this.parentElement;t.classList.toggle("is-collapsed");let e=t.getElementsByClassName("callout-content")[0];if(!e)return;let l=t.classList.contains("is-collapsed");e.style.gridTemplateRows=l?"0fr":"1fr"}function c(){let t=document.getElementsByClassName("callout is-collapsible");for(let e of t){let l=e.getElementsByClassName("callout-title")[0],s=e.getElementsByClassName("callout-content")[0];if(!l||!s)continue;l.addEventListener("click",n),window.addCleanup(()=>l.removeEventListener("click",n));let o=e.classList.contains("is-collapsed");s.style.gridTemplateRows=o?"0fr":"1fr"}}document.addEventListener("nav",c);
+</script><script type="module" data-persist="true">function E(a,e){if(!a)return;function t(o){o.target===this&&(o.preventDefault(),o.stopPropagation(),e())}function n(o){o.key.startsWith("Esc")&&(o.preventDefault(),e())}a?.addEventListener("click",t),window.addCleanup(()=>a?.removeEventListener("click",t)),document.addEventListener("keydown",n),window.addCleanup(()=>document.removeEventListener("keydown",n))}function f(a){for(;a.firstChild;)a.removeChild(a.firstChild)}var m=class{constructor(e,t){this.container=e;this.content=t;this.setupEventListeners(),this.setupNavigationControls(),this.resetTransform()}isDragging=!1;startPan={x:0,y:0};currentPan={x:0,y:0};scale=1;MIN_SCALE=.5;MAX_SCALE=3;cleanups=[];setupEventListeners(){let e=this.onMouseDown.bind(this),t=this.onMouseMove.bind(this),n=this.onMouseUp.bind(this),o=this.onTouchStart.bind(this),r=this.onTouchMove.bind(this),i=this.onTouchEnd.bind(this),s=this.resetTransform.bind(this);this.container.addEventListener("mousedown",e),document.addEventListener("mousemove",t),document.addEventListener("mouseup",n),this.container.addEventListener("touchstart",o,{passive:!1}),document.addEventListener("touchmove",r,{passive:!1}),document.addEventListener("touchend",i),window.addEventListener("resize",s),this.cleanups.push(()=>this.container.removeEventListener("mousedown",e),()=>document.removeEventListener("mousemove",t),()=>document.removeEventListener("mouseup",n),()=>this.container.removeEventListener("touchstart",o),()=>document.removeEventListener("touchmove",r),()=>document.removeEventListener("touchend",i),()=>window.removeEventListener("resize",s))}cleanup(){for(let e of this.cleanups)e()}setupNavigationControls(){let e=document.createElement("div");e.className="mermaid-controls";let t=this.createButton("+",()=>this.zoom(.1)),n=this.createButton("-",()=>this.zoom(-.1)),o=this.createButton("Reset",()=>this.resetTransform());e.appendChild(n),e.appendChild(o),e.appendChild(t),this.container.appendChild(e)}createButton(e,t){let n=document.createElement("button");return n.textContent=e,n.className="mermaid-control-button",n.addEventListener("click",t),window.addCleanup(()=>n.removeEventListener("click",t)),n}onMouseDown(e){e.button===0&&(this.isDragging=!0,this.startPan={x:e.clientX-this.currentPan.x,y:e.clientY-this.currentPan.y},this.container.style.cursor="grabbing")}onMouseMove(e){this.isDragging&&(e.preventDefault(),this.currentPan={x:e.clientX-this.startPan.x,y:e.clientY-this.startPan.y},this.updateTransform())}onMouseUp(){this.isDragging=!1,this.container.style.cursor="grab"}onTouchStart(e){if(e.touches.length!==1)return;this.isDragging=!0;let t=e.touches[0];this.startPan={x:t.clientX-this.currentPan.x,y:t.clientY-this.currentPan.y}}onTouchMove(e){if(!this.isDragging||e.touches.length!==1)return;e.preventDefault();let t=e.touches[0];this.currentPan={x:t.clientX-this.startPan.x,y:t.clientY-this.startPan.y},this.updateTransform()}onTouchEnd(){this.isDragging=!1}zoom(e){let t=Math.min(Math.max(this.scale+e,this.MIN_SCALE),this.MAX_SCALE),n=this.content.getBoundingClientRect(),o=n.width/2,r=n.height/2,i=t-this.scale;this.currentPan.x-=o*i,this.currentPan.y-=r*i,this.scale=t,this.updateTransform()}updateTransform(){this.content.style.transform=`translate(${this.currentPan.x}px, ${this.currentPan.y}px) scale(${this.scale})`}resetTransform(){let t=this.content.querySelector("svg").getBoundingClientRect(),n=t.width/this.scale,o=t.height/this.scale;this.scale=1,this.currentPan={x:(this.container.clientWidth-n)/2,y:(this.container.clientHeight-o)/2},this.updateTransform()}},T=["--secondary","--tertiary","--gray","--light","--lightgray","--highlight","--dark","--darkgray","--codeFont"],y;document.addEventListener("nav",async()=>{let e=document.querySelector(".center").querySelectorAll("code.mermaid");if(e.length===0)return;y||=await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.4.0/mermaid.esm.min.mjs");let t=y.default,n=new WeakMap;for(let r of e)n.set(r,r.innerText);async function o(){for(let s of e){s.removeAttribute("data-processed");let c=n.get(s);c&&(s.innerHTML=c)}let r=T.reduce((s,c)=>(s[c]=window.getComputedStyle(document.documentElement).getPropertyValue(c),s),{}),i=document.documentElement.getAttribute("saved-theme")==="dark";t.initialize({startOnLoad:!1,securityLevel:"loose",theme:i?"dark":"base",themeVariables:{fontFamily:r["--codeFont"],primaryColor:r["--light"],primaryTextColor:r["--darkgray"],primaryBorderColor:r["--tertiary"],lineColor:r["--darkgray"],secondaryColor:r["--secondary"],tertiaryColor:r["--tertiary"],clusterBkg:r["--light"],edgeLabelBackground:r["--highlight"]}}),await t.run({nodes:e})}await o(),document.addEventListener("themechange",o),window.addCleanup(()=>document.removeEventListener("themechange",o));for(let r=0;r<e.length;r++){let v=function(){let g=l.querySelector("#mermaid-space"),h=l.querySelector(".mermaid-content");if(!h)return;f(h);let w=i.querySelector("svg").cloneNode(!0);h.appendChild(w),l.classList.add("active"),g.style.cursor="grab",u=new m(g,h)},M=function(){l.classList.remove("active"),u?.cleanup(),u=null},i=e[r],s=i.parentElement,c=s.querySelector(".clipboard-button"),d=s.querySelector(".expand-button"),p=window.getComputedStyle(c),L=c.offsetWidth+parseFloat(p.marginLeft||"0")+parseFloat(p.marginRight||"0");d.style.right=`calc(${L}px + 0.3rem)`,s.prepend(d);let l=s.querySelector("#mermaid-container");if(!l)return;let u=null;d.addEventListener("click",v),E(l,M),window.addCleanup(()=>{u?.cleanup(),d.removeEventListener("click",v)})}});
+</script><script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/copy-tex.min.js" type="application/javascript" data-persist="true"></script><script src="../postscript.js" type="module" data-persist="true"></script></html>
