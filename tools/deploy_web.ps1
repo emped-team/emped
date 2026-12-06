@@ -217,9 +217,10 @@ if (Test-Path $wikiBuildScript) {
       Copy-Item -Path $_.FullName -Destination $siteWikiDst -Recurse -Force
     }
     if (Test-Path $siteWikiIndex) {
-      $wikiHtml = [System.IO.File]::ReadAllText($siteWikiIndex, [System.Text.Encoding]::UTF8)
-      $wikiHtml = [regex]::Replace($wikiHtml, '(?i)(?<![A-Za-z0-9_/-])EMPED(?![A-Za-z0-9_/-])', 'HeroCraft')
-      [System.IO.File]::WriteAllText($siteWikiIndex, $wikiHtml, $utf8NoBom)
+      py -c "import pathlib, sys; sys.path.insert(0, r'C:\dev\emped\tools'); import generate_studio_live_data as g; p = pathlib.Path(r'$siteWikiIndex'); p.write_text(g.inject_wiki_3tab_chrome(p.read_text(encoding='utf-8', errors='replace')), encoding='utf-8')"
+      if ($LASTEXITCODE -ne 0) {
+        Fail-DeployGate ("DEPLOY_BLOCKED: Wiki 3-tab chrome injection failed (exit={0})" -f $LASTEXITCODE)
+      }
     }
     $wikiFigDir = Join-Path $siteWikiDst "assets\figures"
     $wikiFigCount = if (Test-Path $wikiFigDir) { (Get-ChildItem -Path $wikiFigDir -Filter "*.png" -File).Count } else { 0 }
@@ -296,7 +297,16 @@ if ($PreviewOnly) {
   $tmpStudio = Join-Path $tmp "studio"
   if (Test-Path $tmpStudio) { Remove-Item -Recurse -Force $tmpStudio }
   New-Item -ItemType Directory -Force -Path $tmpStudio | Out-Null
-  Copy-Item -Path (Join-Path $studioDst "*") -Destination $tmpStudio -Recurse -Force
+  $studioSubSrc = Join-Path $studioDst "studio"
+  if (Test-Path $studioSubSrc) {
+    Copy-Item -Path (Join-Path $studioSubSrc "*") -Destination $tmpStudio -Recurse -Force
+  }
+  foreach ($sharedDir in @("assets", "blog", "data", "learning", "reports")) {
+    $srcSub = Join-Path $studioDst $sharedDir
+    if (Test-Path $srcSub) {
+      Copy-Item -Path $srcSub -Destination $tmpStudio -Recurse -Force
+    }
+  }
   New-Item -ItemType File -Force -Path (Join-Path $tmp ".nojekyll") | Out-Null
 
   Push-Location $tmp
@@ -311,14 +321,19 @@ if ($PreviewOnly) {
   $e1 = Invoke-GitPushWithRetry -RemoteUrl "https://github.com/emped-team/emped.git" -Refspec "HEAD:gh-pages"
   Pop-Location
 } else {
-  # Scenario A (Official PC Native Landing Root + /studio/ + optional best-effort /preview/):
-  # Official root (/) serves the BioForge x HeroCraft PC/Steam Landing Hub (with HeroCraft-win64.zip download CTA),
-  # /studio/ mirrors the full portal for 100% link compatibility, and /preview/ hosts optional WebGL2 quick-check.
+  # Scenario A (Official 3-Tab Hub: / = HeroCraft Game Landing, /studio/ = Live Studio Board, /learning/wiki/ = Knowledge Lab):
+  # Copy site/* to root ($tmp), keeping $tmp/studio/index.html intact as Tab 2,
+  # and mirror shared subdirs (assets/blog/data/learning/reports) under $tmp/studio/ for legacy /studio/* link compatibility.
   New-Item -ItemType Directory -Force -Path $tmp | Out-Null
   Copy-Item -Path (Join-Path $studioDst "*") -Destination $tmp -Recurse -Force
   $tmpStudio = Join-Path $tmp "studio"
   New-Item -ItemType Directory -Force -Path $tmpStudio | Out-Null
-  Copy-Item -Path (Join-Path $studioDst "*") -Destination $tmpStudio -Recurse -Force
+  foreach ($sharedDir in @("assets", "blog", "data", "learning", "reports")) {
+    $srcSub = Join-Path $studioDst $sharedDir
+    if (Test-Path $srcSub) {
+      Copy-Item -Path $srcSub -Destination $tmpStudio -Recurse -Force
+    }
+  }
   if ($webPreviewReady) {
     $previewDst = Join-Path $tmp "preview"
     New-Item -ItemType Directory -Force -Path $previewDst | Out-Null

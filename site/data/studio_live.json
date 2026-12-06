@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-06T13:47:56+09:00",
+  "generated_at": "2026-12-06T14:54:55+09:00",
   "architecture_model": "모듈형 병렬 스튜디오 (12 Modules · Dynamic Parallel Swarm + 전문 감사관 2종)",
   "qa_summary": {
     "parallel_passed": 30,
@@ -340,13 +340,13 @@
       "code": "COORD",
       "name": "0. 총괄디렉터 · Dynamic Swarm 오케스트레이션",
       "model": "Gemini 4 Neon (XHigh)",
-      "branch": "main",
+      "branch": "antigravity/2026-12-06-web-visual-3tab",
       "status": "active",
       "last_commit": {
-        "sha": "12851cf",
-        "date": "2026-12-06T13:41:47+09:00",
+        "sha": "871e878",
+        "date": "2026-12-06T13:47:59+09:00",
         "author": "임정혁",
-        "subject": "chore(studio): refresh live telemetry for v1.2.1 and guard mid-flight wiki lint"
+        "subject": "chore(studio): sanitize retired mirror name in live snapshot JSON"
       },
       "token_today": "오늘 총합 21.18M (실측 원장)",
       "token_baseline_1204": "12.52M (구 3분 폴링)",
@@ -363,7 +363,7 @@
       "code": "SWARM · COMBAT",
       "name": "전투코어 · 기술/콤보 · 피격물리 모듈군 (Modules 01~03)",
       "model": "Gemini 4 Carbon (High)",
-      "branch": "main",
+      "branch": "antigravity/2026-12-06-web-visual-3tab",
       "status": "verified",
       "last_commit": {
         "sha": "1de2b9a",
@@ -386,7 +386,7 @@
       "code": "SWARM · 3D/VFX",
       "name": "VFX · 셰이더 · 3D아바타/리그 · 아레나 모듈군 (Modules 04~06·08)",
       "model": "Carbon High (3D) / Neon (VFX)",
-      "branch": "main",
+      "branch": "antigravity/2026-12-06-web-visual-3tab",
       "status": "verified",
       "last_commit": {
         "sha": "1de2b9a",
@@ -409,7 +409,7 @@
       "code": "SWARM · SYS/PC",
       "name": "UI패널 · 넷코드 · PVE/AI · 사운드 · PC 빌드 모듈군 (Modules 07·09~11)",
       "model": "Gemini 4 Neon (XHigh)",
-      "branch": "main",
+      "branch": "antigravity/2026-12-06-web-visual-3tab",
       "status": "verified",
       "last_commit": {
         "sha": "1de2b9a",
@@ -433,13 +433,13 @@
       "code": "SWARM · PORTAL",
       "name": "웹 `/studio/` · Karpathy LLM Wiki · 마케팅 모듈군",
       "model": "Neon XHigh (EDU) / Python 0토큰 (마케팅·집계)",
-      "branch": "main",
+      "branch": "antigravity/2026-12-06-web-visual-3tab",
       "status": "active",
       "last_commit": {
-        "sha": "12851cf",
-        "date": "2026-12-06T13:41:47+09:00",
+        "sha": "871e878",
+        "date": "2026-12-06T13:47:59+09:00",
         "author": "임정혁",
-        "subject": "chore(studio): refresh live telemetry for v1.2.1 and guard mid-flight wiki lint"
+        "subject": "chore(studio): sanitize retired mirror name in live snapshot JSON"
       },
       "token_today": "0토큰 프로파일러 + /studio/ 라이브 보드",
       "token_baseline_1204": "3.89M (구 3× EDU)",
@@ -456,7 +456,7 @@
       "code": "2 AUDITORS",
       "name": "전문 실물 감사관 2종 ([3D-ART-AUDITOR] · [COMBAT-PHYSICS-AUDITOR])",
       "model": "Gemini 4 Carbon (High) · 코드 수정 권한 0%",
-      "branch": "main",
+      "branch": "antigravity/2026-12-06-web-visual-3tab",
       "status": "verified",
       "last_commit": {
         "sha": "3e025d3",

@@ -1,0 +1,1181 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Live Studio 관제판 — BioForge × HeroCraft</title>
+    <meta
+      name="description"
+      content="HeroCraft Windows PC 네이티브(Godot 4.7 Forward+)의 실시간 GitHub 브랜치·릴리즈, 12모듈 아키텍처 진행 게이지, 일일 토큰 원장 및 스텝별 병목 프로파일러를 한눈에 확인하는 BioForge Live Studio 관제판."
+    />
+    <meta name="theme-color" content="#F5F3EE" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23FAF8F4' stroke='%2314151A' stroke-width='3'/%3E%3Crect x='6' y='6' width='20' height='5' fill='%2314151A'/%3E%3Crect x='17' y='17' width='9' height='9' fill='%23E5392D'/%3E%3C/svg%3E"
+    />
+
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="./studio.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">본문으로 바로가기</a>
+
+    <!-- Unified Single-Line 3-Tab Top Header -->
+    <header class="site-header" id="top">
+      <div class="container header-inner">
+        <a class="brand-lockup" href="../" aria-label="BioForge HeroCraft 홈">
+          <span class="brand-mark" aria-hidden="true">
+            <span class="brand-mark-bar"></span>
+            <span class="brand-mark-dot"></span>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">BioForge</span>
+            <span class="brand-sep" aria-hidden="true">·</span>
+            <span class="brand-product">HeroCraft</span>
+          </span>
+        </a>
+
+        <nav class="primary-tabs" aria-label="메인 탐색">
+          <a class="tab-link" href="../">HeroCraft 게임 소개</a>
+          <a class="tab-link" href="./" aria-current="page">Live Studio 관제판</a>
+          <a class="tab-link" href="../learning/wiki/">지식연구소</a>
+        </nav>
+
+        <a
+          class="header-cta"
+          id="header-download-cta"
+          href="https://github.com/emped-team/emped/releases/latest"
+          target="_blank"
+          rel="noopener"
+        >
+          <span class="cta-full">PC 다운로드 (.exe)</span>
+          <span class="cta-short">PC .exe</span>
+          <span aria-hidden="true">↓</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Compact Instrument Masthead -->
+    <section class="studio-masthead" aria-label="관제판 상태 요약">
+      <div class="container masthead-row">
+        <div class="masthead-title-wrap">
+          <div class="masthead-kicker mono">BIOFORGE INSTRUMENT // 12-MODULE DYNAMIC SWARM</div>
+          <h1 class="masthead-title">Live Studio 관제판</h1>
+        </div>
+        <div class="masthead-meta">
+          <span class="sync-chip mono" id="live-sync-chip">
+            <span class="sync-dot" aria-hidden="true"></span>
+            <span id="live-sync-text">SYNC 2026-12-06 14:31 KST · main 871e878</span>
+          </span>
+          <div class="section-jumps" aria-label="섹션 바로가기">
+            <a class="jump-pill mono" href="#git-live">01 릴리즈</a>
+            <a class="jump-pill mono" href="#module-map">02 모듈맵</a>
+            <a class="jump-pill mono" href="#telemetry">03 토큰·병목</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main class="studio-main" id="main-content">
+      <!-- =================================================================
+           SECTION 1: GitHub & Release Status (3 KPI Cards + Fig. 1 SVG)
+           ================================================================= -->
+      <section class="studio-section" id="git-live" aria-labelledby="heading-git-live">
+        <div class="container">
+          <div class="section-head">
+            <div class="section-title-group">
+              <span class="section-num mono">01</span>
+              <h2 class="section-heading" id="heading-git-live">GitHub · 릴리즈 실시간 현황</h2>
+            </div>
+            <a
+              class="section-link mono"
+              href="https://github.com/emped-team/emped"
+              target="_blank"
+              rel="noopener"
+            >
+              emped-team/emped ↗
+            </a>
+          </div>
+
+          <!-- 3 Hero KPI Cards -->
+          <div class="kpi-grid" aria-label="핵심 스튜디오 지표">
+            <article class="kpi-card is-focal">
+              <div class="kpi-top">
+                <span class="kpi-label">최신 릴리즈</span>
+                <span class="kpi-tag is-vermilion mono" id="kpi-release-badge">LATEST</span>
+              </div>
+              <p class="kpi-value" id="kpi-release-val">v1.2.1</p>
+              <p class="kpi-delta" id="kpi-release-delta">
+                207 MB ZIP (−42%) · Vulkan + OpenGL3 3드라이버 PASS
+              </p>
+            </article>
+
+            <article class="kpi-card is-pass">
+              <div class="kpi-top">
+                <span class="kpi-label">QA 통과율</span>
+                <span class="kpi-tag is-emerald mono" id="kpi-qa-badge">PASS</span>
+              </div>
+              <p class="kpi-value" id="kpi-qa-val">100%</p>
+              <p class="kpi-delta" id="kpi-qa-delta">
+                30 / 30 자동 QA · 117 / 0 룸 라이브 룰
+              </p>
+            </article>
+
+            <article class="kpi-card is-delta">
+              <div class="kpi-top">
+                <span class="kpi-label">오늘 핵심 변화</span>
+                <span class="kpi-tag is-cobalt mono" id="kpi-delta-badge">PC NATIVE</span>
+              </div>
+              <p class="kpi-value" id="kpi-delta-val">VRAM −58.5%</p>
+              <p class="kpi-delta" id="kpi-delta-sub">
+                1,184→493 MB · 뚱이 스왑 −91% · 모놀리스 0개
+              </p>
+            </article>
+          </div>
+
+          <!-- Fig. 1 — Visual Branch / Release Flow SVG -->
+          <figure class="ve-figure">
+            <div class="ve-figure-bar">
+              <span class="ve-fig-id mono">FIG. 01 // 브랜치 · QA 게이트 · 릴리즈 파이프라인</span>
+              <span class="ve-fig-meta mono" id="fig1-meta">HEAD main @ 871e878 · v1.2.1-preview</span>
+            </div>
+
+            <div class="ve-svg-wrap desktop-svg" id="fig1-svg-wrap">
+              <svg
+                class="ve-svg"
+                id="fig1-svg"
+                viewBox="0 0 1120 230"
+                role="img"
+                aria-labelledby="fig1-title fig1-desc"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <title id="fig1-title">브랜치·릴리즈 파이프라인 흐름도</title>
+                <desc id="fig1-desc">
+                  공동창업자 v4 브랜치와 Vulkan VRAM 최적화 브랜치가 main 30/30 QA 게이트를 거쳐 HeroCraft.exe v1.2.1과 gh-pages 웹으로 자동 배포되며, 실험 브랜치는 미병합 격리됩니다.
+                </desc>
+                <defs>
+                  <marker id="arrow-cobalt" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                    <path d="M0 1 L8 5 L0 9 Z" fill="#1D4ED8" />
+                  </marker>
+                  <marker id="arrow-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                    <path d="M0 1 L8 5 L0 9 Z" fill="#14151A" />
+                  </marker>
+                  <marker id="arrow-vermilion" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                    <path d="M0 1 L8 5 L0 9 Z" fill="#E5392D" />
+                  </marker>
+                </defs>
+
+                <!-- Blueprint subtle guide rules -->
+                <line x1="20" y1="152" x2="430" y2="152" stroke="#DDD8CE" stroke-width="1" stroke-dasharray="3 3" />
+
+                <!-- Left Lane 1: Co-Founder v4 -->
+                <rect x="20" y="14" width="330" height="58" rx="4" fill="#F0F5FF" stroke="#1D4ED8" stroke-width="1.75" />
+                <rect x="20" y="14" width="5" height="58" rx="1" fill="#1D4ED8" />
+                <text x="36" y="37" fill="#14151A" font-family="Pretendard Variable, Pretendard, sans-serif" font-size="13.5" font-weight="700">공동창업자 정원 · v4 셀·모션</text>
+                <rect x="242" y="21" width="96" height="20" rx="2" fill="#1D4ED8" />
+                <text x="290" y="34.5" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">CO-FOUNDER</text>
+                <text x="36" y="59" fill="#1D4ED8" font-family="JetBrains Mono, monospace" font-size="11.5">jungwon/cartoon-cel-...-v4 · 13cc38a</text>
+
+                <!-- Left Lane 2: Vulkan VRAM Opt -->
+                <rect x="20" y="84" width="330" height="58" rx="4" fill="#FAF8F4" stroke="#14151A" stroke-width="1.5" />
+                <rect x="20" y="84" width="5" height="58" rx="1" fill="#14151A" />
+                <text x="36" y="107" fill="#14151A" font-family="Pretendard Variable, Pretendard, sans-serif" font-size="13.5" font-weight="700">Vulkan · BC7 VRAM 최적화</text>
+                <rect x="266" y="91" width="72" height="20" rx="2" fill="#14151A" />
+                <text x="302" y="104.5" text-anchor="middle" fill="#FAF8F4" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">SWARM</text>
+                <text x="36" y="129" fill="#545764" font-family="JetBrains Mono, monospace" font-size="11.5">p0-vulkan-vram-opt · 1de2b9a</text>
+
+                <!-- Left Lane 3: Isolated Experimental -->
+                <rect x="20" y="160" width="330" height="56" rx="4" fill="#EFECE5" stroke="#9B9589" stroke-width="1.5" stroke-dasharray="5 4" />
+                <text x="34" y="183" fill="#545764" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600">test-unified-strinova-rebuild</text>
+                <rect x="258" y="168" width="80" height="20" rx="2" fill="#FAF8F4" stroke="#9B9589" stroke-width="1" />
+                <text x="298" y="181.5" text-anchor="middle" fill="#545764" font-family="Pretendard Variable, Pretendard, sans-serif" font-size="10.5" font-weight="700">미병합 격리</text>
+                <text x="34" y="203" fill="#545764" font-family="JetBrains Mono, monospace" font-size="11">cf96143 · main 미유입 (실험 브랜치 격리)</text>
+
+                <!-- Connectors: Left -> Center -->
+                <path d="M350 43 H408 V80 H456" fill="none" stroke="#1D4ED8" stroke-width="2" marker-end="url(#arrow-cobalt)" />
+                <rect x="376" y="33" width="46" height="19" rx="2" fill="#FAF8F4" stroke="#1D4ED8" stroke-width="1" />
+                <text x="399" y="46" text-anchor="middle" fill="#1D4ED8" font-family="Pretendard Variable, Pretendard, sans-serif" font-size="11" font-weight="700">병합</text>
+
+                <path d="M350 113 H408 V108 H456" fill="none" stroke="#14151A" stroke-width="2" marker-end="url(#arrow-ink)" />
+                <rect x="376" y="103" width="46" height="19" rx="2" fill="#FAF8F4" stroke="#14151A" stroke-width="1" />
+                <text x="399" y="116" text-anchor="middle" fill="#14151A" font-family="Pretendard Variable, Pretendard, sans-serif" font-size="11" font-weight="700">병합</text>
+
+                <!-- Stop-bar for isolated lane -->
+                <line x1="350" y1="188" x2="384" y2="188" stroke="#9B9589" stroke-width="1.5" stroke-dasharray="4 3" />
+                <line x1="384" y1="177" x2="384" y2="199" stroke="#9B9589" stroke-width="2" />
+                <text x="394" y="192" fill="#545764" font-family="Pretendard Variable, Pretendard, sans-serif" font-size="11.5" font-weight="600">격리 유지</text>
+
+                <!-- Center Node: main QA Gate -->
+                <rect x="462" y="38" width="240" height="110" rx="4" fill="#FAF8F4" stroke="#16A34A" stroke-width="2" />
+                <rect x="463" y="39" width="238" height="26" rx="2" fill="#EDF9F0" />
+                <text x="582" y="56" text-anchor="middle" fill="#15803D" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">STABLE MAIN · QA GATE</text>
+                <text x="480" y="96" fill="#14151A" font-family="Space Grotesk, sans-serif" font-size="22" font-weight="700">main</text>
+                <rect x="546" y="77" width="84" height="24" rx="2" fill="#EFECE5" stroke="#C5BFB2" stroke-width="1" />
+                <text x="588" y="93" text-anchor="middle" fill="#14151A" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="700">871e878</text>
+                <rect x="478" y="112" width="208" height="24" rx="2" fill="#EDF9F0" stroke="#16A34A" stroke-width="1" />
+                <text x="582" y="128" text-anchor="middle" fill="#15803D" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700">QA 30/30 · 룸룰 117/0 PASS</text>
+
+                <!-- Connectors: Center -> Right -->
+                <path d="M702 82 H758 V56 H810" fill="none" stroke="#E5392D" stroke-width="2" marker-end="url(#arrow-vermilion)" />
+                <rect x="720" y="45" width="70" height="20" rx="2" fill="#FFF5F4" stroke="#E5392D" stroke-width="1" />
+                <text x="755" y="58.5" text-anchor="middle" fill="#E5392D" font-family="Pretendard Variable, Pretendard, sans-serif" font-size="11" font-weight="700">자동 빌드</text>
+
+                <path d="M702 108 H758 V160 H810" fill="none" stroke="#14151A" stroke-width="1.75" marker-end="url(#arrow-ink)" />
+                <rect x="726" y="149" width="58" height="20" rx="2" fill="#FAF8F4" stroke="#14151A" stroke-width="1" />
+                <text x="755" y="162.5" text-anchor="middle" fill="#14151A" font-family="Pretendard Variable, Pretendard, sans-serif" font-size="11" font-weight="700">웹 배포</text>
+
+                <!-- Right Output 1: Focal HeroCraft.exe -->
+                <rect x="816" y="16" width="284" height="86" rx="4" fill="#FFF6F5" stroke="#E5392D" stroke-width="2" />
+                <rect x="816" y="16" width="6" height="86" rx="1" fill="#E5392D" />
+                <text x="834" y="37" fill="#E5392D" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">LATEST RELEASE · WINDOWS PC</text>
+                <text x="834" y="64" fill="#14151A" font-family="Space Grotesk, Pretendard Variable, sans-serif" font-size="17" font-weight="700">HeroCraft.exe v1.2.1</text>
+                <text x="834" y="86" fill="#545764" font-family="JetBrains Mono, monospace" font-size="12">207.2 MB ZIP (−42%) · 3드라이버</text>
+
+                <!-- Right Output 2: gh-pages Live Web -->
+                <rect x="816" y="120" width="284" height="78" rx="4" fill="#FAF8F4" stroke="#14151A" stroke-width="1.5" />
+                <rect x="816" y="120" width="5" height="78" rx="1" fill="#14151A" />
+                <text x="834" y="141" fill="#545764" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">STATIC DEPLOY · HTTP 200</text>
+                <text x="834" y="165" fill="#14151A" font-family="Space Grotesk, Pretendard Variable, sans-serif" font-size="15.5" font-weight="700">gh-pages Live Web</text>
+                <text x="834" y="186" fill="#545764" font-family="JetBrains Mono, monospace" font-size="11.5">emped-team.github.io/emped</text>
+              </svg>
+            </div>
+
+            <!-- Mobile-Readable Vertical Pipeline Equivalent (<= 680px) -->
+            <div class="mobile-visual" id="fig1-mobile" aria-label="브랜치·릴리즈 흐름 요약">
+              <div class="mflow-stack">
+                <div class="mflow-row-split">
+                  <div class="mflow-node is-cobalt">
+                    <div class="mflow-kicker mono">CO-FOUNDER</div>
+                    <div class="mflow-title">정원 v4 셀·모션</div>
+                    <div class="mflow-sub mono">13cc38a</div>
+                  </div>
+                  <div class="mflow-node is-ink">
+                    <div class="mflow-kicker mono">SWARM</div>
+                    <div class="mflow-title">Vulkan·BC7 최적화</div>
+                    <div class="mflow-sub mono">1de2b9a</div>
+                  </div>
+                </div>
+                <div class="mflow-arrow mono">↓ 병합 (QA 게이트 통과)</div>
+                <div class="mflow-node is-emerald">
+                  <div class="mflow-kicker mono">STABLE MAIN · QA GATE</div>
+                  <div class="mflow-title">main @ 871e878 · QA 30/30 · 룸룰 117/0 PASS</div>
+                </div>
+                <div class="mflow-arrow mono">↓ 자동 빌드 &amp; 웹 배포</div>
+                <div class="mflow-row-split">
+                  <div class="mflow-node is-vermilion">
+                    <div class="mflow-kicker mono">WINDOWS PC</div>
+                    <div class="mflow-title">HeroCraft.exe v1.2.1</div>
+                    <div class="mflow-sub mono">207.2 MB ZIP</div>
+                  </div>
+                  <div class="mflow-node is-ink">
+                    <div class="mflow-kicker mono">LIVE WEB</div>
+                    <div class="mflow-title">gh-pages</div>
+                    <div class="mflow-sub mono">HTTP 200</div>
+                  </div>
+                </div>
+                <div class="mflow-node is-isolated">
+                  <div class="mflow-kicker mono">미병합 격리</div>
+                  <div class="mflow-title">test-unified-strinova-rebuild (cf96143)</div>
+                  <div class="mflow-sub">실험 브랜치 · main 미유입</div>
+                </div>
+              </div>
+            </div>
+
+            <figcaption>
+              공동창업자 v4·최적화 브랜치가 main 30/30 QA 게이트를 거쳐 v1.2.1 PC 빌드와 웹으로 자동 배포됩니다.
+            </figcaption>
+          </figure>
+
+          <!-- Closed Drawer: Commits, Branches, Delivery Archive -->
+          <details class="ve-fold" id="git-details-drawer">
+            <summary>세부 커밋 로그 · 브랜치 목록 · 정기 납품 아카이브 펼치기</summary>
+            <div class="ve-fold-body">
+              <h3 class="drawer-subhead mono">최근 커밋 로그 (main)</h3>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>SHA</th>
+                      <th>시각 (KST)</th>
+                      <th>작성자</th>
+                      <th>커밋 내용</th>
+                    </tr>
+                  </thead>
+                  <tbody id="commits-tbody">
+                    <tr>
+                      <td><a class="sha-link" href="https://github.com/emped-team/emped/commit/871e878" target="_blank" rel="noopener">871e878</a></td>
+                      <td class="mono">12-06 13:47</td>
+                      <td>임정혁</td>
+                      <td>live snapshot JSON 정화 및 최신화</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h3 class="drawer-subhead mono">추적 브랜치 목록</h3>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>브랜치</th>
+                      <th>역할</th>
+                      <th>SHA</th>
+                      <th class="num">Ahead / Behind</th>
+                    </tr>
+                  </thead>
+                  <tbody id="branches-tbody">
+                    <tr>
+                      <td class="mono">main</td>
+                      <td>배포 기준 (Stable Main)</td>
+                      <td class="mono">871e878</td>
+                      <td class="num">0 / 0</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h3 class="drawer-subhead mono">정기 납품 아카이브 (07:30 · 19:30 KST)</h3>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>회차</th>
+                      <th>판정</th>
+                      <th>요약</th>
+                      <th>리포트</th>
+                    </tr>
+                  </thead>
+                  <tbody id="deliveries-tbody">
+                    <tr>
+                      <td class="mono">2026-12-04 12:30</td>
+                      <td><span class="status-pill is-pass">PASS</span></td>
+                      <td>Windows PC 네이티브 HeroCraft.exe · 31/31 QA · 듀얼 감사관 APPROVE</td>
+                      <td><a class="sha-link" href="../reports/2026-12-04-1230/">리포트 열기 →</a></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SECTION 2: 12-Module Game Architecture SVG Block Map & Gauges
+           ================================================================= -->
+      <section class="studio-section" id="module-map" aria-labelledby="heading-module-map">
+        <span id="office" class="anchor-proxy" aria-hidden="true"></span>
+        <div class="container">
+          <div class="section-head">
+            <div class="section-title-group">
+              <span class="section-num mono">02</span>
+              <h2 class="section-heading" id="heading-module-map">12모듈 아키텍처 &amp; 진행 게이지</h2>
+            </div>
+            <div class="legend-strip" aria-label="범례">
+              <span class="legend-item"><span class="legend-swatch is-emerald" aria-hidden="true"></span>분리완료 · PASS</span>
+              <span class="legend-item"><span class="legend-swatch is-amber" aria-hidden="true"></span>P1 대기 (4개 도메인)</span>
+              <span class="legend-item"><span class="legend-swatch is-cobalt" aria-hidden="true"></span>정원 v4 우선</span>
+              <span class="legend-item"><span class="legend-swatch is-ink" aria-hidden="true"></span>동적 병렬 스웜</span>
+            </div>
+          </div>
+
+          <!-- Fig. 2 — 12-Module Architecture Block Map SVG -->
+          <figure class="ve-figure">
+            <div class="ve-figure-bar">
+              <span class="ve-fig-id mono">FIG. 02 // 12-MODULE ARCHITECTURE &amp; LIVE HEALTH GAUGES</span>
+              <span class="ve-fig-meta mono" id="fig2-meta">모놀리스 0개 · 리프 모듈 9개 · P1 대기 4건 · 95,081 LOC</span>
+            </div>
+
+            <div class="ve-svg-wrap desktop-svg" id="fig2-svg-wrap">
+              <svg
+                class="ve-svg"
+                id="fig2-svg"
+                viewBox="0 0 1120 470"
+                role="img"
+                aria-labelledby="fig2-title fig2-desc"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <title id="fig2-title">12모듈 게임 아키텍처 블록 다이어그램 및 진행 게이지</title>
+                <desc id="fig2-desc">
+                  전투·물리 코어(3모듈), 3D 카툰·VFX·아레나(4모듈), UI·넷코드·PVE·사운드(4모듈), 전수 QA 및 3종 독립 감사관 게이트(1모듈)로 구성된 HeroCraft 12모듈 구조와 진행 게이지입니다.
+                </desc>
+                <defs>
+                  <marker id="m2-arrow-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M0 1 L8 5 L0 9 Z" fill="#14151A" />
+                  </marker>
+                  <marker id="m2-arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M0 1 L8 5 L0 9 Z" fill="#16A34A" />
+                  </marker>
+                </defs>
+
+                <!-- ZONE 1: Combat & Physics Core -->
+                <rect x="14" y="12" width="466" height="156" rx="4" fill="#F5F3EE" stroke="#C5BFB2" stroke-width="1.25" stroke-dasharray="5 3" />
+                <text x="26" y="31" fill="#545764" font-family="JetBrains Mono, Pretendard Variable, sans-serif" font-size="11.5" font-weight="700">ZONE 1 · 전투 · 물리 코어</text>
+
+                <!-- 01 전투코어 (P1) -->
+                <rect x="26" y="42" width="140" height="114" rx="3" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5" />
+                <text x="36" y="61" fill="#545764" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">01</text>
+                <rect x="108" y="49" width="48" height="17" rx="2" fill="#14151A" />
+                <text x="132" y="61" text-anchor="middle" fill="#FAF8F4" font-family="Pretendard Variable, sans-serif" font-size="10" font-weight="700">스웜</text>
+                <text x="36" y="85" fill="#14151A" font-family="Pretendard Variable, sans-serif" font-size="14" font-weight="700">전투코어</text>
+                <rect x="36" y="98" width="120" height="7" rx="2" fill="#E6DFD1" />
+                <rect x="36" y="98" width="96" height="7" rx="2" fill="#D97706" />
+                <rect x="36" y="114" width="52" height="18" rx="2" fill="#FFF1F0" stroke="#E5392D" stroke-width="1" />
+                <text x="62" y="126.5" text-anchor="middle" fill="#E5392D" font-family="Pretendard Variable, sans-serif" font-size="10.5" font-weight="700">P1 대기</text>
+                <text x="156" y="127" text-anchor="end" fill="#545764" font-family="JetBrains Mono, monospace" font-size="10.5">13.5K</text>
+
+                <!-- 02 기술/콤보 (P1, 정원 v4) -->
+                <rect x="177" y="42" width="140" height="114" rx="3" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5" />
+                <text x="187" y="61" fill="#545764" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">02</text>
+                <rect x="255" y="49" width="52" height="17" rx="2" fill="#1D4ED8" />
+                <text x="281" y="61" text-anchor="middle" fill="#FFFFFF" font-family="Pretendard Variable, sans-serif" font-size="10" font-weight="700">정원 v4</text>
+                <text x="187" y="85" fill="#14151A" font-family="Pretendard Variable, sans-serif" font-size="14" font-weight="700">기술/콤보</text>
+                <rect x="187" y="98" width="120" height="7" rx="2" fill="#E6DFD1" />
+                <rect x="187" y="98" width="100" height="7" rx="2" fill="#D97706" />
+                <rect x="187" y="114" width="52" height="18" rx="2" fill="#FFF1F0" stroke="#E5392D" stroke-width="1" />
+                <text x="213" y="126.5" text-anchor="middle" fill="#E5392D" font-family="Pretendard Variable, sans-serif" font-size="10.5" font-weight="700">P1 대기</text>
+                <text x="307" y="127" text-anchor="end" fill="#545764" font-family="JetBrains Mono, monospace" font-size="10.5">2.4K</text>
+
+                <!-- 03 피격물리 (PASS) -->
+                <rect x="328" y="42" width="140" height="114" rx="3" fill="#FAF8F4" stroke="#C5BFB2" stroke-width="1.25" />
+                <text x="338" y="61" fill="#545764" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">03</text>
+                <rect x="410" y="49" width="48" height="17" rx="2" fill="#14151A" />
+                <text x="434" y="61" text-anchor="middle" fill="#FAF8F4" font-family="Pretendard Variable, sans-serif" font-size="10" font-weight="700">스웜</text>
+                <text x="338" y="85" fill="#14151A" font-family="Pretendard Variable, sans-serif" font-size="14" font-weight="700">피격물리</text>
+                <rect x="338" y="98" width="120" height="7" rx="2" fill="#E6DFD1" />
+                <rect x="338" y="98" width="120" height="7" rx="2" fill="#16A34A" />
+                <text x="338" y="127" fill="#15803D" font-family="Pretendard Variable, sans-serif" font-size="10.5" font-weight="700">분리완료 · PASS</text>
+                <text x="458" y="127" text-anchor="end" fill="#545764" font-family="JetBrains Mono, monospace" font-size="10.5">7.1K</text>
+
+                <!-- Connector Zone 1 -> Zone 2 -->
+                <line x1="482" y1="98" x2="526" y2="98" stroke="#14151A" stroke-width="1.5" marker-end="url(#m2-arrow-ink)" />
+                <text x="506" y="88" text-anchor="middle" fill="#545764" font-family="Pretendard Variable, sans-serif" font-size="10.5" font-weight="700">연출</text>
+
+                <!-- ZONE 2: 3D Cartoon · VFX · Arena -->
+                <rect x="532" y="12" width="574" height="156" rx="4" fill="#F5F3EE" stroke="#C5BFB2" stroke-width="1.25" stroke-dasharray="5 3" />
+                <text x="544" y="31" fill="#545764" font-family="JetBrains Mono, Pretendard Variable, sans-serif" font-size="11.5" font-weight="700">ZONE 2 · 3D 카툰 · VFX · 아레나</text>
+
+                <!-- 04 VFX -->
+                <rect x="544" y="42" width="131" height="114" rx="3" fill="#FAF8F4" stroke="#C5BFB2" stroke-width="1.25" />
+                <text x="553" y="61" fill="#545764" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">04</text>
+                <rect x="615" y="49" width="51" height="17" rx="2" fill="#1D4ED8" />
+                <text x="640.5" y="61" text-anchor="middle" fill="#FFFFFF" font-family="Pretendard Variable, sans-serif" font-size="10" font-weight="700">정원 v4</text>
+                <text x="553" y="85" fill="#14151A" font-family="Pretendard Variable, sans-serif" font-size="14" font-weight="700">VFX</text>
+                <rect x="553" y="98" width="113" height="7" rx="2" fill="#E6DFD1" />
+                <rect x="553" y="98" width="113" height="7" rx="2" fill="#16A34A" />
+                <text x="553" y="127" fill="#15803D" font-family="Pretendard Variable, sans-serif" font-size="10.5" font-weight="700">분리 · PASS</text>
+                <text x="666" y="127" text-anchor="end" fill="#545764" font-family="JetBrains Mono, monospace" font-size="10.5">9.3K</text>
+
+                <!-- 05 셰이더 -->
+                <rect x="684" y="42" width="131" height="114" rx="3" fill="#FAF8F4" stroke="#C5BFB2" stroke-width="1.25" />
+                <text x="693" y="61" fill="#545764" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">05</text>
+                <rect x="755" y="49" width="51" height="17" rx="2" fill="#1D4ED8" />
+                <text x="780.5" y="61" text-anchor="middle" fill="#FFFFFF" font-family="Pretendard Variable, sans-serif" font-size="10" font-weight="700">정원 v4</text>
+                <text x="693" y="85" fill="#14151A" font-family="Pretendard Variable, sans-serif" font-size="14" font-weight="700">셰이더</text>
+                <rect x="693" y="98" width="113" height="7" rx="2" fill="#E6DFD1" />
+                <rect x="693" y="98" width="113" height="7" rx="2" fill="#16A34A" />
+                <text x="693" y="127" fill="#15803D" font-family="Pretendard Variable, sans-serif" font-size="10.5" font-weight="700">클린 · PASS</text>
+                <text x="806" y="127" text-anchor="end" fill="#545764" font-family="JetBrains Mono, monospace" font-size="10.5">0.6K</text>
+
+                <!-- 06 3D아바타/리그 (P1) -->
+                <rect x="824" y="42" width="131" height="114" rx="3" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5" />
+                <text x="833" y="61" fill="#545764" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">06</text>
+                <rect x="895" y="49" width="51" height="17" rx="2" fill="#1D4ED8" />
+                <text x="920.5" y="61" text-anchor="middle" fill="#FFFFFF" font-family="Pretendard Variable, sans-serif" font-size="10" font-weight="700">정원 v4</text>
+                <text x="833" y="85" fill="#14151A" font-family="Pretendard Variable, sans-serif" font-size="13.5" font-weight="700">3D아바타/리그</text>
+                <rect x="833" y="98" width="113" height="7" rx="2" fill="#E6DFD1" />
+                <rect x="833" y="98" width="90" height="7" rx="2" fill="#D97706" />
+                <rect x="833" y="114" width="52" height="18" rx="2" fill="#FFF1F0" stroke="#E5392D" stroke-width="1" />
+                <text x="859" y="126.5" text-anchor="middle" fill="#E5392D" font-family="Pretendard Variable, sans-serif" font-size="10.5" font-weight="700">P1 대기</text>
+                <text x="946" y="127" text-anchor="end" fill="#545764" font-family="JetBrains Mono, monospace" font-size="10.5">13.9K</text>
+
+                <!-- 08 아레나 -->
+                <rect x="964" y="42" width="131" height="114" rx="3" fill="#FAF8F4" stroke="#C5BFB2" stroke-width="1.25" />
+                <text x="973" y="61" fill="#545764" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">08</text>
+                <rect x="1038" y="49" width="48" height="17" rx="2" fill="#14151A" />
+                <text x="1062" y="61" text-anchor="middle" fill="#FAF8F4" font-family="Pretendard Variable, sans-serif" font-size="10" font-weight="700">스웜</text>
+                <text x="973" y="85" fill="#14151A" font-family="Pretendard Variable, sans-serif" font-size="14" font-weight="700">아레나</text>
+                <rect x="973" y="98" width="113" height="7" rx="2" fill="#E6DFD1" />
+                <rect x="973" y="98" width="113" height="7" rx="2" fill="#16A34A" />
+                <text x="973" y="127" fill="#15803D" font-family="Pretendard Variable, sans-serif" font-size="10.5" font-weight="700">클린 · PASS</text>
+                <text x="1086" y="127" text-anchor="end" fill="#545764" font-family="JetBrains Mono, monospace" font-size="10.5">2.7K</text>
+
+                <!-- Vertical Connectors Row 1 -> Row 2 -->
+                <line x1="247" y1="168" x2="247" y2="191" stroke="#14151A" stroke-width="1.5" marker-end="url(#m2-arrow-ink)" />
+                <text x="256" y="185" fill="#545764" font-family="Pretendard Variable, sans-serif" font-size="11" font-weight="600">상태 · HUD 전달</text>
+                <line x1="819" y1="168" x2="819" y2="191" stroke="#14151A" stroke-width="1.5" marker-end="url(#m2-arrow-ink)" />
+                <text x="828" y="185" fill="#545764" font-family="Pretendard Variable, sans-serif" font-size="11" font-weight="600">외형 · 룸 동기화</text>
+
+                <!-- ZONE 3: UI · Netcode · PVE · Sound -->
+                <rect x="14" y="196" width="1092" height="142" rx="4" fill="#F5F3EE" stroke="#C5BFB2" stroke-width="1.25" stroke-dasharray="5 3" />
+                <text x="26" y="215" fill="#545764" font-family="JetBrains Mono, Pretendard Variable, sans-serif" font-size="11.5" font-weight="700">ZONE 3 · UI · 넷코드 · PVE · 사운드</text>
+
+                <!-- 07 UI패널 -->
+                <rect x="26" y="226" width="256" height="100" rx="3" fill="#FAF8F4" stroke="#C5BFB2" stroke-width="1.25" />
+                <text x="38" y="246" fill="#545764" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">07</text>
+                <rect x="218" y="233" width="52" height="18" rx="2" fill="#1D4ED8" />
+                <text x="244" y="245.5" text-anchor="middle" fill="#FFFFFF" font-family="Pretendard Variable, sans-serif" font-size="10.5" font-weight="700">정원 v4</text>
+                <text x="38" y="269" fill="#14151A" font-family="Pretendard Variable, sans-serif" font-size="14.5" font-weight="700">UI패널</text>
+                <rect x="38" y="280" width="232" height="7" rx="2" fill="#E6DFD1" />
+                <rect x="38" y="280" width="232" height="7" rx="2" fill="#16A34A" />
+                <text x="38" y="309" fill="#15803D" font-family="Pretendard Variable, sans-serif" font-size="11.5" font-weight="700">분리완료 · PASS (리프 2)</text>
+                <text x="270" y="309" text-anchor="end" fill="#545764" font-family="JetBrains Mono, monospace" font-size="11">12.8K</text>
+
+                <!-- 09 넷코드 (P1) -->
+                <rect x="297" y="226" width="256" height="100" rx="3" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5" />
+                <text x="309" y="246" fill="#545764" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">09</text>
+                <rect x="485" y="233" width="56" height="18" rx="2" fill="#14151A" />
+                <text x="513" y="245.5" text-anchor="middle" fill="#FAF8F4" font-family="Pretendard Variable, sans-serif" font-size="10.5" font-weight="700">동적 스웜</text>
+                <text x="309" y="269" fill="#14151A" font-family="Pretendard Variable, sans-serif" font-size="14.5" font-weight="700">넷코드</text>
+                <rect x="309" y="280" width="232" height="7" rx="2" fill="#E6DFD1" />
+                <rect x="309" y="280" width="194" height="7" rx="2" fill="#D97706" />
+                <rect x="309" y="295" width="58" height="19" rx="2" fill="#FFF1F0" stroke="#E5392D" stroke-width="1" />
+                <text x="338" y="308" text-anchor="middle" fill="#E5392D" font-family="Pretendard Variable, sans-serif" font-size="10.5" font-weight="700">P1 대기</text>
+                <text x="374" y="309" fill="#545764" font-family="Pretendard Variable, sans-serif" font-size="11">외형 동기화</text>
+                <text x="541" y="309" text-anchor="end" fill="#545764" font-family="JetBrains Mono, monospace" font-size="11">3.7K</text>
+
+                <!-- 10 PVE/AI -->
+                <rect x="568" y="226" width="256" height="100" rx="3" fill="#FAF8F4" stroke="#C5BFB2" stroke-width="1.25" />
+                <text x="580" y="246" fill="#545764" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">10</text>
+                <rect x="756" y="233" width="56" height="18" rx="2" fill="#14151A" />
+                <text x="784" y="245.5" text-anchor="middle" fill="#FAF8F4" font-family="Pretendard Variable, sans-serif" font-size="10.5" font-weight="700">동적 스웜</text>
+                <text x="580" y="269" fill="#14151A" font-family="Pretendard Variable, sans-serif" font-size="14.5" font-weight="700">PVE/AI</text>
+                <rect x="580" y="280" width="232" height="7" rx="2" fill="#E6DFD1" />
+                <rect x="580" y="280" width="232" height="7" rx="2" fill="#16A34A" />
+                <text x="580" y="309" fill="#15803D" font-family="Pretendard Variable, sans-serif" font-size="11.5" font-weight="700">클린모듈 · 18/18 PASS</text>
+                <text x="812" y="309" text-anchor="end" fill="#545764" font-family="JetBrains Mono, monospace" font-size="11">6.0K</text>
+
+                <!-- 11 사운드 -->
+                <rect x="839" y="226" width="256" height="100" rx="3" fill="#FAF8F4" stroke="#C5BFB2" stroke-width="1.25" />
+                <text x="851" y="246" fill="#545764" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">11</text>
+                <rect x="1027" y="233" width="56" height="18" rx="2" fill="#14151A" />
+                <text x="1055" y="245.5" text-anchor="middle" fill="#FAF8F4" font-family="Pretendard Variable, sans-serif" font-size="10.5" font-weight="700">동적 스웜</text>
+                <text x="851" y="269" fill="#14151A" font-family="Pretendard Variable, sans-serif" font-size="14.5" font-weight="700">사운드</text>
+                <rect x="851" y="280" width="232" height="7" rx="2" fill="#E6DFD1" />
+                <rect x="851" y="280" width="232" height="7" rx="2" fill="#16A34A" />
+                <text x="851" y="309" fill="#15803D" font-family="Pretendard Variable, sans-serif" font-size="11.5" font-weight="700">클린모듈 · BGM/SFX PASS</text>
+                <text x="1083" y="309" text-anchor="end" fill="#545764" font-family="JetBrains Mono, monospace" font-size="11">2.2K</text>
+
+                <!-- Connectors Row 2 -> Row 3 Audit Gate -->
+                <line x1="185" y1="338" x2="185" y2="362" stroke="#16A34A" stroke-width="1.75" marker-end="url(#m2-arrow-emerald)" />
+                <line x1="560" y1="338" x2="560" y2="362" stroke="#16A34A" stroke-width="1.75" marker-end="url(#m2-arrow-emerald)" />
+                <line x1="935" y1="338" x2="935" y2="362" stroke="#16A34A" stroke-width="1.75" marker-end="url(#m2-arrow-emerald)" />
+                <rect x="444" y="343" width="232" height="19" rx="2" fill="#EDF9F0" stroke="#16A34A" stroke-width="1" />
+                <text x="560" y="356" text-anchor="middle" fill="#15803D" font-family="Pretendard Variable, sans-serif" font-size="11" font-weight="700">전 모듈 자동 QA · 3종 독립 감사 통과</text>
+
+                <!-- ZONE 4: QA Harness & 3 Physical Auditors -->
+                <rect x="14" y="368" width="1092" height="90" rx="4" fill="#F2FAF4" stroke="#16A34A" stroke-width="1.75" />
+                <text x="26" y="386" fill="#15803D" font-family="JetBrains Mono, Pretendard Variable, sans-serif" font-size="11" font-weight="700">ZONE 4 · 전수 QA &amp; 3종 실물 감사 게이트 (수정 권한 0% · 자가승인 원천 차단)</text>
+
+                <!-- 12 QA/하네스 -->
+                <rect x="26" y="395" width="318" height="54" rx="3" fill="#FAF8F4" stroke="#16A34A" stroke-width="1.5" />
+                <text x="38" y="414" fill="#14151A" font-family="Pretendard Variable, sans-serif" font-size="13.5" font-weight="700">12 QA/하네스</text>
+                <text x="332" y="414" text-anchor="end" fill="#15803D" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700">30/30 PASS</text>
+                <rect x="38" y="422" width="294" height="6" rx="2" fill="#E6DFD1" />
+                <rect x="38" y="422" width="294" height="6" rx="2" fill="#16A34A" />
+                <text x="38" y="442" fill="#545764" font-family="JetBrains Mono, monospace" font-size="10.5">117/0 룸룰 · 31 테스트 · 20.9K LOC</text>
+
+                <line x1="348" y1="422" x2="390" y2="422" stroke="#16A34A" stroke-width="1.75" marker-end="url(#m2-arrow-emerald)" />
+
+                <!-- Auditor 1: 3D-ART -->
+                <rect x="396" y="395" width="226" height="54" rx="3" fill="#121318" />
+                <rect x="396" y="395" width="226" height="3" fill="#16A34A" />
+                <text x="410" y="416" fill="#FAF8F4" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">[3D-ART]</text>
+                <text x="610" y="416" text-anchor="end" fill="#98A0B3" font-family="JetBrains Mono, monospace" font-size="10">수정 0%</text>
+                <text x="410" y="437" fill="#DDD8CE" font-family="Pretendard Variable, sans-serif" font-size="11.5">실GPU 5각도 픽셀 전담</text>
+
+                <!-- Auditor 2: COMBAT-PHYSICS -->
+                <rect x="633" y="395" width="226" height="54" rx="3" fill="#121318" />
+                <rect x="633" y="395" width="226" height="3" fill="#16A34A" />
+                <text x="647" y="416" fill="#FAF8F4" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">[COMBAT-PHYSICS]</text>
+                <text x="847" y="416" text-anchor="end" fill="#98A0B3" font-family="JetBrains Mono, monospace" font-size="10">수정 0%</text>
+                <text x="647" y="437" fill="#DDD8CE" font-family="Pretendard Variable, sans-serif" font-size="11.5">접촉 프레임·물리 인과 전담</text>
+
+                <!-- Auditor 3: WEB-UX -->
+                <rect x="870" y="395" width="226" height="54" rx="3" fill="#121318" />
+                <rect x="870" y="395" width="226" height="3" fill="#16A34A" />
+                <text x="884" y="416" fill="#FAF8F4" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">[WEB-UX]</text>
+                <text x="1084" y="416" text-anchor="end" fill="#98A0B3" font-family="JetBrains Mono, monospace" font-size="10">수정 0%</text>
+                <text x="884" y="437" fill="#DDD8CE" font-family="Pretendard Variable, sans-serif" font-size="11.5">1280·390 실렌더 검수 전담</text>
+              </svg>
+            </div>
+
+            <!-- Mobile-Readable 2-Column Visual Gauge Grid (<= 680px) -->
+            <div class="mobile-visual" id="fig2-mobile" aria-label="12모듈 진행 게이지 모바일 요약">
+              <div class="mzone-list">
+                <div class="mzone-group">
+                  <div class="mzone-title mono">ZONE 1 · 전투 · 물리 코어</div>
+                  <div class="mzone-grid">
+                    <div class="mmod-card is-p1">
+                      <div class="mmod-head"><span class="mmod-idx mono">01</span><span class="mmod-owner is-ink">스웜</span></div>
+                      <div class="mmod-name">전투코어</div>
+                      <div class="mmod-gauge-track"><div class="mmod-gauge-fill is-p1" style="width: 80%"></div></div>
+                      <div class="mmod-foot"><span class="mmod-p1-chip">P1 대기</span><span class="mono">13.5K</span></div>
+                    </div>
+                    <div class="mmod-card is-p1">
+                      <div class="mmod-head"><span class="mmod-idx mono">02</span><span class="mmod-owner is-cobalt">정원 v4</span></div>
+                      <div class="mmod-name">기술/콤보</div>
+                      <div class="mmod-gauge-track"><div class="mmod-gauge-fill is-p1" style="width: 84%"></div></div>
+                      <div class="mmod-foot"><span class="mmod-p1-chip">P1 대기</span><span class="mono">2.4K</span></div>
+                    </div>
+                    <div class="mmod-card">
+                      <div class="mmod-head"><span class="mmod-idx mono">03</span><span class="mmod-owner is-ink">스웜</span></div>
+                      <div class="mmod-name">피격물리</div>
+                      <div class="mmod-gauge-track"><div class="mmod-gauge-fill" style="width: 100%"></div></div>
+                      <div class="mmod-foot"><span>PASS</span><span class="mono">7.1K</span></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="mzone-group">
+                  <div class="mzone-title mono">ZONE 2 · 3D 카툰 · VFX · 아레나</div>
+                  <div class="mzone-grid">
+                    <div class="mmod-card">
+                      <div class="mmod-head"><span class="mmod-idx mono">04</span><span class="mmod-owner is-cobalt">정원 v4</span></div>
+                      <div class="mmod-name">VFX</div>
+                      <div class="mmod-gauge-track"><div class="mmod-gauge-fill" style="width: 100%"></div></div>
+                      <div class="mmod-foot"><span>PASS</span><span class="mono">9.3K</span></div>
+                    </div>
+                    <div class="mmod-card">
+                      <div class="mmod-head"><span class="mmod-idx mono">05</span><span class="mmod-owner is-cobalt">정원 v4</span></div>
+                      <div class="mmod-name">셰이더</div>
+                      <div class="mmod-gauge-track"><div class="mmod-gauge-fill" style="width: 100%"></div></div>
+                      <div class="mmod-foot"><span>PASS</span><span class="mono">0.6K</span></div>
+                    </div>
+                    <div class="mmod-card is-p1">
+                      <div class="mmod-head"><span class="mmod-idx mono">06</span><span class="mmod-owner is-cobalt">정원 v4</span></div>
+                      <div class="mmod-name">3D아바타/리그</div>
+                      <div class="mmod-gauge-track"><div class="mmod-gauge-fill is-p1" style="width: 80%"></div></div>
+                      <div class="mmod-foot"><span class="mmod-p1-chip">P1 대기</span><span class="mono">13.9K</span></div>
+                    </div>
+                    <div class="mmod-card">
+                      <div class="mmod-head"><span class="mmod-idx mono">08</span><span class="mmod-owner is-ink">스웜</span></div>
+                      <div class="mmod-name">아레나</div>
+                      <div class="mmod-gauge-track"><div class="mmod-gauge-fill" style="width: 100%"></div></div>
+                      <div class="mmod-foot"><span>PASS</span><span class="mono">2.7K</span></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="mzone-group">
+                  <div class="mzone-title mono">ZONE 3 · UI · 넷코드 · PVE · 사운드</div>
+                  <div class="mzone-grid">
+                    <div class="mmod-card">
+                      <div class="mmod-head"><span class="mmod-idx mono">07</span><span class="mmod-owner is-cobalt">정원 v4</span></div>
+                      <div class="mmod-name">UI패널</div>
+                      <div class="mmod-gauge-track"><div class="mmod-gauge-fill" style="width: 100%"></div></div>
+                      <div class="mmod-foot"><span>PASS</span><span class="mono">12.8K</span></div>
+                    </div>
+                    <div class="mmod-card is-p1">
+                      <div class="mmod-head"><span class="mmod-idx mono">09</span><span class="mmod-owner is-ink">스웜</span></div>
+                      <div class="mmod-name">넷코드</div>
+                      <div class="mmod-gauge-track"><div class="mmod-gauge-fill is-p1" style="width: 84%"></div></div>
+                      <div class="mmod-foot"><span class="mmod-p1-chip">P1 대기</span><span class="mono">3.7K</span></div>
+                    </div>
+                    <div class="mmod-card">
+                      <div class="mmod-head"><span class="mmod-idx mono">10</span><span class="mmod-owner is-ink">스웜</span></div>
+                      <div class="mmod-name">PVE/AI</div>
+                      <div class="mmod-gauge-track"><div class="mmod-gauge-fill" style="width: 100%"></div></div>
+                      <div class="mmod-foot"><span>PASS</span><span class="mono">6.0K</span></div>
+                    </div>
+                    <div class="mmod-card">
+                      <div class="mmod-head"><span class="mmod-idx mono">11</span><span class="mmod-owner is-ink">스웜</span></div>
+                      <div class="mmod-name">사운드</div>
+                      <div class="mmod-gauge-track"><div class="mmod-gauge-fill" style="width: 100%"></div></div>
+                      <div class="mmod-foot"><span>PASS</span><span class="mono">2.2K</span></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="mzone-group">
+                  <div class="mzone-title mono">ZONE 4 · 전수 QA &amp; 3종 실물 감사 게이트</div>
+                  <div class="mmod-card">
+                    <div class="mmod-head"><span class="mmod-idx mono">12</span><span class="mmod-owner is-ink">감사관</span></div>
+                    <div class="mmod-name">QA/하네스 · 30/30 PASS</div>
+                    <div class="mmod-gauge-track"><div class="mmod-gauge-fill" style="width: 100%"></div></div>
+                    <div class="mmod-foot"><span>117/0 룸룰</span><span class="mono">20.9K</span></div>
+                  </div>
+                  <div class="maudit-row mono">
+                    <div class="maudit-badge">[3D-ART]<br />수정 0%</div>
+                    <div class="maudit-badge">[COMBAT]<br />수정 0%</div>
+                    <div class="maudit-badge">[WEB-UX]<br />수정 0%</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <figcaption>
+              3대 모놀리스를 0개로 분리하고 12개 독립 모듈에 탄력 병렬 스웜과 3종 실물 감사관을 배치했습니다.
+            </figcaption>
+          </figure>
+
+          <!-- 2 Compact Closed Drawers -->
+          <div class="fold-stack">
+            <details class="ve-fold" id="roadmap">
+              <summary>공식 P1 수정 대기 백로그 (4건) &amp; 모듈별 파일 경로 상세 보기</summary>
+              <div class="ve-fold-body">
+                <h3 class="drawer-subhead mono">공식 P1 백로그 (POST-RELEASE 4건)</h3>
+                <div class="p1-list" id="p1-backlog-list">
+                  <article class="p1-item">
+                    <div class="p1-meta">
+                      <span class="p1-id mono">P1-01</span>
+                      <span class="p1-mod">넷코드 · 마이페이지</span>
+                    </div>
+                    <h4 class="p1-title">온라인 상대 화면 마이페이지 외형 미동기화</h4>
+                    <p class="p1-detail">멀티플레이 상대 클라이언트 화면에서 마이페이지 커스텀 외형이 실시간 동기화되지 않는 현상.</p>
+                    <div class="p1-paths"><code>scripts/main.gd</code><code>scripts/ui/my_page_panel.gd</code></div>
+                  </article>
+                </div>
+
+                <h3 class="drawer-subhead mono">12모듈 파일 경로 · 리프 분리 현황</h3>
+                <div class="table-scroll">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>모듈</th>
+                        <th>오너</th>
+                        <th>상태</th>
+                        <th>핵심 / 분리 파일</th>
+                        <th class="num">LOC</th>
+                      </tr>
+                    </thead>
+                    <tbody id="modules-tbody">
+                      <tr>
+                        <td class="mono">01 전투코어</td>
+                        <td>동적 스웜</td>
+                        <td><span class="status-pill is-p1">P1 대기</span></td>
+                        <td><code>scripts/fighter_base.gd</code> · <code>scripts/modules/combat/</code></td>
+                        <td class="num">13,499</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+
+            <details class="ve-fold" id="idea-inbox-drawer">
+              <summary>공동창업자 아이디어 제출함 &amp; 최근 HANDOFF 로그 열기</summary>
+              <div class="ve-fold-body">
+                <div class="inbox-handoff-grid">
+                  <!-- Lightweight Idea Inbox -->
+                  <div class="inbox-box">
+                    <h3 class="drawer-subhead mono">공동창업자 아이디어 제출함 (POST /api/ideas)</h3>
+                    <div class="inbox-status-bar">
+                      <span class="mono" id="inbox-sync-status">연결 확인 대기 (열면 자동 동기화)</span>
+                      <button type="button" class="btn-secondary mono" id="inbox-refresh-btn">새로고침</button>
+                    </div>
+                    <form class="inbox-form" id="idea-inbox-form">
+                      <div class="chip-row" id="inbox-author-chips" role="group" aria-label="작성자 선택">
+                        <button type="button" class="chip-btn is-selected" data-author="우정원">우정원</button>
+                        <button type="button" class="chip-btn" data-author="임정혁">임정혁</button>
+                        <button type="button" class="chip-btn" data-author="테스터">테스터</button>
+                      </div>
+                      <input
+                        class="field-input"
+                        id="idea-author-input"
+                        type="text"
+                        maxlength="32"
+                        value="우정원"
+                        placeholder="작성자 이름"
+                        aria-label="작성자 이름"
+                      />
+                      <div class="chip-row" id="inbox-category-chips" role="group" aria-label="분류 선택">
+                        <button type="button" class="chip-btn is-selected" data-category="밸런스">밸런스</button>
+                        <button type="button" class="chip-btn" data-category="아트·모션">아트·모션</button>
+                        <button type="button" class="chip-btn" data-category="UI·UX">UI·UX</button>
+                        <button type="button" class="chip-btn" data-category="아이디어">아이디어</button>
+                      </div>
+                      <textarea
+                        class="field-textarea"
+                        id="idea-text-input"
+                        maxlength="2000"
+                        placeholder="전투 손맛, 3D 외형, 밸런스 개선 메모를 남겨주세요 (Ctrl+Enter 전송)"
+                        aria-label="아이디어 내용"
+                      ></textarea>
+                      <div class="inbox-actions">
+                        <span class="inbox-feedback" id="idea-form-feedback" aria-live="polite"></span>
+                        <button type="submit" class="btn-submit" id="idea-submit-btn">아이디어 전송</button>
+                      </div>
+                    </form>
+                    <ul class="idea-list" id="idea-list" aria-label="최근 접수된 아이디어"></ul>
+                  </div>
+
+                  <!-- Recent HANDOFF Logs -->
+                  <div class="handoff-box">
+                    <h3 class="drawer-subhead mono">최근 HANDOFF 인수인계 로그</h3>
+                    <ul class="handoff-list" id="handoff-list">
+                      <li class="handoff-item">
+                        <div class="handoff-time mono">2026-12-06 13:45 · main 5961fec</div>
+                        <p class="handoff-text">v1.2.1 Vulkan 기본 전환, 79장 BC7 VRAM −58.5% 최적화, 전체 QA 30/30 PASS.</p>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SECTION 3: Token Ledger & Step Time/Bottleneck SVG Bar Charts
+           ================================================================= -->
+      <section class="studio-section" id="telemetry" aria-labelledby="heading-telemetry">
+        <div class="container">
+          <div class="section-head">
+            <div class="section-title-group">
+              <span class="section-num mono">03</span>
+              <h2 class="section-heading" id="heading-telemetry">토큰 원장 &amp; 스텝별 활성 시간 병목</h2>
+            </div>
+            <span class="ve-fig-meta mono" id="telemetry-date-meta">2026-12-06 실측 · 0-baseline</span>
+          </div>
+
+          <div class="charts-grid">
+            <!-- Fig. 3A — Token Ledger & Polling Elimination Comparison SVG -->
+            <figure class="ve-figure">
+              <div class="ve-figure-bar">
+                <span class="ve-fig-id mono">FIG. 3A // 일일 토큰 원장 &amp; 폴링 폐지 비교</span>
+                <span class="ve-fig-meta mono" id="fig3a-meta">21.2M / 58.0M (−63%)</span>
+              </div>
+              <div class="ve-svg-wrap desktop-svg">
+                <svg
+                  class="ve-svg"
+                  id="fig3a-svg"
+                  viewBox="0 0 540 270"
+                  role="img"
+                  aria-labelledby="fig3a-title fig3a-desc"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <title id="fig3a-title">일일 토큰 원장 및 폴링 폐지 비교 차트</title>
+                  <desc id="fig3a-desc">
+                    12월 4일 구 3분 폴링 기준선 58.0M 대비 오늘 0토큰 이벤트 대기 실측은 21.2M으로 63% 절감되었으며, 모델 비중은 Neon XHigh 80.3%, Carbon High 14.0%, 기타 5.7%입니다.
+                  </desc>
+
+                  <!-- Soft-Cap 15M Non-Overlapping Segments (skips bar text label rows y=33..50 & y=91..109) -->
+                  <text x="125" y="18" text-anchor="middle" fill="#D97706" font-family="Pretendard Variable, JetBrains Mono, sans-serif" font-size="11.5" font-weight="700">일일 소프트캡 15M</text>
+                  <line x1="125" y1="23" x2="125" y2="30" stroke="#D97706" stroke-width="1.5" />
+                  <line x1="125" y1="52" x2="125" y2="85" stroke="#D97706" stroke-width="1.5" stroke-dasharray="4 3" />
+                  <line x1="125" y1="111" x2="125" y2="148" stroke="#D97706" stroke-width="1.5" stroke-dasharray="4 3" />
+
+                  <!-- Zero baseline -->
+                  <line x1="20" y1="30" x2="20" y2="148" stroke="#14151A" stroke-width="1.25" />
+
+                  <!-- Bar 1: Baseline 12-04 (58.0M) -->
+                  <text x="24" y="45" fill="#545764" paint-order="stroke" stroke="#FAF8F4" stroke-width="5" stroke-linejoin="round" font-family="Pretendard Variable, sans-serif" font-size="13.5" font-weight="600">12-04 기준선 (구 3분 폴링)</text>
+                  <rect x="20" y="53" width="406" height="26" rx="2" fill="#D5CFC4" />
+                  <text x="434" y="71" fill="#545764" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700">58.0M</text>
+
+                  <!-- Bar 2: Today Live (21.18M) — Ink up to 15M, Vermilion over cap -->
+                  <text x="24" y="104" fill="#14151A" paint-order="stroke" stroke="#FAF8F4" stroke-width="5" stroke-linejoin="round" font-family="Pretendard Variable, sans-serif" font-size="13.5" font-weight="700">오늘 실측 (0토큰 이벤트 대기)</text>
+                  <rect x="20" y="112" width="105" height="26" rx="2" fill="#14151A" />
+                  <rect x="125" y="112" width="43" height="26" rx="2" fill="#E5392D" />
+                  <text x="178" y="130" fill="#14151A" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700">21.2M</text>
+                  <rect x="242" y="114" width="84" height="22" rx="2" fill="#EDF9F0" stroke="#16A34A" stroke-width="1" />
+                  <text x="284" y="129" text-anchor="middle" fill="#15803D" font-family="JetBrains Mono, Pretendard Variable, sans-serif" font-size="11.5" font-weight="700">−63% 절감</text>
+
+                  <!-- X-axis rule & ticks -->
+                  <line x1="20" y1="148" x2="440" y2="148" stroke="#C5BFB2" stroke-width="1" />
+                  <text x="20" y="162" fill="#545764" font-family="JetBrains Mono, monospace" font-size="11">0M</text>
+                  <text x="125" y="162" text-anchor="middle" fill="#D97706" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">15M</text>
+                  <text x="230" y="162" text-anchor="middle" fill="#545764" font-family="JetBrains Mono, monospace" font-size="11">30M</text>
+                  <text x="335" y="162" text-anchor="middle" fill="#545764" font-family="JetBrains Mono, monospace" font-size="11">45M</text>
+                  <text x="440" y="162" text-anchor="end" fill="#545764" font-family="JetBrains Mono, monospace" font-size="11">60M</text>
+
+                  <!-- Divider -->
+                  <line x1="20" y1="178" x2="520" y2="178" stroke="#DDD8CE" stroke-width="1" />
+
+                  <!-- Stacked Model Ratio Bar -->
+                  <text x="20" y="198" fill="#14151A" font-family="Pretendard Variable, sans-serif" font-size="13" font-weight="700">오늘 모델별 토큰 비중</text>
+                  <rect x="20" y="208" width="401.5" height="22" rx="2" fill="#14151A" />
+                  <rect x="421.5" y="208" width="70" height="22" fill="#1D4ED8" />
+                  <rect x="491.5" y="208" width="28.5" height="22" rx="2" fill="#B8B1A4" />
+
+                  <!-- Direct Inline Percentage Labels -->
+                  <rect x="20" y="242" width="10" height="10" rx="1" fill="#14151A" />
+                  <text x="36" y="251" fill="#14151A" font-family="JetBrains Mono, Pretendard Variable, sans-serif" font-size="12" font-weight="600">Neon XHigh 80.3%</text>
+
+                  <rect x="198" y="242" width="10" height="10" rx="1" fill="#1D4ED8" />
+                  <text x="214" y="251" fill="#14151A" font-family="JetBrains Mono, Pretendard Variable, sans-serif" font-size="12" font-weight="600">Carbon High 14.0%</text>
+
+                  <rect x="382" y="242" width="10" height="10" rx="1" fill="#B8B1A4" />
+                  <text x="398" y="251" fill="#545764" font-family="JetBrains Mono, Pretendard Variable, sans-serif" font-size="12" font-weight="600">기타 5.7%</text>
+                </svg>
+              </div>
+
+              <!-- Mobile-Readable HTML Bar Chart (<= 680px, >= 12px text) -->
+              <div class="mobile-visual" id="fig3a-mobile" aria-label="일일 토큰 원장 모바일 비교 차트">
+                <div class="mchart-stack">
+                  <div class="mchart-cap-banner">
+                    <span class="mono">0-baseline (최대 60M)</span>
+                    <span class="mchart-cap-tag mono">15M 소프트캡</span>
+                  </div>
+                  <div class="mchart-row">
+                    <div class="mchart-row-head">
+                      <span class="mchart-label is-dim">12-04 기준선 (구 3분 폴링)</span>
+                      <span class="mchart-val is-dim mono">58.0M</span>
+                    </div>
+                    <div class="mchart-track is-tall">
+                      <div class="mchart-bar is-muted" style="width: 96.7%"></div>
+                      <span class="mchart-cap-line" style="left: 25%"></span>
+                    </div>
+                  </div>
+                  <div class="mchart-row">
+                    <div class="mchart-row-head">
+                      <span class="mchart-label">오늘 실측 (0토큰 이벤트 대기)</span>
+                      <span class="mchart-val-group">
+                        <span class="mchart-val mono">21.2M</span>
+                        <span class="mchart-pill is-emerald mono">−63% 절감</span>
+                      </span>
+                    </div>
+                    <div class="mchart-track is-tall">
+                      <div class="mchart-bar is-ink" style="width: 25%"></div>
+                      <div class="mchart-bar is-vermilion" style="width: 10.3%"></div>
+                      <span class="mchart-cap-line" style="left: 25%"></span>
+                    </div>
+                  </div>
+                  <div class="mchart-axis mono">
+                    <span>0M</span>
+                    <span class="mchart-axis-cap">15M 캡</span>
+                    <span>30M</span>
+                    <span>60M</span>
+                  </div>
+                  <hr class="mchart-divider" />
+                  <div class="mchart-row">
+                    <span class="mchart-label">오늘 모델별 토큰 비중</span>
+                    <div class="mchart-stacked">
+                      <div class="mchart-bar is-ink" style="width: 80.3%"></div>
+                      <div class="mchart-bar is-cobalt" style="width: 14%"></div>
+                      <div class="mchart-bar is-muted" style="width: 5.7%"></div>
+                    </div>
+                    <div class="mchart-legend mono">
+                      <span class="mchart-legend-item"><span class="mchart-swatch is-ink"></span>Neon XHigh 80.3%</span>
+                      <span class="mchart-legend-item"><span class="mchart-swatch is-cobalt"></span>Carbon High 14.0%</span>
+                      <span class="mchart-legend-item"><span class="mchart-swatch is-muted"></span>기타 5.7%</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <figcaption id="fig3a-caption">
+                3분 폴링을 0토큰 이벤트 대기로 전환해 기준선(58.0M) 대비 일일 토큰을 63% 절감했습니다.
+              </figcaption>
+            </figure>
+
+            <!-- Fig. 3B — Step Active Time & Bottleneck Profiler SVG -->
+            <figure class="ve-figure">
+              <div class="ve-figure-bar">
+                <span class="ve-fig-id mono">FIG. 3B // 스텝별 활성 시간 &amp; 병목 프로파일러</span>
+                <span class="ve-fig-meta mono" id="fig3b-meta">활성 7.98h · 28세션 · 비-LLM 1위 QA</span>
+              </div>
+              <div class="ve-svg-wrap desktop-svg">
+                <svg
+                  class="ve-svg"
+                  id="fig3b-svg"
+                  viewBox="0 0 540 270"
+                  role="img"
+                  aria-labelledby="fig3b-title fig3b-desc"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <title id="fig3b-title">스텝별 활성 시간 및 병목 프로파일러 차트</title>
+                  <desc id="fig3b-desc">
+                    총 활성 시간 7.98시간 중 LLM 추론 71.5%, QA 검증 14.4%(비-LLM 1위 병목), 기타 툴 9.4%, 3D 렌더·캡처 2.5%, 빌드·배포 2.3%이며 제외된 0토큰 이벤트 대기는 5.69시간입니다.
+                  </desc>
+                  <defs>
+                    <pattern id="hatch-idle" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                      <line x1="0" y1="0" x2="0" y2="6" stroke="#B5AFA2" stroke-width="1.5" />
+                    </pattern>
+                  </defs>
+
+                  <text x="16" y="18" fill="#545764" font-family="JetBrains Mono, Pretendard Variable, sans-serif" font-size="11.5">카테고리별 활성 비중 (0-baseline)</text>
+
+                  <!-- Zero baseline vertical axis -->
+                  <line x1="116" y1="26" x2="116" y2="196" stroke="#14151A" stroke-width="1.25" />
+
+                  <!-- Row 1: LLM 추론 -->
+                  <text x="16" y="47" fill="#14151A" font-family="Pretendard Variable, sans-serif" font-size="13.5" font-weight="600">LLM 추론</text>
+                  <rect x="116" y="32" width="214.5" height="21" rx="2" fill="#14151A" />
+                  <text x="340" y="47" fill="#14151A" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">5.70h · 71.5%</text>
+
+                  <!-- Row 2: QA 검증 (Vermilion Focal Bottleneck) -->
+                  <text x="16" y="81" fill="#E5392D" font-family="Pretendard Variable, sans-serif" font-size="13.5" font-weight="700">QA 검증</text>
+                  <rect x="116" y="66" width="43.2" height="21" rx="2" fill="#E5392D" />
+                  <text x="168" y="81" fill="#E5392D" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">1.15h · 14.4%</text>
+                  <rect x="282" y="65" width="144" height="22" rx="2" fill="#FFF1F0" stroke="#E5392D" stroke-width="1" />
+                  <text x="354" y="80" text-anchor="middle" fill="#E5392D" font-family="Pretendard Variable, sans-serif" font-size="11.5" font-weight="700">← 비-LLM 1위 병목</text>
+
+                  <!-- Row 3: 기타 툴 -->
+                  <text x="16" y="115" fill="#545764" font-family="Pretendard Variable, sans-serif" font-size="13.5" font-weight="600">기타 툴</text>
+                  <rect x="116" y="100" width="28.2" height="21" rx="2" fill="#A8A295" />
+                  <text x="154" y="115" fill="#545764" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600">44.9m · 9.4%</text>
+
+                  <!-- Row 4: 3D 렌더·캡처 -->
+                  <text x="16" y="149" fill="#14151A" font-family="Pretendard Variable, sans-serif" font-size="13.5" font-weight="600">3D 렌더·캡처</text>
+                  <rect x="116" y="134" width="8" height="21" rx="2" fill="#1D4ED8" />
+                  <text x="134" y="149" fill="#1D4ED8" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">11.8m · 2.5%</text>
+
+                  <!-- Row 5: 빌드·배포 -->
+                  <text x="16" y="183" fill="#14151A" font-family="Pretendard Variable, sans-serif" font-size="13.5" font-weight="600">빌드·배포</text>
+                  <rect x="116" y="168" width="7" height="21" rx="2" fill="#16A34A" />
+                  <text x="133" y="183" fill="#15803D" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">10.9m · 2.3%</text>
+
+                  <!-- Separated Hairline Row: Excluded 0-Token Event Wait -->
+                  <line x1="16" y1="206" x2="524" y2="206" stroke="#DDD8CE" stroke-width="1" stroke-dasharray="4 3" />
+                  <text x="16" y="230" fill="#545764" font-family="Pretendard Variable, sans-serif" font-size="12.5" font-weight="700">제외된 대기</text>
+                  <text x="16" y="246" fill="#545764" font-family="JetBrains Mono, Pretendard Variable, sans-serif" font-size="10.5">0토큰 이벤트</text>
+                  <rect x="116" y="218" width="176" height="24" rx="2" fill="url(#hatch-idle)" stroke="#C5BFB2" stroke-width="1" />
+                  <text x="302" y="235" fill="#545764" font-family="JetBrains Mono, Pretendard Variable, sans-serif" font-size="12.5" font-weight="700">5.69h · 토큰 0 소모</text>
+                </svg>
+              </div>
+
+              <!-- Mobile-Readable HTML Bar Chart (<= 680px, >= 12px text) -->
+              <div class="mobile-visual" id="fig3b-mobile" aria-label="스텝별 활성 시간 및 병목 모바일 차트">
+                <div class="mchart-stack">
+                  <div class="mchart-row">
+                    <div class="mchart-row-head">
+                      <span class="mchart-label">LLM 추론</span>
+                      <span class="mchart-val mono">5.70h · 71.5%</span>
+                    </div>
+                    <div class="mchart-track">
+                      <div class="mchart-bar is-ink" style="width: 89.4%"></div>
+                    </div>
+                  </div>
+                  <div class="mchart-row">
+                    <div class="mchart-row-head">
+                      <span class="mchart-val-group">
+                        <span class="mchart-label is-focal">QA 검증</span>
+                        <span class="mchart-pill is-vermilion">비-LLM 1위 병목</span>
+                      </span>
+                      <span class="mchart-val is-focal mono">1.15h · 14.4%</span>
+                    </div>
+                    <div class="mchart-track">
+                      <div class="mchart-bar is-vermilion" style="width: 18%"></div>
+                    </div>
+                  </div>
+                  <div class="mchart-row">
+                    <div class="mchart-row-head">
+                      <span class="mchart-label is-dim">기타 툴</span>
+                      <span class="mchart-val is-dim mono">44.9m · 9.4%</span>
+                    </div>
+                    <div class="mchart-track">
+                      <div class="mchart-bar is-muted" style="width: 11.8%"></div>
+                    </div>
+                  </div>
+                  <div class="mchart-row">
+                    <div class="mchart-row-head">
+                      <span class="mchart-label">3D 렌더·캡처</span>
+                      <span class="mchart-val is-cobalt mono">11.8m · 2.5%</span>
+                    </div>
+                    <div class="mchart-track">
+                      <div class="mchart-bar is-cobalt" style="width: 4%"></div>
+                    </div>
+                  </div>
+                  <div class="mchart-row">
+                    <div class="mchart-row-head">
+                      <span class="mchart-label">빌드·배포</span>
+                      <span class="mchart-val is-emerald mono">10.9m · 2.3%</span>
+                    </div>
+                    <div class="mchart-track">
+                      <div class="mchart-bar is-emerald" style="width: 3.5%"></div>
+                    </div>
+                  </div>
+                  <hr class="mchart-divider" />
+                  <div class="mchart-row">
+                    <div class="mchart-row-head">
+                      <span class="mchart-label is-dim">제외된 0토큰 이벤트 대기</span>
+                      <span class="mchart-val is-dim mono">5.69h · 토큰 0 소모</span>
+                    </div>
+                    <div class="mchart-track">
+                      <div class="mchart-bar is-hatched" style="width: 71%"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <figcaption id="fig3b-caption">
+                비-LLM 영역의 최우선 병목은 QA 검증(1.15h · 14.4%)이며, 이벤트 대기 5.69h는 토큰을 소모하지 않습니다.
+              </figcaption>
+            </figure>
+          </div>
+
+          <!-- Closed Drawer: Session Token Table & Top 5 Bottleneck Tools -->
+          <details class="ve-fold" id="telemetry-details-drawer">
+            <summary>세부 세션별 토큰 수치 &amp; 최장 소요 툴 TOP 5 보기</summary>
+            <div class="ve-fold-body">
+              <h3 class="drawer-subhead mono">오늘 세션·그룹별 토큰 원장</h3>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>구분</th>
+                      <th class="num">토큰</th>
+                      <th class="num">비중</th>
+                      <th class="num">호출</th>
+                      <th>주력 모델</th>
+                    </tr>
+                  </thead>
+                  <tbody id="token-dept-tbody">
+                    <tr>
+                      <td>총괄디렉터</td>
+                      <td class="num">7.71M</td>
+                      <td class="num">36.4%</td>
+                      <td class="num">319</td>
+                      <td class="mono">gemini-4-neon-xhigh</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h3 class="drawer-subhead mono">최장 소요 툴 TOP 5 (병목 상세)</h3>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>순위</th>
+                      <th class="num">소요 시간</th>
+                      <th>분류</th>
+                      <th>세션</th>
+                      <th>작업 내용</th>
+                    </tr>
+                  </thead>
+                  <tbody id="top-bottlenecks-tbody">
+                    <tr>
+                      <td class="mono">#1</td>
+                      <td class="num">6m 37s</td>
+                      <td><span class="status-pill is-vermilion">QA 검증</span></td>
+                      <td class="mono">ac7c0d8d</td>
+                      <td>Run post-modularization 30-suite QA and room live rules</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <!-- Compact 1-Row Footer (Matching Tab 1) -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <strong>BioForge × HeroCraft</strong>
+          <span class="mono">Windows PC Native (Godot 4.7 Forward+)</span>
+        </div>
+        <nav class="footer-links" aria-label="푸터 링크">
+          <a href="../">HeroCraft 게임 소개</a>
+          <a href="../learning/wiki/">지식연구소</a>
+          <a href="../blog/">개발 블로그</a>
+          <a href="https://github.com/emped-team/emped/releases/latest" target="_blank" rel="noopener">GitHub Releases ↗</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="./studio.js" defer></script>
+  </body>
+</html>

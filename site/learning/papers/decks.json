@@ -124,7 +124,7 @@
           "title": "규칙 문서가 너무 길어지면 스포트라이트가 흐려져요!",
           "visual": {
             "type": "compare",
-            "left_src": "../assets/hero_duel_compare.jpg",
+            "left_src": "../assets/v4_shot_04_mypage_3body.jpg",
             "left_label": "BioForge 7만 줄 코드 · 17개 부서",
             "left_alt": "HeroCraft 3D 캐릭터 대전 화면",
             "right_src": "./papers/assets/fig_a1_attention_real.webp",
@@ -272,7 +272,7 @@
           "title": "Antigravity가 Godot 테스트와 스크린샷을 직접 보는 이유!",
           "visual": {
             "type": "compare",
-            "left_src": "../assets/rooftop_phase2.jpg",
+            "left_src": "../assets/v4_shot_02_combo_ultimate.jpg",
             "left_label": "HeroCraft 실제 GPU 렌더 검수",
             "left_alt": "HeroCraft 네온 타워 옥상 실전 스크린샷",
             "right_src": "./papers/assets/fig_a2_react_real.webp",
@@ -420,7 +420,7 @@
           "title": "17개 부서 배타적 파일 소유권 + 20종 자동 QA 관문!",
           "visual": {
             "type": "compare",
-            "left_src": "../assets/hero_boss_raid.jpg",
+            "left_src": "../assets/v4_shot_01_cel_duel.jpg",
             "left_label": "BioForge 17개 부서 협업 결과물",
             "left_alt": "HeroCraft 보스 레이드 실전 화면",
             "right_src": "./papers/assets/fig_a3_metagpt_sop_real.webp",
@@ -568,7 +568,7 @@
           "title": "#7 Carbon 팀 실전 적용: 한쪽 무릎 접지 & 니킥 밀착 접촉!",
           "visual": {
             "type": "compare",
-            "left_src": "../assets/hero_duel_compare.jpg",
+            "left_src": "../assets/v4_shot_04_mypage_3body.jpg",
             "left_label": "HeroCraft 실제 근접 대치",
             "left_alt": "HeroCraft 파이터 대치 실전 화면",
             "right_src": "./papers/assets/fig_b1_boxing_compare_real.webp",
@@ -716,7 +716,7 @@
           "title": "가짜 150ms 랙·2% 손실 자동 시험관문이 매 납품을 지켜요",
           "visual": {
             "type": "compare",
-            "left_src": "../assets/combat_lockon.jpg",
+            "left_src": "../assets/v4_shot_03_xray_lockon.jpg",
             "left_label": "HeroCraft 온라인 1:1 실전",
             "left_alt": "HeroCraft 1:1 락온 대전 화면",
             "right_src": "./papers/assets/fig_b2_ggpo_rollback_real.webp",
@@ -864,7 +864,7 @@
           "title": "1~2프레임 흑백 임팩트 프레임 + 3D 먹선 검기 리본!",
           "visual": {
             "type": "compare",
-            "left_src": "../assets/rooftop_phase2.jpg",
+            "left_src": "../assets/v4_shot_02_combo_ultimate.jpg",
             "left_label": "HeroCraft 애니 셀 전투 화면",
             "left_alt": "HeroCraft 네온 타워 옥상 애니 셀 전투 화면",
             "right_src": "./papers/assets/analogy_b3_hitstop_ink.webp",

@@ -204,7 +204,7 @@
           "title": "체형 3종 × 무기 3종이 한 뼈대에서 뚝딱 변신해요",
           "visual": {
             "type": "image",
-            "src": "../assets/hero_duel_compare.jpg",
+            "src": "../assets/v4_shot_04_mypage_3body.jpg",
             "alt": "HeroCraft 커스텀 파이터 3D 대치 실전 스크린샷",
             "caption": "실제 HeroCraft 화면 — 같은 53개 뼈대 위에서 날렵이·평범이·뚱이 체형과 무기를 자유롭게 교체해요"
           },
@@ -314,7 +314,7 @@
           "title": "보이는 칼빛(이펙트)과 투명 판정 상자(히트박스)는 1:1!",
           "visual": {
             "type": "image",
-            "src": "../assets/combat_lockon.jpg",
+            "src": "../assets/v4_shot_03_xray_lockon.jpg",
             "alt": "HeroCraft 락온 사정거리와 근접 교전 실전 스크린샷",
             "caption": "HeroCraft 실전 장면 — 눈에 보이는 VFX(이펙트)와 투명 히트박스를 같은 공식으로 1:1 일치시켰어요"
           },
@@ -464,7 +464,7 @@
           "title": "19명 전원 1,425프레임 키난타 폭주 → 굳음 0건!",
           "visual": {
             "type": "image",
-            "src": "../assets/hero_boss_raid.jpg",
+            "src": "../assets/v4_shot_01_cel_duel.jpg",
             "alt": "HeroCraft 천공 콜로세움 난투 실전 스크린샷",
             "caption": "실제 HeroCraft 난투 화면 · 자동 테스트 로봇의 1,425프레임 폭주 연타 검증 통과"
           },
@@ -712,7 +712,7 @@
           "title": "웹 퀄리티 제약 0%! 단일 파이터 순수 액션 풀옵션 직진",
           "visual": {
             "type": "image",
-            "src": "../assets/rooftop_phase2.jpg",
+            "src": "../assets/v4_shot_02_combo_ultimate.jpg",
             "alt": "HeroCraft 네온 타워 옥상 스테이지 2페이즈 Forward+ 실전 스크린샷",
             "caption": "HeroCraft Windows PC 네이티브(HeroCraft.exe · HeroCraft-win64.zip) 풀옵션 화면 — 웹 /preview/는 비차단 간편 체크 전용!"
           },
@@ -963,7 +963,7 @@
           "title": "PC 실행파일(HeroCraft.exe)에서 방코드 4글자만 부르면 서울 8.9ms 쾌속 대전!",
           "visual": {
             "type": "image",
-            "src": "../assets/combat_lockon.jpg",
+            "src": "../assets/v4_shot_03_xray_lockon.jpg",
             "alt": "HeroCraft 1:1 온라인 대전 실전 스크린샷",
             "caption": "HeroCraft 온라인 대전 — 기본 서울 8.9ms 서버 연결 + 혹시 장애 시 기존 싱가포르 백업 자동 전환"
           },
@@ -1089,7 +1089,7 @@
           "title": "17개 전문 부서 + 외부 자문팀이 쉬지 않고 돌아가는 리듬",
           "visual": {
             "type": "image",
-            "src": "../assets/hero_boss_raid.jpg",
+            "src": "../assets/v4_shot_01_cel_duel.jpg",
             "alt": "HeroCraft 천공 콜로세움 실전 전투 스크린샷",
             "caption": "대표님은 정해진 납품 시각(07:30·12:30·19:30)에 증거 슬라이드 보고서로 한눈에 확인하시면 돼요!"
           },
@@ -1203,7 +1203,7 @@
             "left_src": "./gamedev/assets/fig_step6b_retargeting.svg",
             "left_label": "Mixamo 실모캡 리타게팅 구조",
             "left_alt": "Mixamo 실모캡이 HeroCraft 뼈대에 리타게팅되는 도식",
-            "right_src": "../assets/hero_duel_compare.jpg",
+            "right_src": "../assets/v4_shot_04_mypage_3body.jpg",
             "right_label": "HeroCraft 평범이 실전 구도",
             "right_alt": "HeroCraft 캐릭터 근접 대전 실전 화면",
             "caption": "가짜 코드 관절 오버라이드 OFF → 약공격 C-C-C(Lead Jab→Cross→Hook 3타 끝!) · 강공격 X-X(강발차기→회전 바운드!)"
@@ -2256,7 +2256,7 @@
           "title": "규칙 문서가 너무 길어지면 스포트라이트가 흐려져요!",
           "visual": {
             "type": "compare",
-            "left_src": "../assets/hero_duel_compare.jpg",
+            "left_src": "../assets/v4_shot_04_mypage_3body.jpg",
             "left_label": "BioForge 7만 줄 코드 · 17개 부서",
             "left_alt": "HeroCraft 3D 캐릭터 대전 화면",
             "right_src": "./papers/assets/fig_a1_attention_real.webp",
@@ -2404,7 +2404,7 @@
           "title": "Antigravity가 Godot 테스트와 스크린샷을 직접 보는 이유!",
           "visual": {
             "type": "compare",
-            "left_src": "../assets/rooftop_phase2.jpg",
+            "left_src": "../assets/v4_shot_02_combo_ultimate.jpg",
             "left_label": "HeroCraft 실제 GPU 렌더 검수",
             "left_alt": "HeroCraft 네온 타워 옥상 실전 스크린샷",
             "right_src": "./papers/assets/fig_a2_react_real.webp",
@@ -2552,7 +2552,7 @@
           "title": "17개 부서 배타적 파일 소유권 + 20종 자동 QA 관문!",
           "visual": {
             "type": "compare",
-            "left_src": "../assets/hero_boss_raid.jpg",
+            "left_src": "../assets/v4_shot_01_cel_duel.jpg",
             "left_label": "BioForge 17개 부서 협업 결과물",
             "left_alt": "HeroCraft 보스 레이드 실전 화면",
             "right_src": "./papers/assets/fig_a3_metagpt_sop_real.webp",
@@ -2700,7 +2700,7 @@
           "title": "#7 Carbon 팀 실전 적용: 한쪽 무릎 접지 & 니킥 밀착 접촉!",
           "visual": {
             "type": "compare",
-            "left_src": "../assets/hero_duel_compare.jpg",
+            "left_src": "../assets/v4_shot_04_mypage_3body.jpg",
             "left_label": "HeroCraft 실제 근접 대치",
             "left_alt": "HeroCraft 파이터 대치 실전 화면",
             "right_src": "./papers/assets/fig_b1_boxing_compare_real.webp",
@@ -2848,7 +2848,7 @@
           "title": "가짜 150ms 랙·2% 손실 자동 시험관문이 매 납품을 지켜요",
           "visual": {
             "type": "compare",
-            "left_src": "../assets/combat_lockon.jpg",
+            "left_src": "../assets/v4_shot_03_xray_lockon.jpg",
             "left_label": "HeroCraft 온라인 1:1 실전",
             "left_alt": "HeroCraft 1:1 락온 대전 화면",
             "right_src": "./papers/assets/fig_b2_ggpo_rollback_real.webp",
@@ -2996,7 +2996,7 @@
           "title": "1~2프레임 흑백 임팩트 프레임 + 3D 먹선 검기 리본!",
           "visual": {
             "type": "compare",
-            "left_src": "../assets/rooftop_phase2.jpg",
+            "left_src": "../assets/v4_shot_02_combo_ultimate.jpg",
             "left_label": "HeroCraft 애니 셀 전투 화면",
             "left_alt": "HeroCraft 네온 타워 옥상 애니 셀 전투 화면",
             "right_src": "./papers/assets/analogy_b3_hitstop_ink.webp",

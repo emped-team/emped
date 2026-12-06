@@ -3,1220 +3,369 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>BioForge — HeroCraft | Windows PC (Forward+) 실시간 개발 지휘판 · 로드맵 · 리뷰 교과서</title>
-    <meta
-      name="description"
-      content="당신이 원하는 영웅으로 — 체형·외형·기술을 100% 분해해 나만의 영웅을 조립하고 저스트 캔슬 콤보로 실력을 증명하는 HeroCraft (Windows PC 네이티브 · Godot 4.7 Forward+ / D3D12). 실시간 GitHub 브랜치·릴리즈, 마스터 로드맵, 모듈형 병렬 스튜디오(12 Modules · Dynamic Parallel Swarm + 전문 감사관 2종) 실측 작업·시간·병목 보드와 시각 리뷰 교과서를 제공하는 BioForge 공식 허브."
-    />
-    <meta property="og:title" content="BioForge — HeroCraft | Windows PC (Forward+) 3D 액션 아레나 공식 허브" />
-    <meta
-      property="og:description"
-      content="Windows PC 네이티브 Forward+ (4× MSAA · 4096px 그림자 · 60fps) · 체형·외형·기술 100% 커스텀 조립 · 마우스 0% 순수 키보드 액션 · 2.5배 거대 레이드 보스 · BioForge 스튜디오 공식 허브"
-    />
-    <meta property="og:image" content="./assets/hero_boss_raid.jpg" />
+    <title>BioForge × HeroCraft — 3D 카툰 격투 액션</title>
+    <meta name="description" content="날렵·평범·뚱 3-체형과 v4 카툰 아바타, 공용 무기를 직접 조합해 마우스 0% 순수 키보드(Z·X·C·V) 콤보로 겨루는 단일 파이터 3D 격투 액션, HeroCraft." />
+    <meta property="og:title" content="BioForge × HeroCraft — 단일 파이터 3D 카툰 격투 액션" />
+    <meta property="og:description" content="3-체형 × v4 카툰 아바타 × 공용 무기 조합 · 마우스 0% 순수 키보드(Z·X·C·V) 액션 · Windows PC 네이티브 Vulkan / OpenGL3 호환모드." />
+    <meta property="og:image" content="./assets/v4_shot_01_cel_duel.jpg" />
     <meta name="theme-color" content="#F5F3EE" />
-    <link
-      rel="icon"
-      type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23FAF8F4' stroke='%2314151A' stroke-width='3'/%3E%3Crect x='6' y='6' width='20' height='5' fill='%2314151A'/%3E%3Crect x='17' y='17' width='9' height='9' fill='%23E5392D'/%3E%3C/svg%3E"
-    />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23FAF8F4' stroke='%2314151A' stroke-width='3'/%3E%3Crect x='6' y='6' width='20' height='5' fill='%2314151A'/%3E%3Crect x='17' y='17' width='9' height='9' fill='%23E5392D'/%3E%3C/svg%3E" />
 
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css"
-    />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
-    />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" />
     <link rel="stylesheet" href="./styles.css" />
-    <link rel="stylesheet" href="./live_boards.css" />
   </head>
   <body>
     <a class="skip-link" href="#main-content">본문으로 바로가기</a>
 
-    <!-- Top Editorial Navigation -->
+    <!-- Unified 3-Tab Top Header -->
     <header class="site-header" id="top">
       <div class="container header-inner">
-        <a class="brand-lockup" href="#top" aria-label="BioForge 홈">
+        <a class="brand-lockup" href="./" aria-label="BioForge HeroCraft 홈">
           <span class="brand-mark" aria-hidden="true">
             <span class="brand-mark-bar"></span>
-            <span class="brand-mark-dot"></span>
+            <span class="brand-mark-square"></span>
           </span>
-          <span class="brand-text">
-            <span class="brand-name">BioForge</span>
-            <span class="brand-sub mono" id="nav-sprint-tag">HEROCRAFT · 12-MODULE SWARM</span>
+          <span class="brand-title">
+            <strong class="brand-studio">BioForge</strong>
+            <span class="brand-sep" aria-hidden="true">·</span>
+            <span class="brand-game">HeroCraft</span>
           </span>
         </a>
 
-        <nav class="site-nav" aria-label="주요 섹션">
-          <a href="#overview" data-section="overview" class="is-current"><span class="nav-idx mono">01</span>HeroCraft</a>
-          <a href="#git-live" data-section="git-live"><span class="nav-idx mono">02</span>Git·릴리즈</a>
-          <a href="#roadmap" data-section="roadmap"><span class="nav-idx mono">03</span>로드맵</a>
-          <a href="#module-map" data-section="module-map"><span class="nav-idx mono">04</span>모듈맵</a>
-          <a href="#office" data-section="office"><span class="nav-idx mono">05</span>오피스</a>
-          <a href="#deliveries" data-section="deliveries"><span class="nav-idx mono">06</span>납품</a>
-          <a href="#learning" data-section="learning"><span class="nav-idx mono">07</span>교육</a>
-          <a href="./blog/" class="nav-blog-link"><span class="nav-idx mono">08</span>블로그</a>
+        <nav class="site-tabs" aria-label="주요 탭">
+          <a class="tab-link is-active" href="./" aria-current="page">HeroCraft 게임 소개</a>
+          <a class="tab-link" href="./studio/">Live Studio 관제판</a>
+          <a class="tab-link" href="./learning/wiki/">지식연구소</a>
         </nav>
 
-        <div class="header-actions">
-          <a
-            class="btn btn-vermilion play-cta"
-            id="header-play-cta"
-            href="https://github.com/emped-team/emped/releases/latest"
-            target="_blank"
-            rel="noopener"
-          >
-            <span class="cta-full">Windows PC 다운로드 (.exe)</span>
-            <span class="cta-short">PC .exe</span>
-            <span aria-hidden="true">↓</span>
-          </a>
-          <button
-            class="mobile-menu-btn"
-            id="mobile-menu-btn"
-            type="button"
-            aria-label="메뉴 열기"
-            aria-expanded="false"
-            aria-controls="mobile-drawer"
-          >
-            <span></span>
-            <span></span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Mobile Navigation Drawer -->
-      <div class="mobile-drawer" id="mobile-drawer" hidden>
-        <nav class="mobile-nav-list" aria-label="모바일 내비게이션">
-          <a href="#overview">01 · HeroCraft 게임 소개</a>
-          <a href="#git-live">02 · 실시간 GitHub 브랜치 &amp; 릴리즈</a>
-          <a href="#roadmap">03 · 마스터 로드맵 &amp; 개발 과정</a>
-          <a href="#module-map">04 · 12대 게임 요소 모듈 맵 (실측 코드)</a>
-          <a href="#office">05 · 모듈형 병렬 스튜디오 (12 Modules)</a>
-          <a href="#ceo-command-console">공동창업자 아이디어 제출함</a>
-          <a href="#deliveries">06 · 납품 캘린더 (07:30 · 19:30)</a>
-          <a href="#learning">07 · 교육 자료실 · Ch.0 리뷰 논문</a>
-          <a href="#gallery">60fps 플레이 영상 &amp; 갤러리</a>
-          <a href="./blog/">08 · 개발 블로그 (BioForge Devlog) ↗</a>
-          <a class="btn btn-vermilion play-cta mobile-play-btn" href="https://github.com/emped-team/emped/releases/latest" target="_blank" rel="noopener">
-            HeroCraft Windows PC 다운로드 (.exe) ↓
-          </a>
-        </nav>
-      </div>
-      <div class="scroll-progress-track" aria-hidden="true">
-        <div class="scroll-progress-bar" id="scroll-progress-bar"></div>
+        <a class="btn btn-primary header-cta" href="https://github.com/emped-team/emped/releases/latest" target="_blank" rel="noopener noreferrer">
+          <span>PC 다운로드 (.exe)</span>
+          <svg class="icon-svg" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 2.5V10.5M8 10.5L4.75 7.25M8 10.5L11.25 7.25M3 13.25H13" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" />
+          </svg>
+        </a>
       </div>
     </header>
 
     <main id="main-content">
-      <!-- 01. Editorial Hero Section -->
-      <section class="hero-section" id="overview">
-        <div class="container">
-          <div class="hero-meta-bar mono">
-            <span>BIOFORGE DISPATCH // HEROCRAFT PC NATIVE</span>
-            <span>ENGINE: GODOT 4.7.2 FORWARD+ · D3D12 · WINDOWS PC / STEAM</span>
-            <span id="hero-updated-at">UPDATED: 2026-12-06 KST</span>
-          </div>
-
-          <div class="hero-grid">
-            <div class="hero-copy">
-              <p class="eyebrow mono">01 / HEROCRAFT — BY BIOFORGE</p>
-              <h1 class="hero-title">
-                당신이 원하는 영웅으로.<br />
-                직접 만들고,<br />
-                <span class="accent-underline">콤보로 증명하라.</span>
-              </h1>
-              <p class="hero-desc">
-                <strong>BioForge</strong>의 오리지널 3D 쿼터뷰 액션 아레나 <strong>HeroCraft</strong>입니다.
-                공동창업자 2인과 <strong>모듈형 병렬 스튜디오 (12 Modules · Dynamic Parallel Swarm + 전문 감사관 2종)</strong> 체계가 독립 모듈 단위로 병렬 워커를 탄력 확장해 단일 파이터 전투를 만듭니다.
-                마우스 없이 왼손 <strong>Z·X·C·V</strong>와 방향키만으로 정면 <strong>75°(±37.5°)</strong> 조준 액션과 <strong>2.5× 거대 레이드 보스</strong>에 도전하세요.
-              </p>
-
-              <dl class="spec-ledger" aria-label="핵심 스펙 3가지">
-                <div class="spec-row">
-                  <dt class="mono">01 / RUNTIME</dt>
-                  <dd>
-                    <strong>Windows PC 네이티브 · Forward+ (D3D12) · Steam 지향</strong>
-                    <span>4× MSAA · 4096px 그림자 · Jolt 물리 · 테스트판 v1.1-preview-20261206 (HeroCraft.exe)</span>
-                  </dd>
-                </div>
-                <div class="spec-row">
-                  <dt class="mono">02 / COMBAT</dt>
-                  <dd>
-                    <strong>단일 파이터 순수 액션 · 정면 75° 조준 · 11종 압력파 링 리치 VFX</strong>
-                    <span>정원 걷기 관성 · 모션 리타임 · 저스트/대시/점프 캔슬 · 대기방 초안 분리(117/0 PASS)</span>
-                  </dd>
-                </div>
-                <div class="spec-row">
-                  <dt class="mono">03 / STUDIO</dt>
-                  <dd>
-                    <strong>모듈형 병렬 스튜디오 (12 Modules · Dynamic Parallel Swarm + 전문 감사관 2종)</strong>
-                    <span>고정 트랙 수 대신 독립 모듈 단위 탄력 병렬 확장 · 0토큰 시간·병목 프로파일러 · Karpathy LLM Wiki · Ch.0 리뷰 교과서</span>
-                  </dd>
-                </div>
-              </dl>
-
-              <div class="hero-cta-row">
-                <a class="btn btn-vermilion btn-lg play-cta" href="https://github.com/emped-team/emped/releases/latest" target="_blank" rel="noopener">
-                  <span>Windows PC 다운로드 (v1.1 .exe)</span>
-                  <span aria-hidden="true">↓</span>
-                </a>
-                <a class="btn btn-ink-outline btn-lg" href="#git-live">
-                  <span>실시간 GitHub · 브랜치</span>
-                  <span aria-hidden="true">↓</span>
-                </a>
-                <a class="btn btn-ink-outline btn-lg" href="./learning/review-ch0.html">
-                  <span>Ch.0 리뷰 논문 교과서</span>
-                  <span aria-hidden="true">↗</span>
-                </a>
-                <a class="btn btn-ink-outline btn-lg web-preview-cta" href="./preview/">
-                  <span>웹 맛보기</span>
-                  <span aria-hidden="true">↗</span>
-                </a>
-              </div>
-            </div>
-
-            <div class="hero-visual">
-              <figure class="editorial-frame">
-                <div class="frame-topbar mono">
-                  <span class="frame-badge">LIVE GPU CAPTURE</span>
-                  <span>1280 × 720 · 60FPS TARGET</span>
-                </div>
-                <div class="frame-media">
-                  <img
-                    src="./assets/hero_boss_raid.jpg"
-                    alt="HeroCraft 천공 콜로세움에서 펼쳐지는 2.5배 거대 레이드 보스전 실사 스크린샷"
-                    width="1280"
-                    height="720"
-                  />
-                </div>
-                <figcaption class="frame-caption mono">
-                  <span class="cap-title">FORWARD+ / GODOT 4.7.2 · SKY COLOSSEUM</span>
-                  <span class="cap-sub">FIG.01 — 2.5× GIANT RAID BOSS &amp; TELEGRAPH COUNTER</span>
-                </figcaption>
-              </figure>
-            </div>
-          </div>
-
-          <!-- Telemetry Strip hydrated by live studio snapshot -->
-          <div class="telemetry-strip" aria-label="스튜디오 실시간 상태 지표">
-            <div class="telemetry-cell">
-              <span class="tel-label mono">LATEST RELEASE</span>
-              <span class="tel-value mono" id="stat-sprint">v1.1-preview-20261206</span>
-            </div>
-            <div class="telemetry-cell">
-              <span class="tel-label mono">HEADLESS QA</span>
-              <span class="tel-value mono tel-cobalt" id="stat-qa">29/30 QA (6A 대기)</span>
-            </div>
-            <div class="telemetry-cell">
-              <span class="tel-label mono">4P AWAKENED FRAME</span>
-              <span class="tel-value mono" id="stat-perf">6.9ms (60fps)</span>
-            </div>
-            <div class="telemetry-cell">
-              <span class="tel-label mono">TODAY TOKEN LEDGER</span>
-              <span class="tel-value mono" id="stat-token-today">집계 중...</span>
-            </div>
-            <div class="telemetry-cell">
-              <span class="tel-label mono">STUDIO TOPOLOGY</span>
-              <span class="tel-value mono tel-vermilion" id="stat-desks">12 MODULES · SWARM + 2 AUDITORS</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- BOARD 01. Live GitHub Versions, Branches & Releases -->
-      <section class="git-live-section" id="git-live" aria-labelledby="git-live-heading">
-        <div class="section-band-bar mono">
-          <div class="container band-bar-inner">
-            <span class="band-chip band-chip-vermilion">LIVE BOARD 01</span>
-            <span>GITHUB BRANCHES · COMMITS · RELEASES // API + SNAPSHOT FALLBACK</span>
-            <span class="band-end">REPO: EMPED-TEAM/EMPED</span>
-          </div>
-        </div>
-        <div class="container">
-          <div class="live-board-head">
-            <div>
-              <p class="eyebrow mono">02 / LIVE GITHUB TELEMETRY</p>
-              <h2 class="section-title" id="git-live-heading">실시간 GitHub 버전 · 브랜치 · 릴리즈 보드</h2>
-              <p class="live-board-sub">
-                브라우저에서 GitHub API를 직접 조회하고(레이트리밋·오프라인 시 <code>site/data/git_snapshot.json</code> 폴백),
-                <code>main</code> · <code>antigravity/*</code> · <code>claude/*</code> · 공동창업자 <code>jungwon/*</code> 브랜치별 최신 커밋과 PC 릴리즈를 팩트 그대로 보여줍니다.
-              </p>
-            </div>
-            <div class="live-controls-cluster">
-              <span class="source-pill mono is-snapshot" id="git-source-pill">
-                <span class="source-dot" aria-hidden="true"></span>동기화 중...
+      <!-- Band 1: Above-the-Fold Hero -->
+      <section class="hero-band" aria-labelledby="hero-heading">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <div class="release-strip mono" id="release-status-strip" role="status" aria-label="최신 릴리즈 정보">
+              <span class="release-seg release-seg-live">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>LATEST <span id="release-version">v1.2.1</span></span>
               </span>
-              <button type="button" class="live-refresh-btn mono" id="git-live-refresh-btn">GitHub 새로고침</button>
-              <a class="live-refresh-btn mono" href="https://github.com/emped-team/emped/branches" target="_blank" rel="noopener">GitHub 열기 ↗</a>
-            </div>
-          </div>
-
-          <div class="releases-strip" id="git-releases-strip" aria-label="최신 PC 릴리즈"></div>
-
-          <div class="git-board-grid">
-            <div class="git-panel">
-              <div class="git-panel-bar mono">
-                <span id="git-branch-count">ACTIVE BRANCHES</span>
-                <div class="branch-filter-group" role="group" aria-label="브랜치 그룹 필터">
-                  <button type="button" class="branch-filter-btn is-active" data-branch-filter="all" aria-pressed="true">전체</button>
-                  <button type="button" class="branch-filter-btn" data-branch-filter="main" aria-pressed="false">main</button>
-                  <button type="button" class="branch-filter-btn" data-branch-filter="antigravity" aria-pressed="false">Antigravity</button>
-                  <button type="button" class="branch-filter-btn" data-branch-filter="claude" aria-pressed="false">Claude</button>
-                  <button type="button" class="branch-filter-btn" data-branch-filter="jungwon" aria-pressed="false">정원</button>
-                </div>
-              </div>
-              <div class="branch-table-wrap">
-                <table class="branch-table">
-                  <thead>
-                    <tr class="mono">
-                      <th>브랜치 · 역할</th>
-                      <th>main 대비</th>
-                      <th>SHA</th>
-                      <th>최신 커밋 요약 · 작성자</th>
-                    </tr>
-                  </thead>
-                  <tbody id="git-branches-body"></tbody>
-                </table>
-              </div>
+              <span class="release-seg">Windows PC Vulkan</span>
+              <span class="release-seg"><span id="release-size">207 MB</span> ZIP</span>
+              <span class="release-seg">호환모드 런처 포함</span>
             </div>
 
-            <div class="git-panel">
-              <div class="git-panel-bar mono">
-                <span>RECENT COMMIT STREAM</span>
-                <span>HEAD &amp; REMOTE</span>
-              </div>
-              <ul class="commit-feed" id="git-commits-list"></ul>
-            </div>
-          </div>
-        </div>
-      </section>
+            <h1 class="hero-heading" id="hero-heading">단일 파이터로 승부하는 3D 카툰 격투 액션, HeroCraft</h1>
 
-      <!-- BOARD 02. HeroCraft Master Roadmap & Development Process -->
-      <section class="roadmap-section" id="roadmap" aria-labelledby="roadmap-heading">
-        <div class="section-band-bar section-band-light mono">
-          <div class="container band-bar-inner">
-            <span class="band-chip band-chip-cobalt">LIVE BOARD 02</span>
-            <span>MASTER ARCHITECTURE · 4 MACRO MILESTONES · DECISION PROCESS LOG</span>
-            <span class="band-end">SOURCE: ./data/roadmap.json</span>
-          </div>
-        </div>
-        <div class="container">
-          <div class="live-board-head">
-            <div>
-              <p class="eyebrow mono">03 / MASTER ROADMAP &amp; DEVELOPMENT PROCESS</p>
-              <h2 class="section-title" id="roadmap-heading">HeroCraft 큰 구조 · 마일스톤 &amp; 개발 과정 타임라인</h2>
-              <p class="live-board-sub">
-                코어 전투부터 공동창업자 캐릭터 통합, IP 0% 정화, PC/Steam·전용 서버까지 게임 전체의 큰 그림과 실제 시행착오·의사결정 근거 커밋을 누적 기록합니다.
-              </p>
-            </div>
-          </div>
-
-          <figure class="arch-figure-card">
-            <img
-              src="./assets/fig_herocraft_master_arch.svg"
-              alt="HeroCraft 4대 아키텍처 기둥(코어 전투, 아바타/리깅, 로비/PVE/IP 정화, PC/Steam 배포)과 3축 브랜치 병렬 협업 도식"
-              width="960"
-              height="320"
-            />
-          </figure>
-
-          <div class="roadmap-grid" id="roadmap-milestones-grid" aria-label="4대 마일스톤 진행률"></div>
-
-          <div class="p1-backlog-box" id="roadmap-p1-backlog" aria-label="공식 P1 포스트 릴리즈 백로그">
-            <div class="p1-backlog-head">
-              <div>
-                <span class="p1-backlog-kicker mono">OFFICIAL POST-RELEASE P1 BACKLOG // CLAUDE CROSS-CHECK</span>
-                <h3>공식 P1 백로그 (4건 · 최우선 수정 대기)</h3>
-              </div>
-              <span class="p1-count-pill mono" id="roadmap-p1-count">4 OPEN P1</span>
-            </div>
-            <div class="p1-backlog-grid" id="roadmap-p1-backlog-list"></div>
-          </div>
-
-          <div class="process-timeline-box">
-            <div class="process-timeline-head">
-              <h3>주요 의사결정 · 시행착오 누적 로그</h3>
-              <span class="mono" style="font-size: 11.5px; color: var(--ink-soft);">VERIFIED COMMITS &amp; AUDITS</span>
-            </div>
-            <ol class="decision-log-list" id="roadmap-decision-list"></ol>
-          </div>
-        </div>
-      </section>
-
-      <!-- BOARD 03. 12-Domain Live Game Element Module Map -->
-      <section class="module-map-section" id="module-map" aria-labelledby="module-map-heading">
-        <div class="section-band-bar mono">
-          <div class="container band-bar-inner">
-            <span class="band-chip band-chip-vermilion">LIVE BOARD 03</span>
-            <span>12-DOMAIN GAME ARCHITECTURE // REAL DISK LOC · SPLIT STATUS · OWNER · QA</span>
-            <span class="band-end">THRESHOLD: 3,500L · ./data/module_map.json</span>
-          </div>
-        </div>
-        <div class="container">
-          <div class="live-board-head">
-            <div>
-              <p class="eyebrow mono">04 / 12-DOMAIN GAME ELEMENT MODULE MAP</p>
-              <h2 class="section-title" id="module-map-heading">12대 게임 요소 모듈 맵 · 코드 분리 현황</h2>
-              <p class="live-board-sub">
-                실제 디스크 파일과 <code>git log</code>를 스캔해 12개 게임 도메인의 라인 수, <code>3,500L</code> 기준 모놀리스·모듈 분리 상태(<code>scripts/modules/*</code>), 오너 경계, 최신 커밋과 QA 스위트를 팩트 그대로 집계합니다.
-              </p>
-            </div>
-            <div class="live-controls-cluster">
-              <span class="source-pill mono is-snapshot" id="module-map-stamp">
-                <span class="source-dot" aria-hidden="true"></span>DISK LOC SNAPSHOT
-              </span>
-              <a class="live-refresh-btn mono" href="./data/module_map.json" target="_blank" rel="noopener">JSON 원본 ↗</a>
-            </div>
-          </div>
-
-          <div class="module-summary-strip" id="module-summary-strip" aria-label="12대 모듈 요약 지표"></div>
-
-          <div class="module-toolbar">
-            <div class="module-filter-group" id="module-filter-group" role="group" aria-label="모듈 도메인 필터">
-              <button type="button" class="module-filter-btn is-active" data-module-filter="all" aria-pressed="true">전체 12</button>
-              <button type="button" class="module-filter-btn" data-module-filter="monolith" aria-pressed="false">모놀리스</button>
-              <button type="button" class="module-filter-btn" data-module-filter="split" aria-pressed="false">모듈 분리</button>
-              <button type="button" class="module-filter-btn" data-module-filter="jungwon" aria-pressed="false">정원 소유</button>
-              <button type="button" class="module-filter-btn" data-module-filter="parallel" aria-pressed="false">병렬 트랙</button>
-            </div>
-            <span class="module-count-note mono" id="module-visible-count">12 / 12 DOMAINS</span>
-          </div>
-
-          <div class="module-map-grid" id="module-map-grid" aria-live="polite" aria-label="12대 게임 도메인 모듈 카드"></div>
-        </div>
-      </section>
-
-      <!-- 01B. 2x Daily Delivery Calendar Section -->
-      <section class="delivery-section" id="deliveries" aria-labelledby="delivery-cal-heading">
-        <div class="section-band-bar mono">
-          <div class="container band-bar-inner">
-            <span class="band-chip band-chip-vermilion">DELIVERY LOG</span>
-            <span>2× DAILY RELEASE CADENCE // 07:30 · 19:30 KST (SKIP IF NO NEW COMMIT)</span>
-            <span class="band-end">TOKEN LEDGER ATTACHED</span>
-          </div>
-        </div>
-        <div class="container">
-          <div class="delivery-header">
-            <div class="delivery-title-block">
-              <p class="eyebrow mono">DELIVERY CALENDAR // DAILY 07:30 · 19:30 KST</p>
-              <h2 class="section-title" id="delivery-cal-heading">납품 캘린더</h2>
-              <p class="delivery-sub">
-                매일 <strong>07:30 · 19:30 KST</strong> 정기 납품 회차를 독립 감사관 판정과 부서별 토큰 원장으로 기록합니다(직전 납품 이후 새 커밋이 없으면 자동 스킵).
-              </p>
-            </div>
-            <div class="delivery-controls-bar">
-              <div class="delivery-legend mono" aria-label="납품 상태 범례">
-                <span class="delivery-legend-item"><i class="delivery-led is-pass"></i>통과</span>
-                <span class="delivery-legend-item"><i class="delivery-led is-hold"></i>보류</span>
-                <span class="delivery-legend-item"><i class="delivery-led is-planned"></i>예정</span>
-              </div>
-              <div class="delivery-month-nav" role="group" aria-label="월 이동">
-                <button type="button" class="delivery-nav-btn mono" id="delivery-prev-month" aria-label="이전 달">◀</button>
-                <span class="delivery-month-label mono" id="delivery-month-label">2026.12</span>
-                <button type="button" class="delivery-nav-btn mono" id="delivery-next-month" aria-label="다음 달">▶</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="delivery-latest-banner" id="delivery-latest-banner" hidden></div>
-
-          <!-- Desktop / Tablet Month Calendar Grid (Mon-Sun) -->
-          <div class="delivery-month-wrap" aria-label="월간 납품 달력">
-            <div class="delivery-weekdays mono" aria-hidden="true">
-              <span>월</span>
-              <span>화</span>
-              <span>수</span>
-              <span>목</span>
-              <span>금</span>
-              <span>토</span>
-              <span>일</span>
-            </div>
-            <div class="delivery-cal-grid" id="delivery-cal-grid"></div>
-          </div>
-
-          <!-- Mobile Weekly List (<= 640px) -->
-          <div class="delivery-week-wrap" id="delivery-week-wrap" aria-label="모바일 주간 납품 목록">
-            <div class="delivery-week-toolbar">
-              <button type="button" class="delivery-nav-btn mono" id="delivery-prev-week" aria-label="이전 주">◀ 이전 주</button>
-              <span class="delivery-week-label mono" id="delivery-week-label">이번 주</span>
-              <button type="button" class="delivery-nav-btn mono" id="delivery-next-week" aria-label="다음 주">다음 주 ▶</button>
-            </div>
-            <div class="delivery-week-list" id="delivery-week-list"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 01C. CEO Learning Hub Entry Section (Ch.0 Visual Review Paper + 3 Tracks + LLM Wiki) -->
-      <section class="learning-entry-section" id="learning" aria-labelledby="learning-hub-heading">
-        <div class="section-band-bar section-band-light mono">
-          <div class="container band-bar-inner">
-            <span class="band-chip band-chip-cobalt">LEARNING HUB</span>
-            <span>CH.0 VISUAL REVIEW PAPER · 3 TRACKS · 06:30 DAILY EDU (NEON XHIGH)</span>
-            <span class="band-end">KARPATHY LLM WIKI</span>
-          </div>
-        </div>
-        <div class="container">
-          <div class="learning-entry-head">
-            <div class="learning-entry-title-block">
-              <p class="eyebrow mono">BIOFORGE KNOWLEDGE LAB // 3-TRACK TEXTBOOK &amp; LLM WIKI</p>
-              <h2 class="section-title" id="learning-hub-heading">교육 자료실 — Ch.0 리뷰 논문 · 3대 트랙 · LLM Wiki</h2>
-              <p class="learning-entry-sub">
-                <strong>Track 1 에이전트 아키텍처</strong> · <strong>Track 2 HeroCraft 게임공학</strong> · <strong>Track 3 거물급 논문 딥다이브</strong>로 분류했습니다.
-                매일 아침 <code>06:30</code> 한줌 1편 + AX 논문 1편이 Karpathy LLM Wiki에 누적됩니다.
-              </p>
-            </div>
-            <div class="learning-entry-actions">
-              <a class="btn btn-ink-outline" href="./learning/wiki/">LLM Wiki 열기 ↗</a>
-              <a class="btn btn-vermilion" href="./learning/">교육 자료실 전체 열기 ↗</a>
-            </div>
-          </div>
-
-          <div class="ch0-home-banner">
-            <div class="ch0-home-copy">
-              <span class="ch0-home-kicker mono">NEW · CH.0 FLAGSHIP VISUAL REVIEW PAPER (16 PRIMARY SOURCES)</span>
-              <h3>AI 에이전트는 진짜 효과가 있는가, 아니면 비싼 역할놀이인가?</h3>
-              <p>Anthropic · Stanford Virtual Lab(Nature 2025) · Biomni · UC Berkeley MAST · Google/MIT Scaling Laws 원문 Figure + 우리 BioForge 스튜디오 구조 적합성 진단표</p>
-            </div>
-            <div class="ch0-home-actions">
-              <a class="btn btn-vermilion" href="./learning/review-ch0.html">Ch.0 리뷰 논문 읽기 →</a>
-              <a class="btn-dark-outline mono" href="./learning/review-ch0.html#sec-7-diagnosis">§7 적합성 진단표</a>
-            </div>
-          </div>
-
-          <div class="learning-preview-grid" id="learning-preview-grid" aria-live="polite">
-            <article class="learning-preview-card">
-              <div class="learning-preview-top mono">
-                <span class="learning-preview-badge">Step 2-B · 한줌 #02</span>
-                <span>2026-12-03 · 3분 컷</span>
-              </div>
-              <div class="learning-preview-body">
-                <h3>키보드를 막 두들겨도 캐릭터가 안 굳는 비결</h3>
-                <p>신호등(상태머신) · 주방 주문표(입력 버퍼) · 경비원(워치독) 그림 슬라이드</p>
-                <a class="learning-preview-link mono" href="./learning/deck.html?id=gamedev-step2-fsm">3분 슬라이드 보기 →</a>
-              </div>
-            </article>
-            <article class="learning-preview-card is-paper">
-              <div class="learning-preview-top mono">
-                <span class="learning-preview-badge">트랙 B · B-1</span>
-                <span>2026-12-03 · Eurographics 2026</span>
-              </div>
-              <div class="learning-preview-body">
-                <h3>몸이 부딪히는 격투 동작, 왜 안 뚫리고 자연스럽게 맞을까?</h3>
-                <p>물리 기반 접촉 모션 추적 (Zhang et al., arXiv:2604.07984) · 빨간 화살표 Figure 해설</p>
-                <a class="learning-preview-link mono" href="./learning/deck.html?id=paper-b1-contact-motion">논문 슬라이드 보기 →</a>
-              </div>
-            </article>
-            <article class="learning-preview-card is-paper">
-              <div class="learning-preview-top mono">
-                <span class="learning-preview-badge">트랙 B · B-2</span>
-                <span>2026-12-03 · ACM CSUR / arXiv</span>
-              </div>
-              <div class="learning-preview-body">
-                <h3>바다 건너 멀티플레이 랙, 시간 되감기(롤백)로 잡는 법</h3>
-                <p>클라이언트 예측 · 보간 · 롤백 타임라인 + HeroCraft 오사카/서울 서버 이전 비교</p>
-                <a class="learning-preview-link mono" href="./learning/deck.html?id=paper-b2-rollback-seoul">논문 슬라이드 보기 →</a>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <!-- BOARD 04. Modular Parallel Studio Operations Board (Obsidian Plate) -->
-      <section class="office-section" id="office">
-        <div class="section-band-bar section-band-dark mono">
-          <div class="container band-bar-inner">
-            <span class="band-chip band-chip-vermilion">LIVE BOARD 04</span>
-            <span>MODULAR PARALLEL STUDIO // 12 MODULES DYNAMIC SWARM · TOKEN LEDGER · TIME PROFILER</span>
-            <span class="band-end">2 AUDITORS · ZERO-TOKEN PROFILER</span>
-          </div>
-        </div>
-        <div class="container">
-          <div class="office-header">
-            <div class="office-title-block">
-              <p class="eyebrow mono eyebrow-light">05 / MODULAR PARALLEL STUDIO (12 MODULES · DYNAMIC PARALLEL SWARM)</p>
-              <h2 class="section-title section-title-light">
-                모듈형 병렬 스튜디오 (12 Modules · Dynamic Parallel Swarm + 전문 감사관 2종)
-              </h2>
-              <p class="office-subtitle">
-                고정된 트랙 수와 장식 책상 역할놀이를 폐기했습니다. 독립된 12개 게임 모듈이 배타적 파일 소유권을 바탕으로 병렬 워커를 탄력 확장하며, 실제 Git 커밋 · <code>HANDOFF.md</code> · <code>token_ledger.py</code> 토큰 원장과 0토큰 시간·병목 프로파일러를 실시간 매핑합니다.
-                <span class="mono subtitle-src">SOURCE: ./data/studio_live.json</span>
-              </p>
-            </div>
-
-            <div class="office-controls">
-              <span class="source-pill mono is-snapshot" id="ops-bridge-badge">
-                <span class="source-dot" aria-hidden="true"></span>FACT SNAPSHOT
-              </span>
-              <a class="btn-dark-outline mono" href="./data/studio_live.json" target="_blank" rel="noopener">studio_live.json ↗</a>
-            </div>
-          </div>
-
-          <div class="ops-status-strip" id="ops-status-strip" aria-label="스튜디오 실측 지표"></div>
-
-          <div class="ops-telemetry-split" aria-label="실측 토큰 원장 및 0토큰 시간·병목 프로파일러">
-            <article class="ops-telemetry-card" id="ops-token-ledger-card" aria-label="토큰 사용량 원장"></article>
-            <article class="ops-telemetry-card is-profiler" id="ops-time-profiler-card" aria-label="시간·병목 프로파일러"></article>
-          </div>
-
-          <div class="ops-tracks-grid" id="ops-tracks-grid" aria-label="모듈형 병렬 스튜디오 모듈군 및 공동창업자 활동 카드"></div>
-
-          <div class="ops-handoff-panel">
-            <div class="ops-handoff-head">
-              <h3>최근 HANDOFF.md 실측 진행 로그</h3>
-              <span class="mono" style="font-size: 11.5px; color: var(--obsidian-muted);">LATEST VERIFIED ENTRIES</span>
-            </div>
-            <ul class="ops-handoff-list" id="ops-handoff-list"></ul>
-          </div>
-
-          <!-- Co-Founder Shared Idea & Feedback Inbox (replaces legacy simulator console) -->
-          <div
-            class="idea-inbox-panel"
-            id="ceo-command-console"
-            data-component="idea-inbox"
-            aria-label="공동창업자 아이디어 및 피드백 제출함"
-          >
-            <div class="inbox-topbar">
-              <div class="inbox-title-wrap">
-                <span class="inbox-kicker mono">IDEA INBOX // CO-FOUNDER &amp; TESTER FEEDBACK BOARD</span>
-                <h3 class="inbox-title">공동창업자 아이디어 &amp; 피드백 제출함</h3>
-              </div>
-              <div class="inbox-status-badges">
-                <span class="inbox-sync-pill mono" id="inbox-sync-pill">
-                  <i class="led led-shipped" id="inbox-sync-led" aria-hidden="true"></i>
-                  <span id="inbox-sync-text">공유 서버 동기화 확인 중...</span>
-                </span>
-                <button
-                  type="button"
-                  class="inbox-api-badge mono"
-                  id="inbox-api-copy-btn"
-                  title="총괄디렉터가 텍스트를 즉시 읽어가는 직통 JSON API 주소를 복사합니다"
-                >
-                  API 주소 복사 (GET /api/ideas)
-                </button>
-              </div>
-            </div>
-
-            <div class="inbox-body">
-              <!-- Left Column: 3-Second Frictionless Idea Compose Form -->
-              <div class="inbox-compose-col">
-                <div class="inbox-col-head mono">
-                  <span>NEW NOTE // 로그인 없이 3초 만에 등록</span>
-                  <span class="inbox-shortcut-hint">Ctrl+Enter 바로 등록</span>
-                </div>
-
-                <form class="inbox-form" id="idea-inbox-form">
-                  <div class="inbox-field">
-                    <div class="inbox-field-head">
-                      <label class="inbox-label mono" for="idea-author-input">작성자 (WHO)</label>
-                      <span class="inbox-field-note">칩 클릭 또는 직접 입력</span>
-                    </div>
-                    <div class="inbox-author-row">
-                      <div class="inbox-chip-group" id="inbox-author-chips" role="group" aria-label="작성자 선택">
-                        <button type="button" class="inbox-chip is-selected" data-author="우정원">우정원</button>
-                        <button type="button" class="inbox-chip" data-author="임정혁">임정혁</button>
-                        <button type="button" class="inbox-chip" data-author="테스터">테스터</button>
-                      </div>
-                      <input
-                        type="text"
-                        id="idea-author-input"
-                        class="inbox-author-input"
-                        maxlength="32"
-                        value="우정원"
-                        placeholder="이름 자유 입력"
-                        aria-label="작성자 이름 직접 입력"
-                      />
-                    </div>
-                  </div>
-
-                  <div class="inbox-field">
-                    <div class="inbox-field-head">
-                      <span class="inbox-label mono">카테고리 (CATEGORY)</span>
-                    </div>
-                    <div class="inbox-chip-group" id="inbox-category-chips" role="group" aria-label="카테고리 선택">
-                      <button type="button" class="inbox-chip is-selected" data-category="밸런스">밸런스</button>
-                      <button type="button" class="inbox-chip" data-category="캐릭터·스킬">캐릭터·스킬</button>
-                      <button type="button" class="inbox-chip" data-category="이펙트·그래픽">이펙트·그래픽</button>
-                      <button type="button" class="inbox-chip" data-category="UI·멀티">UI·멀티</button>
-                      <button type="button" class="inbox-chip" data-category="상업화 아이디어">상업화 아이디어</button>
-                      <button type="button" class="inbox-chip" data-category="버그 제보">버그 제보</button>
-                    </div>
-                  </div>
-
-                  <div class="inbox-field">
-                    <div class="inbox-field-head">
-                      <label class="inbox-label mono" for="idea-text-input">메모 / 아이디어 / 피드백</label>
-                      <span class="inbox-char-count mono" id="idea-char-count">0 / 2000</span>
-                    </div>
-                    <textarea
-                      id="idea-text-input"
-                      class="inbox-textarea"
-                      rows="4"
-                      maxlength="2000"
-                      placeholder="예) 커스텀 영웅 저스트 캔슬 타이밍이 딱 맞을 때 손맛이 최고예요&#10;예) 마이룸에서 3-체형과 공용 무기 조합 프리셋을 빠르게 저장하고 싶어요 (Ctrl+Enter 등록)"
-                      required
-                    ></textarea>
-                  </div>
-
-                  <div class="inbox-form-footer">
-                    <span class="inbox-form-feedback mono" id="idea-form-feedback" aria-live="polite">
-                      폰·PC 어디서든 등록하면 공유 목록 &amp; 로컬 백업에 동시 기록됩니다.
-                    </span>
-                    <button type="submit" class="btn btn-vermilion inbox-submit-btn" id="idea-submit-btn">
-                      아이디어함에 등록
-                    </button>
-                  </div>
-                </form>
-              </div>
-
-              <!-- Right Column: Real-Time Shared Inbox List + 1-Click Extract -->
-              <div class="inbox-list-col">
-                <div class="inbox-list-toolbar">
-                  <div class="inbox-filter-group" role="tablist" aria-label="아이디어 상태 필터">
-                    <button type="button" class="inbox-filter-btn is-active" data-inbox-filter="all" aria-pressed="true">
-                      전체 <span class="mono" id="inbox-count-all">0</span>
-                    </button>
-                    <button type="button" class="inbox-filter-btn" data-inbox-filter="open" aria-pressed="false">
-                      미반영 <span class="mono" id="inbox-count-open">0</span>
-                    </button>
-                    <button type="button" class="inbox-filter-btn" data-inbox-filter="done" aria-pressed="false">
-                      반영완료 <span class="mono" id="inbox-count-done">0</span>
-                    </button>
-                  </div>
-
-                  <div class="inbox-toolbar-actions">
-                    <button type="button" class="inbox-tool-btn mono" id="inbox-refresh-btn" title="서버에서 최신 아이디어 다시 불러오기">
-                      새로고침
-                    </button>
-                    <button type="button" class="inbox-copy-all-btn" id="inbox-copy-all-btn">
-                      전체 텍스트 복사 (총괄디렉터에게 바로 복붙)
-                    </button>
-                  </div>
-                </div>
-
-                <div class="inbox-director-banner mono" id="inbox-director-banner">
-                  <span>총괄디렉터 직통 JSON API 연동 · 공동창업자 피드백을 1초 만에 가져와 HeroCraft 패치에 반영합니다.</span>
-                </div>
-
-                <ul class="idea-list" id="idea-list" aria-live="polite">
-                  <li class="idea-empty-state">
-                    <p class="idea-empty-title">공유 아이디어함을 불러오는 중입니다...</p>
-                    <p class="idea-empty-sub mono">Render 서버 절전 해제 시 최대 수십 초 걸릴 수 있으며, 로컬 백업은 즉시 표시됩니다.</p>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          <!-- (Co-Founder Idea Inbox above; modular 12-domain parallel swarm board replaces retired fixed desk map) -->
-        </div>
-      </section>
-
-      <!-- 03. 60fps Gameplay Video & Editorial Contact Sheet Gallery -->
-      <section class="gallery-section" id="gallery">
-        <div class="section-band-bar section-band-light mono">
-          <div class="container band-bar-inner">
-            <span class="band-chip">SECTION 03</span>
-            <span>60FPS TRAILER &amp; CONTACT SHEET // UNEDITED ENGINE GPU CAPTURES</span>
-            <span class="band-end">1 VIDEO · 5 FRAMES</span>
-          </div>
-        </div>
-        <div class="container">
-          <div class="section-head-split">
-            <div>
-              <p class="eyebrow mono">03 / 60FPS GAMEPLAY &amp; CONTACT SHEET</p>
-              <h2 class="section-title">60fps 실플레이 영상 &amp; GPU 스크린샷</h2>
-            </div>
-            <p class="section-lead">
-              Godot 4.7.2 <code>Forward+</code>로 60fps 직접 녹화한 실플레이 영상과 무보정
-              <code>PC Forward+</code> 스크린샷입니다. 3-체형 공용 무기 액션·거대 레이드 보스·오리지널 각성 임팩트를 바로 확인하세요.
+            <p class="hero-lead">
+              날렵·평범·뚱 3-체형과 v4 카툰 아바타, 공용 무기를 직접 조합해 마우스 0% 순수 키보드(Z·X·C·V) 콤보로 겨루세요.
             </p>
+
+            <div class="hero-actions">
+              <a class="btn btn-primary btn-lg" href="https://github.com/emped-team/emped/releases/latest" target="_blank" rel="noopener noreferrer">
+                <span>Windows PC 무료 다운로드 (.exe)</span>
+                <svg class="icon-svg" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M8 2.5V10.5M8 10.5L4.75 7.25M8 10.5L11.25 7.25M3 13.25H13" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" />
+                </svg>
+              </a>
+              <a class="btn btn-outline btn-lg" href="#controls">조작법 한눈에 보기</a>
+            </div>
+
+            <p class="hero-spec">Windows 10/11 64-bit · Vulkan / OpenGL3 호환모드 · 태그 교체 0% 단일 파이터</p>
           </div>
 
-          <!-- Featured 16:9 60fps Gameplay Video Player -->
-          <figure class="video-showcase-frame" id="gameplay-trailer">
-            <div class="frame-topbar mono">
-              <span class="frame-badge">60FPS GAMEPLAY REEL // FASTSTART</span>
-              <span>1280 × 720 · H.264 + AAC · 7.8 MB STREAMING</span>
+          <div class="hero-showcase" aria-label="HeroCraft v4 실플레이 스크린샷 쇼케이스">
+            <figure class="stage-figure">
+              <button class="stage-trigger" id="showcase-zoom-btn" type="button" aria-label="현재 스크린샷 크게 보기">
+                <img
+                  id="showcase-image"
+                  src="./assets/v4_shot_01_cel_duel.jpg"
+                  width="1280"
+                  height="720"
+                  alt="천공 콜로세움에서 2px 거리보정 외곽선과 바운드 스매시 공방을 펼치는 HeroCraft v4 실플레이 장면"
+                  fetchpriority="high"
+                />
+              </button>
+              <figcaption class="stage-caption" id="showcase-caption">
+                <span class="stage-caption-main">
+                  <strong id="showcase-caption-title">카툰 셀 공방</strong>
+                  <span id="showcase-caption-detail">천공 콜로세움 · 2px 거리보정 외곽선과 바운드 스매시 공방</span>
+                </span>
+                <span class="stage-caption-meta">
+                  <span class="stage-counter mono" id="showcase-counter">1 / 4</span>
+                  <button class="stage-expand-btn mono" id="stage-expand-btn" type="button" aria-label="원본 해상도로 확대">확대</button>
+                </span>
+              </figcaption>
+            </figure>
+
+            <div class="thumb-strip" role="group" aria-label="스크린샷 장면 선택">
+              <button
+                class="thumb-btn is-active"
+                type="button"
+                data-shot-index="0"
+                data-src="./assets/v4_shot_01_cel_duel.jpg"
+                data-title="카툰 셀 공방"
+                data-caption="천공 콜로세움 · 2px 거리보정 외곽선과 바운드 스매시 공방"
+                data-alt="천공 콜로세움에서 2px 거리보정 외곽선과 바운드 스매시 공방을 펼치는 HeroCraft v4 실플레이 장면"
+                aria-pressed="true"
+              >
+                <span class="thumb-frame"><img src="./assets/v4_shot_01_cel_duel.jpg" width="320" height="180" alt="" loading="eager" /></span>
+                <span class="thumb-label">카툰 셀 공방</span>
+              </button>
+
+              <button
+                class="thumb-btn"
+                type="button"
+                data-shot-index="1"
+                data-src="./assets/v4_shot_02_combo_ultimate.jpg"
+                data-title="필살기 컷인"
+                data-caption="네온 타워 옥상 · 체형별 Z+XC 초필살기 컷인과 슈퍼아머 격돌"
+                data-alt="네온 타워 옥상에서 체형별 Z+XC 초필살기 컷인과 슈퍼아머 격돌을 보여주는 HeroCraft v4 장면"
+                aria-pressed="false"
+              >
+                <span class="thumb-frame"><img src="./assets/v4_shot_02_combo_ultimate.jpg" width="320" height="180" alt="" loading="lazy" /></span>
+                <span class="thumb-label">필살기 컷인</span>
+              </button>
+
+              <button
+                class="thumb-btn"
+                type="button"
+                data-shot-index="2"
+                data-src="./assets/v4_shot_03_xray_lockon.jpg"
+                data-title="Z 3D X-Ray 락온"
+                data-caption="Z 키 수동 3D 락온 레티클과 정면 75° 수동 타격 판정"
+                data-alt="Z 키 수동 3D X-Ray 락온 레티클과 정면 75도 수동 타격 판정을 보여주는 HeroCraft v4 장면"
+                aria-pressed="false"
+              >
+                <span class="thumb-frame"><img src="./assets/v4_shot_03_xray_lockon.jpg" width="320" height="180" alt="" loading="lazy" /></span>
+                <span class="thumb-label">Z 3D X-Ray 락온</span>
+              </button>
+
+              <button
+                class="thumb-btn"
+                type="button"
+                data-shot-index="3"
+                data-src="./assets/v4_shot_04_mypage_3body.jpg"
+                data-title="3체형·v4 커스텀"
+                data-caption="마이페이지 5탭 · 남/여 6체형·v4 헤드·가발·눈 1단위 조합"
+                data-alt="마이페이지 5탭에서 남녀 6체형과 v4 헤드·가발·눈을 1단위로 조합하는 HeroCraft 커스텀 화면"
+                aria-pressed="false"
+              >
+                <span class="thumb-frame"><img src="./assets/v4_shot_04_mypage_3body.jpg" width="320" height="180" alt="" loading="lazy" /></span>
+                <span class="thumb-label">3체형·v4 커스텀</span>
+              </button>
             </div>
-            <div class="video-stage">
-              <video
-                id="studio-gameplay-video"
-                class="studio-video-player"
-                controls
-                playsinline
-                muted
-                loop
-                preload="metadata"
-                poster="./assets/emped_trailer_poster.jpg"
-                width="1280"
-                height="720"
-              >
-                <source src="./assets/emped_trailer_web.mp4" type="video/mp4" />
-                브라우저가 HTML5 MP4 동영상 재생을 지원하지 않습니다.
-              </video>
-            </div>
-            <div class="video-control-strip">
-              <div class="video-reel-label mono">
-                <span class="reel-dot" aria-hidden="true"></span>
-                <span>HEROCRAFT PROMO TRAILER 16:9 · 20.8s · 60FPS</span>
-              </div>
-              <div class="video-control-actions">
-                <button type="button" class="video-ctrl-btn mono" id="video-play-btn">
-                  재생
-                </button>
-                <button type="button" class="video-ctrl-btn mono is-muted" id="video-mute-btn" aria-pressed="true">
-                  음소거 해제
-                </button>
-                <button type="button" class="video-ctrl-btn mono" id="video-fullscreen-btn">
-                  전체화면
-                </button>
-              </div>
-            </div>
-            <figcaption class="video-highlights-grid" aria-label="플레이 영상 핵심 3대 포인트">
-              <div class="video-point-card">
-                <span class="video-point-kicker mono">01 // 3-BODY · MODULAR AVATAR v3</span>
-                <h3>3-체형 × 공용 무기 × 모듈러 아바타 v3 커스텀</h3>
-                <p>로비·마이룸에서 날렵이·평범이·뚱이 3체형과 모듈러 아바타 v3·공용 무기를 조합해 단일 파이터로 출전하고, IPS 누적 규칙으로 공정한 공방을 펼칩니다.</p>
-              </div>
-              <div class="video-point-card">
-                <span class="video-point-kicker mono">02 // 2.5× GIANT RAID BOSS</span>
-                <h3>2.5배 거대 레이드 보스 · 천공 콜로세움</h3>
-                <p>+40% 확장된 천공 콜로세움에서 거대 레이드 보스의 광역 텔레그래프 장판을 끊고 1.35× 그로기 카운터를 꽂습니다.</p>
-              </div>
-              <div class="video-point-card">
-                <span class="video-point-kicker mono">03 // AWAKENING &amp; IMPACT</span>
-                <h3>오리지널 각성 <code>[Q]</code> &amp; 콤보 깊이</h3>
-                <p>교전으로 차오르는 라운드 1회 역전 각성과 6대 속성 VFX·월드공간 3D 검기 리본·저스트 캔슬 임팩트를 체감하세요.</p>
-              </div>
-            </figcaption>
-          </figure>
-
-          <div class="stills-subhead mono">
-            <span>UNEDITED ENGINE STILLS // 5 FRAMES</span>
-            <span>CLICK ANY FRAME TO ZOOM</span>
-          </div>
-
-          <div class="contact-sheet-grid" id="contact-sheet-grid">
-            <article class="contact-card contact-card-featured">
-              <button
-                type="button"
-                class="contact-trigger"
-                data-gallery-index="0"
-                aria-label="01A 2.5배 거대 레이드 보스 확대 보기"
-              >
-                <div class="contact-bar mono">
-                  <span>FRAME 01A</span>
-                  <span>FORWARD+ · SKY ARENA</span>
-                </div>
-                <div class="contact-img-wrap">
-                  <img
-                    src="./assets/hero_boss_raid.jpg"
-                    alt="천공 콜로세움 2.5배 거대 레이드 보스 실전 장면"
-                    loading="lazy"
-                    width="1280"
-                    height="720"
-                  />
-                </div>
-                <div class="contact-meta">
-                  <h3>2.5배 거대 레이드 보스 · 천공 콜로세움</h3>
-                  <p>기존 대비 +40% 확장된 천공 콜로세움 위에서 발동하는 대형 공격 텔레그래프와 1.35× 그로기 카운터 실전 장면.</p>
-                </div>
-              </button>
-            </article>
-
-            <article class="contact-card">
-              <button
-                type="button"
-                class="contact-trigger"
-                data-gallery-index="1"
-                aria-label="02A 네온 타워 옥상 페이즈 2 광폭화 확대 보기"
-              >
-                <div class="contact-bar mono">
-                  <span>FRAME 02A</span>
-                  <span>WEBGL2 · GL_COMPAT</span>
-                </div>
-                <div class="contact-img-wrap">
-                  <img
-                    src="./assets/rooftop_phase2.jpg"
-                    alt="네온 타워 옥상 페이즈 2 각성 보스 광폭화 장판"
-                    loading="lazy"
-                    width="1280"
-                    height="720"
-                  />
-                </div>
-                <div class="contact-meta">
-                  <h3>네온 타워 옥상 · 페이즈 2 각성 보스 광폭화</h3>
-                  <p>HP 50% 이하 진입 시 발동하는 페이즈 2 각성 보스 광폭화 패턴 &amp; 원형·직선 복합 장판 전개 (WebGL2 실측).</p>
-                </div>
-              </button>
-            </article>
-
-            <article class="contact-card">
-              <button
-                type="button"
-                class="contact-trigger"
-                data-gallery-index="2"
-                aria-label="03A 오리지널 커스텀 파이터 및 전용 3D 무기 클로즈업 확대 보기"
-              >
-                <div class="contact-bar mono">
-                  <span>FRAME 03A</span>
-                  <span>7,480 TRIS · 18 GLB</span>
-                </div>
-                <div class="contact-img-wrap">
-                  <img
-                    src="./assets/hero_duel_compare.jpg"
-                    alt="오리지널 커스텀 파이터 및 전용 3D 무기 클로즈업"
-                    loading="lazy"
-                    width="1280"
-                    height="720"
-                  />
-                </div>
-                <div class="contact-meta">
-                  <h3>오리지널 커스텀 파이터 &amp; 전용 3D 무기 클로즈업</h3>
-                  <p>53본 7,480 tris 유기체 바디·전용 512px 얼굴·18종 3D 무기 메쉬 정합 및 실루엣·체형별 커스텀 파츠 분리 완료.</p>
-                </div>
-              </button>
-            </article>
-
-            <article class="contact-card">
-              <button
-                type="button"
-                class="contact-trigger"
-                data-gallery-index="3"
-                aria-label="04A PVE S랭크 토벌 정산 모달 확대 보기"
-              >
-                <div class="contact-bar mono">
-                  <span>FRAME 04A</span>
-                  <span>PVE REWARD · PITY +10</span>
-                </div>
-                <div class="contact-img-wrap">
-                  <img
-                    src="./assets/pve_reward_rank.jpg"
-                    alt="보스 토벌 S랭크 종합 스코어 및 보상 모달"
-                    loading="lazy"
-                    width="1280"
-                    height="720"
-                  />
-                </div>
-                <div class="contact-meta">
-                  <h3>S랭크 토벌 정산 &amp; 무파괴 성장</h3>
-                  <p>타임·피격·콤보·브레이크 정산 보상. 파밍한 강화석은 파괴 0% 천장 강화로 +10까지 안전 누적.</p>
-                </div>
-              </button>
-            </article>
-
-            <article class="contact-card">
-              <button
-                type="button"
-                class="contact-trigger"
-                data-gallery-index="4"
-                aria-label="05A Z 수동 3D 락온 레티클 확대 보기"
-              >
-                <div class="contact-bar mono">
-                  <span>FRAME 05A</span>
-                  <span>75° MELEE · Z-LOCK</span>
-                </div>
-                <div class="contact-img-wrap">
-                  <img
-                    src="./assets/combat_lockon.jpg"
-                    alt="정면 75도 근접 락온과 Z 수동 3D 락온 레티클 표시"
-                    loading="lazy"
-                    width="1280"
-                    height="720"
-                  />
-                </div>
-                <div class="contact-meta">
-                  <h3>정면 75°(±37.5°) 근접 락온 &amp; Z 수동 3D 레티클</h3>
-                  <p>평타는 정면 75°(±37.5°) 시야 내 적만 자연스럽게 포착해 억지 180° 턴을 막고, Z 키를 누르는 동안만 3D 락온 레티클이 활성화됩니다.</p>
-                </div>
-              </button>
-            </article>
           </div>
         </div>
       </section>
 
-      <!-- 04. Changelog & Controls Two-Up Editorial Band -->
-      <section class="log-controls-section" id="changelog">
-        <div class="section-band-bar section-band-sand mono">
-          <div class="container band-bar-inner">
-            <span class="band-chip band-chip-cobalt">SECTION 04 &amp; 05</span>
-            <span>SPRINT LOG &amp; PURE KEYBOARD ARCADE CONTROLS</span>
-            <span class="band-end">Z·X·C·V PURE ARCADE</span>
-          </div>
-        </div>
+      <!-- Band 2: Visual Pure Keyboard Controls -->
+      <section class="controls-band" id="controls" aria-labelledby="controls-heading">
         <div class="container">
-          <div class="editorial-split">
-            <!-- Left: Sprint 40 -> 41 Changelog -->
-            <div class="log-column compartment-card">
-              <div class="compartment-head mono">
-                <span class="comp-badge">04 // CHANGELOG</span>
-                <span>SPRINT 40 → 41</span>
-              </div>
-              <div class="compartment-body">
-              <p class="eyebrow mono">04 / CHANGELOG · SPRINT LOG</p>
-              <h2 class="section-title">개발 일지: Sprint 40 → 41</h2>
-              <p class="column-sub">
-                직접 플레이하며 찾은 전투 깊이·무프리즈 웹 부팅·60fps 캡처까지 쉬지 않고 깎고 있습니다.
-              </p>
+          <div class="section-head">
+            <h2 class="section-heading" id="controls-heading">마우스 0% · 순수 키보드 아케이드 조작</h2>
+            <p class="section-sub">왼손 4키(Z·X·C·V)와 오른손 방향키만으로 콤보·가드·락온·낙법까지 완결됩니다.</p>
+          </div>
 
-              <ol class="sprint-timeline">
-                <li class="sprint-entry is-current">
-                  <div class="sprint-tag mono">
-                    <span class="tag-badge tag-vermilion">SPRINT 42</span>
-                    <span>2026.12 · WAVE 4 → WAVE 12B</span>
-                  </div>
-                  <div class="sprint-body">
-                    <h3>손채색 셀 룩뎁 v3 · 룩뎁/AX 모듈 합류 · 기술 100% 분해 · 무프리즈 웹 부팅</h3>
-                    <ul>
-                      <li>
-                        <strong>Wave 12B 애니메이션 셀화 룩뎁 v3 &amp; 색감·룩뎁 모듈 신설 (<code>HeroColorScript</code> · <code>16/16 QA</code>):</strong> 캐릭터 색감·룩뎁 모듈 신설 및 외부 자문 [AX Team] 연계 · 천(원단 AO <code>cloth_painterly_ao.png</code> · 플라스틱 광택 0%)/피부(따뜻한 코랄 SSS 혈색)/머리카락(엔젤링)/금속(2단 메탈 스페큘러) 4대 재질 완전 분리 · 회화적 색상 이동 그림자 · 부위별 색상 연동 잉크 외곽선 &amp; WebGL2 하이라이트 노출 균형화 완료.
-                      </li>
-                      <li>
-                        <strong>Wave 10 전투 깊이 &amp; 캐릭터/기술 100% 분해 (<code>SkillRegistry</code> · <code>15/15 QA</code>):</strong> 캐릭터 바디와 스킬 데이터를 100% 분리해 자유 조합 실현 · <code>MP=0</code> 시작 및 평타 수급/비전투 <code>6초</code> 자동 차감 · 정면 <code>100°</code> 근접 감각 락온 · 저스트 프레임(<code>0.085s</code>)/대시/점프 캔슬 콤보 천장 &amp; 연습장 콤보 연구 계기판 탑재.
-                      </li>
-                      <li>
-                        <strong>Wave 9 무프리즈 웹 부팅 &amp; 3D 투사체 리메이크 (<code>14/14 QA</code>):</strong> 28초 웹 멈춤 제거(화질 0% 저하) · 실시간 한글 예상 남은 시간(ETA) 로딩 셸 · 11종 3D/CC0 투사체 VFX 리메이크 · 60fps 인게임 트레일러 &amp; 실시간 공유 아이디어 제출함 구축.
-                      </li>
-                      <li>
-                        <strong>Wave 6~8 커스텀 연구실 &amp; 오리지널 3D/VFX 고도화:</strong> 노장비 완전 맨몸 53본 + 체형 프리셋 4종(<code>슬림/표준/장신/헤비</code>) + 범용 파츠·3슬롯 등급제 · 발밑 즉발 스킬 0건(Pillar 9) · 6대 속성 VFX 히트박스 1:1 정합 및 전신 리모델링 완료.
-                      </li>
-                      <li>
-                        <strong>Wave 4~5 실전 손맛 개혁 · 밸런스 자동 검증 &amp; 60fps 캡처:</strong> 네온 발광 톤다운·2층 플로어 상향·미끄덩 제거·3~4타 복원·낙법 <code>0.65s</code> 무적+회피+MP·빙결 상한/파쇄/면역·원/중/근 역할군 자동 밸런스 QA · 60fps 16:9/9:16 릴스 파이프라인 &amp; CEO 「오늘의 한줌」 가동.
-                      </li>
-                    </ul>
-                  </div>
-                </li>
+          <div class="controls-card">
+            <div class="schematic-pane">
+              <svg class="kbd-schematic" viewBox="0 0 560 220" role="img" aria-labelledby="kbd-svg-title kbd-svg-desc">
+                <title id="kbd-svg-title">HeroCraft Z·X·C·V 및 방향키 조작 도식</title>
+                <desc id="kbd-svg-desc">왼손은 Q 각성, Z 락온, X 강타 및 디꾹, C 약타, V 점프 및 낙법, X+C 가드를 담당하고, 오른손은 방향키 이동과 두 번 입력 대시를 담당합니다.</desc>
 
-                <li class="sprint-entry">
-                  <div class="sprint-tag mono">
-                    <span class="tag-badge">SPRINT 40</span>
-                    <span>2026.12 · WAVE 1~3</span>
-                  </div>
-                  <div class="sprint-body">
-                    <h3>단일 커스텀 파이터 체제 · 키난타 수정 · 공방 리밸런싱 · 2.5× 레이드 보스</h3>
-                    <ul>
-                      <li>
-                        <strong>단일 커스텀 파이터 체제 &amp; 실루엣 분리:</strong> 로비·마이룸에서 단일 파이터(3-체형 · 모듈러 아바타 · 공용 무기)를 세팅하는 순수 1인 액션 체제 확립, 중장거리·중량급 파이터 모델·전용 무기·컬러 팔레트 완전 분리.
-                      </li>
-                      <li>
-                        <strong>키난타 프리즈 P0 수정 · 0에러 안정성:</strong> 빈 공격 루프 근절, 7종 상태머신 워치독·히트스톱 <code>0.24s</code> 상한 → <strong>19종 1,425프레임 키난타 퍼즈 0에러</strong> 통과.
-                      </li>
-                      <li>
-                        <strong>피통 100 장기전 · +40% 아레나 · 2.5× 보스:</strong> 평타 <code>1.5~3</code> · 기술 <code>4~6.5</code> · 필살 <code>12</code> 화력 압축, <code>Z</code> 수동 3D 락온, IPS 5타 강제 다운, 4대 챕터 보스 <code>2.5×</code> 거대화 &amp; 25종 셰이더 정합.
-                      </li>
-                    </ul>
-                  </div>
-                </li>
+                <text class="svg-zone-label" x="24" y="22">LEFT HAND · 전투·가드·락온</text>
+                <text class="svg-zone-label" x="378" y="22">RIGHT HAND · 이동·대시</text>
+                <line class="svg-divider" x1="352" y1="16" x2="352" y2="204" />
 
-                <li class="sprint-entry">
-                  <div class="sprint-tag mono">
-                    <span class="tag-badge">SPRINT 39</span>
-                    <span>BASELINE ecd51e2</span>
+                <!-- Q Awakening Key -->
+                <g transform="translate(24, 38)">
+                  <rect class="svg-key svg-key-neutral" x="0" y="0" width="60" height="48" rx="3" />
+                  <text class="svg-key-cap" x="30" y="22">Q</text>
+                  <text class="svg-key-verb" x="30" y="38">각성</text>
+                </g>
+                <text class="svg-hint" x="96" y="66">피격 충전 · 라운드 1회</text>
+
+                <!-- Z / X / C / V Combat Row -->
+                <g transform="translate(24, 102)">
+                  <rect class="svg-key svg-key-cobalt" x="0" y="0" width="64" height="58" rx="3" />
+                  <text class="svg-key-cap svg-cap-cobalt" x="32" y="26">Z</text>
+                  <text class="svg-key-verb" x="32" y="45">락온</text>
+                </g>
+                <g transform="translate(100, 102)">
+                  <rect class="svg-key svg-key-vermilion" x="0" y="0" width="64" height="58" rx="3" />
+                  <text class="svg-key-cap svg-cap-vermilion" x="32" y="26">X</text>
+                  <text class="svg-key-verb" x="32" y="45">강타·디꾹</text>
+                </g>
+                <g transform="translate(176, 102)">
+                  <rect class="svg-key svg-key-vermilion" x="0" y="0" width="64" height="58" rx="3" />
+                  <text class="svg-key-cap svg-cap-vermilion" x="32" y="26">C</text>
+                  <text class="svg-key-verb" x="32" y="45">약타</text>
+                </g>
+                <g transform="translate(252, 102)">
+                  <rect class="svg-key svg-key-ink" x="0" y="0" width="64" height="58" rx="3" />
+                  <text class="svg-key-cap" x="32" y="26">V</text>
+                  <text class="svg-key-verb" x="32" y="45">점프·낙법</text>
+                </g>
+
+                <!-- X + C Guard Arc -->
+                <path class="svg-guard-arc" d="M 132 166 Q 170 186 208 166" />
+                <circle class="svg-arc-node" cx="132" cy="166" r="2.75" />
+                <circle class="svg-arc-node" cx="208" cy="166" r="2.75" />
+                <text class="svg-arc-label" x="170" y="201">X+C 가드 (전방 180°)</text>
+
+                <!-- Right Hand Inverted-T Arrows -->
+                <g transform="translate(434, 52)">
+                  <rect class="svg-key svg-key-neutral" x="0" y="0" width="48" height="46" rx="3" />
+                  <path class="svg-arrow" d="M 24 16 L 18 24 M 24 16 L 30 24 M 24 16 L 24 31" />
+                </g>
+                <g transform="translate(378, 106)">
+                  <rect class="svg-key svg-key-neutral" x="0" y="0" width="48" height="46" rx="3" />
+                  <path class="svg-arrow" d="M 17 23 L 25 17 M 17 23 L 25 29 M 17 23 L 32 23" />
+                </g>
+                <g transform="translate(434, 106)">
+                  <rect class="svg-key svg-key-neutral" x="0" y="0" width="48" height="46" rx="3" />
+                  <path class="svg-arrow" d="M 24 30 L 18 22 M 24 30 L 30 22 M 24 30 L 24 15" />
+                </g>
+                <g transform="translate(490, 106)">
+                  <rect class="svg-key svg-key-neutral" x="0" y="0" width="48" height="46" rx="3" />
+                  <path class="svg-arrow" d="M 31 23 L 23 17 M 31 23 L 23 29 M 31 23 L 16 23" />
+                </g>
+
+                <!-- Double-Tap Dash Callout -->
+                <rect class="svg-dash-pill" x="394" y="168" width="128" height="24" rx="2" />
+                <text class="svg-dash-text" x="458" y="184">방향 ×2 · 대시 (D)</text>
+                <text class="svg-dash-sub" x="458" y="207">D+C · D+X · D+XC 대시 연계</text>
+              </svg>
+
+              <!-- Mobile Stacked Keycap Schematic (<= 680px, all Korean labels >= 12px) -->
+              <div class="kbd-schematic-mobile" aria-label="모바일 키보드 조작 도식">
+                <div class="mob-kbd-zone">
+                  <p class="mob-zone-label mono">LEFT HAND · 전투·가드·락온</p>
+                  <div class="mob-q-row">
+                    <span class="mob-key mob-key-neutral mob-key-q">
+                      <strong class="mob-cap mono">Q</strong>
+                      <span class="mob-verb">각성</span>
+                    </span>
+                    <span class="mob-hint">피격 충전 · 라운드 1회</span>
                   </div>
-                  <div class="sprint-body">
-                    <h3>전신 3D 리스컬핑 · 24종 베이스 셰이더 · 6.8ms 최적화 · 3타겟 웹 배포</h3>
-                    <ul>
-                      <li>
-                        <strong>7,480 tris 유기체 바디:</strong> 로봇 마네킹 폐기 후 53본·89클립 호환 <code>base_fighter.glb</code>, 전용 512px 얼굴 텍스처, 18종 3D 무기 <code>.glb</code> 완비.
-                      </li>
-                      <li>
-                        <strong>듀얼 렌더러 &amp; 타격감:</strong> PC <code>Forward+</code> 4× MSAA &amp; 웹 <code>WebGL2</code> 커스텀 셰이더, <code>BladeTrail3D</code> 검기 리본·2프레임 임팩트 프레임.
-                      </li>
-                      <li>
-                        <strong>성능 &amp; 멀티플레이 검증:</strong> 4인 각성 난투 <code>6.8ms (60fps)</code> 통과, 무VPN 4자리 방코드 릴레이 및 헤드리스 QA 베이스라인 확립.
-                      </li>
-                    </ul>
+                  <div class="mob-key-row">
+                    <span class="mob-key mob-key-cobalt">
+                      <strong class="mob-cap mob-cap-cobalt mono">Z</strong>
+                      <span class="mob-verb">락온</span>
+                    </span>
+                    <span class="mob-key mob-key-vermilion">
+                      <strong class="mob-cap mob-cap-vermilion mono">X</strong>
+                      <span class="mob-verb">강타·디꾹</span>
+                    </span>
+                    <span class="mob-key mob-key-vermilion">
+                      <strong class="mob-cap mob-cap-vermilion mono">C</strong>
+                      <span class="mob-verb">약타</span>
+                    </span>
+                    <span class="mob-key mob-key-ink">
+                      <strong class="mob-cap mono">V</strong>
+                      <span class="mob-verb">점프·낙법</span>
+                    </span>
                   </div>
-                </li>
-              </ol>
-              <div class="blog-callout-bar">
-                <div class="blog-callout-copy">
-                  <span class="mono blog-callout-kicker">BIOFORGE DEVLOG // OFFICIAL JOURNAL</span>
-                  <p>비전공 2인 × 모듈형 병렬 스튜디오(12 Modules · Dynamic Parallel Swarm + 전문 감사관 2종)의 HeroCraft 제작기, 감사관 반려 실화, 서울 8.9ms 서버 이전을 개발 블로그에서 자세히 읽어보세요.</p>
+                  <p class="mob-guard-bar"><strong class="mono">X+C</strong> 동시 입력 · 전방 180° 가드</p>
                 </div>
-                <a class="btn btn-vermilion" href="./blog/">개발 블로그 열기 ↗</a>
-              </div>
+
+                <div class="mob-kbd-zone mob-kbd-zone-right">
+                  <p class="mob-zone-label mono">RIGHT HAND · 이동·대시</p>
+                  <div class="mob-right-layout">
+                    <div class="mob-arrow-grid" aria-hidden="true">
+                      <span class="mob-arrow-key mob-arrow-up">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3L4 7.5M8 3L12 7.5M8 3V13" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" /></svg>
+                      </span>
+                      <span class="mob-arrow-key mob-arrow-left">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8L7.5 4M3 8L7.5 12M3 8H13" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" /></svg>
+                      </span>
+                      <span class="mob-arrow-key mob-arrow-down">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 13L4 8.5M8 13L12 8.5M8 13V3" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" /></svg>
+                      </span>
+                      <span class="mob-arrow-key mob-arrow-right">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M13 8L8.5 4M13 8L8.5 12M13 8H3" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" /></svg>
+                      </span>
+                    </div>
+                    <div class="mob-dash-stack">
+                      <span class="mob-dash-pill">방향 ×2 · 대시 (D)</span>
+                      <span class="mob-dash-sub mono">D+C · D+X · D+XC 대시 연계</span>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <!-- Right: Pure Keyboard Arcade Controls -->
-            <div class="controls-column compartment-card" id="controls">
-              <div class="compartment-head mono">
-                <span class="comp-badge comp-badge-vermilion">05 // CONTROLS</span>
-                <span>MOUSE 0% · KEYBOARD ONLY</span>
+            <dl class="command-list">
+              <div class="command-row">
+                <dt class="command-keys mono">C 연타 / X 홀드</dt>
+                <dd class="command-desc">정면 75° 수동 콤보 &amp; 차지 가드브레이크</dd>
               </div>
-              <div class="compartment-body">
-              <p class="eyebrow mono">05 / PURE KEYBOARD ARCADE</p>
-              <h2 class="section-title">마우스 0% 순수 키보드 아케이드 조작법</h2>
-              <p class="column-sub">
-                마우스 없이 왼손 <code>Z · X · C · V</code>와 방향키만으로 단일 파이터의 대시·가드 반격·저스트 캔슬 콤보까지 직관적으로 연결됩니다.
-              </p>
-
-              <div class="controls-board">
-                <div class="keycap-cluster" aria-label="기본 조작 키 맵">
-                  <div class="cluster-box">
-                    <span class="cluster-label mono">LEFT HAND // PURE ACTION</span>
-                    <div class="key-row">
-                      <kbd class="keycap key-accent">Z</kbd>
-                      <kbd class="keycap">X</kbd>
-                      <kbd class="keycap">C</kbd>
-                      <kbd class="keycap">V</kbd>
-                    </div>
-                    <div class="key-sub-row">
-                      <kbd class="keycap key-sm">X+C 가드</kbd>
-                      <kbd class="keycap key-sm">Q 각성</kbd>
-                      <kbd class="keycap key-sm">F 잡기</kbd>
-                      <kbd class="keycap key-sm">Space 점프</kbd>
-                    </div>
-                  </div>
-                  <div class="cluster-box">
-                    <span class="cluster-label mono">RIGHT HAND // MOVE &amp; DASH</span>
-                    <div class="arrow-pad">
-                      <span></span><kbd class="keycap">↑</kbd><span></span>
-                      <kbd class="keycap">←</kbd><kbd class="keycap">↓</kbd><kbd class="keycap">→</kbd>
-                    </div>
-                    <span class="arrow-note mono">같은 방향 2연타 = DASH (D)</span>
-                  </div>
-                </div>
-
-                <table class="controls-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">입력 조합</th>
-                      <th scope="col">전투 동작</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td><kbd>방향키 × 2</kbd> / <kbd>WASD</kbd></td>
-                      <td>8방향 이동 및 대시(<code>D</code>), <code>Shift</code> 보조 대시</td>
-                    </tr>
-                    <tr>
-                      <td><kbd>C</kbd> / <kbd>X</kbd></td>
-                      <td>정면 75°(±37.5°) 근접 연타(<code>C→C→C</code>) · 강공격 띄우기 · <kbd>X</kbd> 홀드 <strong>차지 가드 브레이크</strong></td>
-                    </tr>
-                    <tr>
-                      <td><kbd>X</kbd> + <kbd>C</kbd></td>
-                      <td>전방 180° 가드 · 피격 직후 <kbd>C</kbd>/<kbd>X</kbd> 입력 시 <strong>무적 가드 반격</strong></td>
-                    </tr>
-                    <tr>
-                      <td><kbd>Z</kbd> (유지) + <kbd>C</kbd>/<kbd>X</kbd>/<kbd>XC</kbd></td>
-                      <td>수동 3D 락온 조준 · 견제기(<code>Z+C</code>) · 중거리(<code>Z+X</code>) · 필살기(<code>Z+XC</code>)</td>
-                    </tr>
-                    <tr>
-                      <td><kbd>D</kbd>+<kbd>XC</kbd> / <kbd>V</kbd>+<kbd>XC</kbd></td>
-                      <td>대시 필살기(<code>D_x</code>) / 공중 급강하 필살기(<code>J_x</code>) · <code>0.085s</code> 저스트/대시/점프 캔슬</td>
-                    </tr>
-                    <tr>
-                      <td><kbd>V</kbd> / <kbd>Space</kbd> · <kbd>F</kbd> · <kbd>Q</kbd></td>
-                      <td>점프 &amp; 기상 <strong>낙법(Ukemi)</strong> · 가드 무시 잡기(<kbd>F</kbd>) · <strong>각성 변신(<kbd>Q</kbd>, 라운드 1회)</strong></td>
-                    </tr>
-                  </tbody>
-                </table>
+              <div class="command-row">
+                <dt class="command-keys mono">X+C / 직후 C·X</dt>
+                <dd class="command-desc">전방 180° 가드 &amp; 0.28초 무적 가드 반격</dd>
               </div>
+              <div class="command-row">
+                <dt class="command-keys mono">Z 유지 + C·X·XC</dt>
+                <dd class="command-desc">수동 3D X-Ray 락온 견제 &amp; 진 필살기</dd>
               </div>
-            </div>
+              <div class="command-row">
+                <dt class="command-keys mono">착지 V / Q</dt>
+                <dd class="command-desc">무적 기상 낙법 &amp; 피격 충전 라운드 1회 각성</dd>
+              </div>
+            </dl>
           </div>
         </div>
       </section>
     </main>
 
-    <!-- Studio Footer -->
+    <!-- Compact 1-Row Footer -->
     <footer class="site-footer">
-      <div class="container">
-        <div class="footer-grid">
-          <div class="footer-brand">
-            <div class="brand-lockup">
-              <span class="brand-mark" aria-hidden="true">
-                <span class="brand-mark-bar"></span>
-                <span class="brand-mark-dot"></span>
-              </span>
-              <span class="brand-name">BioForge</span>
-            </div>
-            <p class="footer-note">
-              대전 액션에 진심인 공동창업자 임정혁 · 우정원과 <strong>모듈형 병렬 스튜디오 (12 Modules · Dynamic Parallel Swarm + 전문 감사관 2종)</strong>가 독립 모듈 단위로 병렬 워커를 탄력 확장해 만드는 <strong>HeroCraft</strong> 공식 스튜디오 <strong>BioForge</strong>입니다.
-              당신이 원하는 영웅으로 체형·파츠·기술을 자유롭게 조합해 콤보로 실력을 증명하세요.
-            </p>
-          </div>
-
-          <div class="footer-links-col">
-            <h3 class="mono">PLAY HEROCRAFT (OFFICIAL)</h3>
-            <ul id="footer-mirror-list">
-              <li>
-                <a href="https://github.com/emped-team/emped/releases/latest" target="_blank" rel="noopener">
-                  HeroCraft Windows PC Native (.exe Latest Release) ↓
-                </a>
-              </li>
-              <li>
-                <a href="https://emped-team.github.io/emped/" target="_blank" rel="noopener">
-                  BioForge Official Hub (emped-team/emped · Sole Deploy) ↗
-                </a>
-              </li>
-              <li>
-                <a href="./preview/">
-                  WebGL2 Quick-Check Preview (Non-Blocking) ↗
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          <div class="footer-links-col">
-            <h3 class="mono">BIOFORGE STUDIO</h3>
-            <ul>
-              <li>
-                <a id="footer-repo-link" href="https://github.com/emped-team/emped" target="_blank" rel="noopener">
-                  BioForge GitHub Repository ↗
-                </a>
-              </li>
-              <li><a href="./blog/">개발 블로그 (BioForge Devlog) ↗</a></li>
-              <li><a href="./learning/review-ch0.html">Ch.0 총론 시각 리뷰 논문 &amp; 적합성 진단 ↗</a></li>
-              <li><a href="./learning/wiki/">Karpathy LLM Wiki ↗</a></li>
-              <li><a href="#git-live">실시간 GitHub 브랜치 &amp; 릴리즈 보드 ↑</a></li>
-              <li><a href="#roadmap">HeroCraft 마스터 로드맵 &amp; P1 공식 백로그 ↑</a></li>
-              <li><a href="#module-map">12대 게임 요소 모듈 맵 &amp; 분리 현황 ↑</a></li>
-              <li><a href="#office">모듈형 병렬 스튜디오 지휘판 (12 Modules) ↑</a></li>
-              <li><a href="./data/studio_live.json" target="_blank" rel="noopener">studio_live.json 데이터 원본 (시간·병목 포함) ↗</a></li>
-              <li><a href="./data/module_map.json" target="_blank" rel="noopener">module_map.json 데이터 원본 ↗</a></li>
-              <li><a href="./data/git_snapshot.json" target="_blank" rel="noopener">git_snapshot.json 데이터 원본 ↗</a></li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="footer-bottom mono">
-          <span>© 2026 BioForge · HeroCraft PROTOTYPE BUILD</span>
-          <span>12 MODULES · DYNAMIC PARALLEL SWARM + 2 INDEPENDENT AUDITORS</span>
-        </div>
+      <div class="container footer-inner">
+        <p class="footer-brand">
+          <strong>BioForge × HeroCraft</strong>
+          <span class="footer-founders">공동창업자 임정혁 · 우정원</span>
+        </p>
+        <nav class="footer-links" aria-label="푸터 링크">
+          <a href="./studio/">Live Studio 관제판</a>
+          <a href="./learning/wiki/">지식연구소</a>
+          <a href="./blog/">개발 블로그</a>
+          <a href="https://github.com/emped-team/emped/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>
+        </nav>
       </div>
     </footer>
 
-    <!-- Lightbox Modal for Gallery -->
-    <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
-      <div class="lightbox-backdrop" data-lightbox-close></div>
-      <div class="lightbox-panel">
-        <div class="lightbox-bar mono">
-          <span id="lightbox-frame">FRAME 01A</span>
-          <div class="lightbox-actions">
-            <button type="button" id="lightbox-prev" aria-label="이전 사진">← PREV</button>
-            <button type="button" id="lightbox-next" aria-label="다음 사진">NEXT →</button>
-            <button type="button" id="lightbox-close" data-lightbox-close aria-label="닫기">CLOSE [ESC]</button>
+    <!-- Native Click-to-Zoom Lightbox -->
+    <dialog class="shot-lightbox" id="shot-lightbox" aria-labelledby="lightbox-title">
+      <div class="lightbox-shell">
+        <div class="lightbox-top">
+          <p class="lightbox-heading">
+            <strong id="lightbox-title">카툰 셀 공방</strong>
+            <span id="lightbox-detail">천공 콜로세움 · 2px 거리보정 외곽선과 바운드 스매시 공방</span>
+          </p>
+          <div class="lightbox-controls">
+            <span class="lightbox-counter mono" id="lightbox-counter">1 / 4</span>
+            <button class="lightbox-nav-btn" id="lightbox-prev" type="button" aria-label="이전 스크린샷">이전</button>
+            <button class="lightbox-nav-btn" id="lightbox-next" type="button" aria-label="다음 스크린샷">다음</button>
+            <button class="lightbox-close-btn" id="lightbox-close" type="button" aria-label="확대 창 닫기">닫기</button>
           </div>
         </div>
-        <figure class="lightbox-figure">
-          <img id="lightbox-img" src="" alt="" />
-          <figcaption>
-            <h3 id="lightbox-title"></h3>
-            <p id="lightbox-desc"></p>
-          </figcaption>
-        </figure>
+        <div class="lightbox-media">
+          <img id="lightbox-image" src="./assets/v4_shot_01_cel_duel.jpg" width="1280" height="720" alt="HeroCraft v4 실플레이 확대 스크린샷" />
+        </div>
       </div>
-    </div>
+    </dialog>
 
-    <script src="./app.js"></script>
-    <script src="./live_boards.js"></script>
+    <script src="./app.js" defer></script>
   </body>
 </html>

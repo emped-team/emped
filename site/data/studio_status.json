@@ -25,7 +25,7 @@
       "note": "Source Code & Release Archive"
     }
   ],
-  "updated_at": "2026-12-06 13:47 KST",
+  "updated_at": "2026-12-06 14:54 KST",
   "command_logs": [
     {
       "id": "S46-1230-PC-NATIVE",
@@ -691,7 +691,7 @@
       "current_task": "Godot --write-movie 60fps Forward+ 캡처 + 웹 스트리밍 최적화 7.8MB 16:9 트레일러 홈페이지 탑재 완료",
       "recent_deliverables": [
         "3씬 실전 전투 디렉팅(PC Forward+ 3-체형 콤보 → 2.5× 레이드 보스 브레이크 → 아레나 링아웃)",
-        "1280×720 60fps 웹 스트리밍 MP4(emped_trailer_web.mp4 · 7.8MB) & 10s 포스터 JPG 추출",
+        "Vulkan Forward+ v4 카툰 셀 실플레이 스샷 4종(1280×720) 교체 완료",
         "tools/.gdignore + C:\\dev\\emped_videos\\ 리포 외부 격리 및 키프레임 6종 눈검수 통과"
       ],
       "owned_files": [
