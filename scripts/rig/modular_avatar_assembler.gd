@@ -431,6 +431,7 @@ const FIGHTER_ANIM_LIB_KEYS: PackedStringArray = [
 	"mixamo_action_adventure",
 	"cmu",
 	"ext",
+	"cr",
 ]
 
 
@@ -2681,6 +2682,8 @@ static func _build_single_fighter_anim_lib(lib_key: String, tgt_skel: Skeleton3D
 			return _retarget_tres_to_library(CMU_MARTIAL_TRES, tgt_skel, skel_rel_path, PackedStringArray(), PackedStringArray(), 20.0)
 		"ext":
 			return _retarget_tres_to_library(EXTERNAL_CC0_COMBAT_TRES, tgt_skel, skel_rel_path, PackedStringArray(), EXTERNAL_CC0_LOOP_CLIPS, 20.0)
+		"cr":
+			return MotionLibraryLoader.retarget_glb_for_skeleton(MotionLibraryLoader.CLEANROOM_AGILE_HEAVY_GLB_PATH, tgt_skel, skel_rel_path, PackedStringArray(), PackedStringArray(), 30.0)
 		_:
 			return AnimationLibrary.new()
 
@@ -2888,6 +2891,7 @@ static func _retarget_anim_dict_to_library(
 	var flip_q := Quaternion(Vector3.UP, PI) if need_flip else Quaternion.IDENTITY
 	var flip_q_inv := flip_q.inverse()
 
+	var tgt_rest_align := MotionLibraryLoader.compute_tpose_rest_align_for_skeleton(tgt_skel, src_skel, fwd_z)
 	var tgt_parents := PackedInt32Array()
 	tgt_parents.resize(tgt_count)
 	var tgt_local_rest_q: Array[Quaternion] = []
@@ -2902,7 +2906,7 @@ static func _retarget_anim_dict_to_library(
 		tgt_local_rest_q[t_bi] = tgt_skel.get_bone_rest(t_bi).basis.get_rotation_quaternion()
 		var s_mapped := tgt_to_src_arr[t_bi]
 		if s_mapped >= 0:
-			var tgt_g_q := tgt_skel.get_bone_global_rest(t_bi).basis.get_rotation_quaternion()
+			var tgt_g_q := (tgt_rest_align[t_bi] * tgt_skel.get_bone_global_rest(t_bi).basis.get_rotation_quaternion()).normalized()
 			if need_flip:
 				tgt_retarget_rhs[t_bi] = src_global_rest_q_inv[s_mapped] * flip_q_inv * tgt_g_q
 			else:

@@ -98,6 +98,13 @@ const MOTION_STYLES: PackedStringArray = [
 	"agile_double_kick",
 	"agile_air_front_kick",
 	"agile_air_uppercut",
+	"agile_somersault_launch",
+	"agile_low_sweep",
+	"agile_air_spin_kick",
+	"agile_air_dive_spike",
+	"agile_tempest_zxc",
+	"heavy_air_bodypress",
+	"heavy_homerun_lariat",
 	"bal_spin_kick",
 	"bal_push_kick",
 	"bal_roundhouse_ext",
@@ -214,32 +221,39 @@ const _CLIPS_MIXAMO_DROP_KICK: PackedStringArray = ["mixamo/Drop_Kick", "mixamo/
 const _CLIPS_MIXAMO_HURRICANE_KICK: PackedStringArray = ["mixamo/Hurricane_Kick", "mixamo/Flying_Kick", "Idle"]
 const _CLIPS_MIXAMO_KNEE_JABS_UPPERCUT: PackedStringArray = ["mixamo/Knee_Jabs_To_Uppercut", "mixamo/Uppercut", "mixamo/Mma_Kick", "Idle"]
 const _CLIPS_MIXAMO_SHOULDER_THROW: PackedStringArray = ["mixamo_overhaul/heavy_slam", "mixamo_overhaul/mutant_punch", "ual2/OverhandThrow", "Idle"]
-const _CLIPS_MIXAMO_HEAVY_SLAM: PackedStringArray = ["mixamo_overhaul/heavy_slam", "mixamo_overhaul/mutant_punch", "mixamo/Hook_Punch", "Idle"]
-const _CLIPS_MIXAMO_MUTANT_PUNCH: PackedStringArray = ["mixamo_overhaul/mutant_punch", "mixamo/Hook_Punch", "Idle"]
-const _CLIPS_MIXAMO_MARTELO_KICK: PackedStringArray = ["ext/accad_roundhouse_right", "mixamo/Roundhouse_Kick", "Idle"]
-const _CLIPS_MIXAMO_CHAPA_KICK: PackedStringArray = ["ext/accad_double_kick", "mixamo/Roundhouse_Kick", "mixamo/Mma_Kick", "Idle"]
-const _CLIPS_MIXAMO_BENCAO_KICK: PackedStringArray = ["mixamo_capoeira/bencao", "mixamo/Mma_Kick", "Idle"]
-const _CLIPS_MIXAMO_ARMADA_KICK: PackedStringArray = ["ext/accad_double_kick", "mixamo/Flying_Kick", "mixamo/Mma_Kick", "Idle"]
+const _CLIPS_MIXAMO_HEAVY_SLAM: PackedStringArray = ["cr/heavy_savage_earth_slam", "mixamo_overhaul/heavy_slam", "mixamo_overhaul/mutant_punch", "mixamo/Hook_Punch", "Idle"]
+const _CLIPS_MIXAMO_MUTANT_PUNCH: PackedStringArray = ["cr/heavy_brute_haymaker", "mixamo_overhaul/mutant_punch", "mixamo/Hook_Punch", "Idle"]
+const _CLIPS_MIXAMO_MARTELO_KICK: PackedStringArray = ["mixamo_capoeira/martelo_2", "ext/accad_roundhouse_right", "mixamo/Roundhouse_Kick", "Idle"]
+const _CLIPS_MIXAMO_CHAPA_KICK: PackedStringArray = ["mixamo_capoeira/chapa_2", "ext/accad_double_kick", "mixamo/Roundhouse_Kick", "Idle"]
+const _CLIPS_MIXAMO_BENCAO_KICK: PackedStringArray = ["cr/agile_low_sweep_kick", "mixamo_capoeira/rasteira_1", "mixamo_capoeira/bencao", "Idle"]
+const _CLIPS_MIXAMO_ARMADA_KICK: PackedStringArray = ["mixamo/Chapa_Giratoria_2", "mixamo_capoeira/armada", "mixamo/Flying_Kick", "Idle"]
 const _CLIPS_MIXAMO_MEIA_LUA: PackedStringArray = ["mixamo_capoeira/meia_lua_de_compasso", "mixamo/Chapa_Giratoria_2", "Idle"]
-const _CLIPS_MOCAP_TKD_JUMP_SPIN_KICK: PackedStringArray = ["ext/accad_double_kick", "mixamo/Roundhouse_Kick", "Idle"]
+const _CLIPS_MOCAP_TKD_JUMP_SPIN_KICK: PackedStringArray = ["cmu/tkd_jump_spin_kick", "ext/accad_double_kick", "mixamo/Roundhouse_Kick", "Idle"]
 const _CLIPS_MOCAP_TKD_SPIN_COMBO: PackedStringArray = ["cmu/tkd_spin_kick_combo", "mixamo/Kicking", "Idle"]
 const _CLIPS_MOCAP_ACCAD_AXE_KICK: PackedStringArray = ["ext/accad_axe_kick", "mixamo_capoeira/chapa_2", "Idle"]
-const _CLIPS_MOCAP_ACCAD_BODY_HOOK: PackedStringArray = ["ext/accad_body_hook_left", "mixamo/Body_Jab_Cross", "Idle"]
-const _CLIPS_MOCAP_M2M_GROUND_POUND: PackedStringArray = ["ext/m2m_two_hand_overhead_slam", "mixamo_overhaul/heavy_slam", "Idle"]
+const _CLIPS_MOCAP_ACCAD_BODY_HOOK: PackedStringArray = ["cr/heavy_body_hook_crush", "ext/accad_body_hook_left", "mixamo/Body_Jab_Cross", "Idle"]
+const _CLIPS_MOCAP_M2M_GROUND_POUND: PackedStringArray = ["ext/m2m_attack_ground_pound", "cr/heavy_earthshaker_ult", "mixamo_overhaul/heavy_slam", "Idle"]
 const _CLIPS_MOCAP_M2M_JUMP_SLAM: PackedStringArray = ["ext/m2m_jump_attack_slam", "mixamo_overhaul/heavy_slam", "Idle"]
-const _CLIPS_MIXAMO_SAND_KICK: PackedStringArray = ["ext/m2m_kick_front", "mixamo/Side_Kick", "Idle"]
+const _CLIPS_MIXAMO_SAND_KICK: PackedStringArray = ["cr/agile_sand_scoop_kick", "ext/m2m_kick_front", "mixamo/Side_Kick", "Idle"]
 const _CLIPS_MIXAMO_DUCK_EVADE: PackedStringArray = ["ext/accad_duck_evade_left", "mixamo/Hook_Punch", "Idle"]
-const _CLIPS_MIXAMO_HAND_CLAP: PackedStringArray = ["mixamo/Fighting_Idle", "Idle"]
-const _CLIPS_HEAVY_TWO_HAND_OVERHEAD: PackedStringArray = ["ext/m2m_two_hand_overhead_slam", "mixamo_overhaul/heavy_slam", "Idle"]
-const _CLIPS_HEAVY_TWO_HAND_SWING: PackedStringArray = ["ext/m2m_two_hand_horiz_swing", "mixamo/Mutant_Swiping", "Idle"]
-const _CLIPS_HEAVY_BREACH_CHARGE: PackedStringArray = ["mixamo_overhaul/mutant_punch", "mixamo/Fighting_Idle", "Idle"]
-const _CLIPS_HEAVY_QUAKE_BURST: PackedStringArray = ["ext/m2m_jump_attack_slam", "ext/m2m_two_hand_overhead_slam", "Idle"]
+const _CLIPS_MIXAMO_HAND_CLAP: PackedStringArray = ["cr/heavy_titan_hand_clap", "mixamo/Fighting_Idle", "Idle"]
+const _CLIPS_HEAVY_TWO_HAND_OVERHEAD: PackedStringArray = ["cr/heavy_titan_overhead_crush", "ext/m2m_two_hand_overhead_slam", "mixamo_overhaul/heavy_slam", "Idle"]
+const _CLIPS_HEAVY_TWO_HAND_SWING: PackedStringArray = ["cr/heavy_titan_double_swing", "ext/m2m_two_hand_horiz_swing", "mixamo/Mutant_Swiping", "Idle"]
+const _CLIPS_HEAVY_BREACH_CHARGE: PackedStringArray = ["cr/heavy_bulldozer_shoulder_ram", "mixamo_overhaul/mutant_punch", "mixamo/Fighting_Idle", "Idle"]
+const _CLIPS_HEAVY_QUAKE_BURST: PackedStringArray = ["cr/heavy_earthshaker_ult", "ext/m2m_jump_attack_slam", "ext/m2m_two_hand_overhead_slam", "Idle"]
+const _CLIPS_HEAVY_AIR_BODYPRESS: PackedStringArray = ["cr/heavy_air_bodypress_slam", "ext/m2m_jump_attack_slam", "Idle"]
+const _CLIPS_HEAVY_HOMERUN_LARIAT: PackedStringArray = ["cr/heavy_homerun_lariat_swing", "mixamo/Hook_Punch", "Idle"]
 const _CLIPS_HEAVY_BACKFIST_AIR: PackedStringArray = ["ext/accad_backfist_right", "mixamo/Hook_Punch", "Idle"]
 const _CLIPS_HEAVY_HOOK_DASH: PackedStringArray = ["ext/accad_hook_right", "mixamo/Hook_Punch", "Idle"]
 const _CLIPS_HEAVY_UPPER_RUSH: PackedStringArray = ["ext/accad_uppercut_right", "mixamo/Uppercut", "Idle"]
 const _CLIPS_AGILE_DOUBLE_KICK: PackedStringArray = ["ext/accad_double_kick", "cmu/tkd_spin_kick_combo", "Idle"]
-const _CLIPS_AGILE_AIR_FRONT_KICK: PackedStringArray = ["ext/m2m_kick_front", "mixamo/Flying_Kick", "Idle"]
-const _CLIPS_AGILE_AIR_UPPERCUT: PackedStringArray = ["mixamo/Uppercut", "mixamo/Knee_Jabs_To_Uppercut", "Idle"]
+const _CLIPS_AGILE_AIR_FRONT_KICK: PackedStringArray = ["cmu/martial_flying_jump_kick", "ext/m2m_kick_front", "mixamo/Flying_Kick", "Idle"]
+const _CLIPS_AGILE_AIR_SPIN_KICK: PackedStringArray = ["cmu/tkd_jump_spin_hook_kick", "mixamo_capoeira/martelo_2", "Idle"]
+const _CLIPS_AGILE_AIR_DIVE_SPIKE: PackedStringArray = ["cr/agile_air_dive_spike", "ext/accad_axe_kick", "Idle"]
+const _CLIPS_AGILE_SOMERSAULT_LAUNCH: PackedStringArray = ["cmu/tkd_onehand_flip_kick", "cmu/tkd_jump_spin_kick", "Idle"]
+const _CLIPS_AGILE_LOW_SWEEP: PackedStringArray = ["cr/agile_low_sweep_kick", "mixamo_capoeira/rasteira_1", "Idle"]
+const _CLIPS_AGILE_TEMPEST_ZXC: PackedStringArray = ["cmu/tkd_whirlwind_flip_combo", "mixamo/Hurricane_Kick", "Idle"]
+const _CLIPS_AGILE_AIR_UPPERCUT: PackedStringArray = ["cr/agile_air_dragon_upper", "mixamo/Uppercut", "mixamo/Knee_Jabs_To_Uppercut", "Idle"]
 const _CLIPS_BAL_SPIN_KICK: PackedStringArray = ["ext/m2m_kick_spin", "mixamo_capoeira/meia_lua_de_compasso", "Idle"]
 const _CLIPS_BAL_PUSH_KICK: PackedStringArray = ["ext/accad_push_kick_right", "ext/m2m_kick_roundhouse", "Idle"]
 const _CLIPS_BAL_ROUNDHOUSE_EXT: PackedStringArray = ["ext/accad_roundhouse_right", "mixamo/Roundhouse_Kick", "Idle"]
@@ -336,6 +350,12 @@ var _parent_rest_g: Array[Quaternion] = []
 var _parent_rest_g_inv: Array[Quaternion] = []
 var _local_rest_rot: Array[Quaternion] = []
 var _local_rest_pos: Array[Vector3] = []
+var _slot_tpose_align_g: Array[Quaternion] = []
+var _slot_parent_tpose_align_inv: Array[Quaternion] = []
+# Cached VRoid J_Bip_* finger bone indices + rest rotations for automatic combat fist curling
+var _finger_curl_bones: PackedInt32Array = PackedInt32Array()
+var _finger_curl_rest: Array[Quaternion] = []
+var _finger_curl_target: Array[Quaternion] = []
 var _tgt_hips_y_offset: float = 0.0
 var _cur_hips_y_offset: float = 0.0
 var _hips_pos_dirty: bool = false
@@ -482,12 +502,16 @@ func _init() -> void:
 	_parent_rest_g_inv.resize(BoneSlot.COUNT)
 	_local_rest_rot.resize(BoneSlot.COUNT)
 	_local_rest_pos.resize(BoneSlot.COUNT)
+	_slot_tpose_align_g.resize(BoneSlot.COUNT)
+	_slot_parent_tpose_align_inv.resize(BoneSlot.COUNT)
 	for i in BoneSlot.COUNT:
 		_bone_idx[i] = -1
 		_parent_rest_g[i] = Quaternion.IDENTITY
 		_parent_rest_g_inv[i] = Quaternion.IDENTITY
 		_local_rest_rot[i] = Quaternion.IDENTITY
 		_local_rest_pos[i] = Vector3.ZERO
+		_slot_tpose_align_g[i] = Quaternion.IDENTITY
+		_slot_parent_tpose_align_inv[i] = Quaternion.IDENTITY
 
 func _find_anim_player_in_tree(node: Node) -> AnimationPlayer:
 	if node == null or not is_instance_valid(node) or node.is_queued_for_deletion():
@@ -743,7 +767,78 @@ func bind_skeleton(skel: Skeleton3D) -> void:
 			_parent_rest_g_inv[slot] = p_g.inverse()
 			_local_rest_rot[slot] = b_rest.basis.orthonormalized().get_rotation_quaternion()
 			_local_rest_pos[slot] = b_rest.origin
+	# Compute canonical T-Pose rest-alignment per slot so procedural overlays on A-Pose J_Bip_* rigs match T-Pose rigs
+	var fwd_z_bind: float = 1.0
+	var lua_bi: int = _bone_idx[BoneSlot.UARM_L]
+	if lua_bi >= 0 and skel.get_bone_global_rest(lua_bi).origin.x < -0.01:
+		fwd_z_bind = -1.0
+	var bone_align_arr: Array[Quaternion] = MOTION_LIBRARY_LOADER.compute_tpose_rest_align_for_skeleton(skel, null, fwd_z_bind)
+	for slot in BoneSlot.COUNT:
+		var bi_s: int = _bone_idx[slot]
+		if bi_s >= 0 and bi_s < bone_align_arr.size():
+			_slot_tpose_align_g[slot] = bone_align_arr[bi_s]
+			var p_bi: int = skel.get_bone_parent(bi_s)
+			_slot_parent_tpose_align_inv[slot] = bone_align_arr[p_bi].inverse() if (p_bi >= 0 and p_bi < bone_align_arr.size()) else Quaternion.IDENTITY
+		else:
+			_slot_tpose_align_g[slot] = Quaternion.IDENTITY
+			_slot_parent_tpose_align_inv[slot] = Quaternion.IDENTITY
+	_cache_jbip_finger_curl_bones(skel)
 	_alloc_xfade_buffers(skel)
+
+func _cache_jbip_finger_curl_bones(skel: Skeleton3D) -> void:
+	_finger_curl_bones.clear()
+	_finger_curl_rest.clear()
+	_finger_curl_target.clear()
+	if skel == null or skel.find_bone("J_Bip_L_Hand") < 0:
+		return
+	var curl_specs := [
+		["Index", -1.42, -1.55, -1.12],
+		["Middle", -1.46, -1.58, -1.15],
+		["Ring", -1.48, -1.58, -1.15],
+		["Little", -1.50, -1.56, -1.12],
+		["Thumb", -0.58, -0.88, -0.74],
+	]
+	for side in ["L", "R"]:
+		for sp in curl_specs:
+			var fname: String = str(sp[0])
+			for seg in range(1, 4):
+				var bname := "J_Bip_%s_%s%d" % [side, fname, seg]
+				var bi := skel.find_bone(bname)
+				if bi < 0:
+					continue
+				var rest_q := skel.get_bone_rest(bi).basis.orthonormalized().get_rotation_quaternion()
+				var ang: float = float(sp[seg])
+				var q_curl := Quaternion(Vector3.RIGHT, ang)
+				if fname == "Thumb" and seg == 1:
+					var side_sgn := 1.0 if side == "L" else -1.0
+					q_curl = (Quaternion(Vector3.FORWARD, side_sgn * 0.45) * q_curl).normalized()
+				_finger_curl_bones.append(bi)
+				_finger_curl_rest.append(rest_q)
+				_finger_curl_target.append((rest_q * q_curl).normalized())
+
+func _apply_combat_fist_curl(state: int, low_style: String, in_hit: bool) -> void:
+	if _skeleton == null or _finger_curl_bones.is_empty():
+		return
+	if in_hit or state == 10 or state == 9:
+		return
+	if state != 0 and state != 1 and state != 2 and state != 4 and state != 5 and state != 8:
+		return
+	var open_palm := (
+		low_style == "heavy_hand_clap"
+		or low_style == "beam_cast"
+		or low_style == "rasengan_charge"
+	)
+	var curl_w: float = 0.0 if open_palm else (1.0 if state == 4 else 0.78)
+	if curl_w <= 0.01:
+		return
+	for i in range(_finger_curl_bones.size()):
+		var bi := _finger_curl_bones[i]
+		if curl_w >= 0.99:
+			_skeleton.set_bone_pose_rotation(bi, _finger_curl_target[i])
+		else:
+			var q_cur := _skeleton.get_bone_pose_rotation(bi)
+			var q_tgt := _finger_curl_rest[i].slerp(_finger_curl_target[i], curl_w)
+			_skeleton.set_bone_pose_rotation(bi, q_cur.slerp(q_tgt, curl_w))
 
 func _alloc_xfade_buffers(skel: Skeleton3D) -> void:
 	_prev_frame_valid = false
@@ -1264,8 +1359,13 @@ static func is_mixamo_clip_name(clip_name: String) -> bool:
 		or clip_name.begins_with("mixamo_action_adventure/")
 		or clip_name.begins_with("mixamo_overhaul/")
 		or clip_name.begins_with("ext/")
+		or clip_name.begins_with("cr/")
 		or clip_name == "cmu/tkd_jump_spin_kick"
 		or clip_name == "cmu/tkd_spin_kick_combo"
+		or clip_name == "cmu/tkd_onehand_flip_kick"
+		or clip_name == "cmu/tkd_jump_spin_hook_kick"
+		or clip_name == "cmu/martial_flying_jump_kick"
+		or clip_name == "cmu/tkd_whirlwind_flip_combo"
 	)
 
 static func _pick_mixamo_style_clips(low_style: String) -> PackedStringArray:
@@ -1356,6 +1456,20 @@ static func _pick_mixamo_style_clips(low_style: String) -> PackedStringArray:
 			return _CLIPS_AGILE_AIR_FRONT_KICK
 		"agile_air_uppercut":
 			return _CLIPS_AGILE_AIR_UPPERCUT
+		"agile_somersault_launch":
+			return _CLIPS_AGILE_SOMERSAULT_LAUNCH
+		"agile_low_sweep":
+			return _CLIPS_AGILE_LOW_SWEEP
+		"agile_air_spin_kick":
+			return _CLIPS_AGILE_AIR_SPIN_KICK
+		"agile_air_dive_spike":
+			return _CLIPS_AGILE_AIR_DIVE_SPIKE
+		"agile_tempest_zxc":
+			return _CLIPS_AGILE_TEMPEST_ZXC
+		"heavy_air_bodypress":
+			return _CLIPS_HEAVY_AIR_BODYPRESS
+		"heavy_homerun_lariat":
+			return _CLIPS_HEAVY_HOMERUN_LARIAT
 		"bal_spin_kick":
 			return _CLIPS_BAL_SPIN_KICK
 		"bal_push_kick":
@@ -1725,11 +1839,30 @@ static var _MIXAMO_ATTACK_WINDOWS: Dictionary = {
 	# push kick is out at u~0.40 and stays there (dash X / Z+X checked at 0.37 with the leg still chambered)
 	"mixamo_capoeira/chapa_2": PackedFloat32Array([0.18, 0.39, 0.39, 0.53, 0.74]),
 	"mixamo_capoeira/bencao": PackedFloat32Array([0.06, 0.17, 0.17, 0.27, 0.45]),
-	"mixamo_capoeira/armada": PackedFloat32Array([0.22, 0.34, 0.34, 0.43, 0.68]),
+	"mixamo_capoeira/armada": PackedFloat32Array([0.30, 0.48, 0.48, 0.62, 0.84]),
 	"mixamo_capoeira/meia_lua_de_compasso": PackedFloat32Array([0.24, 0.38, 0.38, 0.47, 0.72]),
 	"mixamo_capoeira/rasteira_1": PackedFloat32Array([0.14, 0.28, 0.28, 0.40, 0.54]),
 	"cmu/tkd_jump_spin_kick": PackedFloat32Array([0.12, 0.30, 0.30, 0.48, 0.94]),
 	"cmu/tkd_spin_kick_combo": PackedFloat32Array([0.16, 0.32, 0.32, 0.44, 0.72]),
+	"cmu/tkd_onehand_flip_kick": PackedFloat32Array([0.14, 0.34, 0.34, 0.56, 0.88]),
+	"cmu/tkd_jump_spin_hook_kick": PackedFloat32Array([0.16, 0.34, 0.34, 0.54, 0.86]),
+	"cmu/martial_flying_jump_kick": PackedFloat32Array([0.14, 0.34, 0.34, 0.52, 0.84]),
+	"cmu/tkd_whirlwind_flip_combo": PackedFloat32Array([0.10, 0.34, 0.34, 0.50, 0.88]),
+	# Clean-Room bespoke 30-frame combat clips (f=8 windup u=0.27, f=12 impact u=0.40, f=17 apex u=0.57, f=30 guard u=1.00)
+	"cr/agile_low_sweep_kick": PackedFloat32Array([0.04, 0.26, 0.36, 0.58, 0.96]),
+	"cr/agile_sand_scoop_kick": PackedFloat32Array([0.04, 0.26, 0.36, 0.58, 0.96]),
+	"cr/agile_air_dive_spike": PackedFloat32Array([0.04, 0.26, 0.36, 0.58, 0.96]),
+	"cr/agile_air_dragon_upper": PackedFloat32Array([0.04, 0.22, 0.35, 0.62, 0.96]),
+	"cr/heavy_brute_haymaker": PackedFloat32Array([0.04, 0.27, 0.36, 0.58, 0.96]),
+	"cr/heavy_body_hook_crush": PackedFloat32Array([0.04, 0.27, 0.36, 0.58, 0.96]),
+	"cr/heavy_titan_double_swing": PackedFloat32Array([0.04, 0.27, 0.36, 0.58, 0.96]),
+	"cr/heavy_savage_earth_slam": PackedFloat32Array([0.04, 0.27, 0.36, 0.58, 0.96]),
+	"cr/heavy_titan_overhead_crush": PackedFloat32Array([0.04, 0.27, 0.36, 0.58, 0.96]),
+	"cr/heavy_bulldozer_shoulder_ram": PackedFloat32Array([0.04, 0.25, 0.36, 0.58, 0.96]),
+	"cr/heavy_homerun_lariat_swing": PackedFloat32Array([0.04, 0.27, 0.36, 0.60, 0.96]),
+	"cr/heavy_titan_hand_clap": PackedFloat32Array([0.04, 0.27, 0.35, 0.58, 0.96]),
+	"cr/heavy_earthshaker_ult": PackedFloat32Array([0.04, 0.30, 0.42, 0.65, 0.96]),
+	"cr/heavy_air_bodypress_slam": PackedFloat32Array([0.04, 0.25, 0.36, 0.60, 0.96]),
 	"ext/accad_axe_kick": PackedFloat32Array([0.28, 0.50, 0.50, 0.65, 0.84]),
 	# left hook lands at u~0.33-0.40 (was checked at 0.34 with the fist 0.13 m out)
 	"ext/accad_body_hook_left": PackedFloat32Array([0.12, 0.32, 0.32, 0.44, 0.68]),
@@ -2865,7 +2998,8 @@ func evaluate(
 		)
 		if state == 4 and not in_hit:
 			_apply_clip_yaw_continuity(mixamo_clip)
-			if low_eval_style == "heavy_hand_clap":
+			var is_cr_pure: bool = mixamo_clip.begins_with("cr/")
+			if low_eval_style == "heavy_hand_clap" and not is_cr_pure:
 				_apply_heavy_hand_clap_overlay(attack_phase, phase_progress)
 			elif low_eval_style == "bal_duck_hook":
 				_apply_bal_duck_hook_overlay(attack_phase, phase_progress)
@@ -2875,18 +3009,19 @@ func evaluate(
 				_apply_bal_dive_axe_overlay(attack_phase, phase_progress)
 			elif low_eval_style == "bal_overhead_smash":
 				_apply_bal_overhead_smash_overlay(attack_phase, phase_progress)
-			elif low_eval_style == "heavy_two_hand_overhead":
+			elif low_eval_style == "heavy_two_hand_overhead" and not is_cr_pure:
 				_apply_heavy_two_hand_overhead_overlay(attack_phase, phase_progress)
-			elif low_eval_style == "heavy_ground_pound" or low_eval_style == "mocap_m2m_ground_pound":
+			elif (low_eval_style == "heavy_ground_pound" or low_eval_style == "mocap_m2m_ground_pound") and not is_cr_pure and mixamo_clip != "ext/m2m_attack_ground_pound":
 				_apply_heavy_ground_pound_overlay(attack_phase, phase_progress)
-			elif low_eval_style == "heavy_breach_charge":
+			elif low_eval_style == "heavy_breach_charge" and not is_cr_pure:
 				_apply_heavy_breach_charge_overlay(attack_phase, phase_progress)
-			elif low_eval_style == "heavy_quake_burst":
+			elif low_eval_style == "heavy_quake_burst" and not is_cr_pure:
 				_apply_heavy_quake_burst_overlay(attack_phase, phase_progress)
-			elif low_eval_style == "agile_air_uppercut":
+			elif low_eval_style == "agile_air_uppercut" and not is_cr_pure:
 				_apply_agile_air_uppercut_overlay(attack_phase, phase_progress)
 			if is_on_floor and is_dash_atk_id and attack_phase == "recovery":
 				_apply_dash_brake_grounding(phase_progress)
+		_apply_combat_fist_curl(state, low_eval_style, in_hit)
 		if need_inert:
 			_capture_inertialization_offsets(inert_mode)
 		_apply_pose_xfade(delta, state == 4 or in_hit, state == 4 and not in_hit and attack_phase == "active")
@@ -5987,7 +6122,8 @@ func _apply_rest_target(slot: int, euler_model: Vector3, weight: float) -> void:
 	var p_inv: Quaternion = _parent_rest_g_inv[slot]
 	var p_g: Quaternion = _parent_rest_g[slot]
 	var l_rest: Quaternion = _local_rest_rot[slot]
-	var q_target: Quaternion = (p_inv * q_model * p_g) * l_rest
+	var q_aligned: Quaternion = (_slot_parent_tpose_align_inv[slot] * q_model * _slot_tpose_align_g[slot]).normalized()
+	var q_target: Quaternion = (p_inv * q_aligned * p_g) * l_rest
 	if weight >= 0.998:
 		_skeleton.set_bone_pose_rotation(bi, q_target)
 	else:

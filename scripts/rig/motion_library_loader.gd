@@ -18,6 +18,7 @@ const MIXAMO_CORE_GLB_PATH := "res://assets/models/animations/mixamo/mixamo_core
 const MIXAMO_CAPOEIRA_GLB_PATH := "res://assets/models/animations/mixamo/mixamo_capoeira.glb"
 const MIXAMO_ACTION_ADVENTURE_GLB_PATH := "res://assets/models/animations/mixamo/mixamo_action_adventure.glb"
 const MIXAMO_OVERHAUL_GLB_PATH := "res://assets/models/animations/jungwon_mixamo/mixamo_action_overhaul.glb"
+const CLEANROOM_AGILE_HEAVY_GLB_PATH := "res://assets/motions/libraries/emped_cleanroom_agile_heavy.glb"
 const BONEMAP_MIXAMO_PATH := "res://assets/models/animations/jungwon_mixamo/bonemap_mixamo_humanoid.tres"
 
 # 52-bone 1:1 mapping from EMPED DEF-* -> Mixamo (Godot imports mixamorig: as mixamorig_)
@@ -460,6 +461,85 @@ static func _compute_rel_path_safe(anc: Node, desc: Node) -> String:
 	return ""
 
 
+const SILHOUETTE_ALIGN_PAIRS := [
+	["DEF-upper_arm.L", "DEF-forearm.L", Vector3(1.0, 0.0, 0.0)],
+	["DEF-forearm.L", "DEF-hand.L", Vector3(1.0, 0.0, 0.0)],
+	["DEF-upper_arm.R", "DEF-forearm.R", Vector3(-1.0, 0.0, 0.0)],
+	["DEF-forearm.R", "DEF-hand.R", Vector3(-1.0, 0.0, 0.0)],
+	["DEF-thigh.L", "DEF-shin.L", Vector3(0.0, -1.0, 0.0)],
+	["DEF-shin.L", "DEF-foot.L", Vector3(0.0, -1.0, 0.0)],
+	["DEF-thigh.R", "DEF-shin.R", Vector3(0.0, -1.0, 0.0)],
+	["DEF-shin.R", "DEF-foot.R", Vector3(0.0, -1.0, 0.0)],
+]
+
+
+static func _shortest_arc_align(from_dir: Vector3, to_dir: Vector3) -> Quaternion:
+	if from_dir.length_squared() < 1e-6 or to_dir.length_squared() < 1e-6:
+		return Quaternion.IDENTITY
+	var a := from_dir.normalized()
+	var b := to_dir.normalized()
+	var ang := a.angle_to(b)
+	if ang < 0.012 or ang > 1.25:
+		return Quaternion.IDENTITY
+	return Quaternion(a, b).normalized()
+
+
+static func compute_tpose_rest_align_for_skeleton(
+	tgt_skel: Skeleton3D,
+	src_skel: Skeleton3D = null,
+	fwd_z: float = 1.0
+) -> Array[Quaternion]:
+	var out: Array[Quaternion] = []
+	if tgt_skel == null:
+		return out
+	var t_cnt := tgt_skel.get_bone_count()
+	out.resize(t_cnt)
+	for i in range(t_cnt):
+		out[i] = Quaternion.IDENTITY
+	var flip_q := Quaternion(Vector3.UP, PI) if fwd_z < 0.0 else Quaternion.IDENTITY
+
+	var farm_l_align := Quaternion.IDENTITY
+	var farm_r_align := Quaternion.IDENTITY
+	for pair in SILHOUETTE_ALIGN_PAIRS:
+		var def_a := String(pair[0])
+		var def_b := String(pair[1])
+		var canon_dir: Vector3 = pair[2] as Vector3
+		var ta := resolve_bone_index(tgt_skel, def_a)
+		var tb := resolve_bone_index(tgt_skel, def_b)
+		if ta < 0 or tb < 0:
+			continue
+		var t_dir := (tgt_skel.get_bone_global_rest(tb).origin - tgt_skel.get_bone_global_rest(ta).origin)
+		var s_dir := canon_dir
+		if src_skel != null:
+			var sa := resolve_bone_index(src_skel, def_a)
+			var sb := resolve_bone_index(src_skel, def_b)
+			if sa >= 0 and sb >= 0:
+				var sd := src_skel.get_bone_global_rest(sb).origin - src_skel.get_bone_global_rest(sa).origin
+				if sd.length_squared() > 1e-5:
+					s_dir = (flip_q * sd.normalized()) if fwd_z < 0.0 else sd.normalized()
+		elif fwd_z < 0.0:
+			s_dir = flip_q * canon_dir
+		var q_align := _shortest_arc_align(t_dir, s_dir)
+		out[ta] = q_align
+		if def_a == "DEF-forearm.L":
+			farm_l_align = q_align
+		elif def_a == "DEF-forearm.R":
+			farm_r_align = q_align
+
+	# Propagate forearm alignment onto hands and fingers so wrists stay 100% kink-free
+	for def_k in DEF_TO_MIXAMORIG_MAP.keys():
+		var def_s := String(def_k)
+		if def_s == "DEF-hand.L" or (def_s.ends_with(".L") and (def_s.begins_with("DEF-thumb.") or def_s.begins_with("DEF-f_"))):
+			var ti := resolve_bone_index(tgt_skel, def_s)
+			if ti >= 0:
+				out[ti] = farm_l_align
+		elif def_s == "DEF-hand.R" or (def_s.ends_with(".R") and (def_s.begins_with("DEF-thumb.") or def_s.begins_with("DEF-f_"))):
+			var ti := resolve_bone_index(tgt_skel, def_s)
+			if ti >= 0:
+				out[ti] = farm_r_align
+	return out
+
+
 static func _bone_depth(skel: Skeleton3D, b_idx: int) -> int:
 	var d := 0
 	var cur := skel.get_bone_parent(b_idx)
@@ -552,6 +632,9 @@ static func _retarget_anim_dict_to_library(
 			fwd_z = -1.0
 	var flip_q := Quaternion(Vector3.UP, PI) if fwd_z < 0.0 else Quaternion.IDENTITY
 	var flip_q_inv := flip_q.inverse()
+	var tgt_rest_align := compute_tpose_rest_align_for_skeleton(tgt_skel, src_skel, fwd_z)
+	for t_bi in range(tgt_skel.get_bone_count()):
+		tgt_g_rest_q[t_bi] = (tgt_rest_align[t_bi] * tgt_g_rest_q[t_bi]).normalized()
 
 	var use_filter := not filter_clips.is_empty()
 	var src_posed_xf: Array[Transform3D] = []
@@ -805,6 +888,9 @@ static func _retarget_node_hierarchy_glb_to_library(
 			fwd_z = -1.0
 	var flip_q := Quaternion(Vector3.UP, PI) if fwd_z < 0.0 else Quaternion.IDENTITY
 	var flip_q_inv := flip_q.inverse()
+	var tgt_rest_align_nh := compute_tpose_rest_align_for_skeleton(tgt_skel, null, fwd_z)
+	for t_bi in range(tgt_skel.get_bone_count()):
+		tgt_g_rest_q[t_bi] = (tgt_rest_align_nh[t_bi] * tgt_g_rest_q[t_bi]).normalized()
 
 	var use_filter := not filter_clips.is_empty()
 	var src_posed_xf: Array[Transform3D] = []
@@ -998,6 +1084,8 @@ static func get_or_build_retargeted_library(
 			built = retarget_glb_for_skeleton(MIXAMO_ACTION_ADVENTURE_GLB_PATH, tgt_skel, skel_rel_path, PackedStringArray(), MIXAMO_AA_LOOP_CLIPS, 30.0)
 		"mixamo_overhaul":
 			built = retarget_glb_for_skeleton(MIXAMO_OVERHAUL_GLB_PATH, tgt_skel, skel_rel_path, PackedStringArray(), MIXAMO_OVERHAUL_LOOP_CLIPS, 30.0)
+		"cr":
+			built = retarget_glb_for_skeleton(CLEANROOM_AGILE_HEAVY_GLB_PATH, tgt_skel, skel_rel_path, PackedStringArray(), PackedStringArray(), 30.0)
 	if built != null:
 		_retargeted_lib_cache[full_key] = built
 	return built
@@ -1057,6 +1145,12 @@ static func attach_all_to_player(
 				if ap.has_animation_library("mixamo_overhaul"):
 					ap.remove_animation_library("mixamo_overhaul")
 				ap.add_animation_library("mixamo_overhaul", ov_lib)
+		if _library_is_missing_or_empty(ap, "cr"):
+			var cr_lib := get_or_build_retargeted_library("cr", resolved_skel, skel_rel)
+			if cr_lib != null and not cr_lib.get_animation_list().is_empty():
+				if ap.has_animation_library("cr"):
+					ap.remove_animation_library("cr")
+				ap.add_animation_library("cr", cr_lib)
 		return {
 			"ok": true,
 			"retargeted": false,
@@ -1077,6 +1171,7 @@ static func attach_all_to_player(
 		"mixamo_capoeira",
 		"mixamo_action_adventure",
 		"mixamo_overhaul",
+		"cr",
 	]
 	for lib_id in ALL_LIB_IDS:
 		var should_attach := (not ap.has_animation_library(lib_id)) or (replace_empty and _library_is_missing_or_empty(ap, lib_id))
@@ -1126,6 +1221,14 @@ static func attach_to_player(ap: AnimationPlayer, skel: Skeleton3D = null) -> in
 				if ap.has_animation_library("mixamo_overhaul"):
 					ap.remove_animation_library("mixamo_overhaul")
 				ap.add_animation_library("mixamo_overhaul", ov_lib)
+	if resolved_skel != null and is_humanoid_skeleton(resolved_skel) and _library_is_missing_or_empty(ap, "cr"):
+		var skel_rel_cr := _compute_rel_path_safe(ap_root, resolved_skel)
+		if not skel_rel_cr.is_empty():
+			var cr_lib := get_or_build_retargeted_library("cr", resolved_skel, skel_rel_cr)
+			if cr_lib != null and not cr_lib.get_animation_list().is_empty():
+				if ap.has_animation_library("cr"):
+					ap.remove_animation_library("cr")
+				ap.add_animation_library("cr", cr_lib)
 	return get_total_clip_count(ap)
 
 
@@ -1146,6 +1249,7 @@ static func get_clip_breakdown(ap: AnimationPlayer) -> Dictionary:
 		"mixamo_capoeira": 0,
 		"mixamo_action_adventure": 0,
 		"mixamo_overhaul": 0,
+		"cr": 0,
 		"total": 0,
 	}
 	if ap == null or not is_instance_valid(ap):
@@ -1161,6 +1265,8 @@ static func get_clip_breakdown(ap: AnimationPlayer) -> Dictionary:
 			counts["cmu"] = int(counts["cmu"]) + 1
 		elif a_name.begins_with("ext/"):
 			counts["ext"] = int(counts["ext"]) + 1
+		elif a_name.begins_with("cr/"):
+			counts["cr"] = int(counts["cr"]) + 1
 		elif a_name.begins_with("mixamo_overhaul/"):
 			counts["mixamo_overhaul"] = int(counts["mixamo_overhaul"]) + 1
 		elif a_name.begins_with("mixamo_action_adventure/"):
