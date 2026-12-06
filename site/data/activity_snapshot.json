@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-06T19:38:57+09:00",
+  "generated_at": "2026-12-06T20:22:15+09:00",
   "architecture_model": "모듈형 병렬 스튜디오 (12 Modules · Dynamic Parallel Swarm + 전문 감사관 2종)",
   "qa_summary": {
     "parallel_passed": 30,
@@ -12,54 +12,54 @@
   },
   "token_ledger_today": {
     "date": "2026-12-06",
-    "total_tokens": 43994669,
-    "total_display": "43.99M",
+    "total_tokens": 44343767,
+    "total_display": "44.34M",
     "budget_cap_tokens": 15000000,
     "budget_cap_display": "15.0M",
     "budget_status": "OVER_SOFT_CAP_15M",
     "departments": [
       {
         "name": "기타/미분류",
-        "total": "25.30M",
-        "total_tokens": 25297490,
-        "share": "57.5%",
-        "share_pct": 57.5,
-        "calls": 1517,
+        "total": "25.38M",
+        "total_tokens": 25375517,
+        "share": "57.2%",
+        "share_pct": 57.2,
+        "calls": 1525,
         "primary_model": "gemini-4-neon-xhigh"
       },
       {
         "name": "총괄디렉터",
-        "total": "15.00M",
-        "total_tokens": 15001631,
-        "share": "34.1%",
-        "share_pct": 34.1,
-        "calls": 668,
+        "total": "15.25M",
+        "total_tokens": 15252910,
+        "share": "34.4%",
+        "share_pct": 34.4,
+        "calls": 694,
         "primary_model": "gemini-4-neon-xhigh"
       },
       {
         "name": "스튜디오 비서",
-        "total": "3.70M",
-        "total_tokens": 3695548,
+        "total": "3.72M",
+        "total_tokens": 3715340,
         "share": "8.4%",
         "share_pct": 8.4,
-        "calls": 293,
+        "calls": 297,
         "primary_model": "gemini-4-neon-xhigh"
       }
     ],
     "models": [
       {
         "model": "gemini-4-neon-xhigh",
-        "total": "34.47M",
-        "total_tokens": 34472101,
-        "share": "78.4%",
-        "share_pct": 78.4
+        "total": "34.62M",
+        "total_tokens": 34616515,
+        "share": "78.1%",
+        "share_pct": 78.1
       },
       {
         "model": "gemini-4-carbon-high",
-        "total": "7.25M",
-        "total_tokens": 7246338,
-        "share": "16.5%",
-        "share_pct": 16.5
+        "total": "7.37M",
+        "total_tokens": 7372995,
+        "share": "16.6%",
+        "share_pct": 16.6
       },
       {
         "model": "unknown",
@@ -70,10 +70,10 @@
       },
       {
         "model": "gemini-4-hydrogen-tiered-xhigh",
-        "total": "851.9K",
-        "total_tokens": 851924,
-        "share": "1.9%",
-        "share_pct": 1.9
+        "total": "930.0K",
+        "total_tokens": 929951,
+        "share": "2.1%",
+        "share_pct": 2.1
       },
       {
         "model": "gemini-4-hydrogen-tiered-high",
@@ -204,35 +204,35 @@
   },
   "time_profiler": {
     "label": "2026-12-06",
-    "active_conversations": 45,
-    "total_active_sec": 63045.0,
-    "total_active_min": 1050.8,
-    "excluded_idle_sec": 58712.0,
-    "excluded_idle_min": 978.5,
-    "excluded_idle_events": 58,
+    "active_conversations": 46,
+    "total_active_sec": 63818.0,
+    "total_active_min": 1063.6,
+    "excluded_idle_sec": 129255.0,
+    "excluded_idle_min": 2154.2,
+    "excluded_idle_events": 60,
     "idle_exclusion_rule": "wait_for_event.ps1 · schedule · IsDaemon · >180s LLM gap · >1800s runaway excluded",
     "primary_bottleneck": {
       "overall_category": "LLM 추론",
-      "overall_share_pct": 73.4,
-      "overall_minutes": 771.1,
+      "overall_share_pct": 73.3,
+      "overall_minutes": 779.5,
       "tool_category": "기타 툴",
       "tool_share_pct": 10.9,
-      "tool_minutes": 114.2
+      "tool_minutes": 116.0
     },
     "categories": [
       {
         "name": "LLM 추론",
-        "seconds": 46267.0,
-        "minutes": 771.1,
-        "share_pct": 73.4,
-        "calls": 2011,
-        "avg_sec": 23.0
+        "seconds": 46770.0,
+        "minutes": 779.5,
+        "share_pct": 73.3,
+        "calls": 2047,
+        "avg_sec": 22.8
       },
       {
         "name": "QA 검증",
         "seconds": 5304.0,
         "minutes": 88.4,
-        "share_pct": 8.4,
+        "share_pct": 8.3,
         "calls": 265,
         "avg_sec": 20.0
       },
@@ -240,45 +240,45 @@
         "name": "3D 렌더·캡처",
         "seconds": 3514.0,
         "minutes": 58.6,
-        "share_pct": 5.6,
+        "share_pct": 5.5,
         "calls": 114,
         "avg_sec": 30.8
       },
       {
         "name": "빌드·배포",
-        "seconds": 1105.0,
-        "minutes": 18.4,
-        "share_pct": 1.8,
-        "calls": 38,
-        "avg_sec": 29.1
+        "seconds": 1267.0,
+        "minutes": 21.1,
+        "share_pct": 2.0,
+        "calls": 45,
+        "avg_sec": 28.2
       },
       {
         "name": "기타 툴",
-        "seconds": 6855.0,
-        "minutes": 114.2,
+        "seconds": 6963.0,
+        "minutes": 116.0,
         "share_pct": 10.9,
-        "calls": 4786,
+        "calls": 4871,
         "avg_sec": 1.4
       }
     ],
     "by_department": [
       {
         "department": "기타/미분류",
-        "seconds": 40650.0,
-        "minutes": 677.5,
-        "share_pct": 64.5
+        "seconds": 40762.0,
+        "minutes": 679.4,
+        "share_pct": 63.9
       },
       {
         "department": "총괄디렉터",
-        "seconds": 18657.0,
-        "minutes": 310.9,
-        "share_pct": 29.6
+        "seconds": 19258.0,
+        "minutes": 321.0,
+        "share_pct": 30.2
       },
       {
         "department": "스튜디오 비서",
-        "seconds": 3738.0,
-        "minutes": 62.3,
-        "share_pct": 5.9
+        "seconds": 3798.0,
+        "minutes": 63.3,
+        "share_pct": 6.0
       }
     ],
     "top_bottlenecks": [
@@ -349,12 +349,12 @@
       "branch": "main",
       "status": "active",
       "last_commit": {
-        "sha": "7848ad7",
-        "date": "2026-12-06T19:29:38+09:00",
+        "sha": "0ea0b58",
+        "date": "2026-12-06T19:39:01+09:00",
         "author": "임정혁",
-        "subject": "feat(studio,audio): ship 54-clip Sound-ON 3-body x weapon x command matrix on /studio/review/"
+        "subject": "chore(delivery): publish 2026-12-06 19:30 KST regular delivery report & v1.2.2 metadata"
       },
-      "token_today": "오늘 총합 43.99M (실측 원장)",
+      "token_today": "오늘 총합 44.34M (실측 원장)",
       "token_baseline_1204": "12.52M (구 3분 폴링)",
       "verified_gate": "Token-Diet v2 · wait_for_event.ps1 0토큰 대기 · 12-모듈 탄력 병렬 스웜",
       "actual_work": "고정 4트랙 폐기 → 12개 독립 모듈 탄력 병렬 스웜(W1~W4 동시 투입), 레거시 개인 미러 완전 정리, 0토큰 시간·병목 프로파일러 탑재",
@@ -372,10 +372,10 @@
       "branch": "main",
       "status": "verified",
       "last_commit": {
-        "sha": "885585f",
-        "date": "2026-12-06T16:16:12+09:00",
-        "author": "임정혁",
-        "subject": "feat(studio,combat,audio,reels): 5-tab portal, Combat X-Ray skill #1, 30 real CC0 SFX, 3s clips & Reels Pilot #1"
+        "sha": "6234624",
+        "date": "2026-12-06T18:39:56+09:00",
+        "author": "JVNGW0N",
+        "subject": "feat(avatar-v3,shader,combat): [router-touch] 5대 헌법 클린 쿼드 6체형·6헤어·2K 얼굴 5종 전면 재구축 및 전용 셀 셰이더·클린룸 격리 적용"
       },
       "token_today": "독립 모듈 워커 탄력 투입",
       "token_baseline_1204": "11.50M (1,022 calls)",
@@ -395,10 +395,10 @@
       "branch": "main",
       "status": "verified",
       "last_commit": {
-        "sha": "1de2b9a",
-        "date": "2026-12-06T13:37:08+09:00",
-        "author": "임정혁",
-        "subject": "perf(release): Vulkan default, 79-tex BC7 VRAM opt (-58.5%), heavy-body prewarm (-88%), module hardening & legacy-mirror purge"
+        "sha": "6234624",
+        "date": "2026-12-06T18:39:56+09:00",
+        "author": "JVNGW0N",
+        "subject": "feat(avatar-v3,shader,combat): [router-touch] 5대 헌법 클린 쿼드 6체형·6헤어·2K 얼굴 5종 전면 재구축 및 전용 셀 셰이더·클린룸 격리 적용"
       },
       "token_today": "독립 모듈 워커 탄력 투입",
       "token_baseline_1204": "7.95M (657 calls)",
@@ -418,10 +418,10 @@
       "branch": "main",
       "status": "verified",
       "last_commit": {
-        "sha": "c446749",
-        "date": "2026-12-06T18:53:09+09:00",
+        "sha": "42c66bd",
+        "date": "2026-12-06T19:53:15+09:00",
         "author": "임정혁",
-        "subject": "feat(ui,studio): ship Co-Founders Equal Rule, in-game HUD polish & Founders Review & Pick Studio (/studio/review/)"
+        "subject": "Merge branch 'jungwon/motion-overhaul-agile-heavy' (avatar_v3 clean quad + cel shader + 32 agile/heavy motions)"
       },
       "token_today": "독립 모듈 워커 탄력 투입",
       "token_baseline_1204": "6.57M (UI+Net+QA)",
@@ -442,10 +442,10 @@
       "branch": "main",
       "status": "active",
       "last_commit": {
-        "sha": "7848ad7",
-        "date": "2026-12-06T19:29:38+09:00",
+        "sha": "0ea0b58",
+        "date": "2026-12-06T19:39:01+09:00",
         "author": "임정혁",
-        "subject": "feat(studio,audio): ship 54-clip Sound-ON 3-body x weapon x command matrix on /studio/review/"
+        "subject": "chore(delivery): publish 2026-12-06 19:30 KST regular delivery report & v1.2.2 metadata"
       },
       "token_today": "0토큰 프로파일러 + /studio/ 라이브 보드",
       "token_baseline_1204": "3.89M (구 3× EDU)",
@@ -505,6 +505,11 @@
   ],
   "handoff_logs": [
     {
+      "time": "2026-12-06 19:41",
+      "context": "main `0ea0b58` · `gh-pages` `00c92e6` · Release `v1.2.2-preview-20261206` Latest",
+      "summary": "총괄 v2: **`2026-12-06 19:30 KST` 정기 납품 (`task-1864`)** 완료 — ① `HeroCraft.exe`(`405.65MB`, `sha=7848ad7`, 헤드리스 스모크 `EXIT=0` + Vulkan `Forward+` `1280×720` 실부팅 로비 `exe_boot_7848ad7.png` 육안 PASS) + `HeroCraft_호환모드_실행.bat` + `HeroCraft-win64.zip`(`207.51MB`) 빌드 및 GitHub Releases `preview-win64`·`v1.2.2-preview-20261206`(Latest) 발행 완료, ② 독립 읽기전용 감사관(`2bb1ecc3-...`) **`APPROVE`** (`P0=0·P1=0·P2=3`, `[local-path]`) 후 `site/reports/2026-12-06-1930/index.html` 빌드(`PII 0건`)·`deliveries.json` 갱신·`deploy_web.ps1 -SkipWebExport` 배포(`00c92e6`, 라이브 `HTTP 200`), ③ `send_delivery_report.py --id 2026-12-06-1930` 공동창업자 2인 Gmail 발송 + 텔레그램 Remotion v2 `1080×1920` 릴스 시사(`message_id=23`, `11.66MB`, `auto_upload=false`) 완료. 데몬 크론 6종 전원 가동 유지, `0`토큰 대기 진입. *(대화 스텝 `~2,300` — 다음 지시 또는 아침 세션 시작 시 본 `HANDOFF.md` 기준 신규 총괄 창 로테이션 권장.)*"
+    },
+    {
       "time": "2026-12-06 19:30",
       "context": "main `7848ad7` · `gh-pages` `61d099b`",
       "summary": "총괄 v2: CEO P0 `1905` `/studio/review/` 100% 소리 ON(`h264+aac 48kHz`) × `3체형(날씬이·평범이·뚱띠) × 3무기(맨손·글러브·검) × 6커맨드` 54종 매트릭스 시사실 완료 — ① `scripts/sfx_helper.gd` 결정론적 ms 이벤트 캡처 훅 + `tools/capture_move_matrix_batch.gd` + `tools/record_move_matrix_clips.py` 신설로 54종 기술 매트릭스 + 10초 실전투(45 SFX 이벤트) + 기존 12클립 전원 `h264+aac 48kHz` 싱크 완료(`ffprobe`+PCM 게이트 **`67/67 PASS`**, `26.22 MB`, 무음 MP4 `0개`), ② `/studio/review/` 최상단을 3단 필터(체형 3탭 · 무기 3+1탭 · 커맨드 키캡 소리 ON 카드 + 글로벌 볼륨 + `채택 ✅ / 수정 필요 🔧` + 1줄 메모)로 개편하고 39종 원음 벽은 하단 접이식 `<details>`로 수납, ③ 키프레임 4장 + Chrome CDP `1280px`/`390px`(`sw=390`, `brokenImgs=0`, `detailsOpen=false`) 육안 검수 PASS, `MEDIA_INTEGRITY checked=125 missing=0`, `verify_audio_bgm`·`verify_wave10(10/0)`·`doc_guardian`·`bridge` 전원 PASS, `origin/jungwon/*` 무수정, `gh-pages` `61d099b` 배포 완료. 일일 토큰 `43.99M` (`active=1050.8m`). 직후 `19:30 KST` 정기 납품(`task-1864`) 착수."
@@ -558,11 +563,6 @@
       "time": "2026-12-06 09:15",
       "context": "antigravity/2026-12-06-resume d1d2476",
       "summary": "스튜디오 비서: 제미나이 쿼터 100% 리셋 확인 후 Claude `4f421f3`에서 `antigravity/2026-12-06-resume` 분기. `.agents/rules/emped_studio_director.md` Token-Diet v2 압축(-75%, 3분 폴링·무유휴·하루3회 EDU/오라클 크론 폐지, `wait_for_event.ps1` 0토큰 대기, 3단 모델 라우팅) 커밋 + 신규 클린 세션 `0. 총괄디렉터 v2` 기동. 이번 스프린트 지시서 `inbox/2026-12-06_0915_P0_resume_token_diet_decisions_and_aim75.md` (조준 보정각 75°, 로비 평범이/정원 걷기 관성 QA 정합, 커스텀 랩·IP 잔재 정리, `origin/jungwon/*` 비충돌 유지)."
-    },
-    {
-      "time": "2026-12-06 04:20",
-      "context": "takeover 4f421f3 푸시",
-      "summary": "전체 QA 27/31(실패 4: balance pillar1·netcode h_move 걷기관성, combo 6A, tutorial lobby_3body — 전부 오너 결정 대기), room_live_rules 117/0, 병합트리 렌더 reach_vfx/mfinal_crop.png 확인. exe 빌드(-PublishRelease 없이) 385.8MB, exe 실행 화면 확인 후 한글 릴리즈 v1.1-preview-20261206 게시(대상 4f421f3, main 미변경). 사용자 세이브 backup4로 복구."
     }
   ]
 }

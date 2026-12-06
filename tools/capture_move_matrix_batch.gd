@@ -1,14 +1,16 @@
 extends SceneTree
-## Single-Boot Vulkan Forward+ 54-Clip Move Matrix + 10s Full Combat Batch Capturer.
+## Single-Boot Vulkan Forward+ 72-Clip Move Matrix + Showcase Clips Batch Capturer.
 ## Scratch outputs go strictly outside the git repo to C:/dev/emped_videos/move_matrix_raw/.
 ## NEVER modifies override.cfg or writes to user://.
 ##
 ## Usage:
 ##   Godot_v4.7.2-stable_win64_console.exe --path C:\dev\emped --rendering-method forward_plus ^
 ##     --windowed --resolution 640x360 --fixed-fps 60 --disable-vsync -s tools/capture_move_matrix_batch.gd
-## Optional CLI flags (after -- or directly):
-##   --only-matrix   Capture only the 54 matrix clips (640x360)
-##   --only-10s      Capture only v4_full_combat_10s (960x540, HUD visible)
+## Optional CLI flags (after -- or directly; combinable):
+##   --only-matrix   Capture the 72 matrix clips (640x360)
+##   --only-after    Capture studio_after_3s (640x360)
+##   --only-hero     Capture v4_hero_gameplay_3s (960x540, HUD visible)
+##   --only-10s      Capture v4_full_combat_10s (960x540, HUD visible)
 ##   --clip=<id>     Capture only the matching matrix clip id (e.g. --clip=agile_sword_air_route)
 
 const MY_PAGE_STORE := preload("res://scripts/ui/mypage_loadout_store.gd")
@@ -18,6 +20,8 @@ const COMBAT_HUD_POLISH := preload("res://scripts/modules/ui_panels/combat_hud_p
 const OUT_ROOT := "C:/dev/emped_videos/move_matrix_raw"
 const CAPTURE_STRIDE := 2  # 60Hz physics -> 30fps output
 const TICKS_SHORT := 168   # 84 frames @ 30fps = 2.80s
+const TICKS_3S := 180      # 90 frames @ 30fps = 3.00s
+const TICKS_DASH := 192    # 96 frames @ 30fps = 3.20s
 const TICKS_AIR := 204     # 102 frames @ 30fps = 3.40s
 const TICKS_10S := 600     # 300 frames @ 30fps = 10.00s
 const FIXED_DT_MS := 1000.0 / 60.0
@@ -38,9 +42,11 @@ const CMD_SLOTS: Array[Dictionary] = [
 	{"slot_order": 1, "cmd_id": "ccc", "ticks": TICKS_SHORT},
 	{"slot_order": 2, "cmd_id": "xx_ccx", "ticks": TICKS_SHORT},
 	{"slot_order": 3, "cmd_id": "air_route", "ticks": TICKS_AIR},
-	{"slot_order": 4, "cmd_id": "zc", "ticks": TICKS_SHORT},
-	{"slot_order": 5, "cmd_id": "zx", "ticks": TICKS_SHORT},
-	{"slot_order": 6, "cmd_id": "xc", "ticks": TICKS_SHORT},
+	{"slot_order": 4, "cmd_id": "dash_atk", "ticks": TICKS_DASH},
+	{"slot_order": 5, "cmd_id": "zc", "ticks": TICKS_SHORT},
+	{"slot_order": 6, "cmd_id": "zx", "ticks": TICKS_SHORT},
+	{"slot_order": 7, "cmd_id": "zxc", "ticks": TICKS_3S},
+	{"slot_order": 8, "cmd_id": "xc_guard", "ticks": TICKS_3S},
 ]
 
 var _held_keys: Dictionary = {}
@@ -141,6 +147,9 @@ func _attacker_look(body_morph_id: String, weapon_id: String) -> Dictionary:
 			return {
 				"body_id": "body_female_agile",
 				"head_id": "head_female_03_sharp",
+				"outfit_id": "base",
+				"face_preset_idx": 3,
+				"hair_id": "hair_03_high_ponytail",
 				"wig_id": "wig_03_high_ponytail",
 				"eye_style": "eye_female_01_anime",
 				"hair_tint": "cobalt",
@@ -150,7 +159,10 @@ func _attacker_look(body_morph_id: String, weapon_id: String) -> Dictionary:
 			return {
 				"body_id": "body_male_heavy",
 				"head_id": "head_male_03_broad",
-				"wig_id": "wig_07_undercut_slick",
+				"outfit_id": "base",
+				"face_preset_idx": 2,
+				"hair_id": "hair_05_wolf_cut",
+				"wig_id": "wig_06_wolf_cut",
 				"eye_style": "eye_male_03_fierce",
 				"hair_tint": "obsidian",
 				"weapon_id": weapon_id,
@@ -159,6 +171,9 @@ func _attacker_look(body_morph_id: String, weapon_id: String) -> Dictionary:
 			return {
 				"body_id": "body_male_balanced",
 				"head_id": "head_male_01_standard",
+				"outfit_id": "base",
+				"face_preset_idx": 0,
+				"hair_id": "hair_01_spiky_short",
 				"wig_id": "wig_01_spiky_short",
 				"eye_style": "eye_male_01_hero",
 				"hair_tint": "vermilion",
@@ -171,6 +186,9 @@ func _dummy_look(attacker_body_id: String) -> Dictionary:
 		return {
 			"body_id": "body_female_agile",
 			"head_id": "head_female_01_standard",
+			"outfit_id": "base",
+			"face_preset_idx": 1,
+			"hair_id": "hair_02_bob_cut",
 			"wig_id": "wig_02_bob_cut",
 			"eye_style": "eye_female_02_soft",
 			"hair_tint": "natural",
@@ -179,11 +197,34 @@ func _dummy_look(attacker_body_id: String) -> Dictionary:
 	return {
 		"body_id": "body_male_balanced",
 		"head_id": "head_male_02_sharp",
-		"wig_id": "wig_05_wavy_medium",
+		"outfit_id": "base",
+		"face_preset_idx": 0,
+		"hair_id": "hair_05_wolf_cut",
+		"wig_id": "wig_06_wolf_cut",
 		"eye_style": "eye_male_04_calm",
 		"hair_tint": "natural",
 		"weapon_id": "bare_fist",
 	}
+
+
+func _count_visible_meshes(root_node: Node) -> int:
+	if not is_instance_valid(root_node):
+		return 0
+	var count := 0
+	var stack: Array[Node] = [root_node]
+	while not stack.is_empty():
+		var cur: Node = stack.pop_back()
+		if cur.is_queued_for_deletion():
+			continue
+		if cur is Node3D and not (cur as Node3D).visible:
+			continue
+		if cur is MeshInstance3D:
+			var mi := cur as MeshInstance3D
+			if mi.mesh != null and mi.visible:
+				count += 1
+		for ch in cur.get_children():
+			stack.append(ch)
+	return count
 
 
 func _apply_full_look(f: FighterBase, cfg_dict: Dictionary, clear_mypage_skills: bool = true) -> void:
@@ -191,11 +232,15 @@ func _apply_full_look(f: FighterBase, cfg_dict: Dictionary, clear_mypage_skills:
 	var bmeta := MY_PAGE_STORE.get_body_meta(String(clean["body_id"]))
 	var morph_id := String(bmeta.get("body_morph_id", "body_balanced"))
 	var wep_id := String(clean.get("weapon_id", "bare_fist"))
-	f.body_weapon_id = wep_id
+	f.body_weapon_id = ""
 	if is_instance_valid(f.sd_rig) and f.sd_rig.has_method("apply_modular_v2_loadout"):
 		f.sd_rig.apply_modular_v2_loadout(MY_PAGE_STORE.to_assembler_config(clean))
 	f.equip_body_morph(morph_id, true)
 	f.equip_body_weapon(wep_id, true)
+	if is_instance_valid(f.sd_rig) and wep_id == "blade_sword":
+		if _count_visible_meshes(f.sd_rig.right_hand_attach) <= 0:
+			f.sd_rig._build_body_shared_blade_sword(morph_id)
+			f.sd_rig._sync_bone_attachments()
 	if is_instance_valid(f.sd_rig):
 		EYE_PROJECTOR.apply_to_rig(
 			f.sd_rig,
@@ -227,7 +272,11 @@ func _face_target(a: FighterBase, b: FighterBase) -> void:
 			a._update_visual_facing()
 
 
-func _starting_spacing(body_id: String, weapon_id: String) -> float:
+func _starting_spacing(body_id: String, weapon_id: String, cmd_id: String = "") -> float:
+	if cmd_id == "dash_atk":
+		return 2.65
+	if cmd_id == "xc_guard":
+		return 1.40
 	if body_id == "body_heavy":
 		return 1.38 if weapon_id == "blade_sword" else 1.28
 	if weapon_id == "blade_sword":
@@ -299,6 +348,7 @@ func _slot_meta_info(body_id: String, cmd_id: String, style_cfg: Dictionary, exe
 	var air_c_mv: Dictionary = style_cfg.get("air_c", {}) as Dictionary
 	var air_x_mv: Dictionary = style_cfg.get("air_x", {}) as Dictionary
 	var dc_mv: Dictionary = style_cfg.get("d_c", {}) as Dictionary
+	var dx_mv: Dictionary = style_cfg.get("d_x", {}) as Dictionary
 
 	var c1_l := _clean_move_label(str((c_arr[0] as Dictionary).get("label", "약타 1")) if c_arr.size() >= 1 else "약타 1")
 	var c2_l := _clean_move_label(str((c_arr[1] as Dictionary).get("label", "약타 2")) if c_arr.size() >= 2 else "약타 2")
@@ -308,7 +358,8 @@ func _slot_meta_info(body_id: String, cmd_id: String, style_cfg: Dictionary, exe
 	var cx_l := _clean_move_label(str(cx_mv.get("label", "브랜치 강타")))
 	var ac_l := _clean_move_label(str(air_c_mv.get("label", "공중 약타")))
 	var ax_l := _clean_move_label(str(air_x_mv.get("label", "공중 강타")))
-	var dc_l := _clean_move_label(str(dc_mv.get("label", "대시 픽업")))
+	var dc_l := _clean_move_label(str(dc_mv.get("label", "대시 약타")))
+	var dx_l := _clean_move_label(str(dx_mv.get("label", "대시 강타")))
 
 	var keycaps: Array[String] = []
 	var role := ""
@@ -331,16 +382,20 @@ func _slot_meta_info(body_id: String, cmd_id: String, style_cfg: Dictionary, exe
 		"air_route":
 			if body_id == "body_agile":
 				keycaps = ["C", "·", "X", "→", "V", "·", "C", "·", "X"]
-				role = "띄우기 & 공중 추격 콤보"
+				role = "공중 / 주력 콤보"
 				title = "%s → %s → %s → %s" % [c1_l, cx_l, ac_l, ax_l]
 			elif body_id == "body_balanced":
 				keycaps = ["C", "·", "C", "·", "X", "→", "→→C", "·", "X"]
-				role = "바운딩 → 대시 픽업 콤보"
+				role = "공중 / 주력 콤보"
 				title = "%s → %s → %s → 밀쳐내기 피니시!" % [c1_l, cx_l, dc_l]
 			else:
 				keycaps = ["C", "·", "X", "→", "V", "·", "X"]
-				role = "강타 다운 → 공중 땅찍 OTG"
+				role = "공중 / 주력 콤보"
 				title = "%s → %s → %s" % [c1_l, cx_l, ax_l]
+		"dash_atk":
+			keycaps = ["→→", "C", "·", "→→", "X"]
+			role = "대시 약타 · 대시 강타"
+			title = "%s → %s" % [dc_l, dx_l]
 		"zc":
 			keycaps = ["Z", "+", "C"]
 			role = "특수기 1 (견제·접근)"
@@ -349,10 +404,14 @@ func _slot_meta_info(body_id: String, cmd_id: String, style_cfg: Dictionary, exe
 			keycaps = ["Z", "+", "X"]
 			role = "특수기 2 (띄우기·바운드·강타)"
 			title = _clean_move_label(str((specials.get("a_b", {}) as Dictionary).get("label", "특수기 2")))
-		"xc":
+		"zxc":
 			keycaps = ["Z", "+", "X", "+", "C"]
-			role = "필살기 · 가드 브레이크"
-			title = _clean_move_label(str((specials.get("a_x", {}) as Dictionary).get("label", "필살기")))
+			role = "30MP 초필살기 (Z+XC / E)"
+			title = _clean_move_label(str((specials.get("a_x", {}) as Dictionary).get("label", "30MP 초필살기")))
+		"xc_guard":
+			keycaps = ["X", "+", "C", "→", "반격 C"]
+			role = "전방 가드 & 가드 반격"
+			title = "전방 가드(X+C) → 가드 반격(C)"
 
 	if title.is_empty() and not executed_labels.is_empty():
 		title = " → ".join(executed_labels)
@@ -380,14 +439,21 @@ func _capture_single_matrix_clip(
 	var out_dir := "%s/%s" % [OUT_ROOT, clip_id]
 	_clear_dir(out_dir)
 
-	var spacing := _starting_spacing(body_id, wep_id)
-	var use_guard_dummy := (cmd_id == "xc" and not force_idle_for_xc)
+	var spacing := _starting_spacing(body_id, wep_id, cmd_id)
+	var use_guard_dummy := false
 	_reset_bout(main, p, e, spacing, use_guard_dummy)
 	await _frames(8)
 	_face_target(p, e)
 	_face_target(e, p)
 	_update_matrix_camera(p, e)
 	await _frames(4)
+
+	var sword_ok := _count_visible_meshes(p.right_hand_attach) > 0
+	if wep_id == "blade_sword" and not sword_ok and is_instance_valid(p.sd_rig):
+		p.sd_rig._build_body_shared_blade_sword(body_id)
+		p.sd_rig._sync_bone_attachments()
+		await _frames(2)
+		sword_ok = _count_visible_meshes(p.right_hand_attach) > 0
 
 	var frame_idx := 0
 	var hits_landed := 0
@@ -402,7 +468,11 @@ func _capture_single_matrix_clip(
 	var wait_ticks := 0
 	var hold_release_tick := -1
 	var hold_keys_pending: Array[Key] = []
+	var dir_release_tick := -1
+	var dir_release_key: Key = KEY_NONE
 	var dash_phase := 0
+	var active_dash_key: Key = KEY_RIGHT
+	var guard_blocked := false
 
 	SfxHelper.begin_event_capture()
 
@@ -416,6 +486,9 @@ func _capture_single_matrix_clip(
 			for hk in hold_keys_pending:
 				_key(hk, false)
 			hold_keys_pending.clear()
+		if dir_release_tick == tick and dir_release_key != KEY_NONE:
+			_key(dir_release_key, false)
+			dir_release_key = KEY_NONE
 
 		match cmd_id:
 			"ccc":
@@ -649,6 +722,107 @@ func _capture_single_matrix_clip(
 							hold_keys_pending = [KEY_X]
 							stage = 4
 
+			"dash_atk":
+				if stage == 0 and tick == 6:
+					_face_target(p, e)
+					_key(KEY_RIGHT, true)
+					stage = 1
+					wait_ticks = 0
+				elif stage == 1:
+					wait_ticks += 1
+					if wait_ticks == 2:
+						_key(KEY_RIGHT, false)
+					elif wait_ticks == 4:
+						_key(KEY_RIGHT, true)
+					elif wait_ticks >= 6:
+						var hgap1 := Vector2(e.global_position.x - p.global_position.x, e.global_position.z - p.global_position.z).length()
+						if (p.state == FighterBase.State.DASH and hgap1 <= 2.15) or wait_ticks >= 12:
+							_face_target(p, e)
+							_key(KEY_C, true)
+							hold_release_tick = tick + 2
+							hold_keys_pending = [KEY_C]
+							dir_release_tick = tick + 3
+							dir_release_key = KEY_RIGHT
+							stage = 2
+							wait_ticks = 0
+				elif stage == 2:
+					wait_ticks += 1
+					var p_free := (
+						wait_ticks >= 10
+						and p.state != FighterBase.State.ATTACK
+						and p.state != FighterBase.State.DASH
+						and p.state != FighterBase.State.BRAKE
+					)
+					if body_id == "body_balanced":
+						if (wait_ticks >= 3 and p._attack_landed_this_move and p._can_dash_cancel_now()) or p_free or wait_ticks >= 24:
+							_release_all_inputs()
+							_face_target(p, e)
+							stage = 4
+							wait_ticks = 2
+							dash_phase = 0
+					else:
+						var dx_w := e.global_position.x - p.global_position.x
+						var hsep_w := Vector2(dx_w, e.global_position.z - p.global_position.z).length()
+						if p_free and hsep_w < 2.10:
+							var away_w := KEY_LEFT if dx_w >= 0.0 else KEY_RIGHT
+							_key(away_w, true)
+						else:
+							_key(KEY_LEFT, false)
+							_key(KEY_RIGHT, false)
+						var e_hittable := (
+							e.state != FighterBase.State.DOWNED
+							and e.state != FighterBase.State.WAKEUP_ROLL
+							and not e.is_invincible()
+							and e.global_position.y <= 0.35
+						)
+						if (p_free and e_hittable) or wait_ticks >= 48:
+							_release_all_inputs()
+							_face_target(p, e)
+							stage = 3
+							wait_ticks = 0
+							dash_phase = 0
+				elif stage == 3:
+					wait_ticks += 1
+					var dx_sep := e.global_position.x - p.global_position.x
+					var hsep := Vector2(dx_sep, e.global_position.z - p.global_position.z).length()
+					if wait_ticks == 1 and hsep >= 1.95:
+						stage = 4
+						wait_ticks = 0
+						dash_phase = 0
+					else:
+						var away_key := KEY_LEFT if dx_sep >= 0.0 else KEY_RIGHT
+						if hsep < 2.12 and wait_ticks <= 14:
+							_key(away_key, true)
+						else:
+							_key(away_key, false)
+							if wait_ticks >= 18 or (wait_ticks >= 4 and hsep >= 2.12):
+								_key(away_key, false)
+								stage = 4
+								wait_ticks = 0
+								dash_phase = 0
+				elif stage == 4:
+					wait_ticks += 1
+					if wait_ticks >= 3:
+						dash_phase += 1
+						if dash_phase == 1:
+							active_dash_key = KEY_RIGHT if (e.global_position.x - p.global_position.x) >= 0.0 else KEY_LEFT
+							_face_target(p, e)
+							_key(active_dash_key, true)
+						elif dash_phase == 3:
+							_key(active_dash_key, false)
+						elif dash_phase == 5:
+							_key(active_dash_key, true)
+						elif dash_phase >= 6:
+							var hgap2 := Vector2(e.global_position.x - p.global_position.x, e.global_position.z - p.global_position.z).length()
+							if (p.state == FighterBase.State.DASH and hgap2 <= 2.25) or dash_phase >= 14:
+								_face_target(p, e)
+								_key(KEY_X, true)
+								hold_release_tick = tick + 2
+								hold_keys_pending = [KEY_X]
+								dir_release_tick = tick + 3
+								dir_release_key = active_dash_key
+								stage = 5
+
 			"zc":
 				if stage == 0 and tick == 6:
 					_face_target(p, e)
@@ -679,7 +853,7 @@ func _capture_single_matrix_clip(
 					_key(KEY_Z, false)
 					stage = 4
 
-			"xc":
+			"zxc":
 				if stage == 0 and tick == 6:
 					_face_target(p, e)
 					_key(KEY_Z, true)
@@ -688,13 +862,53 @@ func _capture_single_matrix_clip(
 					_key(KEY_X, true)
 					_key(KEY_C, true)
 					stage = 2
-				elif stage == 2 and tick == 10:
+				elif stage == 2 and tick == 11:
 					_key(KEY_X, false)
 					_key(KEY_C, false)
 					stage = 3
-				elif stage == 3 and tick == 12:
+				elif stage == 3 and tick == 14:
 					_key(KEY_Z, false)
 					stage = 4
+				elif stage == 4 and tick == 16:
+					if p.state != FighterBase.State.ATTACK:
+						_face_target(p, e)
+						_key(KEY_E, true)
+						hold_release_tick = 18
+						hold_keys_pending = [KEY_E]
+					stage = 5
+
+			"xc_guard":
+				if stage == 0 and tick == 6:
+					_face_target(p, e)
+					_face_target(e, p)
+					_key(KEY_X, true)
+					_key(KEY_C, true)
+					stage = 1
+				elif stage == 1 and tick == 14:
+					_face_target(e, p)
+					e.try_weak_attack()
+					stage = 2
+					wait_ticks = 0
+				elif stage == 2:
+					wait_ticks += 1
+					if p._guard_counter_timer > 0.0:
+						guard_blocked = true
+					if guard_blocked or wait_ticks >= 22:
+						_key(KEY_X, false)
+						_key(KEY_C, false)
+						stage = 3
+						wait_ticks = 0
+					elif wait_ticks == 14 and e.state != FighterBase.State.ATTACK:
+						_face_target(e, p)
+						e.try_weak_attack()
+				elif stage == 3:
+					wait_ticks += 1
+					if wait_ticks == 1:
+						_face_target(p, e)
+						_key(KEY_C, true)
+						hold_release_tick = tick + 2
+						hold_keys_pending = [KEY_C]
+						stage = 4
 
 		await process_frame
 		SfxHelper.advance_capture_clock_ms(FIXED_DT_MS)
@@ -722,11 +936,6 @@ func _capture_single_matrix_clip(
 	_release_all_inputs()
 	var events := SfxHelper.end_event_capture()
 
-	# Mandatory guard-break fallback: if DUMMY_GUARD ended with < 0.5 damage, immediately re-record against DUMMY_IDLE
-	if cmd_id == "xc" and not force_idle_for_xc and (total_damage < 0.5 or hits_landed < 1):
-		print("[MATRIX_RETRY] %s guard dmg=%.2f hits=%d -> retrying against DUMMY_IDLE" % [clip_id, total_damage, hits_landed])
-		return await _capture_single_matrix_clip(main, p, e, body_info, wep_info, slot_info, true)
-
 	var slot_meta := _slot_meta_info(body_id, cmd_id, p.style_cfg, executed_labels)
 	var first_whoosh_ms := -1
 	var first_hit_ms := -1
@@ -735,7 +944,7 @@ func _capture_single_matrix_clip(
 		var ms := int(ev.get("ms", 0))
 		if first_whoosh_ms < 0 and ("whoosh" in rp or "slash.ogg" in rp or "awakening.ogg" in rp):
 			first_whoosh_ms = ms
-		if first_hit_ms < 0 and ("hit" in rp or "heavy" in rp or "guard_break" in rp or "special_burst" in rp or "ground_bounce" in rp):
+		if first_hit_ms < 0 and ("hit" in rp or "heavy" in rp or "guard_block" in rp or "guard_counter" in rp or "guard_break" in rp or "special_burst" in rp or "ground_bounce" in rp):
 			first_hit_ms = ms
 	if first_whoosh_ms < 0 and not events.is_empty():
 		first_whoosh_ms = int((events[0] as Dictionary).get("ms", 0))
@@ -769,12 +978,13 @@ func _capture_single_matrix_clip(
 		"first_whoosh_ms": first_whoosh_ms,
 		"first_hit_ms": first_hit_ms,
 		"guard_dummy": use_guard_dummy,
+		"sword_mesh_verified": sword_ok,
 	}
 
 	_write_json("%s/%s.events.json" % [OUT_ROOT, clip_id], events)
 	_write_json("%s/%s.meta.json" % [OUT_ROOT, clip_id], meta)
-	print("[MATRIX_CLIP] %-26s frames=%3d hits=%d dmg=%5.1f sfx=%2d mat=%s title=%s" % [
-		clip_id, frame_idx, hits_landed, total_damage, events.size(), meta["sfx_material"], meta["title_ko"]
+	print("[MATRIX_CLIP] %-26s frames=%3d hits=%d dmg=%5.1f sfx=%2d sw=%s mat=%s title=%s" % [
+		clip_id, frame_idx, hits_landed, total_damage, events.size(), str(sword_ok), meta["sfx_material"], meta["title_ko"]
 	])
 	return meta
 
@@ -811,6 +1021,9 @@ func _capture_full_combat_10s(main: MainGame) -> void:
 	_apply_full_look(p, {
 		"body_id": "body_female_agile",
 		"head_id": "head_female_03_sharp",
+		"outfit_id": "base",
+		"face_preset_idx": 3,
+		"hair_id": "hair_03_high_ponytail",
 		"wig_id": "wig_03_high_ponytail",
 		"eye_style": "eye_female_01_anime",
 		"hair_tint": "cobalt",
@@ -819,6 +1032,9 @@ func _capture_full_combat_10s(main: MainGame) -> void:
 	_apply_full_look(e, {
 		"body_id": "body_male_balanced",
 		"head_id": "head_male_01_standard",
+		"outfit_id": "base",
+		"face_preset_idx": 0,
+		"hair_id": "hair_01_spiky_short",
 		"wig_id": "wig_01_spiky_short",
 		"eye_style": "eye_male_01_hero",
 		"hair_tint": "natural",
@@ -1072,10 +1288,318 @@ func _capture_full_combat_10s(main: MainGame) -> void:
 		"hits_landed": hits_landed,
 		"guard_counter_fired": guard_counter_fired,
 		"sfx_event_count": events_10s.size(),
+		"sword_mesh_verified": _count_visible_meshes(p.right_hand_attach) > 0,
 	})
 	print("[MATRIX_10S] DONE frames=%d hits=%d gc=%s sfx_events=%d" % [
 		frame_idx, hits_landed, str(guard_counter_fired), events_10s.size()
 	])
+
+
+func _capture_hero_3s(main: MainGame) -> void:
+	print("[SHOWCASE_HERO] === Capturing v4_hero_gameplay_3s (960x540, 90 frames @ 30fps, HUD ON) ===")
+	DisplayServer.window_set_size(Vector2i(960, 540))
+	await _frames(6)
+
+	var out_dir := "%s/v4_hero_gameplay_3s" % OUT_ROOT
+	_clear_dir(out_dir)
+	_release_all_inputs()
+
+	var ui: GameHUD = main.hud
+	ui.visible = true
+	ui.close_all_modals()
+	ui.set_command_sheet_open(false)
+
+	main.selected_stage = ArenaBuilder.StageId.SKY_ARENA
+	main.items_enabled = false
+	main.match_stocks = 3
+	main.start_mode(MainGame.GameMode.DUEL_1V1)
+	ui.visible = true
+	ui.close_all_modals()
+	ui.set_command_sheet_open(false)
+	await _frames(18)
+
+	var pair := _get_fighters(main)
+	var p: FighterBase = pair[0]
+	var e: FighterBase = pair[1]
+	p.training_infinite_mp = true
+	e.training_infinite_mp = false
+
+	_apply_full_look(p, {
+		"body_id": "body_female_agile",
+		"head_id": "head_female_03_sharp",
+		"outfit_id": "base",
+		"face_preset_idx": 3,
+		"hair_id": "hair_03_high_ponytail",
+		"wig_id": "wig_03_high_ponytail",
+		"eye_style": "eye_female_01_anime",
+		"hair_tint": "cobalt",
+		"weapon_id": "blade_sword",
+	}, true)
+	_apply_full_look(e, {
+		"body_id": "body_male_balanced",
+		"head_id": "head_male_01_standard",
+		"outfit_id": "base",
+		"face_preset_idx": 0,
+		"hair_id": "hair_01_spiky_short",
+		"wig_id": "wig_01_spiky_short",
+		"eye_style": "eye_male_01_hero",
+		"hair_tint": "natural",
+		"weapon_id": "boxing_gloves",
+	}, true)
+	if e is EnemyAIFighter:
+		var ai := e as EnemyAIFighter
+		ai.set_brain_mode(EnemyAIFighter.BrainMode.DUMMY_IDLE)
+		ai._ai_attack_cooldown = 999.0
+
+	await _frames(16)
+	for _w in range(28):
+		var cstate: Dictionary = COMBAT_HUD_POLISH._get_cache_state()
+		var q_arr: Array = cstate.get("queue", []) as Array
+		if not bool(cstate.get("busy", false)) and q_arr.is_empty():
+			break
+		await process_frame
+	await _frames(6)
+
+	p.reset_for_match(Vector3(-1.55, 0.05, 0.25), Vector3.RIGHT)
+	e.reset_for_match(Vector3(0.55, 0.05, 0.25), Vector3.LEFT)
+	p.max_hp = 120.0
+	p.hp = 120.0
+	p.mp = p.max_mp
+	e.max_hp = 500.0
+	e.hp = 500.0
+	e.mp = e.max_mp
+	e.invincible_timer = 0.0
+	e.wakeup_invincible_timer = 0.0
+	SfxHelper.set_muted(false)
+	SfxHelper.set_master_volume_linear(1.0)
+
+	if is_instance_valid(main.camera_rig):
+		var rig := main.camera_rig
+		ProjectSettings.set_setting("herocraft/camera_dynamic_tracking", true)
+		rig.base_offset = Vector3(0.0, 5.4, 7.8)
+		rig._active_base_offset = Vector3(0.0, 5.4, 7.8)
+		rig.base_fov = 35.5
+		rig._active_base_fov = 35.5
+		var mid := (p.global_position + e.global_position) * 0.5
+		mid.y = 1.05
+		rig.global_position = mid + rig.base_offset
+		if is_instance_valid(rig.camera):
+			rig.camera.fov = 35.5
+			rig.camera.make_current()
+	await _frames(12)
+
+	var frame_idx := 0
+	var prev_e_hp := e.hp
+	var hits_landed := 0
+	SfxHelper.begin_event_capture()
+
+	for tick in TICKS_3S:
+		if e.hp < 120.0:
+			prev_e_hp += (450.0 - e.hp)
+			e.hp = 450.0
+		p.mp = p.max_mp
+
+		if tick == 0:
+			_face_target(p, e)
+			_set_action("move_right", true)
+			_set_action("dash", true)
+			if p.has_method("start_dash"):
+				p.start_dash()
+		elif tick == 14:
+			_release_move_actions()
+			_face_target(p, e)
+			p.try_weak_attack()
+		elif tick == 32:
+			_face_target(p, e)
+			p.try_weak_attack()
+		elif tick == 50:
+			_face_target(p, e)
+			p.try_strong_attack()
+		elif tick == 76:
+			_face_target(p, e)
+			p.try_jump()
+		elif tick == 90:
+			_face_target(p, e)
+			p.try_weak_attack()
+		elif tick == 108:
+			_face_target(p, e)
+			p.try_strong_attack()
+
+		await process_frame
+		SfxHelper.advance_capture_clock_ms(FIXED_DT_MS)
+
+		if e.hp < prev_e_hp - 0.1:
+			hits_landed += 1
+		prev_e_hp = e.hp
+
+		if tick % CAPTURE_STRIDE == 0:
+			await _save_frame(out_dir, frame_idx)
+			frame_idx += 1
+
+	_release_all_inputs()
+	var events_hero := SfxHelper.end_event_capture()
+	_write_json("%s/v4_hero_gameplay_3s.events.json" % OUT_ROOT, events_hero)
+	_write_json("%s/v4_hero_gameplay_3s.meta.json" % OUT_ROOT, {
+		"id": "v4_hero_gameplay_3s",
+		"frames_dir": out_dir,
+		"frame_count": frame_idx,
+		"duration_sec": snappedf(float(frame_idx) / 30.0, 0.01),
+		"hits_landed": hits_landed,
+		"sfx_event_count": events_hero.size(),
+		"sword_mesh_verified": _count_visible_meshes(p.right_hand_attach) > 0,
+	})
+	print("[SHOWCASE_HERO] DONE frames=%d hits=%d sfx_events=%d" % [frame_idx, hits_landed, events_hero.size()])
+
+
+func _capture_studio_after_3s(main: MainGame) -> void:
+	print("[SHOWCASE_AFTER] === Capturing studio_after_3s (640x360, 90 frames @ 30fps, HUD OFF) ===")
+	DisplayServer.window_set_size(Vector2i(640, 360))
+	await _frames(6)
+
+	var out_dir := "%s/studio_after_3s" % OUT_ROOT
+	_clear_dir(out_dir)
+	_release_all_inputs()
+
+	var ui: GameHUD = main.hud
+	ui.close_all_modals()
+	ui.set_command_sheet_open(false)
+
+	main.selected_stage = ArenaBuilder.StageId.SKY_ARENA
+	main.items_enabled = false
+	main.match_stocks = 3
+	main.start_mode(MainGame.GameMode.DUEL_1V1)
+	ui.close_all_modals()
+	ui.set_command_sheet_open(false)
+	ui.visible = false
+	await _frames(18)
+
+	var pair := _get_fighters(main)
+	var p: FighterBase = pair[0]
+	var e: FighterBase = pair[1]
+	p.training_infinite_mp = true
+	e.training_infinite_mp = false
+
+	_apply_full_look(p, {
+		"body_id": "body_male_balanced",
+		"head_id": "head_male_01_standard",
+		"outfit_id": "base",
+		"face_preset_idx": 0,
+		"hair_id": "hair_01_spiky_short",
+		"wig_id": "wig_01_spiky_short",
+		"eye_style": "eye_male_01_hero",
+		"hair_tint": "vermilion",
+		"weapon_id": "boxing_gloves",
+	}, true)
+	_apply_full_look(e, {
+		"body_id": "body_female_agile",
+		"head_id": "head_female_03_sharp",
+		"outfit_id": "base",
+		"face_preset_idx": 3,
+		"hair_id": "hair_03_high_ponytail",
+		"wig_id": "wig_03_high_ponytail",
+		"eye_style": "eye_female_01_anime",
+		"hair_tint": "natural",
+		"weapon_id": "bare_fist",
+	}, true)
+	if e is EnemyAIFighter:
+		var ai := e as EnemyAIFighter
+		ai.set_brain_mode(EnemyAIFighter.BrainMode.DUMMY_IDLE)
+		ai._ai_attack_cooldown = 999.0
+	await _frames(12)
+
+	p.reset_for_match(Vector3(-0.78, 0.05, 0.0), Vector3.RIGHT)
+	e.reset_for_match(Vector3(0.46, 0.05, 0.0), Vector3.LEFT)
+	p.max_hp = 120.0
+	p.hp = 120.0
+	p.mp = p.max_mp
+	e.max_hp = 500.0
+	e.hp = 500.0
+	e.mp = e.max_mp
+	e.invincible_timer = 0.0
+	e.wakeup_invincible_timer = 0.0
+	SfxHelper.set_muted(false)
+	SfxHelper.set_master_volume_linear(1.0)
+
+	var side_cam := Camera3D.new()
+	side_cam.fov = 36.0
+	root.add_child(side_cam)
+	side_cam.make_current()
+	var smooth_mid := (p.global_position + e.global_position) * 0.5
+	side_cam.global_position = smooth_mid + Vector3(0.0, 1.35, 4.15)
+	side_cam.look_at(smooth_mid + Vector3(0.0, 0.95, 0.0))
+	await _frames(10)
+
+	var frame_idx := 0
+	var prev_e_hp := e.hp
+	var hits_landed := 0
+	SfxHelper.begin_event_capture()
+
+	for tick in TICKS_3S:
+		if e.hp < 120.0:
+			prev_e_hp += (450.0 - e.hp)
+			e.hp = 450.0
+		p.mp = p.max_mp
+
+		if tick == 10:
+			_face_target(p, e)
+			p.try_weak_attack()
+		elif tick == 32:
+			_face_target(p, e)
+			p.try_weak_attack()
+		elif tick == 54:
+			_face_target(p, e)
+			p.try_strong_attack()
+		elif tick == 102:
+			var d_vec := e.global_position - p.global_position
+			d_vec.y = 0.0
+			if d_vec.length() > 1.15:
+				_set_action("move_right" if d_vec.x >= 0.0 else "move_left", true)
+				_set_action("dash", true)
+				if p.has_method("start_dash"):
+					p.start_dash()
+		elif tick == 114:
+			_release_move_actions()
+			_face_target(p, e)
+			p.try_weak_attack()
+		elif tick == 134:
+			_face_target(p, e)
+			p.try_strong_attack()
+
+		await process_frame
+		SfxHelper.advance_capture_clock_ms(FIXED_DT_MS)
+
+		var target_mid := (p.global_position + e.global_position) * 0.5
+		target_mid.y = clampf(target_mid.y, 0.0, 1.4)
+		smooth_mid = smooth_mid.lerp(target_mid, 0.16)
+		var sep := p.global_position.distance_to(e.global_position)
+		var cam_dist := clampf(3.85 + maxf(0.0, sep - 1.4) * 0.62, 3.85, 5.4)
+		side_cam.make_current()
+		side_cam.global_position = smooth_mid + Vector3(0.0, 1.38 + smooth_mid.y * 0.35, cam_dist)
+		side_cam.look_at(smooth_mid + Vector3(0.0, 0.96, 0.0))
+
+		if e.hp < prev_e_hp - 0.1:
+			hits_landed += 1
+		prev_e_hp = e.hp
+
+		if tick % CAPTURE_STRIDE == 0:
+			await _save_frame(out_dir, frame_idx)
+			frame_idx += 1
+
+	_release_all_inputs()
+	var events_after := SfxHelper.end_event_capture()
+	if is_instance_valid(side_cam):
+		side_cam.queue_free()
+	ui.visible = true
+	_write_json("%s/studio_after_3s.events.json" % OUT_ROOT, events_after)
+	_write_json("%s/studio_after_3s.meta.json" % OUT_ROOT, {
+		"id": "studio_after_3s",
+		"frames_dir": out_dir,
+		"frame_count": frame_idx,
+		"duration_sec": snappedf(float(frame_idx) / 30.0, 0.01),
+		"hits_landed": hits_landed,
+		"sfx_event_count": events_after.size(),
+	})
+	print("[SHOWCASE_AFTER] DONE frames=%d hits=%d sfx_events=%d" % [frame_idx, hits_landed, events_after.size()])
 
 
 func _run() -> void:
@@ -1084,18 +1608,33 @@ func _run() -> void:
 	if args.is_empty():
 		args = OS.get_cmdline_args()
 	var only_matrix := false
+	var only_after := false
+	var only_hero := false
 	var only_10s := false
 	var clip_filter := ""
 	for a in args:
 		if a == "--only-matrix":
 			only_matrix = true
+		elif a == "--only-after":
+			only_after = true
+		elif a == "--only-hero":
+			only_hero = true
 		elif a == "--only-10s":
 			only_10s = true
 		elif a.begins_with("--clip="):
 			clip_filter = a.substr("--clip=".length())
 
-	if not only_10s:
+	var any_only := only_matrix or only_after or only_hero or only_10s
+	var run_matrix := (not clip_filter.is_empty()) or (not any_only) or only_matrix
+	var run_after := clip_filter.is_empty() and ((not any_only) or only_after)
+	var run_hero := clip_filter.is_empty() and ((not any_only) or only_hero)
+	var run_10s := clip_filter.is_empty() and ((not any_only) or only_10s)
+
+	if run_matrix or run_after:
 		DisplayServer.window_set_size(Vector2i(640, 360))
+		await _frames(4)
+	else:
+		DisplayServer.window_set_size(Vector2i(960, 540))
 		await _frames(4)
 
 	var scene := load("res://main.tscn") as PackedScene
@@ -1109,7 +1648,7 @@ func _run() -> void:
 	if main.tutorial != null and main.tutorial.active:
 		main.tutorial.stop_tutorial(false)
 
-	if not only_10s:
+	if run_matrix:
 		main.selected_stage = ArenaBuilder.StageId.SKY_ARENA
 		main.items_enabled = false
 		main.match_stocks = 3
@@ -1156,7 +1695,11 @@ func _run() -> void:
 			_audit_cam = null
 		print("[MATRIX_BATCH] Matrix capture complete: %d clips" % all_meta.size())
 
-	if (not only_matrix) and clip_filter.is_empty():
+	if run_after:
+		await _capture_studio_after_3s(main)
+	if run_hero:
+		await _capture_hero_3s(main)
+	if run_10s:
 		await _capture_full_combat_10s(main)
 
 	print("CAPTURE_MOVE_MATRIX_BATCH_DONE")

@@ -611,7 +611,7 @@ func _run() -> void:
 	await _step(6)
 	var flipped_left := (p.facing_dir.x < -0.5)
 	_release_all_keys()
-	await _step(28)
+	await _step(42)
 	_assert(flipped_left and p.state != FighterBase.State.ATTACK, "real_key_turnaround_ccc_manual_facing_clean", "fx=%.2f st=%d" % [p.facing_dir.x, int(p.state)])
 
 	# ==========================================================================

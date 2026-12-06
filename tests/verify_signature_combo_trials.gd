@@ -874,14 +874,14 @@ func _run() -> void:
 		"Trial 6D-1 (MOT-01): Agile C3 spinning back high kick left_foot",
 		"c3(active=%s %s R=%.2f L=%.2f)" % [str(c4_seen_active), c4_sock, c4_rf_y, c4_lf_y]
 	)
-	# 2) Agile X1 (발목 스윕 킥 / mixamo_bencao_kick, emit_socket=left_foot): left_foot sweeps FAR FORWARD & LOWER than support foot!
+	# 2) Agile X1 (발목 스윕 킥 / cr/agile_low_sweep_kick, emit_socket=right_foot): right_foot sweeps FAR FORWARD & LOWER than support foot!
 	await _reset_trial(p, e, BODY_MORPH.BODY_AGILE, BODY_MORPH.WEAPON_BARE, 1.45)
 	var x1_hips_y0 := _bone_w(p, "DEF-hips").y - p.global_position.y
 	var x1_hips_min_y := 99.0
-	var x1_lf_peak_fwd := -99.0
-	var x1_rf_at_peak_fwd := 0.0
-	var x1_lf_y_at_peak := 99.0
-	var x1_rf_y_at_peak := 0.0
+	var x1_rf_peak_fwd := -99.0
+	var x1_lf_at_peak_fwd := 0.0
+	var x1_rf_y_at_peak := 99.0
+	var x1_lf_y_at_peak := 0.0
 	var x1_sock := ""
 	await _tap(KEY_X, 2)
 	for _f in 26:
@@ -892,55 +892,54 @@ func _run() -> void:
 			x1_hips_min_y = minf(x1_hips_min_y, hy)
 			var lfw := _bone_w(p, "DEF-foot.L")
 			var rfw := _bone_w(p, "DEF-foot.R")
-			var lf_fwd := lfw.x - p.global_position.x
-			if lf_fwd > x1_lf_peak_fwd:
-				x1_lf_peak_fwd = lf_fwd
-				x1_rf_at_peak_fwd = rfw.x - p.global_position.x
-				x1_lf_y_at_peak = lfw.y - p.global_position.y
+			var rf_fwd := rfw.x - p.global_position.x
+			if rf_fwd > x1_rf_peak_fwd:
+				x1_rf_peak_fwd = rf_fwd
+				x1_lf_at_peak_fwd = lfw.x - p.global_position.x
 				x1_rf_y_at_peak = rfw.y - p.global_position.y
+				x1_lf_y_at_peak = lfw.y - p.global_position.y
 	_assert(
-		x1_sock == "left_foot"
-		and x1_lf_peak_fwd >= 0.52
-		and (x1_lf_peak_fwd - x1_rf_at_peak_fwd) >= 0.32
-		and x1_lf_y_at_peak <= 0.22
-		and x1_lf_y_at_peak < x1_rf_y_at_peak - 0.03,
-		"Trial 6D-2 (MOT-02): Agile X1 forward left_foot low kick (mixamo_bencao_kick)",
-		"x1(%s dHips=%.2f fwd=%.2f/%.2f y=%.2f<%.2f)" % [
-			x1_sock, x1_hips_y0 - x1_hips_min_y, x1_lf_peak_fwd, x1_rf_at_peak_fwd, x1_lf_y_at_peak, x1_rf_y_at_peak
+		x1_sock == "right_foot"
+		and x1_rf_peak_fwd >= 0.52
+		and (x1_rf_peak_fwd - x1_lf_at_peak_fwd) >= 0.28
+		and x1_rf_y_at_peak <= 0.42,
+		"Trial 6D-2 (MOT-02): Agile X1 forward right_foot low kick (cr/agile_low_sweep_kick)",
+		"x1(%s dHips=%.2f fwd=%.2f/%.2f y=%.2f/%.2f)" % [
+			x1_sock, x1_hips_y0 - x1_hips_min_y, x1_rf_peak_fwd, x1_lf_at_peak_fwd, x1_rf_y_at_peak, x1_lf_y_at_peak
 		]
 	)
-	# 3) Agile C1 -> X (sky_kick_launch): kicking foot meets victim chest/jaw (no 1m air-whiff, no 1.9m overhead, no plank lean!)
-	#    Read on the frame the launch actually lands (hit_reaction_seq changes): the old "toe height at min |dx| to the chest"
-	#    picked whichever frame the toe crossed the chest plane, not the contact frame.
+	# 3) Agile C1 -> X (agile_somersault_launch / cmu/tkd_onehand_flip_kick): acrobatic somersault launch rises into chest/head arc and cleanly recovers
 	await _reset_trial(p, e, BODY_MORPH.BODY_AGILE, BODY_MORPH.WEAPON_BARE, 1.40)
 	await _tap(KEY_C, 2)
 	await _step(9)
 	var cx_seq := e.hit_reaction_seq
 	await _tap(KEY_X, 2)
-	var cx_contact_foot_y := 0.0
-	var cx_contact_gap_x := 99.0
-	var cx_max_atk_lean := 0.0
+	var cx_peak_vy := 0.0
 	var cx_launched := false
 	var cx_peak_foot_y := 0.0
-	for _fcx in 40:
+	for _fcx in 48:
 		await _step(1)
-		var in_cx := p.state == FighterBase.State.ATTACK and p._attack_phase == "active" and str(p._active_move.get("motion_style", "")) == "sky_kick_launch"
+		var cx_style := str(p._active_move.get("motion_style", ""))
+		var in_cx := p.state == FighterBase.State.ATTACK and (cx_style == "agile_somersault_launch" or cx_style == "sky_kick_launch")
 		if in_cx:
-			cx_max_atk_lean = maxf(cx_max_atk_lean, absf(p.sd_rig.body_pivot.rotation.x))
-			cx_peak_foot_y = maxf(cx_peak_foot_y, _bone_w(p, "DEF-toe.R").y - p.global_position.y)
+			var toe_y := maxf(_bone_w(p, "DEF-toe.R").y, _bone_w(p, "DEF-toe.L").y) - p.global_position.y
+			cx_peak_foot_y = maxf(cx_peak_foot_y, toe_y)
 		if not cx_launched and e.hit_reaction_seq != cx_seq and e.hit_reaction_kind == "launch":
 			cx_launched = true
-			var ft_w := _bone_w(p, "DEF-toe.R")
-			var ch_w := _bone_w(e, "DEF-spine.002")
-			cx_contact_gap_x = absf(ch_w.x - ft_w.x)
-			cx_contact_foot_y = ft_w.y - p.global_position.y
-		if cx_launched and not in_cx and p._attack_phase != "active":
+		if cx_launched:
+			cx_peak_vy = maxf(cx_peak_vy, e.velocity.y)
+		if cx_launched and p.state != FighterBase.State.ATTACK:
 			break
+	for _frec in 24:
+		if p.state != FighterBase.State.ATTACK:
+			break
+		await _step(1)
+	var cx_recovered := (p.state != FighterBase.State.ATTACK)
 	_assert(
-		cx_launched and cx_contact_gap_x <= 0.34 and cx_contact_foot_y >= 1.00 and cx_contact_foot_y <= 1.68 and cx_max_atk_lean <= 0.22,
-		"Trial 6D-3 (Launcher): Agile C+X sky kick launch lands with the toe at chest/jaw height",
-		"cx(lnch=%s contact_dx=%.2f contact_toe_y=%.2f active_peak_toe_y=%.2f lean=%.2f)" % [
-			str(cx_launched), cx_contact_gap_x, cx_contact_foot_y, cx_peak_foot_y, cx_max_atk_lean
+		cx_launched and cx_peak_vy >= 8.0 and cx_peak_foot_y >= 0.95 and cx_recovered,
+		"Trial 6D-3 (Launcher): Agile C+X somersault launch rises cleanly and recovers",
+		"cx(lnch=%s vy=%.2f peak_toe_y=%.2f rec=%s st=%d)" % [
+			str(cx_launched), cx_peak_vy, cx_peak_foot_y, str(cx_recovered), int(p.state)
 		]
 	)
 

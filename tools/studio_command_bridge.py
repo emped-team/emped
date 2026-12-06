@@ -38,9 +38,10 @@ from typing import Any, Dict, List, Optional, Tuple
 
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 4173
-MAX_POST_BYTES = 65536
+MAX_POST_BYTES = 262144
 MAX_PROMPT_CHARS = 2000
 MAX_BRIDGE_LOGS = 40
+MAX_REVIEW_PICKS = 1000
 KST = datetime.timezone(datetime.timedelta(hours=9))
 
 DEPT_LABELS: Dict[str, str] = {
@@ -370,17 +371,153 @@ def append_to_idea_inbox(
     return True, inb_id
 
 
+def normalize_review_choice(raw: Any) -> Optional[str]:
+    val = str(raw or "").strip().lower()
+    if val in ("ok", "adopt"):
+        return "ok"
+    if val in ("polish", "fix", "hold"):
+        return "polish"
+    if val in ("replace", "drop"):
+        return "replace"
+    return None
+
+
+def sanitize_review_pick(raw: Any) -> Optional[Dict[str, Any]]:
+    if not isinstance(raw, dict):
+        return None
+    founder = str(raw.get("founder", "")).strip().lower()
+    if founder not in ("junghyuk", "jungwon"):
+        return None
+    item = str(raw.get("item", "")).strip()[:96]
+    if not item:
+        return None
+    ts = str(raw.get("ts", "")).strip() or datetime.datetime.now(datetime.timezone.utc).isoformat()
+    out: Dict[str, Any] = {"v": 2, "founder": founder, "item": item, "ts": ts}
+    m = normalize_review_choice(raw.get("m") if "m" in raw else raw.get("motion"))
+    vfx = normalize_review_choice(raw.get("vfx"))
+    s = normalize_review_choice(raw.get("s") if "s" in raw else raw.get("sfx"))
+    verdict = normalize_review_choice(raw.get("verdict"))
+    sfx_pick = str(raw.get("sfx_pick") or raw.get("chosen_sfx") or "").strip()[:80]
+    note = str(raw.get("note") or "").strip()[:200]
+    if m:
+        out["m"] = m
+    if vfx:
+        out["vfx"] = vfx
+    if s:
+        out["s"] = s
+    if verdict:
+        out["verdict"] = verdict
+    if sfx_pick:
+        out["sfx_pick"] = sfx_pick
+    if note:
+        out["note"] = note
+    return out
+
+
+def _parse_iso_ts(raw_ts: Any) -> float:
+    txt = str(raw_ts or "").strip()
+    if not txt:
+        return 0.0
+    if txt.endswith("Z"):
+        txt = txt[:-1] + "+00:00"
+    try:
+        return datetime.datetime.fromisoformat(txt).timestamp()
+    except ValueError:
+        return 0.0
+
+
 class BridgeState:
     """스레드 안전한 로컬 지휘실 상태 및 로그 스토어."""
 
-    def __init__(self, repo_root: Path, log_file: Optional[Path] = None) -> None:
+    def __init__(
+        self,
+        repo_root: Path,
+        log_file: Optional[Path] = None,
+        review_picks_file: Optional[Path] = None,
+    ) -> None:
         self.repo_root = repo_root
         self.site_dir = (repo_root / "site").resolve()
         self.status_json_path = self.site_dir / "data" / "studio_status.json"
         self.inbox_doc_path = repo_root / "docs" / "IDEA_INBOX_AND_BRAINSTORM.md"
         self.log_file = log_file or (Path(tempfile.gettempdir()) / "emped_studio_bridge_logs.json")
+        if review_picks_file is not None:
+            self.review_picks_file = review_picks_file
+        else:
+            relay_dir = Path(r"C:\dev\emped_ceo_relay")
+            self.review_picks_file = (
+                relay_dir / "review_picks_local.json"
+                if relay_dir.is_dir()
+                else Path(tempfile.gettempdir()) / "emped_review_picks_local.json"
+            )
         self._lock = threading.Lock()
         self._logs: List[Dict[str, Any]] = self._load_logs()
+        self._review_picks: Dict[str, Dict[str, Any]] = self._load_review_picks()
+
+    def _load_review_picks(self) -> Dict[str, Dict[str, Any]]:
+        picks_map: Dict[str, Dict[str, Any]] = {}
+        if not self.review_picks_file.is_file():
+            return picks_map
+        try:
+            raw = json.loads(self.review_picks_file.read_text(encoding="utf-8"))
+            items = raw if isinstance(raw, list) else (raw.get("picks") if isinstance(raw, dict) else [])
+            if isinstance(items, list):
+                for entry in items:
+                    clean = sanitize_review_pick(entry)
+                    if clean:
+                        picks_map[f"{clean['founder']}::{clean['item']}"] = clean
+                        if len(picks_map) >= MAX_REVIEW_PICKS:
+                            break
+        except (OSError, json.JSONDecodeError):
+            pass
+        return picks_map
+
+    def _save_review_picks(self) -> None:
+        try:
+            self.review_picks_file.parent.mkdir(parents=True, exist_ok=True)
+            payload = {
+                "schema_version": 2,
+                "picks": list(self._review_picks.values())[:MAX_REVIEW_PICKS],
+            }
+            tmp_file = self.review_picks_file.with_suffix(".tmp")
+            tmp_file.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+            tmp_file.replace(self.review_picks_file)
+        except OSError:
+            pass
+
+    def list_review_picks(self, founder: str = "", item: str = "") -> List[Dict[str, Any]]:
+        f_clean = founder.strip().lower()
+        i_clean = item.strip()
+        with self._lock:
+            out = [
+                dict(rec)
+                for rec in self._review_picks.values()
+                if (not f_clean or rec.get("founder") == f_clean)
+                and (not i_clean or rec.get("item") == i_clean)
+            ]
+        out.sort(key=lambda r: str(r.get("ts", "")), reverse=True)
+        return out
+
+    def upsert_review_picks(
+        self, records: List[Any], *, dry_run: bool = False
+    ) -> Tuple[List[Dict[str, Any]], int]:
+        saved: List[Dict[str, Any]] = []
+        with self._lock:
+            for raw_rec in records:
+                clean = sanitize_review_pick(raw_rec)
+                if not clean:
+                    continue
+                key = f"{clean['founder']}::{clean['item']}"
+                prev = self._review_picks.get(key)
+                prev_ts = _parse_iso_ts(prev.get("ts")) if prev else 0.0
+                next_ts = _parse_iso_ts(clean.get("ts"))
+                chosen = clean if (not prev or next_ts >= prev_ts) else dict(prev)
+                if not dry_run:
+                    self._review_picks[key] = chosen
+                saved.append(chosen)
+            if not dry_run and saved:
+                self._save_review_picks()
+            total = len(self._review_picks)
+        return saved, total
 
     def _load_logs(self) -> List[Dict[str, Any]]:
         if not self.log_file.is_file():
@@ -523,13 +660,31 @@ def make_handler(state: BridgeState, bind_host: str, bind_port: int):
             self.wfile.write(data)
 
         def do_GET(self) -> None:  # noqa: N802
-            path_only = urllib.parse.urlsplit(self.path).path
+            parsed = urllib.parse.urlsplit(self.path)
+            path_only = parsed.path
             if path_only == "/api/live-status":
                 try:
                     snap = state.build_live_status(bind_host, bind_port)
                     self._send_json(200, snap)
                 except Exception as exc:  # pragma: no cover
                     self._send_error_json(500, f"Status build error: {exc}")
+                return
+
+            if path_only == "/api/review-picks":
+                qs = urllib.parse.parse_qs(parsed.query)
+                founder = (qs.get("founder") or [""])[0]
+                item = (qs.get("item") or [""])[0]
+                picks = state.list_review_picks(founder=founder, item=item)
+                self._send_json(
+                    200,
+                    {
+                        "ok": True,
+                        "schema_version": 2,
+                        "mode": "local-bridge",
+                        "total": len(picks),
+                        "picks": picks,
+                    },
+                )
                 return
 
             if path_only == "/api/health":
@@ -546,7 +701,7 @@ def make_handler(state: BridgeState, bind_host: str, bind_port: int):
 
         def do_POST(self) -> None:  # noqa: N802
             path_only = urllib.parse.urlsplit(self.path).path
-            if path_only != "/api/dispatch":
+            if path_only not in ("/api/dispatch", "/api/review-picks"):
                 self._send_error_json(404, "Unknown API endpoint")
                 return
 
@@ -570,6 +725,49 @@ def make_handler(state: BridgeState, bind_host: str, bind_port: int):
 
             if not isinstance(payload, dict):
                 self._send_error_json(400, "JSON object expected")
+                return
+
+            if path_only == "/api/review-picks":
+                dry_run = bool(payload.get("dry_run", False))
+                write_inbox = bool(payload.get("write_inbox", False))
+                candidates = payload.get("picks")
+                if not isinstance(candidates, list):
+                    candidates = payload.get("items") if isinstance(payload.get("items"), list) else [payload]
+                saved, total = state.upsert_review_picks(candidates, dry_run=dry_run)
+                if not saved:
+                    self._send_error_json(400, "Valid founder and item are required")
+                    return
+                inbox_archived = False
+                inbox_id = ""
+                if write_inbox and not dry_run:
+                    lines = [
+                        f"{r['founder']} | {r['item']} | m={r.get('m','-')} vfx={r.get('vfx','-')} s={r.get('s','-')} sfx={r.get('sfx_pick','-')}"
+                        for r in saved[:10]
+                    ]
+                    sender = str(payload.get("sender", "시사·선정실")).strip() or "시사·선정실"
+                    ok_inb, res_inb = append_to_idea_inbox(
+                        state.inbox_doc_path,
+                        prompt="시사·선정실 평가 동기화:\n" + "\n".join(lines),
+                        sender=sender,
+                        target_desks=["9", "17"],
+                        action_note=f"3축 평가 {len(saved)}건 로컬 저장",
+                    )
+                    if ok_inb:
+                        inbox_archived = True
+                        inbox_id = res_inb
+                self._send_json(
+                    200,
+                    {
+                        "ok": True,
+                        "schema_version": 2,
+                        "dry_run": dry_run,
+                        "saved_count": len(saved),
+                        "total": total,
+                        "inbox_archived": inbox_archived,
+                        "inbox_id": inbox_id,
+                        "picks": saved,
+                    },
+                )
                 return
 
             prompt = str(payload.get("prompt", "")).strip()
@@ -712,7 +910,8 @@ def run_self_test(repo_root: Path) -> int:
 
     with tempfile.TemporaryDirectory(prefix="emped_bridge_test_") as tmp_dir:
         tmp_log = Path(tmp_dir) / "bridge_logs.json"
-        state = BridgeState(repo_root=repo_root, log_file=tmp_log)
+        tmp_picks = Path(tmp_dir) / "review_picks.json"
+        state = BridgeState(repo_root=repo_root, log_file=tmp_log, review_picks_file=tmp_picks)
         handler_cls = make_handler(state, safe_host, 0)
         httpd = LoopbackHTTPServer((safe_host, 0), handler_cls)
         actual_port = httpd.server_address[1]
@@ -814,6 +1013,33 @@ def run_self_test(repo_root: Path) -> int:
             except urllib.error.HTTPError as err:
                 assert err.code in (403, 404)
                 print(f"[PASS] 6B. Path traversal blocked (HTTP {err.code})")
+
+            # 7) GET/POST /api/review-picks 검증
+            pick_req = urllib.request.Request(
+                f"{base_url}/api/review-picks",
+                data=json.dumps(
+                    {
+                        "founder": "junghyuk",
+                        "item": "mtx_agile_sword_zxc",
+                        "m": "ok",
+                        "vfx": "polish",
+                        "s": "replace",
+                        "sfx_pick": "mat_blade_heavy_02",
+                        "note": "검기 리본 두께 10% 축소",
+                    },
+                    ensure_ascii=False,
+                ).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(pick_req, timeout=3.0) as resp:
+                pk_post = json.loads(resp.read().decode("utf-8"))
+                assert resp.status == 200 and pk_post.get("ok") is True and pk_post.get("saved_count") == 1
+            with urllib.request.urlopen(f"{base_url}/api/review-picks?founder=junghyuk", timeout=3.0) as resp:
+                pk_get = json.loads(resp.read().decode("utf-8"))
+                assert resp.status == 200 and pk_get.get("total") == 1
+                assert pk_get["picks"][0]["sfx_pick"] == "mat_blade_heavy_02"
+            print(f"[PASS] 7. GET/POST /api/review-picks OK (total={pk_get['total']})")
         finally:
             httpd.shutdown()
             httpd.server_close()

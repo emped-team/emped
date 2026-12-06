@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ko" dir="ltr"><head><title>Ch.06 워크플로우 vs 병렬 자율 에이전트 — '+90.2% 많이 써라' vs '-70% 쓰지 마라' 2026 최종 판결 · BioForge Intelligence</title><meta charset="utf-8"/><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&amp;family=Inter:ital,wght@0,400;0,600;1,400;1,600&amp;family=JetBrains Mono:wght@400;600&amp;display=swap"/><link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin="anonymous"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="og:site_name" content="BioForge Intelligence"/><meta property="og:title" content="Ch.06 워크플로우 vs 병렬 자율 에이전트 — '+90.2% 많이 써라' vs '-70% 쓰지 마라' 2026 최종 판결 · BioForge Intelligence"/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Ch.06 워크플로우 vs 병렬 자율 에이전트 — '+90.2% 많이 써라' vs '-70% 쓰지 마라' 2026 최종 판결 · BioForge Intelligence"/><meta name="twitter:description" content="Ch.06 워크플로우 vs 병렬 자율 에이전트 — ‘+90.2% 많이 써라’ vs ‘-70% 쓰지 마라’ 2026 최종 판결 교과서 지도: 이전 장 Ch.05 메모리 · LLM Wiki → 현재 장 Ch.06 → 다음 장 Ch.07 멀티에이전트 스케일링 &amp; 모듈화 · Ch.00 총론 1."/><meta property="og:description" content="Ch.06 워크플로우 vs 병렬 자율 에이전트 — ‘+90.2% 많이 써라’ vs ‘-70% 쓰지 마라’ 2026 최종 판결 교과서 지도: 이전 장 Ch.05 메모리 · LLM Wiki → 현재 장 Ch.06 → 다음 장 Ch.07 멀티에이전트 스케일링 &amp; 모듈화 · Ch.00 총론 1."/><meta property="og:image:alt" content="Ch.06 워크플로우 vs 병렬 자율 에이전트 — ‘+90.2% 많이 써라’ vs ‘-70% 쓰지 마라’ 2026 최종 판결 교과서 지도: 이전 장 Ch.05 메모리 · LLM Wiki → 현재 장 Ch.06 → 다음 장 Ch.07 멀티에이전트 스케일링 &amp; 모듈화 · Ch.00 총론 1."/><meta property="og:image" content="https://bioforge-intelligence.local/static/og-image.png"/><meta property="og:image:url" content="https://bioforge-intelligence.local/static/og-image.png"/><meta name="twitter:image" content="https://bioforge-intelligence.local/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="bioforge-intelligence.local"/><meta property="og:url" content="https://bioforge-intelligence.local/reviews/ch6_workflows_vs_autonomous_agents"/><meta property="twitter:url" content="https://bioforge-intelligence.local/reviews/ch6_workflows_vs_autonomous_agents"/><link rel="icon" href="../static/icon.png"/><link rel="stylesheet" as="style" crossorigin="anonymous" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"/><meta name="description" content="Ch.06 워크플로우 vs 병렬 자율 에이전트 — ‘+90.2% 많이 써라’ vs ‘-70% 쓰지 마라’ 2026 최종 판결 교과서 지도: 이전 장 Ch.05 메모리 · LLM Wiki → 현재 장 Ch.06 → 다음 장 Ch.07 멀티에이전트 스케일링 &amp; 모듈화 · Ch.00 총론 1."/><meta name="generator" content="Quartz"/><link href="../index.css" rel="stylesheet" type="text/css" data-persist="true"/><style>.expand-button {
+  position: absolute;
+  display: flex;
+  float: right;
+  padding: 0.4rem;
+  margin: 0.3rem;
+  right: 0;
+  color: var(--gray);
+  border-color: var(--dark);
+  background-color: var(--light);
+  border: 1px solid;
+  border-radius: 5px;
+  opacity: 0;
+  transition: 0.2s;
+}
+.expand-button > svg {
+  fill: var(--light);
+  filter: contrast(0.3);
+}
+.expand-button:hover {
+  cursor: pointer;
+  border-color: var(--secondary);
+}
+.expand-button:focus {
+  outline: 0;
+}
+
+pre:hover > .expand-button {
+  opacity: 1;
+  transition: 0.2s;
+}
+
+#mermaid-container {
+  position: fixed;
+  contain: layout;
+  z-index: 999;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: none;
+  backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.5);
+}
+#mermaid-container.active {
+  display: inline-block;
+}
+#mermaid-container > #mermaid-space {
+  border: 1px solid var(--lightgray);
+  background-color: var(--light);
+  border-radius: 5px;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  height: 80vh;
+  width: 80vw;
+  overflow: hidden;
+}
+#mermaid-container > #mermaid-space > .mermaid-content {
+  position: relative;
+  transform-origin: 0 0;
+  transition: transform 0.1s ease;
+  overflow: visible;
+  min-height: 200px;
+  min-width: 200px;
+}
+#mermaid-container > #mermaid-space > .mermaid-content pre {
+  margin: 0;
+  border: none;
+}
+#mermaid-container > #mermaid-space > .mermaid-content svg {
+  max-width: none;
+  height: auto;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  background: var(--light);
+  border: 1px solid var(--lightgray);
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  z-index: 2;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--lightgray);
+  background: var(--light);
+  color: var(--dark);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  font-family: var(--bodyFont);
+  transition: all 0.2s ease;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:hover {
+  background: var(--lightgray);
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:active {
+  transform: translateY(1px);
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:nth-child(2) {
+  width: auto;
+  padding: 0 12px;
+  font-size: 14px;
+}
+/*# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VSb290IjoiQzpcXGRldlxcYmlvZm9yZ2Vfd2lraVxccXVhcnR6XFxxdWFydHpcXGNvbXBvbmVudHNcXHN0eWxlcyIsInNvdXJjZXMiOlsibWVybWFpZC5pbmxpbmUuc2NzcyJdLCJuYW1lcyI6W10sIm1hcHBpbmdzIjoiQUFBQTtFQUNFO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7RUFDQTs7QUFHRjtFQUNFO0VBQ0E7O0FBR0Y7RUFDRTs7O0FBS0Y7RUFDRTtFQUNBOzs7QUFJSjtFQUNFO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7O0FBRUE7RUFDRTs7QUFHRjtFQUNFO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7RUFDQTs7QUFHRjtFQUNFO0VBQ0E7O0FBSUo7RUFDRTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTs7QUFFQTtFQUNFOztBQUdGO0VBQ0U7O0FBSUY7RUFDRTtFQUNBO0VBQ0EiLCJzb3VyY2VzQ29udGVudCI6WyIuZXhwYW5kLWJ1dHRvbiB7XG4gIHBvc2l0aW9uOiBhYnNvbHV0ZTtcbiAgZGlzcGxheTogZmxleDtcbiAgZmxvYXQ6IHJpZ2h0O1xuICBwYWRkaW5nOiAwLjRyZW07XG4gIG1hcmdpbjogMC4zcmVtO1xuICByaWdodDogMDsgLy8gTk9URTogcmlnaHQgd2lsbCBiZSBzZXQgaW4gbWVybWFpZC5pbmxpbmUudHNcbiAgY29sb3I6IHZhcigtLWdyYXkpO1xuICBib3JkZXItY29sb3I6IHZhcigtLWRhcmspO1xuICBiYWNrZ3JvdW5kLWNvbG9yOiB2YXIoLS1saWdodCk7XG4gIGJvcmRlcjogMXB4IHNvbGlkO1xuICBib3JkZXItcmFkaXVzOiA1cHg7XG4gIG9wYWNpdHk6IDA7XG4gIHRyYW5zaXRpb246IDAuMnM7XG5cbiAgJiA+IHN2ZyB7XG4gICAgZmlsbDogdmFyKC0tbGlnaHQpO1xuICAgIGZpbHRlcjogY29udHJhc3QoMC4zKTtcbiAgfVxuXG4gICY6aG92ZXIge1xuICAgIGN1cnNvcjogcG9pbnRlcjtcbiAgICBib3JkZXItY29sb3I6IHZhcigtLXNlY29uZGFyeSk7XG4gIH1cblxuICAmOmZvY3VzIHtcbiAgICBvdXRsaW5lOiAwO1xuICB9XG59XG5cbnByZSB7XG4gICY6aG92ZXIgPiAuZXhwYW5kLWJ1dHRvbiB7XG4gICAgb3BhY2l0eTogMTtcbiAgICB0cmFuc2l0aW9uOiAwLjJzO1xuICB9XG59XG5cbiNtZXJtYWlkLWNvbnRhaW5lciB7XG4gIHBvc2l0aW9uOiBmaXhlZDtcbiAgY29udGFpbjogbGF5b3V0O1xuICB6LWluZGV4OiA5OTk7XG4gIGxlZnQ6IDA7XG4gIHRvcDogMDtcbiAgd2lkdGg6IDEwMHZ3O1xuICBoZWlnaHQ6IDEwMHZoO1xuICBvdmVyZmxvdzogaGlkZGVuO1xuICBkaXNwbGF5OiBub25lO1xuICBiYWNrZHJvcC1maWx0ZXI6IGJsdXIoNHB4KTtcbiAgYmFja2dyb3VuZDogcmdiYSgwLCAwLCAwLCAwLjUpO1xuXG4gICYuYWN0aXZlIHtcbiAgICBkaXNwbGF5OiBpbmxpbmUtYmxvY2s7XG4gIH1cblxuICAmID4gI21lcm1haWQtc3BhY2Uge1xuICAgIGJvcmRlcjogMXB4IHNvbGlkIHZhcigtLWxpZ2h0Z3JheSk7XG4gICAgYmFja2dyb3VuZC1jb2xvcjogdmFyKC0tbGlnaHQpO1xuICAgIGJvcmRlci1yYWRpdXM6IDVweDtcbiAgICBwb3NpdGlvbjogZml4ZWQ7XG4gICAgdG9wOiA1MCU7XG4gICAgbGVmdDogNTAlO1xuICAgIHRyYW5zZm9ybTogdHJhbnNsYXRlKC01MCUsIC01MCUpO1xuICAgIGhlaWdodDogODB2aDtcbiAgICB3aWR0aDogODB2dztcbiAgICBvdmVyZmxvdzogaGlkZGVuO1xuXG4gICAgJiA+IC5tZXJtYWlkLWNvbnRlbnQge1xuICAgICAgcG9zaXRpb246IHJlbGF0aXZlO1xuICAgICAgdHJhbnNmb3JtLW9yaWdpbjogMCAwO1xuICAgICAgdHJhbnNpdGlvbjogdHJhbnNmb3JtIDAuMXMgZWFzZTtcbiAgICAgIG92ZXJmbG93OiB2aXNpYmxlO1xuICAgICAgbWluLWhlaWdodDogMjAwcHg7XG4gICAgICBtaW4td2lkdGg6IDIwMHB4O1xuXG4gICAgICBwcmUge1xuICAgICAgICBtYXJnaW46IDA7XG4gICAgICAgIGJvcmRlcjogbm9uZTtcbiAgICAgIH1cblxuICAgICAgc3ZnIHtcbiAgICAgICAgbWF4LXdpZHRoOiBub25lO1xuICAgICAgICBoZWlnaHQ6IGF1dG87XG4gICAgICB9XG4gICAgfVxuXG4gICAgJiA+IC5tZXJtYWlkLWNvbnRyb2xzIHtcbiAgICAgIHBvc2l0aW9uOiBhYnNvbHV0ZTtcbiAgICAgIGJvdHRvbTogMjBweDtcbiAgICAgIHJpZ2h0OiAyMHB4O1xuICAgICAgZGlzcGxheTogZmxleDtcbiAgICAgIGdhcDogOHB4O1xuICAgICAgcGFkZGluZzogOHB4O1xuICAgICAgYmFja2dyb3VuZDogdmFyKC0tbGlnaHQpO1xuICAgICAgYm9yZGVyOiAxcHggc29saWQgdmFyKC0tbGlnaHRncmF5KTtcbiAgICAgIGJvcmRlci1yYWRpdXM6IDZweDtcbiAgICAgIGJveC1zaGFkb3c6IDAgMnB4IDRweCByZ2JhKDAsIDAsIDAsIDAuMSk7XG4gICAgICB6LWluZGV4OiAyO1xuXG4gICAgICAubWVybWFpZC1jb250cm9sLWJ1dHRvbiB7XG4gICAgICAgIGRpc3BsYXk6IGZsZXg7XG4gICAgICAgIGFsaWduLWl0ZW1zOiBjZW50ZXI7XG4gICAgICAgIGp1c3RpZnktY29udGVudDogY2VudGVyO1xuICAgICAgICB3aWR0aDogMzJweDtcbiAgICAgICAgaGVpZ2h0OiAzMnB4O1xuICAgICAgICBwYWRkaW5nOiAwO1xuICAgICAgICBib3JkZXI6IDFweCBzb2xpZCB2YXIoLS1saWdodGdyYXkpO1xuICAgICAgICBiYWNrZ3JvdW5kOiB2YXIoLS1saWdodCk7XG4gICAgICAgIGNvbG9yOiB2YXIoLS1kYXJrKTtcbiAgICAgICAgYm9yZGVyLXJhZGl1czogNHB4O1xuICAgICAgICBjdXJzb3I6IHBvaW50ZXI7XG4gICAgICAgIGZvbnQtc2l6ZTogMTZweDtcbiAgICAgICAgZm9udC1mYW1pbHk6IHZhcigtLWJvZHlGb250KTtcbiAgICAgICAgdHJhbnNpdGlvbjogYWxsIDAuMnMgZWFzZTtcblxuICAgICAgICAmOmhvdmVyIHtcbiAgICAgICAgICBiYWNrZ3JvdW5kOiB2YXIoLS1saWdodGdyYXkpO1xuICAgICAgICB9XG5cbiAgICAgICAgJjphY3RpdmUge1xuICAgICAgICAgIHRyYW5zZm9ybTogdHJhbnNsYXRlWSgxcHgpO1xuICAgICAgICB9XG5cbiAgICAgICAgLy8gU3R5bGUgdGhlIHJlc2V0IGJ1dHRvbiBkaWZmZXJlbnRseVxuICAgICAgICAmOm50aC1jaGlsZCgyKSB7XG4gICAgICAgICAgd2lkdGg6IGF1dG87XG4gICAgICAgICAgcGFkZGluZzogMCAxMnB4O1xuICAgICAgICAgIGZvbnQtc2l6ZTogMTRweDtcbiAgICAgICAgfVxuICAgICAgfVxuICAgIH1cbiAgfVxufVxuIl19 */</style><link href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../prescript.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../static/contentIndex.json").then(data => data.json())</script></head><body data-slug="reviews/ch6_workflows_vs_autonomous_agents"><div id="quartz-root" class="page"><div id="quartz-body"><div class="left sidebar"><div class="page-title-wrap"><h2 class="page-title"><a href="..">BioForge Intelligence</a></h2><p class="page-subtitle">BioForge 산하 독립 지식·AI 연구소</p><p class="page-founders">공동창업자 임정혁 · 우정원</p></div><div class="spacer mobile-only"></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 1rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search"><button class="search-button"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>검색</p></button><div class="search-container"><div class="search-space"><input autocomplete="off" class="search-bar" name="search" type="text" aria-label="검색어를 입력하세요" placeholder="검색어를 입력하세요"/><div class="search-layout" data-preview="true"></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="다크 모드"><title>다크 모드</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="라이트 모드"><title>라이트 모드</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="리더 모드"><title>리더 모드</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="collapse" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sortFn&quot;:&quot;(a,b)=>{let folderOrder={algorithms:1,reviews:2,bioforge_rfc:3,concepts:4,papers:5};if(a.isFolder&amp;&amp;b.isFolder){let oa=folderOrder[a.slugSegment]??99,ob=folderOrder[b.slugSegment]??99;return oa!==ob?oa-ob:a.displayName.localeCompare(b.displayName,\&quot;ko\&quot;,{numeric:!0,sensitivity:\&quot;base\&quot;})}return!a.isFolder&amp;&amp;!b.isFolder?a.displayName.localeCompare(b.displayName,\&quot;ko\&quot;,{numeric:!0,sensitivity:\&quot;base\&quot;}):a.isFolder?-1:1}&quot;,&quot;filterFn&quot;:&quot;node=>node.slugSegment!==\&quot;tags\&quot;&amp;&amp;node.slugSegment!==\&quot;assets\&quot;&quot;,&quot;mapFn&quot;:&quot;node=>{if(node.isFolder){let folderNames={algorithms:\&quot;\\u{1F9EE} Track 2 \\xB7 \\uC2E4\\uC804 CS\\xB7\\uC54C\\uACE0\\uB9AC\\uC998\&quot;,reviews:\&quot;\\u{1F4D8} Track 1 \\xB7 AI \\uC5D0\\uC774\\uC804\\uD2B8 \\uAD50\\uACFC\\uC11C\&quot;,bioforge_rfc:\&quot;\\u{1F6E0}\\uFE0F Track 3 \\xB7 AI \\uC2A4\\uD0AC R&amp;D (RFC)\&quot;,concepts:\&quot;\\u{1F9ED} \\uD575\\uC2EC \\uAC1C\\uB150 &amp; \\uB9AC\\uC11C\\uCE58 \\uD5C8\\uBE0C\&quot;,papers:\&quot;\\u{1F4C4} 1\\uCC28 \\uB17C\\uBB38 \\uC544\\uCE74\\uC774\\uBE0C (23\\uD3B8)\&quot;};folderNames[node.slugSegment]&amp;&amp;(node.displayName=folderNames[node.slugSegment])}}&quot;}"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-52"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>볼트 탐색기 (Explorer)</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-52" class="explorer-content" aria-expanded="false" role="group"><ul class="explorer-ul overflow" id="list-0"><li class="overflow-end"></li></ul></div><template id="template-file"><li><a href="#"></a></li></template><template id="template-folder"><li><div class="folder-container"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="folder-icon"><polyline points="6 9 12 15 18 9"></polyline></svg><div><button class="folder-button"><span class="folder-title"></span></button></div></div><div class="folder-outer"><ul class="content"></ul></div></li></template></div></div><div class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs"><div class="breadcrumb-element"><a href="../">BioForge Intelligence</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../reviews/">reviews</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>Ch.06 워크플로우 vs 병렬 자율 에이전트 — '+90.2% 많이 써라' vs ' 70% 쓰지 마라' 2026 최종 판결</a></div></nav><h1 class="article-title">Ch.06 워크플로우 vs 병렬 자율 에이전트 — '+90.2% 많이 써라' vs '-70% 쓰지 마라' 2026 최종 판결</h1><p show-comma="true" class="content-meta"><time datetime="2026-12-05T15:00:00.000Z">2026년 12월 06일</time><span>15 min read</span></p></div></div><article class="popover-hint"><h1 id="ch06-워크플로우-vs-병렬-자율-에이전트--902-많이-써라-vs--70-쓰지-마라-2026-최종-판결">Ch.06 워크플로우 vs 병렬 자율 에이전트 — ‘+90.2% 많이 써라’ vs ‘-70% 쓰지 마라’ 2026 최종 판결<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#ch06-워크플로우-vs-병렬-자율-에이전트--902-많이-써라-vs--70-쓰지-마라-2026-최종-판결" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1>
+<blockquote>
+<p><strong>교과서 지도:</strong> 이전 장 <a href="../reviews/ch5_memory_persistence_and_llm_wiki" class="internal alias" data-slug="reviews/ch5_memory_persistence_and_llm_wiki">Ch.05 메모리 · LLM Wiki</a> → <strong>현재 장 Ch.06</strong> → 다음 장 <a href="../reviews/ch7_multi_agent_topology_and_modularity" class="internal alias" data-slug="reviews/ch7_multi_agent_topology_and_modularity">Ch.07 멀티에이전트 스케일링 &amp; 모듈화</a> · <a href="../reviews/ch0_ai_agent_empirical_review" class="internal alias" data-slug="reviews/ch0_ai_agent_empirical_review">Ch.00 총론</a></p>
+</blockquote>
+<h2 id="1-핵심-요약--용어어원-사전">1. 핵심 요약 &amp; 용어·어원 사전<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#1-핵심-요약--용어어원-사전" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<blockquote class="callout abstract" data-callout="abstract">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>💬 30초 한 줄 요약 </p></div>
+                  
+                </div>
+<div class="callout-content">
+<p>왜 어떤 곳은 “AI를 여러 명 띄우면 +90% 좋아진다”고 하고, 어떤 논문은 “-70% 망한다”고 할까요? 답은 아주 단순해요! <strong>작은 냄비 하나에 숟가락 5개를 동시에 쑤셔 넣으면(같은 파일 수정) 다 엎어지고, 서로 안 겹치는 섬 3곳에 정찰병을 따로 보내 중앙 저울로 검사하면 성능이 +80~90% 뛰어요!</strong></p>
+</div>
+</blockquote>
+<blockquote class="callout note" data-callout="note">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>핵심 대비 (실패 패턴 vs 해결 원칙) </p></div>
+                  
+                </div>
+<div class="callout-content">
+<ul>
+<li><strong>❌ 실패 패턴 (냄비 1개에 5명 충돌 · 순차/공유 파일 멀티):</strong> 같은 코드 파일을 여러 AI가 동시에 건드리면 서로 덮어쓰고 국물이 넘쳐 혼자보다 -70% 망해요.</li>
+<li><strong>✅ 해결 원칙 (독립 섬 3곳 병렬 + 중앙 저울 검사):</strong> 서로 안 겹치는 3곳에 따로 보내고 중앙 지휘관이 저울(검증기)로 합치면 성능이 +80~90% 뛰어요!</li>
+</ul>
+</div>
+</blockquote>
+<h3 id="핵심-약어--어원-사전-abbreviation--왜-이렇게-부를까">핵심 약어 · 어원 사전 (<code>Abbreviation</code> &amp; “왜 이렇게 부를까?“)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#핵심-약어--어원-사전-abbreviation--왜-이렇게-부를까" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th style="text-align:left;">용어 (약어)</th><th style="text-align:left;">영어 원문 (Full Name)</th><th style="text-align:left;">💡 왜 이렇게 부를까? (어원 · 직역)</th><th style="text-align:left;">실전 핵심 뜻 &amp; 주의점</th></tr></thead><tbody><tr><td style="text-align:left;">👤 <strong>SAS vs MAS (단일 vs 멀티)</strong></td><td style="text-align:left;">Single-Agent System vs Multi-Agent System</td><td style="text-align:left;">논문 그래프에서 혼자 일하는 <strong>1인 체제</strong>(Single-Agent)와 여러 AI가 나눠 뛰는 <strong>팀 체제</strong>(Multi-Agent)의 성적을 짧게 대조하려고 <code>SAS / MAS</code>로 줄여 써요!</td><td style="text-align:left;">순서가 이어진 작업에선 1명 집중(SAS)이, 서로 안 겹치는 탐색에선 중앙 통제 팀(MAS)이 이겨요.</td></tr><tr><td style="text-align:left;">🧬 <strong>MAST (멀티 실패 분류학)</strong></td><td style="text-align:left;">Multi-Agent System Failure Taxonomy</td><td style="text-align:left;">동식물을 과·속·종으로 나누는 <strong>분류학</strong>(Taxonomy)처럼, UC 버클리 연구진이 멀티에이전트 사고 1,642건을 해부해 <strong>14가지 고장 족보</strong>로 정리했기 때문이에요!</td><td style="text-align:left;">모델을 업그레이드해도 설계 결함(44.2%) 때문에 41~87%가 무너짐을 증명했어요.</td></tr><tr><td style="text-align:left;">🗺️ <strong>Topology (토폴로지 · 연결망 지도 모양)</strong></td><td style="text-align:left;">Greek Topo(지형·위치) + logy(학문) · 연결망 지도</td><td style="text-align:left;">그리스어 <strong>지형(Topo) + 학문</strong>(logy)에서 온 말로, <strong>지하철 노선도처럼 AI들이 어떤 모양으로 연결되어 대화하는지 그 연결망 지도 모양</strong>을 뜻해요!</td><td style="text-align:left;">자유 수다 연결망은 오류가 17.2배로 불어나지만, 중앙 검사 관문 구조는 4.4배로 억제해요.</td></tr><tr><td style="text-align:left;">⚡ <strong>Agentless vs Live-SWE-agent</strong></td><td style="text-align:left;">Agent-less(자율 루프 없음) · Live Software Engineering Agent</td><td style="text-align:left;"><strong>Agent-less</strong>는 자율 루프를 빼고(less) 정해진 3단계만 도는 방식이고, <strong>Live-SWE-agent</strong>는 실행 도중(<strong>Live</strong>) 스스로 필요한 도구를 즉석 제작해 진화하는 코딩(<strong>SWE</strong>) 에이전트예요!</td><td style="text-align:left;">2025 말 <code>Live-SWE-agent</code>가 77.4점(문제당 약 650원, $0.48)으로 복잡 코딩 왕좌를 차지했어요. <strong>🚨 주의: Agentless는 요금 0원 자동 프로그램(L0)이 아니라, 정해진 3단계대로 AI를 호출하는 고정 워크플로우(L1, 문제당 $0.70)예요!</strong></td></tr><tr><td style="text-align:left;">⚖️ <strong>Critic (적대적 독립 비평가)</strong></td><td style="text-align:left;">Adversarial Critic (반론 전담 검사관)</td><td style="text-align:left;">영화 평론가(<strong>Critic</strong>)처럼 작업자가 만든 결과물을 칭찬하지 않고 일부러 <strong>결함과 반론만 깐깐하게 찾아내는 독립 검사관</strong> 역할이기 때문이에요!</td><td style="text-align:left;">우리 스튜디오에서 작업자와 따로 떼어 둔 독립 품질 감사관이 바로 이 <code>Critic</code> 구조예요. <strong>🚨 주의: 작업자가 스스로 “잘했어요” 채점(자가 인증)하면 틀린 답을 못 잡아요 — 반드시 독립 검사관이 필요해요!</strong></td></tr></tbody></table></div>
+<pre><button class="expand-button" aria-label="Expand mermaid diagram" data-view-component="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M3.72 3.72a.75.75 0 011.06 1.06L2.56 7h10.88l-2.22-2.22a.75.75 0 011.06-1.06l3.5 3.5a.75.75 0 010 1.06l-3.5 3.5a.75.75 0 11-1.06-1.06l2.22-2.22H2.56l2.22 2.22a.75.75 0 11-1.06 1.06l-3.5-3.5a.75.75 0 010-1.06l3.5-3.5z"></path></svg></button><code class="mermaid" data-clipboard="&quot;flowchart TD\r\n    TASK[\&quot;작업 착수 판단 (2×2 지도)\&quot;] --> Q{\&quot;서로 안 겹치는 독립 섬 분할 가능?\&quot;}\r\n    Q -->|\&quot;No (같은 파일 · 순차 의존)\&quot;| SAS[\&quot;🎯 단일 에이전트(SAS) + 자동 검사&lt;br/>복잡 코딩·디버깅 완승\&quot;]\r\n    Q -->|\&quot;Yes (독립 분할 가능)\&quot;| Q2{\&quot;중앙 검증 관문(Critic/Test) 보유?\&quot;}\r\n    Q2 -->|\&quot;Yes\&quot;| CEN[\&quot;🚀 중앙 검증 병렬 팀 (+80~90%)&lt;br/>오류 4.4× 억제\&quot;]\r\n    Q2 -->|\&quot;No\&quot;| BAD[\&quot;🚨 무검증 자유 병렬 금지&lt;br/>오류 증폭 17.2× 폭발\&quot;]&quot;">flowchart TD
+    TASK[&quot;작업 착수 판단 (2×2 지도)&quot;] --> Q{&quot;서로 안 겹치는 독립 섬 분할 가능?&quot;}
+    Q -->|&quot;No (같은 파일 · 순차 의존)&quot;| SAS[&quot;🎯 단일 에이전트(SAS) + 자동 검사&lt;br/>복잡 코딩·디버깅 완승&quot;]
+    Q -->|&quot;Yes (독립 분할 가능)&quot;| Q2{&quot;중앙 검증 관문(Critic/Test) 보유?&quot;}
+    Q2 -->|&quot;Yes&quot;| CEN[&quot;🚀 중앙 검증 병렬 팀 (+80~90%)&lt;br/>오류 4.4× 억제&quot;]
+    Q2 -->|&quot;No&quot;| BAD[&quot;🚨 무검증 자유 병렬 금지&lt;br/>오류 증폭 17.2× 폭발&quot;]
+</code><div id="mermaid-container" role="dialog"><div id="mermaid-space"><div class="mermaid-content"></div></div></div></pre>
+<p><em>도식 6-1. 두 진영의 주장은 싸우는 게 아니라 ‘작업 독립성 × 중앙 검사 유무’ 2×2 칸의 서로 다른 위치입니다!</em></p>
+<h2 id="2-아키텍처-도해--실전-판단-기준">2. 아키텍처 도해 &amp; 실전 판단 기준<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#2-아키텍처-도해--실전-판단-기준" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<pre><button class="expand-button" aria-label="Expand mermaid diagram" data-view-component="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M3.72 3.72a.75.75 0 011.06 1.06L2.56 7h10.88l-2.22-2.22a.75.75 0 011.06-1.06l3.5 3.5a.75.75 0 010 1.06l-3.5 3.5a.75.75 0 11-1.06-1.06l2.22-2.22H2.56l2.22 2.22a.75.75 0 11-1.06 1.06l-3.5-3.5a.75.75 0 010-1.06l3.5-3.5z"></path></svg></button><code class="mermaid" data-clipboard="&quot;flowchart LR\r\n    P[\&quot;병렬 분해 (탐색 +90.2% · 금융 +80.8%)\&quot;] --> ORCH[\&quot;중앙 오케스트레이터&lt;br/>(서브에이전트 = 격리 컨텍스트 압축기)\&quot;]\r\n    S[\&quot;순차 의존 (SWE-bench -2~-15% · PlanCraft -70%)\&quot;] --> SOLO[\&quot;단일 에이전트(SAS) 집중 수행\&quot;]&quot;">flowchart LR
+    P[&quot;병렬 분해 (탐색 +90.2% · 금융 +80.8%)&quot;] --> ORCH[&quot;중앙 오케스트레이터&lt;br/>(서브에이전트 = 격리 컨텍스트 압축기)&quot;]
+    S[&quot;순차 의존 (SWE-bench -2~-15% · PlanCraft -70%)&quot;] --> SOLO[&quot;단일 에이전트(SAS) 집중 수행&quot;]
+</code><div id="mermaid-container" role="dialog"><div id="mermaid-space"><div class="mermaid-content"></div></div></div></pre>
+<p><em>도식 6-2. 서브에이전트는 ‘수다 떠는 동료’가 아니라 ‘격리된 컨텍스트 압축기’로 써야 성공합니다.</em></p>
+<blockquote class="callout failure" data-callout="failure">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>❌ 하지 마라 (Anti-Pattern) </p></div>
+                  
+                </div>
+<div class="callout-content">
+<ul>
+<li>동일 파일(<code>fighter_base.gd</code>) 수정이나 순차 디버깅에 멀티에이전트 동시 투입</li>
+<li>단일 최신 모델이 이미 <code>45%+</code> 푸는 코딩에 관성적으로 복잡한 다중 롤플레이 스웜 구축</li>
+<li>에이전트 간 자유 채팅 허용 및 검증 없는 독립 병렬 결과 그대로 머지</li>
+</ul>
+</div>
+</blockquote>
+<blockquote class="callout success" data-callout="success">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>✅ 이렇게 해라 (2026 Best Practice) </p></div>
+                  
+                </div>
+<div class="callout-content">
+<ul>
+<li><strong>서브에이전트 투입 4조건</strong> 체크: ① 독립 분해 ② 컨텍스트 압축 ③ 중앙 검증 ④ <code>15×</code> 가치</li>
+<li>단일 모듈 복잡 코딩은 <strong>강한 단일 에이전트 + 경량 ACI/즉석 도구</strong>(<code>Live-SWE-agent</code>)로 완주</li>
+<li>반복 빌드·QA·린트·발행은 영구히 <strong><code>0토큰</code> 결정론 스크립트(L0)</strong> 유지</li>
+</ul>
+</div>
+</blockquote>
+<blockquote class="callout tip" data-callout="tip">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>🔄 2026 최신 모델 재판정 — Agentless(2024) &amp; 멀티에이전트 대결 최종 요약 </p></div>
+                  
+                </div>
+<div class="callout-content">
+<ul>
+<li><strong>🔴 복잡 코딩 역전</strong> <strong>2024 Agentless(<a href="../papers/2024_xia_agentless" class="internal alias" data-slug="papers/2024_xia_agentless">Agentless 2024</a>) vs 2025.11 Live-SWE-agent(<a href="../papers/2025_xia_live_swe_agent" class="internal alias" data-slug="papers/2025_xia_live_swe_agent">Live-SWE-agent 2025.11</a>):</strong> 2024년 <code>GPT-4o</code>(SWE-bench Lite <code>32.0%</code>)에선 고정 3단계가 당시 에이전트를 이겼지만, 2026년 SWE-bench Verified에서는 자가진화 단일 에이전트가 동일 모델 고정 스캐폴드까지 <code>+3.2%p ~ +4.8%p</code> 앞지른다(<code>Gemini 3 Pro 77.4%</code> · <code>Claude 4.5 75.4%</code>). 단, 정형 파이프라인(<code>L1</code>)은 여전히 저렴하고 유효하다.</li>
+<li><strong>🟢 2026 핵심 법칙</strong> <strong>능력 포화(>45%) &amp; 토폴로지 정합(<a href="../papers/2025_kim_scaling_agent_systems" class="internal alias" data-slug="papers/2025_kim_scaling_agent_systems">Kim et al. 2025.12</a>):</strong> 최신 모델일수록 단일 에이전트 기본 능력이 강해져(Figure 1: <code>Gemini 2.5 Pro -4.6%</code>, <code>Claude 4.5 -7.2%</code>), 순차/단일 저장소 작업에 멀티에이전트를 붙이면 오히려 손해다. 병렬 서브에이전트는 오직 <strong>독립 탐색·배타적 멀티모듈 병렬화</strong>에만 쓴다!</li>
+</ul>
+</div>
+</blockquote>
+<h3 id="herocraft--bioforge-11-적용표">HeroCraft · BioForge 1:1 적용표<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#herocraft--bioforge-11-적용표" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th style="text-align:left;">스튜디오 작업 유형</th><th style="text-align:center;">최적 사다리 단계</th><th style="text-align:left;">실측 정당성</th></tr></thead><tbody><tr><td style="text-align:left;"><strong>린트·HTML 빌드·이벤트 대기</strong></td><td style="text-align:center;"><strong><code>L0</code> (0토큰 스크립트)</strong></td><td style="text-align:left;"><code>lint_wiki.py</code>, <code>build_html.py</code>, <code>wait_for_event.ps1</code> — 비용 <code>0×</code>, 신뢰 <code>100%</code></td></tr><tr><td style="text-align:left;"><strong>정형 문서 요약·일괄 분류·포맷 변환</strong></td><td style="text-align:center;"><strong><code>L1</code> (고정 워크플로우)</strong></td><td style="text-align:left;"><code>Agentless</code> 원리 — 정해진 단계만 AI 호출해 예측 가능·저비용 유지</td></tr><tr><td style="text-align:left;"><strong>단일 모듈 복잡 버그 18건 집중 수정</strong></td><td style="text-align:center;"><strong><code>L2</code> (단일 자율 에이전트)</strong></td><td style="text-align:left;"><code>Live-SWE-agent</code>(<code>77.4%</code>, 동일 모델 고정 대비 <code>+3.2%p</code>) + SWE-bench 단일 우위 일치</td></tr><tr><td style="text-align:left;"><strong>배타 파일 <code>4+1</code> 병렬 트랙 + 4인 감사관</strong></td><td style="text-align:center;"><strong><code>L3</code> (중앙 통제 병렬)</strong></td><td style="text-align:left;"><a href="../bioforge_rfc/rfc_001_studio_4plus1_architecture" class="internal alias" data-slug="bioforge_rfc/rfc_001_studio_4plus1_architecture">RFC-001</a> 배타 소유권 + 중앙 집계 + 독립 <code>Critic</code> (<code>4.4×</code> 억제)</td></tr></tbody></table></div>
+<h4 id="-herocraft--bioforge-실전-복붙-프롬프트-병렬-서브에이전트-투입-4조건-게이트">📋 HeroCraft · BioForge 실전 복붙 프롬프트 (병렬 서브에이전트 투입 4조건 게이트)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#-herocraft--bioforge-실전-복붙-프롬프트-병렬-서브에이전트-투입-4조건-게이트" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h4>
+<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line><span>[실행할 작업 설명 및 수정 대상 파일 목록 붙여넣기]</span></span>
+<span data-line><span>서브에이전트를 여러 개 띄우기 전에 4가지부터 O/X 판정해 줘:</span></span>
+<span data-line><span>1) 각 워커의 수정 파일 경로가 100% 안 겹치는가?</span></span>
+<span data-line><span>2) 각 워커가 자기 창에서 대량 탐색한 뒤 10줄 압축 요약만 중앙에 보고하는가?</span></span>
+<span data-line><span>3) 중앙에서 Hook 스크립트나 독립 감사관으로 결과를 최종 검증할 수 있는가?</span></span>
+<span data-line><span>4) 15배 토큰 비용을 감당할 만큼 독립 탐색 가치가 큰가?</span></span>
+<span data-line><span>※ 4조건 중 하나라도 '아니오(X)'면 멀티에이전트 생성을 즉시 중단하고, L0(스크립트)/L1(고정)/L2(단일 에이전트) 대안을 3줄로 제시해 줘.</span></span></code></pre></figure>
+<h2 id="3-1차-문헌-실측-근거--심화-분석">3. 1차 문헌 실측 근거 &amp; 심화 분석<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#3-1차-문헌-실측-근거--심화-분석" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p><img src=".././assets/annotated/ch6_scaling_ko.png" alt="Kim et al. Google/DeepMind/MIT 2025.12 3대 프론티어 모델 스케일링 법칙 한글 주석 원문 도표"/></p>
+<blockquote>
+<p><strong>원문 실측 해부:</strong> Kim, Liu et al. (Google Research / DeepMind / MIT, 2025.12, <a href="../papers/2025_kim_scaling_agent_systems" class="internal alias" data-slug="papers/2025_kim_scaling_agent_systems">Kim et al. 2025.12</a>), Figure 1. 6개 벤치마크 × 3대 프론티어 모델군 실측에서 <code>GPT-5</code> 최고 MAS(<code>Decentralized</code>) <code>+12.3%</code>, 반면 <code>Gemini 2.5 Pro</code> 최고 MAS <code>-4.6%</code>, <code>Claude Sonnet 4.5</code> <code>-7.2%</code> — 단일 모델 능력 포화(>45%) 구간에서는 무작정 멀티에이전트가 조율 세금으로 역효과를 낸다.</p>
+</blockquote>
+<h3 id="보조-원문-figure--agentless2024-vs-live-swe-agent202511-agentless-2024--live-swe-agent-202511">보조 원문 Figure — Agentless(2024) vs Live-SWE-agent(2025.11) (<a href="../papers/2024_xia_agentless" class="internal alias" data-slug="papers/2024_xia_agentless">Agentless 2024</a> · <a href="../papers/2025_xia_live_swe_agent" class="internal alias" data-slug="papers/2025_xia_live_swe_agent">Live-SWE-agent 2025.11</a>)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#보조-원문-figure--agentless2024-vs-live-swe-agent202511-agentless-2024--live-swe-agent-202511" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p><img src=".././assets/figures/2024_xia_agentless_fig1.png" alt="Agentless Figure 1"/>
+<img src=".././assets/figures/2025_xia_live_swe_agent_fig2.png" alt="Live-SWE-agent Figure 2"/></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th style="text-align:left;">벤치마크 · 작업 유형 (Kim et al. 2025.12 · Anthropic 2025.06)</th><th style="text-align:center;">단일(<code>SAS</code>) 대비 멀티(<code>MAS</code>) 변화</th><th style="text-align:left;">구조 판정</th></tr></thead><tbody><tr><td style="text-align:left;"><strong>Anthropic 병렬 연구 탐색</strong></td><td style="text-align:center;"><strong><code>+90.2%</code></strong></td><td style="text-align:left;">✅ 독립 병렬 압승</td></tr><tr><td style="text-align:left;"><strong>Finance Agent (중앙 검증 병렬)</strong></td><td style="text-align:center;"><strong><code>+80.8%</code></strong></td><td style="text-align:left;">✅ 독립 병렬 압승</td></tr><tr><td style="text-align:left;"><strong>SWE-bench 코딩 (최선 MAS)</strong></td><td style="text-align:center;"><strong><code>-2.1% ~ -15%</code></strong></td><td style="text-align:left;">🟡 단일 포화(<code>>45%</code>) 하락</td></tr><tr><td style="text-align:left;"><strong>BrowseComp 독립 병렬</strong></td><td style="text-align:center;"><strong><code>-35%</code></strong></td><td style="text-align:left;">🚨 조율 손실</td></tr><tr><td style="text-align:left;"><strong>PlanCraft 순차 제약 계획</strong></td><td style="text-align:center;"><strong><code>-70%</code></strong></td><td style="text-align:left;">🚨 순차 멀티 최악 붕괴</td></tr></tbody></table></div>
+<p><em>도식 6-3. 0% 단일(SAS) 기준선 대비 멀티에이전트(MAS) 성능 분기 — 병렬 분해(+80<del>90%) vs 순차·포화(-2</del>-70%)</em></p>
+<h3 id="20252026-핵심-문헌-정량-요약표">2025~2026 핵심 문헌 정량 요약표<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#20252026-핵심-문헌-정량-요약표" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<blockquote>
+<p><strong>벤치마크 안내:</strong> <strong><code>PlanCraft</code></strong> = 앞 단계 상태가 다음 단계를 강제하는 순차 계획 시험 · <strong><code>BrowseComp-Plus</code></strong> = 다중 웹페이지 탐색 시험 · <strong><code>SWE-bench Lite</code> vs <code>Verified</code></strong> = 서로 다른 평가 세트·연도(<code>2024 GPT-4o</code> vs <code>2025 Gemini 3 Pro</code>)이므로 <code>Live-SWE-agent</code>의 순수 구조 이득은 동일 모델 고정 스캐폴드 대비 <strong><code>+3.2%p ~ +4.8%p</code></strong>로 비교한다.</p>
+</blockquote>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th style="text-align:left;">2025~2026 핵심 문헌</th><th style="text-align:left;">실측 모델 (<code>tested_models</code>)</th><th style="text-align:left;">핵심 결과</th><th style="text-align:left;">적용 결론</th></tr></thead><tbody><tr><td style="text-align:left;"><strong>Anthropic Multi-Agent (2025.06)</strong></td><td style="text-align:left;"><code>Claude Opus 4</code> + <code>Sonnet 4</code></td><td style="text-align:left;">광범위 탐색 <strong><code>+90.2%</code></strong> (<code>15×</code> 토큰)</td><td style="text-align:left;">독립 탐색·압축에만 병렬 투입</td></tr><tr><td style="text-align:left;"><strong><a href="../papers/2025_kim_scaling_agent_systems" class="internal alias" data-slug="papers/2025_kim_scaling_agent_systems">Kim 2025</a></strong> (<code>2025.12</code>)</td><td style="text-align:left;"><code>GPT-5</code>, <code>Gemini 2.5 Pro</code>, <code>Claude 4.5</code> (260 설정)</td><td style="text-align:left;">병렬 <code>+80.8%</code> vs 순차 <code>-70%</code>, 오류 <code>17.2× → 4.4×</code> (267회 인용)</td><td style="text-align:left;">순차/단일 코딩(<code>>45%</code>)은 단일 유지</td></tr><tr><td style="text-align:left;"><strong><a href="../papers/2025_cemri_mast_multi_agent_failure" class="internal alias" data-slug="papers/2025_cemri_mast_multi_agent_failure">Cemri 2025 (MAST)</a></strong> (<code>2025.03</code>)</td><td style="text-align:left;"><code>GPT-4o</code>, <code>Claude 3.7</code>, <code>Qwen2.5</code> (1,642 트레이스)</td><td style="text-align:left;">7개 프레임워크 실패율 <code>41.4% ~ 86.7%</code> (853회 인용)</td><td style="text-align:left;">자유 채팅 금지 + 결정론 검증 필수</td></tr><tr><td style="text-align:left;"><strong><a href="../papers/2025_xia_live_swe_agent" class="internal alias" data-slug="papers/2025_xia_live_swe_agent">Xia 2025.11 (Live-SWE)</a></strong> (<code>2025.11</code>)</td><td style="text-align:left;"><code>Gemini 3 Pro</code>, <code>Claude 4.5</code>, <code>GPT-5</code></td><td style="text-align:left;">SWE-bench Verified <strong><code>77.4%</code></strong> (동일 모델 고정 대비 <code>+3.2%p</code>, <code>\$0.48</code>, 135회 인용)</td><td style="text-align:left;">복잡 코딩은 자가진화 단일 에이전트</td></tr><tr><td style="text-align:left;"><strong><a href="../papers/2024_xia_agentless" class="internal alias" data-slug="papers/2024_xia_agentless">Xia 2024 (Agentless)</a></strong> (<code>FSE 2025</code>)</td><td style="text-align:left;"><code>GPT-4o</code> (2024)</td><td style="text-align:left;">SWE-bench Lite <code>32.0%</code> (<code>\$0.70</code>, 1,178회 인용)</td><td style="text-align:left;">정형 반복 파이프라인(<code>L1</code>) 영구 유효</td></tr></tbody></table></div>
+<blockquote class="callout warning" data-callout="warning">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>다음 장 연결 — &quot;그럼 병렬 팀원은 최대 몇 명까지 늘려도 안전할까?&quot; </p></div>
+                  
+                </div>
+<div class="callout-content">
+<p>독립 분해되는 일은 병렬(<code>L3</code>)이 압승하지만, 도대체 몇 명까지 늘려야 충돌이 안 날까? 다음 장 <a href="../reviews/ch7_multi_agent_topology_and_modularity" class="internal alias" data-slug="reviews/ch7_multi_agent_topology_and_modularity">Ch.07 멀티에이전트 스케일링 &amp; 모듈화 병렬 상한선</a>에서 거대 모놀리스 해체와 <code>N ≤ M</code> 상한선 법칙을 실증하고, <a href="../reviews/ch8_critics_debate_and_physical_verifiers" class="internal alias" data-slug="reviews/ch8_critics_debate_and_physical_verifiers">Ch.08 비판자 · 토론 · 물리적 검증기</a>로 이어진다. (요약 허브: <a href="../concepts/multi_agent_scaling_and_failure" class="internal" data-slug="concepts/multi_agent_scaling_and_failure">multi_agent_scaling_and_failure</a> · <a href="../concepts/critic_and_physical_verifiers" class="internal" data-slug="concepts/critic_and_physical_verifiers">critic_and_physical_verifiers</a> · <a href="../bioforge_rfc/rfc_001_studio_4plus1_architecture" class="internal" data-slug="bioforge_rfc/rfc_001_studio_4plus1_architecture">rfc_001_studio_4plus1_architecture</a>)</p>
+</div>
+</blockquote></article><hr/><div class="page-footer"></div></div><div class="right sidebar"><div class="graph"><h3>그래프 뷰</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:2,&quot;scale&quot;:1.15,&quot;repelForce&quot;:0.55,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:34,&quot;fontSize&quot;:0.65,&quot;opacityScale&quot;:1.2,&quot;showTags&quot;:false,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.92,&quot;repelForce&quot;:0.6,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:36,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1.1,&quot;showTags&quot;:false,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc desktop-only"><button type="button" class="toc-header" aria-controls="toc-46" aria-expanded="true"><h3>목차</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul id="list-1" class="toc-content overflow"><li class="depth-0"><a href="#ch06-워크플로우-vs-병렬-자율-에이전트--902-많이-써라-vs--70-쓰지-마라-2026-최종-판결" data-for="ch06-워크플로우-vs-병렬-자율-에이전트--902-많이-써라-vs--70-쓰지-마라-2026-최종-판결">Ch.06 워크플로우 vs 병렬 자율 에이전트 — ‘+90.2% 많이 써라’ vs ‘-70% 쓰지 마라’ 2026 최종 판결</a></li><li class="depth-1"><a href="#1-핵심-요약--용어어원-사전" data-for="1-핵심-요약--용어어원-사전">1. 핵심 요약 &amp; 용어·어원 사전</a></li><li class="depth-2"><a href="#핵심-약어--어원-사전-abbreviation--왜-이렇게-부를까" data-for="핵심-약어--어원-사전-abbreviation--왜-이렇게-부를까">핵심 약어 · 어원 사전 (Abbreviation &amp; “왜 이렇게 부를까?“)</a></li><li class="depth-1"><a href="#2-아키텍처-도해--실전-판단-기준" data-for="2-아키텍처-도해--실전-판단-기준">2. 아키텍처 도해 &amp; 실전 판단 기준</a></li><li class="depth-2"><a href="#herocraft--bioforge-11-적용표" data-for="herocraft--bioforge-11-적용표">HeroCraft · BioForge 1:1 적용표</a></li><li class="depth-1"><a href="#3-1차-문헌-실측-근거--심화-분석" data-for="3-1차-문헌-실측-근거--심화-분석">3. 1차 문헌 실측 근거 &amp; 심화 분석</a></li><li class="depth-2"><a href="#보조-원문-figure--agentless2024-vs-live-swe-agent202511-agentless-2024--live-swe-agent-202511" data-for="보조-원문-figure--agentless2024-vs-live-swe-agent202511-agentless-2024--live-swe-agent-202511">보조 원문 Figure — Agentless(2024) vs Live-SWE-agent(2025.11) (Agentless 2024 · Live-SWE-agent 2025.11)</a></li><li class="depth-2"><a href="#20252026-핵심-문헌-정량-요약표" data-for="20252026-핵심-문헌-정량-요약표">2025~2026 핵심 문헌 정량 요약표</a></li><li class="overflow-end"></li></ul></div><div class="backlinks"><h3>백링크</h3><ul id="list-2" class="overflow"><li><a href="../algorithms/algo00_practical_cs_roadmap" class="internal">Algo.00 · Track 2 실전 CS·알고리즘 마스터 목차 (Algo.01–06)</a></li><li><a href="../concepts/multi_agent_scaling_and_failure" class="internal">멀티에이전트 스케일링 법칙과 14대 실패 모드</a></li><li><a href="../" class="internal">BioForge Intelligence — 세컨드 브레인 &amp; AI 리서치 볼트</a></li><li><a href="../papers/2024_xia_agentless" class="internal">Xia et al. (2024 / FSE 2025) — Agentless: 고정 3단계 워크플로우의 승리 구간과 2026 재판정</a></li><li><a href="../papers/2025_cemri_mast_multi_agent_failure" class="internal">Cemri, Stoica, Zaharia et al. (UC Berkeley, 2025) — MAST: 멀티에이전트가 실패하는 14가지 구조적 이유</a></li><li><a href="../papers/2025_kim_scaling_agent_systems" class="internal">Kim, Liu et al. (Google/DeepMind/MIT, 2025.12) — 멀티에이전트 스케일링 법칙: 병렬 +80.8% vs 순차 -70% &amp; 오류 증폭 17.2×</a></li><li><a href="../papers/2025_xia_live_swe_agent" class="internal">Xia et al. (2025.11) — Live-SWE-agent: 2026 프론티어 모델이 실행 중 스스로 도구를 진화시키는 법</a></li><li><a href="../reviews/ch0_ai_agent_empirical_review" class="internal">Ch.00 총론 리뷰 — AI 에이전트는 진짜 효과가 있는가, 아니면 비싼 역할놀이인가?</a></li><li><a href="../reviews/ch5_memory_persistence_and_llm_wiki" class="internal">Ch.05 메모리 · 상태 영속화 · Karpathy LLM Wiki — 왜 조각난 RAG는 썩고 컴파일 위키는 복리로 강해지는가</a></li><li><a href="../reviews/ch7_multi_agent_topology_and_modularity" class="internal">Ch.07 멀티에이전트 스케일링 &amp; 모듈화 병렬 상한선 — 왜 거대 파일 1개를 쪼개야 12팀이 달릴까</a></li><li class="overflow-end"></li></ul></div></div><footer class><p><strong>BioForge Intelligence</strong> (BioForge 산하 독립 지식·AI 연구소) · <strong>공동창업자 임정혁 · 우정원 (Co-Founders)</strong> · Powered by Quartz v4.5.2 © 2026</p><ul><li><a href="../">홈 (Second Brain)</a></li><li><a href="../algorithms/algo00_practical_cs_roadmap">Track 2 · 실전 CS·알고리즘</a></li><li><a href="../algorithms/algo01_big_o_and_data_structures">Algo.01 · Big-O·자료구조</a></li><li><a href="../reviews/ch0_ai_agent_empirical_review">Track 1 · AI 에이전트 교과서</a></li></ul></footer></div></div></body><script type="application/javascript" data-persist="true">function n(){let t=this.parentElement;t.classList.toggle("is-collapsed");let e=t.getElementsByClassName("callout-content")[0];if(!e)return;let l=t.classList.contains("is-collapsed");e.style.gridTemplateRows=l?"0fr":"1fr"}function c(){let t=document.getElementsByClassName("callout is-collapsible");for(let e of t){let l=e.getElementsByClassName("callout-title")[0],s=e.getElementsByClassName("callout-content")[0];if(!l||!s)continue;l.addEventListener("click",n),window.addCleanup(()=>l.removeEventListener("click",n));let o=e.classList.contains("is-collapsed");s.style.gridTemplateRows=o?"0fr":"1fr"}}document.addEventListener("nav",c);
+</script><script type="module" data-persist="true">function E(a,e){if(!a)return;function t(o){o.target===this&&(o.preventDefault(),o.stopPropagation(),e())}function n(o){o.key.startsWith("Esc")&&(o.preventDefault(),e())}a?.addEventListener("click",t),window.addCleanup(()=>a?.removeEventListener("click",t)),document.addEventListener("keydown",n),window.addCleanup(()=>document.removeEventListener("keydown",n))}function f(a){for(;a.firstChild;)a.removeChild(a.firstChild)}var m=class{constructor(e,t){this.container=e;this.content=t;this.setupEventListeners(),this.setupNavigationControls(),this.resetTransform()}isDragging=!1;startPan={x:0,y:0};currentPan={x:0,y:0};scale=1;MIN_SCALE=.5;MAX_SCALE=3;cleanups=[];setupEventListeners(){let e=this.onMouseDown.bind(this),t=this.onMouseMove.bind(this),n=this.onMouseUp.bind(this),o=this.onTouchStart.bind(this),r=this.onTouchMove.bind(this),i=this.onTouchEnd.bind(this),s=this.resetTransform.bind(this);this.container.addEventListener("mousedown",e),document.addEventListener("mousemove",t),document.addEventListener("mouseup",n),this.container.addEventListener("touchstart",o,{passive:!1}),document.addEventListener("touchmove",r,{passive:!1}),document.addEventListener("touchend",i),window.addEventListener("resize",s),this.cleanups.push(()=>this.container.removeEventListener("mousedown",e),()=>document.removeEventListener("mousemove",t),()=>document.removeEventListener("mouseup",n),()=>this.container.removeEventListener("touchstart",o),()=>document.removeEventListener("touchmove",r),()=>document.removeEventListener("touchend",i),()=>window.removeEventListener("resize",s))}cleanup(){for(let e of this.cleanups)e()}setupNavigationControls(){let e=document.createElement("div");e.className="mermaid-controls";let t=this.createButton("+",()=>this.zoom(.1)),n=this.createButton("-",()=>this.zoom(-.1)),o=this.createButton("Reset",()=>this.resetTransform());e.appendChild(n),e.appendChild(o),e.appendChild(t),this.container.appendChild(e)}createButton(e,t){let n=document.createElement("button");return n.textContent=e,n.className="mermaid-control-button",n.addEventListener("click",t),window.addCleanup(()=>n.removeEventListener("click",t)),n}onMouseDown(e){e.button===0&&(this.isDragging=!0,this.startPan={x:e.clientX-this.currentPan.x,y:e.clientY-this.currentPan.y},this.container.style.cursor="grabbing")}onMouseMove(e){this.isDragging&&(e.preventDefault(),this.currentPan={x:e.clientX-this.startPan.x,y:e.clientY-this.startPan.y},this.updateTransform())}onMouseUp(){this.isDragging=!1,this.container.style.cursor="grab"}onTouchStart(e){if(e.touches.length!==1)return;this.isDragging=!0;let t=e.touches[0];this.startPan={x:t.clientX-this.currentPan.x,y:t.clientY-this.currentPan.y}}onTouchMove(e){if(!this.isDragging||e.touches.length!==1)return;e.preventDefault();let t=e.touches[0];this.currentPan={x:t.clientX-this.startPan.x,y:t.clientY-this.startPan.y},this.updateTransform()}onTouchEnd(){this.isDragging=!1}zoom(e){let t=Math.min(Math.max(this.scale+e,this.MIN_SCALE),this.MAX_SCALE),n=this.content.getBoundingClientRect(),o=n.width/2,r=n.height/2,i=t-this.scale;this.currentPan.x-=o*i,this.currentPan.y-=r*i,this.scale=t,this.updateTransform()}updateTransform(){this.content.style.transform=`translate(${this.currentPan.x}px, ${this.currentPan.y}px) scale(${this.scale})`}resetTransform(){let t=this.content.querySelector("svg").getBoundingClientRect(),n=t.width/this.scale,o=t.height/this.scale;this.scale=1,this.currentPan={x:(this.container.clientWidth-n)/2,y:(this.container.clientHeight-o)/2},this.updateTransform()}},T=["--secondary","--tertiary","--gray","--light","--lightgray","--highlight","--dark","--darkgray","--codeFont"],y;document.addEventListener("nav",async()=>{let e=document.querySelector(".center").querySelectorAll("code.mermaid");if(e.length===0)return;y||=await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.4.0/mermaid.esm.min.mjs");let t=y.default,n=new WeakMap;for(let r of e)n.set(r,r.innerText);async function o(){for(let s of e){s.removeAttribute("data-processed");let c=n.get(s);c&&(s.innerHTML=c)}let r=T.reduce((s,c)=>(s[c]=window.getComputedStyle(document.documentElement).getPropertyValue(c),s),{}),i=document.documentElement.getAttribute("saved-theme")==="dark";t.initialize({startOnLoad:!1,securityLevel:"loose",theme:i?"dark":"base",themeVariables:{fontFamily:r["--codeFont"],primaryColor:r["--light"],primaryTextColor:r["--darkgray"],primaryBorderColor:r["--tertiary"],lineColor:r["--darkgray"],secondaryColor:r["--secondary"],tertiaryColor:r["--tertiary"],clusterBkg:r["--light"],edgeLabelBackground:r["--highlight"]}}),await t.run({nodes:e})}await o(),document.addEventListener("themechange",o),window.addCleanup(()=>document.removeEventListener("themechange",o));for(let r=0;r<e.length;r++){let v=function(){let g=l.querySelector("#mermaid-space"),h=l.querySelector(".mermaid-content");if(!h)return;f(h);let w=i.querySelector("svg").cloneNode(!0);h.appendChild(w),l.classList.add("active"),g.style.cursor="grab",u=new m(g,h)},M=function(){l.classList.remove("active"),u?.cleanup(),u=null},i=e[r],s=i.parentElement,c=s.querySelector(".clipboard-button"),d=s.querySelector(".expand-button"),p=window.getComputedStyle(c),L=c.offsetWidth+parseFloat(p.marginLeft||"0")+parseFloat(p.marginRight||"0");d.style.right=`calc(${L}px + 0.3rem)`,s.prepend(d);let l=s.querySelector("#mermaid-container");if(!l)return;let u=null;d.addEventListener("click",v),E(l,M),window.addCleanup(()=>{u?.cleanup(),d.removeEventListener("click",v)})}});
+</script><script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/copy-tex.min.js" type="application/javascript" data-persist="true"></script><script src="../postscript.js" type="module" data-persist="true"></script></html>

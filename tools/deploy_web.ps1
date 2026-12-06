@@ -172,33 +172,26 @@ if (-not $SkipWebExport -and (Test-Path $GodotPath)) {
 
 New-Item -ItemType File -Force -Path (Join-Path $buildWeb ".nojekyll") | Out-Null
 
-# 1B. Full Karpathy Wiki dist/ Auto-Sync (lint + build + copy dist/* + brand sanitize)
-$wikiBuildScript = Join-Path $WikiRoot "tools\build_html.py"
-$wikiLintScript = Join-Path $WikiRoot "tools\lint_wiki.py"
+# 1B. Quartz 4 BioForge Intelligence dist/ Auto-Mirror Sync (before staging site/ to gh-pages)
 $wikiDistDir = Join-Path $WikiRoot "dist"
-if (Test-Path $wikiBuildScript) {
-  $siteWikiDst = Join-Path $ProjectPath "site\learning\wiki"
-  $siteWikiIndex = Join-Path $siteWikiDst "index.html"
-  $wikiLintOk = $true
+$wikiDistIndex = Join-Path $wikiDistDir "index.html"
+$siteWikiDst = Join-Path $ProjectPath "site\learning\wiki"
+if (Test-Path $wikiDistIndex) {
+  New-Item -ItemType Directory -Force -Path $siteWikiDst | Out-Null
+  $prevEapWiki = $ErrorActionPreference
+  $ErrorActionPreference = "Continue"
+  & robocopy $wikiDistDir $siteWikiDst /MIR /XD "_*" /NFL /NDL /NJH /NJS /NC /NS | Out-Null
+  $rcWiki = $LASTEXITCODE
+  $ErrorActionPreference = $prevEapWiki
+  if ($rcWiki -lt 0 -or $rcWiki -gt 7) {
+    Fail-DeployGate ("DEPLOY_BLOCKED: Quartz 4 wiki robocopy /MIR failed (exit={0}): {1} -> {2}" -f $rcWiki, $wikiDistDir, $siteWikiDst)
+  }
   $prevPyDontWrite = $env:PYTHONDONTWRITEBYTECODE
   try {
     $env:PYTHONDONTWRITEBYTECODE = "1"
-    if (Test-Path $wikiLintScript) {
-      py $wikiLintScript
-      if ($LASTEXITCODE -ne 0) {
-        if (Test-Path $siteWikiIndex) {
-          Write-Warning ("WIKI_SYNC_SKIPPED_MID_EDIT: Karpathy Wiki lint returned exit={0} (external bioforge_wiki likely mid-edit) — keeping last-known-good {1}" -f $LASTEXITCODE, $siteWikiDst)
-          $wikiLintOk = $false
-        } else {
-          Fail-DeployGate ("DEPLOY_BLOCKED: Karpathy Wiki lint failed (exit={0}): {1}" -f $LASTEXITCODE, $wikiLintScript)
-        }
-      }
-    }
-    if ($wikiLintOk) {
-      py $wikiBuildScript
-      if ($LASTEXITCODE -ne 0) {
-        Fail-DeployGate ("DEPLOY_BLOCKED: Karpathy Wiki build failed (exit={0}): {1}" -f $LASTEXITCODE, $wikiBuildScript)
-      }
+    py -c "import pathlib, sys; sys.path.insert(0, r'$ProjectPath\tools'); import generate_studio_live_data as g; g.sanitize_synced_wiki_html(pathlib.Path(r'$siteWikiDst'))"
+    if ($LASTEXITCODE -ne 0) {
+      Fail-DeployGate ("DEPLOY_BLOCKED: Quartz 4 wiki HTML brand hygiene failed (exit={0})" -f $LASTEXITCODE)
     }
   } finally {
     if ($null -eq $prevPyDontWrite) {
@@ -207,25 +200,12 @@ if (Test-Path $wikiBuildScript) {
       $env:PYTHONDONTWRITEBYTECODE = $prevPyDontWrite
     }
   }
-  if ($wikiLintOk) {
-    if (-not (Test-Path $wikiDistDir)) {
-      Fail-DeployGate ("DEPLOY_BLOCKED: Karpathy Wiki dist directory not found: {0}" -f $wikiDistDir)
-    }
-    if (Test-Path $siteWikiDst) { Remove-Item -Recurse -Force $siteWikiDst }
-    New-Item -ItemType Directory -Force -Path $siteWikiDst | Out-Null
-    Get-ChildItem -Path $wikiDistDir -Force | Where-Object { -not $_.Name.StartsWith("_") } | ForEach-Object {
-      Copy-Item -Path $_.FullName -Destination $siteWikiDst -Recurse -Force
-    }
-    if (Test-Path $siteWikiIndex) {
-      py -c "import pathlib, sys; sys.path.insert(0, r'C:\dev\emped\tools'); import generate_studio_live_data as g; p = pathlib.Path(r'$siteWikiIndex'); p.write_text(g.inject_wiki_3tab_chrome(p.read_text(encoding='utf-8', errors='replace')), encoding='utf-8')"
-      if ($LASTEXITCODE -ne 0) {
-        Fail-DeployGate ("DEPLOY_BLOCKED: Wiki 3-tab chrome injection failed (exit={0})" -f $LASTEXITCODE)
-      }
-    }
-    $wikiFigDir = Join-Path $siteWikiDst "assets\figures"
-    $wikiFigCount = if (Test-Path $wikiFigDir) { (Get-ChildItem -Path $wikiFigDir -Filter "*.png" -File).Count } else { 0 }
-    Write-Host ("WIKI_SYNC_OK figures={0} dst={1}" -f $wikiFigCount, $siteWikiDst)
-  }
+  $wikiFileCount = (Get-ChildItem -Path $siteWikiDst -Recurse -File).Count
+  $wikiFigDir = Join-Path $siteWikiDst "assets\figures"
+  $wikiFigCount = if (Test-Path $wikiFigDir) { (Get-ChildItem -Path $wikiFigDir -Filter "*.png" -File).Count } else { 0 }
+  Write-Host ("WIKI_SYNC_OK mode=quartz4_robocopy_mir rc={0} files={1} figures={2} dst={3}" -f $rcWiki, $wikiFileCount, $wikiFigCount, $siteWikiDst)
+} else {
+  Write-Warning ("WIKI_SYNC_SKIPPED: Quartz 4 dist index.html not found at '{0}' — keeping existing {1}" -f $wikiDistIndex, $siteWikiDst)
 }
 
 # 2. Copy site/ into build/web/studio/ (excluding .gdignore)

@@ -168,6 +168,13 @@ code {
   white-space: nowrap;
 }
 
+.brand-mark-svg {
+  display: block;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
 .brand-mark {
   width: 22px;
   height: 22px;

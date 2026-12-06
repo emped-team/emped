@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-06T19:38:57+09:00",
+  "generated_at": "2026-12-06T20:22:15+09:00",
   "repo": "emped-team/emped",
   "split_threshold_lines": 3500,
   "summary": {
     "domain_count": 12,
-    "total_lines": 97180,
+    "total_lines": 98479,
     "monolith_count": 0,
     "hybrid_count": 5,
     "modularized_count": 1,
@@ -24,21 +24,21 @@
       "owner_group": "track_a",
       "qa": "verify_combat · verify_wave10_combat_depth",
       "status": "HYBRID",
-      "total_lines": 13974,
-      "max_file_lines": 11533,
+      "total_lines": 14035,
+      "max_file_lines": 11534,
       "extracted_count": 3,
       "module_dir": "scripts/modules/combat/",
       "files": [
         {
           "path": "scripts/fighter_base.gd",
           "kind": "file",
-          "lines": 11533,
+          "lines": 11534,
           "over_threshold": true
         },
         {
           "path": "scripts/player.gd",
           "kind": "file",
-          "lines": 1374,
+          "lines": 1434,
           "over_threshold": false
         }
       ],
@@ -60,11 +60,11 @@
         }
       ],
       "last_commit": {
-        "sha": "885585f",
-        "date": "2026-12-06T16:16:12+09:00",
-        "author": "임정혁",
-        "subject": "feat(studio,combat,audio,reels): 5-tab portal, Combat X-Ray skill #1, 30 real CC0 SFX, 3s clips & Reels Pilot #1",
-        "url": "https://github.com/emped-team/emped/commit/885585f"
+        "sha": "6234624",
+        "date": "2026-12-06T18:39:56+09:00",
+        "author": "JVNGW0N",
+        "subject": "feat(avatar-v3,shader,combat): [router-touch] 5대 헌법 클린 쿼드 6체형·6헤어·2K 얼굴 5종 전면 재구축 및 전용 셀 셰이더·클린룸 격리 적용",
+        "url": "https://github.com/emped-team/emped/commit/6234624"
       }
     },
     {
@@ -75,7 +75,7 @@
       "owner_group": "jungwon",
       "qa": "verify_signature_combo_trials · verify_3body_real_input_qa",
       "status": "MODULARIZED",
-      "total_lines": 2381,
+      "total_lines": 2386,
       "max_file_lines": 1453,
       "extracted_count": 1,
       "module_dir": "scripts/modules/moves/",
@@ -102,16 +102,16 @@
       "extracted_files": [
         {
           "path": "scripts/modules/moves/mypage_skill_executor.gd",
-          "lines": 271,
+          "lines": 276,
           "over_threshold": false
         }
       ],
       "last_commit": {
-        "sha": "1de2b9a",
-        "date": "2026-12-06T13:37:08+09:00",
-        "author": "임정혁",
-        "subject": "perf(release): Vulkan default, 79-tex BC7 VRAM opt (-58.5%), heavy-body prewarm (-88%), module hardening & legacy-mirror purge",
-        "url": "https://github.com/emped-team/emped/commit/1de2b9a"
+        "sha": "802d0e0",
+        "date": "2026-12-06T19:23:54+09:00",
+        "author": "JVNGW0N",
+        "subject": "feat(motion): 날렵이·뚱이 32종 전투 모션 전면 개편, 클린룸 14종 합성 및 A-Pose 리타게팅·주먹 쥠 보정",
+        "url": "https://github.com/emped-team/emped/commit/802d0e0"
       }
     },
     {
@@ -210,15 +210,15 @@
       "owner_group": "jungwon",
       "qa": "verify_look_dev · Forward+ 실렌더",
       "status": "CLEAN MODULE",
-      "total_lines": 571,
-      "max_file_lines": 289,
+      "total_lines": 605,
+      "max_file_lines": 323,
       "extracted_count": 0,
       "module_dir": null,
       "files": [
         {
           "path": "shaders/toon_character.gdshader",
           "kind": "file",
-          "lines": 289,
+          "lines": 323,
           "over_threshold": false
         },
         {
@@ -236,11 +236,11 @@
       ],
       "extracted_files": [],
       "last_commit": {
-        "sha": "13cc38a",
-        "date": "2026-12-06T05:18:42+09:00",
+        "sha": "6234624",
+        "date": "2026-12-06T18:39:56+09:00",
         "author": "JVNGW0N",
-        "subject": "feat(v7): 스트리노바/원신/ZZZ 여성 헤드 5종·가발 8종 재생성, 거리보정 아웃라인, 모션·콤보·필살기·본 추적 VFX 전면 개편",
-        "url": "https://github.com/emped-team/emped/commit/13cc38a"
+        "subject": "feat(avatar-v3,shader,combat): [router-touch] 5대 헌법 클린 쿼드 6체형·6헤어·2K 얼굴 5종 전면 재구축 및 전용 셀 셰이더·클린룸 격리 적용",
+        "url": "https://github.com/emped-team/emped/commit/6234624"
       }
     },
     {
@@ -251,27 +251,27 @@
       "owner_group": "jungwon",
       "qa": "verify_modular_avatar · verify_rig_and_basics",
       "status": "HYBRID",
-      "total_lines": 13920,
-      "max_file_lines": 5911,
+      "total_lines": 14579,
+      "max_file_lines": 6131,
       "extracted_count": 2,
       "module_dir": "scripts/modules/avatar/",
       "files": [
         {
           "path": "scripts/rig/modular_avatar_assembler.gd",
           "kind": "file",
-          "lines": 2721,
+          "lines": 3138,
           "over_threshold": false
         },
         {
           "path": "scripts/rig/combat_motion_choreographer.gd",
           "kind": "file",
-          "lines": 5911,
+          "lines": 6131,
           "over_threshold": true
         },
         {
           "path": "scripts/sd_character_rig.gd",
           "kind": "file",
-          "lines": 4104,
+          "lines": 4126,
           "over_threshold": true
         }
       ],
@@ -288,11 +288,11 @@
         }
       ],
       "last_commit": {
-        "sha": "1de2b9a",
-        "date": "2026-12-06T13:37:08+09:00",
-        "author": "임정혁",
-        "subject": "perf(release): Vulkan default, 79-tex BC7 VRAM opt (-58.5%), heavy-body prewarm (-88%), module hardening & legacy-mirror purge",
-        "url": "https://github.com/emped-team/emped/commit/1de2b9a"
+        "sha": "802d0e0",
+        "date": "2026-12-06T19:23:54+09:00",
+        "author": "JVNGW0N",
+        "subject": "feat(motion): 날렵이·뚱이 32종 전투 모션 전면 개편, 클린룸 14종 합성 및 A-Pose 리타게팅·주먹 쥠 보정",
+        "url": "https://github.com/emped-team/emped/commit/802d0e0"
       }
     },
     {
@@ -303,27 +303,27 @@
       "owner_group": "jungwon",
       "qa": "test_ui_layout · verify_tutorial_and_ux",
       "status": "HYBRID",
-      "total_lines": 13988,
-      "max_file_lines": 9338,
+      "total_lines": 14381,
+      "max_file_lines": 9340,
       "extracted_count": 3,
       "module_dir": "scripts/modules/ui_panels/",
       "files": [
         {
           "path": "scripts/ui.gd",
           "kind": "file",
-          "lines": 9338,
+          "lines": 9340,
           "over_threshold": true
         },
         {
           "path": "scripts/ui/my_page_panel.gd",
           "kind": "file",
-          "lines": 1542,
+          "lines": 1786,
           "over_threshold": false
         },
         {
           "path": "scripts/ui/mypage_loadout_store.gd",
           "kind": "file",
-          "lines": 679,
+          "lines": 826,
           "over_threshold": false
         }
       ],
@@ -345,11 +345,11 @@
         }
       ],
       "last_commit": {
-        "sha": "c446749",
-        "date": "2026-12-06T18:53:09+09:00",
+        "sha": "42c66bd",
+        "date": "2026-12-06T19:53:15+09:00",
         "author": "임정혁",
-        "subject": "feat(ui,studio): ship Co-Founders Equal Rule, in-game HUD polish & Founders Review & Pick Studio (/studio/review/)",
-        "url": "https://github.com/emped-team/emped/commit/c446749"
+        "subject": "Merge branch 'jungwon/motion-overhaul-agile-heavy' (avatar_v3 clean quad + cel shader + 32 agile/heavy motions)",
+        "url": "https://github.com/emped-team/emped/commit/42c66bd"
       }
     },
     {
@@ -401,7 +401,7 @@
       "owner_group": "track_c",
       "qa": "verify_multiplayer · verify_netcode_latency · verify_room_live_rules (117/0)",
       "status": "CLEAN MODULE",
-      "total_lines": 3712,
+      "total_lines": 3859,
       "max_file_lines": 2724,
       "extracted_count": 0,
       "module_dir": null,
@@ -415,7 +415,7 @@
         {
           "path": "relay_server/server.mjs",
           "kind": "file",
-          "lines": 988,
+          "lines": 1135,
           "over_threshold": false
         }
       ],
@@ -553,11 +553,11 @@
       ],
       "extracted_files": [],
       "last_commit": {
-        "sha": "885585f",
-        "date": "2026-12-06T16:16:12+09:00",
-        "author": "임정혁",
-        "subject": "feat(studio,combat,audio,reels): 5-tab portal, Combat X-Ray skill #1, 30 real CC0 SFX, 3s clips & Reels Pilot #1",
-        "url": "https://github.com/emped-team/emped/commit/885585f"
+        "sha": "6234624",
+        "date": "2026-12-06T18:39:56+09:00",
+        "author": "JVNGW0N",
+        "subject": "feat(avatar-v3,shader,combat): [router-touch] 5대 헌법 클린 쿼드 6체형·6헤어·2K 얼굴 5종 전면 재구축 및 전용 셀 셰이더·클린룸 격리 적용",
+        "url": "https://github.com/emped-team/emped/commit/6234624"
       }
     }
   ]

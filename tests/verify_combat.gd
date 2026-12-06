@@ -529,7 +529,13 @@ func _run_all() -> void:
 	VfxHelper.spawn_slash_arc(main.effects_node, Vector3.ZERO, Vector3.RIGHT, Color.CYAN)
 	VfxHelper.spawn_punch_thrust(main.effects_node, Vector3(1.0, 1.0, 0.0), Vector3.RIGHT, Color.ORANGE)
 	VfxHelper.spawn_shockwave_ring(main.effects_node, Vector3.ZERO, Color.YELLOW)
+	var pre_haki_children: int = main.effects_node.get_child_count()
 	VfxHelper.spawn_haki_lightning(main.effects_node, Vector3(0.0, 1.0, 0.0), 3.0, 6, 0.30)
+	var haki_ban_ok: bool = (main.effects_node.get_child_count() == pre_haki_children) if not VfxQualityFlags.ENABLE_ANIME_HAKI_AND_LIGHTNING else true
+	for _b in 3:
+		VfxHelper.spawn_slash_arc(main.effects_node, Vector3(float(_b) * 0.2, 0.5, 0.0), Vector3.RIGHT, Color.ORANGE)
+		VfxHelper.spawn_punch_thrust(main.effects_node, Vector3(1.0, 1.0 + float(_b) * 0.1, 0.0), Vector3.RIGHT, Color.ORANGE)
+		VfxHelper.spawn_shockwave_ring(main.effects_node, Vector3(0.0, 0.1 * float(_b), 0.0), Color.YELLOW)
 	var vfx_shadow_off := true
 	var vfx_mesh_count := 0
 	var stack: Array[Node] = [main.effects_node]
@@ -553,9 +559,9 @@ func _run_all() -> void:
 		VfxHelper.spawn_burst(main.effects_node, Vector3.ZERO, Color.WHITE, 0.2, 1.2, 0.4)
 	var cap_ok: bool = main.effects_node.get_child_count() <= VfxHelper.MAX_ACTIVE_VFX + 4
 	_assert(
-		floor_reused and vfx_shadow_off and vfx_mesh_count >= 10 and bg_shadow_off and sun_ortho and style_ok and cap_ok,
+		floor_reused and vfx_shadow_off and haki_ban_ok and vfx_mesh_count >= 10 and bg_shadow_off and sun_ortho and style_ok and cap_ok,
 		"perf_optimizations_and_zero_shadow_vfx",
-		"reused=%s vfx_shad_off=%s cnt=%d bg_off=%s ortho=%s style=%s cap=%s(%d)" % [str(floor_reused), str(vfx_shadow_off), vfx_mesh_count, str(bg_shadow_off), str(sun_ortho), str(style_ok), str(cap_ok), main.effects_node.get_child_count()]
+		"reused=%s vfx_shad_off=%s haki_ban=%s cnt=%d bg_off=%s ortho=%s style=%s cap=%s(%d)" % [str(floor_reused), str(vfx_shadow_off), str(haki_ban_ok), vfx_mesh_count, str(bg_shadow_off), str(sun_ortho), str(style_ok), str(cap_ok), main.effects_node.get_child_count()]
 	)
 
 	# 35) 5-tier hitstop + victim micro-shake, Ground Bounce, and Wall Bounce

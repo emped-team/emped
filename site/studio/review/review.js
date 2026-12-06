@@ -1,29 +1,73 @@
 (() => {
   'use strict';
 
-  const STORAGE_KEY = 'bf_review_picks_v1';
+  const STORAGE_KEY = 'bf_review_picks_v2';
+  const LEGACY_STORAGE_KEY = 'bf_review_picks_v1';
+  const RELAY_API_BASE = 'https://13-124-111-218.sslip.io';
   const MOVE_MATRIX_URL = '../../data/move_matrix.json';
   const SFX_URL = '../../data/sfx_audition.json';
   const DECK_URL = '../../data/review_deck.json';
   const REELS_URL = '../../data/reels_showcase.json';
-  const IDEA_API_DEFAULT = 'https://emped-relay.onrender.com';
+  const BACKGROUND_PULL_MS = 20000;
+  const MEMO_DEBOUNCE_MS = 650;
 
   const FOUNDERS = {
     junghyuk: { id: 'junghyuk', short: '임정혁', full: '임정혁 · 공동창업자' },
     jungwon: { id: 'jungwon', short: '우정원', full: '우정원 · 공동창업자' }
   };
 
+  const AXIS_SPECS = [
+    { key: 'm', field: 'm', label: '1️⃣ 모션', short: '모', aria: '모션 평가' },
+    { key: 'vfx', field: 'vfx', label: '2️⃣ 이펙트', short: '이', aria: '이펙트 평가' },
+    { key: 's', field: 's', label: '3️⃣ 타격음', short: '음', aria: '타격음 평가' }
+  ];
+
   const CHOICE_LABELS = {
-    adopt: '채택 ✅',
-    fix: '수정 필요 🔧',
-    hold: '보류 ⏸',
-    drop: '탈락 ❌'
+    ok: 'OK',
+    polish: '다듬기',
+    replace: '교체'
+  };
+
+  const CHOICE_BADGES = {
+    ok: '✅ OK',
+    polish: '🔧 다듬기',
+    replace: '❌ 교체'
+  };
+
+  const CHOICE_GLYPHS = {
+    ok: '✅',
+    polish: '🔧',
+    replace: '❌'
   };
 
   const DEFAULT_STATUS_MAP = {
     adopted: { label: '채택됨 🟢', cls: 'is-adopted', cardCls: 'is-adopted-default' },
     pending: { label: '선정 대기 🟡', cls: 'is-pending', cardCls: 'is-pending-default' },
     hold: { label: '보류 ⚪', cls: 'is-hold', cardCls: 'is-hold-default' }
+  };
+
+  const SFX_CAT_LABELS = {
+    snap: '맨손 타격 (Snap)',
+    slash: '검/무기 베기 (Slash)',
+    thud: '둔기/강타 (Thud)',
+    whoosh: '바람 휘두름 (Whoosh)',
+    guard: '가드/패리',
+    reaction: '피격/다운'
+  };
+
+  const WORKSPACE_TABS = ['ws-matrix', 'ws-candidates', 'ws-polish', 'ws-reels', 'ws-audio'];
+  const HASH_TO_WS = {
+    '#ws-matrix': 'ws-matrix',
+    '#board-matrix': 'ws-matrix',
+    '#ws-candidates': 'ws-candidates',
+    '#board-candidates': 'ws-candidates',
+    '#ws-polish': 'ws-polish',
+    '#board-polish': 'ws-polish',
+    '#founders-comment-box': 'ws-polish',
+    '#ws-reels': 'ws-reels',
+    '#board-reels': 'ws-reels',
+    '#ws-audio': 'ws-audio',
+    '#board-audio': 'ws-audio'
   };
 
   const DEFAULT_BODIES = [
@@ -57,10 +101,12 @@
   ];
 
   let state = loadState();
+  let activeWorkspace = 'ws-matrix';
   let moveMatrix = null;
   let matrixBodies = DEFAULT_BODIES.slice();
   let matrixWeapons = DEFAULT_WEAPONS.slice();
   let matrixClips = [];
+  let matrixClipById = new Map();
   let activeBodyId = 'body_agile';
   let activeWeaponId = 'bare_fist';
 
@@ -68,6 +114,8 @@
   let sfxById = new Map();
   let sfxPresets = [];
   let reviewDeck = null;
+  let reelsItems = [];
+  let activeReelIndex = 0;
   let allItemTitles = new Map();
   let activeAudioCat = 'all';
   let activeMotionCat = 'all';
@@ -79,11 +127,21 @@
   let currentHtmlAudio = null;
   let currentPlayingId = null;
 
-  // WebAudio 3-Layer Mixer Engine
+  // WebAudio 3-Layer Mixer & Real-Time Video Frame-Sync Audition Engine
   let audioCtx = null;
   let mixerMasterGain = null;
   let activeMixerSources = [];
+  let activeFrameSync = null;
   const decodedBuffers = new Map();
+  const decodingPromises = new Map();
+
+  // Server Sync Engine State
+  let syncTransport = null; // null | 'native' | 'ideas'
+  let isSyncing = false;
+  let lastSyncedAt = null;
+  const remoteIdeaIdsByKey = new Map(); // `${founder}::${item}` -> string[]
+  const memoDebounceTimers = new Map(); // `${founder}::${item}` -> timeoutId
+  const pendingUploadKeys = new Set();
 
   function el(tag, attrs = {}, text = null) {
     const node = document.createElement(tag);
@@ -118,19 +176,99 @@
     return `../../${raw.replace(/^\/+/, '')}`;
   }
 
+  function normalizeChoice(raw) {
+    const val = String(raw || '').trim().toLowerCase();
+    if (val === 'ok' || val === 'adopt') return 'ok';
+    if (val === 'polish' || val === 'fix' || val === 'hold') return 'polish';
+    if (val === 'replace' || val === 'drop') return 'replace';
+    return null;
+  }
+
+  function emptyFounderEntry() {
+    return {
+      m: null,
+      vfx: null,
+      s: null,
+      verdict: null,
+      sfx_pick: '',
+      note: '',
+      ts: ''
+    };
+  }
+
+  function normalizeFounderEntry(raw) {
+    const out = emptyFounderEntry();
+    if (!raw || typeof raw !== 'object') return out;
+    out.m = normalizeChoice(raw.m ?? raw.motion);
+    out.vfx = normalizeChoice(raw.vfx);
+    out.s = normalizeChoice(raw.s ?? raw.sfx);
+    out.verdict = normalizeChoice(raw.verdict);
+    out.sfx_pick = String(raw.sfx_pick ?? raw.chosen_sfx ?? '').trim().slice(0, 80);
+    out.note = String(raw.note || '').slice(0, 200);
+    out.ts = String(raw.ts || '');
+    return out;
+  }
+
+  function migrateLegacyV1(v1) {
+    const picks = {};
+    const srcPicks = v1 && v1.picks && typeof v1.picks === 'object' ? v1.picks : {};
+    Object.entries(srcPicks).forEach(([itemId, rec]) => {
+      if (!rec || typeof rec !== 'object') return;
+      const entry = {
+        junghyuk: emptyFounderEntry(),
+        jungwon: emptyFounderEntry()
+      };
+      ['junghyuk', 'jungwon'].forEach((fId) => {
+        const ch = normalizeChoice(rec[fId]);
+        const note = rec.notes && rec.notes[fId] ? String(rec.notes[fId]).slice(0, 200) : '';
+        if (ch || note) {
+          if (itemId.startsWith('mtx_')) {
+            entry[fId].m = ch;
+            entry[fId].vfx = ch;
+            entry[fId].s = ch;
+          } else {
+            entry[fId].verdict = ch;
+          }
+          entry[fId].note = note;
+          entry[fId].ts = new Date().toISOString();
+        }
+      });
+      picks[itemId] = entry;
+    });
+    return {
+      activeFounder: v1 && v1.activeFounder === 'jungwon' ? 'jungwon' : 'junghyuk',
+      volume: v1 && v1.volume !== undefined ? clampVolume(v1.volume) : 0.85,
+      picks,
+      comments: Array.isArray(v1 && v1.comments) ? v1.comments : []
+    };
+  }
+
   function loadState() {
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
+      const rawV2 = window.localStorage.getItem(STORAGE_KEY);
+      if (rawV2) {
+        const parsed = JSON.parse(rawV2);
         if (parsed && typeof parsed === 'object') {
+          const cleanPicks = {};
+          const rawPicks = parsed.picks && typeof parsed.picks === 'object' ? parsed.picks : {};
+          Object.entries(rawPicks).forEach(([itemId, rec]) => {
+            if (!rec || typeof rec !== 'object') return;
+            cleanPicks[itemId] = {
+              junghyuk: normalizeFounderEntry(rec.junghyuk),
+              jungwon: normalizeFounderEntry(rec.jungwon)
+            };
+          });
           return {
             activeFounder: parsed.activeFounder === 'jungwon' ? 'jungwon' : 'junghyuk',
             volume: parsed.volume !== undefined ? clampVolume(parsed.volume) : 0.85,
-            picks: parsed.picks && typeof parsed.picks === 'object' ? parsed.picks : {},
+            picks: cleanPicks,
             comments: Array.isArray(parsed.comments) ? parsed.comments : []
           };
         }
+      }
+      const rawV1 = window.localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (rawV1) {
+        return migrateLegacyV1(JSON.parse(rawV1));
       }
     } catch (_err) {
       // ignore storage errors
@@ -155,7 +293,7 @@
     if (toastTimer) window.clearTimeout(toastTimer);
     toastTimer = window.setTimeout(() => {
       elToast.hidden = true;
-    }, 2600);
+    }, 2800);
   }
 
   async function copyText(text) {
@@ -184,38 +322,81 @@
   }
 
   /* ==========================================================================
-     Global Volume & Single-Active Audio/Video Mutex
+     Workspace Sub-Tab Navigation (5 Clean Panels + URL Hash Auto-Select)
      ========================================================================== */
 
-  function syncAllVideoCardsUI() {
-    videoStageBindings.forEach((binding, videoEl) => {
-      if (!document.contains(videoEl)) {
-        videoStageBindings.delete(videoEl);
-        return;
-      }
-      const isActive = activeSoundVideo === videoEl;
-      if (binding.cardEl) {
-        binding.cardEl.classList.toggle('is-sound-active', isActive);
-      }
-      if (binding.soundBtn) {
-        binding.soundBtn.textContent = isActive ? '🔊 소리 ON · 다시 재생' : '▶ 소리 켜고 재생';
-        binding.soundBtn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-      }
-      if (binding.muteBtn) {
-        binding.muteBtn.hidden = !isActive;
-        binding.muteBtn.textContent = videoEl.muted ? '🔊 음소거 해제' : '🔇 음소거';
-        binding.muteBtn.classList.toggle('is-muted', Boolean(videoEl.muted));
-      }
-      if (binding.badgeEl) {
-        if (isActive) {
-          binding.badgeEl.textContent = videoEl.muted ? '🔇 음소거 상태' : '🔊 소리 재생 중';
-          binding.badgeEl.classList.toggle('is-playing', !videoEl.muted);
-        } else {
-          binding.badgeEl.textContent = binding.defaultBadgeText;
-          binding.badgeEl.classList.remove('is-playing');
-        }
-      }
+  function switchWorkspace(targetId, { updateHash = true, scroll = false } = {}) {
+    if (!WORKSPACE_TABS.includes(targetId)) return;
+    if (activeWorkspace !== targetId) {
+      stopAllPlayback();
+    }
+    activeWorkspace = targetId;
+
+    document.querySelectorAll('.ws-subtab[data-ws-target]').forEach((tab) => {
+      const active = tab.getAttribute('data-ws-target') === targetId;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
     });
+
+    document.querySelectorAll('.ws-tabpanel').forEach((panel) => {
+      panel.hidden = panel.id !== targetId;
+    });
+
+    if (targetId === 'ws-audio') {
+      const details = document.getElementById('audio-library-details');
+      if (details) details.open = true;
+    }
+
+    if (updateHash && window.history && typeof window.history.replaceState === 'function') {
+      const targetHash = `#${targetId}`;
+      if (window.location.hash !== targetHash) {
+        window.history.replaceState(null, '', targetHash);
+      }
+    }
+
+    if (scroll) {
+      const bar = document.getElementById('review-subtab-bar');
+      if (bar) {
+        window.requestAnimationFrame(() => {
+          bar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
+    }
+  }
+
+  function applyHashRoute({ scroll = false } = {}) {
+    const h = String(window.location.hash || '').trim().toLowerCase();
+    if (!h) return;
+    const mapped = HASH_TO_WS[h];
+    if (mapped) {
+      switchWorkspace(mapped, { updateHash: false, scroll });
+      if (h === '#founders-comment-box') {
+        const box = document.getElementById('founders-comment-box');
+        if (box) window.requestAnimationFrame(() => box.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+      }
+    }
+  }
+
+  /* ==========================================================================
+     Global Volume, Slow-Mo, Audio/Video Mutex & WebAudio Frame-Sync Engine
+     ========================================================================== */
+
+  function stopFrameSyncEngine() {
+    if (!activeFrameSync) return;
+    const session = activeFrameSync;
+    activeFrameSync = null;
+    if (session.rafId) {
+      window.cancelAnimationFrame(session.rafId);
+    }
+    if (Array.isArray(session.sources)) {
+      session.sources.forEach((src) => {
+        try {
+          src.stop();
+        } catch (_err) {
+          // ignore already ended
+        }
+      });
+    }
   }
 
   function stopMixerSources() {
@@ -231,7 +412,62 @@
     }
   }
 
+  function syncAllVideoCardsUI() {
+    videoStageBindings.forEach((binding, videoEl) => {
+      if (!document.contains(videoEl)) {
+        videoStageBindings.delete(videoEl);
+        return;
+      }
+      const isActive = activeSoundVideo === videoEl;
+      const inFrameSync = Boolean(isActive && activeFrameSync && activeFrameSync.videoEl === videoEl);
+      const isMuted = inFrameSync ? Boolean(activeFrameSync.isMuted) : Boolean(videoEl.muted);
+      const isSlowmo = Math.abs((videoEl.playbackRate || 1) - 0.5) < 0.05;
+
+      if (binding.cardEl) {
+        binding.cardEl.classList.toggle('is-sound-active', isActive);
+      }
+      if (binding.soundBtn) {
+        binding.soundBtn.textContent = isActive ? '🔊 소리 ON · 다시 재생' : '▶ 소리 켜고 재생';
+        binding.soundBtn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      }
+      if (binding.muteBtn) {
+        binding.muteBtn.hidden = !isActive;
+        binding.muteBtn.textContent = isMuted ? '🔊 음소거 해제' : '🔇 음소거';
+        binding.muteBtn.classList.toggle('is-muted', isMuted);
+      }
+      if (binding.slowmoBtn) {
+        binding.slowmoBtn.classList.toggle('is-slowmo', isSlowmo);
+        binding.slowmoBtn.setAttribute('aria-pressed', isSlowmo ? 'true' : 'false');
+        binding.slowmoBtn.textContent = isSlowmo ? '🐢 0.5x ON' : '🐢 0.5x 슬로모';
+      }
+      if (binding.auditionBtn) {
+        binding.auditionBtn.classList.toggle('is-auditioning', inFrameSync);
+        binding.auditionBtn.textContent = inFrameSync ? '🔊 이 소리로 재생 중' : '▶ 이 소리로 재생';
+      }
+      if (binding.badgeEl) {
+        if (isActive) {
+          if (isMuted) {
+            binding.badgeEl.textContent = '🔇 음소거 상태';
+            binding.badgeEl.classList.remove('is-playing');
+          } else if (inFrameSync) {
+            binding.badgeEl.textContent = '🔊 교체음 실시간 합주';
+            binding.badgeEl.classList.add('is-playing');
+          } else {
+            binding.badgeEl.textContent = '🔊 소리 재생 중';
+            binding.badgeEl.classList.add('is-playing');
+          }
+        } else {
+          binding.badgeEl.textContent = binding.defaultBadgeText;
+          binding.badgeEl.classList.remove('is-playing');
+        }
+      }
+    });
+  }
+
   function stopAllVideoSound(exceptVideo = null) {
+    if (!exceptVideo || (activeFrameSync && activeFrameSync.videoEl !== exceptVideo)) {
+      stopFrameSyncEngine();
+    }
     document.querySelectorAll('video').forEach((v) => {
       if (v === exceptVideo) return;
       v.muted = true;
@@ -247,10 +483,22 @@
     syncAllVideoCardsUI();
   }
 
-  function activateSoundVideo(targetVideo, { restart = true } = {}) {
-    if (!targetVideo) return;
+  function stopAllPlayback() {
     stopSingleTrack();
     stopMixerSources();
+    stopAllVideoSound(null);
+  }
+
+  function activateSoundVideo(targetVideo, { restart = true } = {}) {
+    if (!targetVideo) return;
+    const binding = videoStageBindings.get(targetVideo);
+    if (binding && binding.sfxSelect && binding.sfxSelect.value && binding.clip) {
+      startFrameSyncAudition(targetVideo, binding.clip, binding.sfxSelect.value, { restart });
+      return;
+    }
+    stopSingleTrack();
+    stopMixerSources();
+    stopFrameSyncEngine();
     stopAllVideoSound(targetVideo);
 
     targetVideo.muted = false;
@@ -279,6 +527,21 @@
       activateSoundVideo(targetVideo, { restart: true });
       return;
     }
+    if (activeFrameSync && activeFrameSync.videoEl === targetVideo) {
+      activeFrameSync.isMuted = !activeFrameSync.isMuted;
+      if (activeFrameSync.isMuted && Array.isArray(activeFrameSync.sources)) {
+        activeFrameSync.sources.forEach((src) => {
+          try {
+            src.stop();
+          } catch (_err) {
+            // ignore
+          }
+        });
+        activeFrameSync.sources = [];
+      }
+      syncAllVideoCardsUI();
+      return;
+    }
     const nextMuted = !targetVideo.muted;
     if (!nextMuted) {
       stopSingleTrack();
@@ -293,12 +556,217 @@
     syncAllVideoCardsUI();
   }
 
+  function toggleVideoSlowmo(targetVideo) {
+    if (!targetVideo) return;
+    const isCurrentlySlow = Math.abs((targetVideo.playbackRate || 1) - 0.5) < 0.05;
+    targetVideo.playbackRate = isCurrentlySlow ? 1.0 : 0.5;
+    if (targetVideo.paused && activeSoundVideo === targetVideo) {
+      targetVideo.play().catch(() => {});
+    }
+    syncAllVideoCardsUI();
+  }
+
+  function resolveWhooshIdForClip(clip) {
+    if (!clip) return 'mat_fist_whoosh_01';
+    if (clip.sfx_material === 'blade_slash' || clip.weapon_id === 'blade_sword') {
+      return 'mat_blade_whoosh_01';
+    }
+    if (clip.sfx_material === 'heavy_blunt') {
+      return 'mat_blunt_whoosh_01';
+    }
+    return 'mat_fist_whoosh_01';
+  }
+
+  function getClipWhooshTimestamps(clip) {
+    if (Array.isArray(clip.whoosh_timestamps_ms) && clip.whoosh_timestamps_ms.length > 0) {
+      return clip.whoosh_timestamps_ms.map(Number).filter((n) => Number.isFinite(n) && n >= 0);
+    }
+    if (clip.first_whoosh_ms !== undefined && clip.first_whoosh_ms !== null) {
+      const n = Number(clip.first_whoosh_ms);
+      if (Number.isFinite(n) && n >= 0) return [n];
+    }
+    return [];
+  }
+
+  function getClipHitTimestamps(clip) {
+    if (Array.isArray(clip.hit_timestamps_ms) && clip.hit_timestamps_ms.length > 0) {
+      return clip.hit_timestamps_ms.map(Number).filter((n) => Number.isFinite(n) && n >= 0);
+    }
+    if (clip.first_hit_ms !== undefined && clip.first_hit_ms !== null && Number(clip.first_hit_ms) > 0) {
+      return [Number(clip.first_hit_ms)];
+    }
+    return [];
+  }
+
+  function playBufferedSound(ctx, buffer, gainVal, session) {
+    if (!ctx || !mixerMasterGain || !buffer) return;
+    if (session && session.isMuted) return;
+    try {
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(gainVal, ctx.currentTime);
+      src.connect(gain);
+      gain.connect(mixerMasterGain);
+      src.start();
+      if (session && Array.isArray(session.sources)) {
+        session.sources.push(src);
+        src.addEventListener('ended', () => {
+          if (session.sources) {
+            session.sources = session.sources.filter((s) => s !== src);
+          }
+        });
+      }
+    } catch (_err) {
+      // ignore playback error
+    }
+  }
+
+  async function startFrameSyncAudition(videoEl, clip, sfxId, { restart = true } = {}) {
+    if (!videoEl || !clip) return;
+    if (!sfxId) {
+      stopFrameSyncEngine();
+      activateSoundVideo(videoEl, { restart });
+      return;
+    }
+
+    const chosenItem = sfxById.get(sfxId);
+    if (!chosenItem) {
+      showToast(`선택한 타격음(${sfxId})을 찾을 수 없습니다.`);
+      return;
+    }
+
+    stopSingleTrack();
+    stopMixerSources();
+    stopFrameSyncEngine();
+    stopAllVideoSound(videoEl);
+
+    const ctx = ensureAudioContext();
+    if (!ctx || !mixerMasterGain) {
+      showToast('이 브라우저는 WebAudio AudioContext를 지원하지 않습니다.');
+      return;
+    }
+    mixerMasterGain.gain.setValueAtTime(state.volume, ctx.currentTime);
+
+    const whooshItem = sfxById.get(resolveWhooshIdForClip(clip)) || sfxById.get('mat_fist_whoosh_01');
+    const whooshTs = getClipWhooshTimestamps(clip);
+    const hitTs = getClipHitTimestamps(clip);
+
+    const session = {
+      videoEl,
+      clip,
+      sfxId,
+      chosenItem,
+      whooshTs,
+      hitTs,
+      rafId: 0,
+      prevMs: -1,
+      firedWhoosh: new Set(),
+      firedHit: new Set(),
+      sources: [],
+      isMuted: false,
+      whooshBuf: null,
+      hitBuf: null
+    };
+    activeFrameSync = session;
+    activeSoundVideo = videoEl;
+    videoEl.muted = true; // Suppress native MP4 audio track during WebAudio replacement audition
+    if (restart) {
+      try {
+        videoEl.currentTime = 0;
+      } catch (_err) {
+        // ignore seek before ready
+      }
+    }
+    syncAllVideoCardsUI();
+
+    try {
+      const [hitBuf, whooshBuf] = await Promise.all([
+        loadAudioBuffer(ctx, normalizeHref(chosenItem.file)),
+        whooshItem ? loadAudioBuffer(ctx, normalizeHref(whooshItem.file)).catch(() => null) : Promise.resolve(null)
+      ]);
+      if (activeFrameSync !== session) return; // superseded while decoding
+      session.hitBuf = hitBuf;
+      session.whooshBuf = whooshBuf;
+    } catch (err) {
+      if (activeFrameSync === session) {
+        stopFrameSyncEngine();
+        syncAllVideoCardsUI();
+      }
+      showToast(`타격음 디코딩 실패: ${err && err.message ? err.message : err}`);
+      return;
+    }
+
+    const p = videoEl.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => {
+        syncAllVideoCardsUI();
+      });
+    }
+
+    const tick = () => {
+      if (activeFrameSync !== session || !document.contains(videoEl)) return;
+      if (!videoEl.paused && !videoEl.ended) {
+        const curMs = videoEl.currentTime * 1000;
+        if (session.prevMs >= 0 && curMs + 120 < session.prevMs) {
+          // Loop wrap detected
+          session.firedWhoosh.clear();
+          session.firedHit.clear();
+          session.prevMs = -1;
+        }
+
+        const isPureWhooshChoice = session.chosenItem.category === 'whoosh';
+        if (session.whooshBuf && !isPureWhooshChoice) {
+          for (let i = 0; i < session.whooshTs.length; i += 1) {
+            const ts = session.whooshTs[i];
+            if (session.firedWhoosh.has(i)) continue;
+            const crossed = session.prevMs < 0 ? curMs >= ts && curMs - ts < 350 : curMs >= ts && (session.prevMs < ts || curMs - ts < 350);
+            if (crossed) {
+              session.firedWhoosh.add(i);
+              playBufferedSound(ctx, session.whooshBuf, 0.398, session); // -8dB subtle whoosh
+            }
+          }
+        }
+
+        const targetHits =
+          session.hitTs.length > 0
+            ? session.hitTs
+            : isPureWhooshChoice
+              ? session.whooshTs
+              : session.whooshTs.length > 0 && Number(clip.hits_landed || 0) > 0
+                ? session.whooshTs
+                : [220];
+
+        if (session.hitBuf) {
+          for (let i = 0; i < targetHits.length; i += 1) {
+            const ts = targetHits[i];
+            if (session.firedHit.has(i)) continue;
+            const crossed = session.prevMs < 0 ? curMs >= ts && curMs - ts < 350 : curMs >= ts && (session.prevMs < ts || curMs - ts < 350);
+            if (crossed) {
+              session.firedHit.add(i);
+              playBufferedSound(ctx, session.hitBuf, 1.0, session); // 0dB chosen hit SFX
+            }
+          }
+        }
+
+        session.prevMs = curMs;
+      }
+      session.rafId = window.requestAnimationFrame(tick);
+    };
+
+    session.rafId = window.requestAnimationFrame(tick);
+  }
+
   function bindSoundVideoStage({
     cardEl,
     stageEl,
     videoEl,
     soundBtn,
     muteBtn,
+    slowmoBtn = null,
+    sfxSelect = null,
+    auditionBtn = null,
+    clip = null,
     badgeEl,
     defaultBadgeText = '🔊 타격음 포함'
   }) {
@@ -309,6 +777,10 @@
       stageEl,
       soundBtn,
       muteBtn,
+      slowmoBtn,
+      sfxSelect,
+      auditionBtn,
+      clip,
       badgeEl,
       defaultBadgeText
     });
@@ -324,6 +796,35 @@
       muteBtn.addEventListener('click', (ev) => {
         ev.stopPropagation();
         toggleSoundVideoMute(videoEl);
+      });
+    }
+    if (slowmoBtn) {
+      slowmoBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        toggleVideoSlowmo(videoEl);
+      });
+    }
+    if (auditionBtn && clip && sfxSelect) {
+      auditionBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const chosenId = sfxSelect.value;
+        if (!chosenId) {
+          activateSoundVideo(videoEl, { restart: true });
+        } else {
+          startFrameSyncAudition(videoEl, clip, chosenId, { restart: true });
+        }
+      });
+    }
+    if (sfxSelect && clip) {
+      sfxSelect.addEventListener('change', () => {
+        if (activeSoundVideo === videoEl) {
+          const chosenId = sfxSelect.value;
+          if (!chosenId) {
+            activateSoundVideo(videoEl, { restart: true });
+          } else {
+            startFrameSyncAudition(videoEl, clip, chosenId, { restart: true });
+          }
+        }
       });
     }
 
@@ -378,69 +879,688 @@
   }
 
   /* ==========================================================================
-     Co-Founder Picks & Quick Fix Notes (100% Equal Im Junghyuk & Woo Jungwon)
+     Co-Founder 3-Axis Picks & Real-Time Server Sync (Im Junghyuk = Woo Jungwon)
      ========================================================================== */
 
-  function ensurePickRecord(itemId) {
+  function ensurePickEntry(itemId, founderId) {
     if (!state.picks[itemId] || typeof state.picks[itemId] !== 'object') {
       state.picks[itemId] = {
-        junghyuk: null,
-        jungwon: null,
-        notes: { junghyuk: '', jungwon: '' }
+        junghyuk: emptyFounderEntry(),
+        jungwon: emptyFounderEntry()
       };
-    } else if (!state.picks[itemId].notes || typeof state.picks[itemId].notes !== 'object') {
-      state.picks[itemId].notes = { junghyuk: '', jungwon: '' };
+    } else {
+      state.picks[itemId].junghyuk = normalizeFounderEntry(state.picks[itemId].junghyuk);
+      state.picks[itemId].jungwon = normalizeFounderEntry(state.picks[itemId].jungwon);
     }
-    return state.picks[itemId];
+    return state.picks[itemId][founderId];
   }
 
-  function getItemPick(itemId, founderId) {
+  function getFounderEntry(itemId, founderId) {
     const rec = state.picks[itemId];
-    return rec && rec[founderId] ? rec[founderId] : null;
+    if (!rec || !rec[founderId]) return emptyFounderEntry();
+    return normalizeFounderEntry(rec[founderId]);
   }
 
-  function getItemNote(itemId, founderId) {
-    const rec = state.picks[itemId];
-    if (!rec || !rec.notes) return '';
-    return String(rec.notes[founderId] || '');
+  function hasAnyEntryData(entry) {
+    return Boolean(
+      entry &&
+        (entry.m ||
+          entry.vfx ||
+          entry.s ||
+          entry.verdict ||
+          (entry.sfx_pick && entry.sfx_pick.trim()) ||
+          (entry.note && entry.note.trim()))
+    );
   }
 
-  function setItemNote(itemId, noteText) {
-    const rec = ensurePickRecord(itemId);
-    rec.notes[state.activeFounder] = String(noteText || '').slice(0, 200);
-    saveState();
+  function isMatrixItem(itemId) {
+    return String(itemId || '').startsWith('mtx_') || matrixClipById.has(itemId);
   }
 
-  function togglePick(itemId, choice) {
+  function formatKstClock(dateObj = new Date()) {
+    try {
+      return new Intl.DateTimeFormat('ko-KR', {
+        timeZone: 'Asia/Seoul',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      }).format(dateObj);
+    } catch (_err) {
+      const hh = String(dateObj.getHours()).padStart(2, '0');
+      const mi = String(dateObj.getMinutes()).padStart(2, '0');
+      return `${hh}:${mi}`;
+    }
+  }
+
+  function setSyncPill(mode, text) {
+    const pill = document.getElementById('server-sync-pill');
+    if (!pill) return;
+    pill.classList.remove('is-synced', 'is-syncing', 'is-local', 'is-error');
+    pill.classList.add(`is-${mode}`);
+    pill.textContent = text;
+  }
+
+  function buildServerPickObject(founderId, itemId, entry) {
+    const clean = normalizeFounderEntry(entry);
+    const obj = {
+      v: 2,
+      founder: founderId,
+      item: itemId
+    };
+    if (clean.m) obj.m = clean.m;
+    if (clean.vfx) obj.vfx = clean.vfx;
+    if (clean.s) obj.s = clean.s;
+    if (clean.verdict) obj.verdict = clean.verdict;
+    if (clean.sfx_pick) obj.sfx_pick = clean.sfx_pick;
+    if (clean.note.trim()) obj.note = clean.note.trim();
+    obj.ts = clean.ts || new Date().toISOString();
+    return obj;
+  }
+
+  function encodeCompactPickText(founderId, itemId, entry) {
+    const obj = buildServerPickObject(founderId, itemId, entry);
+    let raw = JSON.stringify(obj);
+    if (raw.length <= 390) return raw;
+    // Trim note cleanly until JSON string stays strictly < 400 chars
+    let note = String(obj.note || '');
+    while (raw.length > 390 && note.length > 0) {
+      note = note.slice(0, Math.max(0, note.length - 12));
+      if (note) obj.note = note;
+      else delete obj.note;
+      raw = JSON.stringify(obj);
+    }
+    return raw.slice(0, 395);
+  }
+
+  async function fetchJsonWithTimeout(url, options = {}, timeoutMs = 6000) {
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctrl ? window.setTimeout(() => ctrl.abort(), timeoutMs) : null;
+    try {
+      const res = await fetch(url, {
+        ...options,
+        cache: 'no-store',
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      const text = await res.text();
+      let data = null;
+      try {
+        data = text ? JSON.parse(text) : null;
+      } catch (_err) {
+        data = null;
+      }
+      return { ok: res.ok, status: res.status, data };
+    } finally {
+      if (timer) window.clearTimeout(timer);
+    }
+  }
+
+  function parseTimestampMs(rawTs) {
+    const ms = Date.parse(String(rawTs || ''));
+    return Number.isFinite(ms) ? ms : 0;
+  }
+
+  function mergeRemotePickRecords(records) {
+    let changed = false;
+    const latestByKey = new Map();
+
+    records.forEach((rec) => {
+      if (!rec || typeof rec !== 'object') return;
+      const founderId = rec.founder === 'jungwon' ? 'jungwon' : rec.founder === 'junghyuk' ? 'junghyuk' : null;
+      const itemId = String(rec.item || '').trim();
+      if (!founderId || !itemId) return;
+      const key = `${founderId}::${itemId}`;
+      const tsMs = parseTimestampMs(rec.ts || rec.updated_at || rec.created_at);
+      const prev = latestByKey.get(key);
+      if (!prev || tsMs >= prev.tsMs) {
+        latestByKey.set(key, { rec, tsMs });
+      }
+    });
+
+    latestByKey.forEach(({ rec, tsMs }, key) => {
+      if (pendingUploadKeys.has(key) || memoDebounceTimers.has(key)) return;
+      const founderId = rec.founder === 'jungwon' ? 'jungwon' : 'junghyuk';
+      const itemId = String(rec.item).trim();
+      const local = getFounderEntry(itemId, founderId);
+      const localMs = parseTimestampMs(local.ts);
+      if (!hasAnyEntryData(local) || (tsMs > 0 && tsMs > localMs)) {
+        const target = ensurePickEntry(itemId, founderId);
+        const norm = normalizeFounderEntry(rec);
+        target.m = norm.m;
+        target.vfx = norm.vfx;
+        target.s = norm.s;
+        target.verdict = norm.verdict;
+        target.sfx_pick = norm.sfx_pick;
+        target.note = norm.note;
+        target.ts = norm.ts || new Date(tsMs || Date.now()).toISOString();
+        changed = true;
+      }
+    });
+
+    return changed;
+  }
+
+  function mergeRemoteComments(ideaList) {
+    const commentRecords = [];
+    ideaList.forEach((idea) => {
+      if (!idea || idea.category !== 'review_comment') return;
+      const rawText = String(idea.text || '').trim();
+      if (!rawText) return;
+      let topic = '일반';
+      let body = rawText;
+      const m = rawText.match(/^\[([^\]]{1,24})\]\s*([\s\S]+)$/);
+      if (m) {
+        topic = m[1].trim();
+        body = m[2].trim();
+      }
+      commentRecords.push({
+        id: String(idea.id || `srv_${Date.now()}`),
+        author: String(idea.author || '공동창업자'),
+        topic,
+        text: body,
+        time: String(idea.created_kst || idea.created_at || ''),
+        tsMs: parseTimestampMs(idea.created_at || idea.updated_at)
+      });
+    });
+    if (commentRecords.length === 0) return false;
+
+    const existingSigs = new Set(
+      state.comments.map((c) => `${c.id}|${c.author}|${c.text}`)
+    );
+    let changed = false;
+    commentRecords.forEach((c) => {
+      const sig = `${c.id}|${c.author}|${c.text}`;
+      const textSig = `${c.author}|${c.text}`;
+      const dupText = state.comments.some((old) => `${old.author}|${old.text}` === textSig);
+      if (!existingSigs.has(sig) && !dupText) {
+        state.comments.unshift({
+          id: c.id,
+          author: c.author,
+          topic: c.topic,
+          text: c.text,
+          time: c.time
+        });
+        existingSigs.add(sig);
+        changed = true;
+      }
+    });
+    if (changed) {
+      state.comments = state.comments.slice(0, 60);
+    }
+    return changed;
+  }
+
+  async function pullFromServer({ silent = false } = {}) {
+    if (isSyncing) return false;
+    isSyncing = true;
+    if (!silent) setSyncPill('syncing', '🟡 동기화 중...');
+
+    try {
+      let pickRecords = [];
+      let shouldAlsoPullIdeas = false;
+
+      if (syncTransport === null || syncTransport === 'native') {
+        const probe = await fetchJsonWithTimeout(`${RELAY_API_BASE}/api/review-picks`, { method: 'GET' });
+        if (probe.ok && probe.data && Array.isArray(probe.data.picks)) {
+          syncTransport = 'native';
+          pickRecords = probe.data.picks;
+          shouldAlsoPullIdeas = !silent;
+        } else if (probe.status === 404 || probe.status === 405 || probe.status === 501) {
+          syncTransport = 'ideas';
+        } else {
+          throw new Error(`HTTP ${probe.status}`);
+        }
+      }
+
+      if (syncTransport === 'ideas' || shouldAlsoPullIdeas) {
+        const ideasRes = await fetchJsonWithTimeout(`${RELAY_API_BASE}/api/ideas`, { method: 'GET' });
+        if (ideasRes.ok && ideasRes.data && Array.isArray(ideasRes.data.ideas)) {
+          const ideasList = ideasRes.data.ideas;
+          if (syncTransport === 'ideas') {
+            remoteIdeaIdsByKey.clear();
+            ideasList.forEach((idea) => {
+              if (!idea || idea.category !== 'review_pick_v2') return;
+              let parsed = null;
+              try {
+                parsed = JSON.parse(String(idea.text || ''));
+              } catch (_err) {
+                return;
+              }
+              if (!parsed || typeof parsed !== 'object') return;
+              const fId = parsed.founder === 'jungwon' ? 'jungwon' : parsed.founder === 'junghyuk' ? 'junghyuk' : null;
+              const itemId = String(parsed.item || '').trim();
+              if (!fId || !itemId) return;
+              const key = `${fId}::${itemId}`;
+              if (!remoteIdeaIdsByKey.has(key)) remoteIdeaIdsByKey.set(key, []);
+              if (idea.id) remoteIdeaIdsByKey.get(key).push(String(idea.id));
+              if (!parsed.ts && (idea.updated_at || idea.created_at)) {
+                parsed.ts = idea.updated_at || idea.created_at;
+              }
+              pickRecords.push(parsed);
+            });
+          }
+          const commentsChanged = mergeRemoteComments(ideasList);
+          if (commentsChanged) {
+            saveState();
+            renderCommentsList();
+          }
+        } else if (syncTransport === 'ideas') {
+          throw new Error(`HTTP ${ideasRes.status}`);
+        }
+      }
+
+      const picksChanged = mergeRemotePickRecords(pickRecords);
+      if (picksChanged) {
+        saveState();
+        refreshAllEvaluationWidgets();
+        updateCounters();
+        updateBodyProgressChips();
+      }
+
+      lastSyncedAt = new Date();
+      setSyncPill('synced', `🟢 서버 실시간 동기화됨 ${formatKstClock(lastSyncedAt)}`);
+      if (!silent) {
+        showToast(`🔄 서버 불러오기 완료 (${pickRecords.length}건 수신)`);
+      }
+      return true;
+    } catch (_err) {
+      if (!lastSyncedAt) {
+        setSyncPill('local', '⚪ 로컬 캐시');
+      } else {
+        setSyncPill('error', '🟡 오프라인 · 로컬 저장됨');
+      }
+      if (!silent) {
+        showToast('서버 연결 실패 — 브라우저 로컬 캐시를 유지합니다.');
+      }
+      return false;
+    } finally {
+      isSyncing = false;
+    }
+  }
+
+  async function ensureTransportMode() {
+    if (syncTransport) return syncTransport;
+    try {
+      const probe = await fetchJsonWithTimeout(`${RELAY_API_BASE}/api/review-picks`, { method: 'GET' }, 4500);
+      if (probe.ok && probe.data && Array.isArray(probe.data.picks)) {
+        syncTransport = 'native';
+        return syncTransport;
+      }
+      if (probe.status === 404 || probe.status === 405 || probe.status === 501) {
+        syncTransport = 'ideas';
+        return syncTransport;
+      }
+    } catch (_err) {
+      // ignore probe failure
+    }
+    return null;
+  }
+
+  async function pushSinglePickToServer(founderId, itemId, { quiet = true } = {}) {
+    const key = `${founderId}::${itemId}`;
+    pendingUploadKeys.add(key);
+    if (!quiet) setSyncPill('syncing', '🟡 동기화 중...');
+
+    try {
+      const mode = await ensureTransportMode();
+      if (!mode) throw new Error('서버 연결 불가');
+
+      const entry = getFounderEntry(itemId, founderId);
+
+      if (mode === 'native') {
+        const res = await fetchJsonWithTimeout(`${RELAY_API_BASE}/api/review-picks`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(buildServerPickObject(founderId, itemId, entry))
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      } else {
+        const oldIds = (remoteIdeaIdsByKey.get(key) || []).slice();
+        if (hasAnyEntryData(entry)) {
+          const text = encodeCompactPickText(founderId, itemId, entry);
+          const postRes = await fetchJsonWithTimeout(`${RELAY_API_BASE}/api/ideas`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              author: founderId,
+              category: 'review_pick_v2',
+              text
+            })
+          });
+          if (!postRes.ok) throw new Error(`HTTP ${postRes.status}`);
+          const newId = postRes.data && postRes.data.idea && postRes.data.idea.id ? String(postRes.data.idea.id) : '';
+          remoteIdeaIdsByKey.set(key, newId ? [newId] : []);
+          // Deduplicate superseded idea records on the remote EC2 server
+          for (const oldId of oldIds) {
+            if (!oldId || oldId === newId) continue;
+            fetchJsonWithTimeout(`${RELAY_API_BASE}/api/ideas/${encodeURIComponent(oldId)}`, {
+              method: 'DELETE'
+            }).catch(() => {});
+          }
+        } else {
+          for (const oldId of oldIds) {
+            if (!oldId) continue;
+            await fetchJsonWithTimeout(`${RELAY_API_BASE}/api/ideas/${encodeURIComponent(oldId)}`, {
+              method: 'DELETE'
+            }).catch(() => {});
+          }
+          remoteIdeaIdsByKey.set(key, []);
+        }
+      }
+
+      lastSyncedAt = new Date();
+      setSyncPill('synced', `🟢 서버 실시간 동기화됨 ${formatKstClock(lastSyncedAt)}`);
+      return true;
+    } catch (_err) {
+      setSyncPill('local', '⚪ 로컬 캐시 (서버 미연결)');
+      return false;
+    } finally {
+      pendingUploadKeys.delete(key);
+    }
+  }
+
+  async function pushAllPicksToServer() {
+    setSyncPill('syncing', '🟡 동기화 중...');
+    const entriesToPush = [];
+    Object.entries(state.picks).forEach(([itemId, rec]) => {
+      if (!rec) return;
+      ['junghyuk', 'jungwon'].forEach((fId) => {
+        const entry = normalizeFounderEntry(rec[fId]);
+        if (hasAnyEntryData(entry)) {
+          entriesToPush.push({ founderId: fId, itemId, entry });
+        }
+      });
+    });
+
+    if (entriesToPush.length === 0) {
+      const pulled = await pullFromServer({ silent: true });
+      showToast(pulled ? '업로드할 로컬 평가가 없어 서버 최신 상태를 확인했습니다.' : '저장된 평가가 아직 없습니다.');
+      return;
+    }
+
+    try {
+      const mode = await ensureTransportMode();
+      if (!mode) throw new Error('서버 연결 불가');
+
+      if (mode === 'native') {
+        const batch = entriesToPush.map((e) => buildServerPickObject(e.founderId, e.itemId, e.entry));
+        const res = await fetchJsonWithTimeout(
+          `${RELAY_API_BASE}/api/review-picks`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ picks: batch })
+          },
+          10000
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      } else {
+        for (const item of entriesToPush) {
+          const ok = await pushSinglePickToServer(item.founderId, item.itemId, { quiet: true });
+          if (!ok) throw new Error('아이디어 릴레이 업로드 중 일부 실패');
+        }
+      }
+
+      lastSyncedAt = new Date();
+      setSyncPill('synced', `🟢 서버 실시간 동기화됨 ${formatKstClock(lastSyncedAt)}`);
+      showToast(`☁️ 평가 ${entriesToPush.length}건 서버 업로드 완료!`);
+    } catch (_err) {
+      setSyncPill('error', '🟡 업로드 지연 · 로컬 보관 중');
+      showToast('서버 연결에 실패했습니다. 모든 평가는 브라우저 로컬에 안전 저장되어 있습니다.');
+    }
+  }
+
+  function scheduleMemoUpload(founderId, itemId) {
+    const key = `${founderId}::${itemId}`;
+    if (memoDebounceTimers.has(key)) {
+      window.clearTimeout(memoDebounceTimers.get(key));
+    }
+    setSyncPill('syncing', '🟡 저장 대기...');
+    const tid = window.setTimeout(() => {
+      memoDebounceTimers.delete(key);
+      pushSinglePickToServer(founderId, itemId, { quiet: true });
+    }, MEMO_DEBOUNCE_MS);
+    memoDebounceTimers.set(key, tid);
+  }
+
+  /* ==========================================================================
+     3-Axis Evaluation & Standard Pick Handlers
+     ========================================================================== */
+
+  function setMatrixAxisChoice(itemId, axisField, choice) {
     const fId = state.activeFounder;
-    const rec = ensurePickRecord(itemId);
-    const prev = rec[fId];
-    rec[fId] = prev === choice ? null : choice;
+    const entry = ensurePickEntry(itemId, fId);
+    entry[axisField] = entry[axisField] === choice ? null : choice;
+    entry.ts = new Date().toISOString();
     saveState();
-    refreshAllPickWidgets();
+
+    refreshAllEvaluationWidgets();
     updateCounters();
     updateBodyProgressChips();
 
     const title = allItemTitles.get(itemId) || itemId;
-    const statusLabel = rec[fId] ? CHOICE_LABELS[rec[fId]] : '판정 해제';
-    showToast(`${FOUNDERS[fId].full} · [${title}] → ${statusLabel}`);
+    const axisObj = AXIS_SPECS.find((a) => a.field === axisField);
+    const axisName = axisObj ? axisObj.label : axisField;
+    const label = entry[axisField] ? CHOICE_BADGES[entry[axisField]] : '선택 해제';
+    showToast(`${FOUNDERS[fId].short} · [${title}] ${axisName} → ${label}`);
 
-    if (rec[fId] === 'fix') {
-      const block = document.querySelector(`.pick-block[data-pick-item="${itemId}"]`);
-      const memoWrap = block && block.querySelector('.pick-memo-wrap');
-      const input = memoWrap && memoWrap.querySelector('.pick-memo-input');
-      if (input && memoWrap && !memoWrap.hidden) {
-        input.focus();
+    pushSinglePickToServer(fId, itemId, { quiet: true });
+  }
+
+  function setStandardVerdict(itemId, choice) {
+    const fId = state.activeFounder;
+    const entry = ensurePickEntry(itemId, fId);
+    entry.verdict = entry.verdict === choice ? null : choice;
+    entry.ts = new Date().toISOString();
+    saveState();
+
+    refreshAllEvaluationWidgets();
+    updateCounters();
+
+    const title = allItemTitles.get(itemId) || itemId;
+    const label = entry.verdict ? CHOICE_BADGES[entry.verdict] : '판정 해제';
+    showToast(`${FOUNDERS[fId].short} · [${title}] → ${label}`);
+
+    pushSinglePickToServer(fId, itemId, { quiet: true });
+  }
+
+  function confirmMatrixSfx(itemId, sfxId) {
+    const fId = state.activeFounder;
+    const entry = ensurePickEntry(itemId, fId);
+    const cleanId = String(sfxId || '').trim();
+    entry.sfx_pick = cleanId;
+    entry.ts = new Date().toISOString();
+    saveState();
+
+    refreshAllEvaluationWidgets();
+    updateCounters();
+    updateBodyProgressChips();
+
+    const title = allItemTitles.get(itemId) || itemId;
+    if (cleanId) {
+      const sfxObj = sfxById.get(cleanId);
+      const sfxLabel = sfxObj ? sfxObj.label : cleanId;
+      showToast(`${FOUNDERS[fId].short} · [${title}] 타격음 확정 ✅ → ${sfxLabel}`);
+    } else {
+      showToast(`${FOUNDERS[fId].short} · [${title}] 기본 내장음으로 복원`);
+    }
+
+    pushSinglePickToServer(fId, itemId, { quiet: true });
+  }
+
+  function setItemNote(itemId, noteText) {
+    const fId = state.activeFounder;
+    const entry = ensurePickEntry(itemId, fId);
+    entry.note = String(noteText || '').slice(0, 200);
+    entry.ts = new Date().toISOString();
+    saveState();
+    updateBodyProgressChips();
+    scheduleMemoUpload(fId, itemId);
+  }
+
+  function formatFounder3AxisSummary(founderId, entry) {
+    const name = FOUNDERS[founderId].short;
+    const parts = AXIS_SPECS.map((ax) => {
+      const val = entry[ax.field];
+      return `${ax.short}${val ? CHOICE_GLYPHS[val] : '·'}`;
+    });
+    return `${name}: ${parts.join(' ')}`;
+  }
+
+  function buildMatrix3AxisBlock(itemId) {
+    const wrap = el('div', {
+      className: 'eval-3axis-block',
+      'data-3axis-item': itemId
+    });
+
+    const summaryStrip = el('div', { className: 'founder-3axis-strip' });
+    ['junghyuk', 'jungwon'].forEach((fId) => {
+      const pill = el('span', { className: 'founder-3axis-pill mono', 'data-3axis-founder': fId });
+      summaryStrip.appendChild(pill);
+    });
+
+    const axisRows = el('div', { className: 'axis-rows' });
+    AXIS_SPECS.forEach((ax) => {
+      const row = el('div', {
+        className: 'axis-row',
+        'data-axis': ax.field,
+        role: 'group',
+        'aria-label': ax.aria
+      });
+      row.appendChild(el('span', { className: 'axis-label' }, ax.label));
+      [
+        ['ok', '✅ OK'],
+        ['polish', '🔧 다듬기'],
+        ['replace', '❌ 교체']
+      ].forEach(([choice, label]) => {
+        const btn = el(
+          'button',
+          {
+            type: 'button',
+            className: 'axis-btn',
+            'data-axis': ax.field,
+            'data-choice': choice,
+            'aria-pressed': 'false'
+          },
+          label
+        );
+        btn.addEventListener('click', () => setMatrixAxisChoice(itemId, ax.field, choice));
+        row.appendChild(btn);
+      });
+      axisRows.appendChild(row);
+    });
+
+    const memoWrap = el('div', { className: 'pick-memo-wrap' });
+    const memoInput = el('input', {
+      type: 'text',
+      className: 'pick-memo-input',
+      maxlength: '200',
+      placeholder: '한 줄 메모 (예: 모션 좋은데 3타 소리가 가벼움)',
+      'aria-label': '기술 평가 한 줄 메모 입력'
+    });
+    memoInput.addEventListener('input', () => {
+      setItemNote(itemId, memoInput.value);
+    });
+    const partnerMemo = el('div', { className: 'pick-partner-memo', hidden: true });
+    memoWrap.append(memoInput, partnerMemo);
+
+    wrap.append(summaryStrip, axisRows, memoWrap);
+    syncMatrix3AxisBlock(wrap);
+    return wrap;
+  }
+
+  function syncMatrix3AxisBlock(block) {
+    const itemId = block.getAttribute('data-3axis-item');
+    if (!itemId) return;
+    const fActive = state.activeFounder;
+    const partnerId = fActive === 'junghyuk' ? 'jungwon' : 'junghyuk';
+    const activeEntry = getFounderEntry(itemId, fActive);
+    const partnerEntry = getFounderEntry(itemId, partnerId);
+
+    block.querySelectorAll('.founder-3axis-pill').forEach((pill) => {
+      const fId = pill.getAttribute('data-3axis-founder');
+      const ent = getFounderEntry(itemId, fId);
+      pill.classList.toggle('is-active-founder', fId === fActive);
+      pill.textContent = formatFounder3AxisSummary(fId, ent);
+    });
+
+    block.querySelectorAll('.axis-btn').forEach((btn) => {
+      const axField = btn.getAttribute('data-axis');
+      const ch = btn.getAttribute('data-choice');
+      const selected = Boolean(axField && activeEntry[axField] === ch);
+      btn.classList.toggle('is-selected', selected);
+      btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    });
+
+    const memoInput = block.querySelector('.pick-memo-input');
+    if (memoInput && document.activeElement !== memoInput) {
+      memoInput.value = activeEntry.note || '';
+    }
+    const partnerMemoEl = block.querySelector('.pick-partner-memo');
+    if (partnerMemoEl) {
+      const pNote = (partnerEntry.note || '').trim();
+      if (pNote) {
+        partnerMemoEl.hidden = false;
+        partnerMemoEl.textContent = `${FOUNDERS[partnerId].short} 메모: ${pNote}`;
+      } else {
+        partnerMemoEl.hidden = true;
+        partnerMemoEl.textContent = '';
+      }
+    }
+
+    // Sync sibling card SFX confirmation display & dropdown
+    const card = block.closest('.matrix-card');
+    if (card) {
+      syncMatrixCardSfxBar(card, itemId);
+    }
+  }
+
+  function syncMatrixCardSfxBar(card, itemId) {
+    const fActive = state.activeFounder;
+    const jhEntry = getFounderEntry(itemId, 'junghyuk');
+    const jwEntry = getFounderEntry(itemId, 'jungwon');
+    const activeEntry = fActive === 'junghyuk' ? jhEntry : jwEntry;
+
+    const sel = card.querySelector('.card-sfx-select');
+    if (sel && document.activeElement !== sel) {
+      const desired = activeEntry.sfx_pick || '';
+      if (sel.value !== desired) {
+        sel.value = desired;
+      }
+    }
+
+    const confirmBtn = card.querySelector('.card-sfx-confirm-btn');
+    if (confirmBtn) {
+      const isConfirmed = Boolean(activeEntry.sfx_pick && (!sel || sel.value === activeEntry.sfx_pick));
+      confirmBtn.classList.toggle('is-confirmed', isConfirmed);
+    }
+
+    const row = card.querySelector('.card-sfx-confirmed-row');
+    if (row) {
+      clearNode(row);
+      const badges = [];
+      [
+        ['junghyuk', jhEntry],
+        ['jungwon', jwEntry]
+      ].forEach(([fId, ent]) => {
+        if (!ent.sfx_pick) return;
+        const sfxObj = sfxById.get(ent.sfx_pick);
+        const sfxLabel = sfxObj ? sfxObj.label : ent.sfx_pick;
+        const prefix = fId === fActive ? '확정 타격음' : `${FOUNDERS[fId].short} 확정`;
+        badges.push(el('span', { className: 'sfx-confirmed-pill mono' }, `${prefix}: ${sfxLabel}`));
+      });
+      if (badges.length > 0) {
+        badges.forEach((b) => row.appendChild(b));
+        row.hidden = false;
+      } else {
+        row.hidden = true;
       }
     }
   }
 
-  function buildPickBlock(itemId, { mode = 'standard' } = {}) {
-    const isMatrix = mode === 'matrix';
+  function buildPickBlock(itemId) {
     const wrap = el('div', {
       className: 'pick-block',
-      'data-pick-item': itemId,
-      'data-pick-mode': mode
+      'data-pick-item': itemId
     });
 
     const badges = el('div', { className: 'founder-badges-row' });
@@ -450,48 +1570,36 @@
     });
 
     const row = el('div', {
-      className: isMatrix ? 'pick-btn-row is-matrix' : 'pick-btn-row',
+      className: 'pick-btn-row',
       role: 'group',
       'aria-label': '선정 판정 버튼'
     });
 
-    const choices = isMatrix
-      ? [
-          ['adopt', '채택 ✅'],
-          ['fix', '수정 필요 🔧'],
-          ['hold', '보류 ⏸']
-        ]
-      : [
-          ['adopt', '채택 ✅'],
-          ['hold', '보류 ⏸'],
-          ['drop', '탈락 ❌']
-        ];
-
-    choices.forEach(([choice, label]) => {
+    [
+      ['ok', '✅ OK'],
+      ['polish', '🔧 다듬기'],
+      ['replace', '❌ 교체']
+    ].forEach(([choice, label]) => {
       const btn = el('button', { type: 'button', className: 'pick-btn', 'data-choice': choice }, label);
-      btn.addEventListener('click', () => togglePick(itemId, choice));
+      btn.addEventListener('click', () => setStandardVerdict(itemId, choice));
       row.appendChild(btn);
     });
 
-    wrap.append(badges, row);
+    const memoWrap = el('div', { className: 'pick-memo-wrap' });
+    const memoInput = el('input', {
+      type: 'text',
+      className: 'pick-memo-input',
+      maxlength: '200',
+      placeholder: '한 줄 메모 (선택)',
+      'aria-label': '판정 한 줄 메모 입력'
+    });
+    memoInput.addEventListener('input', () => {
+      setItemNote(itemId, memoInput.value);
+    });
+    const partnerMemo = el('div', { className: 'pick-partner-memo', hidden: true });
+    memoWrap.append(memoInput, partnerMemo);
 
-    if (isMatrix) {
-      const memoWrap = el('div', { className: 'pick-memo-wrap', hidden: true });
-      const memoInput = el('input', {
-        type: 'text',
-        className: 'pick-memo-input',
-        maxlength: '200',
-        placeholder: '수정 메모 (예: 3타 후딜 줄이기, 타격음 더 묵직하게)',
-        'aria-label': '수정 필요 메모 입력'
-      });
-      memoInput.addEventListener('input', () => {
-        setItemNote(itemId, memoInput.value);
-      });
-      const partnerMemo = el('div', { className: 'pick-partner-memo', hidden: true });
-      memoWrap.append(memoInput, partnerMemo);
-      wrap.appendChild(memoWrap);
-    }
-
+    wrap.append(badges, row, memoWrap);
     syncSinglePickBlock(wrap);
     return wrap;
   }
@@ -501,15 +1609,16 @@
     if (!itemId) return;
     const fActive = state.activeFounder;
     const partnerId = fActive === 'junghyuk' ? 'jungwon' : 'junghyuk';
-    const activeChoice = getItemPick(itemId, fActive);
+    const activeEntry = getFounderEntry(itemId, fActive);
+    const partnerEntry = getFounderEntry(itemId, partnerId);
 
     block.querySelectorAll('.founder-status-pill').forEach((pill) => {
       const fId = pill.getAttribute('data-badge-founder');
-      const val = getItemPick(itemId, fId);
-      pill.classList.remove('is-adopt', 'is-fix', 'is-hold', 'is-drop');
+      const val = getFounderEntry(itemId, fId).verdict;
+      pill.classList.remove('is-ok', 'is-polish', 'is-replace', 'is-adopt', 'is-fix', 'is-hold', 'is-drop');
       if (val) {
         pill.classList.add(`is-${val}`);
-        pill.textContent = `${FOUNDERS[fId].short}: ${CHOICE_LABELS[val]}`;
+        pill.textContent = `${FOUNDERS[fId].short}: ${CHOICE_BADGES[val]}`;
       } else {
         pill.textContent = `${FOUNDERS[fId].short}: 미정`;
       }
@@ -517,72 +1626,79 @@
 
     block.querySelectorAll('.pick-btn').forEach((btn) => {
       const ch = btn.getAttribute('data-choice');
-      const selected = activeChoice === ch;
+      const selected = activeEntry.verdict === ch;
       btn.classList.toggle('is-selected', selected);
       btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
     });
 
-    const memoWrap = block.querySelector('.pick-memo-wrap');
-    if (memoWrap) {
-      const myNote = getItemNote(itemId, fActive);
-      const partnerNote = getItemNote(itemId, partnerId);
-      const shouldShow = activeChoice === 'fix' || Boolean(myNote.trim()) || Boolean(partnerNote.trim());
-      memoWrap.hidden = !shouldShow;
-
-      const memoInput = memoWrap.querySelector('.pick-memo-input');
-      if (memoInput && document.activeElement !== memoInput) {
-        memoInput.value = myNote;
-      }
-      const partnerMemoEl = memoWrap.querySelector('.pick-partner-memo');
-      if (partnerMemoEl) {
-        if (partnerNote.trim()) {
-          partnerMemoEl.hidden = false;
-          partnerMemoEl.textContent = `${FOUNDERS[partnerId].short} 메모: ${partnerNote}`;
-        } else {
-          partnerMemoEl.hidden = true;
-          partnerMemoEl.textContent = '';
-        }
+    const memoInput = block.querySelector('.pick-memo-input');
+    if (memoInput && document.activeElement !== memoInput) {
+      memoInput.value = activeEntry.note || '';
+    }
+    const partnerMemoEl = block.querySelector('.pick-partner-memo');
+    if (partnerMemoEl) {
+      const pNote = (partnerEntry.note || '').trim();
+      if (pNote) {
+        partnerMemoEl.hidden = false;
+        partnerMemoEl.textContent = `${FOUNDERS[partnerId].short} 메모: ${pNote}`;
+      } else {
+        partnerMemoEl.hidden = true;
+        partnerMemoEl.textContent = '';
       }
     }
   }
 
-  function refreshAllPickWidgets() {
+  function refreshAllEvaluationWidgets() {
+    document.querySelectorAll('.eval-3axis-block[data-3axis-item]').forEach(syncMatrix3AxisBlock);
     document.querySelectorAll('.pick-block[data-pick-item]').forEach(syncSinglePickBlock);
   }
 
   function updateCounters() {
     const fId = state.activeFounder;
-    let adopt = 0;
-    let fix = 0;
-    let hold = 0;
-    let drop = 0;
-    Object.values(state.picks).forEach((rec) => {
+    let okCnt = 0;
+    let polishCnt = 0;
+    let replaceCnt = 0;
+    let sfxPickCnt = 0;
+
+    Object.entries(state.picks).forEach(([itemId, rec]) => {
       if (!rec) return;
-      if (rec[fId] === 'adopt') adopt += 1;
-      else if (rec[fId] === 'fix') fix += 1;
-      else if (rec[fId] === 'hold') hold += 1;
-      else if (rec[fId] === 'drop') drop += 1;
+      const ent = normalizeFounderEntry(rec[fId]);
+      if (isMatrixItem(itemId)) {
+        [ent.m, ent.vfx, ent.s].forEach((val) => {
+          if (val === 'ok') okCnt += 1;
+          else if (val === 'polish') polishCnt += 1;
+          else if (val === 'replace') replaceCnt += 1;
+        });
+      } else if (ent.verdict) {
+        if (ent.verdict === 'ok') okCnt += 1;
+        else if (ent.verdict === 'polish') polishCnt += 1;
+        else if (ent.verdict === 'replace') replaceCnt += 1;
+      }
+      if (ent.sfx_pick) sfxPickCnt += 1;
     });
-    const elA = document.getElementById('cnt-adopt');
-    const elF = document.getElementById('cnt-fix');
-    const elH = document.getElementById('cnt-hold');
-    const elD = document.getElementById('cnt-drop');
-    if (elA) elA.textContent = String(adopt);
-    if (elF) elF.textContent = String(fix);
-    if (elH) elH.textContent = String(hold);
-    if (elD) elD.textContent = String(drop);
+
+    const elOk = document.getElementById('cnt-ok');
+    const elPo = document.getElementById('cnt-polish');
+    const elRp = document.getElementById('cnt-replace');
+    const elSfx = document.getElementById('cnt-sfx-pick');
+    if (elOk) elOk.textContent = String(okCnt);
+    if (elPo) elPo.textContent = String(polishCnt);
+    if (elRp) elRp.textContent = String(replaceCnt);
+    if (elSfx) elSfx.textContent = String(sfxPickCnt);
   }
 
   function updateBodyProgressChips() {
     const fId = state.activeFounder;
+    const perBodyFallback = matrixClips.length > 0 ? Math.round(matrixClips.length / Math.max(1, matrixBodies.length)) : 24;
     matrixBodies.forEach((body) => {
       const chip = document.querySelector(`[data-body-progress="${body.id}"]`);
       if (!chip) return;
       const bodyClips = matrixClips.filter((c) => c.body_id === body.id);
-      const total = bodyClips.length || 18;
+      const total = bodyClips.length || perBodyFallback;
       let picked = 0;
       bodyClips.forEach((c) => {
-        if (getItemPick(c.id, fId)) picked += 1;
+        const ent = getFounderEntry(c.id, fId);
+        if (hasAnyEntryData(ent)) picked += 1;
       });
       chip.textContent = `${total}종 · 소리 ON · ${picked}/${total}`;
     });
@@ -598,7 +1714,7 @@
       const isAct = btn.getAttribute('data-comment-founder') === state.activeFounder;
       btn.classList.toggle('is-selected', isAct);
     });
-    refreshAllPickWidgets();
+    refreshAllEvaluationWidgets();
     updateCounters();
     updateBodyProgressChips();
   }
@@ -607,23 +1723,19 @@
     const entries = [];
     Object.entries(state.picks).forEach(([id, rec]) => {
       if (!rec) return;
-      const jhNote = rec.notes && rec.notes.junghyuk ? String(rec.notes.junghyuk).trim() : '';
-      const jwNote = rec.notes && rec.notes.jungwon ? String(rec.notes.jungwon).trim() : '';
-      if (!rec.junghyuk && !rec.jungwon && !jhNote && !jwNote) return;
-      const item = {
+      const jh = normalizeFounderEntry(rec.junghyuk);
+      const jw = normalizeFounderEntry(rec.jungwon);
+      if (!hasAnyEntryData(jh) && !hasAnyEntryData(jw)) return;
+      entries.push({
         id,
         title: allItemTitles.get(id) || id,
-        junghyuk: rec.junghyuk || null,
-        jungwon: rec.jungwon || null
-      };
-      if (jhNote || jwNote) {
-        item.notes = {};
-        if (jhNote) item.notes.junghyuk = jhNote;
-        if (jwNote) item.notes.jungwon = jwNote;
-      }
-      entries.push(item);
+        is_matrix: isMatrixItem(id),
+        junghyuk: jh,
+        jungwon: jw
+      });
     });
     return {
+      schema_version: 2,
       exported_at: new Date().toISOString(),
       active_reviewer: FOUNDERS[state.activeFounder].full,
       global_volume_pct: Math.round(state.volume * 100),
@@ -633,36 +1745,91 @@
     };
   }
 
+  function formatEntryMarkdownLine(itemTitle, founderShort, ent, isMatrix) {
+    if (isMatrix) {
+      const mTxt = ent.m ? CHOICE_LABELS[ent.m] : '미정';
+      const vfxTxt = ent.vfx ? CHOICE_LABELS[ent.vfx] : '미정';
+      const sBase = ent.s ? CHOICE_LABELS[ent.s] : '미정';
+      const sTxt = ent.sfx_pick ? `${sBase}(확정: ${ent.sfx_pick})` : sBase;
+      const noteTxt = ent.note && ent.note.trim() ? ` — 메모: ${ent.note.trim()}` : '';
+      return `- [ ] [${itemTitle}] (${founderShort}) 모션:${mTxt} | VFX:${vfxTxt} | 소리:${sTxt}${noteTxt}`;
+    }
+    const vTxt = ent.verdict ? CHOICE_LABELS[ent.verdict] : '미정';
+    const noteTxt = ent.note && ent.note.trim() ? ` — 메모: ${ent.note.trim()}` : '';
+    return `- [ ] [${itemTitle}] (${founderShort}) 판정:${vTxt}${noteTxt}`;
+  }
+
   function formatPicksMarkdown() {
     const payload = buildExportPayload();
     const lines = [
-      `# BioForge × HeroCraft 시사 · 선정 결과 (${new Date().toLocaleString('ko-KR')})`,
+      `# BioForge × HeroCraft 3축 시사 · 선정 결과 (${new Date().toLocaleString('ko-KR')})`,
       ''
     ];
-    if (payload.picks.length === 0) {
-      lines.push('- 아직 선정 판정이 기록되지 않았습니다.');
-    } else {
-      payload.picks.forEach((p) => {
-        const jh = p.junghyuk ? CHOICE_LABELS[p.junghyuk] : '미정';
-        const jw = p.jungwon ? CHOICE_LABELS[p.jungwon] : '미정';
-        lines.push(`- [${p.title}] (\`${p.id}\`) — 임정혁: ${jh} | 우정원: ${jw}`);
-        if (p.notes) {
-          if (p.notes.junghyuk) lines.push(`  - 임정혁 메모: ${p.notes.junghyuk}`);
-          if (p.notes.jungwon) lines.push(`  - 우정원 메모: ${p.notes.jungwon}`);
+
+    const replaceLines = [];
+    const polishLines = [];
+    const sfxConfirmedLines = [];
+    const okLines = [];
+
+    payload.picks.forEach((p) => {
+      ['junghyuk', 'jungwon'].forEach((fId) => {
+        const ent = p[fId];
+        if (!hasAnyEntryData(ent)) return;
+        const fShort = FOUNDERS[fId].short;
+        const line = formatEntryMarkdownLine(p.title, fShort, ent, p.is_matrix);
+
+        if (ent.sfx_pick) {
+          const sfxObj = sfxById.get(ent.sfx_pick);
+          const sfxLabel = sfxObj ? sfxObj.label : ent.sfx_pick;
+          sfxConfirmedLines.push(
+            `- [ ] [${p.title}] (${fShort}) 확정 타격음: \`${ent.sfx_pick}\` (${sfxLabel})${ent.note ? ` — 메모: ${ent.note}` : ''}`
+          );
+        }
+
+        const vals = p.is_matrix ? [ent.m, ent.vfx, ent.s] : [ent.verdict];
+        if (vals.includes('replace')) {
+          replaceLines.push(line);
+        } else if (vals.includes('polish') || (ent.note && ent.note.trim() && !vals.includes('ok'))) {
+          polishLines.push(line);
+        } else if (vals.includes('ok')) {
+          okLines.push(line);
         }
       });
+    });
+
+    if (
+      replaceLines.length === 0 &&
+      polishLines.length === 0 &&
+      sfxConfirmedLines.length === 0 &&
+      okLines.length === 0
+    ) {
+      lines.push('- 아직 선정 판정이 기록되지 않았습니다.');
+    } else {
+      if (replaceLines.length > 0) {
+        lines.push('## [❌ 교체]', ...replaceLines, '');
+      }
+      if (polishLines.length > 0) {
+        lines.push('## [🔧 다듬기]', ...polishLines, '');
+      }
+      if (sfxConfirmedLines.length > 0) {
+        lines.push('## [🔊 확정 교체음]', ...sfxConfirmedLines, '');
+      }
+      if (okLines.length > 0) {
+        lines.push('## [✅ OK]', ...okLines, '');
+      }
     }
+
     if (payload.comments.length > 0) {
-      lines.push('', '## 공동창업자 코멘트');
+      lines.push('## 공동창업자 코멘트');
       payload.comments.slice(0, 20).forEach((c) => {
         lines.push(`- [${c.topic}] ${c.author} (${c.time}): ${c.text}`);
       });
     }
-    return lines.join('\n');
+    return lines.join('\n').trimEnd();
   }
 
   /* ==========================================================================
-     Board 01 (Hero): 3-Tier Body x Weapon x Command Sound-ON Matrix
+     Workspace 1: 3-Body x 3-Weapon x 8-Command Matrix + Live SFX Swap
      ========================================================================== */
 
   function renderKeycaps(container, keycaps) {
@@ -699,8 +1866,9 @@
     if (clip.first_whoosh_ms !== undefined && clip.first_whoosh_ms !== null) {
       timingParts.push(`스윙 ${clip.first_whoosh_ms}ms`);
     }
-    if (clip.first_hit_ms !== undefined && clip.first_hit_ms !== null && Number(clip.first_hit_ms) > 0) {
-      timingParts.push(`타격 ${clip.first_hit_ms}ms`);
+    const hitList = getClipHitTimestamps(clip);
+    if (hitList.length > 0) {
+      timingParts.push(`타격 ${hitList.join('/')}ms`);
     }
     if (timingParts.length > 0) parts.push(timingParts.join(' / '));
     if (clip.sfx_material) parts.push(clip.sfx_material);
@@ -708,11 +1876,38 @@
     return parts.join(' · ');
   }
 
+  function populateCardSfxSelect(selectEl) {
+    if (!selectEl) return;
+    clearNode(selectEl);
+    selectEl.appendChild(el('option', { value: '' }, '[기본 내장음 (MP4 원본)]'));
+
+    const combatSfx = sfxItems.filter((it) => it.category !== 'bgm');
+    const order = ['snap', 'slash', 'thud', 'whoosh', 'guard', 'reaction'];
+    const groups = new Map();
+    combatSfx.forEach((it) => {
+      const cat = it.category || 'snap';
+      if (!groups.has(cat)) groups.set(cat, []);
+      groups.get(cat).push(it);
+    });
+
+    order.forEach((cat) => {
+      const list = groups.get(cat);
+      if (!list || list.length === 0) return;
+      const og = el('optgroup', { label: SFX_CAT_LABELS[cat] || cat });
+      list.forEach((it) => {
+        const dur = Number(it.duration_sec || 0).toFixed(2);
+        og.appendChild(el('option', { value: it.id }, `${it.label} (${dur}s)`));
+      });
+      selectEl.appendChild(og);
+    });
+  }
+
   function renderMatrixBodyTabs() {
     const wrap = document.getElementById('matrix-body-tabs');
     if (!wrap) return;
     clearNode(wrap);
 
+    const perBodyFallback = matrixClips.length > 0 ? Math.round(matrixClips.length / Math.max(1, matrixBodies.length)) : 24;
     matrixBodies.forEach((body) => {
       const isAct = body.id === activeBodyId;
       const btn = el('button', {
@@ -726,7 +1921,7 @@
       const top = el('span', { className: 'body-tab-top' });
       top.append(
         el('strong', { className: 'body-tab-title' }, body.tab_label),
-        el('span', { className: 'body-progress-chip mono', 'data-body-progress': body.id }, '18종 · 소리 ON · 0/18')
+        el('span', { className: 'body-progress-chip mono', 'data-body-progress': body.id }, `${perBodyFallback}종 · 소리 ON · 0/${perBodyFallback}`)
       );
       const sub = el('span', { className: 'body-tab-sub' }, body.tab_sub);
       btn.append(top, sub);
@@ -753,7 +1948,7 @@
     if (!wrap) return;
     clearNode(wrap);
 
-    const bodyClipCount = matrixClips.filter((c) => c.body_id === activeBodyId).length || 18;
+    const bodyClipCount = matrixClips.filter((c) => c.body_id === activeBodyId).length || 24;
     const tabs = [
       ...matrixWeapons.map((w) => ({ id: w.id, label: w.label })),
       { id: 'all', label: `전체 무기 (${bodyClipCount})` }
@@ -796,7 +1991,7 @@
       'data-matrix-id': clip.id
     });
 
-    // Top Keycap Header Bar
+    // Top Keycap Header Bar (Consistent min-height for 3-col desktop alignment)
     const head = el('div', { className: 'matrix-card-head' });
     const keyGroup = el('div', { className: 'keycap-group' });
     renderKeycaps(keyGroup, clip.keycaps);
@@ -834,16 +2029,12 @@
     video.appendChild(src);
 
     const hoverHint = el('span', { className: 'video-hover-hint mono', 'aria-hidden': 'true' }, '클릭 → 타격음 ON 🔊');
-    const overlayCtrls = el('div', { className: 'video-overlay-controls' });
-    const soundBtn = el('button', { type: 'button', className: 'video-sound-cta' }, '▶ 소리 켜고 재생');
-    const muteBtn = el('button', { type: 'button', className: 'video-mute-cta', hidden: true }, '🔇 음소거');
-    overlayCtrls.append(soundBtn, muteBtn);
 
     const fallback = el('div', { className: 'video-fallback-overlay', hidden: true });
     fallback.append(
       el('span', { className: 'mono' }, 'MATRIX CLIP PENDING'),
       el('strong', {}, `${String(clip.video_path || clip.id).split('/').pop()} 클립 동기화 중`),
-      el('span', {}, '54종 매트릭스 렌더링 완료 후 새로고침하면 즉시 재생됩니다.')
+      el('span', {}, '매트릭스 렌더링 완료 후 새로고침하면 즉시 재생됩니다.')
     );
 
     const markMissing = () => {
@@ -855,9 +2046,16 @@
       fallback.hidden = true;
     });
 
-    stage.append(video, hoverHint, overlayCtrls, fallback);
+    stage.append(video, hoverHint, fallback);
 
-    // Body: 1-line title + telemetry + Co-Founder Equal Pick Row (with fix memo)
+    // Dedicated Transport Control Bar directly below Video (Sound ON + Mute + 0.5x Slow-Mo)
+    const controlBar = el('div', { className: 'video-control-bar' });
+    const soundBtn = el('button', { type: 'button', className: 'video-sound-cta' }, '▶ 소리 켜고 재생');
+    const muteBtn = el('button', { type: 'button', className: 'video-mute-cta', hidden: true }, '🔇 음소거');
+    const slowmoBtn = el('button', { type: 'button', className: 'video-slowmo-btn mono', 'aria-pressed': 'false' }, '🐢 0.5x 슬로모');
+    controlBar.append(soundBtn, muteBtn, slowmoBtn);
+
+    // Body: 1-line title + telemetry + Live SFX Swap Bar + 3-Axis Evaluation Block
     const body = el('div', { className: 'matrix-card-body' });
     const titleRow = el('div', { className: 'matrix-title-row' });
     const titleText = clip.title_ko || `${clip.cmd_role || clip.cmd_id}`;
@@ -867,19 +2065,49 @@
     );
 
     const telemetry = formatClipTelemetry(clip, weaponLabel);
+
+    // Live In-Card SFX Audition Swap Bar
+    const sfxBar = el('div', { className: 'card-sfx-bar' });
+    const sfxTop = el('div', { className: 'card-sfx-top' });
+    const sfxLabel = el('label', { className: 'card-sfx-label mono' }, '🔊 소리 교체:');
+    const sfxSelect = el('select', {
+      className: 'card-sfx-select',
+      'aria-label': `${titleText} 타격음 교체 선택`
+    });
+    populateCardSfxSelect(sfxSelect);
+    sfxTop.append(sfxLabel, sfxSelect);
+
+    const sfxActions = el('div', { className: 'card-sfx-actions' });
+    const auditionBtn = el('button', { type: 'button', className: 'card-sfx-play-btn' }, '▶ 이 소리로 재생');
+    const confirmBtn = el('button', { type: 'button', className: 'card-sfx-confirm-btn' }, '확정 ✅');
+    confirmBtn.addEventListener('click', () => {
+      confirmMatrixSfx(clip.id, sfxSelect.value);
+    });
+    sfxActions.append(auditionBtn, confirmBtn);
+
+    const confirmedRow = el('div', { className: 'card-sfx-confirmed-row', hidden: true });
+    sfxBar.append(sfxTop, sfxActions, confirmedRow);
+
     body.append(
       titleRow,
       el('div', { className: 'matrix-telemetry mono', title: telemetry }, telemetry),
-      buildPickBlock(clip.id, { mode: 'matrix' })
+      sfxBar,
+      buildMatrix3AxisBlock(clip.id)
     );
 
-    card.append(head, stage, body);
+    card.append(head, stage, controlBar, body);
+    syncMatrixCardSfxBar(card, clip.id);
+
     bindSoundVideoStage({
       cardEl: card,
       stageEl: stage,
       videoEl: video,
       soundBtn,
       muteBtn,
+      slowmoBtn,
+      sfxSelect,
+      auditionBtn,
+      clip,
       badgeEl: soundBadge,
       defaultBadgeText: defaultBadge
     });
@@ -897,7 +2125,7 @@
         el(
           'p',
           { className: 'loading-placeholder mono' },
-          'move_matrix.json 동기화 대기 중 — 54종 체형 × 무기 × 커맨드 매트릭스 생성 완료 후 새로고침하세요.'
+          'move_matrix.json 동기화 대기 중 — 체형 × 무기 × 커맨드 매트릭스 생성 완료 후 새로고침하세요.'
         )
       );
       return;
@@ -931,7 +2159,7 @@
   }
 
   /* ==========================================================================
-     Board 02: Unified Candidates (7 Motions + 4 VFX) with Sound-ON Click Player
+     Workspace 2: Unified Candidates (7 Motions + 4 VFX) with Sound-ON + 0.5x
      ========================================================================== */
 
   function buildVideoReviewCard(item, showCategoryBadge) {
@@ -957,10 +2185,6 @@
     video.appendChild(src);
 
     const hoverHint = el('span', { className: 'video-hover-hint mono', 'aria-hidden': 'true' }, '클릭 → 타격음 ON 🔊');
-    const overlayCtrls = el('div', { className: 'video-overlay-controls' });
-    const soundBtn = el('button', { type: 'button', className: 'video-sound-cta' }, '▶ 소리 켜고 재생');
-    const muteBtn = el('button', { type: 'button', className: 'video-mute-cta', hidden: true }, '🔇 음소거');
-    overlayCtrls.append(soundBtn, muteBtn);
 
     const fallback = el('div', { className: 'video-fallback-overlay', hidden: true });
     fallback.append(
@@ -978,7 +2202,13 @@
       fallback.hidden = true;
     });
 
-    stage.append(video, hoverHint, overlayCtrls, fallback);
+    stage.append(video, hoverHint, fallback);
+
+    const controlBar = el('div', { className: 'video-control-bar' });
+    const soundBtn = el('button', { type: 'button', className: 'video-sound-cta' }, '▶ 소리 켜고 재생');
+    const muteBtn = el('button', { type: 'button', className: 'video-mute-cta', hidden: true }, '🔇 음소거');
+    const slowmoBtn = el('button', { type: 'button', className: 'video-slowmo-btn mono', 'aria-pressed': 'false' }, '🐢 0.5x 슬로모');
+    controlBar.append(soundBtn, muteBtn, slowmoBtn);
 
     const body = el('div', { className: 'media-card-body' });
     const head = el('div', { className: 'media-card-head' });
@@ -1018,9 +2248,9 @@
       head,
       metaRow,
       el('p', { className: 'media-card-summary' }, item.summary || ''),
-      buildPickBlock(item.id, { mode: 'standard' })
+      buildPickBlock(item.id)
     );
-    card.append(stage, body);
+    card.append(stage, controlBar, body);
 
     bindSoundVideoStage({
       cardEl: card,
@@ -1028,6 +2258,7 @@
       videoEl: video,
       soundBtn,
       muteBtn,
+      slowmoBtn,
       badgeEl: soundBadge,
       defaultBadgeText: defaultBadge
     });
@@ -1085,15 +2316,46 @@
   }
 
   /* ==========================================================================
-     Board 03: 10s Combat (Sound-ON) + Lightbox + Equal Co-Founders Comment Box
+     Workspace 3: 10s Combat (Sound-ON + 0.5x) + Lightbox + Equal Co-Founders Comments
      ========================================================================== */
+
+  function renderCommentsList() {
+    const listEl = document.getElementById('review-comment-list');
+    if (!listEl) return;
+    clearNode(listEl);
+    if (state.comments.length === 0) {
+      const li = el('li', { className: 'idea-item' });
+      li.appendChild(
+        el(
+          'p',
+          { className: 'idea-item-text' },
+          '아직 기록된 검수 코멘트가 없습니다. 임정혁 · 우정원 공동창업자 메모를 남겨주세요.'
+        )
+      );
+      listEl.appendChild(li);
+      return;
+    }
+    state.comments.slice(0, 30).forEach((c) => {
+      const li = el('li', { className: 'idea-item' });
+      const meta = el('div', { className: 'idea-item-meta mono' });
+      meta.append(
+        el('strong', {}, c.author),
+        document.createTextNode(' · '),
+        el('span', {}, c.topic),
+        document.createTextNode(' · '),
+        el('span', {}, c.time)
+      );
+      li.append(meta, el('p', { className: 'idea-item-text' }, c.text));
+      listEl.appendChild(li);
+    });
+  }
 
   function setupBoard3Polish() {
     document.querySelectorAll('.pick-widget-host[data-pick-host]').forEach((host) => {
       const id = host.getAttribute('data-pick-host');
       if (!id) return;
       clearNode(host);
-      host.appendChild(buildPickBlock(id, { mode: 'standard' }));
+      host.appendChild(buildPickBlock(id));
     });
 
     const c10Wrap = document.getElementById('featured-combat-wrap');
@@ -1101,6 +2363,7 @@
     const c10 = document.getElementById('combat-10s-video');
     const c10SoundBtn = document.getElementById('btn-combat10-sound');
     const c10MuteBtn = document.getElementById('btn-combat10-mute');
+    const c10SlowmoBtn = document.getElementById('btn-combat10-slowmo');
     const c10Badge = document.getElementById('combat-10s-sound-badge');
     const c10Fallback = document.getElementById('combat-10s-fallback');
 
@@ -1121,6 +2384,7 @@
         videoEl: c10,
         soundBtn: c10SoundBtn,
         muteBtn: c10MuteBtn,
+        slowmoBtn: c10SlowmoBtn,
         badgeEl: c10Badge,
         defaultBadgeText: '🔊 실전투 타격음 포함'
       });
@@ -1150,10 +2414,9 @@
       });
     }
 
-    // Equal Co-Founders Comment Recorder
-    const form = document.getElementById('review-comment-form');
+    // Equal Co-Founders Comment Recorder (#comment-form -> POST /api/ideas review_comment)
+    const form = document.getElementById('comment-form');
     const textarea = document.getElementById('review-comment-input');
-    const listEl = document.getElementById('review-comment-list');
     const feedback = document.getElementById('comment-feedback');
     const copyBtn = document.getElementById('btn-copy-comments');
     const bridgeBtn = document.getElementById('btn-send-bridge');
@@ -1182,36 +2445,6 @@
       });
     });
 
-    const renderComments = () => {
-      if (!listEl) return;
-      clearNode(listEl);
-      if (state.comments.length === 0) {
-        const li = el('li', { className: 'idea-item' });
-        li.appendChild(
-          el(
-            'p',
-            { className: 'idea-item-text' },
-            '아직 기록된 검수 코멘트가 없습니다. 임정혁 · 우정원 공동창업자 메모를 남겨주세요.'
-          )
-        );
-        listEl.appendChild(li);
-        return;
-      }
-      state.comments.slice(0, 30).forEach((c) => {
-        const li = el('li', { className: 'idea-item' });
-        const meta = el('div', { className: 'idea-item-meta mono' });
-        meta.append(
-          el('strong', {}, c.author),
-          document.createTextNode(' · '),
-          el('span', {}, c.topic),
-          document.createTextNode(' · '),
-          el('span', {}, c.time)
-        );
-        li.append(meta, el('p', { className: 'idea-item-text' }, c.text));
-        listEl.appendChild(li);
-      });
-    };
-
     const setFeedback = (tone, msg) => {
       if (!feedback) return;
       feedback.classList.remove('is-ok', 'is-warn', 'is-err');
@@ -1230,7 +2463,7 @@
       state.comments.unshift(entry);
       state.comments = state.comments.slice(0, 60);
       saveState();
-      renderComments();
+      renderCommentsList();
       return entry;
     };
 
@@ -1244,16 +2477,33 @@
     }
 
     if (form) {
-      form.addEventListener('submit', (ev) => {
+      form.addEventListener('submit', async (ev) => {
         ev.preventDefault();
         const text = (textarea && textarea.value.trim()) || '';
         if (!text) {
           setFeedback('err', '코멘트 내용을 입력해주세요.');
           return;
         }
+        const sender = FOUNDERS[state.activeFounder].full;
         addCommentLocal(text);
         if (textarea) textarea.value = '';
-        setFeedback('ok', '로컬 검수 기록함에 저장했습니다.');
+        setFeedback('', '공유 서버(review_comment)로 전송 중…');
+
+        try {
+          const res = await fetchJsonWithTimeout(`${RELAY_API_BASE}/api/ideas`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              author: sender,
+              category: 'review_comment',
+              text: `[${selectedTopic}] ${text}`
+            })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          setFeedback('ok', '공유 릴레이 서버(review_comment)에 기록 완료!');
+        } catch (_err) {
+          setFeedback('warn', '로컬 검수 기록함에 저장했습니다 (서버 미연결 — 추후 복사 가능).');
+        }
       });
     }
 
@@ -1261,7 +2511,7 @@
       copyBtn.addEventListener('click', async () => {
         const md = formatPicksMarkdown();
         const ok = await copyText(md);
-        setFeedback(ok ? 'ok' : 'warn', ok ? '선정 결과 + 코멘트를 클립보드에 복사했습니다.' : '복사에 실패했습니다.');
+        setFeedback(ok ? 'ok' : 'warn', ok ? '3축 선정 결과 + 코멘트를 클립보드에 복사했습니다.' : '복사에 실패했습니다.');
       });
     }
 
@@ -1292,10 +2542,14 @@
             setFeedback('ok', '로컬 브릿지(/api/dispatch)로 전송 완료!');
             return;
           }
-          const res = await fetch(`${IDEA_API_DEFAULT}/api/ideas`, {
+          const res = await fetchJsonWithTimeout(`${RELAY_API_BASE}/api/ideas`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ author: sender, category: selectedTopic, text: bodyText })
+            body: JSON.stringify({
+              author: sender,
+              category: 'review_comment',
+              text: `[${selectedTopic}] ${bodyText}`
+            })
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           if (text) {
@@ -1313,12 +2567,80 @@
       });
     }
 
-    renderComments();
+    renderCommentsList();
   }
 
   /* ==========================================================================
-     Board 04: Remotion v2 9:16 Reels Screening (Mutex + Global Volume Synced)
+     Workspace 4: Daily PatchNoteReel3Split Screening (Separate from BioForge Media)
      ========================================================================== */
+
+  function selectActiveReel(idx) {
+    if (!Array.isArray(reelsItems) || reelsItems.length === 0) return;
+    const clampedIdx = Math.max(0, Math.min(reelsItems.length - 1, idx));
+    activeReelIndex = clampedIdx;
+    const item = reelsItems[clampedIdx];
+
+    document.querySelectorAll('#reels-selector-bar .filter-tab').forEach((btn, i) => {
+      const act = i === clampedIdx;
+      btn.classList.toggle('is-active', act);
+      btn.setAttribute('aria-selected', act ? 'true' : 'false');
+    });
+
+    const video = document.getElementById('review-reel-video');
+    const titleEl = document.getElementById('review-reel-title');
+    const specEl = document.getElementById('review-reel-spec');
+    const summaryEl = document.getElementById('review-reel-summary');
+    const captionEl = document.getElementById('review-reel-caption');
+    const figIdEl = document.getElementById('review-reel-fig-id');
+    const shortBadgeEl = document.getElementById('review-reel-badge-short');
+    const pickHost = document.getElementById('review-reel-pick-host');
+    const playLabel = document.getElementById('review-reel-play-label');
+    const reelFallback = document.getElementById('review-reel-fallback');
+
+    if (video) {
+      try {
+        video.pause();
+      } catch (_err) {
+        // ignore
+      }
+      if (reelFallback) reelFallback.hidden = true;
+      const nextSrc = normalizeHref(item.video || item.video_path || 'assets/reels/pilot_01_combat_xray_30s.mp4');
+      const nextPoster = normalizeHref(item.poster || item.thumb_path || item.poster_path || 'assets/reels/pilot_01_combat_xray_30s.jpg');
+      video.poster = nextPoster;
+      const srcNode = video.querySelector('source');
+      if (srcNode) {
+        if (srcNode.getAttribute('src') !== nextSrc) {
+          srcNode.setAttribute('src', nextSrc);
+          video.load();
+        }
+      } else {
+        video.src = nextSrc;
+      }
+      if (playLabel) playLabel.textContent = '▶ 음성 켜고 미리보기';
+    }
+
+    if (figIdEl) {
+      const badge = item.series_badge || 'PATCH NOTE 3-SPLIT';
+      figIdEl.textContent = `REMOTION v2 // ${badge} · 1080×1920 9:16`;
+    }
+    if (shortBadgeEl) {
+      const isPatchSplit = item.template === 'PatchNoteReel3Split' || item.composition_id === 'PatchNoteReel3Split';
+      shortBadgeEl.textContent = isPatchSplit ? 'PATCH 3-SPLIT' : (item.rfc || 'REEL');
+    }
+    if (titleEl && item.title) titleEl.textContent = item.title;
+    if (specEl && item.spec) specEl.textContent = item.spec;
+    if (summaryEl) summaryEl.textContent = item.subtitle || item.summary || '';
+    if (captionEl) {
+      const fullCap = [item.copyable_caption || item.caption || '', item.hashtags_line || ''].filter(Boolean).join('\n\n');
+      captionEl.textContent = fullCap;
+    }
+    if (pickHost && item.id) {
+      allItemTitles.set(item.id, item.title || item.id);
+      pickHost.setAttribute('data-pick-host', item.id);
+      clearNode(pickHost);
+      pickHost.appendChild(buildPickBlock(item.id));
+    }
+  }
 
   function setupBoard4Reels(reelsData) {
     const video = document.getElementById('review-reel-video');
@@ -1327,24 +2649,57 @@
     const copyBtn = document.getElementById('review-reel-copy-btn');
     const copyFb = document.getElementById('review-reel-copy-feedback');
     const captionEl = document.getElementById('review-reel-caption');
-    const titleEl = document.getElementById('review-reel-title');
-    const specEl = document.getElementById('review-reel-spec');
-    const summaryEl = document.getElementById('review-reel-summary');
+    const selectorBar = document.getElementById('reels-selector-bar');
 
-    const item =
-      reelsData && Array.isArray(reelsData.items) && reelsData.items[0] ? reelsData.items[0] : null;
-    if (item) {
-      if (titleEl && item.title) titleEl.textContent = `파일럿 #01 · ${item.title}`;
-      if (specEl && item.spec) specEl.textContent = item.spec;
-      if (summaryEl && item.subtitle) summaryEl.textContent = item.subtitle;
-      if (captionEl && item.copyable_caption) {
-        const fullCap = [item.copyable_caption, item.hashtags_line || ''].filter(Boolean).join('\n\n');
-        captionEl.textContent = fullCap;
+    const rawItems = reelsData && Array.isArray(reelsData.items) ? reelsData.items.slice() : [];
+    // Prioritize PatchNoteReel3Split daily delivery reel first if present
+    rawItems.sort((a, b) => {
+      const aPatch = a && (a.template === 'PatchNoteReel3Split' || a.composition_id === 'PatchNoteReel3Split' || String(a.id || '').includes('patch'));
+      const bPatch = b && (b.template === 'PatchNoteReel3Split' || b.composition_id === 'PatchNoteReel3Split' || String(b.id || '').includes('patch'));
+      if (aPatch !== bPatch) return aPatch ? -1 : 1;
+      return 0;
+    });
+    reelsItems = rawItems;
+
+    if (selectorBar) {
+      clearNode(selectorBar);
+      if (reelsItems.length > 1) {
+        selectorBar.hidden = false;
+        reelsItems.forEach((it, idx) => {
+          const tab = el(
+            'button',
+            {
+              type: 'button',
+              className: idx === 0 ? 'filter-tab is-active' : 'filter-tab',
+              role: 'tab',
+              'aria-selected': idx === 0 ? 'true' : 'false'
+            },
+            it.short_label || it.series_badge || it.title || `릴스 #${idx + 1}`
+          );
+          tab.addEventListener('click', () => selectActiveReel(idx));
+          selectorBar.appendChild(tab);
+        });
+      } else {
+        selectorBar.hidden = true;
       }
+    }
+
+    if (reelsItems.length > 0) {
+      selectActiveReel(0);
     }
 
     if (video && playBtn) {
       video.volume = state.volume;
+      const reelFallback = document.getElementById('review-reel-fallback');
+      const srcNode = video.querySelector('source');
+      const onErr = () => {
+        if (reelFallback) reelFallback.hidden = false;
+      };
+      if (srcNode) srcNode.addEventListener('error', onErr);
+      video.addEventListener('error', onErr);
+      video.addEventListener('loadeddata', () => {
+        if (reelFallback) reelFallback.hidden = true;
+      });
       const syncLabel = () => {
         if (playLabel) playLabel.textContent = video.paused ? '▶ 음성 켜고 미리보기' : '■ 일시정지';
       };
@@ -1391,7 +2746,7 @@
   }
 
   /* ==========================================================================
-     Board 05: Collapsible WebAudio 3-Layer Hit Mixer + 39-Track Audio Wall
+     Workspace 5: WebAudio 3-Layer Hit Mixer + 39-Track Audio Wall
      ========================================================================== */
 
   function ensureAudioContext() {
@@ -1416,12 +2771,21 @@
 
   async function loadAudioBuffer(ctx, url) {
     if (decodedBuffers.has(url)) return decodedBuffers.get(url);
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`HTTP ${res.status} (${url})`);
-    const arr = await res.arrayBuffer();
-    const buf = await ctx.decodeAudioData(arr);
-    decodedBuffers.set(url, buf);
-    return buf;
+    if (decodingPromises.has(url)) return decodingPromises.get(url);
+    const p = (async () => {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status} (${url})`);
+      const arr = await res.arrayBuffer();
+      const buf = await ctx.decodeAudioData(arr);
+      decodedBuffers.set(url, buf);
+      return buf;
+    })();
+    decodingPromises.set(url, p);
+    try {
+      return await p;
+    } finally {
+      decodingPromises.delete(url);
+    }
   }
 
   function flashSlot(slotId, delayMs) {
@@ -1488,7 +2852,6 @@
         });
       };
 
-      // Exact spec: Whoosh 0ms (-6dB = 0.50), Snap +60ms (0dB = 1.00), Thud +75ms (-2dB = 0.79)
       scheduleLayer(wBuf, 0.0, 0.5, rW);
       scheduleLayer(sBuf, 0.06, 1.0, rS);
       scheduleLayer(tBuf, 0.075, 0.79, rT);
@@ -1515,7 +2878,7 @@
     const fillSelect = (sel, list, defaultId) => {
       clearNode(sel);
       list.forEach((item) => {
-        const opt = el('option', { value: item.id }, `${item.label} (${item.duration_sec.toFixed(2)}s)`);
+        const opt = el('option', { value: item.id }, `${item.label} (${Number(item.duration_sec || 0).toFixed(2)}s)`);
         if (item.id === defaultId) opt.selected = true;
         sel.appendChild(opt);
       });
@@ -1657,20 +3020,9 @@
         el('span', { className: 'source-tag', title: `${item.source_pack} (${item.license})` }, `${item.license} · ${item.source_pack}`)
       );
 
-      card.append(top, meta, buildPickBlock(item.id, { mode: 'standard' }));
+      card.append(top, meta, buildPickBlock(item.id));
       grid.appendChild(card);
     });
-  }
-
-  function openAudioLibraryAndScroll() {
-    const details = document.getElementById('audio-library-details');
-    const section = document.getElementById('board-audio');
-    if (details) details.open = true;
-    if (section) {
-      window.requestAnimationFrame(() => {
-        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
-    }
   }
 
   /* ==========================================================================
@@ -1684,7 +3036,17 @@
     allItemTitles.set('hud_v4_combo_5hit', '신규 개편 HUD · 5 HIT 콤보 & 피격 플래시 (1080p)');
     allItemTitles.set('pilot_01_combat_xray', 'Remotion v2 9:16 릴스 파일럿 #01');
 
-    // Global volume slider init & listener
+    // Workspace Sub-Tabs
+    document.querySelectorAll('.ws-subtab[data-ws-target]').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.getAttribute('data-ws-target');
+        if (target) switchWorkspace(target, { updateHash: true, scroll: false });
+      });
+    });
+    applyHashRoute({ scroll: false });
+    window.addEventListener('hashchange', () => applyHashRoute({ scroll: true }));
+
+    // Global volume slider
     const volumeSlider = document.getElementById('global-volume-slider');
     if (volumeSlider) {
       volumeSlider.addEventListener('input', () => {
@@ -1706,29 +3068,26 @@
       });
     });
 
-    // Jump link to #board-audio auto-opens the collapsed 39-track accordion
-    document.querySelectorAll('a[href="#board-audio"]').forEach((link) => {
-      link.addEventListener('click', (ev) => {
-        ev.preventDefault();
-        openAudioLibraryAndScroll();
-        if (window.history && typeof window.history.replaceState === 'function') {
-          window.history.replaceState(null, '', '#board-audio');
-        }
+    // Server Sync Buttons
+    const pullBtn = document.getElementById('btn-server-pull');
+    if (pullBtn) {
+      pullBtn.addEventListener('click', () => {
+        pullFromServer({ silent: false });
       });
-    });
-    if (window.location.hash === '#board-audio') {
-      openAudioLibraryAndScroll();
     }
-    window.addEventListener('hashchange', () => {
-      if (window.location.hash === '#board-audio') openAudioLibraryAndScroll();
-    });
+    const pushBtn = document.getElementById('btn-server-push');
+    if (pushBtn) {
+      pushBtn.addEventListener('click', () => {
+        pushAllPicksToServer();
+      });
+    }
 
     // Copy & Export buttons
     const copyPicksBtn = document.getElementById('btn-copy-picks');
     if (copyPicksBtn) {
       copyPicksBtn.addEventListener('click', async () => {
         const ok = await copyText(formatPicksMarkdown());
-        showToast(ok ? '공동창업자 선정 결과 + 수정 메모를 복사했습니다!' : '복사에 실패했습니다.');
+        showToast(ok ? '공동창업자 3축 선정 결과 + 확정 타격음 체크리스트를 복사했습니다!' : '복사에 실패했습니다.');
       });
     }
 
@@ -1765,7 +3124,7 @@
     renderMatrixBodyTabs();
     renderMatrixWeaponTabs();
 
-    // Fetch JSON decks in parallel
+    // Fetch JSON decks in parallel (load SFX before rendering matrix cards so select dropdowns have all 35 CC0 SFX!)
     const [matrixRes, sfxRes, deckRes, reelsRes] = await Promise.allSettled([
       fetch(MOVE_MATRIX_URL, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
       fetch(SFX_URL, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
@@ -1778,6 +3137,18 @@
     reviewDeck = deckRes.status === 'fulfilled' ? deckRes.value : null;
     const reelsData = reelsRes.status === 'fulfilled' ? reelsRes.value : null;
 
+    if (sfxData && Array.isArray(sfxData.items)) {
+      sfxItems = sfxData.items;
+      sfxPresets = Array.isArray(sfxData.mixer_presets) ? sfxData.mixer_presets : [];
+      sfxItems.forEach((it) => {
+        sfxById.set(it.id, it);
+        allItemTitles.set(it.id, it.label);
+      });
+      populateMixerSelects();
+      updateAudioCategoryTabCounts();
+      renderAudioWall();
+    }
+
     if (moveMatrix && Array.isArray(moveMatrix.clips)) {
       if (Array.isArray(moveMatrix.bodies) && moveMatrix.bodies.length > 0) {
         matrixBodies = moveMatrix.bodies;
@@ -1786,6 +3157,7 @@
         matrixWeapons = moveMatrix.weapons;
       }
       matrixClips = moveMatrix.clips;
+      matrixClipById = new Map(matrixClips.map((c) => [c.id, c]));
       if (!matrixBodies.some((b) => b.id === activeBodyId)) {
         activeBodyId = matrixBodies[0].id;
       }
@@ -1800,29 +3172,21 @@
         allItemTitles.set(c.id, `${bName} · ${wName} · ${c.title_ko || c.cmd_role || c.cmd_id}`);
       });
 
+      const total = moveMatrix.total_clips || matrixClips.length;
+      const codec = moveMatrix.audio_codec || 'aac 48000Hz stereo';
       const metaPill = document.getElementById('matrix-meta-pill');
-      if (metaPill) {
-        const total = moveMatrix.total_clips || matrixClips.length;
-        const codec = moveMatrix.audio_codec || 'aac 48000Hz stereo';
-        metaPill.textContent = `${total}종 · ${codec}`;
+      if (metaPill) metaPill.textContent = `${total}종 · ${codec}`;
+      const wsCnt = document.getElementById('ws-matrix-count');
+      if (wsCnt) wsCnt.textContent = String(total);
+      const syncText = document.getElementById('review-sync-text');
+      if (syncText) {
+        syncText.textContent = `🔊 소리 ON ${total}종 3축 매트릭스 · 0.5x 슬로모 · 실시간 WebAudio 타격음 교체`;
       }
     }
 
     renderMatrixBodyTabs();
     renderMatrixWeaponTabs();
     renderMatrixGrid();
-
-    if (sfxData && Array.isArray(sfxData.items)) {
-      sfxItems = sfxData.items;
-      sfxPresets = Array.isArray(sfxData.mixer_presets) ? sfxData.mixer_presets : [];
-      sfxItems.forEach((it) => {
-        sfxById.set(it.id, it);
-        allItemTitles.set(it.id, it.label);
-      });
-      populateMixerSelects();
-      updateAudioCategoryTabCounts();
-      renderAudioWall();
-    }
 
     if (reviewDeck) {
       (reviewDeck.motions || []).forEach((m) => allItemTitles.set(m.id, m.title));
@@ -1887,6 +3251,14 @@
     setupBoard3Polish();
     setupBoard4Reels(reelsData);
     syncFounderSwitchers();
+
+    // Auto-load co-founder picks from shared server + periodic 20s pull when visible
+    pullFromServer({ silent: true });
+    window.setInterval(() => {
+      if (!document.hidden && !isSyncing) {
+        pullFromServer({ silent: true });
+      }
+    }, BACKGROUND_PULL_MS);
   }
 
   if (document.readyState === 'loading') {

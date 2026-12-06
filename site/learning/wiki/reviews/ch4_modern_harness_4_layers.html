@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ko" dir="ltr"><head><title>Ch.04 현대 하네스 4계층 완전 해부 — Rule · Skill · MCP · Hook과 점진적 공개 · BioForge Intelligence</title><meta charset="utf-8"/><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&amp;family=Inter:ital,wght@0,400;0,600;1,400;1,600&amp;family=JetBrains Mono:wght@400;600&amp;display=swap"/><link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin="anonymous"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="og:site_name" content="BioForge Intelligence"/><meta property="og:title" content="Ch.04 현대 하네스 4계층 완전 해부 — Rule · Skill · MCP · Hook과 점진적 공개 · BioForge Intelligence"/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Ch.04 현대 하네스 4계층 완전 해부 — Rule · Skill · MCP · Hook과 점진적 공개 · BioForge Intelligence"/><meta name="twitter:description" content="Ch.04 현대 하네스 4계층 완전 해부 — Rule · Skill · MCP · Hook과 점진적 공개 교과서 지도: 이전 장 Ch.03 에이전트 루프와 도구 → 현재 장 Ch.04 → 다음 장 Ch.05 메모리 · 상태 영속화 · LLM Wiki · 핵심 허브 harness_4_layers 1."/><meta property="og:description" content="Ch.04 현대 하네스 4계층 완전 해부 — Rule · Skill · MCP · Hook과 점진적 공개 교과서 지도: 이전 장 Ch.03 에이전트 루프와 도구 → 현재 장 Ch.04 → 다음 장 Ch.05 메모리 · 상태 영속화 · LLM Wiki · 핵심 허브 harness_4_layers 1."/><meta property="og:image:alt" content="Ch.04 현대 하네스 4계층 완전 해부 — Rule · Skill · MCP · Hook과 점진적 공개 교과서 지도: 이전 장 Ch.03 에이전트 루프와 도구 → 현재 장 Ch.04 → 다음 장 Ch.05 메모리 · 상태 영속화 · LLM Wiki · 핵심 허브 harness_4_layers 1."/><meta property="og:image" content="https://bioforge-intelligence.local/static/og-image.png"/><meta property="og:image:url" content="https://bioforge-intelligence.local/static/og-image.png"/><meta name="twitter:image" content="https://bioforge-intelligence.local/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="bioforge-intelligence.local"/><meta property="og:url" content="https://bioforge-intelligence.local/reviews/ch4_modern_harness_4_layers"/><meta property="twitter:url" content="https://bioforge-intelligence.local/reviews/ch4_modern_harness_4_layers"/><link rel="icon" href="../static/icon.png"/><link rel="stylesheet" as="style" crossorigin="anonymous" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"/><meta name="description" content="Ch.04 현대 하네스 4계층 완전 해부 — Rule · Skill · MCP · Hook과 점진적 공개 교과서 지도: 이전 장 Ch.03 에이전트 루프와 도구 → 현재 장 Ch.04 → 다음 장 Ch.05 메모리 · 상태 영속화 · LLM Wiki · 핵심 허브 harness_4_layers 1."/><meta name="generator" content="Quartz"/><link href="../index.css" rel="stylesheet" type="text/css" data-persist="true"/><style>.expand-button {
+  position: absolute;
+  display: flex;
+  float: right;
+  padding: 0.4rem;
+  margin: 0.3rem;
+  right: 0;
+  color: var(--gray);
+  border-color: var(--dark);
+  background-color: var(--light);
+  border: 1px solid;
+  border-radius: 5px;
+  opacity: 0;
+  transition: 0.2s;
+}
+.expand-button > svg {
+  fill: var(--light);
+  filter: contrast(0.3);
+}
+.expand-button:hover {
+  cursor: pointer;
+  border-color: var(--secondary);
+}
+.expand-button:focus {
+  outline: 0;
+}
+
+pre:hover > .expand-button {
+  opacity: 1;
+  transition: 0.2s;
+}
+
+#mermaid-container {
+  position: fixed;
+  contain: layout;
+  z-index: 999;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: none;
+  backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.5);
+}
+#mermaid-container.active {
+  display: inline-block;
+}
+#mermaid-container > #mermaid-space {
+  border: 1px solid var(--lightgray);
+  background-color: var(--light);
+  border-radius: 5px;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  height: 80vh;
+  width: 80vw;
+  overflow: hidden;
+}
+#mermaid-container > #mermaid-space > .mermaid-content {
+  position: relative;
+  transform-origin: 0 0;
+  transition: transform 0.1s ease;
+  overflow: visible;
+  min-height: 200px;
+  min-width: 200px;
+}
+#mermaid-container > #mermaid-space > .mermaid-content pre {
+  margin: 0;
+  border: none;
+}
+#mermaid-container > #mermaid-space > .mermaid-content svg {
+  max-width: none;
+  height: auto;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  background: var(--light);
+  border: 1px solid var(--lightgray);
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  z-index: 2;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--lightgray);
+  background: var(--light);
+  color: var(--dark);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  font-family: var(--bodyFont);
+  transition: all 0.2s ease;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:hover {
+  background: var(--lightgray);
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:active {
+  transform: translateY(1px);
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:nth-child(2) {
+  width: auto;
+  padding: 0 12px;
+  font-size: 14px;
+}
+/*# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VSb290IjoiQzpcXGRldlxcYmlvZm9yZ2Vfd2lraVxccXVhcnR6XFxxdWFydHpcXGNvbXBvbmVudHNcXHN0eWxlcyIsInNvdXJjZXMiOlsibWVybWFpZC5pbmxpbmUuc2NzcyJdLCJuYW1lcyI6W10sIm1hcHBpbmdzIjoiQUFBQTtFQUNFO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7RUFDQTs7QUFHRjtFQUNFO0VBQ0E7O0FBR0Y7RUFDRTs7O0FBS0Y7RUFDRTtFQUNBOzs7QUFJSjtFQUNFO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7O0FBRUE7RUFDRTs7QUFHRjtFQUNFO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7RUFDQTs7QUFHRjtFQUNFO0VBQ0E7O0FBSUo7RUFDRTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTs7QUFFQTtFQUNFOztBQUdGO0VBQ0U7O0FBSUY7RUFDRTtFQUNBO0VBQ0EiLCJzb3VyY2VzQ29udGVudCI6WyIuZXhwYW5kLWJ1dHRvbiB7XG4gIHBvc2l0aW9uOiBhYnNvbHV0ZTtcbiAgZGlzcGxheTogZmxleDtcbiAgZmxvYXQ6IHJpZ2h0O1xuICBwYWRkaW5nOiAwLjRyZW07XG4gIG1hcmdpbjogMC4zcmVtO1xuICByaWdodDogMDsgLy8gTk9URTogcmlnaHQgd2lsbCBiZSBzZXQgaW4gbWVybWFpZC5pbmxpbmUudHNcbiAgY29sb3I6IHZhcigtLWdyYXkpO1xuICBib3JkZXItY29sb3I6IHZhcigtLWRhcmspO1xuICBiYWNrZ3JvdW5kLWNvbG9yOiB2YXIoLS1saWdodCk7XG4gIGJvcmRlcjogMXB4IHNvbGlkO1xuICBib3JkZXItcmFkaXVzOiA1cHg7XG4gIG9wYWNpdHk6IDA7XG4gIHRyYW5zaXRpb246IDAuMnM7XG5cbiAgJiA+IHN2ZyB7XG4gICAgZmlsbDogdmFyKC0tbGlnaHQpO1xuICAgIGZpbHRlcjogY29udHJhc3QoMC4zKTtcbiAgfVxuXG4gICY6aG92ZXIge1xuICAgIGN1cnNvcjogcG9pbnRlcjtcbiAgICBib3JkZXItY29sb3I6IHZhcigtLXNlY29uZGFyeSk7XG4gIH1cblxuICAmOmZvY3VzIHtcbiAgICBvdXRsaW5lOiAwO1xuICB9XG59XG5cbnByZSB7XG4gICY6aG92ZXIgPiAuZXhwYW5kLWJ1dHRvbiB7XG4gICAgb3BhY2l0eTogMTtcbiAgICB0cmFuc2l0aW9uOiAwLjJzO1xuICB9XG59XG5cbiNtZXJtYWlkLWNvbnRhaW5lciB7XG4gIHBvc2l0aW9uOiBmaXhlZDtcbiAgY29udGFpbjogbGF5b3V0O1xuICB6LWluZGV4OiA5OTk7XG4gIGxlZnQ6IDA7XG4gIHRvcDogMDtcbiAgd2lkdGg6IDEwMHZ3O1xuICBoZWlnaHQ6IDEwMHZoO1xuICBvdmVyZmxvdzogaGlkZGVuO1xuICBkaXNwbGF5OiBub25lO1xuICBiYWNrZHJvcC1maWx0ZXI6IGJsdXIoNHB4KTtcbiAgYmFja2dyb3VuZDogcmdiYSgwLCAwLCAwLCAwLjUpO1xuXG4gICYuYWN0aXZlIHtcbiAgICBkaXNwbGF5OiBpbmxpbmUtYmxvY2s7XG4gIH1cblxuICAmID4gI21lcm1haWQtc3BhY2Uge1xuICAgIGJvcmRlcjogMXB4IHNvbGlkIHZhcigtLWxpZ2h0Z3JheSk7XG4gICAgYmFja2dyb3VuZC1jb2xvcjogdmFyKC0tbGlnaHQpO1xuICAgIGJvcmRlci1yYWRpdXM6IDVweDtcbiAgICBwb3NpdGlvbjogZml4ZWQ7XG4gICAgdG9wOiA1MCU7XG4gICAgbGVmdDogNTAlO1xuICAgIHRyYW5zZm9ybTogdHJhbnNsYXRlKC01MCUsIC01MCUpO1xuICAgIGhlaWdodDogODB2aDtcbiAgICB3aWR0aDogODB2dztcbiAgICBvdmVyZmxvdzogaGlkZGVuO1xuXG4gICAgJiA+IC5tZXJtYWlkLWNvbnRlbnQge1xuICAgICAgcG9zaXRpb246IHJlbGF0aXZlO1xuICAgICAgdHJhbnNmb3JtLW9yaWdpbjogMCAwO1xuICAgICAgdHJhbnNpdGlvbjogdHJhbnNmb3JtIDAuMXMgZWFzZTtcbiAgICAgIG92ZXJmbG93OiB2aXNpYmxlO1xuICAgICAgbWluLWhlaWdodDogMjAwcHg7XG4gICAgICBtaW4td2lkdGg6IDIwMHB4O1xuXG4gICAgICBwcmUge1xuICAgICAgICBtYXJnaW46IDA7XG4gICAgICAgIGJvcmRlcjogbm9uZTtcbiAgICAgIH1cblxuICAgICAgc3ZnIHtcbiAgICAgICAgbWF4LXdpZHRoOiBub25lO1xuICAgICAgICBoZWlnaHQ6IGF1dG87XG4gICAgICB9XG4gICAgfVxuXG4gICAgJiA+IC5tZXJtYWlkLWNvbnRyb2xzIHtcbiAgICAgIHBvc2l0aW9uOiBhYnNvbHV0ZTtcbiAgICAgIGJvdHRvbTogMjBweDtcbiAgICAgIHJpZ2h0OiAyMHB4O1xuICAgICAgZGlzcGxheTogZmxleDtcbiAgICAgIGdhcDogOHB4O1xuICAgICAgcGFkZGluZzogOHB4O1xuICAgICAgYmFja2dyb3VuZDogdmFyKC0tbGlnaHQpO1xuICAgICAgYm9yZGVyOiAxcHggc29saWQgdmFyKC0tbGlnaHRncmF5KTtcbiAgICAgIGJvcmRlci1yYWRpdXM6IDZweDtcbiAgICAgIGJveC1zaGFkb3c6IDAgMnB4IDRweCByZ2JhKDAsIDAsIDAsIDAuMSk7XG4gICAgICB6LWluZGV4OiAyO1xuXG4gICAgICAubWVybWFpZC1jb250cm9sLWJ1dHRvbiB7XG4gICAgICAgIGRpc3BsYXk6IGZsZXg7XG4gICAgICAgIGFsaWduLWl0ZW1zOiBjZW50ZXI7XG4gICAgICAgIGp1c3RpZnktY29udGVudDogY2VudGVyO1xuICAgICAgICB3aWR0aDogMzJweDtcbiAgICAgICAgaGVpZ2h0OiAzMnB4O1xuICAgICAgICBwYWRkaW5nOiAwO1xuICAgICAgICBib3JkZXI6IDFweCBzb2xpZCB2YXIoLS1saWdodGdyYXkpO1xuICAgICAgICBiYWNrZ3JvdW5kOiB2YXIoLS1saWdodCk7XG4gICAgICAgIGNvbG9yOiB2YXIoLS1kYXJrKTtcbiAgICAgICAgYm9yZGVyLXJhZGl1czogNHB4O1xuICAgICAgICBjdXJzb3I6IHBvaW50ZXI7XG4gICAgICAgIGZvbnQtc2l6ZTogMTZweDtcbiAgICAgICAgZm9udC1mYW1pbHk6IHZhcigtLWJvZHlGb250KTtcbiAgICAgICAgdHJhbnNpdGlvbjogYWxsIDAuMnMgZWFzZTtcblxuICAgICAgICAmOmhvdmVyIHtcbiAgICAgICAgICBiYWNrZ3JvdW5kOiB2YXIoLS1saWdodGdyYXkpO1xuICAgICAgICB9XG5cbiAgICAgICAgJjphY3RpdmUge1xuICAgICAgICAgIHRyYW5zZm9ybTogdHJhbnNsYXRlWSgxcHgpO1xuICAgICAgICB9XG5cbiAgICAgICAgLy8gU3R5bGUgdGhlIHJlc2V0IGJ1dHRvbiBkaWZmZXJlbnRseVxuICAgICAgICAmOm50aC1jaGlsZCgyKSB7XG4gICAgICAgICAgd2lkdGg6IGF1dG87XG4gICAgICAgICAgcGFkZGluZzogMCAxMnB4O1xuICAgICAgICAgIGZvbnQtc2l6ZTogMTRweDtcbiAgICAgICAgfVxuICAgICAgfVxuICAgIH1cbiAgfVxufVxuIl19 */</style><link href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../prescript.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../static/contentIndex.json").then(data => data.json())</script></head><body data-slug="reviews/ch4_modern_harness_4_layers"><div id="quartz-root" class="page"><div id="quartz-body"><div class="left sidebar"><div class="page-title-wrap"><h2 class="page-title"><a href="..">BioForge Intelligence</a></h2><p class="page-subtitle">BioForge 산하 독립 지식·AI 연구소</p><p class="page-founders">공동창업자 임정혁 · 우정원</p></div><div class="spacer mobile-only"></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 1rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search"><button class="search-button"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>검색</p></button><div class="search-container"><div class="search-space"><input autocomplete="off" class="search-bar" name="search" type="text" aria-label="검색어를 입력하세요" placeholder="검색어를 입력하세요"/><div class="search-layout" data-preview="true"></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="다크 모드"><title>다크 모드</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="라이트 모드"><title>라이트 모드</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="리더 모드"><title>리더 모드</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="collapse" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sortFn&quot;:&quot;(a,b)=>{let folderOrder={algorithms:1,reviews:2,bioforge_rfc:3,concepts:4,papers:5};if(a.isFolder&amp;&amp;b.isFolder){let oa=folderOrder[a.slugSegment]??99,ob=folderOrder[b.slugSegment]??99;return oa!==ob?oa-ob:a.displayName.localeCompare(b.displayName,\&quot;ko\&quot;,{numeric:!0,sensitivity:\&quot;base\&quot;})}return!a.isFolder&amp;&amp;!b.isFolder?a.displayName.localeCompare(b.displayName,\&quot;ko\&quot;,{numeric:!0,sensitivity:\&quot;base\&quot;}):a.isFolder?-1:1}&quot;,&quot;filterFn&quot;:&quot;node=>node.slugSegment!==\&quot;tags\&quot;&amp;&amp;node.slugSegment!==\&quot;assets\&quot;&quot;,&quot;mapFn&quot;:&quot;node=>{if(node.isFolder){let folderNames={algorithms:\&quot;\\u{1F9EE} Track 2 \\xB7 \\uC2E4\\uC804 CS\\xB7\\uC54C\\uACE0\\uB9AC\\uC998\&quot;,reviews:\&quot;\\u{1F4D8} Track 1 \\xB7 AI \\uC5D0\\uC774\\uC804\\uD2B8 \\uAD50\\uACFC\\uC11C\&quot;,bioforge_rfc:\&quot;\\u{1F6E0}\\uFE0F Track 3 \\xB7 AI \\uC2A4\\uD0AC R&amp;D (RFC)\&quot;,concepts:\&quot;\\u{1F9ED} \\uD575\\uC2EC \\uAC1C\\uB150 &amp; \\uB9AC\\uC11C\\uCE58 \\uD5C8\\uBE0C\&quot;,papers:\&quot;\\u{1F4C4} 1\\uCC28 \\uB17C\\uBB38 \\uC544\\uCE74\\uC774\\uBE0C (23\\uD3B8)\&quot;};folderNames[node.slugSegment]&amp;&amp;(node.displayName=folderNames[node.slugSegment])}}&quot;}"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-50"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>볼트 탐색기 (Explorer)</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-50" class="explorer-content" aria-expanded="false" role="group"><ul class="explorer-ul overflow" id="list-0"><li class="overflow-end"></li></ul></div><template id="template-file"><li><a href="#"></a></li></template><template id="template-folder"><li><div class="folder-container"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="folder-icon"><polyline points="6 9 12 15 18 9"></polyline></svg><div><button class="folder-button"><span class="folder-title"></span></button></div></div><div class="folder-outer"><ul class="content"></ul></div></li></template></div></div><div class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs"><div class="breadcrumb-element"><a href="../">BioForge Intelligence</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../reviews/">reviews</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>Ch.04 현대 하네스 4계층 완전 해부 — Rule · Skill · MCP · Hook과 점진적 공개</a></div></nav><h1 class="article-title">Ch.04 현대 하네스 4계층 완전 해부 — Rule · Skill · MCP · Hook과 점진적 공개</h1><p show-comma="true" class="content-meta"><time datetime="2026-12-05T15:00:00.000Z">2026년 12월 06일</time><span>12 min read</span></p></div></div><article class="popover-hint"><h1 id="ch04-현대-하네스-4계층-완전-해부--rule--skill--mcp--hook과-점진적-공개">Ch.04 현대 하네스 4계층 완전 해부 — Rule · Skill · MCP · Hook과 점진적 공개<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#ch04-현대-하네스-4계층-완전-해부--rule--skill--mcp--hook과-점진적-공개" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1>
+<blockquote>
+<p><strong>교과서 지도:</strong> 이전 장 <a href="../reviews/ch3_agent_loops_and_tool_interfaces" class="internal alias" data-slug="reviews/ch3_agent_loops_and_tool_interfaces">Ch.03 에이전트 루프와 도구</a> → <strong>현재 장 Ch.04</strong> → 다음 장 <a href="../reviews/ch5_memory_persistence_and_llm_wiki" class="internal alias" data-slug="reviews/ch5_memory_persistence_and_llm_wiki">Ch.05 메모리 · 상태 영속화 · LLM Wiki</a> · 핵심 허브 <a href="../concepts/harness_4_layers" class="internal" data-slug="concepts/harness_4_layers">harness_4_layers</a></p>
+</blockquote>
+<h2 id="1-핵심-요약--용어어원-사전">1. 핵심 요약 &amp; 용어·어원 사전<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#1-핵심-요약--용어어원-사전" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<blockquote class="callout abstract" data-callout="abstract">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>💬 30초 한 줄 요약 </p></div>
+                  
+                </div>
+<div class="callout-content">
+<p>신입 AI 직원에게 사내 규정·업무 매뉴얼 163권·공구 100개를 <strong>출근 첫날 책상에 한꺼번에 쏟아부으면 머리가 터져요.</strong> 그래서 현대 AI 작업대는 <strong>① 목걸이 사원증 · ② 필요할 때만 빼 보는 책장 · ③ 공용 콘센트 · ④ 출입구 자동 보안 게이트</strong> 4곳으로 깔끔하게 나눠 보관해요!</p>
+</div>
+</blockquote>
+<blockquote class="callout note" data-callout="note">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>핵심 대비 (실패 패턴 vs 해결 원칙) </p></div>
+                  
+                </div>
+<div class="callout-content">
+<ul>
+<li><strong>① Rule (사원증)</strong> 절대 금지선만 80줄 이하로 얇게 적어 목에 늘 걸어요.</li>
+<li><strong>② Skill (책장)</strong> 두꺼운 작업 매뉴얼은 꽂아 두고 그 일할 때만 1권 뽑아요.</li>
+<li><strong>③ MCP (표준 포트)</strong> 외부 공구는 USB-C처럼 표준 콘센트에 꽂아 호환해요.</li>
+<li><strong>④ Hook (보안 게이트)</strong> 출입구 자동 검사기가 토큰 0원으로 실수를 100% 차단해요.</li>
+</ul>
+</div>
+</blockquote>
+<h3 id="핵심-약어--어원-사전-abbreviation--왜-이렇게-부를까">핵심 약어 · 어원 사전 (<code>Abbreviation</code> &amp; “왜 이렇게 부를까?“)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#핵심-약어--어원-사전-abbreviation--왜-이렇게-부를까" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th style="text-align:left;">용어 (약어)</th><th style="text-align:left;">영어 원문 (Full Name)</th><th style="text-align:left;">💡 왜 이렇게 부를까? (어원 · 직역)</th><th style="text-align:left;">실전 핵심 뜻 &amp; 주의점</th></tr></thead><tbody><tr><td style="text-align:left;">🪪 <strong>Rule (룰 · 상시 헌법)</strong></td><td style="text-align:left;">Standing System Rule (상시 기본 규칙)</td><td style="text-align:left;">모든 대화가 시작되자마자 예외 없이 기본 장착되는 최소 사내 헌법이에요. 50~80줄이 넘으면 책상이 어지러워져요.</td><td style="text-align:left;">보안·원본 코드 보호 같은 절대 금지선만 얇게 적어 목에 걸어 둬요. <strong>🚨 주의: 파이썬 코드로 O/X 자동 채점할 수 있는 규칙까지 Rule에 적지 마세요! Hook으로 내려야 토큰 0원·신뢰 100%예요.</strong></td></tr><tr><td style="text-align:left;">📚 <strong>Skill (스킬 · 점진적 공개 책장)</strong></td><td style="text-align:left;">On-Demand(필요할 때만 호출) Skill · Progressive(점진적) Disclosure(공개)</td><td style="text-align:left;">메뉴판에 요리 레시피 163개를 다 적지 않고, <strong>① 제목만 먼저(67토큰) → ② 고른 1개만 본문 개봉 → ③ 필요 시 참고서</strong> 순으로 조금씩(<strong>Progressive</strong>) 열어 보여 준다(<strong>Disclosure</strong>)는 사용자 화면 설계(UX) 용어예요!</td><td style="text-align:left;">평소엔 책장에 꽂아 둬 전체 매뉴얼의 99.5%를 접어 두고, 해당 일할 때만 1권 펼쳐요.</td></tr><tr><td style="text-align:left;">🔌 <strong>MCP (AI용 표준 포트)</strong></td><td style="text-align:left;">Model Context Protocol (모델 맥락 통신 약속)</td><td style="text-align:left;">외부 앱·자료창고(DB)를 연결하는 진짜 목적이 <strong>AI 모델(Model)의 작업창에 필요한 맥락과 도구(Context)를 USB-C 같은 공용 통신 약속(Protocol)으로 꽂아 주는 것</strong>이라서 <code>M-C-P</code>예요!</td><td style="text-align:left;">도구당 어댑터 1개만 만들면 Claude·Gemini·코딩 AI 앱(Cursor) 어디든 찰칵 호환돼요. <strong>🚨 주의: 한 번에 30~100개 이상 꽂아 두면 도구를 못 골라요!</strong></td></tr><tr><td style="text-align:left;">🧭 <strong>RAG-MCP (검색형 도구 선별)</strong></td><td style="text-align:left;">Retrieval-Augmented Generation for MCP</td><td style="text-align:left;">수백 개 MCP 도구를 매번 다 올려 두는 대신, 지금 질문에 꼭 맞는 도구 몇 개만 <strong>먼저 검색해 꺼내 온 뒤(Retrieval) 작업창을 보강해(Augmented) 정확한 도구 선택과 답변을 생성</strong>(Generation)하기 때문이에요!</td><td style="text-align:left;">토큰은 절반(-49.2%)으로 줄이고 도구 선택 정확도는 3.17배 올려요.</td></tr><tr><td style="text-align:left;">🪝 <strong>Hook (훅 · 자동 경보 게이트)</strong></td><td style="text-align:left;">Event Hook (길목 쇠갈고리)</td><td style="text-align:left;">파일 저장이나 작업 확정(커밋)이 지나가는 길목에 <strong>갈고리(Hook)를 걸어 뒀다가, 지나가는 순간 낚아채서 자동으로 파이썬 검사기를 돌린다</strong>는 고전 프로그래밍 어원이에요!</td><td style="text-align:left;">AI 기억력에 기대지 않고 토큰 0원으로 오타·깨진 링크를 100% 차단해요.</td></tr></tbody></table></div>
+<pre><button class="expand-button" aria-label="Expand mermaid diagram" data-view-component="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M3.72 3.72a.75.75 0 011.06 1.06L2.56 7h10.88l-2.22-2.22a.75.75 0 011.06-1.06l3.5 3.5a.75.75 0 010 1.06l-3.5 3.5a.75.75 0 11-1.06-1.06l2.22-2.22H2.56l2.22 2.22a.75.75 0 11-1.06 1.06l-3.5-3.5a.75.75 0 010-1.06l3.5-3.5z"></path></svg></button><code class="mermaid" data-clipboard="&quot;flowchart TD\r\n    NEW[\&quot;새 규칙 · 도구 발생\&quot;] --> Q1{\&quot;코드로 0/1 자동 검사 가능?\&quot;}\r\n    Q1 -->|\&quot;Yes (★1순위)\&quot;| HOOK[\&quot;Hook (0토큰 · 신뢰 100%)&lt;br/>오타 · 링크 · 빌드 게이트\&quot;]\r\n    Q1 -->|\&quot;No\&quot;| Q2{\&quot;특정 작업에만 쓰는 절차?\&quot;}\r\n    Q2 -->|\&quot;Yes (2순위)\&quot;| SKILL[\&quot;Skill (온디맨드 책장)&lt;br/>Progressive Disclosure\&quot;]\r\n    Q2 -->|\&quot;No · 외부 연동\&quot;| MCP[\&quot;MCP / ACI (3순위)&lt;br/>지연 로드 · RAG-MCP 검색\&quot;]\r\n    Q2 -->|\&quot;절대 금지 헌법\&quot;| RULE[\&quot;Rule (4순위 · 80줄 이하)&lt;br/>최소 상시 지침만 유지\&quot;]&quot;">flowchart TD
+    NEW[&quot;새 규칙 · 도구 발생&quot;] --> Q1{&quot;코드로 0/1 자동 검사 가능?&quot;}
+    Q1 -->|&quot;Yes (★1순위)&quot;| HOOK[&quot;Hook (0토큰 · 신뢰 100%)&lt;br/>오타 · 링크 · 빌드 게이트&quot;]
+    Q1 -->|&quot;No&quot;| Q2{&quot;특정 작업에만 쓰는 절차?&quot;}
+    Q2 -->|&quot;Yes (2순위)&quot;| SKILL[&quot;Skill (온디맨드 책장)&lt;br/>Progressive Disclosure&quot;]
+    Q2 -->|&quot;No · 외부 연동&quot;| MCP[&quot;MCP / ACI (3순위)&lt;br/>지연 로드 · RAG-MCP 검색&quot;]
+    Q2 -->|&quot;절대 금지 헌법&quot;| RULE[&quot;Rule (4순위 · 80줄 이하)&lt;br/>최소 상시 지침만 유지&quot;]
+</code><div id="mermaid-container" role="dialog"><div id="mermaid-space"><div class="mermaid-content"></div></div></div></pre>
+<p><em>도식 4-1. 새 규칙을 무조건 상시 Rule에 복붙하지 말고, Hook → Skill → MCP → Rule 순서로 배치하세요.</em></p>
+<h2 id="2-아키텍처-도해--실전-판단-기준">2. 아키텍처 도해 &amp; 실전 판단 기준<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#2-아키텍처-도해--실전-판단-기준" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<pre><button class="expand-button" aria-label="Expand mermaid diagram" data-view-component="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M3.72 3.72a.75.75 0 011.06 1.06L2.56 7h10.88l-2.22-2.22a.75.75 0 011.06-1.06l3.5 3.5a.75.75 0 010 1.06l-3.5 3.5a.75.75 0 11-1.06-1.06l2.22-2.22H2.56l2.22 2.22a.75.75 0 11-1.06 1.06l-3.5-3.5a.75.75 0 010-1.06l3.5-3.5z"></path></svg></button><code class="mermaid" data-clipboard="&quot;flowchart LR\r\n    subgraph KASSIS[\&quot;Kassis 2026 (163스킬 · 200K 창 점유)\&quot;]\r\n      K1[\&quot;일괄 로드: 112.7% (225.5K · 29/46 폭발)\&quot;]\r\n      K2[\&quot;2단계 본문: 23.9% (47.7K)\&quot;]\r\n      K3[\&quot;1단계 목록 상시: 7.1% (14.2K · 0.48%)\&quot;]\r\n    end\r\n    subgraph RAGMCP[\&quot;Gan &amp; Sun 2025 (RAG-MCP)\&quot;]\r\n      M1[\&quot;전체 도구 주입: 정확도 13.62%\&quot;] --> M2[\&quot;RAG-MCP 동적 검색: 43.13% (3.17×) · 토큰 -49.2%\&quot;]\r\n    end&quot;">flowchart LR
+    subgraph KASSIS[&quot;Kassis 2026 (163스킬 · 200K 창 점유)&quot;]
+      K1[&quot;일괄 로드: 112.7% (225.5K · 29/46 폭발)&quot;]
+      K2[&quot;2단계 본문: 23.9% (47.7K)&quot;]
+      K3[&quot;1단계 목록 상시: 7.1% (14.2K · 0.48%)&quot;]
+    end
+    subgraph RAGMCP[&quot;Gan &amp; Sun 2025 (RAG-MCP)&quot;]
+      M1[&quot;전체 도구 주입: 정확도 13.62%&quot;] --> M2[&quot;RAG-MCP 동적 검색: 43.13% (3.17×) · 토큰 -49.2%&quot;]
+    end
+</code><div id="mermaid-container" role="dialog"><div id="mermaid-space"><div class="mermaid-content"></div></div></div></pre>
+<p><em>도식 4-2. 2025~2026 최신 실측이 증명한 3단 점진적 공개(Progressive Disclosure)와 RAG-MCP의 정량 이득</em></p>
+<blockquote class="callout failure" data-callout="failure">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>❌ 하지 마라 (Anti-Pattern) </p></div>
+                  
+                </div>
+<div class="callout-content">
+<ul>
+<li>새 스킬·가이드가 생길 때마다 <code>always_on</code> Rule 파일에 통째 복붙</li>
+<li>MCP 서버 도구 80~150개 스키마를 세션 시작 시 일괄(Eager) 주입</li>
+<li>파이썬 린터로 잡을 링크·구문 검사를 LLM 프롬프트 “잘 확인해 줘”에 의존</li>
+</ul>
+</div>
+</blockquote>
+<blockquote class="callout success" data-callout="success">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>✅ 이렇게 해라 (2026 Best Practice) </p></div>
+                  
+                </div>
+<div class="callout-content">
+<ul>
+<li>기계 검증 가능한 규칙은 즉시 <code>Hook</code>(<code>lint_wiki.py</code>, <code>--check-only</code>)으로 격하</li>
+<li>도메인 지식은 1단계(목록) 상시 요약(67토큰) + 온디맨드 <code>SKILL.md</code> + 지연 <code>references/</code> 3단화</li>
+<li>활성 MCP는 30개 이내로 유지하고, 스킬 설명 트리거 키워드는 서로 안 겹치게 작성</li>
+</ul>
+</div>
+</blockquote>
+<blockquote class="callout tip" data-callout="tip">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>🔄 2026 최신 모델 기준 판정 (2025~2026 프론티어 실측) </p></div>
+                  
+                </div>
+<div class="callout-content">
+<ul>
+<li><strong>🟢 2026 핵심 표준</strong> <strong>4계층 분리 &amp; 점진적 공개(<a href="../papers/2026_kassis_scientific_agent_skills" class="internal alias" data-slug="papers/2026_kassis_scientific_agent_skills">Kassis 2026</a> · <a href="../papers/2025_gan_rag_mcp_prompt_bloat" class="internal alias" data-slug="papers/2025_gan_rag_mcp_prompt_bloat">Gan &amp; Sun 2025</a> · <em>Science 2026</em> Biomni):</strong> 모델이 강해질수록 연결하는 도구·스킬 생태계가 수백 개로 폭증하므로, 4계층 분리는 2026년에 더더욱 필수적인 아키텍처 코어가 됐다.</li>
+</ul>
+</div>
+</blockquote>
+<h3 id="herocraft--bioforge-11-적용표">HeroCraft · BioForge 1:1 적용표<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#herocraft--bioforge-11-적용표" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th style="text-align:left;">계층</th><th style="text-align:left;">HeroCraft / BioForge 실제 파일</th><th style="text-align:left;">2026 운영 상태</th></tr></thead><tbody><tr><td style="text-align:left;"><strong>1. <code>Rule</code></strong></td><td style="text-align:left;"><code>AGENTS.md</code>, <code>.agents/rules/</code> (<code>≤ 80줄</code>)</td><td style="text-align:left;"><a href="../bioforge_rfc/rfc_002_herocraft_rule_hygiene_and_godot_aci" class="internal alias" data-slug="bioforge_rfc/rfc_002_herocraft_rule_hygiene_and_godot_aci">RFC-002</a> 상충 규칙 정화 승인·전달 완료</td></tr><tr><td style="text-align:left;"><strong>2. <code>Skill</code></strong></td><td style="text-align:left;"><code>.agents/skills/</code> (Godot 7종 + 시각화·감사 5종)</td><td style="text-align:left;"><a href="../bioforge_rfc/rfc_003_herocraft_verified_godot_skills" class="internal alias" data-slug="bioforge_rfc/rfc_003_herocraft_verified_godot_skills">RFC-003</a> 온디맨드 3단 공개 승인·전달 완료</td></tr><tr><td style="text-align:left;"><strong>3. <code>MCP / ACI</code></strong></td><td style="text-align:left;"><code>tools/gd_aci_inspector.py</code> + 지연 로드(Lazy) MCP</td><td style="text-align:left;"><em>Biomni</em>(<em>Science 2026</em>)식 동적 검색 + 100줄 ACI</td></tr><tr><td style="text-align:left;"><strong>4. <code>Hook</code></strong></td><td style="text-align:left;"><code>tools/lint_wiki.py</code>, <code>verify_gate.py</code>, <code>wait_for_event.ps1</code></td><td style="text-align:left;"><code>0토큰</code> 외부 강제 게이트 100% 가동</td></tr></tbody></table></div>
+<h4 id="-herocraft--bioforge-실전-복붙-프롬프트-신규-규칙스킬mcp-도입-시-4계층-위생-점검">📋 HeroCraft · BioForge 실전 복붙 프롬프트 (신규 규칙·스킬·MCP 도입 시 4계층 위생 점검)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#-herocraft--bioforge-실전-복붙-프롬프트-신규-규칙스킬mcp-도입-시-4계층-위생-점검" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h4>
+<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line><span>[추가할 새 규칙·업무 가이드·외부 도구 설명 붙여넣기]</span></span>
+<span data-line><span>위 항목을 시스템에 추가하기 전에 4계층 배치부터 분리해 줘:</span></span>
+<span data-line><span>1) [Hook] 코드로 O/X 자동 검사할 항목은 tools/ 스크립트로 분리</span></span>
+<span data-line><span>2) [Skill] 특정 작업에서만 쓸 절차는 .agents/skills/&lt;name>/SKILL.md(온디맨드)에 넣고, 기존 스킬과 트리거 설명(1~2문장)이 안 겹치게 작성</span></span>
+<span data-line><span>3) [MCP] 외부 도구 연동이면 활성 도구 수 ≤ 30개 유지(초과 시 지연 로드·RAG-MCP 동적 선별 전환)</span></span>
+<span data-line><span>4) [Rule] 매 대화에 절대 빠지면 안 되는 금지선만 always_on Rule에 최소 줄수(≤80줄)로 배치</span></span></code></pre></figure>
+<h2 id="3-1차-문헌-실측-근거--심화-분석">3. 1차 문헌 실측 근거 &amp; 심화 분석<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#3-1차-문헌-실측-근거--심화-분석" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p><img src=".././assets/annotated/ch4_skills_ko.png" alt="Scientific Agent Skills 2026.08 3단 점진적 공개 토큰 실측 한글 주석 원문 도표"/></p>
+<blockquote>
+<p><strong>원문 실측 해부:</strong> Kassis et al. (2026.08, <a href="../papers/2026_kassis_scientific_agent_skills" class="internal alias" data-slug="papers/2026_kassis_scientific_agent_skills">Kassis 2026</a>), Figure 1. 163개 과학 스킬(<code>2.96M</code> 토큰)을 3단 점진적 공개로 구조화하면 세션 시작 메타데이터 <code>14,246</code>(전체 코퍼스의 <code>0.48%</code> · 200K 창의 <code>7.1%</code>) + 매칭 <code>+0</code> + 활성 스킬 <code>2,857</code> + 참고서 <code>2,000</code> = 총 <code>19,103</code> 토큰(200K 창의 <code>10%</code>)으로 억제된다.</p>
+</blockquote>
+<h3 id="보조-원문-figure--rag-mcp-동적-도구-선별-gan--sun-2025">보조 원문 Figure — RAG-MCP 동적 도구 선별 (<a href="../papers/2025_gan_rag_mcp_prompt_bloat" class="internal alias" data-slug="papers/2025_gan_rag_mcp_prompt_bloat">Gan &amp; Sun 2025</a>)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#보조-원문-figure--rag-mcp-동적-도구-선별-gan--sun-2025" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p><img src=".././assets/figures/2025_gan_rag_mcp_prompt_bloat_fig1.png" alt="RAG-MCP Figure 1"/></p>
+<h3 id="20252026-근거-문헌-정량-요약표">2025~2026 근거 문헌 정량 요약표<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#20252026-근거-문헌-정량-요약표" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th style="text-align:left;">2025~2026 근거 문헌</th><th style="text-align:center;">핵심 계층</th><th style="text-align:left;">실측 핵심 수치</th><th style="text-align:center;">유효성 (<code>validity</code>)</th></tr></thead><tbody><tr><td style="text-align:left;"><strong><a href="../papers/2026_kassis_scientific_agent_skills" class="internal alias" data-slug="papers/2026_kassis_scientific_agent_skills">Kassis 2026</a></strong> (<code>2026.08</code>)</td><td style="text-align:center;"><code>Skill</code> 3단 공개</td><td style="text-align:left;">1단계 목록 상시 <code>14.2K</code>(<code>2.96M</code>의 <code>0.48%</code> · 200K의 <code>7.1%</code>), 참고서 일괄 로드 시 46개 중 <code>29</code>개 창 초과(중앙값 <code>225.5K</code> = <code>112.7%</code>, 22회 인용)</td><td style="text-align:center;"><strong><code>current</code></strong></td></tr><tr><td style="text-align:left;"><strong><a href="../papers/2025_gan_rag_mcp_prompt_bloat" class="internal alias" data-slug="papers/2025_gan_rag_mcp_prompt_bloat">Gan &amp; Sun 2025</a></strong> (<code>2025.05</code>)</td><td style="text-align:center;"><code>MCP</code> 동적 검색</td><td style="text-align:left;">선택 정확도 <code>13.62% → 43.13%</code>(<code>3.17×</code>), 프롬프트 토큰 <code>-49.2%</code> (<code>2,134 → 1,084</code>, 90회 인용)</td><td style="text-align:center;"><strong><code>current</code></strong></td></tr><tr><td style="text-align:left;"><strong>Biomni (<em>Science 2026</em>, <code>doi:10.1126/science.adz4351</code>)</strong></td><td style="text-align:center;">동적 툴 + <code>CodeAct</code></td><td style="text-align:left;">~150 바이오 툴 · 59 DB · 105 패키지 동적 검색 + Python 실행 (388회 인용)</td><td style="text-align:center;"><strong><code>current</code></strong></td></tr></tbody></table></div>
+<blockquote class="callout warning" data-callout="warning">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>다음 장으로 넘기는 한계 </p></div>
+                  
+                </div>
+<div class="callout-content">
+<p>4계층 하네스로 <strong>단일 세션 안의 도구·규칙 폭발</strong>은 잡았다. 그런데 세션이 닫히고 내일 다시 열리면 에이전트는 어제 배운 버그 원인과 논문 지식을 전부 까먹는다! <strong>어떻게 기억을 영속화하되 <code>Context Rot</code> 없이 복리로 누적할 것인가?</strong> → <a href="../reviews/ch5_memory_persistence_and_llm_wiki" class="internal alias" data-slug="reviews/ch5_memory_persistence_and_llm_wiki">Ch.05 메모리 · 상태 영속화 · Karpathy LLM Wiki</a>로 이어진다.</p>
+</div>
+</blockquote>
+<ul>
+<li><strong>연결 허브 &amp; RFC:</strong> <a href="../concepts/harness_4_layers" class="internal" data-slug="concepts/harness_4_layers">harness_4_layers</a> · <a href="../concepts/critic_and_physical_verifiers" class="internal" data-slug="concepts/critic_and_physical_verifiers">critic_and_physical_verifiers</a> · <a href="../bioforge_rfc/rfc_002_herocraft_rule_hygiene_and_godot_aci" class="internal" data-slug="bioforge_rfc/rfc_002_herocraft_rule_hygiene_and_godot_aci">rfc_002_herocraft_rule_hygiene_and_godot_aci</a> · <a href="../bioforge_rfc/rfc_003_herocraft_verified_godot_skills" class="internal" data-slug="bioforge_rfc/rfc_003_herocraft_verified_godot_skills">rfc_003_herocraft_verified_godot_skills</a></li>
+</ul></article><hr/><div class="page-footer"></div></div><div class="right sidebar"><div class="graph"><h3>그래프 뷰</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:2,&quot;scale&quot;:1.15,&quot;repelForce&quot;:0.55,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:34,&quot;fontSize&quot;:0.65,&quot;opacityScale&quot;:1.2,&quot;showTags&quot;:false,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.92,&quot;repelForce&quot;:0.6,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:36,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1.1,&quot;showTags&quot;:false,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc desktop-only"><button type="button" class="toc-header" aria-controls="toc-44" aria-expanded="true"><h3>목차</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul id="list-1" class="toc-content overflow"><li class="depth-0"><a href="#ch04-현대-하네스-4계층-완전-해부--rule--skill--mcp--hook과-점진적-공개" data-for="ch04-현대-하네스-4계층-완전-해부--rule--skill--mcp--hook과-점진적-공개">Ch.04 현대 하네스 4계층 완전 해부 — Rule · Skill · MCP · Hook과 점진적 공개</a></li><li class="depth-1"><a href="#1-핵심-요약--용어어원-사전" data-for="1-핵심-요약--용어어원-사전">1. 핵심 요약 &amp; 용어·어원 사전</a></li><li class="depth-2"><a href="#핵심-약어--어원-사전-abbreviation--왜-이렇게-부를까" data-for="핵심-약어--어원-사전-abbreviation--왜-이렇게-부를까">핵심 약어 · 어원 사전 (Abbreviation &amp; “왜 이렇게 부를까?“)</a></li><li class="depth-1"><a href="#2-아키텍처-도해--실전-판단-기준" data-for="2-아키텍처-도해--실전-판단-기준">2. 아키텍처 도해 &amp; 실전 판단 기준</a></li><li class="depth-2"><a href="#herocraft--bioforge-11-적용표" data-for="herocraft--bioforge-11-적용표">HeroCraft · BioForge 1:1 적용표</a></li><li class="depth-1"><a href="#3-1차-문헌-실측-근거--심화-분석" data-for="3-1차-문헌-실측-근거--심화-분석">3. 1차 문헌 실측 근거 &amp; 심화 분석</a></li><li class="depth-2"><a href="#보조-원문-figure--rag-mcp-동적-도구-선별-gan--sun-2025" data-for="보조-원문-figure--rag-mcp-동적-도구-선별-gan--sun-2025">보조 원문 Figure — RAG-MCP 동적 도구 선별 (Gan &amp; Sun 2025)</a></li><li class="depth-2"><a href="#20252026-근거-문헌-정량-요약표" data-for="20252026-근거-문헌-정량-요약표">2025~2026 근거 문헌 정량 요약표</a></li><li class="overflow-end"></li></ul></div><div class="backlinks"><h3>백링크</h3><ul id="list-2" class="overflow"><li><a href="../concepts/bioforge_signature_skills_showcase" class="internal">🏆 BioForge Intelligence 보유 시그니처 오픈소스 스킬 쇼케이스</a></li><li><a href="../concepts/gamedev_skill_ecosystem_gap_analysis" class="internal">Godot · 게임개발 · 시각 QA AI 스킬 전수 조사 및 BioForge 4대 독자 스킬 공백(Gap) 리포트</a></li><li><a href="../concepts/harness_4_layers" class="internal">하네스 4계층 아키텍처 (Rule · Skill · MCP · Hook)</a></li><li><a href="../" class="internal">BioForge Intelligence — 세컨드 브레인 &amp; AI 리서치 볼트</a></li><li><a href="../papers/2025_gan_rag_mcp_prompt_bloat" class="internal">Gan &amp; Sun (2025) — RAG-MCP: MCP 도구 스키마 과적재(Prompt Bloat)와 동적 검색 해법</a></li><li><a href="../papers/2026_huang_biomni" class="internal">Huang, Zou et al. (Science 2026) — Biomni: 150개 바이오 도구 동적 검색과 실행형 Python(CodeAct) 에이전트</a></li><li><a href="../papers/2026_kassis_scientific_agent_skills" class="internal">Kassis et al. (2026) — Scientific Agent Skills: 3단 점진적 공개(Progressive Disclosure)의 토큰 경제학</a></li><li><a href="../reviews/ch0_ai_agent_empirical_review" class="internal">Ch.00 총론 리뷰 — AI 에이전트는 진짜 효과가 있는가, 아니면 비싼 역할놀이인가?</a></li><li><a href="../reviews/ch3_agent_loops_and_tool_interfaces" class="internal">Ch.03 에이전트 루프와 도구 인터페이스 — ReAct 폐루프에서 SWE-agent ACI와 CodeAct까지</a></li><li><a href="../reviews/ch5_memory_persistence_and_llm_wiki" class="internal">Ch.05 메모리 · 상태 영속화 · Karpathy LLM Wiki — 왜 조각난 RAG는 썩고 컴파일 위키는 복리로 강해지는가</a></li><li class="overflow-end"></li></ul></div></div><footer class><p><strong>BioForge Intelligence</strong> (BioForge 산하 독립 지식·AI 연구소) · <strong>공동창업자 임정혁 · 우정원 (Co-Founders)</strong> · Powered by Quartz v4.5.2 © 2026</p><ul><li><a href="../">홈 (Second Brain)</a></li><li><a href="../algorithms/algo00_practical_cs_roadmap">Track 2 · 실전 CS·알고리즘</a></li><li><a href="../algorithms/algo01_big_o_and_data_structures">Algo.01 · Big-O·자료구조</a></li><li><a href="../reviews/ch0_ai_agent_empirical_review">Track 1 · AI 에이전트 교과서</a></li></ul></footer></div></div></body><script type="application/javascript" data-persist="true">function n(){let t=this.parentElement;t.classList.toggle("is-collapsed");let e=t.getElementsByClassName("callout-content")[0];if(!e)return;let l=t.classList.contains("is-collapsed");e.style.gridTemplateRows=l?"0fr":"1fr"}function c(){let t=document.getElementsByClassName("callout is-collapsible");for(let e of t){let l=e.getElementsByClassName("callout-title")[0],s=e.getElementsByClassName("callout-content")[0];if(!l||!s)continue;l.addEventListener("click",n),window.addCleanup(()=>l.removeEventListener("click",n));let o=e.classList.contains("is-collapsed");s.style.gridTemplateRows=o?"0fr":"1fr"}}document.addEventListener("nav",c);
+</script><script type="module" data-persist="true">function E(a,e){if(!a)return;function t(o){o.target===this&&(o.preventDefault(),o.stopPropagation(),e())}function n(o){o.key.startsWith("Esc")&&(o.preventDefault(),e())}a?.addEventListener("click",t),window.addCleanup(()=>a?.removeEventListener("click",t)),document.addEventListener("keydown",n),window.addCleanup(()=>document.removeEventListener("keydown",n))}function f(a){for(;a.firstChild;)a.removeChild(a.firstChild)}var m=class{constructor(e,t){this.container=e;this.content=t;this.setupEventListeners(),this.setupNavigationControls(),this.resetTransform()}isDragging=!1;startPan={x:0,y:0};currentPan={x:0,y:0};scale=1;MIN_SCALE=.5;MAX_SCALE=3;cleanups=[];setupEventListeners(){let e=this.onMouseDown.bind(this),t=this.onMouseMove.bind(this),n=this.onMouseUp.bind(this),o=this.onTouchStart.bind(this),r=this.onTouchMove.bind(this),i=this.onTouchEnd.bind(this),s=this.resetTransform.bind(this);this.container.addEventListener("mousedown",e),document.addEventListener("mousemove",t),document.addEventListener("mouseup",n),this.container.addEventListener("touchstart",o,{passive:!1}),document.addEventListener("touchmove",r,{passive:!1}),document.addEventListener("touchend",i),window.addEventListener("resize",s),this.cleanups.push(()=>this.container.removeEventListener("mousedown",e),()=>document.removeEventListener("mousemove",t),()=>document.removeEventListener("mouseup",n),()=>this.container.removeEventListener("touchstart",o),()=>document.removeEventListener("touchmove",r),()=>document.removeEventListener("touchend",i),()=>window.removeEventListener("resize",s))}cleanup(){for(let e of this.cleanups)e()}setupNavigationControls(){let e=document.createElement("div");e.className="mermaid-controls";let t=this.createButton("+",()=>this.zoom(.1)),n=this.createButton("-",()=>this.zoom(-.1)),o=this.createButton("Reset",()=>this.resetTransform());e.appendChild(n),e.appendChild(o),e.appendChild(t),this.container.appendChild(e)}createButton(e,t){let n=document.createElement("button");return n.textContent=e,n.className="mermaid-control-button",n.addEventListener("click",t),window.addCleanup(()=>n.removeEventListener("click",t)),n}onMouseDown(e){e.button===0&&(this.isDragging=!0,this.startPan={x:e.clientX-this.currentPan.x,y:e.clientY-this.currentPan.y},this.container.style.cursor="grabbing")}onMouseMove(e){this.isDragging&&(e.preventDefault(),this.currentPan={x:e.clientX-this.startPan.x,y:e.clientY-this.startPan.y},this.updateTransform())}onMouseUp(){this.isDragging=!1,this.container.style.cursor="grab"}onTouchStart(e){if(e.touches.length!==1)return;this.isDragging=!0;let t=e.touches[0];this.startPan={x:t.clientX-this.currentPan.x,y:t.clientY-this.currentPan.y}}onTouchMove(e){if(!this.isDragging||e.touches.length!==1)return;e.preventDefault();let t=e.touches[0];this.currentPan={x:t.clientX-this.startPan.x,y:t.clientY-this.startPan.y},this.updateTransform()}onTouchEnd(){this.isDragging=!1}zoom(e){let t=Math.min(Math.max(this.scale+e,this.MIN_SCALE),this.MAX_SCALE),n=this.content.getBoundingClientRect(),o=n.width/2,r=n.height/2,i=t-this.scale;this.currentPan.x-=o*i,this.currentPan.y-=r*i,this.scale=t,this.updateTransform()}updateTransform(){this.content.style.transform=`translate(${this.currentPan.x}px, ${this.currentPan.y}px) scale(${this.scale})`}resetTransform(){let t=this.content.querySelector("svg").getBoundingClientRect(),n=t.width/this.scale,o=t.height/this.scale;this.scale=1,this.currentPan={x:(this.container.clientWidth-n)/2,y:(this.container.clientHeight-o)/2},this.updateTransform()}},T=["--secondary","--tertiary","--gray","--light","--lightgray","--highlight","--dark","--darkgray","--codeFont"],y;document.addEventListener("nav",async()=>{let e=document.querySelector(".center").querySelectorAll("code.mermaid");if(e.length===0)return;y||=await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.4.0/mermaid.esm.min.mjs");let t=y.default,n=new WeakMap;for(let r of e)n.set(r,r.innerText);async function o(){for(let s of e){s.removeAttribute("data-processed");let c=n.get(s);c&&(s.innerHTML=c)}let r=T.reduce((s,c)=>(s[c]=window.getComputedStyle(document.documentElement).getPropertyValue(c),s),{}),i=document.documentElement.getAttribute("saved-theme")==="dark";t.initialize({startOnLoad:!1,securityLevel:"loose",theme:i?"dark":"base",themeVariables:{fontFamily:r["--codeFont"],primaryColor:r["--light"],primaryTextColor:r["--darkgray"],primaryBorderColor:r["--tertiary"],lineColor:r["--darkgray"],secondaryColor:r["--secondary"],tertiaryColor:r["--tertiary"],clusterBkg:r["--light"],edgeLabelBackground:r["--highlight"]}}),await t.run({nodes:e})}await o(),document.addEventListener("themechange",o),window.addCleanup(()=>document.removeEventListener("themechange",o));for(let r=0;r<e.length;r++){let v=function(){let g=l.querySelector("#mermaid-space"),h=l.querySelector(".mermaid-content");if(!h)return;f(h);let w=i.querySelector("svg").cloneNode(!0);h.appendChild(w),l.classList.add("active"),g.style.cursor="grab",u=new m(g,h)},M=function(){l.classList.remove("active"),u?.cleanup(),u=null},i=e[r],s=i.parentElement,c=s.querySelector(".clipboard-button"),d=s.querySelector(".expand-button"),p=window.getComputedStyle(c),L=c.offsetWidth+parseFloat(p.marginLeft||"0")+parseFloat(p.marginRight||"0");d.style.right=`calc(${L}px + 0.3rem)`,s.prepend(d);let l=s.querySelector("#mermaid-container");if(!l)return;let u=null;d.addEventListener("click",v),E(l,M),window.addCleanup(()=>{u?.cleanup(),d.removeEventListener("click",v)})}});
+</script><script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/copy-tex.min.js" type="application/javascript" data-persist="true"></script><script src="../postscript.js" type="module" data-persist="true"></script></html>

@@ -1121,11 +1121,13 @@ def build_module_map_snapshot(now_iso: str) -> dict[str, Any]:
 
 WIKI_FAVICON_TAG = (
     '<link rel="icon" type="image/svg+xml" '
-    'href="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\'%3E'
-    '%3Crect width=\'24\' height=\'24\' rx=\'3\' fill=\'%2314151A\'/%3E'
-    '%3Crect x=\'4\' y=\'5\' width=\'16\' height=\'3.5\' fill=\'%23FAF8F4\'/%3E'
-    '%3Crect x=\'4\' y=\'11\' width=\'10\' height=\'3.5\' fill=\'%23E5392D\'/%3E'
-    '%3Crect x=\'4\' y=\'17\' width=\'16\' height=\'2.5\' fill=\'%23FAF8F4\'/%3E%3C/svg%3E" />'
+    'href="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 128 128\' fill=\'none\'%3E'
+    '%3Crect width=\'128\' height=\'128\' rx=\'24\' fill=\'%2311131A\'/%3E'
+    '%3Cpath fill-rule=\'evenodd\' clip-rule=\'evenodd\' d=\'M36 16 H80 L88 24 L76 36 H46 V92 H76 L88 80 L76 68 L88 56 V44 L96 36 L102 42 V60 L92 68 L104 78 V96 L88 112 H36 L26 102 V26 L36 16 Z\' fill=\'%23FAF8F4\'/%3E'
+    '%3Cpath d=\'M51 37 C51 54 78 58 78 88\' stroke=\'%23FAF8F4\' stroke-width=\'10\' stroke-linecap=\'butt\'/%3E'
+    '%3Cpath d=\'M78 44 C78 62 51 64 51 88\' stroke=\'%2311131A\' stroke-width=\'16\' stroke-linecap=\'butt\'/%3E'
+    '%3Cpath d=\'M78 44 C78 62 51 64 51 88\' stroke=\'%23FAF8F4\' stroke-width=\'10\' stroke-linecap=\'butt\'/%3E'
+    '%3Cpolygon points=\'94,16 104,16 104,24 64,54\' fill=\'%23E5392D\'/%3E%3C/svg%3E" />'
 )
 WIKI_BACK_LINK_MARKER = 'data-bf-studio-back="1"'
 WIKI_BACK_LINK_HTML = (
@@ -1144,9 +1146,15 @@ LEGACY_WIKI_CHROME_HDR_RE = re.compile(
 )
 
 
+def _is_quartz4_html(html_text: str) -> bool:
+    return 'name="generator" content="Quartz"' in html_text or 'id="quartz-root"' in html_text
+
+
 def inject_wiki_3tab_chrome(html_text: str) -> str:
     """Sanitize synced standalone BioForge Intelligence HTML with zero fixed header chrome or double scroll."""
     out = STANDALONE_EMPED_RE.sub("HeroCraft", html_text)
+    if _is_quartz4_html(out):
+        return out
     out = LEGACY_WIKI_CHROME_CSS_RE.sub("\n", out)
     out = LEGACY_WIKI_CHROME_HDR_RE.sub("\n", out)
     if 'rel="icon"' not in out and "</title>" in out:
@@ -1160,102 +1168,121 @@ def inject_wiki_3tab_chrome(html_text: str) -> str:
     return out
 
 
-def sync_karpathy_wiki() -> dict[str, Any]:
-    """Lint, build, copy full C:\\dev\\bioforge_wiki\\dist\\* into site/learning/wiki/, and sanitize index.html."""
-    if not WIKI_BUILD_SCRIPT.exists():
-        wiki_index = SITE_WIKI_DIR / "index.html"
-        if wiki_index.exists():
-            raw_existing = wiki_index.read_text(encoding="utf-8", errors="replace")
-            updated_existing = inject_wiki_3tab_chrome(raw_existing)
-            if updated_existing != raw_existing:
-                wiki_index.write_text(updated_existing, encoding="utf-8")
-            existing_figs = (
-                sum(1 for f in (SITE_WIKI_DIR / "assets" / "figures").rglob("*") if f.is_file())
-                if (SITE_WIKI_DIR / "assets" / "figures").exists()
-                else 0
-            )
-            return {"synced": True, "figures": existing_figs, "reason": "sanitized_existing_wiki_index"}
-        return {"synced": False, "figures": 0, "reason": "wiki_build_script_missing"}
+QUARTZ_ROOT_REL_ATTR_RE = re.compile(r'(href|src)="/(?!/)([^"]*)"')
 
-    env = os.environ.copy()
-    env["PYTHONDONTWRITEBYTECODE"] = "1"
 
-    if WIKI_LINT_SCRIPT.exists():
-        lint_res = subprocess.run(
-            [sys.executable, str(WIKI_LINT_SCRIPT)],
-            cwd=str(WIKI_ROOT),
-            env=env,
+def _rewrite_quartz_root_links(html_text: str, rel_prefix: str, root_entries: set[str]) -> str:
+    """Rewrite Quartz root-relative wiki paths (e.g. footer /algorithms/...) to subpath-safe relative URLs."""
+    def _repl(match: re.Match[str]) -> str:
+        attr, target = match.group(1), match.group(2)
+        if not target:
+            return f'{attr}="{rel_prefix}"'
+        first_seg = target.split("/", 1)[0].split("#", 1)[0].split("?", 1)[0]
+        if first_seg in root_entries or f"{first_seg}.html" in root_entries:
+            return f'{attr}="{rel_prefix}{target}"'
+        return match.group(0)
+
+    return QUARTZ_ROOT_REL_ATTR_RE.sub(_repl, html_text)
+
+
+def sanitize_synced_wiki_html(wiki_dir: Path = SITE_WIKI_DIR) -> int:
+    """Sanitize retired brand tokens & subpath-unsafe root links across synced wiki HTML without mutating assets."""
+    if not wiki_dir.is_dir():
+        return 0
+    root_entries = {p.name for p in wiki_dir.iterdir() if not p.name.startswith("_")}
+    sanitized_files = 0
+    for html_file in sorted(wiki_dir.rglob("*.html")):
+        if not html_file.is_file():
+            continue
+        raw = html_file.read_text(encoding="utf-8", errors="replace")
+        if _is_quartz4_html(raw):
+            depth = len(html_file.relative_to(wiki_dir).parts) - 1
+            rel_prefix = "./" if depth == 0 else "../" * depth
+            updated = STANDALONE_EMPED_RE.sub("HeroCraft", raw)
+            updated = _rewrite_quartz_root_links(updated, rel_prefix, root_entries)
+        else:
+            updated = inject_wiki_3tab_chrome(raw)
+        if updated != raw:
+            html_file.write_text(updated, encoding="utf-8")
+            sanitized_files += 1
+    return sanitized_files
+
+
+def _mirror_wiki_dist(src_dir: Path, dst_dir: Path) -> None:
+    """Mirror Quartz 4 dist/ cleanly into site/learning/wiki/, purging stale legacy files and skipping _* dirs."""
+    dst_dir.mkdir(parents=True, exist_ok=True)
+    robocopy_bin = shutil.which("robocopy")
+    if robocopy_bin:
+        res = subprocess.run(
+            [
+                robocopy_bin,
+                str(src_dir),
+                str(dst_dir),
+                "/MIR",
+                "/XD",
+                "_*",
+                "/NFL",
+                "/NDL",
+                "/NJH",
+                "/NJS",
+                "/NC",
+                "/NS",
+            ],
             capture_output=True,
             text=True,
             encoding="utf-8",
             errors="replace",
         )
-        if lint_res.returncode != 0:
-            if (SITE_WIKI_DIR / "index.html").exists():
-                wiki_index = SITE_WIKI_DIR / "index.html"
-                raw_existing = wiki_index.read_text(encoding="utf-8", errors="replace")
-                updated_existing = inject_wiki_3tab_chrome(raw_existing)
-                if updated_existing != raw_existing:
-                    wiki_index.write_text(updated_existing, encoding="utf-8")
-                existing_figs = (
-                    sum(1 for f in (SITE_WIKI_DIR / "assets" / "figures").rglob("*") if f.is_file())
-                    if (SITE_WIKI_DIR / "assets" / "figures").exists()
-                    else 0
-                )
-                print(
-                    f"[WARN] Karpathy Wiki lint failed (exit={lint_res.returncode}, external bioforge_wiki likely mid-edit) "
-                    f"— keeping last-known-good site/learning/wiki/ (figures={existing_figs})."
-                )
-                return {
-                    "synced": False,
-                    "figures": existing_figs,
-                    "reason": "wiki_lint_failed_kept_last_good",
-                }
+        if res.returncode > 7:
             raise RuntimeError(
-                f"Karpathy Wiki lint failed (exit={lint_res.returncode}): "
-                f"{(lint_res.stdout + lint_res.stderr).strip()}"
+                f"Quartz 4 wiki robocopy /MIR failed (exit={res.returncode}): "
+                f"{(res.stdout + res.stderr).strip()}"
             )
+        return
 
-    build_res = subprocess.run(
-        [sys.executable, str(WIKI_BUILD_SCRIPT)],
-        cwd=str(WIKI_ROOT),
-        env=env,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-    )
-    if build_res.returncode != 0:
-        raise RuntimeError(
-            f"Karpathy Wiki build failed (exit={build_res.returncode}): "
-            f"{(build_res.stdout + build_res.stderr).strip()}"
-        )
-
-    if not WIKI_DIST_DIR.exists():
-        raise RuntimeError(f"Karpathy Wiki dist directory missing after build: {WIKI_DIST_DIR}")
-
-    if SITE_WIKI_DIR.exists():
-        shutil.rmtree(SITE_WIKI_DIR)
-    SITE_WIKI_DIR.mkdir(parents=True, exist_ok=True)
-
-    for item in WIKI_DIST_DIR.iterdir():
+    if dst_dir.exists():
+        shutil.rmtree(dst_dir)
+    dst_dir.mkdir(parents=True, exist_ok=True)
+    for item in src_dir.iterdir():
         if item.name.startswith("_"):
             continue
-        dst = SITE_WIKI_DIR / item.name
+        dst = dst_dir / item.name
         if item.is_dir():
-            shutil.copytree(item, dst)
+            shutil.copytree(item, dst, ignore=shutil.ignore_patterns("_*"))
         else:
             shutil.copy2(item, dst)
 
+
+def sync_karpathy_wiki() -> dict[str, Any]:
+    """Mirror Quartz 4 C:\\dev\\bioforge_wiki\\dist\\ cleanly into site/learning/wiki/ without legacy overwrites."""
+    wiki_dist_index = WIKI_DIST_DIR / "index.html"
+    if wiki_dist_index.exists():
+        _mirror_wiki_dist(WIKI_DIST_DIR, SITE_WIKI_DIR)
+        sanitized_count = sanitize_synced_wiki_html(SITE_WIKI_DIR)
+        fig_dir = SITE_WIKI_DIR / "assets" / "figures"
+        fig_count = len(list(fig_dir.glob("*.png"))) if fig_dir.is_dir() else 0
+        total_files = sum(1 for f in SITE_WIKI_DIR.rglob("*") if f.is_file())
+        return {
+            "synced": True,
+            "figures": fig_count,
+            "files": total_files,
+            "sanitized_html": sanitized_count,
+            "mode": "quartz4_dist_mirror",
+        }
+
     wiki_index = SITE_WIKI_DIR / "index.html"
     if wiki_index.exists():
-        raw_html = wiki_index.read_text(encoding="utf-8", errors="replace")
-        sanitized_html = inject_wiki_3tab_chrome(raw_html)
-        wiki_index.write_text(sanitized_html, encoding="utf-8")
+        sanitized_count = sanitize_synced_wiki_html(SITE_WIKI_DIR)
+        fig_dir = SITE_WIKI_DIR / "assets" / "figures"
+        existing_figs = len(list(fig_dir.glob("*.png"))) if fig_dir.is_dir() else 0
+        return {
+            "synced": True,
+            "figures": existing_figs,
+            "sanitized_html": sanitized_count,
+            "reason": "kept_existing_site_wiki",
+        }
 
-    fig_dir = SITE_WIKI_DIR / "assets" / "figures"
-    fig_count = len(list(fig_dir.glob("*.png"))) if fig_dir.is_dir() else 0
-    return {"synced": True, "figures": fig_count}
+    return {"synced": False, "figures": 0, "reason": "wiki_dist_missing"}
 
 
 def sync_legacy_studio_status(now_kst_str: str, git_snap: dict[str, Any]) -> None:

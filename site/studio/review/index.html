@@ -6,14 +6,10 @@
     <title>시사 · 선정실 — BioForge × HeroCraft Live Studio</title>
     <meta
       name="description"
-      content="임정혁 · 우정원 공동창업자 전용 시사·선정실: 3체형 × 3무기 × 6커맨드 소리 ON 54종 기술 매트릭스, 후보 모션·VFX 비교실, 10초 실전투·개편 HUD 1080p 검수, Remotion v2 9:16 릴스 및 39종 원음 라이브러리."
+      content="임정혁 · 우정원 공동창업자 전용 시사·선정실: 3체형 × 3무기 × 8커맨드 72종 3축(모션·VFX·타격음) 매트릭스, 0.5x 슬로모·실시간 WebAudio 타격음 교체, 후보 비교실, 실전투 1080p, 패치노트 릴스 및 39종 원음 믹서."
     />
     <meta name="theme-color" content="#F5F3EE" />
-    <link
-      rel="icon"
-      type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23FAF8F4' stroke='%2314151A' stroke-width='3'/%3E%3Crect x='6' y='6' width='20' height='5' fill='%2314151A'/%3E%3Crect x='17' y='17' width='9' height='9' fill='%23E5392D'/%3E%3C/svg%3E"
-    />
+    <link rel="icon" type="image/svg+xml" href="../../assets/brand/bioforge_mark.svg" />
 
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -36,10 +32,7 @@
     <header class="site-header" id="top">
       <div class="container header-inner">
         <a class="brand-lockup" href="../../" aria-label="BioForge HeroCraft 홈">
-          <span class="brand-mark" aria-hidden="true">
-            <span class="brand-mark-bar"></span>
-            <span class="brand-mark-dot"></span>
-          </span>
+          <img class="brand-mark-svg" src="../../assets/brand/bioforge_mark.svg" alt="" width="28" height="28" />
           <span class="brand-text">
             <span class="brand-name">BioForge</span>
             <span class="brand-sep" aria-hidden="true">·</span>
@@ -80,20 +73,20 @@
     <section class="studio-masthead" aria-label="시사 선정실 요약">
       <div class="container masthead-row">
         <div class="masthead-title-wrap">
-          <div class="masthead-kicker mono">BIOFORGE LIVE STUDIO // FOUNDERS REVIEW &amp; PICK STUDIO</div>
+          <div class="masthead-kicker mono">BIOFORGE LIVE STUDIO // FOUNDERS 3-AXIS REVIEW &amp; SYNC STUDIO</div>
           <h1 class="masthead-title">시사 · 선정실</h1>
         </div>
         <div class="masthead-meta">
           <span class="sync-chip mono" id="review-sync-chip">
             <span class="sync-dot" aria-hidden="true"></span>
-            <span id="review-sync-text">🔊 소리 ON 54종 기술 매트릭스 · 후보 11종 · 10초 실전투 · 릴스 v2</span>
+            <span id="review-sync-text">🔊 소리 ON 72종 3축 매트릭스 · 0.5x 슬로모 · 실시간 WebAudio 타격음 교체</span>
           </span>
         </div>
       </div>
     </section>
 
-    <!-- Top Sticky Founder Reviewer, Global Volume & Pick Summary Bar -->
-    <div class="review-sticky-bar" id="review-sticky-bar" role="region" aria-label="공동창업자 검토자 전환, 전역 볼륨 및 선정 요약 바">
+    <!-- Top Sticky Founder Reviewer, Global Volume, Server Sync & 3-Axis Counters Bar -->
+    <div class="review-sticky-bar" id="review-sticky-bar" role="region" aria-label="공동창업자 검토자 전환, 전역 볼륨, 서버 동기화 및 선정 요약 바">
       <div class="container sticky-bar-inner">
         <div class="sticky-left-cluster">
           <div class="founder-switcher" role="group" aria-label="현재 선정자 전환">
@@ -130,22 +123,20 @@
             />
             <span class="volume-readout mono" id="global-volume-readout">85%</span>
           </div>
-        </div>
 
-        <nav class="board-jumps" aria-label="5개 시사 보드 바로가기">
-          <a class="board-jump-pill" href="#board-matrix">① 체형×커맨드 시사실 (54)</a>
-          <a class="board-jump-pill" href="#board-candidates">② 후보 모션·VFX (소리 ON)</a>
-          <a class="board-jump-pill" href="#board-polish">③ 실전투·HUD 검수</a>
-          <a class="board-jump-pill" href="#board-reels">④ Remotion 릴스</a>
-          <a class="board-jump-pill" href="#board-audio" data-open-audio-details="true">⑤ 원음 39종</a>
-        </nav>
+          <div class="server-sync-group" role="group" aria-label="서버 실시간 동기화">
+            <span class="server-sync-pill mono is-local" id="server-sync-pill" aria-live="polite">⚪ 로컬 캐시</span>
+            <button type="button" class="sticky-action-btn is-outline" id="btn-server-pull">🔄 서버 불러오기</button>
+            <button type="button" class="sticky-action-btn is-cobalt" id="btn-server-push">☁️ 평가 서버 업로드</button>
+          </div>
+        </div>
 
         <div class="pick-summary-actions">
           <div class="pick-counters mono" id="pick-counters" aria-live="polite">
-            <span class="cnt-chip is-adopt">채택 <strong id="cnt-adopt">0</strong></span>
-            <span class="cnt-chip is-fix">수정 필요 <strong id="cnt-fix">0</strong></span>
-            <span class="cnt-chip is-hold">보류 <strong id="cnt-hold">0</strong></span>
-            <span class="cnt-chip is-drop">탈락 <strong id="cnt-drop">0</strong></span>
+            <span class="cnt-chip is-ok">✅ OK <strong id="cnt-ok">0</strong></span>
+            <span class="cnt-chip is-polish">🔧 다듬기 <strong id="cnt-polish">0</strong></span>
+            <span class="cnt-chip is-replace">❌ 교체 <strong id="cnt-replace">0</strong></span>
+            <span class="cnt-chip is-sfx">🔊 확정음 <strong id="cnt-sfx-pick">0</strong></span>
           </div>
           <button type="button" class="sticky-action-btn" id="btn-copy-picks">선정 결과 복사</button>
           <button type="button" class="sticky-action-btn is-outline" id="btn-export-picks">JSON 내보내기</button>
@@ -154,22 +145,83 @@
       <div class="sticky-toast mono" id="sticky-toast" role="status" aria-live="polite" hidden></div>
     </div>
 
+    <!-- Workspace Sub-Tab Bar (5 Focused Views, Zero Endless Vertical Scroll) -->
+    <nav class="review-subtab-bar" id="review-subtab-bar" aria-label="시사 선정실 작업 공간 탭">
+      <div class="container subtab-bar-inner" role="tablist" aria-label="5개 시사 작업 공간">
+        <button
+          type="button"
+          class="ws-subtab is-active"
+          id="tab-ws-matrix"
+          data-ws-target="ws-matrix"
+          role="tab"
+          aria-selected="true"
+          aria-controls="ws-matrix"
+        >
+          ① 3축 기술 매트릭스 (<span id="ws-matrix-count">72</span>종)
+        </button>
+        <button
+          type="button"
+          class="ws-subtab"
+          id="tab-ws-candidates"
+          data-ws-target="ws-candidates"
+          role="tab"
+          aria-selected="false"
+          aria-controls="ws-candidates"
+        >
+          ② 후보 모션·VFX 비교
+        </button>
+        <button
+          type="button"
+          class="ws-subtab"
+          id="tab-ws-polish"
+          data-ws-target="ws-polish"
+          role="tab"
+          aria-selected="false"
+          aria-controls="ws-polish"
+        >
+          ③ 실전투·HUD 1080p
+        </button>
+        <button
+          type="button"
+          class="ws-subtab"
+          id="tab-ws-reels"
+          data-ws-target="ws-reels"
+          role="tab"
+          aria-selected="false"
+          aria-controls="ws-reels"
+        >
+          ④ 패치노트 릴스 (3분할)
+        </button>
+        <button
+          type="button"
+          class="ws-subtab"
+          id="tab-ws-audio"
+          data-ws-target="ws-audio"
+          role="tab"
+          aria-selected="false"
+          aria-controls="ws-audio"
+        >
+          ⑤ 원음 39종 &amp; 믹서
+        </button>
+      </div>
+    </nav>
+
     <main class="studio-main" id="main-content">
-      <!-- BOARD 01 (HERO): 3 Bodies x 3 Weapons x 6 Commands Sound-ON Matrix -->
-      <section class="studio-section" id="board-matrix" aria-labelledby="heading-board-matrix">
-        <div class="container">
+      <!-- WORKSPACE 1: 3 Bodies x 3 Weapons x 8 Commands 3-Axis Evaluation & Live SFX Audition -->
+      <section class="studio-section ws-tabpanel" id="ws-matrix" role="tabpanel" aria-labelledby="tab-ws-matrix">
+        <div class="container" id="board-matrix">
           <div class="section-head">
             <div class="section-title-group">
               <span class="section-num mono">01</span>
-              <h2 class="section-heading" id="heading-board-matrix">🎮 「3체형 × 3무기 × 6커맨드」 소리 ON 기술 시사 매트릭스</h2>
+              <h2 class="section-heading" id="heading-board-matrix">🎮 「3체형 × 3무기 × 8커맨드」 3축 기술 매트릭스</h2>
             </div>
             <div class="section-head-actions">
-              <span class="sfx-license-pill mono" id="matrix-meta-pill">54종 · AAC 48kHz 스테레오 타격음</span>
+              <span class="sfx-license-pill mono" id="matrix-meta-pill">72종 · AAC 48kHz 스테레오 타격음</span>
             </div>
           </div>
 
           <!-- Tier 1: 3 Body Archetype Selector Tabs -->
-          <div class="matrix-tier-label mono">STEP 1 · 체형 선택 (3체형 각 18종)</div>
+          <div class="matrix-tier-label mono">STEP 1 · 체형 선택 (3체형 각 24종)</div>
           <div class="matrix-body-tabs" id="matrix-body-tabs" role="tablist" aria-label="3체형 아키타입 선택">
             <button
               type="button"
@@ -180,7 +232,7 @@
             >
               <span class="body-tab-top">
                 <strong class="body-tab-title">⚡ 날씬이</strong>
-                <span class="body-progress-chip mono" data-body-progress="body_agile">18종 · 소리 ON · 0/18</span>
+                <span class="body-progress-chip mono" data-body-progress="body_agile">24종 · 소리 ON · 0/24</span>
               </span>
               <span class="body-tab-sub">Agile · 공중 콤보형</span>
             </button>
@@ -193,7 +245,7 @@
             >
               <span class="body-tab-top">
                 <strong class="body-tab-title">🥊 평범이</strong>
-                <span class="body-progress-chip mono" data-body-progress="body_balanced">18종 · 소리 ON · 0/18</span>
+                <span class="body-progress-chip mono" data-body-progress="body_balanced">24종 · 소리 ON · 0/24</span>
               </span>
               <span class="body-tab-sub">Balanced · 지상 바운드형</span>
             </button>
@@ -206,7 +258,7 @@
             >
               <span class="body-tab-top">
                 <strong class="body-tab-title">🛡️ 뚱띠</strong>
-                <span class="body-progress-chip mono" data-body-progress="body_heavy">18종 · 소리 ON · 0/18</span>
+                <span class="body-progress-chip mono" data-body-progress="body_heavy">24종 · 소리 ON · 0/24</span>
               </span>
               <span class="body-tab-sub">Heavy · 풀차지·장외 강타형</span>
             </button>
@@ -218,23 +270,23 @@
               <button type="button" class="filter-tab is-active" data-weapon-id="bare_fist" role="tab" aria-selected="true">맨손</button>
               <button type="button" class="filter-tab" data-weapon-id="boxing_gloves" role="tab" aria-selected="false">복싱 글러브</button>
               <button type="button" class="filter-tab" data-weapon-id="blade_sword" role="tab" aria-selected="false">한 자루의 검</button>
-              <button type="button" class="filter-tab" data-weapon-id="all" role="tab" aria-selected="false">전체 무기 (18)</button>
+              <button type="button" class="filter-tab" data-weapon-id="all" role="tab" aria-selected="false">전체 무기 (24)</button>
             </div>
             <div class="matrix-helper-callout" role="note">
-              🔊 카드를 클릭하면 48kHz 3겹 타격음(Whoosh+Snap+Thud)과 함께 처음부터 소리 ON으로 반복 재생됩니다.
+              🔊 🐢 <strong>0.5x 슬로모</strong>로 접촉 프레임을 확인하고, 카드 안에서 <strong>CC0 타격음 35종</strong>을 영상과 실시간 합주 비교 후 <strong>모션·이펙트·타격음</strong>을 각각 판정하세요.
             </div>
           </div>
 
           <!-- Tier 3: Command Video Card Grid -->
-          <div class="matrix-grid" id="matrix-cards-grid" aria-label="체형별 무기별 커맨드 시사 카드">
-            <p class="loading-placeholder mono">54종 소리 ON 기술 시사 매트릭스 로딩 중…</p>
+          <div class="matrix-grid" id="matrix-cards-grid" aria-label="체형별 무기별 커맨드 3축 시사 카드">
+            <p class="loading-placeholder mono">소리 ON 기술 시사 매트릭스 로딩 중…</p>
           </div>
         </div>
       </section>
 
-      <!-- BOARD 02: Unified Motion Candidates (7) & VFX Comparison (4) -->
-      <section class="studio-section" id="board-candidates" aria-labelledby="heading-board-candidates">
-        <div class="container">
+      <!-- WORKSPACE 2: Unified Motion Candidates (7) & VFX Comparison (4) -->
+      <section class="studio-section ws-tabpanel" id="ws-candidates" role="tabpanel" aria-labelledby="tab-ws-candidates" hidden>
+        <div class="container" id="board-candidates">
           <div class="section-head">
             <div class="section-title-group">
               <span class="section-num mono">02</span>
@@ -244,7 +296,7 @@
               <a class="ref-ext-link mono" href="https://burnt-fish.itch.io/anime-hit-impact-vfx-lite" target="_blank" rel="noopener">Burnt Fish Lite ↗</a>
               <a class="ref-ext-link mono" href="https://obssidian-art.itch.io/five-original-3d-attacks-free-for-your-next-godot-game" target="_blank" rel="noopener">Obssidian Free ↗</a>
               <button type="button" class="compare-toggle-btn mono" id="btn-candidates-play-toggle" aria-pressed="false">
-                ▶ 전체 무음 미리보기
+                ▶ 무음 전체 미리보기
               </button>
             </div>
           </div>
@@ -280,9 +332,9 @@
         </div>
       </section>
 
-      <!-- BOARD 03: Live Combat 10s (Sound-ON) + New HUD 1080p + Character v4 Polish + Founders Notes -->
-      <section class="studio-section" id="board-polish" aria-labelledby="heading-board-polish">
-        <div class="container">
+      <!-- WORKSPACE 3: Live Combat 10s (Sound-ON) + New HUD 1080p + Character v4 Polish + Founders Notes -->
+      <section class="studio-section ws-tabpanel" id="ws-polish" role="tabpanel" aria-labelledby="tab-ws-polish" hidden>
+        <div class="container" id="board-polish">
           <div class="section-head">
             <div class="section-title-group">
               <span class="section-num mono">03</span>
@@ -291,7 +343,7 @@
             <span class="ve-fig-meta mono">10s SOUND-ON COMBAT · 1080p HUD · v4 LOOKDEV</span>
           </div>
 
-          <!-- 3A. Featured 10s Full Combat Clip (Sound-ON Click Control) -->
+          <!-- 3A. Featured 10s Full Combat Clip (Sound-ON + 0.5x Slow-Mo) -->
           <div class="ve-figure featured-combat-card" id="featured-combat-wrap">
             <div class="ve-figure-bar">
               <span class="ve-fig-id mono">3A // 10초 실전투 풀 콤보 녹화 클립 (v4_full_combat_10s.mp4)</span>
@@ -314,15 +366,16 @@
                   <source src="../../assets/clips/v4_full_combat_10s.mp4" type="video/mp4" />
                 </video>
                 <span class="video-hover-hint mono" aria-hidden="true">클릭 → 타격음 ON 🔊</span>
-                <div class="video-overlay-controls">
-                  <button type="button" class="video-sound-cta" id="btn-combat10-sound">▶ 소리 켜고 재생</button>
-                  <button type="button" class="video-mute-cta" id="btn-combat10-mute" hidden>🔇 음소거</button>
-                </div>
                 <div class="video-fallback-overlay" id="combat-10s-fallback" hidden>
                   <span class="mono">CLIP SYNC PENDING</span>
                   <strong>v4_full_combat_10s.mp4 녹화 클립 동기화 대기 중</strong>
                   <span>녹화 완료 후 새로고침하면 즉시 10초 실전투 영상이 재생됩니다.</span>
                 </div>
+              </div>
+              <div class="video-control-bar is-featured">
+                <button type="button" class="video-sound-cta" id="btn-combat10-sound">▶ 소리 켜고 재생</button>
+                <button type="button" class="video-mute-cta" id="btn-combat10-mute" hidden>🔇 음소거</button>
+                <button type="button" class="video-slowmo-btn mono" id="btn-combat10-slowmo" aria-pressed="false">🐢 0.5x 슬로모</button>
               </div>
               <div class="featured-combat-footer" id="combat-10s-pick-slot">
                 <div class="featured-combat-meta">
@@ -469,10 +522,10 @@
           <div class="ve-figure comment-box-card" id="founders-comment-box">
             <div class="ve-figure-bar">
               <span class="ve-fig-id mono">3D // 공동창업자 결함 · 코멘트 기록함 (임정혁 · 우정원 동등 기록)</span>
-              <span class="ve-fig-meta mono" id="comment-sync-meta">로컬 자동 저장 · 복사 및 브릿지 전송 지원</span>
+              <span class="ve-fig-meta mono" id="comment-sync-meta">공유 릴레이 서버(review_comment) 실시간 동기화</span>
             </div>
             <div class="comment-box-body">
-              <form class="review-comment-form" id="review-comment-form">
+              <form class="review-comment-form" id="comment-form">
                 <div class="comment-form-top">
                   <div class="chip-row" id="comment-author-chips" role="group" aria-label="기록 작성자">
                     <button type="button" class="chip-btn is-selected" data-comment-founder="junghyuk">임정혁 · 공동창업자</button>
@@ -493,7 +546,7 @@
                   id="review-comment-input"
                   rows="3"
                   maxlength="2000"
-                  placeholder="시사하면서 발견한 타격음·모션 이음새·VFX 크기·HUD 디테일 코멘트를 남겨주세요. (Ctrl+Enter 저장)"
+                  placeholder="시사하면서 발견한 타격음·모션 이음새·VFX 크기·HUD 디테일 코멘트를 남겨주세요. (Ctrl+Enter 서버 전송)"
                   aria-label="결함 및 코멘트 내용"
                 ></textarea>
 
@@ -502,7 +555,7 @@
                   <div class="comment-btns">
                     <button type="button" class="btn-secondary" id="btn-copy-comments">기록 복사</button>
                     <button type="button" class="btn-secondary" id="btn-send-bridge">로컬 브릿지 전송</button>
-                    <button type="submit" class="btn-submit">코멘트 기록</button>
+                    <button type="submit" class="btn-submit">서버 기록 전송</button>
                   </div>
                 </div>
               </form>
@@ -513,20 +566,27 @@
         </div>
       </section>
 
-      <!-- BOARD 04: Reels / Shorts Screening Room (Remotion v2 9:16) -->
-      <section class="studio-section" id="board-reels" aria-labelledby="heading-board-reels">
-        <div class="container">
+      <!-- WORKSPACE 4: Daily Delivery Patch-Note Reels (3-Split Remotion v2) -->
+      <section class="studio-section ws-tabpanel" id="ws-reels" role="tabpanel" aria-labelledby="tab-ws-reels" hidden>
+        <div class="container" id="board-reels">
           <div class="section-head">
             <div class="section-title-group">
               <span class="section-num mono">04</span>
-              <h2 class="section-heading" id="heading-board-reels">🎬 릴스 · 쇼츠 시사실 (Remotion v2 9:16)</h2>
+              <h2 class="section-heading" id="heading-board-reels">🎬 패치노트 릴스 (3분할 · Remotion v2 9:16)</h2>
             </div>
             <span class="reel-safety-pill mono">auto_upload=false · 공동창업자 폰 텔레그램 시사 전용</span>
           </div>
 
+          <div class="reels-scope-notice" role="note">
+            <strong>📌 일일 납품 패치노트 3분할 릴스 (<code>PatchNoteReel3Split</code>) 시사실</strong>
+            <span>여기는 07:30 · 19:30 정기 납품용 기술 패치노트 릴스 검수 공간입니다. 외부 바이럴 · 홍보 릴스는 별도 프로젝트인 <strong>2. BioForge Media</strong>에서 분리 제작·관리됩니다.</span>
+          </div>
+
+          <div class="filter-tabs" id="reels-selector-bar" role="tablist" aria-label="패치노트 릴스 항목 선택" hidden></div>
+
           <div class="ve-figure reels-card">
             <div class="ve-figure-bar">
-              <span class="ve-fig-id mono">REMOTION v2 // PILOT #01 · 1080×1920 9:16 VERTICAL SCREENING</span>
+              <span class="ve-fig-id mono" id="review-reel-fig-id">REMOTION v2 // PATCH NOTE 3-SPLIT · 1080×1920 9:16 VERTICAL SCREENING</span>
               <span class="status-pill is-vermilion">외부 SNS 자동 업로드 영구 OFF</span>
             </div>
 
@@ -535,7 +595,7 @@
                 <div class="reel-phone-frame">
                   <div class="reel-phone-bar mono" aria-hidden="true">
                     <span>9:16 REMOTION v2</span>
-                    <span>PILOT #01</span>
+                    <span id="review-reel-badge-short">PATCH 3-SPLIT</span>
                   </div>
                   <div class="reel-video-wrap">
                     <video
@@ -545,10 +605,15 @@
                       playsinline
                       preload="metadata"
                       poster="../../assets/reels/pilot_01_combat_xray_30s.jpg"
-                      aria-label="파일럿 #01 v2 Combat X-Ray Remotion 9:16 키네틱 릴스 시사 영상"
+                      aria-label="일일 납품 패치노트 3분할 Remotion 9:16 시사 영상"
                     >
                       <source src="../../assets/reels/pilot_01_combat_xray_30s.mp4" type="video/mp4" />
                     </video>
+                    <div class="video-fallback-overlay" id="review-reel-fallback" hidden>
+                      <span class="mono">REMOTION v2 RENDERING</span>
+                      <strong>패치노트 3분할 릴스 렌더링 동기화 중</strong>
+                      <span>렌더 완료 후 새로고침하면 즉시 재생됩니다.</span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -556,17 +621,17 @@
               <div class="reel-info-col">
                 <div class="reel-safety-banner">
                   <span class="status-pill is-vermilion">자동 업로드 OFF</span>
-                  <span class="reel-safety-text">공동창업자 폰 텔레그램 시사 전용 · 외부 SNS 자동 게시 차단됨</span>
+                  <span class="reel-safety-text">일일 납품 패치노트 시사용 · 바이럴 홍보는 2. BioForge Media에서 별도 운영</span>
                 </div>
 
                 <h3 class="reel-title" id="review-reel-title">
-                  파일럿 #01 · 허공인데 왜 맞아? — Godot 4.7 3D Combat X-Ray (v2 Remotion)
+                  패치노트 릴스 로딩 중…
                 </h3>
                 <p class="reel-spec mono" id="review-reel-spec">
-                  26초 · 1080×1920 · Remotion v2 키네틱 자막 + edge-tts + 3트랙 SFX
+                  1080×1920 · Remotion v2 키네틱 자막 + edge-tts + 3트랙 SFX
                 </p>
                 <p class="reel-summary" id="review-reel-summary">
-                  실제 3D 전투 풀폭 루프, 직각 X-Ray 레이저 스캔, 99기술 0원 터미널 스윕, Before/After 상하 분할 비교를 단어별 노랑 팝업 키네틱 자막과 3트랙 오디오로 구성한 시사본입니다.
+                  reels_showcase.json에서 일일 납품 3분할 패치노트 릴스를 불러오는 중입니다.
                 </p>
 
                 <div class="reel-caption-card">
@@ -574,7 +639,7 @@
                     <span>시사용 캡션 · 해시태그</span>
                     <span id="review-reel-copy-feedback" class="reel-copy-feedback" aria-live="polite"></span>
                   </div>
-                  <p class="reel-caption-text" id="review-reel-caption">잠깐, 방금 허공에 발 찼는데 왜 맞냐고?! 60프레임이라 눈으론 안 보이는 2.24m 유령 타격 버그 — Godot 4.7 Combat X-Ray로 99기술을 0원에 스캔해 0.00m 밀착 타격으로 잡았습니다. #Godot4 #HeroCraft #BioForge #CombatXRay #인디게임개발</p>
+                  <p class="reel-caption-text" id="review-reel-caption"></p>
                 </div>
 
                 <div class="reel-actions">
@@ -588,7 +653,7 @@
 
                 <div class="reel-pick-wrap">
                   <span class="reel-pick-heading mono">공동창업자 릴스 시사 판정</span>
-                  <div class="pick-widget-host" data-pick-host="pilot_01_combat_xray"></div>
+                  <div class="pick-widget-host" id="review-reel-pick-host" data-pick-host="pilot_01_combat_xray"></div>
                 </div>
               </div>
             </div>
@@ -596,15 +661,15 @@
         </div>
       </section>
 
-      <!-- BOARD 05: Collapsible 39-Track Individual Audio Library + WebAudio 3-Layer Mixer (Collapsed by Default) -->
-      <section class="studio-section" id="board-audio" aria-labelledby="heading-board-audio">
-        <div class="container">
-          <details class="audio-library-accordion" id="audio-library-details">
+      <!-- WORKSPACE 5: 39-Track Individual Audio Library + WebAudio 3-Layer Mixer -->
+      <section class="studio-section ws-tabpanel" id="ws-audio" role="tabpanel" aria-labelledby="tab-ws-audio" hidden>
+        <div class="container" id="board-audio">
+          <details class="audio-library-accordion" id="audio-library-details" open>
             <summary class="audio-accordion-summary">
               <div class="audio-summary-left">
                 <span class="section-num mono">05</span>
                 <h2 class="section-heading audio-summary-heading" id="heading-board-audio">
-                  🔊 개별 원음 라이브러리 39종 &amp; 3겹 실시간 믹서 열기 (CC0 실녹음 35종 + BGM 4종)
+                  🔊 개별 원음 라이브러리 39종 &amp; 3겹 실시간 믹서 (CC0 실녹음 35종 + BGM 4종)
                 </h2>
               </div>
               <div class="audio-summary-right">

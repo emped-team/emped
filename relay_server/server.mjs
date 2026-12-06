@@ -16,7 +16,11 @@ const MAX_FRAME_BYTES = 512 * 1024; // 512 KB safety cap per WebSocket frame
 const MAX_IDEAS = 200;
 const MAX_IDEA_TEXT_CHARS = 2000;
 const MAX_IDEA_BODY_BYTES = 32 * 1024;
+const MAX_REVIEW_PICKS = 1000;
+const MAX_REVIEW_PICKS_BODY_BYTES = 256 * 1024;
 const IDEAS_FILE = process.env.EMPED_IDEAS_FILE || path.join(os.tmpdir(), "emped_ideas.json");
+const REVIEW_PICKS_FILE =
+  process.env.EMPED_REVIEW_PICKS_FILE || path.join(os.tmpdir(), "emped_review_picks.json");
 
 const rooms = new Map(); // code -> Room
 
@@ -154,6 +158,80 @@ function readJsonBody(req, maxBytes = MAX_IDEA_BODY_BYTES) {
 }
 
 let ideas = loadIdeasFromDisk();
+
+function normalizePickChoice(raw) {
+  const s = String(raw ?? "").trim().toLowerCase();
+  if (s === "ok" || s === "adopt") return "ok";
+  if (s === "polish" || s === "fix" || s === "hold") return "polish";
+  if (s === "replace" || s === "drop") return "replace";
+  return null;
+}
+
+function sanitizeReviewPickRecord(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const founder = String(raw.founder ?? "").trim().toLowerCase();
+  if (founder !== "junghyuk" && founder !== "jungwon") return null;
+  const item = String(raw.item ?? "").trim().slice(0, 96);
+  if (!item) return null;
+
+  const m = normalizePickChoice(raw.m ?? raw.motion);
+  const vfx = normalizePickChoice(raw.vfx);
+  const s = normalizePickChoice(raw.s ?? raw.sfx);
+  const verdict = normalizePickChoice(raw.verdict);
+  const sfxPick = String(raw.sfx_pick ?? raw.chosen_sfx ?? "").trim().slice(0, 80);
+  const note = String(raw.note ?? "").trim().slice(0, 200);
+  const ts = String(raw.ts ?? "").trim() || new Date().toISOString();
+
+  const out = { v: 2, founder, item, ts };
+  if (m) out.m = m;
+  if (vfx) out.vfx = vfx;
+  if (s) out.s = s;
+  if (verdict) out.verdict = verdict;
+  if (sfxPick) out.sfx_pick = sfxPick;
+  if (note) out.note = note;
+  return out;
+}
+
+function loadReviewPicksFromDisk() {
+  const map = new Map();
+  try {
+    if (!fs.existsSync(REVIEW_PICKS_FILE)) return map;
+    const rawText = fs.readFileSync(REVIEW_PICKS_FILE, "utf8");
+    const parsed = JSON.parse(rawText);
+    const list = Array.isArray(parsed)
+      ? parsed
+      : Array.isArray(parsed?.picks)
+        ? parsed.picks
+        : [];
+    for (const rawItem of list) {
+      const rec = sanitizeReviewPickRecord(rawItem);
+      if (!rec) continue;
+      map.set(`${rec.founder}::${rec.item}`, rec);
+      if (map.size >= MAX_REVIEW_PICKS) break;
+    }
+  } catch {
+    return map;
+  }
+  return map;
+}
+
+function saveReviewPicksToDisk(map) {
+  const list = Array.from(map.values()).slice(0, MAX_REVIEW_PICKS);
+  const payload = JSON.stringify({ schema_version: 2, picks: list }, null, 2);
+  try {
+    const tmpFile = `${REVIEW_PICKS_FILE}.${process.pid}.tmp`;
+    fs.writeFileSync(tmpFile, payload, "utf8");
+    fs.renameSync(tmpFile, REVIEW_PICKS_FILE);
+  } catch {
+    try {
+      fs.writeFileSync(REVIEW_PICKS_FILE, payload, "utf8");
+    } catch {
+      // ignore ephemeral/read-only filesystem errors
+    }
+  }
+}
+
+const reviewPicksByKey = loadReviewPicksFromDisk();
 
 function genRoomCode() {
   for (let attempt = 0; attempt < 50; attempt++) {
@@ -836,6 +914,75 @@ const server = http.createServer(async (req, res) => {
       ideas.splice(idx, 1);
       saveIdeasToDisk(ideas);
       sendHttpJson(res, 200, { ok: true, id: targetId, deleted: true });
+      return;
+    }
+
+    sendHttpJson(res, 405, { ok: false, error: "Method Not Allowed" });
+    return;
+  }
+
+  if (pathname === "/api/review-picks") {
+    if (req.method === "GET") {
+      const founderFilter = String(parsedUrl.searchParams.get("founder") || "").trim().toLowerCase();
+      const itemFilter = String(parsedUrl.searchParams.get("item") || "").trim();
+      const list = [];
+      for (const rec of reviewPicksByKey.values()) {
+        if (founderFilter && rec.founder !== founderFilter) continue;
+        if (itemFilter && rec.item !== itemFilter) continue;
+        list.push(rec);
+      }
+      list.sort((a, b) => String(b.ts || "").localeCompare(String(a.ts || "")));
+      sendHttpJson(res, 200, {
+        ok: true,
+        schema_version: 2,
+        total: list.length,
+        updated_at: new Date().toISOString(),
+        picks: list,
+      });
+      return;
+    }
+
+    if (req.method === "POST") {
+      try {
+        const body = await readJsonBody(req, MAX_REVIEW_PICKS_BODY_BYTES);
+        const candidates = Array.isArray(body.picks)
+          ? body.picks
+          : Array.isArray(body.items)
+            ? body.items
+            : [body];
+        const saved = [];
+        for (const rawRec of candidates) {
+          const clean = sanitizeReviewPickRecord(rawRec);
+          if (!clean) continue;
+          const key = `${clean.founder}::${clean.item}`;
+          const prev = reviewPicksByKey.get(key);
+          const prevMs = prev ? Date.parse(prev.ts || "") || 0 : 0;
+          const nextMs = Date.parse(clean.ts || "") || Date.now();
+          if (!prev || nextMs >= prevMs) {
+            reviewPicksByKey.set(key, clean);
+            saved.push(clean);
+          } else {
+            saved.push(prev);
+          }
+        }
+        if (saved.length === 0) {
+          sendHttpJson(res, 400, { ok: false, error: "Valid founder and item are required" });
+          return;
+        }
+        saveReviewPicksToDisk(reviewPicksByKey);
+        sendHttpJson(res, 200, {
+          ok: true,
+          schema_version: 2,
+          saved_count: saved.length,
+          total: reviewPicksByKey.size,
+          picks: saved,
+        });
+      } catch (err) {
+        sendHttpJson(res, err?.statusCode || 400, {
+          ok: false,
+          error: err?.message || "Invalid review picks payload",
+        });
+      }
       return;
     }
 

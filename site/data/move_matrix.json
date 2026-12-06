@@ -1,8 +1,8 @@
 {
-  "schema_version": 1,
-  "generated_at": "2026-12-06T19:26:21+09:00",
+  "schema_version": 2,
+  "generated_at": "2026-12-06T20:15:33+09:00",
   "audio_codec": "aac 48000Hz stereo",
-  "total_clips": 54,
+  "total_clips": 72,
   "bodies": [
     {
       "id": "body_agile",
@@ -70,6 +70,19 @@
       "sfx_event_count": 8,
       "first_whoosh_ms": 267,
       "first_hit_ms": 267,
+      "whoosh_timestamps_ms": [
+        267,
+        600,
+        1050
+      ],
+      "hit_timestamps_ms": [
+        267,
+        600,
+        1050,
+        1317
+      ],
+      "default_hit_sfx_id": "mat_fist_hit_02",
+      "sword_mesh_verified": false,
       "has_audio_aac": true
     },
     {
@@ -93,6 +106,17 @@
       "sfx_event_count": 6,
       "first_whoosh_ms": 317,
       "first_hit_ms": 317,
+      "whoosh_timestamps_ms": [
+        317,
+        833
+      ],
+      "hit_timestamps_ms": [
+        317,
+        833,
+        1650
+      ],
+      "default_hit_sfx_id": "mat_fist_hit_02",
+      "sword_mesh_verified": false,
       "has_audio_aac": true
     },
     {
@@ -112,7 +136,7 @@
         "·",
         "X"
       ],
-      "cmd_role": "띄우기 & 공중 추격 콤보",
+      "cmd_role": "공중 / 주력 콤보",
       "title_ko": "스피드 MMA 킥 → 서머솔트 킥 띄우기! → 공중 프론트 1타 → 공중 바닥 내리꽂기 스파이크!",
       "video_path": "assets/clips/matrix/agile_bare_air_route.mp4",
       "duration_sec": 3.4,
@@ -122,13 +146,68 @@
       "sfx_event_count": 14,
       "first_whoosh_ms": 267,
       "first_hit_ms": 267,
+      "whoosh_timestamps_ms": [
+        267,
+        667,
+        1083,
+        1417
+      ],
+      "hit_timestamps_ms": [
+        267,
+        667,
+        1083,
+        1417,
+        1667
+      ],
+      "default_hit_sfx_id": "mat_fist_hit_01",
+      "sword_mesh_verified": false,
+      "has_audio_aac": true
+    },
+    {
+      "id": "mtx_agile_bare_dash_atk",
+      "body_id": "body_agile",
+      "weapon_id": "bare_fist",
+      "slot_order": 4,
+      "cmd_id": "dash_atk",
+      "keycaps": [
+        "→→",
+        "C",
+        "·",
+        "→→",
+        "X"
+      ],
+      "cmd_role": "대시 약타 · 대시 강타",
+      "title_ko": "질풍 슬라이딩 킥 (강경직) → 질주 수직 올려차기!!",
+      "video_path": "assets/clips/matrix/agile_bare_dash_atk.mp4",
+      "duration_sec": 3.2,
+      "hits_landed": 2,
+      "total_damage": 7.8,
+      "sfx_material": "flesh_punch",
+      "sfx_event_count": 10,
+      "first_whoosh_ms": 167,
+      "first_hit_ms": 367,
+      "whoosh_timestamps_ms": [
+        167,
+        267,
+        367,
+        800,
+        1133,
+        1317
+      ],
+      "hit_timestamps_ms": [
+        367,
+        1317,
+        2133
+      ],
+      "default_hit_sfx_id": "mat_fist_hit_03",
+      "sword_mesh_verified": false,
       "has_audio_aac": true
     },
     {
       "id": "mtx_agile_bare_zc",
       "body_id": "body_agile",
       "weapon_id": "bare_fist",
-      "slot_order": 4,
+      "slot_order": 5,
       "cmd_id": "zc",
       "keycaps": [
         "Z",
@@ -143,15 +222,23 @@
       "total_damage": 2.2,
       "sfx_material": "flesh_punch",
       "sfx_event_count": 4,
-      "first_whoosh_ms": 167,
-      "first_hit_ms": 267,
+      "first_whoosh_ms": 317,
+      "first_hit_ms": 317,
+      "whoosh_timestamps_ms": [
+        317
+      ],
+      "hit_timestamps_ms": [
+        317
+      ],
+      "default_hit_sfx_id": "mat_fist_hit_02",
+      "sword_mesh_verified": false,
       "has_audio_aac": true
     },
     {
       "id": "mtx_agile_bare_zx",
       "body_id": "body_agile",
       "weapon_id": "bare_fist",
-      "slot_order": 5,
+      "slot_order": 6,
       "cmd_id": "zx",
       "keycaps": [
         "Z",
@@ -166,16 +253,23 @@
       "total_damage": 5.4,
       "sfx_material": "flesh_punch",
       "sfx_event_count": 6,
-      "first_whoosh_ms": 167,
-      "first_hit_ms": 350,
+      "first_whoosh_ms": 217,
+      "first_hit_ms": 400,
+      "whoosh_timestamps_ms": [],
+      "hit_timestamps_ms": [
+        400,
+        1233
+      ],
+      "default_hit_sfx_id": "mat_fist_heavy_02",
+      "sword_mesh_verified": false,
       "has_audio_aac": true
     },
     {
-      "id": "mtx_agile_bare_xc",
+      "id": "mtx_agile_bare_zxc",
       "body_id": "body_agile",
       "weapon_id": "bare_fist",
-      "slot_order": 6,
-      "cmd_id": "xc",
+      "slot_order": 7,
+      "cmd_id": "zxc",
       "keycaps": [
         "Z",
         "+",
@@ -183,16 +277,61 @@
         "+",
         "C"
       ],
-      "cmd_role": "필살기 · 가드 브레이크",
+      "cmd_role": "30MP 초필살기 (Z+XC / E)",
       "title_ko": "질풍 3연섬 피니시!!",
-      "video_path": "assets/clips/matrix/agile_bare_xc.mp4",
-      "duration_sec": 2.8,
+      "video_path": "assets/clips/matrix/agile_bare_zxc.mp4",
+      "duration_sec": 3.0,
       "hits_landed": 3,
-      "total_damage": 6.1,
+      "total_damage": 10.4,
       "sfx_material": "flesh_punch",
-      "sfx_event_count": 10,
+      "sfx_event_count": 12,
       "first_whoosh_ms": 133,
       "first_hit_ms": 433,
+      "whoosh_timestamps_ms": [],
+      "hit_timestamps_ms": [
+        433,
+        667,
+        900,
+        1400
+      ],
+      "default_hit_sfx_id": "mat_special_burst_02",
+      "sword_mesh_verified": false,
+      "has_audio_aac": true
+    },
+    {
+      "id": "mtx_agile_bare_xc_guard",
+      "body_id": "body_agile",
+      "weapon_id": "bare_fist",
+      "slot_order": 8,
+      "cmd_id": "xc_guard",
+      "keycaps": [
+        "X",
+        "+",
+        "C",
+        "→",
+        "반격 C"
+      ],
+      "cmd_role": "전방 가드 & 가드 반격",
+      "title_ko": "전방 가드(X+C) → 가드 반격(C)",
+      "video_path": "assets/clips/matrix/agile_bare_xc_guard.mp4",
+      "duration_sec": 3.0,
+      "hits_landed": 1,
+      "total_damage": 5.8,
+      "sfx_material": "flesh_punch",
+      "sfx_event_count": 6,
+      "first_whoosh_ms": 383,
+      "first_hit_ms": 383,
+      "whoosh_timestamps_ms": [
+        383
+      ],
+      "hit_timestamps_ms": [
+        383,
+        450,
+        633,
+        1000
+      ],
+      "default_hit_sfx_id": "mat_guard_block_01",
+      "sword_mesh_verified": false,
       "has_audio_aac": true
     },
     {
@@ -218,6 +357,19 @@
       "sfx_event_count": 8,
       "first_whoosh_ms": 250,
       "first_hit_ms": 250,
+      "whoosh_timestamps_ms": [
+        250,
+        583,
+        1017
+      ],
+      "hit_timestamps_ms": [
+        250,
+        583,
+        1017,
+        1283
+      ],
+      "default_hit_sfx_id": "mat_fist_hit_03",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     },
     {
@@ -241,6 +393,17 @@
       "sfx_event_count": 6,
       "first_whoosh_ms": 333,
       "first_hit_ms": 333,
+      "whoosh_timestamps_ms": [
+        333,
+        817
+      ],
+      "hit_timestamps_ms": [
+        333,
+        817,
+        1633
+      ],
+      "default_hit_sfx_id": "mat_fist_hit_02",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     },
     {
@@ -260,7 +423,7 @@
         "·",
         "X"
       ],
-      "cmd_role": "띄우기 & 공중 추격 콤보",
+      "cmd_role": "공중 / 주력 콤보",
       "title_ko": "플리커 잽 → 서머솔트 킥 띄우기! → 공중 프론트 1타 → 공중 바닥 내리꽂기 스파이크!",
       "video_path": "assets/clips/matrix/agile_gloves_air_route.mp4",
       "duration_sec": 3.4,
@@ -270,13 +433,68 @@
       "sfx_event_count": 14,
       "first_whoosh_ms": 250,
       "first_hit_ms": 250,
+      "whoosh_timestamps_ms": [
+        250,
+        667,
+        1083,
+        1417
+      ],
+      "hit_timestamps_ms": [
+        250,
+        667,
+        1083,
+        1417,
+        1700
+      ],
+      "default_hit_sfx_id": "mat_fist_hit_03",
+      "sword_mesh_verified": true,
+      "has_audio_aac": true
+    },
+    {
+      "id": "mtx_agile_gloves_dash_atk",
+      "body_id": "body_agile",
+      "weapon_id": "boxing_gloves",
+      "slot_order": 4,
+      "cmd_id": "dash_atk",
+      "keycaps": [
+        "→→",
+        "C",
+        "·",
+        "→→",
+        "X"
+      ],
+      "cmd_role": "대시 약타 · 대시 강타",
+      "title_ko": "질풍 플라잉 킥 (강경직) → 질풍 아르마다 올려차기!!",
+      "video_path": "assets/clips/matrix/agile_gloves_dash_atk.mp4",
+      "duration_sec": 3.2,
+      "hits_landed": 2,
+      "total_damage": 8.2,
+      "sfx_material": "flesh_punch",
+      "sfx_event_count": 10,
+      "first_whoosh_ms": 167,
+      "first_hit_ms": 367,
+      "whoosh_timestamps_ms": [
+        167,
+        267,
+        367,
+        800,
+        1133,
+        1317
+      ],
+      "hit_timestamps_ms": [
+        367,
+        1317,
+        2133
+      ],
+      "default_hit_sfx_id": "mat_fist_hit_02",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     },
     {
       "id": "mtx_agile_gloves_zc",
       "body_id": "body_agile",
       "weapon_id": "boxing_gloves",
-      "slot_order": 4,
+      "slot_order": 5,
       "cmd_id": "zc",
       "keycaps": [
         "Z",
@@ -291,15 +509,23 @@
       "total_damage": 2.2,
       "sfx_material": "flesh_punch",
       "sfx_event_count": 4,
-      "first_whoosh_ms": 167,
-      "first_hit_ms": 267,
+      "first_whoosh_ms": 317,
+      "first_hit_ms": 317,
+      "whoosh_timestamps_ms": [
+        317
+      ],
+      "hit_timestamps_ms": [
+        317
+      ],
+      "default_hit_sfx_id": "mat_fist_hit_01",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     },
     {
       "id": "mtx_agile_gloves_zx",
       "body_id": "body_agile",
       "weapon_id": "boxing_gloves",
-      "slot_order": 5,
+      "slot_order": 6,
       "cmd_id": "zx",
       "keycaps": [
         "Z",
@@ -314,16 +540,23 @@
       "total_damage": 5.4,
       "sfx_material": "flesh_punch",
       "sfx_event_count": 6,
-      "first_whoosh_ms": 167,
-      "first_hit_ms": 350,
+      "first_whoosh_ms": 217,
+      "first_hit_ms": 400,
+      "whoosh_timestamps_ms": [],
+      "hit_timestamps_ms": [
+        400,
+        1233
+      ],
+      "default_hit_sfx_id": "mat_fist_heavy_02",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     },
     {
-      "id": "mtx_agile_gloves_xc",
+      "id": "mtx_agile_gloves_zxc",
       "body_id": "body_agile",
       "weapon_id": "boxing_gloves",
-      "slot_order": 6,
-      "cmd_id": "xc",
+      "slot_order": 7,
+      "cmd_id": "zxc",
       "keycaps": [
         "Z",
         "+",
@@ -331,16 +564,61 @@
         "+",
         "C"
       ],
-      "cmd_role": "필살기 · 가드 브레이크",
+      "cmd_role": "30MP 초필살기 (Z+XC / E)",
       "title_ko": "질풍 3연섬 피니시!!",
-      "video_path": "assets/clips/matrix/agile_gloves_xc.mp4",
-      "duration_sec": 2.8,
+      "video_path": "assets/clips/matrix/agile_gloves_zxc.mp4",
+      "duration_sec": 3.0,
       "hits_landed": 3,
-      "total_damage": 6.1,
+      "total_damage": 10.4,
       "sfx_material": "flesh_punch",
-      "sfx_event_count": 10,
+      "sfx_event_count": 12,
       "first_whoosh_ms": 133,
       "first_hit_ms": 433,
+      "whoosh_timestamps_ms": [],
+      "hit_timestamps_ms": [
+        433,
+        667,
+        900,
+        1400
+      ],
+      "default_hit_sfx_id": "mat_special_burst_02",
+      "sword_mesh_verified": true,
+      "has_audio_aac": true
+    },
+    {
+      "id": "mtx_agile_gloves_xc_guard",
+      "body_id": "body_agile",
+      "weapon_id": "boxing_gloves",
+      "slot_order": 8,
+      "cmd_id": "xc_guard",
+      "keycaps": [
+        "X",
+        "+",
+        "C",
+        "→",
+        "반격 C"
+      ],
+      "cmd_role": "전방 가드 & 가드 반격",
+      "title_ko": "전방 가드(X+C) → 가드 반격(C)",
+      "video_path": "assets/clips/matrix/agile_gloves_xc_guard.mp4",
+      "duration_sec": 3.0,
+      "hits_landed": 1,
+      "total_damage": 5.8,
+      "sfx_material": "flesh_punch",
+      "sfx_event_count": 6,
+      "first_whoosh_ms": 383,
+      "first_hit_ms": 383,
+      "whoosh_timestamps_ms": [
+        383
+      ],
+      "hit_timestamps_ms": [
+        383,
+        450,
+        633,
+        1000
+      ],
+      "default_hit_sfx_id": "mat_guard_block_02",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     },
     {
@@ -366,6 +644,19 @@
       "sfx_event_count": 8,
       "first_whoosh_ms": 233,
       "first_hit_ms": 233,
+      "whoosh_timestamps_ms": [
+        233,
+        567,
+        983
+      ],
+      "hit_timestamps_ms": [
+        233,
+        567,
+        983,
+        1283
+      ],
+      "default_hit_sfx_id": "mat_blade_hit_03",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     },
     {
@@ -389,6 +680,17 @@
       "sfx_event_count": 6,
       "first_whoosh_ms": 317,
       "first_hit_ms": 317,
+      "whoosh_timestamps_ms": [
+        317,
+        817
+      ],
+      "hit_timestamps_ms": [
+        317,
+        817,
+        1667
+      ],
+      "default_hit_sfx_id": "mat_blade_hit_03",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     },
     {
@@ -408,7 +710,7 @@
         "·",
         "X"
       ],
-      "cmd_role": "띄우기 & 공중 추격 콤보",
+      "cmd_role": "공중 / 주력 콤보",
       "title_ko": "쾌속 발도 베기 → 서머솔트 킥 띄우기! → 공중 프론트 1타 → 공중 바닥 내리꽂기 스파이크!",
       "video_path": "assets/clips/matrix/agile_sword_air_route.mp4",
       "duration_sec": 3.4,
@@ -418,13 +720,68 @@
       "sfx_event_count": 14,
       "first_whoosh_ms": 233,
       "first_hit_ms": 233,
+      "whoosh_timestamps_ms": [
+        233,
+        667,
+        1117,
+        1450
+      ],
+      "hit_timestamps_ms": [
+        233,
+        667,
+        1117,
+        1450,
+        1767
+      ],
+      "default_hit_sfx_id": "mat_blade_hit_01",
+      "sword_mesh_verified": true,
+      "has_audio_aac": true
+    },
+    {
+      "id": "mtx_agile_sword_dash_atk",
+      "body_id": "body_agile",
+      "weapon_id": "blade_sword",
+      "slot_order": 4,
+      "cmd_id": "dash_atk",
+      "keycaps": [
+        "→→",
+        "C",
+        "·",
+        "→→",
+        "X"
+      ],
+      "cmd_role": "대시 약타 · 대시 강타",
+      "title_ko": "일섬 발도 베기 (강경직) → 질풍 대시 올려차기!!",
+      "video_path": "assets/clips/matrix/agile_sword_dash_atk.mp4",
+      "duration_sec": 3.2,
+      "hits_landed": 2,
+      "total_damage": 8.4,
+      "sfx_material": "blade_slash",
+      "sfx_event_count": 10,
+      "first_whoosh_ms": 167,
+      "first_hit_ms": 367,
+      "whoosh_timestamps_ms": [
+        167,
+        267,
+        367,
+        800,
+        1133,
+        1317
+      ],
+      "hit_timestamps_ms": [
+        367,
+        1317,
+        2167
+      ],
+      "default_hit_sfx_id": "mat_blade_hit_02",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     },
     {
       "id": "mtx_agile_sword_zc",
       "body_id": "body_agile",
       "weapon_id": "blade_sword",
-      "slot_order": 4,
+      "slot_order": 5,
       "cmd_id": "zc",
       "keycaps": [
         "Z",
@@ -439,15 +796,23 @@
       "total_damage": 2.2,
       "sfx_material": "blade_slash",
       "sfx_event_count": 4,
-      "first_whoosh_ms": 167,
-      "first_hit_ms": 267,
+      "first_whoosh_ms": 317,
+      "first_hit_ms": 317,
+      "whoosh_timestamps_ms": [
+        317
+      ],
+      "hit_timestamps_ms": [
+        317
+      ],
+      "default_hit_sfx_id": "mat_blade_hit_03",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     },
     {
       "id": "mtx_agile_sword_zx",
       "body_id": "body_agile",
       "weapon_id": "blade_sword",
-      "slot_order": 5,
+      "slot_order": 6,
       "cmd_id": "zx",
       "keycaps": [
         "Z",
@@ -462,16 +827,23 @@
       "total_damage": 5.4,
       "sfx_material": "blade_slash",
       "sfx_event_count": 6,
-      "first_whoosh_ms": 167,
-      "first_hit_ms": 350,
+      "first_whoosh_ms": 217,
+      "first_hit_ms": 400,
+      "whoosh_timestamps_ms": [],
+      "hit_timestamps_ms": [
+        400,
+        1233
+      ],
+      "default_hit_sfx_id": "mat_blade_heavy_02",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     },
     {
-      "id": "mtx_agile_sword_xc",
+      "id": "mtx_agile_sword_zxc",
       "body_id": "body_agile",
       "weapon_id": "blade_sword",
-      "slot_order": 6,
-      "cmd_id": "xc",
+      "slot_order": 7,
+      "cmd_id": "zxc",
       "keycaps": [
         "Z",
         "+",
@@ -479,16 +851,61 @@
         "+",
         "C"
       ],
-      "cmd_role": "필살기 · 가드 브레이크",
+      "cmd_role": "30MP 초필살기 (Z+XC / E)",
       "title_ko": "질풍 3연섬 피니시!!",
-      "video_path": "assets/clips/matrix/agile_sword_xc.mp4",
-      "duration_sec": 2.8,
+      "video_path": "assets/clips/matrix/agile_sword_zxc.mp4",
+      "duration_sec": 3.0,
       "hits_landed": 3,
-      "total_damage": 6.1,
+      "total_damage": 10.4,
       "sfx_material": "blade_slash",
-      "sfx_event_count": 10,
+      "sfx_event_count": 12,
       "first_whoosh_ms": 133,
       "first_hit_ms": 433,
+      "whoosh_timestamps_ms": [],
+      "hit_timestamps_ms": [
+        433,
+        667,
+        900,
+        1400
+      ],
+      "default_hit_sfx_id": "mat_special_burst_02",
+      "sword_mesh_verified": true,
+      "has_audio_aac": true
+    },
+    {
+      "id": "mtx_agile_sword_xc_guard",
+      "body_id": "body_agile",
+      "weapon_id": "blade_sword",
+      "slot_order": 8,
+      "cmd_id": "xc_guard",
+      "keycaps": [
+        "X",
+        "+",
+        "C",
+        "→",
+        "반격 C"
+      ],
+      "cmd_role": "전방 가드 & 가드 반격",
+      "title_ko": "전방 가드(X+C) → 가드 반격(C)",
+      "video_path": "assets/clips/matrix/agile_sword_xc_guard.mp4",
+      "duration_sec": 3.0,
+      "hits_landed": 1,
+      "total_damage": 5.8,
+      "sfx_material": "blade_slash",
+      "sfx_event_count": 6,
+      "first_whoosh_ms": 383,
+      "first_hit_ms": 383,
+      "whoosh_timestamps_ms": [
+        383
+      ],
+      "hit_timestamps_ms": [
+        383,
+        450,
+        633,
+        1000
+      ],
+      "default_hit_sfx_id": "mat_guard_block_01",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     },
     {
@@ -514,6 +931,19 @@
       "sfx_event_count": 8,
       "first_whoosh_ms": 283,
       "first_hit_ms": 283,
+      "whoosh_timestamps_ms": [
+        283,
+        683,
+        1183
+      ],
+      "hit_timestamps_ms": [
+        283,
+        683,
+        1183,
+        1483
+      ],
+      "default_hit_sfx_id": "mat_fist_hit_02",
+      "sword_mesh_verified": false,
       "has_audio_aac": true
     },
     {
@@ -539,6 +969,19 @@
       "sfx_event_count": 9,
       "first_whoosh_ms": 283,
       "first_hit_ms": 283,
+      "whoosh_timestamps_ms": [
+        283,
+        683,
+        1183
+      ],
+      "hit_timestamps_ms": [
+        283,
+        683,
+        1183,
+        2033
+      ],
+      "default_hit_sfx_id": "mat_fist_hit_02",
+      "sword_mesh_verified": false,
       "has_audio_aac": true
     },
     {
@@ -558,7 +1001,7 @@
         "·",
         "X"
       ],
-      "cmd_role": "바운딩 → 대시 픽업 콤보",
+      "cmd_role": "공중 / 주력 콤보",
       "title_ko": "리드 잽 → 수직 도끼찍기 1차 바운딩! → 대시 건져올리기! (OTG 픽업) → 밀쳐내기 피니시!",
       "video_path": "assets/clips/matrix/balanced_bare_air_route.mp4",
       "duration_sec": 3.4,
@@ -568,13 +1011,72 @@
       "sfx_event_count": 18,
       "first_whoosh_ms": 283,
       "first_hit_ms": 283,
+      "whoosh_timestamps_ms": [
+        283,
+        683,
+        1183,
+        1283,
+        1350,
+        1483,
+        1983
+      ],
+      "hit_timestamps_ms": [
+        283,
+        683,
+        1183,
+        1483,
+        1983,
+        2383
+      ],
+      "default_hit_sfx_id": "mat_fist_hit_02",
+      "sword_mesh_verified": false,
+      "has_audio_aac": true
+    },
+    {
+      "id": "mtx_balanced_bare_dash_atk",
+      "body_id": "body_balanced",
+      "weapon_id": "bare_fist",
+      "slot_order": 4,
+      "cmd_id": "dash_atk",
+      "keycaps": [
+        "→→",
+        "C",
+        "·",
+        "→→",
+        "X"
+      ],
+      "cmd_role": "대시 약타 · 대시 강타",
+      "title_ko": "대시 건져올리기! (OTG 픽업) → 도약 도끼찍기 바운드!!",
+      "video_path": "assets/clips/matrix/balanced_bare_dash_atk.mp4",
+      "duration_sec": 3.2,
+      "hits_landed": 3,
+      "total_damage": 11.5,
+      "sfx_material": "flesh_punch",
+      "sfx_event_count": 13,
+      "first_whoosh_ms": 167,
+      "first_hit_ms": 417,
+      "whoosh_timestamps_ms": [
+        167,
+        283,
+        417,
+        517,
+        850
+      ],
+      "hit_timestamps_ms": [
+        417,
+        850,
+        1017,
+        1850
+      ],
+      "default_hit_sfx_id": "mat_fist_heavy_01",
+      "sword_mesh_verified": false,
       "has_audio_aac": true
     },
     {
       "id": "mtx_balanced_bare_zc",
       "body_id": "body_balanced",
       "weapon_id": "bare_fist",
-      "slot_order": 4,
+      "slot_order": 5,
       "cmd_id": "zc",
       "keycaps": [
         "Z",
@@ -589,15 +1091,23 @@
       "total_damage": 2.6,
       "sfx_material": "flesh_punch",
       "sfx_event_count": 4,
-      "first_whoosh_ms": 167,
-      "first_hit_ms": 300,
+      "first_whoosh_ms": 350,
+      "first_hit_ms": 350,
+      "whoosh_timestamps_ms": [
+        350
+      ],
+      "hit_timestamps_ms": [
+        350
+      ],
+      "default_hit_sfx_id": "mat_fist_hit_03",
+      "sword_mesh_verified": false,
       "has_audio_aac": true
     },
     {
       "id": "mtx_balanced_bare_zx",
       "body_id": "body_balanced",
       "weapon_id": "bare_fist",
-      "slot_order": 5,
+      "slot_order": 6,
       "cmd_id": "zx",
       "keycaps": [
         "Z",
@@ -612,16 +1122,23 @@
       "total_damage": 5.4,
       "sfx_material": "flesh_punch",
       "sfx_event_count": 6,
-      "first_whoosh_ms": 167,
-      "first_hit_ms": 450,
+      "first_whoosh_ms": 217,
+      "first_hit_ms": 500,
+      "whoosh_timestamps_ms": [],
+      "hit_timestamps_ms": [
+        500,
+        1383
+      ],
+      "default_hit_sfx_id": "ground_bounce",
+      "sword_mesh_verified": false,
       "has_audio_aac": true
     },
     {
-      "id": "mtx_balanced_bare_xc",
+      "id": "mtx_balanced_bare_zxc",
       "body_id": "body_balanced",
       "weapon_id": "bare_fist",
-      "slot_order": 6,
-      "cmd_id": "xc",
+      "slot_order": 7,
+      "cmd_id": "zxc",
       "keycaps": [
         "Z",
         "+",
@@ -629,16 +1146,60 @@
         "+",
         "C"
       ],
-      "cmd_role": "필살기 · 가드 브레이크",
+      "cmd_role": "30MP 초필살기 (Z+XC / E)",
       "title_ko": "크림슨 2연격 피니시!!",
-      "video_path": "assets/clips/matrix/balanced_bare_xc.mp4",
-      "duration_sec": 2.8,
+      "video_path": "assets/clips/matrix/balanced_bare_zxc.mp4",
+      "duration_sec": 3.0,
       "hits_landed": 2,
-      "total_damage": 6.5,
+      "total_damage": 11.6,
       "sfx_material": "flesh_punch",
-      "sfx_event_count": 8,
+      "sfx_event_count": 9,
       "first_whoosh_ms": 133,
       "first_hit_ms": 483,
+      "whoosh_timestamps_ms": [],
+      "hit_timestamps_ms": [
+        483,
+        733,
+        1233
+      ],
+      "default_hit_sfx_id": "mat_special_burst_02",
+      "sword_mesh_verified": false,
+      "has_audio_aac": true
+    },
+    {
+      "id": "mtx_balanced_bare_xc_guard",
+      "body_id": "body_balanced",
+      "weapon_id": "bare_fist",
+      "slot_order": 8,
+      "cmd_id": "xc_guard",
+      "keycaps": [
+        "X",
+        "+",
+        "C",
+        "→",
+        "반격 C"
+      ],
+      "cmd_role": "전방 가드 & 가드 반격",
+      "title_ko": "전방 가드(X+C) → 가드 반격(C)",
+      "video_path": "assets/clips/matrix/balanced_bare_xc_guard.mp4",
+      "duration_sec": 3.0,
+      "hits_landed": 1,
+      "total_damage": 5.8,
+      "sfx_material": "flesh_punch",
+      "sfx_event_count": 6,
+      "first_whoosh_ms": 367,
+      "first_hit_ms": 367,
+      "whoosh_timestamps_ms": [
+        367
+      ],
+      "hit_timestamps_ms": [
+        367,
+        433,
+        667,
+        1050
+      ],
+      "default_hit_sfx_id": "mat_guard_block_02",
+      "sword_mesh_verified": false,
       "has_audio_aac": true
     },
     {
@@ -664,6 +1225,19 @@
       "sfx_event_count": 8,
       "first_whoosh_ms": 267,
       "first_hit_ms": 267,
+      "whoosh_timestamps_ms": [
+        267,
+        667,
+        1167
+      ],
+      "hit_timestamps_ms": [
+        267,
+        667,
+        1167,
+        1467
+      ],
+      "default_hit_sfx_id": "mat_fist_hit_02",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     },
     {
@@ -689,6 +1263,19 @@
       "sfx_event_count": 9,
       "first_whoosh_ms": 267,
       "first_hit_ms": 267,
+      "whoosh_timestamps_ms": [
+        267,
+        667,
+        1183
+      ],
+      "hit_timestamps_ms": [
+        267,
+        667,
+        1183,
+        2033
+      ],
+      "default_hit_sfx_id": "mat_fist_hit_01",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     },
     {
@@ -708,7 +1295,7 @@
         "·",
         "X"
       ],
-      "cmd_role": "바운딩 → 대시 픽업 콤보",
+      "cmd_role": "공중 / 주력 콤보",
       "title_ko": "챔피언 리드 잽 → 수직 도끼찍기 1차 바운딩! → 대시 건져올리기! (OTG 픽업) → 밀쳐내기 피니시!",
       "video_path": "assets/clips/matrix/balanced_gloves_air_route.mp4",
       "duration_sec": 3.4,
@@ -718,13 +1305,72 @@
       "sfx_event_count": 18,
       "first_whoosh_ms": 267,
       "first_hit_ms": 267,
+      "whoosh_timestamps_ms": [
+        267,
+        667,
+        1183,
+        1283,
+        1350,
+        1483,
+        1983
+      ],
+      "hit_timestamps_ms": [
+        267,
+        667,
+        1183,
+        1483,
+        1983,
+        2383
+      ],
+      "default_hit_sfx_id": "mat_fist_hit_01",
+      "sword_mesh_verified": true,
+      "has_audio_aac": true
+    },
+    {
+      "id": "mtx_balanced_gloves_dash_atk",
+      "body_id": "body_balanced",
+      "weapon_id": "boxing_gloves",
+      "slot_order": 4,
+      "cmd_id": "dash_atk",
+      "keycaps": [
+        "→→",
+        "C",
+        "·",
+        "→→",
+        "X"
+      ],
+      "cmd_role": "대시 약타 · 대시 강타",
+      "title_ko": "대시 건져올리기! (OTG 픽업) → 도약 도끼찍기 바운드!!",
+      "video_path": "assets/clips/matrix/balanced_gloves_dash_atk.mp4",
+      "duration_sec": 3.2,
+      "hits_landed": 3,
+      "total_damage": 11.5,
+      "sfx_material": "flesh_punch",
+      "sfx_event_count": 13,
+      "first_whoosh_ms": 167,
+      "first_hit_ms": 417,
+      "whoosh_timestamps_ms": [
+        167,
+        283,
+        417,
+        517,
+        850
+      ],
+      "hit_timestamps_ms": [
+        417,
+        850,
+        1017,
+        1850
+      ],
+      "default_hit_sfx_id": "mat_fist_heavy_02",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     },
     {
       "id": "mtx_balanced_gloves_zc",
       "body_id": "body_balanced",
       "weapon_id": "boxing_gloves",
-      "slot_order": 4,
+      "slot_order": 5,
       "cmd_id": "zc",
       "keycaps": [
         "Z",
@@ -739,15 +1385,23 @@
       "total_damage": 2.6,
       "sfx_material": "flesh_punch",
       "sfx_event_count": 4,
-      "first_whoosh_ms": 167,
-      "first_hit_ms": 300,
+      "first_whoosh_ms": 350,
+      "first_hit_ms": 350,
+      "whoosh_timestamps_ms": [
+        350
+      ],
+      "hit_timestamps_ms": [
+        350
+      ],
+      "default_hit_sfx_id": "mat_fist_hit_02",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     },
     {
       "id": "mtx_balanced_gloves_zx",
       "body_id": "body_balanced",
       "weapon_id": "boxing_gloves",
-      "slot_order": 5,
+      "slot_order": 6,
       "cmd_id": "zx",
       "keycaps": [
         "Z",
@@ -762,16 +1416,23 @@
       "total_damage": 5.4,
       "sfx_material": "flesh_punch",
       "sfx_event_count": 6,
-      "first_whoosh_ms": 167,
-      "first_hit_ms": 450,
+      "first_whoosh_ms": 217,
+      "first_hit_ms": 500,
+      "whoosh_timestamps_ms": [],
+      "hit_timestamps_ms": [
+        500,
+        1383
+      ],
+      "default_hit_sfx_id": "ground_bounce",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     },
     {
-      "id": "mtx_balanced_gloves_xc",
+      "id": "mtx_balanced_gloves_zxc",
       "body_id": "body_balanced",
       "weapon_id": "boxing_gloves",
-      "slot_order": 6,
-      "cmd_id": "xc",
+      "slot_order": 7,
+      "cmd_id": "zxc",
       "keycaps": [
         "Z",
         "+",
@@ -779,16 +1440,60 @@
         "+",
         "C"
       ],
-      "cmd_role": "필살기 · 가드 브레이크",
+      "cmd_role": "30MP 초필살기 (Z+XC / E)",
       "title_ko": "크림슨 2연격 피니시!!",
-      "video_path": "assets/clips/matrix/balanced_gloves_xc.mp4",
-      "duration_sec": 2.8,
+      "video_path": "assets/clips/matrix/balanced_gloves_zxc.mp4",
+      "duration_sec": 3.0,
       "hits_landed": 2,
-      "total_damage": 6.5,
+      "total_damage": 11.6,
       "sfx_material": "flesh_punch",
-      "sfx_event_count": 8,
+      "sfx_event_count": 9,
       "first_whoosh_ms": 133,
       "first_hit_ms": 483,
+      "whoosh_timestamps_ms": [],
+      "hit_timestamps_ms": [
+        483,
+        733,
+        1233
+      ],
+      "default_hit_sfx_id": "mat_special_burst_02",
+      "sword_mesh_verified": true,
+      "has_audio_aac": true
+    },
+    {
+      "id": "mtx_balanced_gloves_xc_guard",
+      "body_id": "body_balanced",
+      "weapon_id": "boxing_gloves",
+      "slot_order": 8,
+      "cmd_id": "xc_guard",
+      "keycaps": [
+        "X",
+        "+",
+        "C",
+        "→",
+        "반격 C"
+      ],
+      "cmd_role": "전방 가드 & 가드 반격",
+      "title_ko": "전방 가드(X+C) → 가드 반격(C)",
+      "video_path": "assets/clips/matrix/balanced_gloves_xc_guard.mp4",
+      "duration_sec": 3.0,
+      "hits_landed": 1,
+      "total_damage": 5.8,
+      "sfx_material": "flesh_punch",
+      "sfx_event_count": 6,
+      "first_whoosh_ms": 367,
+      "first_hit_ms": 367,
+      "whoosh_timestamps_ms": [
+        367
+      ],
+      "hit_timestamps_ms": [
+        367,
+        433,
+        667,
+        1050
+      ],
+      "default_hit_sfx_id": "mat_guard_block_01",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     },
     {
@@ -814,6 +1519,19 @@
       "sfx_event_count": 9,
       "first_whoosh_ms": 267,
       "first_hit_ms": 267,
+      "whoosh_timestamps_ms": [
+        267,
+        633,
+        1117
+      ],
+      "hit_timestamps_ms": [
+        267,
+        633,
+        1117,
+        1450
+      ],
+      "default_hit_sfx_id": "mat_blade_hit_01",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     },
     {
@@ -839,6 +1557,19 @@
       "sfx_event_count": 9,
       "first_whoosh_ms": 267,
       "first_hit_ms": 267,
+      "whoosh_timestamps_ms": [
+        267,
+        633,
+        1183
+      ],
+      "hit_timestamps_ms": [
+        267,
+        633,
+        1183,
+        2067
+      ],
+      "default_hit_sfx_id": "mat_blade_hit_01",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     },
     {
@@ -858,7 +1589,7 @@
         "·",
         "X"
       ],
-      "cmd_role": "바운딩 → 대시 픽업 콤보",
+      "cmd_role": "공중 / 주력 콤보",
       "title_ko": "정면 사선 베기 → 투구깨기 1차 바운딩! → 대시 건져올리기! (OTG 픽업) → 밀쳐내기 피니시!",
       "video_path": "assets/clips/matrix/balanced_sword_air_route.mp4",
       "duration_sec": 3.4,
@@ -868,13 +1599,72 @@
       "sfx_event_count": 18,
       "first_whoosh_ms": 267,
       "first_hit_ms": 267,
+      "whoosh_timestamps_ms": [
+        267,
+        633,
+        1183,
+        1283,
+        1350,
+        1483,
+        2000
+      ],
+      "hit_timestamps_ms": [
+        267,
+        633,
+        1183,
+        1483,
+        2000,
+        2433
+      ],
+      "default_hit_sfx_id": "mat_blade_hit_03",
+      "sword_mesh_verified": true,
+      "has_audio_aac": true
+    },
+    {
+      "id": "mtx_balanced_sword_dash_atk",
+      "body_id": "body_balanced",
+      "weapon_id": "blade_sword",
+      "slot_order": 4,
+      "cmd_id": "dash_atk",
+      "keycaps": [
+        "→→",
+        "C",
+        "·",
+        "→→",
+        "X"
+      ],
+      "cmd_role": "대시 약타 · 대시 강타",
+      "title_ko": "대시 건져올리기! (OTG 픽업) → 대시 투구깨기 바운드!!",
+      "video_path": "assets/clips/matrix/balanced_sword_dash_atk.mp4",
+      "duration_sec": 3.2,
+      "hits_landed": 3,
+      "total_damage": 11.7,
+      "sfx_material": "blade_slash",
+      "sfx_event_count": 14,
+      "first_whoosh_ms": 167,
+      "first_hit_ms": 417,
+      "whoosh_timestamps_ms": [
+        167,
+        283,
+        417,
+        517,
+        800
+      ],
+      "hit_timestamps_ms": [
+        417,
+        800,
+        1017,
+        1850
+      ],
+      "default_hit_sfx_id": "mat_blade_heavy_01",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     },
     {
       "id": "mtx_balanced_sword_zc",
       "body_id": "body_balanced",
       "weapon_id": "blade_sword",
-      "slot_order": 4,
+      "slot_order": 5,
       "cmd_id": "zc",
       "keycaps": [
         "Z",
@@ -889,15 +1679,23 @@
       "total_damage": 2.6,
       "sfx_material": "blade_slash",
       "sfx_event_count": 4,
-      "first_whoosh_ms": 167,
-      "first_hit_ms": 300,
+      "first_whoosh_ms": 350,
+      "first_hit_ms": 350,
+      "whoosh_timestamps_ms": [
+        350
+      ],
+      "hit_timestamps_ms": [
+        350
+      ],
+      "default_hit_sfx_id": "mat_blade_hit_02",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     },
     {
       "id": "mtx_balanced_sword_zx",
       "body_id": "body_balanced",
       "weapon_id": "blade_sword",
-      "slot_order": 5,
+      "slot_order": 6,
       "cmd_id": "zx",
       "keycaps": [
         "Z",
@@ -912,16 +1710,23 @@
       "total_damage": 5.4,
       "sfx_material": "blade_slash",
       "sfx_event_count": 6,
-      "first_whoosh_ms": 167,
-      "first_hit_ms": 450,
+      "first_whoosh_ms": 217,
+      "first_hit_ms": 500,
+      "whoosh_timestamps_ms": [],
+      "hit_timestamps_ms": [
+        500,
+        1383
+      ],
+      "default_hit_sfx_id": "ground_bounce",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     },
     {
-      "id": "mtx_balanced_sword_xc",
+      "id": "mtx_balanced_sword_zxc",
       "body_id": "body_balanced",
       "weapon_id": "blade_sword",
-      "slot_order": 6,
-      "cmd_id": "xc",
+      "slot_order": 7,
+      "cmd_id": "zxc",
       "keycaps": [
         "Z",
         "+",
@@ -929,16 +1734,60 @@
         "+",
         "C"
       ],
-      "cmd_role": "필살기 · 가드 브레이크",
+      "cmd_role": "30MP 초필살기 (Z+XC / E)",
       "title_ko": "크림슨 2연격 피니시!!",
-      "video_path": "assets/clips/matrix/balanced_sword_xc.mp4",
-      "duration_sec": 2.8,
+      "video_path": "assets/clips/matrix/balanced_sword_zxc.mp4",
+      "duration_sec": 3.0,
       "hits_landed": 2,
-      "total_damage": 6.5,
+      "total_damage": 11.6,
       "sfx_material": "blade_slash",
-      "sfx_event_count": 8,
+      "sfx_event_count": 9,
       "first_whoosh_ms": 133,
       "first_hit_ms": 483,
+      "whoosh_timestamps_ms": [],
+      "hit_timestamps_ms": [
+        483,
+        733,
+        1233
+      ],
+      "default_hit_sfx_id": "mat_special_burst_02",
+      "sword_mesh_verified": true,
+      "has_audio_aac": true
+    },
+    {
+      "id": "mtx_balanced_sword_xc_guard",
+      "body_id": "body_balanced",
+      "weapon_id": "blade_sword",
+      "slot_order": 8,
+      "cmd_id": "xc_guard",
+      "keycaps": [
+        "X",
+        "+",
+        "C",
+        "→",
+        "반격 C"
+      ],
+      "cmd_role": "전방 가드 & 가드 반격",
+      "title_ko": "전방 가드(X+C) → 가드 반격(C)",
+      "video_path": "assets/clips/matrix/balanced_sword_xc_guard.mp4",
+      "duration_sec": 3.0,
+      "hits_landed": 1,
+      "total_damage": 5.8,
+      "sfx_material": "blade_slash",
+      "sfx_event_count": 6,
+      "first_whoosh_ms": 367,
+      "first_hit_ms": 367,
+      "whoosh_timestamps_ms": [
+        367
+      ],
+      "hit_timestamps_ms": [
+        367,
+        433,
+        667,
+        1050
+      ],
+      "default_hit_sfx_id": "mat_guard_block_02",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     },
     {
@@ -964,6 +1813,19 @@
       "sfx_event_count": 10,
       "first_whoosh_ms": 400,
       "first_hit_ms": 400,
+      "whoosh_timestamps_ms": [
+        400,
+        933,
+        1533
+      ],
+      "hit_timestamps_ms": [
+        400,
+        933,
+        1533,
+        1817
+      ],
+      "default_hit_sfx_id": "mat_blunt_heavy_02",
+      "sword_mesh_verified": false,
       "has_audio_aac": true
     },
     {
@@ -987,6 +1849,16 @@
       "sfx_event_count": 8,
       "first_whoosh_ms": 550,
       "first_hit_ms": 550,
+      "whoosh_timestamps_ms": [
+        550
+      ],
+      "hit_timestamps_ms": [
+        550,
+        1083,
+        1550
+      ],
+      "default_hit_sfx_id": "ground_bounce",
+      "sword_mesh_verified": false,
       "has_audio_aac": true
     },
     {
@@ -1004,7 +1876,7 @@
         "·",
         "X"
       ],
-      "cmd_role": "강타 다운 → 공중 땅찍 OTG",
+      "cmd_role": "공중 / 주력 콤보",
       "title_ko": "브루트 헤비 펀치 → 헤비 횡강타 스와이프! → 바디프레스 땅찍!! (OTG)",
       "video_path": "assets/clips/matrix/heavy_bare_air_route.mp4",
       "duration_sec": 3.4,
@@ -1014,13 +1886,67 @@
       "sfx_event_count": 12,
       "first_whoosh_ms": 400,
       "first_hit_ms": 400,
+      "whoosh_timestamps_ms": [
+        400,
+        1050,
+        2100
+      ],
+      "hit_timestamps_ms": [
+        400,
+        1050,
+        1317,
+        2100,
+        2433
+      ],
+      "default_hit_sfx_id": "mat_blunt_heavy_01",
+      "sword_mesh_verified": false,
+      "has_audio_aac": true
+    },
+    {
+      "id": "mtx_heavy_bare_dash_atk",
+      "body_id": "body_heavy",
+      "weapon_id": "bare_fist",
+      "slot_order": 4,
+      "cmd_id": "dash_atk",
+      "keycaps": [
+        "→→",
+        "C",
+        "·",
+        "→→",
+        "X"
+      ],
+      "cmd_role": "대시 약타 · 대시 강타",
+      "title_ko": "헤비 돌진 훅 펀치! → 돌파 숄더 브리치!! (강넉백 → OTG!)",
+      "video_path": "assets/clips/matrix/heavy_bare_dash_atk.mp4",
+      "duration_sec": 3.2,
+      "hits_landed": 2,
+      "total_damage": 14.2,
+      "sfx_material": "heavy_blunt",
+      "sfx_event_count": 11,
+      "first_whoosh_ms": 167,
+      "first_hit_ms": 500,
+      "whoosh_timestamps_ms": [
+        167,
+        283,
+        500,
+        1050,
+        1417,
+        1783
+      ],
+      "hit_timestamps_ms": [
+        500,
+        1783,
+        2083
+      ],
+      "default_hit_sfx_id": "mat_blunt_heavy_02",
+      "sword_mesh_verified": false,
       "has_audio_aac": true
     },
     {
       "id": "mtx_heavy_bare_zc",
       "body_id": "body_heavy",
       "weapon_id": "bare_fist",
-      "slot_order": 4,
+      "slot_order": 5,
       "cmd_id": "zc",
       "keycaps": [
         "Z",
@@ -1035,15 +1961,21 @@
       "total_damage": 2.8,
       "sfx_material": "heavy_blunt",
       "sfx_event_count": 4,
-      "first_whoosh_ms": 167,
-      "first_hit_ms": 383,
+      "first_whoosh_ms": 217,
+      "first_hit_ms": 433,
+      "whoosh_timestamps_ms": [],
+      "hit_timestamps_ms": [
+        433
+      ],
+      "default_hit_sfx_id": "mat_blunt_hit_01",
+      "sword_mesh_verified": false,
       "has_audio_aac": true
     },
     {
       "id": "mtx_heavy_bare_zx",
       "body_id": "body_heavy",
       "weapon_id": "bare_fist",
-      "slot_order": 5,
+      "slot_order": 6,
       "cmd_id": "zx",
       "keycaps": [
         "Z",
@@ -1058,16 +1990,23 @@
       "total_damage": 8.6,
       "sfx_material": "heavy_blunt",
       "sfx_event_count": 6,
-      "first_whoosh_ms": 167,
-      "first_hit_ms": 533,
+      "first_whoosh_ms": 217,
+      "first_hit_ms": 583,
+      "whoosh_timestamps_ms": [],
+      "hit_timestamps_ms": [
+        583,
+        867
+      ],
+      "default_hit_sfx_id": "ground_bounce",
+      "sword_mesh_verified": false,
       "has_audio_aac": true
     },
     {
-      "id": "mtx_heavy_bare_xc",
+      "id": "mtx_heavy_bare_zxc",
       "body_id": "body_heavy",
       "weapon_id": "bare_fist",
-      "slot_order": 6,
-      "cmd_id": "xc",
+      "slot_order": 7,
+      "cmd_id": "zxc",
       "keycaps": [
         "Z",
         "+",
@@ -1075,16 +2014,59 @@
         "+",
         "C"
       ],
-      "cmd_role": "필살기 · 가드 브레이크",
+      "cmd_role": "30MP 초필살기 (Z+XC / E)",
       "title_ko": "대지 분쇄 진동파!!",
-      "video_path": "assets/clips/matrix/heavy_bare_xc.mp4",
-      "duration_sec": 2.8,
+      "video_path": "assets/clips/matrix/heavy_bare_zxc.mp4",
+      "duration_sec": 3.0,
       "hits_landed": 1,
       "total_damage": 13.8,
       "sfx_material": "heavy_blunt",
       "sfx_event_count": 6,
       "first_whoosh_ms": 133,
       "first_hit_ms": 717,
+      "whoosh_timestamps_ms": [],
+      "hit_timestamps_ms": [
+        717,
+        1217
+      ],
+      "default_hit_sfx_id": "mat_special_burst_02",
+      "sword_mesh_verified": false,
+      "has_audio_aac": true
+    },
+    {
+      "id": "mtx_heavy_bare_xc_guard",
+      "body_id": "body_heavy",
+      "weapon_id": "bare_fist",
+      "slot_order": 8,
+      "cmd_id": "xc_guard",
+      "keycaps": [
+        "X",
+        "+",
+        "C",
+        "→",
+        "반격 C"
+      ],
+      "cmd_role": "전방 가드 & 가드 반격",
+      "title_ko": "전방 가드(X+C) → 가드 반격(C)",
+      "video_path": "assets/clips/matrix/heavy_bare_xc_guard.mp4",
+      "duration_sec": 3.0,
+      "hits_landed": 1,
+      "total_damage": 5.8,
+      "sfx_material": "heavy_blunt",
+      "sfx_event_count": 6,
+      "first_whoosh_ms": 383,
+      "first_hit_ms": 383,
+      "whoosh_timestamps_ms": [
+        383
+      ],
+      "hit_timestamps_ms": [
+        383,
+        450,
+        767,
+        1133
+      ],
+      "default_hit_sfx_id": "mat_guard_block_01",
+      "sword_mesh_verified": false,
       "has_audio_aac": true
     },
     {
@@ -1110,6 +2092,19 @@
       "sfx_event_count": 10,
       "first_whoosh_ms": 417,
       "first_hit_ms": 417,
+      "whoosh_timestamps_ms": [
+        417,
+        917,
+        1467
+      ],
+      "hit_timestamps_ms": [
+        417,
+        917,
+        1467,
+        1750
+      ],
+      "default_hit_sfx_id": "mat_fist_heavy_02",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     },
     {
@@ -1133,6 +2128,16 @@
       "sfx_event_count": 8,
       "first_whoosh_ms": 517,
       "first_hit_ms": 517,
+      "whoosh_timestamps_ms": [
+        517
+      ],
+      "hit_timestamps_ms": [
+        517,
+        1033,
+        1500
+      ],
+      "default_hit_sfx_id": "ground_bounce",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     },
     {
@@ -1150,7 +2155,7 @@
         "·",
         "X"
       ],
-      "cmd_role": "강타 다운 → 공중 땅찍 OTG",
+      "cmd_role": "공중 / 주력 콤보",
       "title_ko": "헤비급 브루트 펀치 → 헤비 횡강타 스와이프! → 양손 글러브 메테오 땅찍!! (OTG)",
       "video_path": "assets/clips/matrix/heavy_gloves_air_route.mp4",
       "duration_sec": 3.4,
@@ -1160,13 +2165,67 @@
       "sfx_event_count": 12,
       "first_whoosh_ms": 417,
       "first_hit_ms": 417,
+      "whoosh_timestamps_ms": [
+        417,
+        1050,
+        2100
+      ],
+      "hit_timestamps_ms": [
+        417,
+        1050,
+        1317,
+        2100,
+        2433
+      ],
+      "default_hit_sfx_id": "mat_fist_heavy_01",
+      "sword_mesh_verified": true,
+      "has_audio_aac": true
+    },
+    {
+      "id": "mtx_heavy_gloves_dash_atk",
+      "body_id": "body_heavy",
+      "weapon_id": "boxing_gloves",
+      "slot_order": 4,
+      "cmd_id": "dash_atk",
+      "keycaps": [
+        "→→",
+        "C",
+        "·",
+        "→→",
+        "X"
+      ],
+      "cmd_role": "대시 약타 · 대시 강타",
+      "title_ko": "헤비 돌진 훅 펀치! → 돌파 숄더 브리치!! (강넉백 → OTG!)",
+      "video_path": "assets/clips/matrix/heavy_gloves_dash_atk.mp4",
+      "duration_sec": 3.2,
+      "hits_landed": 2,
+      "total_damage": 14.2,
+      "sfx_material": "flesh_punch",
+      "sfx_event_count": 11,
+      "first_whoosh_ms": 167,
+      "first_hit_ms": 500,
+      "whoosh_timestamps_ms": [
+        167,
+        283,
+        500,
+        1050,
+        1417,
+        1783
+      ],
+      "hit_timestamps_ms": [
+        500,
+        1783,
+        2083
+      ],
+      "default_hit_sfx_id": "mat_fist_heavy_02",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     },
     {
       "id": "mtx_heavy_gloves_zc",
       "body_id": "body_heavy",
       "weapon_id": "boxing_gloves",
-      "slot_order": 4,
+      "slot_order": 5,
       "cmd_id": "zc",
       "keycaps": [
         "Z",
@@ -1181,15 +2240,21 @@
       "total_damage": 2.8,
       "sfx_material": "flesh_punch",
       "sfx_event_count": 4,
-      "first_whoosh_ms": 167,
-      "first_hit_ms": 383,
+      "first_whoosh_ms": 217,
+      "first_hit_ms": 433,
+      "whoosh_timestamps_ms": [],
+      "hit_timestamps_ms": [
+        433
+      ],
+      "default_hit_sfx_id": "mat_fist_hit_03",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     },
     {
       "id": "mtx_heavy_gloves_zx",
       "body_id": "body_heavy",
       "weapon_id": "boxing_gloves",
-      "slot_order": 5,
+      "slot_order": 6,
       "cmd_id": "zx",
       "keycaps": [
         "Z",
@@ -1204,16 +2269,23 @@
       "total_damage": 8.6,
       "sfx_material": "flesh_punch",
       "sfx_event_count": 6,
-      "first_whoosh_ms": 167,
-      "first_hit_ms": 533,
+      "first_whoosh_ms": 217,
+      "first_hit_ms": 583,
+      "whoosh_timestamps_ms": [],
+      "hit_timestamps_ms": [
+        583,
+        867
+      ],
+      "default_hit_sfx_id": "ground_bounce",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     },
     {
-      "id": "mtx_heavy_gloves_xc",
+      "id": "mtx_heavy_gloves_zxc",
       "body_id": "body_heavy",
       "weapon_id": "boxing_gloves",
-      "slot_order": 6,
-      "cmd_id": "xc",
+      "slot_order": 7,
+      "cmd_id": "zxc",
       "keycaps": [
         "Z",
         "+",
@@ -1221,16 +2293,59 @@
         "+",
         "C"
       ],
-      "cmd_role": "필살기 · 가드 브레이크",
+      "cmd_role": "30MP 초필살기 (Z+XC / E)",
       "title_ko": "대지 분쇄 진동파!!",
-      "video_path": "assets/clips/matrix/heavy_gloves_xc.mp4",
-      "duration_sec": 2.8,
+      "video_path": "assets/clips/matrix/heavy_gloves_zxc.mp4",
+      "duration_sec": 3.0,
       "hits_landed": 1,
       "total_damage": 13.8,
       "sfx_material": "flesh_punch",
       "sfx_event_count": 6,
       "first_whoosh_ms": 133,
       "first_hit_ms": 717,
+      "whoosh_timestamps_ms": [],
+      "hit_timestamps_ms": [
+        717,
+        1217
+      ],
+      "default_hit_sfx_id": "mat_special_burst_02",
+      "sword_mesh_verified": true,
+      "has_audio_aac": true
+    },
+    {
+      "id": "mtx_heavy_gloves_xc_guard",
+      "body_id": "body_heavy",
+      "weapon_id": "boxing_gloves",
+      "slot_order": 8,
+      "cmd_id": "xc_guard",
+      "keycaps": [
+        "X",
+        "+",
+        "C",
+        "→",
+        "반격 C"
+      ],
+      "cmd_role": "전방 가드 & 가드 반격",
+      "title_ko": "전방 가드(X+C) → 가드 반격(C)",
+      "video_path": "assets/clips/matrix/heavy_gloves_xc_guard.mp4",
+      "duration_sec": 3.0,
+      "hits_landed": 1,
+      "total_damage": 5.8,
+      "sfx_material": "flesh_punch",
+      "sfx_event_count": 6,
+      "first_whoosh_ms": 383,
+      "first_hit_ms": 383,
+      "whoosh_timestamps_ms": [
+        383
+      ],
+      "hit_timestamps_ms": [
+        383,
+        450,
+        767,
+        1133
+      ],
+      "default_hit_sfx_id": "mat_guard_block_02",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     },
     {
@@ -1256,6 +2371,19 @@
       "sfx_event_count": 10,
       "first_whoosh_ms": 350,
       "first_hit_ms": 350,
+      "whoosh_timestamps_ms": [
+        350,
+        867,
+        1483
+      ],
+      "hit_timestamps_ms": [
+        350,
+        867,
+        1483,
+        1833
+      ],
+      "default_hit_sfx_id": "mat_blade_heavy_01",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     },
     {
@@ -1279,6 +2407,17 @@
       "sfx_event_count": 8,
       "first_whoosh_ms": 450,
       "first_hit_ms": 450,
+      "whoosh_timestamps_ms": [
+        450,
+        917
+      ],
+      "hit_timestamps_ms": [
+        450,
+        917,
+        1417
+      ],
+      "default_hit_sfx_id": "ground_bounce",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     },
     {
@@ -1296,7 +2435,7 @@
         "·",
         "X"
       ],
-      "cmd_role": "강타 다운 → 공중 땅찍 OTG",
+      "cmd_role": "공중 / 주력 콤보",
       "title_ko": "거구 대검 횡베기 → 헤비 횡강타 스와이프! → 공중 대검 대지 일도양단!! (OTG)",
       "video_path": "assets/clips/matrix/heavy_sword_air_route.mp4",
       "duration_sec": 3.4,
@@ -1306,13 +2445,67 @@
       "sfx_event_count": 12,
       "first_whoosh_ms": 350,
       "first_hit_ms": 350,
+      "whoosh_timestamps_ms": [
+        350,
+        1050,
+        2100
+      ],
+      "hit_timestamps_ms": [
+        350,
+        1050,
+        1350,
+        2100,
+        2483
+      ],
+      "default_hit_sfx_id": "mat_blade_heavy_02",
+      "sword_mesh_verified": true,
+      "has_audio_aac": true
+    },
+    {
+      "id": "mtx_heavy_sword_dash_atk",
+      "body_id": "body_heavy",
+      "weapon_id": "blade_sword",
+      "slot_order": 4,
+      "cmd_id": "dash_atk",
+      "keycaps": [
+        "→→",
+        "C",
+        "·",
+        "→→",
+        "X"
+      ],
+      "cmd_role": "대시 약타 · 대시 강타",
+      "title_ko": "헤비 돌진 훅 펀치! → 돌파 숄더 브리치!! (강넉백 → OTG!)",
+      "video_path": "assets/clips/matrix/heavy_sword_dash_atk.mp4",
+      "duration_sec": 3.2,
+      "hits_landed": 2,
+      "total_damage": 14.2,
+      "sfx_material": "blade_slash",
+      "sfx_event_count": 11,
+      "first_whoosh_ms": 167,
+      "first_hit_ms": 500,
+      "whoosh_timestamps_ms": [
+        167,
+        283,
+        500,
+        1067,
+        1433,
+        1800
+      ],
+      "hit_timestamps_ms": [
+        500,
+        1800,
+        2133
+      ],
+      "default_hit_sfx_id": "mat_blade_heavy_01",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     },
     {
       "id": "mtx_heavy_sword_zc",
       "body_id": "body_heavy",
       "weapon_id": "blade_sword",
-      "slot_order": 4,
+      "slot_order": 5,
       "cmd_id": "zc",
       "keycaps": [
         "Z",
@@ -1327,15 +2520,21 @@
       "total_damage": 2.8,
       "sfx_material": "blade_slash",
       "sfx_event_count": 4,
-      "first_whoosh_ms": 167,
-      "first_hit_ms": 383,
+      "first_whoosh_ms": 217,
+      "first_hit_ms": 433,
+      "whoosh_timestamps_ms": [],
+      "hit_timestamps_ms": [
+        433
+      ],
+      "default_hit_sfx_id": "mat_blade_hit_03",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     },
     {
       "id": "mtx_heavy_sword_zx",
       "body_id": "body_heavy",
       "weapon_id": "blade_sword",
-      "slot_order": 5,
+      "slot_order": 6,
       "cmd_id": "zx",
       "keycaps": [
         "Z",
@@ -1350,16 +2549,23 @@
       "total_damage": 8.6,
       "sfx_material": "blade_slash",
       "sfx_event_count": 6,
-      "first_whoosh_ms": 167,
-      "first_hit_ms": 533,
+      "first_whoosh_ms": 217,
+      "first_hit_ms": 583,
+      "whoosh_timestamps_ms": [],
+      "hit_timestamps_ms": [
+        583,
+        867
+      ],
+      "default_hit_sfx_id": "ground_bounce",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     },
     {
-      "id": "mtx_heavy_sword_xc",
+      "id": "mtx_heavy_sword_zxc",
       "body_id": "body_heavy",
       "weapon_id": "blade_sword",
-      "slot_order": 6,
-      "cmd_id": "xc",
+      "slot_order": 7,
+      "cmd_id": "zxc",
       "keycaps": [
         "Z",
         "+",
@@ -1367,16 +2573,59 @@
         "+",
         "C"
       ],
-      "cmd_role": "필살기 · 가드 브레이크",
+      "cmd_role": "30MP 초필살기 (Z+XC / E)",
       "title_ko": "대지 분쇄 진동파!!",
-      "video_path": "assets/clips/matrix/heavy_sword_xc.mp4",
-      "duration_sec": 2.8,
+      "video_path": "assets/clips/matrix/heavy_sword_zxc.mp4",
+      "duration_sec": 3.0,
       "hits_landed": 1,
       "total_damage": 13.8,
       "sfx_material": "blade_slash",
       "sfx_event_count": 6,
       "first_whoosh_ms": 133,
       "first_hit_ms": 717,
+      "whoosh_timestamps_ms": [],
+      "hit_timestamps_ms": [
+        717,
+        1217
+      ],
+      "default_hit_sfx_id": "mat_special_burst_02",
+      "sword_mesh_verified": true,
+      "has_audio_aac": true
+    },
+    {
+      "id": "mtx_heavy_sword_xc_guard",
+      "body_id": "body_heavy",
+      "weapon_id": "blade_sword",
+      "slot_order": 8,
+      "cmd_id": "xc_guard",
+      "keycaps": [
+        "X",
+        "+",
+        "C",
+        "→",
+        "반격 C"
+      ],
+      "cmd_role": "전방 가드 & 가드 반격",
+      "title_ko": "전방 가드(X+C) → 가드 반격(C)",
+      "video_path": "assets/clips/matrix/heavy_sword_xc_guard.mp4",
+      "duration_sec": 3.0,
+      "hits_landed": 1,
+      "total_damage": 5.8,
+      "sfx_material": "blade_slash",
+      "sfx_event_count": 6,
+      "first_whoosh_ms": 383,
+      "first_hit_ms": 383,
+      "whoosh_timestamps_ms": [
+        383
+      ],
+      "hit_timestamps_ms": [
+        383,
+        450,
+        767,
+        1133
+      ],
+      "default_hit_sfx_id": "mat_guard_block_01",
+      "sword_mesh_verified": true,
       "has_audio_aac": true
     }
   ]

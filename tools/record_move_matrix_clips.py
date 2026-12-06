@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """
-HeroCraft Move Matrix & Combat Clips Audio-Mixing + H.264/AAC Encoder (v1).
+HeroCraft Move Matrix & Combat Clips Audio-Mixing + H.264/AAC Encoder (v2).
 - Decodes genuine CC0 1.0 .ogg SFX from assets/audio/sfx/ into 48kHz stereo float32.
 - Resamples by pitch_scale, applies +7.5dB makeup gain, mixes at exact millisecond offsets,
   soft-limits (0.89 * tanh(x / 0.89)), and encodes H.264 + AAC MP4s in parallel.
-- Upgrades all 12 existing silent clips in site/assets/clips/ with synced 3-layer CC0 SFX.
-- Generates site/data/move_matrix.json and updates site/assets/clips/candidates/manifest.json.
-- Verifies all 67 MP4s via ffprobe + PCM peak amplitude check (>= 0.15) + < 3.0 MB size gate.
+- Deletes stale site/assets/clips/matrix/*.mp4 and writes all 72 new 8-command matrix clips.
+- Re-encodes v4_full_combat_10s.mp4, v4_hero_gameplay_3s.mp4, and studio_after_3s.mp4 from
+  live Vulkan Forward+ avatar_v3 captures with synced 48kHz AAC audio.
+- Generates site/data/move_matrix.json (Schema v2: whoosh_timestamps_ms, hit_timestamps_ms,
+  default_hit_sfx_id, sword_mesh_verified).
+- Verifies all 85 MP4s via ffprobe + PCM peak amplitude check (>= 0.15) + < 3.0 MB size gate.
 """
 
 from __future__ import annotations
@@ -33,6 +36,7 @@ MATRIX_OUT_DIR = CLIPS_ROOT / "matrix"
 CANDIDATES_DIR = CLIPS_ROOT / "candidates"
 MANIFEST_PATH = CANDIDATES_DIR / "manifest.json"
 MOVE_MATRIX_JSON = REPO_ROOT / "site" / "data" / "move_matrix.json"
+SFX_AUDITION_JSON = REPO_ROOT / "site" / "data" / "sfx_audition.json"
 GODOT_EXE = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Godot" / "Godot_v4.7.2-stable_win64_console.exe"
 
 SAMPLE_RATE = 48000
@@ -40,6 +44,8 @@ CHANNELS = 2
 MAKEUP_GAIN_DB = 7.5
 MAX_FILE_BYTES = 3 * 1024 * 1024
 MIN_PEAK_AMP = 0.15
+EXPECTED_MATRIX_CLIPS = 72
+EXPECTED_TOTAL_MP4S = 85
 
 BODY_CATALOG = [
     {
@@ -520,25 +526,26 @@ def encode_matrix_clip(meta: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def encode_full_combat_10s() -> dict[str, Any] | None:
-    meta_path = RAW_ROOT / "v4_full_combat_10s.meta.json"
-    events_path = RAW_ROOT / "v4_full_combat_10s.events.json"
+def encode_showcase_clip(clip_key: str, crf_candidates: tuple[int, ...] = (24, 26, 28, 30), pref_max_bytes: int = MAX_FILE_BYTES) -> dict[str, Any] | None:
+    meta_path = RAW_ROOT / f"{clip_key}.meta.json"
+    events_path = RAW_ROOT / f"{clip_key}.events.json"
     if not meta_path.exists() or not events_path.exists():
-        print("[WARN] v4_full_combat_10s raw meta/events not found; skipping 10s encode.")
+        print(f"[WARN] {clip_key} raw meta/events not found; skipping encode.")
         return None
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
     events = json.loads(events_path.read_text(encoding="utf-8"))
     frames_dir = Path(meta["frames_dir"])
     duration_sec = float(meta["duration_sec"])
-    wav_path = RAW_ROOT / "v4_full_combat_10s.mix.wav"
-    out_mp4 = CLIPS_ROOT / "v4_full_combat_10s.mp4"
+    wav_path = RAW_ROOT / f"{clip_key}.mix.wav"
+    out_mp4 = CLIPS_ROOT / f"{clip_key}.mp4"
 
     peak = mix_events_to_wav(events, duration_sec, wav_path)
-    run_ffmpeg_encode_frames(frames_dir, wav_path, out_mp4, crf=24)
-    if out_mp4.stat().st_size > int(2.6 * 1024 * 1024):
-        run_ffmpeg_encode_frames(frames_dir, wav_path, out_mp4, crf=26)
+    for crf in crf_candidates:
+        run_ffmpeg_encode_frames(frames_dir, wav_path, out_mp4, crf=crf)
+        if out_mp4.stat().st_size < pref_max_bytes:
+            break
     return {
-        "clip_key": "v4_full_combat_10s",
+        "clip_key": clip_key,
         "peak_pcm": peak,
         "bytes": out_mp4.stat().st_size,
         "hits_landed": int(meta.get("hits_landed", 0)),
@@ -546,35 +553,101 @@ def encode_full_combat_10s() -> dict[str, Any] | None:
     }
 
 
-def upgrade_existing_12_clips() -> list[dict[str, Any]]:
-    mux_tmp_dir = RAW_ROOT / "mux_tmp"
-    mux_tmp_dir.mkdir(parents=True, exist_ok=True)
-    results = []
+def load_valid_sfx_ids() -> set[str]:
+    if not SFX_AUDITION_JSON.exists():
+        return set()
+    data = json.loads(SFX_AUDITION_JSON.read_text(encoding="utf-8"))
+    return {str(it.get("id", "")).strip() for it in data.get("items", []) if str(it.get("id", "")).strip()}
 
-    def _worker(item: tuple[str, tuple[float, list[dict[str, Any]]]]) -> dict[str, Any]:
-        rel_path, (dur_sec, evs) = item
-        target = CLIPS_ROOT / rel_path
-        if not target.exists():
-            raise FileNotFoundError(f"Missing existing clip: {target}")
-        safe_name = rel_path.replace("/", "_")
-        wav_path = mux_tmp_dir / f"{safe_name}.wav"
-        tmp_mp4 = mux_tmp_dir / f"{safe_name}.mp4"
-        peak = mix_events_to_wav(evs, dur_sec, wav_path)
-        run_ffmpeg_mux_existing(target, wav_path, tmp_mp4)
-        shutil.move(str(tmp_mp4), str(target))
-        return {
-            "rel_path": rel_path,
-            "peak_pcm": peak,
-            "bytes": target.stat().st_size,
-        }
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
-        for res in pool.map(_worker, EXISTING_CLIP_EVENTS.items()):
-            results.append(res)
-    return results
+def _dedup_timestamps_ms(raw_ms: list[int], min_gap_ms: int) -> list[int]:
+    out: list[int] = []
+    for ms in sorted(set(raw_ms)):
+        if not out or (ms - out[-1]) >= min_gap_ms:
+            out.append(ms)
+    return out
+
+
+def extract_sfx_telemetry(
+    events: list[dict[str, Any]],
+    cmd_id: str,
+    body_id: str,
+    sfx_material: str,
+    fallback_whoosh_ms: int,
+    fallback_hit_ms: int,
+    valid_sfx_ids: set[str],
+) -> tuple[list[int], list[int], str]:
+    whoosh_raw: list[int] = []
+    hit_raw: list[int] = []
+    event_stems: list[str] = []
+
+    for ev in events:
+        rp = str(ev.get("res_path", "")).strip()
+        rp_l = rp.lower()
+        ms = max(0, int(round(float(ev.get("ms", 0)))))
+        stem = Path(rp).stem
+        if stem:
+            event_stems.append(stem)
+        if "whoosh" in rp_l or "slash.ogg" in rp_l:
+            whoosh_raw.append(ms)
+        if any(
+            tok in rp_l
+            for tok in (
+                "hit",
+                "heavy",
+                "guard_block",
+                "guard_counter",
+                "guard_break",
+                "special_burst",
+                "ground_bounce",
+            )
+        ):
+            hit_raw.append(ms)
+
+    whoosh_ts = _dedup_timestamps_ms(whoosh_raw, 60)
+    hit_ts = _dedup_timestamps_ms(hit_raw, 55)
+    if not hit_ts and events:
+        fb = fallback_hit_ms if fallback_hit_ms >= 0 else max(0, int(round(float(events[-1].get("ms", 0)))))
+        hit_ts = [fb]
+
+    # Resolve default_hit_sfx_id strictly from valid IDs in site/data/sfx_audition.json
+    chosen_id = ""
+    if cmd_id == "xc_guard":
+        for cand in ("mat_guard_block_01", "mat_guard_block_02", "guard_counter"):
+            if cand in event_stems and (not valid_sfx_ids or cand in valid_sfx_ids):
+                chosen_id = cand
+                break
+        if not chosen_id:
+            chosen_id = "mat_guard_block_01"
+    else:
+        prefer_heavy = (cmd_id in ("zxc", "zx") or body_id == "body_heavy")
+        preferred_stems = [
+            st
+            for st in event_stems
+            if (not valid_sfx_ids or st in valid_sfx_ids)
+            and any(k in st for k in ("hit", "heavy", "burst", "bounce"))
+        ]
+        if prefer_heavy:
+            heavy_first = [st for st in preferred_stems if any(k in st for k in ("heavy", "burst", "bounce"))]
+            if heavy_first:
+                chosen_id = heavy_first[0]
+        if not chosen_id and preferred_stems:
+            chosen_id = preferred_stems[0]
+
+    if not chosen_id or (valid_sfx_ids and chosen_id not in valid_sfx_ids):
+        is_heavy_ctx = cmd_id in ("zxc", "zx") or body_id == "body_heavy"
+        if sfx_material == "blade_slash":
+            chosen_id = "mat_blade_heavy_01" if is_heavy_ctx else "mat_blade_hit_01"
+        elif sfx_material == "heavy_blunt":
+            chosen_id = "mat_blunt_heavy_01" if is_heavy_ctx else "mat_blunt_hit_01"
+        else:
+            chosen_id = "mat_fist_heavy_01" if is_heavy_ctx else "mat_fist_hit_01"
+
+    return whoosh_ts, hit_ts, chosen_id
 
 
 def build_move_matrix_json(batch_clips: list[dict[str, Any]]) -> None:
+    valid_sfx_ids = load_valid_sfx_ids()
     clips_out: list[dict[str, Any]] = []
     sorted_clips = sorted(
         batch_clips,
@@ -585,12 +658,28 @@ def build_move_matrix_json(batch_clips: list[dict[str, Any]]) -> None:
         ),
     )
     for m in sorted_clips:
+        clip_key = str(m["clip_key"])
+        events_path = RAW_ROOT / f"{clip_key}.events.json"
+        events: list[dict[str, Any]] = (
+            json.loads(events_path.read_text(encoding="utf-8")) if events_path.exists() else []
+        )
         title_clean = (
             str(m["title_ko"])
             .replace(" (띄우기→!)", "")
             .replace(" (OTG 픽업 →C / X / DXC)", " (OTG 픽업)")
             .strip()
         )
+        whoosh_ts, hit_ts, default_hit_sfx_id = extract_sfx_telemetry(
+            events=events,
+            cmd_id=str(m["cmd_id"]),
+            body_id=str(m["body_id"]),
+            sfx_material=str(m["sfx_material"]),
+            fallback_whoosh_ms=int(m.get("first_whoosh_ms", -1)),
+            fallback_hit_ms=int(m.get("first_hit_ms", -1)),
+            valid_sfx_ids=valid_sfx_ids,
+        )
+        first_whoosh_ms = whoosh_ts[0] if whoosh_ts else int(m.get("first_whoosh_ms", 0))
+        first_hit_ms = hit_ts[0] if hit_ts else int(m.get("first_hit_ms", 0))
         clips_out.append(
             {
                 "id": str(m["id"]),
@@ -607,14 +696,18 @@ def build_move_matrix_json(batch_clips: list[dict[str, Any]]) -> None:
                 "total_damage": float(m["total_damage"]),
                 "sfx_material": str(m["sfx_material"]),
                 "sfx_event_count": int(m["sfx_event_count"]),
-                "first_whoosh_ms": int(m["first_whoosh_ms"]),
-                "first_hit_ms": int(m["first_hit_ms"]),
+                "first_whoosh_ms": first_whoosh_ms,
+                "first_hit_ms": first_hit_ms,
+                "whoosh_timestamps_ms": whoosh_ts,
+                "hit_timestamps_ms": hit_ts,
+                "default_hit_sfx_id": default_hit_sfx_id,
+                "sword_mesh_verified": bool(m.get("sword_mesh_verified", False)),
                 "has_audio_aac": True,
             }
         )
 
     payload = {
-        "schema_version": 1,
+        "schema_version": 2,
         "generated_at": dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec="seconds"),
         "audio_codec": "aac 48000Hz stereo",
         "total_clips": len(clips_out),
@@ -666,8 +759,18 @@ def update_candidates_manifest(info_10s: dict[str, Any] | None) -> None:
 
 def run_verification_gate() -> int:
     all_mp4s = sorted(CLIPS_ROOT.rglob("*.mp4"))
+    matrix_mp4s = sorted(MATRIX_OUT_DIR.glob("*.mp4"))
+    valid_sfx_ids = load_valid_sfx_ids()
     print(f"\n=== MP4 AUDIO & STREAM VERIFICATION ({len(all_mp4s)} files) ===")
     failures: list[str] = []
+    if len(all_mp4s) != EXPECTED_TOTAL_MP4S:
+        failures.append(f"Expected {EXPECTED_TOTAL_MP4S} total MP4s, found {len(all_mp4s)}")
+    if len(matrix_mp4s) != EXPECTED_MATRIX_CLIPS:
+        failures.append(f"Expected {EXPECTED_MATRIX_CLIPS} matrix MP4s, found {len(matrix_mp4s)}")
+    stale_xc = [p.name for p in matrix_mp4s if p.name.endswith("_xc.mp4")]
+    if stale_xc:
+        failures.append(f"Stale *_xc.mp4 files remain: {stale_xc}")
+
     total_bytes = 0
     for mp4 in all_mp4s:
         info = probe_mp4(mp4)
@@ -694,39 +797,54 @@ def run_verification_gate() -> int:
         failures.append("Missing site/data/move_matrix.json")
     else:
         mm = json.loads(MOVE_MATRIX_JSON.read_text(encoding="utf-8"))
+        if int(mm.get("schema_version", 0)) != 2:
+            failures.append(f"Expected schema_version=2, got {mm.get('schema_version')}")
         clips = mm.get("clips", [])
-        print(f"\n=== 54-CLIP MOVE MATRIX SUMMARY ({len(clips)} clips) ===")
+        print(f"\n=== {EXPECTED_MATRIX_CLIPS}-CLIP MOVE MATRIX SUMMARY ({len(clips)} clips) ===")
         for c in clips:
+            hit_ts = c.get("hit_timestamps_ms", [])
+            whoosh_ts = c.get("whoosh_timestamps_ms", [])
+            sfx_id = str(c.get("default_hit_sfx_id", ""))
+            is_sword = str(c.get("weapon_id", "")) == "blade_sword"
+            sword_ok = (not is_sword) or bool(c.get("sword_mesh_verified", False))
             c_ok = (
                 int(c.get("hits_landed", 0)) >= 1
                 and float(c.get("total_damage", 0.0)) > 0.0
                 and int(c.get("sfx_event_count", 0)) >= 2
+                and isinstance(hit_ts, list)
+                and len(hit_ts) >= 1
+                and isinstance(whoosh_ts, list)
+                and (not valid_sfx_ids or sfx_id in valid_sfx_ids)
+                and sword_ok
                 and bool(c.get("has_audio_aac", False))
             )
             if not c_ok:
-                failures.append(f"matrix_meta_fail: {c.get('id')} hits={c.get('hits_landed')} dmg={c.get('total_damage')} sfx={c.get('sfx_event_count')}")
+                failures.append(
+                    f"matrix_meta_fail: {c.get('id')} hits={c.get('hits_landed')} dmg={c.get('total_damage')} "
+                    f"sfx={c.get('sfx_event_count')} hit_ts={hit_ts} sfx_id={sfx_id} sword_ok={sword_ok}"
+                )
             print(
-                f"[{'OK' if c_ok else 'BAD'}] {c['id']:<28} "
+                f"[{'OK' if c_ok else 'BAD'}] {c['id']:<30} "
                 f"hits={c['hits_landed']} dmg={c['total_damage']:5.1f} "
-                f"sfx={c['sfx_event_count']:2d} w={c['first_whoosh_ms']:4d}ms h={c['first_hit_ms']:4d}ms "
-                f"mat={c['sfx_material']:<11} | {c['title_ko']}"
+                f"sfx={c['sfx_event_count']:2d} w={len(whoosh_ts)} h={len(hit_ts)} "
+                f"id={sfx_id:<20} sw={str(c.get('sword_mesh_verified', False)):<5} | {c['title_ko']}"
             )
-        if len(clips) != 54:
-            failures.append(f"Expected 54 clips in move_matrix.json, got {len(clips)}")
+        if len(clips) != EXPECTED_MATRIX_CLIPS:
+            failures.append(f"Expected {EXPECTED_MATRIX_CLIPS} clips in move_matrix.json, got {len(clips)}")
 
     print(f"\nTotal MP4 count: {len(all_mp4s)} | Total size: {total_bytes / (1024 * 1024):.2f} MB | Failures: {len(failures)}")
     if failures:
         for f in failures:
             print("FAILURE:", f, file=sys.stderr)
         return 1
-    print("ALL_67_MP4_AUDIO_AND_MATRIX_GATES_PASS")
+    print("ALL_85_MP4_AUDIO_AND_MATRIX_GATES_PASS")
     return 0
 
 
 def run_godot_capture() -> None:
     if not GODOT_EXE.exists():
         raise FileNotFoundError(f"Godot executable not found: {GODOT_EXE}")
-    cmd_matrix = [
+    cmd_640 = [
         str(GODOT_EXE),
         "--path",
         str(REPO_ROOT),
@@ -742,9 +860,10 @@ def run_godot_capture() -> None:
         "tools/capture_move_matrix_batch.gd",
         "--",
         "--only-matrix",
+        "--only-after",
     ]
-    subprocess.run(cmd_matrix, check=True)
-    cmd_10s = [
+    subprocess.run(cmd_640, check=True)
+    cmd_960 = [
         str(GODOT_EXE),
         "--path",
         str(REPO_ROOT),
@@ -759,9 +878,10 @@ def run_godot_capture() -> None:
         "-s",
         "tools/capture_move_matrix_batch.gd",
         "--",
+        "--only-hero",
         "--only-10s",
     ]
-    subprocess.run(cmd_10s, check=True)
+    subprocess.run(cmd_960, check=True)
 
 
 def run_mix_and_encode() -> None:
@@ -773,22 +893,28 @@ def run_mix_and_encode() -> None:
     batch_clips = batch.get("clips", [])
 
     MATRIX_OUT_DIR.mkdir(parents=True, exist_ok=True)
-    print(f"Mixing & encoding {len(batch_clips)} matrix clips in parallel (workers=6)...")
+    stale_removed = 0
+    for old_mp4 in MATRIX_OUT_DIR.glob("*.mp4"):
+        old_mp4.unlink()
+        stale_removed += 1
+    print(f"Removed {stale_removed} stale matrix MP4s; mixing & encoding {len(batch_clips)} new matrix clips (workers=6)...")
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
         for res in pool.map(encode_matrix_clip, batch_clips):
             print(f"[MIX_MTX] {res['clip_key']:<26} {res['bytes']/1024:6.1f}KB peak={res['peak_pcm']:.3f}")
 
-    info_10s = encode_full_combat_10s()
-    if info_10s:
-        print(f"[MIX_10S] v4_full_combat_10s {info_10s['bytes']/1024:6.1f}KB peak={info_10s['peak_pcm']:.3f}")
-
-    print("Upgrading 12 existing clips in site/assets/clips/ with CC0 combat SFX...")
-    up_res = upgrade_existing_12_clips()
-    for r in up_res:
-        print(f"[UPGRADE] {r['rel_path']:<40} {r['bytes']/1024:6.1f}KB peak={r['peak_pcm']:.3f}")
+    for clip_key, pref_max in (
+        ("v4_full_combat_10s", int(2.6 * 1024 * 1024)),
+        ("v4_hero_gameplay_3s", MAX_FILE_BYTES),
+        ("studio_after_3s", MAX_FILE_BYTES),
+    ):
+        s_info = encode_showcase_clip(clip_key, crf_candidates=(24, 26, 28, 30), pref_max_bytes=pref_max)
+        if s_info:
+            print(
+                f"[MIX_SHOW] {clip_key:<24} {s_info['bytes']/1024:6.1f}KB "
+                f"peak={s_info['peak_pcm']:.3f} hits={s_info['hits_landed']} sfx={s_info['sfx_event_count']}"
+            )
 
     build_move_matrix_json(batch_clips)
-    update_candidates_manifest(info_10s)
 
 
 def main() -> int:
