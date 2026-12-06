@@ -1085,6 +1085,78 @@ def build_module_map_snapshot(now_iso: str) -> dict[str, Any]:
     }
 
 
+WIKI_CHROME_MARKER = "<!-- BIOFORGE-3TAB-WIKI-CHROME -->"
+WIKI_FAVICON_TAG = (
+    '<link rel="icon" type="image/svg+xml" '
+    'href="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\'%3E'
+    '%3Crect width=\'24\' height=\'24\' rx=\'3\' fill=\'%2314151A\'/%3E'
+    '%3Crect x=\'4\' y=\'5\' width=\'16\' height=\'3.5\' fill=\'%23FAF8F4\'/%3E'
+    '%3Crect x=\'4\' y=\'11\' width=\'10\' height=\'3.5\' fill=\'%23E5392D\'/%3E'
+    '%3Crect x=\'4\' y=\'17\' width=\'16\' height=\'2.5\' fill=\'%23FAF8F4\'/%3E%3C/svg%3E" />'
+)
+WIKI_CHROME_CSS = """
+  /* BioForge Unified 3-Tab Header Chrome */
+  html, body { overflow-x: clip; }
+  body { padding-top: 60px; }
+  aside { top: 60px; height: calc(100vh - 60px); }
+  .level-bar { top: 68px; }
+  .bf-top-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 200; height: 60px; background: rgba(250,248,244,.97); border-bottom: 1px solid #DDD8CE; backdrop-filter: blur(8px); }
+  .bf-top-inner { max-width: 1320px; height: 100%; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .bf-brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: #14151A; font-weight: 800; font-size: 15px; white-space: nowrap; flex-shrink: 0; }
+  .bf-mark { width: 22px; height: 22px; display: inline-flex; flex-direction: column; justify-content: space-between; padding: 4px; background: #14151A; border-radius: 3px; }
+  .bf-mark i { display: block; height: 2.5px; background: #FAF8F4; }
+  .bf-mark i:nth-child(2) { width: 65%; background: #E5392D; }
+  .bf-brand-sub { color: #545764; font-weight: 600; font-size: 13px; }
+  .bf-tabs { display: flex; align-items: stretch; gap: 4px; height: 100%; }
+  .bf-tab { display: inline-flex; align-items: center; padding: 0 16px; font-size: 14px; font-weight: 600; color: #545764; text-decoration: none; border-bottom: 2.5px solid transparent; white-space: nowrap; transition: color .14s ease, border-color .14s ease; }
+  .bf-tab:hover { color: #14151A; }
+  .bf-tab[aria-current="page"] { color: #14151A; font-weight: 800; border-bottom-color: #E5392D; }
+  .bf-tab:focus-visible, .bf-cta:focus-visible { outline: 2px solid #E5392D; outline-offset: 2px; }
+  .bf-cta { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background: #E5392D; color: #FAF8F4; text-decoration: none; font-size: 13px; font-weight: 700; border-radius: 3px; white-space: nowrap; flex-shrink: 0; }
+  .bf-cta:hover { background: #C82D22; }
+  @media (max-width: 820px) {
+    body { padding-top: 96px; }
+    aside { position: static; top: auto; height: auto; }
+    .level-bar { top: 96px; }
+    .bf-top-bar { height: auto; }
+    .bf-top-inner { flex-wrap: wrap; padding: 8px 12px 0; gap: 6px; }
+    .bf-tabs { order: 3; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid #DDD8CE; height: 44px; }
+    .bf-tab { justify-content: center; padding: 0 4px; font-size: 12.5px; }
+    .bf-cta { padding: 6px 10px; font-size: 12px; }
+  }
+"""
+WIKI_CHROME_HEADER = (
+    WIKI_CHROME_MARKER
+    + '<header class="bf-top-bar" role="banner"><div class="bf-top-inner">'
+    + '<a class="bf-brand" id="bf-wiki-home" href="../../">'
+    + '<span class="bf-mark" aria-hidden="true"><i></i><i></i><i></i></span>'
+    + '<span>BioForge</span><span class="bf-brand-sub">· HeroCraft</span></a>'
+    + '<nav class="bf-tabs" aria-label="주요 탭">'
+    + '<a class="bf-tab" id="bf-tab-game" href="../../">HeroCraft 게임 소개</a>'
+    + '<a class="bf-tab" id="bf-tab-studio" href="../../studio/">Live Studio 관제판</a>'
+    + '<a class="bf-tab" id="bf-tab-wiki" href="./" aria-current="page">지식연구소</a>'
+    + '</nav>'
+    + '<a class="bf-cta" href="https://github.com/emped-team/emped/releases/latest" target="_blank" rel="noopener">PC 다운로드 (.exe) ↓</a>'
+    + '</div></header>'
+    + '<script>(function(){if(location.pathname.indexOf("/studio/learning/")!==-1){'
+    + 'var g=document.getElementById("bf-tab-game"),h=document.getElementById("bf-wiki-home"),s=document.getElementById("bf-tab-studio");'
+    + 'if(g)g.href="../../../";if(h)h.href="../../../";if(s)s.href="../../";}})();</script>'
+)
+
+
+def inject_wiki_3tab_chrome(html_text: str) -> str:
+    """Inject BioForge unified 3-tab top nav bar and inline SVG favicon into synced wiki HTML."""
+    out = STANDALONE_EMPED_RE.sub("HeroCraft", html_text)
+    if 'rel="icon"' not in out and "</title>" in out:
+        out = out.replace("</title>", "</title>\n" + WIKI_FAVICON_TAG, 1)
+    if WIKI_CHROME_MARKER not in out:
+        if "</style>" in out:
+            out = out.replace("</style>", WIKI_CHROME_CSS + "\n</style>", 1)
+        if "<body>" in out:
+            out = out.replace("<body>", "<body>\n" + WIKI_CHROME_HEADER, 1)
+    return out
+
+
 def sync_karpathy_wiki() -> dict[str, Any]:
     """Lint, build, copy full C:\\dev\\bioforge_wiki\\dist\\* into site/learning/wiki/, and sanitize index.html."""
     if not WIKI_BUILD_SCRIPT.exists():
@@ -1158,7 +1230,7 @@ def sync_karpathy_wiki() -> dict[str, Any]:
     wiki_index = SITE_WIKI_DIR / "index.html"
     if wiki_index.exists():
         raw_html = wiki_index.read_text(encoding="utf-8", errors="replace")
-        sanitized_html = STANDALONE_EMPED_RE.sub("HeroCraft", raw_html)
+        sanitized_html = inject_wiki_3tab_chrome(raw_html)
         wiki_index.write_text(sanitized_html, encoding="utf-8")
 
     fig_dir = SITE_WIKI_DIR / "assets" / "figures"

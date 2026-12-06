@@ -470,9 +470,14 @@ def make_handler(state: BridgeState, bind_host: str, bind_port: int):
             parsed = urllib.parse.urlsplit(req_path)
             rel_url = urllib.parse.unquote(parsed.path or "/")
             if rel_url in ("/studio", "/studio/"):
-                rel_url = "/"
+                if (state.site_dir / "studio" / "index.html").is_file():
+                    rel_url = "/studio/index.html"
+                else:
+                    rel_url = "/"
             elif rel_url.startswith("/studio/"):
-                rel_url = rel_url[len("/studio"):]
+                sub_rel = rel_url.lstrip("/")
+                if not (state.site_dir / sub_rel).exists():
+                    rel_url = rel_url[len("/studio"):]
 
             if rel_url == "/":
                 rel_url = "/index.html"
@@ -719,13 +724,17 @@ def run_self_test(repo_root: Path) -> int:
         base_url = f"http://{safe_host}:{actual_port}"
 
         try:
-            # 2) GET / (site/index.html)
+            # 2) GET / (Tab 1: site/index.html) & GET /studio/ (Tab 2: site/studio/index.html)
             with urllib.request.urlopen(f"{base_url}/", timeout=3.0) as resp:
                 html_text = resp.read().decode("utf-8")
                 assert resp.status == 200
                 assert ("BioForge" in html_text and "HeroCraft" in html_text)
-                assert "ceo-command-console" in html_text
-            print(f"[PASS] 2. Static site/index.html served on {base_url}/ (HTTP 200)")
+                assert "./studio/" in html_text
+            with urllib.request.urlopen(f"{base_url}/studio/", timeout=3.0) as resp:
+                studio_html = resp.read().decode("utf-8")
+                assert resp.status == 200
+                assert ("Live Studio" in studio_html and "idea-inbox-drawer" in studio_html)
+            print(f"[PASS] 2. Static 3-tab site/index.html & site/studio/index.html served on {base_url}/ (HTTP 200)")
 
             # 3) GET /data/studio_status.json
             with urllib.request.urlopen(f"{base_url}/data/studio_status.json", timeout=3.0) as resp:
