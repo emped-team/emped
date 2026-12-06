@@ -1,10 +1,10 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-06T10:57:33+09:00",
+  "generated_at": "2026-12-06T11:19:52+09:00",
   "repo": "emped-team/emped",
   "repo_url": "https://github.com/emped-team/emped",
   "current_local_branch": "antigravity/2026-12-06-resume",
-  "head_sha": "2cda8a5",
+  "head_sha": "c87f9e5",
   "branches": [
     {
       "name": "main",
@@ -25,12 +25,12 @@
       "ref": "antigravity/2026-12-06-resume",
       "role": "총괄 v2 작업 브랜치",
       "owner_group": "antigravity",
-      "sha": "2cda8a5",
-      "full_sha": "2cda8a534b21f6fd78fc21783698ae07c31ddde2",
-      "date": "2026-12-06T10:18:37+09:00",
+      "sha": "c87f9e5",
+      "full_sha": "c87f9e5e59c67b88b4dcf693f96ea366ff98fac4",
+      "date": "2026-12-06T10:57:36+09:00",
       "author": "임정혁",
-      "subject": "feat(edu,studio): add Ch.0 visual review textbook, 3-track + LLM Wiki hub, and live GitHub/Roadmap/4+1 studio command board",
-      "ahead_of_main": 53,
+      "subject": "feat(harness,rfc002,rfc003): purge conflicting rules, add 0-token gd_aci_inspector, install & patch 7 Godot 4 skills",
+      "ahead_of_main": 54,
       "behind_main": 0,
       "url": "https://github.com/emped-team/emped/tree/antigravity/2026-12-06-resume"
     },
@@ -92,6 +92,13 @@
     }
   ],
   "recent_commits": [
+    {
+      "sha": "c87f9e5",
+      "date": "2026-12-06T10:57:36+09:00",
+      "author": "임정혁",
+      "subject": "feat(harness,rfc002,rfc003): purge conflicting rules, add 0-token gd_aci_inspector, install & patch 7 Godot 4 skills",
+      "url": "https://github.com/emped-team/emped/commit/c87f9e5"
+    },
     {
       "sha": "2cda8a5",
       "date": "2026-12-06T10:18:37+09:00",
@@ -168,13 +175,6 @@
       "author": "임정혁",
       "subject": "Merge branch 'refs/heads/worktree-wf_ba62a02f-ae8-1' into claude/2026-12-04-takeover",
       "url": "https://github.com/emped-team/emped/commit/72efe4c"
-    },
-    {
-      "sha": "00e3060",
-      "date": "2026-12-06T03:18:14+09:00",
-      "author": "임정혁",
-      "subject": "fix(vfx): 리치 링 체인 체형별 감사 반영 - 휘두름 실제 길이로 비켜서기, 몸 반경 기준 시작 링, 짧은 간격은 도착 링 하나와 기술별 신호",
-      "url": "https://github.com/emped-team/emped/commit/00e3060"
     }
   ],
   "releases": [

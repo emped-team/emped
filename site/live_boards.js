@@ -2,7 +2,8 @@
    BioForge Live Development Command Boards Controller
    - Board 1 (#git-live): Live GitHub API (branches / commits / releases) + git_snapshot.json fallback
    - Board 2 (#roadmap): HeroCraft Master Milestones & Decision Process Timeline (roadmap.json)
-   - Board 3 (#office): Fact-Based 4+1 Track Activity + Token Ledger + Local Bridge Live Probe
+   - Board 3 (#module-map): 12-Domain Live Game Element Module Map (module_map.json)
+   - Board 4 (#office): Fact-Based 4+1 Track Activity + Token Ledger + Local Bridge Live Probe
    ========================================================================== */
 
 (() => {
@@ -15,7 +16,14 @@
   let gitData = null;
   let activityData = null;
   let roadmapData = null;
+  let moduleMapData = null;
   let activeBranchFilter = 'all';
+  let activeModuleFilter = 'all';
+
+  function fmtLines(n) {
+    const num = Number(n || 0);
+    return `${num.toLocaleString('en-US')}L`;
+  }
 
   function esc(str) {
     return String(str == null ? '' : str)
@@ -404,7 +412,202 @@
     }
   }
 
-  /* ---------- Board 3: Real Fact-Based Studio Operations + Local Bridge Probe ---------- */
+  /* ---------- Board 3: 12-Domain Live Game Element Module Map ---------- */
+  function matchesModuleFilter(domain, filter) {
+    if (filter === 'all') return true;
+    if (filter === 'monolith') return domain.status === 'MONOLITH' || domain.status === 'HYBRID';
+    if (filter === 'split') {
+      return domain.status === 'CLEAN MODULE' || domain.status === 'MODULARIZED' || domain.status === 'HYBRID';
+    }
+    if (filter === 'jungwon') return domain.owner_group === 'jungwon';
+    if (filter === 'parallel') return domain.owner_group !== 'jungwon';
+    return true;
+  }
+
+  function moduleStatusClass(status) {
+    if (status === 'MONOLITH') return 'is-monolith';
+    if (status === 'HYBRID') return 'is-hybrid';
+    if (status === 'MODULARIZED') return 'is-modularized';
+    return 'is-clean';
+  }
+
+  function renderModuleMapBoard(data) {
+    const stamp = document.getElementById('module-map-stamp');
+    const summaryHost = document.getElementById('module-summary-strip');
+    const grid = document.getElementById('module-map-grid');
+    const countNote = document.getElementById('module-visible-count');
+    if (!data) return;
+
+    const domains = Array.isArray(data.domains) ? data.domains : [];
+    const summary = data.summary || {};
+    const threshold = Number(data.split_threshold_lines || 3500);
+
+    if (stamp) {
+      stamp.className = 'source-pill mono is-snapshot';
+      stamp.innerHTML = `<span class="source-dot" aria-hidden="true"></span>DISK LOC SNAPSHOT · ${esc(
+        formatKstShort(data.generated_at)
+      )} KST`;
+    }
+
+    if (summaryHost) {
+      const monolithTotal = Number(summary.monolith_count || 0) + Number(summary.hybrid_count || 0);
+      const cleanTotal = Number(summary.clean_module_count || 0) + Number(summary.modularized_count || 0);
+      summaryHost.innerHTML = `
+        <div class="mod-metric-card">
+          <span class="mod-metric-label mono">TRACKED 12 DOMAINS LOC</span>
+          <span class="mod-metric-val mono">${esc(Number(summary.total_lines || 0).toLocaleString('en-US'))} L</span>
+          <span class="mod-metric-sub">실제 디스크 소스·셰이더·테스트 라인 합계</span>
+        </div>
+        <div class="mod-metric-card is-monolith-card">
+          <span class="mod-metric-label mono">MONOLITH (&gt;${esc(threshold.toLocaleString('en-US'))}L)</span>
+          <span class="mod-metric-val mono is-vermilion">${monolithTotal} / ${domains.length}</span>
+          <span class="mod-metric-sub">분리 우선 대상 (HYBRID ${Number(summary.hybrid_count || 0)} 포함)</span>
+        </div>
+        <div class="mod-metric-card">
+          <span class="mod-metric-label mono">CLEAN / MODULARIZED</span>
+          <span class="mod-metric-val mono is-cobalt">${cleanTotal} / ${domains.length}</span>
+          <span class="mod-metric-sub">scripts/modules/* 추출 파일 ${Number(summary.extracted_file_count || 0)}개</span>
+        </div>
+        <div class="mod-metric-card">
+          <span class="mod-metric-label mono">OWNERSHIP BOUNDARY</span>
+          <span class="mod-metric-val mono">정원 ${Number(summary.jungwon_owned_count || 0)} · 병렬 ${Number(summary.parallel_track_count || 0)}</span>
+          <span class="mod-metric-sub">공동창업자 우선 영역 vs Track A/B/C·감사관</span>
+        </div>`;
+    }
+
+    // Hydrate filter pill live counts
+    const filterButtons = Array.from(document.querySelectorAll('.module-filter-btn'));
+    const labelMap = {
+      all: `전체 ${domains.length}`,
+      monolith: `모놀리스 ${domains.filter((d) => matchesModuleFilter(d, 'monolith')).length}`,
+      split: `모듈 분리 ${domains.filter((d) => matchesModuleFilter(d, 'split')).length}`,
+      jungwon: `정원 소유 ${domains.filter((d) => matchesModuleFilter(d, 'jungwon')).length}`,
+      parallel: `병렬 트랙 ${domains.filter((d) => matchesModuleFilter(d, 'parallel')).length}`,
+    };
+    filterButtons.forEach((btn) => {
+      const key = btn.dataset.moduleFilter || 'all';
+      if (labelMap[key]) btn.textContent = labelMap[key];
+    });
+
+    const filtered = domains.filter((d) => matchesModuleFilter(d, activeModuleFilter));
+    if (countNote) {
+      countNote.textContent = `${filtered.length} / ${domains.length} DOMAINS`;
+    }
+
+    if (grid) {
+      grid.innerHTML = filtered
+        .map((d) => {
+          const stCls = moduleStatusClass(d.status);
+          const ownerCls = `is-${esc(d.owner_group || 'track_a')}`;
+          const lc = d.last_commit || {};
+          const ratioPct = Math.min(100, Math.round((Number(d.max_file_lines || 0) / threshold) * 100));
+          const isOverCap = Number(d.max_file_lines || 0) > threshold;
+
+          const fileRows = (d.files || [])
+            .map((f) => {
+              if (f.kind === 'directory') {
+                return `
+                  <li class="mod-file-row">
+                    <span class="mod-file-path mono">${esc(f.path)} <em class="mod-dir-meta">(${Number(f.file_count || 0)}f · max ${esc(fmtLines(f.max_file_lines))})</em></span>
+                    <span class="mod-file-loc mono${f.over_threshold ? ' is-over' : ''}">${esc(fmtLines(f.lines))}</span>
+                  </li>`;
+              }
+              return `
+                <li class="mod-file-row">
+                  <span class="mod-file-path mono">${esc(f.path)}</span>
+                  <span class="mod-file-loc mono${f.over_threshold ? ' is-over' : ''}">${f.kind === 'missing' ? '-' : esc(fmtLines(f.lines))}</span>
+                </li>`;
+            })
+            .join('');
+
+          let extractedHtml = '';
+          if (Array.isArray(d.extracted_files) && d.extracted_files.length > 0) {
+            extractedHtml = d.extracted_files
+              .map(
+                (ef) => `
+                <li class="mod-file-row is-extracted">
+                  <span class="mod-file-path mono"><span class="mod-split-tag">SPLIT</span> ${esc(ef.path)}</span>
+                  <span class="mod-file-loc mono">${esc(fmtLines(ef.lines))}</span>
+                </li>`
+              )
+              .join('');
+          } else if (d.module_dir) {
+            extractedHtml = `
+              <li class="mod-file-row is-pending-dir">
+                <span class="mod-file-path mono">${esc(d.module_dir)}</span>
+                <span class="mod-file-loc mono">0 files</span>
+              </li>`;
+          }
+
+          const shaHtml =
+            lc.url && lc.sha && lc.sha !== '-'
+              ? `<a class="sha-chip mono" href="${esc(lc.url)}" target="_blank" rel="noopener">${esc(lc.sha)}</a>`
+              : `<span class="sha-chip mono">${esc(lc.sha || '-')}</span>`;
+
+          return `
+            <article class="module-card ${stCls}">
+              <div class="mod-card-top mono">
+                <span class="mod-domain-code">${esc(d.index)} · ${esc(d.id)}</span>
+                <span class="mod-status-badge ${stCls}">${esc(d.status)}</span>
+              </div>
+
+              <div class="mod-head-row">
+                <h3 class="mod-title">${esc(d.name_kr)}</h3>
+                <span class="mod-total-loc mono" title="도메인 전체 라인 수">${esc(fmtLines(d.total_lines))}</span>
+              </div>
+
+              <div class="mod-owner-row">
+                <span class="mod-owner-badge ${ownerCls}">${esc(d.owner)}</span>
+              </div>
+
+              <div class="mod-files-box">
+                <ul class="mod-files-list">
+                  ${fileRows}
+                  ${extractedHtml}
+                </ul>
+                <div class="mod-loc-meter-row mono">
+                  <span>최대 파일 ${esc(fmtLines(d.max_file_lines))} / 기준 ${esc(fmtLines(threshold))}</span>
+                  <span class="${isOverCap ? 'is-over' : ''}">${isOverCap ? `${(Number(d.max_file_lines || 0) / threshold).toFixed(1)}×` : `${ratioPct}%`}</span>
+                </div>
+                <div class="mod-loc-track" aria-hidden="true">
+                  <div class="mod-loc-fill ${isOverCap ? 'is-over' : ''}" style="width:${ratioPct}%"></div>
+                </div>
+              </div>
+
+              <div class="mod-commit-box">
+                <div class="mod-commit-meta mono">
+                  ${shaHtml}
+                  <span>${esc(lc.author || '-')} · ${esc(relTimeKo(lc.date))}</span>
+                </div>
+                <p class="mod-commit-msg" title="${esc(lc.subject || '')}">${esc(lc.subject || '최근 커밋 없음')}</p>
+              </div>
+
+              <div class="mod-qa-row mono">
+                <span class="mod-qa-tag">QA</span>
+                <span class="mod-qa-val">${esc(d.qa)}</span>
+              </div>
+            </article>`;
+        })
+        .join('');
+    }
+  }
+
+  function setupModuleFilters() {
+    const btns = Array.from(document.querySelectorAll('.module-filter-btn'));
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeModuleFilter = btn.dataset.moduleFilter || 'all';
+        btns.forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        if (moduleMapData) renderModuleMapBoard(moduleMapData);
+      });
+    });
+  }
+
+  /* ---------- Board 4: Real Fact-Based Studio Operations + Local Bridge Probe ---------- */
   async function probeLocalBridge() {
     const h = window.location.hostname;
     if (h !== '127.0.0.1' && h !== 'localhost') return null;
@@ -549,17 +752,21 @@
 
   async function initLiveBoards() {
     setupBranchFilters();
-    const [gitSnap, actSnap, roadSnap, bridgeLive] = await Promise.all([
+    setupModuleFilters();
+    const [gitSnap, actSnap, roadSnap, modSnap, bridgeLive] = await Promise.all([
       fetchJsonSafe('./data/git_snapshot.json'),
       fetchJsonSafe('./data/activity_snapshot.json'),
       fetchJsonSafe('./data/roadmap.json'),
+      fetchJsonSafe('./data/module_map.json'),
       probeLocalBridge(),
     ]);
 
     activityData = actSnap;
     roadmapData = roadSnap;
+    moduleMapData = modSnap;
 
     if (roadmapData) renderRoadmapBoard(roadmapData);
+    if (moduleMapData) renderModuleMapBoard(moduleMapData);
     if (activityData) renderOpsBoard(activityData, bridgeLive);
 
     // Render snapshot immediately for instant first paint, then hydrate from live GitHub API

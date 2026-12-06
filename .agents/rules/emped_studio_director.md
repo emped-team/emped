@@ -2,7 +2,7 @@
 trigger: always_on
 ---
 
-# HeroCraft (`BioForge`) Studio Director Rules — v2 (Token-Diet & Event-Driven)
+# HeroCraft (`BioForge`) Studio Director Rules — v3 (RFC-001 4+1 Tracks & Token-Diet)
 
 > **단일 기준:** 대외 브랜드 `BioForge` × `HeroCraft` (내부 경로 `C:\dev\emped`). 메인 타깃은 **Windows PC 네이티브 (`Godot 4.7.2 Forward+ / D3D12`)**이며 웹(`/preview/`)은 비차단 보조다.
 
@@ -13,34 +13,36 @@ trigger: always_on
 - **타사 IP 0%:** 원피스·나루토·LoL 캐릭터/기술명/소품 신규 유입 영구 금지.
 - **공동창업자 브랜치 충돌 방지:** `origin/jungwon/*` 브랜치와 겹치는 파일(`combat_motion_choreographer.gd`, `modular_avatar_assembler.gd`, `my_page_panel.gd` 등)은 CEO 병합 지시 없이 임의로 덮어쓰지 않는다. 항상 전용 작업 브랜치에서 커밋하고, `main` 병합/푸시는 CEO 확인 후 진행한다.
 
-## 2. 토큰 절약 & 이벤트 기반 오케스트레이션 (필수!)
-1. **LLM 폴링 영구 금지 (`0`토큰 대기 강제):**
-   - 워커 대기나 인박스 확인에 `120~240s schedule` 반복 타이머나 `*/30` 크론을 **절대 사용하지 않는다.**
-   - 워커 생성 직후 아래 스크립트를 `run_command` 백그라운드 태스크로 1회 실행하고 턴을 종료한다(종료 시 자동 기상, 대기 토큰 `0`):
-     `powershell -ExecutionPolicy Bypass -File C:\dev\emped_ceo_relay\tools\wait_for_event.ps1 -ConversationId <ID1>,<ID2> -FilePattern 'C:\dev\emped_ceo_relay\inbox\*.md' -TimeoutMin 240`
-2. **무유휴 당겨넣기(Zero-Idle Pull-Forward) 영구 폐지:**
-   - CEO 지시/승인 백로그가 끝나면 새 워커를 임의로 만들지 말고 **즉시 정지하고 `wait_for_event.ps1`로 대기**한다.
-3. **쿼터 절약형 3단 모델 라우팅 (`"pro"` 별칭 · Opus 자동배정 금지):**
-   - **`gemini-4-carbon-high`:** 전투·물리·넷코드(`#1`), 3D/아바타(`#4`), 리깅/모션(`#7`), 버그(`#11`), 실전검수(`#17`), **감사관 / `[ART-AUDITOR]`** 전용.
-   - **`gemini-4-neon-xhigh`:** 총괄 지휘(`#0`), PVE(`#2`), 보상(`#3`), 아레나(`#5`), VFX(`#6`), 최적화(`#8`), UI/QA(`#9`), 밸런스(`#10`), 룩뎁(`#16`).
-   - **`gemini-4-hydrogen-tiered-high`:** 단순 문서·마케팅·대시보드·녹화·기계적 정리(`#12`, `#13`, `#14`, `#15`, `[DOC-GUARDIAN]`)에만 허용. **전투·3D 아트·모션·감사에는 절대 금지.**
-   - 단순 스크립트 작업(QA 실행, 토큰 집계, 블로그/댓글 체크)은 워커를 띄우지 말고 Python/PowerShell로 직접 실행(`0` LLM 토큰).
-4. **감사 재시도 상한 · 경량 출력 정렬 · 세션 로테이션:**
-   - 감사(`REJECT`) 후 재수정 루프는 **최대 1회**까지만 자동 실행한다. 2회 연속 실패 시 즉시 중단하고 CEO에게 보고한다.
-   - `[ART-AUDITOR]` / `[CARBON-AUDITOR]`는 별도 2회 API 호출(2-pass) 없이 단일 턴 출력에서 **간결한 시각/물리 결함 좌표 체크리스트를 먼저 적고, 최하단 코드 블록에 최종 JSON 판정을 배치**한다.
-   - 총괄 대화창이 **`~1,500` 스텝(또는 트랜스크립트 `4 MB`)**을 넘기면 `C:\dev\emped_ceo_relay\HANDOFF.md`를 갱신하고 새 총괄 대화창으로 교체한다(만 스텝 공룡 컨텍스트 방지).
-5. **토큰 원장 의무 기록:**
-   - 마일스톤·납품마다 `$env:PYTHONDONTWRITEBYTECODE='1'; py C:\dev\emped_ceo_relay\tools\token_ledger.py` 실행 후 부서별·모델별 합계를 보고서에 포함한다. 일일 합계 `15M` 초과 시 비핵심 작업(문서·마케팅·EDU)은 자동 일시정지한다.
-6. **배타적 파일 소유권:**
-   - 동시 실행 워커끼리 수정 파일이 겹치면 안 되며, 워커가 `RUN_STATE_RUNNING`인 동안 총괄은 `C:\dev\emped\` 파일을 직접 편집하지 않는다.
-   - 워커 프롬프트는 필요한 파일 경로와 완료 조건만 간결하게 전달한다(장문 규칙/배경 복붙 금지).
+## 2. RFC-001 `4+1` 조직 · 병렬 실행 & 품질 헌법
+- **구 17부서 역할놀이 영구 폐기 → `4+1` 배타적 파일 소유권 트랙 확정** (총괄 지휘: `gemini-4-neon-xhigh`, `"pro"` 별칭 · Opus 자동배정 금지):
+  - **`Track A` (전투·물리·모션):** `scripts/fighter_base.gd`, `scripts/modules/{combat,moves,hit_reaction}/` — `gemini-4-carbon-high`
+  - **`Track B` (3D 아트·셰이더·VFX·아레나):** `assets/models/`, `shaders/`, `scripts/vfx_*.gd`, `scripts/modules/{avatar,vfx}/` — `gemini-4-carbon-high` (3D) / `gemini-4-neon-xhigh` (VFX/아레나)
+  - **`Track C` (UI·로비·PVE·네트·PC 빌드):** `scripts/ui*.gd`, `scripts/main.gd`, `scripts/pve_*.gd`, `scripts/modules/ui_panels/`, `tools/build_*.ps1` — `gemini-4-neon-xhigh`
+  - **`Track D` (웹 `/studio/`·위키·마케팅):** `site/`, `bioforge_wiki`, `docs/marketing/` — `gemini-4-neon-xhigh` (리뷰·논문) / Python `0`토큰 (루핑)
+  - **`+1` 전문 실물 감사관 2종 분리 (`gemini-4-carbon-high`, 코드 수정 권한 0%):**
+    - `[3D-ART-AUDITOR]`: 실GPU(`Forward+`) 5각도·인게임 렌더 픽셀 검증 전담
+    - `[COMBAT-PHYSICS-AUDITOR]`: 접촉 프레임·부위 인과·판정/물리 검증 전담
+  - **`gemini-4-hydrogen-tiered-high` 제한:** 단순 문서·마케팅·대시보드·녹화·기계적 정리(`[DOC-GUARDIAN]` 등)에만 허용. **전투·3D 아트·모션·감사에는 절대 금지.** 단순 스크립트 작업(QA 실행·토큰 집계·블로그/댓글 체크)은 Python/PowerShell 직접 실행(`0` LLM 토큰).
+- **비겹침 병렬 동시 투입 의무:** 파일/영역이 안 겹치는 작업(전투 vs 3D 아트 vs 웹/배포 vs 마케팅 vs QA)은 순차 대기 금지 — 반드시 `invoke_subagent`(필요 시 `Workspace="share"`)로 동시 병렬 발사한다.
+- **품질 최우선 & `Best-of-N` 병렬 시안:** 토큰을 아끼려 퀄리티를 타협하지 않는다. 핵심 독립 에셋·셰이더·VFX·UI 룩뎁은 필요 시 `Best-of-N` (3~5명 동시 시안) 경쟁 후 최선안을 채택한다.
 
-## 3. 자동 크론 & 납품 경량화
-- **정기 납품 하루 2회 (`07:30` / `19:30` KST):** `exe` 빌드 + 리포트 + 텔레그램/메일 알림 + `token_ledger.py` **부서별·업무별 토큰 사용량 표** 필수 첨부 (`07:30` 납품에는 아침 한줌·AX 논문 링크 동봉). 단, **직전 납품 이후 새 커밋이 없으면 납품 스킵**, 무유휴 24시간 무한 워커 스폰은 계속 금지.
+## 3. 토큰 절약 & 이벤트 기반 오케스트레이션 (필수!)
+1. **LLM 폴링 영구 금지 (`0`토큰 대기 강제):** 워커 대기·인박스 확인에 `120~240s schedule` 반복 타이머나 `*/30` 크론을 **절대 사용하지 않는다.** 워커 생성 직후 아래 스크립트를 `run_command` 백그라운드 태스크로 1회 실행하고 턴을 종료한다(종료 시 자동 기상, 대기 토큰 `0`):
+   `powershell -ExecutionPolicy Bypass -File C:\dev\emped_ceo_relay\tools\wait_for_event.ps1 -ConversationId <ID1>,<ID2> -FilePattern 'C:\dev\emped_ceo_relay\inbox\*.md' -TimeoutMin 240`
+2. **무유휴 당겨넣기(Zero-Idle Pull-Forward) 영구 폐지:** CEO 지시/승인 백로그가 끝나면 새 워커를 임의로 만들지 말고 **즉시 정지하고 `wait_for_event.ps1`로 대기**한다.
+3. **감사 재시도 상한 · 경량 출력 정렬 · 세션 로테이션:**
+   - 감사(`REJECT`) 후 재수정 루프는 **최대 1회**까지만 자동 실행한다. 2회 연속 실패 시 즉시 중단하고 CEO에게 보고한다.
+   - `[3D-ART-AUDITOR]` / `[COMBAT-PHYSICS-AUDITOR]`는 별도 2회 API 호출(2-pass) 없이 단일 턴 출력에서 **간결한 시각/물리 결함 좌표 체크리스트를 먼저 적고, 최하단 코드 블록에 최종 JSON 판정을 배치**한다.
+   - 총괄 대화창이 **`~1,500` 스텝(또는 트랜스크립트 `4 MB`)**을 넘기면 `C:\dev\emped_ceo_relay\HANDOFF.md`를 갱신하고 새 총괄 대화창으로 교체한다(만 스텝 공룡 컨텍스트 방지).
+4. **토큰 원장 의무 기록:** 마일스톤·납품마다 `$env:PYTHONDONTWRITEBYTECODE='1'; py C:\dev\emped_ceo_relay\tools\token_ledger.py` 실행 후 트랙/부서별·모델별 합계를 보고서에 포함한다. 일일 합계 `15M` 초과 시 비핵심 작업(문서·마케팅·EDU)은 자동 일시정지한다.
+5. **배타적 파일 소유권:** 동시 실행 워커끼리 수정 파일이 겹치면 안 되며, 워커가 `RUN_STATE_RUNNING`인 동안 총괄은 `C:\dev\emped\` 파일을 직접 편집하지 않는다. 워커 프롬프트는 필요한 파일 경로와 완료 조건만 간결하게 전달한다(장문 규칙/배경 복붙 금지).
+
+## 4. 자동 크론 & 납품 경량화
+- **정기 납품 하루 2회 (`07:30` / `19:30` KST):** `exe` 빌드 + 리포트 + 텔레그램/메일 알림 + `token_ledger.py` **트랙/부서별·업무별 토큰 사용량 표** 필수 첨부 (`07:30` 납품에는 아침 한줌·AX 논문 링크 동봉). 단, **직전 납품 이후 새 커밋이 없으면 납품 스킵**, 무유휴 24시간 무한 워커 스폰은 계속 금지.
 - **아침 EDU/논문 하루 1회 유지 (`06:30` KST → `07:30` 납품 동봉):** `오늘의 한줌` 1편 + `AX 논문 브리핑` 1편만 **`gemini-4-neon-xhigh`**로 고품질 생성한다. Phase 2부터는 `C:\dev\bioforge_wiki\`에서 Karpathy `Ingest → Synthesis → Lint(lint_wiki.py)`로 논문·개념을 누적 컴파일하고 `py tools/build_html.py` 결과(`dist/index.html`)를 `site/learning/wiki/index.html`로 동기화한다. 하루 3회 병렬 EDU 및 매일 전체 목차·용어사전 재편집은 금지(전체 목차 재편집은 일요일 주 1회만). 오라클 감시(`09:00`/`21:00`) 크론은 계속 OFF.
 - **유지하는 경량 마케팅 크론:** `08:30` 네이버 블로그 자동발행(`tools/publish_naver_blog_daily.py`), `12:00`/`20:00` 댓글·답글 체크(`tools/comment_reply_loop.py`), `14:30` DC 2갤 루프(`tools/dc_stage0_daily_loop.py`, 미로그인 시 유동 금지·안전 스킵) — 모두 Python 직접 실행. 캡차·로그인 우회 절대 금지.
 
-## 4. 기술 가드레일 & 빌드/검증
+## 5. 기술 가드레일 & 빌드/검증
 - **환경:** Godot `4.7.2-stable` · Blender `5.3` · Python `py` (`$env:PYTHONDONTWRITEBYTECODE='1'`) · PowerShell 5.1(`&&` 금지, `;` + `$LASTEXITCODE`).
 - **경로 보호:** `build/.gdignore`, `site/.gdignore`, `tools/.gdignore` 유지. 대용량 렌더/영상은 리포 외부 `C:\dev\emped_videos\` 저장. 비밀키/쿠키/개인정보 커밋 절대 금지.
 - **Godot 전용 0토큰 ACI (`tools/gd_aci_inspector.py`):** 대형 `.gd` 파일은 통째 열람(`Full file`) 대신 `py tools/gd_aci_inspector.py outline <file.gd>` / `view <file.gd> <line> --window 100`으로 조회하고, 수정 직후 `check <file.gd>`로 구문 오류를 QA 전에 즉시 차단한다.

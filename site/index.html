@@ -56,10 +56,11 @@
           <a href="#overview" data-section="overview" class="is-current"><span class="nav-idx mono">01</span>HeroCraft</a>
           <a href="#git-live" data-section="git-live"><span class="nav-idx mono">02</span>Git·릴리즈</a>
           <a href="#roadmap" data-section="roadmap"><span class="nav-idx mono">03</span>로드맵</a>
-          <a href="#office" data-section="office"><span class="nav-idx mono">04</span>실측 오피스</a>
-          <a href="#deliveries" data-section="deliveries"><span class="nav-idx mono">05</span>납품</a>
-          <a href="#learning" data-section="learning"><span class="nav-idx mono">06</span>교육</a>
-          <a href="./blog/" class="nav-blog-link"><span class="nav-idx mono">07</span>블로그</a>
+          <a href="#module-map" data-section="module-map"><span class="nav-idx mono">04</span>모듈맵</a>
+          <a href="#office" data-section="office"><span class="nav-idx mono">05</span>오피스</a>
+          <a href="#deliveries" data-section="deliveries"><span class="nav-idx mono">06</span>납품</a>
+          <a href="#learning" data-section="learning"><span class="nav-idx mono">07</span>교육</a>
+          <a href="./blog/" class="nav-blog-link"><span class="nav-idx mono">08</span>블로그</a>
         </nav>
 
         <div class="header-actions">
@@ -94,12 +95,13 @@
           <a href="#overview">01 · HeroCraft 게임 소개</a>
           <a href="#git-live">02 · 실시간 GitHub 브랜치 &amp; 릴리즈</a>
           <a href="#roadmap">03 · 마스터 로드맵 &amp; 개발 과정</a>
-          <a href="#office">04 · 실제 작업 기반 스튜디오 오피스 (4+1)</a>
+          <a href="#module-map">04 · 12대 게임 요소 모듈 맵 (실측 코드)</a>
+          <a href="#office">05 · 실제 작업 기반 스튜디오 오피스 (4+1)</a>
           <a href="#ceo-command-console">공동창업자 아이디어 제출함</a>
-          <a href="#deliveries">05 · 납품 캘린더 (07:30 · 19:30)</a>
-          <a href="#learning">06 · 교육 자료실 · Ch.0 리뷰 논문</a>
+          <a href="#deliveries">06 · 납품 캘린더 (07:30 · 19:30)</a>
+          <a href="#learning">07 · 교육 자료실 · Ch.0 리뷰 논문</a>
           <a href="#gallery">60fps 플레이 영상 &amp; 갤러리</a>
-          <a href="./blog/">07 · 개발 블로그 (BioForge Devlog) ↗</a>
+          <a href="./blog/">08 · 개발 블로그 (BioForge Devlog) ↗</a>
           <a class="btn btn-vermilion play-cta mobile-play-btn" href="https://github.com/emped-team/emped/releases/latest" target="_blank" rel="noopener">
             HeroCraft Windows PC 다운로드 (.exe) ↓
           </a>
@@ -335,6 +337,49 @@
         </div>
       </section>
 
+      <!-- BOARD 03. 12-Domain Live Game Element Module Map -->
+      <section class="module-map-section" id="module-map" aria-labelledby="module-map-heading">
+        <div class="section-band-bar mono">
+          <div class="container band-bar-inner">
+            <span class="band-chip band-chip-vermilion">LIVE BOARD 03</span>
+            <span>12-DOMAIN GAME ARCHITECTURE // REAL DISK LOC · SPLIT STATUS · OWNER · QA</span>
+            <span class="band-end">THRESHOLD: 3,500L · ./data/module_map.json</span>
+          </div>
+        </div>
+        <div class="container">
+          <div class="live-board-head">
+            <div>
+              <p class="eyebrow mono">04 / 12-DOMAIN GAME ELEMENT MODULE MAP</p>
+              <h2 class="section-title" id="module-map-heading">12대 게임 요소 모듈 맵 · 코드 분리 현황</h2>
+              <p class="live-board-sub">
+                실제 디스크 파일과 <code>git log</code>를 스캔해 12개 게임 도메인의 라인 수, <code>3,500L</code> 기준 모놀리스·모듈 분리 상태(<code>scripts/modules/*</code>), 오너 경계, 최신 커밋과 QA 스위트를 팩트 그대로 집계합니다.
+              </p>
+            </div>
+            <div class="live-controls-cluster">
+              <span class="source-pill mono is-snapshot" id="module-map-stamp">
+                <span class="source-dot" aria-hidden="true"></span>DISK LOC SNAPSHOT
+              </span>
+              <a class="live-refresh-btn mono" href="./data/module_map.json" target="_blank" rel="noopener">JSON 원본 ↗</a>
+            </div>
+          </div>
+
+          <div class="module-summary-strip" id="module-summary-strip" aria-label="12대 모듈 요약 지표"></div>
+
+          <div class="module-toolbar">
+            <div class="module-filter-group" id="module-filter-group" role="group" aria-label="모듈 도메인 필터">
+              <button type="button" class="module-filter-btn is-active" data-module-filter="all" aria-pressed="true">전체 12</button>
+              <button type="button" class="module-filter-btn" data-module-filter="monolith" aria-pressed="false">모놀리스</button>
+              <button type="button" class="module-filter-btn" data-module-filter="split" aria-pressed="false">모듈 분리</button>
+              <button type="button" class="module-filter-btn" data-module-filter="jungwon" aria-pressed="false">정원 소유</button>
+              <button type="button" class="module-filter-btn" data-module-filter="parallel" aria-pressed="false">병렬 트랙</button>
+            </div>
+            <span class="module-count-note mono" id="module-visible-count">12 / 12 DOMAINS</span>
+          </div>
+
+          <div class="module-map-grid" id="module-map-grid" aria-live="polite" aria-label="12대 게임 도메인 모듈 카드"></div>
+        </div>
+      </section>
+
       <!-- 01B. 2x Daily Delivery Calendar Section -->
       <section class="delivery-section" id="deliveries" aria-labelledby="delivery-cal-heading">
         <div class="section-band-bar mono">
@@ -470,11 +515,11 @@
         </div>
       </section>
 
-      <!-- BOARD 03. Real Fact-Based Studio Operations Board (Obsidian Plate) -->
+      <!-- BOARD 04. Real Fact-Based Studio Operations Board (Obsidian Plate) -->
       <section class="office-section" id="office">
         <div class="section-band-bar section-band-dark mono">
           <div class="container band-bar-inner">
-            <span class="band-chip band-chip-vermilion">LIVE BOARD 03</span>
+            <span class="band-chip band-chip-vermilion">LIVE BOARD 04</span>
             <span>FACT-BASED STUDIO COMMAND // 4+1 TRACKS · TOKEN LEDGER · HANDOFF</span>
             <span class="band-end">NO FAKE DESKS · RFC-001</span>
           </div>
@@ -482,7 +527,7 @@
         <div class="container">
           <div class="office-header">
             <div class="office-title-block">
-              <p class="eyebrow mono eyebrow-light">04 / REAL OPERATIONS BOARD (REPLACES DECORATIVE 18 DESKS)</p>
+              <p class="eyebrow mono eyebrow-light">05 / REAL OPERATIONS BOARD (REPLACES DECORATIVE 18 DESKS)</p>
               <h2 class="section-title section-title-light">
                 실제 작업 기반 BioForge 스튜디오 지휘판 (4+1 트랙 · 실측 토큰)
               </h2>
@@ -1117,7 +1162,9 @@
               <li><a href="./learning/wiki/">Karpathy LLM Wiki ↗</a></li>
               <li><a href="#git-live">실시간 GitHub 브랜치 &amp; 릴리즈 보드 ↑</a></li>
               <li><a href="#roadmap">HeroCraft 마스터 로드맵 &amp; 과정 로그 ↑</a></li>
+              <li><a href="#module-map">12대 게임 요소 모듈 맵 &amp; 분리 현황 ↑</a></li>
               <li><a href="#office">실제 작업 기반 4+1 스튜디오 지휘판 ↑</a></li>
+              <li><a href="./data/module_map.json" target="_blank" rel="noopener">module_map.json 데이터 원본 ↗</a></li>
               <li><a href="./data/git_snapshot.json" target="_blank" rel="noopener">git_snapshot.json 데이터 원본 ↗</a></li>
             </ul>
           </div>

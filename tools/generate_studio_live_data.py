@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Zero-token live studio fact snapshot generator for BioForge /studio/.
 
-Generates three static fallback JSON files under `site/data/` purely from real
-local git state, `HANDOFF.md`, and `token_ledger/*.md` (plus optional read-only
-GitHub Releases metadata):
+Generates four static fallback JSON files under `site/data/` purely from real
+local git state, `HANDOFF.md`, `token_ledger/*.md`, and real disk LOC scans
+(plus optional read-only GitHub Releases metadata and full Karpathy Wiki sync):
   1. `site/data/git_snapshot.json`      — Active branches, main delta, recent commits, releases
   2. `site/data/activity_snapshot.json` — 4+1 practical tracks + co-founder + token ledger + HANDOFF log
   3. `site/data/roadmap.json`           — 4 macro HeroCraft milestones & real iteration/decision log
+  4. `site/data/module_map.json`        — 12-domain game element live LOC, split status, owner & QA map
+  5. `site/learning/wiki/`              — Full Karpathy LLM Wiki `dist/` auto-sync + brand sanitization
 
 Privacy & Brand Hygiene:
   - Never emits emails, local Windows absolute paths, tokens, or secrets.
@@ -17,7 +19,9 @@ from __future__ import annotations
 import argparse
 import datetime
 import json
+import os
 import re
+import shutil
 import subprocess
 import sys
 import urllib.request
@@ -26,10 +30,171 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SITE_DATA_DIR = REPO_ROOT / "site" / "data"
+SITE_WIKI_DIR = REPO_ROOT / "site" / "learning" / "wiki"
 RELAY_ROOT = Path(r"C:\dev\emped_ceo_relay")
 HANDOFF_PATH = RELAY_ROOT / "HANDOFF.md"
 LEDGER_DIR = RELAY_ROOT / "token_ledger"
+WIKI_ROOT = Path(r"C:\dev\bioforge_wiki")
+WIKI_LINT_SCRIPT = WIKI_ROOT / "tools" / "lint_wiki.py"
+WIKI_BUILD_SCRIPT = WIKI_ROOT / "tools" / "build_html.py"
+WIKI_DIST_DIR = WIKI_ROOT / "dist"
 KST = datetime.timezone(datetime.timedelta(hours=9))
+MONOLITH_LINE_THRESHOLD = 3500
+CODE_DIR_EXTS = {".gd", ".gdshader", ".py", ".ps1", ".mjs", ".js", ".ts", ".sh"}
+STANDALONE_EMPED_RE = re.compile(r"(?i)(?<![A-Za-z0-9_/-])EMPED(?![A-Za-z0-9_/-])")
+
+MODULE_DOMAIN_SPECS: list[dict[str, Any]] = [
+    {
+        "id": "combat_core",
+        "index": "01",
+        "name_kr": "전투코어",
+        "paths": ["scripts/fighter_base.gd", "scripts/player.gd", "scripts/modules/combat/"],
+        "owner": "Track A (전투/물리 Carbon)",
+        "owner_group": "track_a",
+        "qa": "verify_combat · verify_wave10_combat_depth",
+    },
+    {
+        "id": "moves_combos",
+        "index": "02",
+        "name_kr": "기술/콤보",
+        "paths": [
+            "scripts/body_morph_data.gd",
+            "scripts/jungwon_combo_profile.gd",
+            "scripts/skill_registry.gd",
+            "scripts/modules/moves/",
+        ],
+        "owner": "공동창업자 정원 (v4 우선) + Track A",
+        "owner_group": "jungwon",
+        "qa": "verify_signature_combo_trials · verify_3body_real_input_qa",
+    },
+    {
+        "id": "hit_physics",
+        "index": "03",
+        "name_kr": "피격물리",
+        "paths": [
+            "scripts/projectile.gd",
+            "scripts/vfx_readability/hit_state_vfx_controller.gd",
+            "scripts/modules/hit_reaction/",
+        ],
+        "owner": "Track A (전투/물리 Carbon)",
+        "owner_group": "track_a",
+        "qa": "verify_hit_reaction_matrix · verify_balance_metrics",
+    },
+    {
+        "id": "vfx",
+        "index": "04",
+        "name_kr": "VFX",
+        "paths": [
+            "scripts/vfx_helper.gd",
+            "scripts/vfx_blade_trail.gd",
+            "scripts/vfx_quality_flags.gd",
+            "scripts/modules/vfx/",
+        ],
+        "owner": "공동창업자 정원 (셀 리본) + Track B",
+        "owner_group": "jungwon",
+        "qa": "verify_projectiles · verify_combat",
+    },
+    {
+        "id": "shaders",
+        "index": "05",
+        "name_kr": "셰이더",
+        "paths": [
+            "shaders/toon_character.gdshader",
+            "shaders/toon_outline.gdshader",
+            "shaders/vfx_slash.gdshader",
+        ],
+        "owner": "공동창업자 정원 (거리보정 셀 v4)",
+        "owner_group": "jungwon",
+        "qa": "verify_look_dev · Forward+ 실렌더",
+    },
+    {
+        "id": "avatar_rig",
+        "index": "06",
+        "name_kr": "3D아바타/리그",
+        "paths": [
+            "scripts/rig/modular_avatar_assembler.gd",
+            "scripts/rig/combat_motion_choreographer.gd",
+            "scripts/sd_character_rig.gd",
+            "scripts/modules/avatar/",
+        ],
+        "owner": "공동창업자 정원 (헤드5·가발8·모션) + Track B",
+        "owner_group": "jungwon",
+        "qa": "verify_modular_avatar · verify_rig_and_basics",
+    },
+    {
+        "id": "ui_panels",
+        "index": "07",
+        "name_kr": "UI패널",
+        "paths": [
+            "scripts/ui.gd",
+            "scripts/ui/my_page_panel.gd",
+            "scripts/ui/mypage_loadout_store.gd",
+            "scripts/modules/ui_panels/",
+        ],
+        "owner": "공동창업자 정원 (마이페이지 5탭) + Track C",
+        "owner_group": "jungwon",
+        "qa": "test_ui_layout · verify_tutorial_and_ux",
+    },
+    {
+        "id": "arena",
+        "index": "08",
+        "name_kr": "아레나",
+        "paths": [
+            "scripts/arena_builder.gd",
+            "shaders/arena_stone_floor.gdshader",
+            "shaders/arena_banner_wind.gdshader",
+        ],
+        "owner": "Track B (아레나/환경)",
+        "owner_group": "track_b",
+        "qa": "verify_closed_arena · verify_performance",
+    },
+    {
+        "id": "netcode",
+        "index": "09",
+        "name_kr": "넷코드",
+        "paths": ["scripts/main.gd", "relay_server/server.mjs"],
+        "owner": "Track C (네트워크/룸)",
+        "owner_group": "track_c",
+        "qa": "verify_multiplayer · verify_netcode_latency · verify_room_live_rules (117/0)",
+    },
+    {
+        "id": "pve_ai",
+        "index": "10",
+        "name_kr": "PVE/AI",
+        "paths": [
+            "scripts/pve_manager.gd",
+            "scripts/enemy_ai.gd",
+            "scripts/challenge/challenge_boss_patterns.gd",
+            "scripts/challenge/challenge_campaign_data.gd",
+        ],
+        "owner": "Track C (PVE/보스)",
+        "owner_group": "track_c",
+        "qa": "verify_pve · verify_challenge_mode (18/18)",
+    },
+    {
+        "id": "sound",
+        "index": "11",
+        "name_kr": "사운드",
+        "paths": ["scripts/bgm_manager.gd", "scripts/sfx_helper.gd"],
+        "owner": "Track C (오디오)",
+        "owner_group": "track_c",
+        "qa": "verify_emote_and_bgm",
+    },
+    {
+        "id": "qa_harness",
+        "index": "12",
+        "name_kr": "QA/하네스",
+        "paths": [
+            "tools/run_qa_parallel.ps1",
+            "tools/gd_aci_inspector.py",
+            "tools/doc_guardian.py",
+            "tests/",
+        ],
+        "owner": "+1 전문 감사관 2종 (3D 아트 + 전투/물리)",
+        "owner_group": "auditor",
+        "qa": "run_qa_parallel · doc_guardian · gd_aci_inspector",
+    },
+]
 
 TRACKED_BRANCH_SPECS = [
     ("origin/main", "main", "배포 기준 (Stable Main)"),
@@ -555,6 +720,211 @@ def build_roadmap_snapshot(now_iso: str) -> dict[str, Any]:
     }
 
 
+def _count_file_lines(path: Path) -> int:
+    try:
+        return len(path.read_text(encoding="utf-8", errors="replace").splitlines())
+    except OSError:
+        return 0
+
+
+def build_module_map_snapshot(now_iso: str) -> dict[str, Any]:
+    domains: list[dict[str, Any]] = []
+    for spec in MODULE_DOMAIN_SPECS:
+        files_out: list[dict[str, Any]] = []
+        extracted_files: list[dict[str, Any]] = []
+        module_dir: str | None = None
+        total_lines = 0
+        max_file_lines = 0
+
+        for rel_path in spec["paths"]:
+            norm_rel = rel_path.replace("\\", "/")
+            abs_path = REPO_ROOT / norm_rel
+            if norm_rel.endswith("/"):
+                if norm_rel.startswith("scripts/modules/"):
+                    module_dir = norm_rel
+                    if abs_path.is_dir():
+                        for gd_file in sorted(abs_path.rglob("*.gd")):
+                            if not gd_file.is_file():
+                                continue
+                            lines = _count_file_lines(gd_file)
+                            rel_gd = gd_file.relative_to(REPO_ROOT).as_posix()
+                            extracted_files.append(
+                                {
+                                    "path": rel_gd,
+                                    "lines": lines,
+                                    "over_threshold": lines > MONOLITH_LINE_THRESHOLD,
+                                }
+                            )
+                            total_lines += lines
+                            max_file_lines = max(max_file_lines, lines)
+                else:
+                    dir_lines = 0
+                    dir_files = 0
+                    dir_max = 0
+                    largest_name = ""
+                    if abs_path.is_dir():
+                        for child in sorted(abs_path.rglob("*")):
+                            if not child.is_file():
+                                continue
+                            if "__pycache__" in child.parts or child.suffix.lower() not in CODE_DIR_EXTS:
+                                continue
+                            lines = _count_file_lines(child)
+                            dir_files += 1
+                            dir_lines += lines
+                            if lines > dir_max:
+                                dir_max = lines
+                                largest_name = child.name
+                    total_lines += dir_lines
+                    max_file_lines = max(max_file_lines, dir_max)
+                    files_out.append(
+                        {
+                            "path": norm_rel,
+                            "kind": "directory",
+                            "file_count": dir_files,
+                            "lines": dir_lines,
+                            "max_file_lines": dir_max,
+                            "largest_file": largest_name,
+                            "over_threshold": dir_max > MONOLITH_LINE_THRESHOLD,
+                        }
+                    )
+            else:
+                if abs_path.is_file():
+                    lines = _count_file_lines(abs_path)
+                    total_lines += lines
+                    max_file_lines = max(max_file_lines, lines)
+                    files_out.append(
+                        {
+                            "path": norm_rel,
+                            "kind": "file",
+                            "lines": lines,
+                            "over_threshold": lines > MONOLITH_LINE_THRESHOLD,
+                        }
+                    )
+                else:
+                    files_out.append(
+                        {
+                            "path": norm_rel,
+                            "kind": "missing",
+                            "lines": 0,
+                            "over_threshold": False,
+                        }
+                    )
+
+        extracted_count = len(extracted_files)
+        if max_file_lines > MONOLITH_LINE_THRESHOLD:
+            split_status = "HYBRID" if extracted_count >= 1 else "MONOLITH"
+        else:
+            split_status = "MODULARIZED" if extracted_count >= 1 else "CLEAN MODULE"
+
+        last_commit = _last_commit_for_paths(spec["paths"])
+        sha = last_commit.get("sha", "-")
+        last_commit["url"] = f"https://github.com/emped-team/emped/commit/{sha}" if sha and sha != "-" else ""
+
+        domains.append(
+            {
+                "id": spec["id"],
+                "index": spec["index"],
+                "name_kr": spec["name_kr"],
+                "owner": _sanitize_public_text(spec["owner"]),
+                "owner_group": spec["owner_group"],
+                "qa": _sanitize_public_text(spec["qa"]),
+                "status": split_status,
+                "total_lines": total_lines,
+                "max_file_lines": max_file_lines,
+                "extracted_count": extracted_count,
+                "module_dir": module_dir,
+                "files": files_out,
+                "extracted_files": extracted_files,
+                "last_commit": last_commit,
+            }
+        )
+
+    summary = {
+        "domain_count": len(domains),
+        "total_lines": sum(d["total_lines"] for d in domains),
+        "monolith_count": sum(1 for d in domains if d["status"] == "MONOLITH"),
+        "hybrid_count": sum(1 for d in domains if d["status"] == "HYBRID"),
+        "modularized_count": sum(1 for d in domains if d["status"] == "MODULARIZED"),
+        "clean_module_count": sum(1 for d in domains if d["status"] == "CLEAN MODULE"),
+        "extracted_file_count": sum(d["extracted_count"] for d in domains),
+        "jungwon_owned_count": sum(1 for d in domains if d["owner_group"] == "jungwon"),
+        "parallel_track_count": sum(1 for d in domains if d["owner_group"] != "jungwon"),
+        "split_threshold_lines": MONOLITH_LINE_THRESHOLD,
+    }
+    return {
+        "schema_version": 1,
+        "generated_at": now_iso,
+        "repo": "emped-team/emped",
+        "split_threshold_lines": MONOLITH_LINE_THRESHOLD,
+        "summary": summary,
+        "domains": domains,
+    }
+
+
+def sync_karpathy_wiki() -> dict[str, Any]:
+    """Lint, build, copy full C:\\dev\\bioforge_wiki\\dist\\* into site/learning/wiki/, and sanitize index.html."""
+    if not WIKI_BUILD_SCRIPT.exists():
+        return {"synced": False, "figures": 0, "reason": "wiki_build_script_missing"}
+
+    env = os.environ.copy()
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+
+    if WIKI_LINT_SCRIPT.exists():
+        lint_res = subprocess.run(
+            [sys.executable, str(WIKI_LINT_SCRIPT)],
+            cwd=str(WIKI_ROOT),
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+        if lint_res.returncode != 0:
+            raise RuntimeError(
+                f"Karpathy Wiki lint failed (exit={lint_res.returncode}): "
+                f"{(lint_res.stdout + lint_res.stderr).strip()}"
+            )
+
+    build_res = subprocess.run(
+        [sys.executable, str(WIKI_BUILD_SCRIPT)],
+        cwd=str(WIKI_ROOT),
+        env=env,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    if build_res.returncode != 0:
+        raise RuntimeError(
+            f"Karpathy Wiki build failed (exit={build_res.returncode}): "
+            f"{(build_res.stdout + build_res.stderr).strip()}"
+        )
+
+    if not WIKI_DIST_DIR.exists():
+        raise RuntimeError(f"Karpathy Wiki dist directory missing after build: {WIKI_DIST_DIR}")
+
+    if SITE_WIKI_DIR.exists():
+        shutil.rmtree(SITE_WIKI_DIR)
+    SITE_WIKI_DIR.mkdir(parents=True, exist_ok=True)
+
+    for item in WIKI_DIST_DIR.iterdir():
+        dst = SITE_WIKI_DIR / item.name
+        if item.is_dir():
+            shutil.copytree(item, dst)
+        else:
+            shutil.copy2(item, dst)
+
+    wiki_index = SITE_WIKI_DIR / "index.html"
+    if wiki_index.exists():
+        raw_html = wiki_index.read_text(encoding="utf-8", errors="replace")
+        sanitized_html = STANDALONE_EMPED_RE.sub("HeroCraft", raw_html)
+        wiki_index.write_text(sanitized_html, encoding="utf-8")
+
+    fig_dir = SITE_WIKI_DIR / "assets" / "figures"
+    fig_count = len(list(fig_dir.glob("*.png"))) if fig_dir.is_dir() else 0
+    return {"synced": True, "figures": fig_count}
+
+
 def sync_legacy_studio_status(now_kst_str: str, git_snap: dict[str, Any]) -> None:
     p = SITE_DATA_DIR / "studio_status.json"
     if not p.exists():
@@ -574,20 +944,38 @@ def sync_legacy_studio_status(now_kst_str: str, git_snap: dict[str, Any]) -> Non
 
 
 def run_self_test() -> int:
-    for fname in ("git_snapshot.json", "activity_snapshot.json", "roadmap.json"):
+    expected_files = ("git_snapshot.json", "activity_snapshot.json", "roadmap.json", "module_map.json")
+    for fname in expected_files:
         fp = SITE_DATA_DIR / fname
         if not fp.exists():
             print(f"SELF_TEST_FAIL missing={fp}")
             return 1
         raw = fp.read_text(encoding="utf-8")
-        json.loads(raw)
+        parsed = json.loads(raw)
         if re.search(r"[A-Za-z]:\\", raw):
             print(f"SELF_TEST_FAIL local_path_leak={fname}")
             return 1
         if re.search(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", raw):
             print(f"SELF_TEST_FAIL email_leak={fname}")
             return 1
-    print("STUDIO_LIVE_DATA_SELF_TEST_PASS files=3 pii=0")
+        if STANDALONE_EMPED_RE.search(raw):
+            print(f"SELF_TEST_FAIL retired_brand_leak={fname}")
+            return 1
+        if fname == "module_map.json":
+            domains = parsed.get("domains") or []
+            if len(domains) != 12:
+                print(f"SELF_TEST_FAIL module_map_domain_count={len(domains)}")
+                return 1
+    wiki_index = SITE_WIKI_DIR / "index.html"
+    if WIKI_BUILD_SCRIPT.exists():
+        if not wiki_index.exists():
+            print("SELF_TEST_FAIL wiki_index_missing")
+            return 1
+        wiki_raw = wiki_index.read_text(encoding="utf-8", errors="replace")
+        if STANDALONE_EMPED_RE.search(wiki_raw):
+            print("SELF_TEST_FAIL wiki_retired_brand_leak")
+            return 1
+    print(f"STUDIO_LIVE_DATA_SELF_TEST_PASS files={len(expected_files)} domains=12 pii=0")
     return 0
 
 
@@ -605,6 +993,7 @@ def main() -> int:
     git_snap = build_git_snapshot(now_iso)
     act_snap = build_activity_snapshot(now_iso, git_snap)
     road_snap = build_roadmap_snapshot(now_iso)
+    mod_snap = build_module_map_snapshot(now_iso)
 
     (SITE_DATA_DIR / "git_snapshot.json").write_text(
         json.dumps(git_snap, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
@@ -615,12 +1004,18 @@ def main() -> int:
     (SITE_DATA_DIR / "roadmap.json").write_text(
         json.dumps(road_snap, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
+    (SITE_DATA_DIR / "module_map.json").write_text(
+        json.dumps(mod_snap, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     sync_legacy_studio_status(now_kst_str, git_snap)
+    wiki_info = sync_karpathy_wiki()
 
     print(
         f"GENERATED_OK branches={len(git_snap['branches'])} commits={len(git_snap['recent_commits'])} "
         f"releases={len(git_snap['releases'])} tracks={len(act_snap['tracks'])} "
-        f"milestones={len(road_snap['milestones'])}"
+        f"milestones={len(road_snap['milestones'])} modules={len(mod_snap['domains'])} "
+        f"monoliths={mod_snap['summary']['monolith_count']} wiki_synced={wiki_info['synced']} "
+        f"wiki_figures={wiki_info['figures']}"
     )
     if args.self_test:
         return run_self_test()

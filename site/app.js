@@ -3284,7 +3284,7 @@
   function setupScrollSpy() {
     const progressBar = document.getElementById('scroll-progress-bar');
     const navLinks = Array.from(document.querySelectorAll('.site-nav a[data-section]'));
-    const targets = ['overview', 'git-live', 'roadmap', 'office', 'deliveries', 'learning', 'gallery', 'changelog', 'controls']
+    const targets = ['overview', 'git-live', 'roadmap', 'module-map', 'deliveries', 'learning', 'office', 'gallery', 'changelog', 'controls']
       .map((id) => ({ id, el: document.getElementById(id) }))
       .filter((t) => t.el);
 

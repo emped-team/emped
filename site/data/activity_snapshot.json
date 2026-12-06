@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-06T10:57:33+09:00",
+  "generated_at": "2026-12-06T11:19:52+09:00",
   "architecture_model": "4+1 Practical Tracks + Independent Critic + Co-Founder Parallel Axis (RFC-001)",
   "qa_summary": {
     "parallel_passed": 29,
@@ -15,41 +15,41 @@
     "departments": [
       {
         "name": "총괄디렉터",
-        "total": "3.12M",
-        "share": "60.1%",
-        "calls": 124,
-        "primary_model": "gemini-4-neon-xhigh 2.97M, gemini-4-carbon-high 134.1K"
+        "total": "3.60M",
+        "share": "56.4%",
+        "calls": 136,
+        "primary_model": "gemini-4-neon-xhigh 3.45M, gemini-4-carbon-high 134.1K"
       },
       {
         "name": "CEO 비서",
-        "total": "1.67M",
-        "share": "32.2%",
-        "calls": 57,
-        "primary_model": "gemini-4-neon-xhigh 1.66M, unknown 9.2K"
+        "total": "1.75M",
+        "share": "27.4%",
+        "calls": 71,
+        "primary_model": "gemini-4-neon-xhigh 1.74M, unknown 9.2K"
       },
       {
         "name": "QA·안정성 (#11)",
-        "total": "397.3K",
-        "share": "7.7%",
-        "calls": 29,
-        "primary_model": "gemini-4-neon-xhigh 274.8K, gemini-4-carbon-high 122.5K"
+        "total": "1.03M",
+        "share": "16.1%",
+        "calls": 53,
+        "primary_model": "gemini-4-neon-xhigh 706.0K, gemini-4-carbon-high 323.0K"
       }
     ],
     "models": [
       {
         "model": "gemini-4-neon-xhigh",
-        "total": "4.91M",
-        "share": "94.5%"
+        "total": "5.89M",
+        "share": "92.4%"
       },
       {
         "model": "gemini-4-carbon-high",
-        "total": "256.6K",
-        "share": "4.9%"
+        "total": "457.1K",
+        "share": "7.2%"
       },
       {
         "model": "unknown",
         "total": "27.9K",
-        "share": "0.5%"
+        "share": "0.4%"
       }
     ]
   },
@@ -180,10 +180,10 @@
       "branch": "antigravity/2026-12-06-resume",
       "status": "active",
       "last_commit": {
-        "sha": "2cda8a5",
-        "date": "2026-12-06T10:18:37+09:00",
+        "sha": "c87f9e5",
+        "date": "2026-12-06T10:57:36+09:00",
         "author": "임정혁",
-        "subject": "feat(edu,studio): add Ch.0 visual review textbook, 3-track + LLM Wiki hub, and live GitHub/Roadmap/4+1 studio command board"
+        "subject": "feat(harness,rfc002,rfc003): purge conflicting rules, add 0-token gd_aci_inspector, install & patch 7 Godot 4 skills"
       },
       "token_today": "2.09M (총괄) + 1.09M (비서)",
       "token_baseline_1204": "12.52M (구 3분 폴링)",
@@ -273,10 +273,10 @@
       "branch": "antigravity/2026-12-06-resume",
       "status": "active",
       "last_commit": {
-        "sha": "2cda8a5",
-        "date": "2026-12-06T10:18:37+09:00",
+        "sha": "c87f9e5",
+        "date": "2026-12-06T10:57:36+09:00",
         "author": "임정혁",
-        "subject": "feat(edu,studio): add Ch.0 visual review textbook, 3-track + LLM Wiki hub, and live GitHub/Roadmap/4+1 studio command board"
+        "subject": "feat(harness,rfc002,rfc003): purge conflicting rules, add 0-token gd_aci_inspector, install & patch 7 Godot 4 skills"
       },
       "token_today": "0942 P1 집필·개편 진행",
       "token_baseline_1204": "3.89M (구 3× EDU)",
