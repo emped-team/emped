@@ -786,9 +786,14 @@ func _refresh_summary_only() -> void:
 	var wmeta := LOADOUT_STORE.get_wig_meta(String(_draft_loadout["wig_id"]))
 	var tmeta := LOADOUT_STORE.get_hair_tint_meta(String(_draft_loadout["hair_tint"]))
 	var wep_meta := LOADOUT_STORE.get_weapon_meta(String(_draft_loadout["weapon_id"]))
-	var s_zx := LOADOUT_STORE.get_skill_meta("skill_zx", String(_draft_loadout["skill_zx"]))
-	var s_zc := LOADOUT_STORE.get_skill_meta("skill_zc", String(_draft_loadout["skill_zc"]))
-	var s_zxc := LOADOUT_STORE.get_skill_meta("skill_zxc", String(_draft_loadout["skill_zxc"]))
+	var cur_bid := String(_draft_loadout["body_id"])
+	var cur_wid := String(_draft_loadout["weapon_id"])
+	var zx_id := String(_draft_loadout["skill_zx"])
+	var zc_id := String(_draft_loadout["skill_zc"])
+	var zxc_id := String(_draft_loadout["skill_zxc"])
+	var s_zx := LOADOUT_STORE.get_body_base_skill_display(cur_bid, "skill_zx", cur_wid) if zx_id.ends_with("_base") else LOADOUT_STORE.get_skill_meta("skill_zx", zx_id)
+	var s_zc := LOADOUT_STORE.get_body_base_skill_display(cur_bid, "skill_zc", cur_wid) if zc_id.ends_with("_base") else LOADOUT_STORE.get_skill_meta("skill_zc", zc_id)
+	var s_zxc := LOADOUT_STORE.get_body_base_skill_display(cur_bid, "skill_zxc", cur_wid) if zxc_id.ends_with("_base") else LOADOUT_STORE.get_skill_meta("skill_zxc", zxc_id)
 
 	var accent: Color = bmeta.get("accent", UIShonenTheme.COL_GOLD) as Color
 	if _header_badge_lbl != null:
@@ -1412,8 +1417,13 @@ func _build_skills_tab_items() -> void:
 		grid.add_theme_constant_override("v_separation", 6)
 		_left_content_vbox.add_child(grid)
 
-		for sk in grp["catalog"]:
-			var sid := String(sk["id"])
+		for sk_raw in grp["catalog"]:
+			var sid := String(sk_raw["id"])
+			var sk: Dictionary = LOADOUT_STORE.get_body_base_skill_display(
+				String(_draft_loadout["body_id"]),
+				skey,
+				String(_draft_loadout["weapon_id"])
+			) if sid.ends_with("_base") else sk_raw
 			var active := (sid == cur_sid)
 			var mp_cost := int(sk.get("mp_cost", 0))
 			var accent: Color = sk["accent"] as Color

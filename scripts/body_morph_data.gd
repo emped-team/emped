@@ -750,7 +750,7 @@ static func _build_agile() -> Dictionary:
 			"j_x": _make_move("jw_agile_air_upper", "[날렵·VXC] 공중 연장 어퍼컷! (→2차 [V])", 5.6, 0.068, 0.190, 0.180, 0.24, 8.2, 1.00, 2.65, col_s, {
 				"slot": "j_x", "mp_cost": 18.0, "special_mode": "jw_agile_air_upper",
 				"opens_chase": true, "causes_bounce": false, "extra_air_bound": false, "causes_knockdown": false, "otg_capable": false,
-				"motion_style": "sky_upper_launch", "emit_socket": "right_hand", "step_in_impulse": 3.8, "impact_progress": 0.32,
+				"motion_style": "agile_air_uppercut", "emit_socket": "right_hand", "step_in_impulse": 3.8, "impact_progress": 0.32,
 				"hit_zone": "launcher", "ground_reaction": "launch", "air_reaction": "launch",
 				"vfx_element": "lightning_haki", "hitstop_bonus": 0.020,
 			}),

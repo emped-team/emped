@@ -1400,6 +1400,8 @@ func _apply_mypage_loadout_to_player(loadout: Dictionary, reset_resources: bool 
 		_player.sd_rig.apply_modular_v2_loadout(MY_PAGE_STORE.to_assembler_config(clean))
 	_player.equip_body_morph(morph_id, reset_resources)
 	_player.equip_body_weapon(wep_id, reset_resources)
+	if _player.has_method("set_mypage_skill_loadout"):
+		_player.set_mypage_skill_loadout(clean)
 	if has_v2:
 		EYE_PROJECTOR.apply_to_rig(
 			_player.sd_rig,

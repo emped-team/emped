@@ -106,7 +106,7 @@ static func apply_jungwon_overrides(base_cfg: Dictionary, body_id: String, weapo
 				{
 					"slot": "j_x", "mp_cost": 18.0, "special_mode": "jw_agile_air_upper",
 					"opens_chase": true, "causes_bounce": false, "causes_knockdown": false,
-					"motion_style": "sky_upper_launch",
+					"motion_style": "agile_air_uppercut",
 					"emit_socket": _wep_socket(w_id, "right_hand"),
 					"step_in_impulse": 3.8, "impact_progress": 0.32,
 					"hit_zone": "launcher", "ground_reaction": "launch", "air_reaction": "launch",

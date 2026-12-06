@@ -143,7 +143,11 @@ static func prepare_ultimate_presentation(f, title: String, accent_col: Color) -
 	f._active_move["is_ultimate"] = true
 	f._ultimate_chase_target = null
 	f._ultimate_surge_active = false
-	var near_ult = f._find_nearest_enemy(5.2)
+	var near_ult = null
+	if is_instance_valid(f._aim_locked_target) and not f._aim_locked_target.is_dead_or_respawning and f.global_position.distance_to(f._aim_locked_target.global_position) <= 5.2:
+		near_ult = f._aim_locked_target
+	if near_ult == null:
+		near_ult = f._find_enemy_in_direction(f.facing_dir, 5.2, null, true)
 	if is_instance_valid(near_ult) and not near_ult.is_dead_or_respawning:
 		f._ultimate_chase_target = near_ult
 		var to_u: Vector3 = near_ult.global_position - f.global_position

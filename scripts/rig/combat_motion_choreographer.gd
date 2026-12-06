@@ -97,6 +97,7 @@ const MOTION_STYLES: PackedStringArray = [
 	"heavy_upper_rush",
 	"agile_double_kick",
 	"agile_air_front_kick",
+	"agile_air_uppercut",
 	"bal_spin_kick",
 	"bal_push_kick",
 	"bal_roundhouse_ext",
@@ -215,10 +216,10 @@ const _CLIPS_MIXAMO_KNEE_JABS_UPPERCUT: PackedStringArray = ["mixamo/Knee_Jabs_T
 const _CLIPS_MIXAMO_SHOULDER_THROW: PackedStringArray = ["mixamo_overhaul/heavy_slam", "mixamo_overhaul/mutant_punch", "ual2/OverhandThrow", "Idle"]
 const _CLIPS_MIXAMO_HEAVY_SLAM: PackedStringArray = ["mixamo_overhaul/heavy_slam", "mixamo_overhaul/mutant_punch", "mixamo/Hook_Punch", "Idle"]
 const _CLIPS_MIXAMO_MUTANT_PUNCH: PackedStringArray = ["mixamo_overhaul/mutant_punch", "mixamo/Hook_Punch", "Idle"]
-const _CLIPS_MIXAMO_MARTELO_KICK: PackedStringArray = ["mixamo_capoeira/martelo_2", "mixamo/Roundhouse_Kick", "Idle"]
-const _CLIPS_MIXAMO_CHAPA_KICK: PackedStringArray = ["mixamo_capoeira/chapa_2", "mixamo/Mma_Kick", "Idle"]
+const _CLIPS_MIXAMO_MARTELO_KICK: PackedStringArray = ["ext/accad_roundhouse_right", "mixamo/Roundhouse_Kick", "Idle"]
+const _CLIPS_MIXAMO_CHAPA_KICK: PackedStringArray = ["cmu/tkd_jump_spin_kick", "ext/accad_double_kick", "mixamo/Mma_Kick", "Idle"]
 const _CLIPS_MIXAMO_BENCAO_KICK: PackedStringArray = ["mixamo_capoeira/bencao", "mixamo/Mma_Kick", "Idle"]
-const _CLIPS_MIXAMO_ARMADA_KICK: PackedStringArray = ["mixamo_capoeira/armada", "mixamo/Chapa_Giratoria_2", "Idle"]
+const _CLIPS_MIXAMO_ARMADA_KICK: PackedStringArray = ["ext/accad_double_kick", "cmu/tkd_jump_spin_kick", "mixamo/Mma_Kick", "Idle"]
 const _CLIPS_MIXAMO_MEIA_LUA: PackedStringArray = ["mixamo_capoeira/meia_lua_de_compasso", "mixamo/Chapa_Giratoria_2", "Idle"]
 const _CLIPS_MOCAP_TKD_JUMP_SPIN_KICK: PackedStringArray = ["cmu/tkd_jump_spin_kick", "mixamo/Hurricane_Kick", "Idle"]
 const _CLIPS_MOCAP_TKD_SPIN_COMBO: PackedStringArray = ["cmu/tkd_spin_kick_combo", "mixamo/Kicking", "Idle"]
@@ -226,7 +227,7 @@ const _CLIPS_MOCAP_ACCAD_AXE_KICK: PackedStringArray = ["ext/accad_axe_kick", "m
 const _CLIPS_MOCAP_ACCAD_BODY_HOOK: PackedStringArray = ["ext/accad_body_hook_left", "mixamo/Body_Jab_Cross", "Idle"]
 const _CLIPS_MOCAP_M2M_GROUND_POUND: PackedStringArray = ["ext/m2m_two_hand_overhead_slam", "mixamo_overhaul/heavy_slam", "Idle"]
 const _CLIPS_MOCAP_M2M_JUMP_SLAM: PackedStringArray = ["ext/m2m_jump_attack_slam", "mixamo_overhaul/heavy_slam", "Idle"]
-const _CLIPS_MIXAMO_SAND_KICK: PackedStringArray = ["mixamo_capoeira/rasteira_1", "mixamo/Side_Kick", "Idle"]
+const _CLIPS_MIXAMO_SAND_KICK: PackedStringArray = ["ext/m2m_kick_front", "mixamo/Side_Kick", "Idle"]
 const _CLIPS_MIXAMO_DUCK_EVADE: PackedStringArray = ["ext/accad_duck_evade_left", "mixamo/Hook_Punch", "Idle"]
 const _CLIPS_MIXAMO_HAND_CLAP: PackedStringArray = ["mixamo/Fighting_Idle", "Idle"]
 const _CLIPS_HEAVY_TWO_HAND_OVERHEAD: PackedStringArray = ["ext/m2m_two_hand_overhead_slam", "mixamo_overhaul/heavy_slam", "Idle"]
@@ -238,6 +239,7 @@ const _CLIPS_HEAVY_HOOK_DASH: PackedStringArray = ["ext/accad_hook_right", "mixa
 const _CLIPS_HEAVY_UPPER_RUSH: PackedStringArray = ["ext/accad_uppercut_right", "mixamo/Uppercut", "Idle"]
 const _CLIPS_AGILE_DOUBLE_KICK: PackedStringArray = ["ext/accad_double_kick", "cmu/tkd_spin_kick_combo", "Idle"]
 const _CLIPS_AGILE_AIR_FRONT_KICK: PackedStringArray = ["ext/m2m_kick_front", "mixamo/Flying_Kick", "Idle"]
+const _CLIPS_AGILE_AIR_UPPERCUT: PackedStringArray = ["mixamo/Knee_Jabs_To_Uppercut", "mixamo/Uppercut", "Idle"]
 const _CLIPS_BAL_SPIN_KICK: PackedStringArray = ["ext/m2m_kick_spin", "mixamo_capoeira/meia_lua_de_compasso", "Idle"]
 const _CLIPS_BAL_PUSH_KICK: PackedStringArray = ["ext/accad_push_kick_right", "ext/m2m_kick_roundhouse", "Idle"]
 const _CLIPS_BAL_ROUNDHOUSE_EXT: PackedStringArray = ["ext/accad_roundhouse_right", "mixamo/Roundhouse_Kick", "Idle"]
@@ -1153,7 +1155,7 @@ static func infer_motion_style(
 
 	match attack_id:
 		"jw_agile_air_upper":
-			return "sky_upper_launch"
+			return "agile_air_uppercut"
 		"jw_bal_blowback":
 			return "sword_slash_right" if is_sword else "mixamo_mma_kick"
 		"jw_bal_dash_xc_hook":
@@ -1352,6 +1354,8 @@ static func _pick_mixamo_style_clips(low_style: String) -> PackedStringArray:
 			return _CLIPS_AGILE_DOUBLE_KICK
 		"agile_air_front_kick":
 			return _CLIPS_AGILE_AIR_FRONT_KICK
+		"agile_air_uppercut":
+			return _CLIPS_AGILE_AIR_UPPERCUT
 		"bal_spin_kick":
 			return _CLIPS_BAL_SPIN_KICK
 		"bal_push_kick":
@@ -1892,6 +1896,40 @@ func _apply_bal_duck_hook_overlay(attack_phase: String, phase_progress: float) -
 	_apply_rest_target(BoneSlot.SHIN_L, Vector3(0.95 * dip, 0.0, 0.0), 0.52 * dip)
 	_apply_rest_target(BoneSlot.THIGH_R, Vector3(-0.42 * dip, 0.0, -0.08), 0.52 * dip)
 	_apply_rest_target(BoneSlot.SHIN_R, Vector3(0.88 * dip, 0.0, 0.0), 0.52 * dip)
+
+func _apply_agile_air_uppercut_overlay(attack_phase: String, phase_progress: float) -> void:
+	# Agile V+XC: real-mocap Knee_Jabs_To_Uppercut uppercut + compact athletic midair knee tuck (forward-facing, zero stiff plank legs).
+	if _skeleton == null:
+		return
+	var pp: float = clampf(phase_progress, 0.0, 1.0)
+	if attack_phase == "windup":
+		var e: float = pp * pp * (3.0 - 2.0 * pp)
+		out_body_pos = Vector3(0.0, lerpf(-0.02, 0.04, e), lerpf(0.0, 0.08, e))
+		out_body_rot = Vector3(lerpf(0.06, 0.10, e), lerpf(-0.18, -0.28, e), 0.0)
+		_apply_rest_target(BoneSlot.THIGH_R, Vector3(-1.05, 0.06, -0.14), 0.78 * e)
+		_apply_rest_target(BoneSlot.SHIN_R, Vector3(1.68, 0.0, 0.0), 0.78 * e)
+		_apply_rest_target(BoneSlot.THIGH_L, Vector3(-0.72, 0.0, 0.14), 0.72 * e)
+		_apply_rest_target(BoneSlot.SHIN_L, Vector3(1.24, 0.0, 0.0), 0.72 * e)
+	elif attack_phase == "active":
+		var rise: float = 1.0 - pow(1.0 - pp, 2.0)
+		out_body_pos = Vector3(0.0, lerpf(0.04, 0.22, rise), lerpf(0.08, 0.24, rise))
+		out_body_rot = Vector3(lerpf(0.08, -0.14, rise), lerpf(-0.16, 0.26, rise), lerpf(-0.04, 0.08, rise))
+		out_body_scale = Vector3(0.95, 1.08, 0.96)
+		_apply_rest_target(BoneSlot.THIGH_R, Vector3(lerpf(-1.05, -1.42, rise), 0.08, -0.16), 0.88)
+		_apply_rest_target(BoneSlot.SHIN_R, Vector3(lerpf(1.68, 1.88, rise), 0.0, 0.0), 0.88)
+		_apply_rest_target(BoneSlot.THIGH_L, Vector3(lerpf(-0.42, 0.34, rise), -0.06, 0.14), 0.84)
+		_apply_rest_target(BoneSlot.SHIN_L, Vector3(lerpf(0.84, 0.48, rise), 0.0, 0.0), 0.84)
+	else:
+		var rec_e: float = _recovery_snap_u(pp, 0.14)
+		var hold_w: float = 1.0 - rec_e
+		out_body_pos = Vector3(0.0, 0.12 * hold_w, 0.14 * hold_w)
+		out_body_rot = Vector3(-0.08 * hold_w, 0.14 * hold_w, 0.0)
+		if hold_w > 0.02:
+			_apply_rest_target(BoneSlot.THIGH_R, Vector3(-1.18, 0.04, -0.14), 0.72 * hold_w)
+			_apply_rest_target(BoneSlot.SHIN_R, Vector3(1.56, 0.0, 0.0), 0.72 * hold_w)
+			_apply_rest_target(BoneSlot.THIGH_L, Vector3(-0.35, 0.0, 0.12), 0.65 * hold_w)
+			_apply_rest_target(BoneSlot.SHIN_L, Vector3(0.76, 0.0, 0.0), 0.65 * hold_w)
+
 
 func _apply_dash_brake_grounding(phase_progress: float) -> void:
 	# Eliminates airborne float / ice-skating residue during grounded DC/DX Recovery:
@@ -2801,6 +2839,8 @@ func evaluate(
 				_apply_heavy_breach_charge_overlay(attack_phase, phase_progress)
 			elif low_eval_style == "heavy_quake_burst":
 				_apply_heavy_quake_burst_overlay(attack_phase, phase_progress)
+			elif low_eval_style == "agile_air_uppercut":
+				_apply_agile_air_uppercut_overlay(attack_phase, phase_progress)
 			if is_on_floor and is_dash_atk_id and attack_phase == "recovery":
 				_apply_dash_brake_grounding(phase_progress)
 		if need_inert:

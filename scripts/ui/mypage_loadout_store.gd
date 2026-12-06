@@ -10,7 +10,7 @@ const SAVE_PATH := "user://emped_mypage_loadout.json"
 ## Headless runs (QA suites) save here instead: the exe and headless tests share one user:// folder,
 ## so tests must never read or overwrite the player's real My Page save (like main.gd's headless profile).
 const SAVE_PATH_HEADLESS := "user://emped_mypage_loadout_headless_tmp.json"
-const SCHEMA_VERSION := 2
+const SCHEMA_VERSION := 3
 const LOOK_KEYS := ["head_id", "eye_style", "eye_spacing", "eye_offset_y", "eye_scale", "wig_id", "hair_tint", "skin_tint"]
 
 const BODY_CATALOG: Array[Dictionary] = [
@@ -420,9 +420,9 @@ static func get_default_loadout() -> Dictionary:
 		"hair_tint": "natural",
 		"skin_tint": "natural",
 		"weapon_id": "bare_fist",
-		"skill_zx": "zx_rising_drive",
-		"skill_zc": "zc_shock_pulse",
-		"skill_zxc": "zxc_quake_homerun",
+		"skill_zx": "zx_base",
+		"skill_zc": "zc_base",
+		"skill_zxc": "zxc_base",
 	}
 
 
@@ -484,6 +484,28 @@ static func get_skill_meta(slot_key: String, skill_id: String) -> Dictionary:
 	return {}
 
 
+static func get_body_base_skill_display(body_id: String, slot_key: String, weapon_id: String = "bare_fist") -> Dictionary:
+	var fallback := get_skill_meta(slot_key, "zx_base" if slot_key == "skill_zx" else ("zc_base" if slot_key == "skill_zc" else "zxc_base"))
+	var bmeta := get_body_meta(body_id)
+	var morph_id := String(bmeta.get("body_morph_id", BodyMorphData.BODY_BALANCED))
+	var cfg := BodyMorphData.get_body_weapon_config(morph_id, weapon_id)
+	var specials: Dictionary = cfg.get("specials", {}) as Dictionary
+	var sp_key := "a_b" if slot_key == "skill_zx" else ("a_s" if slot_key == "skill_zc" else "a_x")
+	var mv: Dictionary = specials.get(sp_key, {}) as Dictionary
+	if mv.is_empty():
+		return fallback
+	var body_short := String(bmeta.get("short", "체형"))
+	return {
+		"id": String(fallback.get("id", "")),
+		"slot": slot_key,
+		"label": String(mv.get("label", fallback.get("label", "체형 고유 스킬"))),
+		"mp_cost": int(round(float(mv.get("mp_cost", 0.0)))),
+		"role": "%s 고유 체술" % body_short,
+		"desc": String(fallback.get("desc", "체형 고유 기본 스킬이 발동합니다.")),
+		"accent": bmeta.get("accent", fallback.get("accent", Color(0.66, 0.70, 0.78))),
+	}
+
+
 static func _has_id(catalog: Array[Dictionary], entry_id: String) -> bool:
 	for item in catalog:
 		if String(item.get("id", "")) == entry_id:
@@ -536,17 +558,22 @@ static func sanitize_loadout(raw: Dictionary) -> Dictionary:
 	if _has_id(WEAPON_CATALOG, weapon_id):
 		out["weapon_id"] = weapon_id
 
-	var skill_zx := String(raw.get("skill_zx", out["skill_zx"])).strip_edges()
-	if _has_id(SKILL_ZX_CATALOG, skill_zx):
-		out["skill_zx"] = skill_zx
+	# Migrate pre-v3 saves whose legacy non-base defaults overrode per-body signature skills/ultimates
+	var raw_ver: int = int(raw.get("version", SCHEMA_VERSION)) if raw.has("version") else SCHEMA_VERSION
+	var migrate_legacy_skills: bool = raw_ver < 3
 
-	var skill_zc := String(raw.get("skill_zc", out["skill_zc"])).strip_edges()
-	if _has_id(SKILL_ZC_CATALOG, skill_zc):
-		out["skill_zc"] = skill_zc
+	if not migrate_legacy_skills:
+		var skill_zx := String(raw.get("skill_zx", out["skill_zx"])).strip_edges()
+		if _has_id(SKILL_ZX_CATALOG, skill_zx):
+			out["skill_zx"] = skill_zx
 
-	var skill_zxc := String(raw.get("skill_zxc", out["skill_zxc"])).strip_edges()
-	if _has_id(SKILL_ZXC_CATALOG, skill_zxc):
-		out["skill_zxc"] = skill_zxc
+		var skill_zc := String(raw.get("skill_zc", out["skill_zc"])).strip_edges()
+		if _has_id(SKILL_ZC_CATALOG, skill_zc):
+			out["skill_zc"] = skill_zc
+
+		var skill_zxc := String(raw.get("skill_zxc", out["skill_zxc"])).strip_edges()
+		if _has_id(SKILL_ZXC_CATALOG, skill_zxc):
+			out["skill_zxc"] = skill_zxc
 
 	var looks_out := {}
 	var raw_looks: Variant = raw.get("looks", {})
