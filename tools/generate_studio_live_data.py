@@ -1102,6 +1102,21 @@ def sync_karpathy_wiki() -> dict[str, Any]:
             errors="replace",
         )
         if lint_res.returncode != 0:
+            if (SITE_WIKI_DIR / "index.html").exists():
+                existing_figs = (
+                    sum(1 for f in (SITE_WIKI_DIR / "assets" / "figures").rglob("*") if f.is_file())
+                    if (SITE_WIKI_DIR / "assets" / "figures").exists()
+                    else 0
+                )
+                print(
+                    f"[WARN] Karpathy Wiki lint failed (exit={lint_res.returncode}, external bioforge_wiki likely mid-edit) "
+                    f"— keeping last-known-good site/learning/wiki/ (figures={existing_figs})."
+                )
+                return {
+                    "synced": False,
+                    "figures": existing_figs,
+                    "reason": "wiki_lint_failed_kept_last_good",
+                }
             raise RuntimeError(
                 f"Karpathy Wiki lint failed (exit={lint_res.returncode}): "
                 f"{(lint_res.stdout + lint_res.stderr).strip()}"

@@ -1,18 +1,18 @@
 {
   "studio_name": "BioForge",
   "sprint": "Sprint 48 · 12-Module Dynamic Swarm",
-  "version": "v1.2-preview-20261206",
+  "version": "v1.2.1-preview-20261206",
   "qa_status": "30/30 QA · 117/0 룸룰",
   "perf_ms": "6.9ms (60fps)",
   "live_play_url": "./preview/",
-  "windows_download_url": "https://github.com/emped-team/emped/releases/download/v1.2-preview-20261206/HeroCraft-win64.zip",
+  "windows_download_url": "https://github.com/emped-team/emped/releases/download/v1.2.1-preview-20261206/HeroCraft-win64.zip",
   "fallback_play_url": "https://emped-team.github.io/emped/",
   "repo_url": "https://github.com/emped-team/emped",
   "mirror_urls": [
     {
       "label": "Windows PC (.exe Release)",
       "url": "https://github.com/emped-team/emped/releases/latest",
-      "note": "Primary Windows PC Native Forward+ (v1.2-preview-20261206)"
+      "note": "Primary Windows PC Native Forward+ (v1.2.1-preview-20261206)"
     },
     {
       "label": "Official Hub (BioForge)",
@@ -25,7 +25,7 @@
       "note": "Source Code & Release Archive"
     }
   ],
-  "updated_at": "2026-12-06 13:18 KST",
+  "updated_at": "2026-12-06 13:41 KST",
   "command_logs": [
     {
       "id": "S46-1230-PC-NATIVE",

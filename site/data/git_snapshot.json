@@ -1,21 +1,21 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-06T13:18:49+09:00",
+  "generated_at": "2026-12-06T13:41:43+09:00",
   "repo": "emped-team/emped",
   "repo_url": "https://github.com/emped-team/emped",
-  "current_local_branch": "antigravity/2026-12-06-p0-vulkan-vram-opt",
-  "head_sha": "e0f5de5",
+  "current_local_branch": "main",
+  "head_sha": "33ef341",
   "branches": [
     {
       "name": "main",
       "ref": "origin/main",
       "role": "배포 기준 (Stable Main)",
       "owner_group": "main",
-      "sha": "e0f5de5",
-      "full_sha": "e0f5de5f511c59cd1aaab1ac155f1010aa4eb188",
-      "date": "2026-12-06T12:32:59+09:00",
+      "sha": "33ef341",
+      "full_sha": "33ef341ec721cb1fcf4f1fb9c375f849be4c8021",
+      "date": "2026-12-06T13:37:10+09:00",
       "author": "임정혁",
-      "subject": "chore(deploy): exclude internal wiki _audit_renders bloat and add transient push retry",
+      "subject": "Merge branch 'antigravity/2026-12-06-p0-vulkan-vram-opt' into main",
       "ahead_of_main": 0,
       "behind_main": 0,
       "url": "https://github.com/emped-team/emped/tree/main"
@@ -31,7 +31,7 @@
       "author": "임정혁",
       "subject": "merge(v4): integrate origin/jungwon/cartoon-cel-specials-motion-v4 (13cc38a) with resume (aim 75, IP clean, QA 30/30)",
       "ahead_of_main": 0,
-      "behind_main": 6,
+      "behind_main": 8,
       "url": "https://github.com/emped-team/emped/tree/antigravity/2026-12-06-resume"
     },
     {
@@ -45,7 +45,7 @@
       "author": "임정혁",
       "subject": "Merge branch 'refs/heads/worktree-wf_c20192a1-08c-4' into claude/2026-12-04-takeover",
       "ahead_of_main": 0,
-      "behind_main": 24,
+      "behind_main": 26,
       "url": "https://github.com/emped-team/emped/tree/claude/2026-12-04-takeover"
     },
     {
@@ -59,7 +59,7 @@
       "author": "JVNGW0N",
       "subject": "feat(test): [TEST] 완전 백지 초기화 일체형 스트리노바 8캐릭터·멀티뷰 헤어 6종·의상 탭 테스트·매트 셰이더 + 날렵이/콤보/ZXC통합/8대 피격 개편",
       "ahead_of_main": 1,
-      "behind_main": 61,
+      "behind_main": 63,
       "url": "https://github.com/emped-team/emped/tree/jungwon/test-unified-strinova-rebuild"
     },
     {
@@ -73,7 +73,7 @@
       "author": "JVNGW0N",
       "subject": "feat(v7): 스트리노바/원신/ZZZ 여성 헤드 5종·가발 8종 재생성, 거리보정 아웃라인, 모션·콤보·필살기·본 추적 VFX 전면 개편",
       "ahead_of_main": 0,
-      "behind_main": 61,
+      "behind_main": 63,
       "url": "https://github.com/emped-team/emped/tree/jungwon/cartoon-cel-specials-motion-v4"
     },
     {
@@ -87,11 +87,25 @@
       "author": "JVNGW0N",
       "subject": "feat(tripo): 고폴리곤(14.7K~19.4K) 카툰 가발 10종 추가 (Tripo3D H3.5 8K, 안면 캐비티 정리·UV 심 웰딩 완료, 50/100 페어 캘리브레이션 동기화)",
       "ahead_of_main": 2,
-      "behind_main": 96,
+      "behind_main": 98,
       "url": "https://github.com/emped-team/emped/tree/jungwon/female-cartoon-v3"
     }
   ],
   "recent_commits": [
+    {
+      "sha": "33ef341",
+      "date": "2026-12-06T13:37:10+09:00",
+      "author": "임정혁",
+      "subject": "Merge branch 'antigravity/2026-12-06-p0-vulkan-vram-opt' into main",
+      "url": "https://github.com/emped-team/emped/commit/33ef341"
+    },
+    {
+      "sha": "1de2b9a",
+      "date": "2026-12-06T13:37:08+09:00",
+      "author": "임정혁",
+      "subject": "perf(release): Vulkan default, 79-tex BC7 VRAM opt (-58.5%), heavy-body prewarm (-88%), module hardening & emped-play purge",
+      "url": "https://github.com/emped-team/emped/commit/1de2b9a"
+    },
     {
       "sha": "e0f5de5",
       "date": "2026-12-06T12:32:59+09:00",
@@ -161,32 +175,28 @@
       "author": "임정혁",
       "subject": "feat(edu,studio): add Ch.0 visual review textbook, 3-track + LLM Wiki hub, and live GitHub/Roadmap/4+1 studio command board",
       "url": "https://github.com/emped-team/emped/commit/2cda8a5"
-    },
-    {
-      "sha": "3e025d3",
-      "date": "2026-12-06T09:55:55+09:00",
-      "author": "임정혁",
-      "subject": "fix(qa): wrap Where-Object in @() in run_qa_parallel.ps1 for PowerShell 5.1 single-failure count",
-      "url": "https://github.com/emped-team/emped/commit/3e025d3"
-    },
-    {
-      "sha": "169e2c5",
-      "date": "2026-12-06T09:46:26+09:00",
-      "author": "임정혁",
-      "subject": "refactor(ip,cleanup): remove CustomFighterLab, purge op_whitebeard/IP boss residue, register PATCH_INTEGRATION_GUIDE",
-      "url": "https://github.com/emped-team/emped/commit/169e2c5"
     }
   ],
   "releases": [
+    {
+      "tag_name": "v1.2.1-preview-20261206",
+      "name": "HeroCraft v1.2.1 PC Native (Vulkan + BC7 VRAM Opt + Compat Launcher)",
+      "published_at": "2026-12-06T04:41:00Z",
+      "html_url": "https://github.com/emped-team/emped/releases/tag/v1.2.1-preview-20261206",
+      "asset_name": "HeroCraft-win64.zip",
+      "asset_size_mb": 207.2,
+      "download_url": "https://github.com/emped-team/emped/releases/download/v1.2.1-preview-20261206/HeroCraft-win64.zip",
+      "is_latest": true
+    },
     {
       "tag_name": "v1.2-preview-20261206",
       "name": "HeroCraft v1.2 Preview (2026-12-06 — Jungwon v4 + Modular Core)",
       "published_at": "2026-12-06T03:25:59Z",
       "html_url": "https://github.com/emped-team/emped/releases/tag/v1.2-preview-20261206",
       "asset_name": "HeroCraft-win64.zip",
-      "asset_size_mb": 358.0,
+      "asset_size_mb": 207.2,
       "download_url": "https://github.com/emped-team/emped/releases/download/v1.2-preview-20261206/HeroCraft-win64.zip",
-      "is_latest": true
+      "is_latest": false
     },
     {
       "tag_name": "v1.1-preview-20261206",
@@ -210,11 +220,11 @@
     },
     {
       "tag_name": "preview-win64",
-      "name": "HeroCraft Windows PC Native (2026-12-06 12:23 +09:00ST · b518c29)",
+      "name": "HeroCraft Windows PC Native (2026-12-06 13:37 +09:00ST · 33ef341)",
       "published_at": "2026-12-04T03:24:39Z",
       "html_url": "https://github.com/emped-team/emped/releases/tag/preview-win64",
       "asset_name": "HeroCraft-win64.zip",
-      "asset_size_mb": 358.0,
+      "asset_size_mb": 207.2,
       "download_url": "https://github.com/emped-team/emped/releases/download/preview-win64/HeroCraft-win64.zip",
       "is_latest": false
     }
