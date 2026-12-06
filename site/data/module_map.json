@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-06T19:28:09+09:00",
+  "generated_at": "2026-12-06T19:38:57+09:00",
   "repo": "emped-team/emped",
   "split_threshold_lines": 3500,
   "summary": {
@@ -503,11 +503,11 @@
       ],
       "extracted_files": [],
       "last_commit": {
-        "sha": "885585f",
-        "date": "2026-12-06T16:16:12+09:00",
+        "sha": "7848ad7",
+        "date": "2026-12-06T19:29:38+09:00",
         "author": "임정혁",
-        "subject": "feat(studio,combat,audio,reels): 5-tab portal, Combat X-Ray skill #1, 30 real CC0 SFX, 3s clips & Reels Pilot #1",
-        "url": "https://github.com/emped-team/emped/commit/885585f"
+        "subject": "feat(studio,audio): ship 54-clip Sound-ON 3-body x weapon x command matrix on /studio/review/",
+        "url": "https://github.com/emped-team/emped/commit/7848ad7"
       }
     },
     {

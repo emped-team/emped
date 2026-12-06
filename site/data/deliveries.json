@@ -1,11 +1,26 @@
 {
   "version": 1,
-  "updated": "2026-12-04T12:22:00+09:00",
+  "updated": "2026-12-06T19:38:00+09:00",
   "slots": [
     "07:30",
     "19:30"
   ],
   "deliveries": [
+    {
+      "id": "2026-12-06-1930",
+      "date": "2026-12-06",
+      "slot": "19:30",
+      "status": "pass",
+      "title": "HeroCraft v1.2.2 PC Native · HUD 5대 리뉴얼 · 54종 소리 ON 3체형×무기×커맨드 시사 매트릭스 · CC0 타격음 30종 · Remotion v2 릴스 · 30/30 QA",
+      "summary": "HeroCraft v1.2.2(7848ad7) 정기 납품! Windows PC HeroCraft.exe(405.65MB / zip 207.51MB · Vulkan 기본 + OpenGL3 호환 배치), 인게임 HUD 5대 리뉴얼(실3D 초상화 · 사선 베벨 · Esc 메뉴), /studio/review/ 54종 소리 ON(48kHz AAC) 3체형(날씬이·평범이·뚱띠)×3무기×6커맨드 시사 매트릭스(67/67 무음 MP4 0건), CC0 실녹음 타격음 30종, Combat X-Ray 스킬 1호, Remotion v2 9:16 릴스(auto_upload=false), 공동창업자 동등 표기, 30/30 QA 완료.",
+      "report": "./reports/2026-12-06-1930/",
+      "windows_download_url": "https://github.com/emped-team/emped/releases/latest/download/HeroCraft-win64.zip",
+      "clip_url": "https://emped-team.github.io/emped/assets/clips/v4_hero_gameplay_3s.mp4",
+      "reels_url": "https://emped-team.github.io/emped/assets/reels/pilot_01_combat_xray_30s.mp4",
+      "reels_title": "파일럿 #01 v2 · Combat X-Ray (Remotion 9:16 키네틱 릴스)",
+      "commit": "7848ad7",
+      "auditor": "[DELIVERY-AUDITOR] APPROVE (P0=0·P1=0·P2=3 · HeroCraft.exe Vulkan 실부팅 · HUD 1080p · 54종 소리 ON 매트릭스 67/67 AAC · 공동창업자 동등 · Remotion v2 6프레임 · PII 0건)."
+    },
     {
       "id": "2026-12-04-1230",
       "date": "2026-12-04",
