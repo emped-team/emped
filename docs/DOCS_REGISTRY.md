@@ -33,6 +33,7 @@
 | `docs/DOCS_REGISTRY.md` | `CANONICAL_MASTER` | `[DOC-GUARDIAN]` · `[AX Team]` · `#0 총괄디렉터` | 본 문서 — 전 도메인 문서 단일 진실 원장(SSOT) v1.0 (`tools/doc_guardian.py` 검증 기준) |
 | `docs/IDEA_INBOX_AND_BRAINSTORM.md` | `CANONICAL_MASTER` | `#13 브레인스토밍·아이디어 인큐베이터` | 대표님·공동창업자 아이디어 수집·분류·승격 정본 (`INBOX -> BRAINSTORM -> PROMOTED`) |
 | `docs/STUDIO_HANDOFF.md` | `SUPPORTING_SPEC` | `#0 총괄디렉터` | 상위: `docs/DOCS_REGISTRY.md` (세션 1→39 누적 아키텍처 히스토리 및 초기 인수인계 기록) |
+| `docs/jungwon/MODULE_OWNERSHIP_GUIDE.md` | `SUPPORTING_SPEC` | `#0 총괄디렉터` · `공동창업자(정원)` · `Track A~D` | 상위: `docs/DOCS_REGISTRY.md` (`2026-12-06` `main` v4 통합 후 Phase C Thin-Router 모듈화 구조·충돌 제로 파일 소유권·Godot 4 스킬 7종·ACI 검사기·에이전트 시작 프롬프트 협업 가이드) |
 
 ---
 
@@ -175,6 +176,7 @@
 
 ## 9. 변경 이력 (Changelog)
 
+- **`2026-12-06` (`v1.5` 갱신 — 공동창업자 Phase C 모듈 소유권 협업 가이드 등록):** `origin/main` 정원 `v4` (`13cc38a`) + 스튜디오 개선안(`RFC-001/002/003`, 조준 보정각 75°, Godot 4 스킬 7종) 통합 완료에 따라 Phase C Thin-Router 리프 모듈 구조·충돌 제로 파일 소유권·`gd_aci_inspector.py`·정원님 에이전트 복붙용 시작 프롬프트를 정리한 `docs/jungwon/MODULE_OWNERSHIP_GUIDE.md`를 `§0`에 `SUPPORTING_SPEC`으로 신규 등재.
 - **`2026-12-04` (`v1.4` 갱신 — `1100_P0` 레거시 태그매치 영구 추방 & PC `15K~45K / 65K` 폴리곤 예산 해방):** 공동대표 P0 지시(`2026-12-04_1100_P0_purge_f1_f4_mercenary_swap_and_unlock_pc_poly_budget.md`)에 따라 ① 코드·UI·`site/`·`README.md`·규칙·전 문서에서 레거시 경기 중 캐릭터 전환(키보드 `F1~F4` 태그매치·다인 덱 전환) 잔재를 영구 삭제하고 단일 커스텀 파이터(`3-체형 × 모듈러 아바타 v3 × 공용 무기` + `Z·X·C·V` 순수 액션) 정체성으로 통일, ② `docs/art/ULTRA_SYNC_CHARACTER_PIPELINE.md` §8.4 및 `docs/art/ART_AUDITOR_PROTOCOL.md`의 캐릭터 폴리곤 예산을 PC 네이티브 `Forward+` **권장 `15,000 ~ 45,000 tris` · 하드 상한 `MAX_ASSEMBLED_TRIS = 65,000` · 저폴리 하한 `< 1,500 tris`(기존 v3.1 `~10,500 tris` 호환) · 단일 GLB `15 MB` / `2K (2048px)` PBR 텍스처** 기준으로 해방, ③ `tools/doc_guardian.py` 및 `docs/ax/AX_PREFLIGHT_HOOK.md`에 영구 회귀 차단 게이트(`FORBIDDEN_TAG_SWAP_PATTERNS` + 구 `14500` 하드캡 적발) 탑재 완료.
 - **`2026-12-04` (`v1.3` 갱신 — `1055_P0` 플랫폼 헌법 전환):** 대표님 P0 전략 지시(`2026-12-04_1055_P0_pc_native_primary_drop_web_shackles.md`)에 따라 전 문서·전 부서 단일 마스터 기준을 **`Primary Target = Windows PC Native (Godot 4.7.2 Forward+ / Direct3D12 · HeroCraft.exe · Steam 지향)`** 으로 확정하고, **Web (`preview/`)은 선택적 비차단(Optional Best-Effort / Non-Blocking Quick-Check Only)** 으로 격하. WebGL2 호환성/용량을 이유로 PC 본편 셰이더·에셋·모션을 반려하거나 다운그레이드하는 행위를 영구 금지. (`tools/build_windows.ps1` + GitHub Releases `preview-win64` + `docs/ax/AX_PREFLIGHT_HOOK.md` + `docs/marketing/COMMUNITY_PR_PLAYBOOK.md` + `docs/marketing/BLOG_DEVLOG_DRAFTS.md` 동시 동기화 완료.)
 - **`2026-12-04` (`v1.2` 갱신):** 공동대표 P0 총지시서(`2026-12-03_2346_P0_overnight_clean_slate_mixamo_ax_hook_and_full_team_0730.md` §1, §5.3)에 따라 매일 `05:30`/`18:00 KST` 개발 선행 AX Pre-Flight Hook 및 4대 대참사 재발 방지 영구 프로토콜 정본 `docs/ax/AX_PREFLIGHT_HOOK.md`를 `§7`에 `CANONICAL_MASTER`로 신규 등재(총 69건). 기존 정본 `docs/ax/AX_SKILL_SCOUT_CATALOG.md`(무료 상업 허용 모캡 자산 및 Mixamo→Godot 4.7 리타게팅·실증 QA 체크리스트) 및 `docs/netcode/LATENCY_REPORT.md`(AWS 서울 Server-Authoritative Phase 2 전환 설계 요약) 날짜별 누적 갱신 완료.
