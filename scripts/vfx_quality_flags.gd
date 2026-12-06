@@ -32,7 +32,7 @@ const ENABLE_BLURRY_ENERGY_ORBS: bool = false        # spawn_double_shell_orb / 
 const ENABLE_BOSS_ENRAGE_GLASS_CYLINDER: bool = false # spawn_boss_enrage_windup translucent cylinder & halo torus (floor ring kept!)
 const ENABLE_CLUTTER_SUBLAYERS: bool = false         # C-grade sub-meshes inside A/B effects (hula-hoop rings, 2D sprite cards, BoxMesh rocks, glints)
 const ENABLE_PROJECTILE_SPARKLE_TRAIL: bool = false  # CombatProjectile._emit_flight_trail 0.085s sparkle spam
-const ENABLE_UNAUDITED_PROTOTYPE_BOSS_RIG: bool = false # Procedural Whitebeard boss meshes & naginata_murakumogiri.glb gated OFF until [ART-AUDITOR] approval
+const ENABLE_UNAUDITED_PROTOTYPE_BOSS_RIG: bool = false # Legacy prototype boss meshes permanently disabled
 
 # ==============================================================================
 # A / B->A POLISHED ANIME-GRADE FLAGS (DEFAULT = true)
@@ -48,7 +48,7 @@ const ENABLE_ANIME_WIND_BLADES: bool = true           # spawn_tornado_vortex & s
 const ENABLE_ANIME_ROOM_DOME: bool = true             # spawn_room_dome (crisp cyan Fresnel rim + ROOM floor grid)
 const ENABLE_ANIME_GROUND_DECALS: bool = true         # spawn_floor_decal & spawn_ground_slam_impact (cleave arc + crater decal)
 const ENABLE_PVE_TELEGRAPHS: bool = true              # spawn_ground_telegraph, create_pve_telegraph_visual, boss enrage floor/ribbons
-const ENABLE_WHITEBEARD_QUAKE_CRACK: bool = true      # Whitebeard Gura-Gura anime air-fracture crack web + safezone ring detonation
+const ENABLE_TITAN_QUAKE_CRACK: bool = true           # Titan Colossus anime air-fracture crack web + safezone ring detonation
 const ENABLE_ANIME_PROJECTILES: bool = true           # CombatProjectile 3D sculpted cel projectiles
 const ENABLE_COMBAT_TEXT_POPUPS: bool = true          # spawn_damage_popup & spawn_floating_text
 const ENABLE_AUTO_REACH_VFX: bool = true              # pixel-forged pressure rings / grit puffs limb -> hit point on long-reach martial hits (play_reach_vfx)
@@ -103,7 +103,7 @@ static func get_all_flags() -> Dictionary:
 		"ENABLE_ANIME_ROOM_DOME": is_enabled("ENABLE_ANIME_ROOM_DOME", ENABLE_ANIME_ROOM_DOME),
 		"ENABLE_ANIME_GROUND_DECALS": is_enabled("ENABLE_ANIME_GROUND_DECALS", ENABLE_ANIME_GROUND_DECALS),
 		"ENABLE_PVE_TELEGRAPHS": is_enabled("ENABLE_PVE_TELEGRAPHS", ENABLE_PVE_TELEGRAPHS),
-		"ENABLE_WHITEBEARD_QUAKE_CRACK": is_enabled("ENABLE_WHITEBEARD_QUAKE_CRACK", ENABLE_WHITEBEARD_QUAKE_CRACK),
+		"ENABLE_TITAN_QUAKE_CRACK": is_enabled("ENABLE_TITAN_QUAKE_CRACK", ENABLE_TITAN_QUAKE_CRACK),
 		"ENABLE_ANIME_PROJECTILES": is_enabled("ENABLE_ANIME_PROJECTILES", ENABLE_ANIME_PROJECTILES),
 		"ENABLE_COMBAT_TEXT_POPUPS": is_enabled("ENABLE_COMBAT_TEXT_POPUPS", ENABLE_COMBAT_TEXT_POPUPS),
 		"ENABLE_AUTO_REACH_VFX": is_enabled("ENABLE_AUTO_REACH_VFX", ENABLE_AUTO_REACH_VFX),

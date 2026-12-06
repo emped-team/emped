@@ -28,7 +28,6 @@ const ELITE_SIX_ORDER: Array[CharacterStyleData.AccessoryId] = [
 	CharacterStyleData.AccessoryId.OP_KAIDO,
 ]
 const RIG_DISPATCHER := preload("res://scripts/rig/rig_dispatcher.gd")
-const CUSTOM_LAB := preload("res://scripts/custom_fighter_lab.gd")
 const BODY_MORPH := preload("res://scripts/body_morph_data.gd")
 const JUNGWON_PROFILE := preload("res://scripts/jungwon_combo_profile.gd")
 const TUTORIAL_DIR_SCRIPT := preload("res://scripts/tutorial_director.gd")
@@ -43,7 +42,6 @@ var bgm: BgmManager
 var pve: PveManager
 var progression: ProgressionManager
 var tutorial: TutorialDirector = null
-var active_custom_lab_config: Dictionary = {}
 var current_mode: GameMode = GameMode.HQ_TRAINING
 var selected_stage: ArenaBuilder.StageId = ArenaBuilder.StageId.SKY_ARENA
 var selected_ai_difficulty: EnemyAIFighter.Difficulty = EnemyAIFighter.Difficulty.NORMAL
@@ -380,7 +378,6 @@ func start_tutorial() -> void:
 	_tutorial_active = true
 	selected_stage = ArenaBuilder.StageId.SKY_ARENA
 	dummy_mode = EnemyAIFighter.BrainMode.DUMMY_IDLE
-	active_custom_lab_config = {}
 	if hud != null:
 		hud.close_all_modals()
 	start_mode(GameMode.HQ_TRAINING)
@@ -559,7 +556,7 @@ func _enforce_pve_enemy_core_aura(f: FighterBase) -> void:
 	var awk_col: Color = f.accessory_cfg.get("color", Color(1.0, 0.36, 0.14)) as Color
 	if f == _pve_boss_fighter and pve != null:
 		var bst := pve.get_boss_state()
-		awk_col = Color(0.62, 0.90, 1.0) if str(bst.get("boss_kit_id", "")) == "whitebeard_quake" else Color(1.0, 0.30, 0.12)
+		awk_col = Color(0.62, 0.90, 1.0) if str(bst.get("boss_kit_id", "")) == "titan_quake" else Color(1.0, 0.30, 0.12)
 	if f.sd_rig.has_method("set_awakening_form"):
 		f.sd_rig.set_awakening_form("core_aura", awk_col, int(f.accessory_id))
 	if f.sd_rig.has_method("get_awakening_rig_scale"):
@@ -653,18 +650,6 @@ func start_boss_raid(raid_id: String = "") -> void:
 	_pve_stage_override = -1
 	start_mode(GameMode.RAID)
 
-func clear_custom_lab_mode() -> void:
-	active_custom_lab_config = {}
-	if is_instance_valid(player) and player.custom_lab_active:
-		player.apply_custom_lab_loadout({}, false)
-
-func start_custom_lab_test(cfg: Dictionary, mode: GameMode = GameMode.HQ_TRAINING) -> void:
-	var clean := CUSTOM_LAB.validate_and_sanitize_config(cfg)
-	clean["enabled"] = true
-	active_custom_lab_config = clean
-	var target_mode := mode if mode in [GameMode.HQ_TRAINING, GameMode.DUEL_1V1] else GameMode.HQ_TRAINING
-	start_mode(target_mode)
-
 func start_mode(mode: GameMode) -> void:
 	# Before the online branch too: the host's roster reads player.accessory_id, and the tutorial must not
 	# keep ticking (infinite MP) inside an online match
@@ -682,9 +667,6 @@ func start_mode(mode: GameMode) -> void:
 	player.input_blocked = _menu_open
 
 	if _is_pve_mode(mode):
-		# Custom Lab is HQ/1v1 only (see below); the HUD bind keeps a still-active lab build, so drop it here
-		if player.custom_lab_active:
-			player.apply_custom_lab_loadout({}, false)
 		_start_pve_mode(mode)
 		return
 
@@ -785,11 +767,6 @@ func start_mode(mode: GameMode) -> void:
 		red2.fighter_name = "[RED] %s" % red2_n
 		_all_fighters.append(ally)
 		_all_fighters.append(red2)
-
-	if mode in [GameMode.HQ_TRAINING, GameMode.DUEL_1V1] and not active_custom_lab_config.is_empty() and bool(active_custom_lab_config.get("enabled", false)):
-		player.apply_custom_lab_loadout(active_custom_lab_config, true)
-	elif player.custom_lab_active:
-		player.apply_custom_lab_loadout({}, false)
 
 	_sync_fighters_combat_profile()
 	_place_and_bind_fighters(is_hq)
@@ -1528,7 +1505,7 @@ func _spawn_current_pve_wave() -> void:
 				wave_boss_scale = float(bstate.get("effective_boss_scale", sc_mult))
 			else:
 				wave_boss_scale = maxf(2.0, sc_mult)
-			var acc_col: Color = Color(0.76, 0.94, 1.0) if str(bstate.get("boss_kit_id", "")) == "whitebeard_quake" else ai_f.accessory_cfg.get("color", Color(1.0, 0.28, 0.14))
+			var acc_col: Color = Color(0.76, 0.94, 1.0) if str(bstate.get("boss_kit_id", "")) == "titan_quake" else ai_f.accessory_cfg.get("color", Color(1.0, 0.28, 0.14))
 			ai_f.set_boss_giant_scale(wave_boss_scale, false, acc_col)
 		elif sc_mult > 1.05:
 			if ai_f.visual_root:
@@ -1810,7 +1787,7 @@ func _on_pve_boss_enrage_completed(_awakening_form: String, awakening_title: Str
 		_enforce_pve_enemy_core_aura(_pve_boss_fighter)
 		var bstate := pve.get_boss_state() if pve != null else {}
 		_pve_boss_fighter.pve_atk_mult = _pve_boss_base_atk_mult * float(bstate.get("atk_mult", 1.16))
-		var col := Color(0.62, 0.90, 1.0) if str(bstate.get("boss_kit_id", "")) == "whitebeard_quake" else Color(1.0, 0.30, 0.12)
+		var col := Color(0.62, 0.90, 1.0) if str(bstate.get("boss_kit_id", "")) == "titan_quake" else Color(1.0, 0.30, 0.12)
 		var eff_sc := float(bstate.get("effective_boss_scale", 2.65))
 		_pve_boss_fighter.set_boss_giant_scale(eff_sc, true, col)
 		_pve_boss_telegraph_cd = 1.25

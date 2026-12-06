@@ -33,7 +33,6 @@ const AMBUSH_MAX_DIST := 11.0
 const ZONER_PREF_MIN := 4.6
 const ZONER_PREF_MAX := 7.8
 const CHALLENGE_SANITIZER := preload("res://scripts/challenge/challenge_skill_sanitizer.gd")
-const ACC_WHITEBEARD := preload("res://scripts/rig/acc_onepiece_whitebeard.gd")
 const HERO_COLOR_SCRIPT := preload("res://scripts/rig/hero_color_script.gd")
 
 @export var difficulty: Difficulty = Difficulty.NORMAL
@@ -1657,7 +1656,7 @@ func set_boss_giant_scale(target_total_scale: float, is_phase2: bool, accent_col
 	scale = Vector3.ONE
 	_sync_challenge_character_visuals(is_phase2)
 	_sync_boss_rig_and_collider_scale()
-	var eff_accent := Color(0.76, 0.94, 1.0) if challenge_character_id == "op_whitebeard" else accent_col
+	var eff_accent := Color(0.76, 0.94, 1.0) if challenge_character_id == "titan_colossus" else accent_col
 	_ensure_boss_aura_visual(eff_accent, is_phase2)
 
 
@@ -1676,8 +1675,7 @@ func _get_rig_accessory_sockets() -> Dictionary:
 func _clear_challenge_character_visuals() -> void:
 	if _applied_challenge_visual_id == "" and sd_rig == null:
 		return
-	if sd_rig != null and (_applied_challenge_visual_id == "op_whitebeard" or ACC_WHITEBEARD.has_whitebeard_parts(_get_rig_accessory_sockets())):
-		ACC_WHITEBEARD.clear_from_sockets(_get_rig_accessory_sockets(), held_item_visual)
+	if sd_rig != null and _applied_challenge_visual_id != "":
 		if is_instance_valid(sd_rig.style_ornament_root):
 			sd_rig.style_ornament_root.visible = true
 		if is_instance_valid(sd_rig.awakening_rig_root):
@@ -1689,43 +1687,15 @@ func _clear_challenge_character_visuals() -> void:
 func _sync_challenge_character_visuals(is_phase2: bool) -> void:
 	if sd_rig == null:
 		return
-	if challenge_character_id == "op_whitebeard":
-		if not VfxQualityFlags.is_enabled("ENABLE_UNAUDITED_PROTOTYPE_BOSS_RIG", VfxQualityFlags.ENABLE_UNAUDITED_PROTOTYPE_BOSS_RIG):
-			_clear_challenge_character_visuals()
-			var wb_pal_safe := HERO_COLOR_SCRIPT.get_challenge_character_palette("op_whitebeard").duplicate()
-			if is_phase2:
-				wb_pal_safe["rim"] = Color(0.76, 0.94, 1.0)
-			if not wb_pal_safe.is_empty():
-				sd_rig._apply_palette_to_rig_mats(wb_pal_safe)
-			return
-		var sockets := _get_rig_accessory_sockets()
-		var need_rebuild := (
-			_applied_challenge_visual_id != "op_whitebeard"
-			or _applied_challenge_visual_p2 != is_phase2
-			or not ACC_WHITEBEARD.has_whitebeard_parts(sockets)
-		)
-		if need_rebuild:
-			ACC_WHITEBEARD.build(sockets, is_phase2, held_item_visual)
-			for sname in sockets.keys():
-				var sock: Node3D = sockets[sname] as Node3D
-				if sock == null:
-					continue
-				for ch in sock.get_children():
-					if ch.has_meta(ACC_WHITEBEARD.META_TAG):
-						sd_rig._disable_shadows_recursive(ch)
-			sd_rig._cached_weapon_tip_z = 2.18
-			_applied_challenge_visual_id = "op_whitebeard"
-			_applied_challenge_visual_p2 = is_phase2
-		if is_instance_valid(sd_rig.style_ornament_root):
-			sd_rig.style_ornament_root.visible = false
-		if is_instance_valid(sd_rig.awakening_rig_root):
-			# Hide base GRAVITY_HAMMER orbital gyro/cubes so Phase 2 Whitebeard stays 100% authentic!
-			sd_rig.awakening_rig_root.visible = false
-		var wb_pal := HERO_COLOR_SCRIPT.get_challenge_character_palette("op_whitebeard").duplicate()
+	if challenge_character_id == "titan_colossus":
+		_clear_challenge_character_visuals()
+		var titan_pal := HERO_COLOR_SCRIPT.get_challenge_character_palette("titan_colossus").duplicate()
 		if is_phase2:
-			wb_pal["rim"] = Color(0.76, 0.94, 1.0)
-		if not wb_pal.is_empty():
-			sd_rig._apply_palette_to_rig_mats(wb_pal)
+			titan_pal["rim"] = Color(0.76, 0.94, 1.0)
+		if not titan_pal.is_empty():
+			sd_rig._apply_palette_to_rig_mats(titan_pal)
+		_applied_challenge_visual_id = "titan_colossus"
+		_applied_challenge_visual_p2 = is_phase2
 	elif _applied_challenge_visual_id != "":
 		_clear_challenge_character_visuals()
 
@@ -1734,7 +1704,7 @@ func _resolve_boss_pattern_pose(pat_name: String) -> Dictionary:
 	match pat_name:
 		"QUAKE_PUNCH_CRACK":
 			return {"mv_id": "x2", "m_style": "heavy_punch"}
-		"NAGINATA_QUAKE_CLEAVE":
+		"TITAN_QUAKE_CLEAVE":
 			return {"mv_id": "x1", "m_style": "overhead_slam"}
 		"TREMOR_AFTERSHOCK_TRIO":
 			return {"mv_id": "c3", "m_style": "heavy_punch"}
@@ -1765,29 +1735,29 @@ func _get_boss_vfx_parent() -> Node:
 
 
 func _emit_boss_pattern_windup_fx(pat_name: String) -> void:
-	if challenge_character_id != "op_whitebeard":
+	if challenge_character_id != "titan_colossus":
 		return
 	var fx_p := _get_boss_vfx_parent()
 	if fx_p == null or not is_instance_valid(fx_p):
 		return
 	var hand_pos := global_position + Vector3(0.0, 1.05 * boss_scale_mult, 0.0) + facing_dir * (0.58 * boss_scale_mult)
 	if pat_name == "SEAQUAKE_TSUNAMI_RING":
-		VfxHelper.spawn_whitebeard_quake_windup(fx_p, global_position + Vector3(0.0, 1.12 * boss_scale_mult, 0.0), facing_dir, 2.25, 0.56)
-	elif pat_name in ["QUAKE_PUNCH_CRACK", "NAGINATA_QUAKE_CLEAVE", "TREMOR_AFTERSHOCK_TRIO"]:
-		VfxHelper.spawn_whitebeard_quake_windup(fx_p, hand_pos, facing_dir, 1.75, 0.46)
+		VfxHelper.spawn_titan_quake_windup(fx_p, global_position + Vector3(0.0, 1.12 * boss_scale_mult, 0.0), facing_dir, 2.25, 0.56)
+	elif pat_name in ["QUAKE_PUNCH_CRACK", "TITAN_QUAKE_CLEAVE", "TREMOR_AFTERSHOCK_TRIO"]:
+		VfxHelper.spawn_titan_quake_windup(fx_p, hand_pos, facing_dir, 1.75, 0.46)
 
 
 func _emit_boss_pattern_impact_fx(pat_name: String) -> void:
-	if challenge_character_id != "op_whitebeard":
+	if challenge_character_id != "titan_colossus":
 		return
 	var fx_p := _get_boss_vfx_parent()
 	if fx_p == null or not is_instance_valid(fx_p):
 		return
 	var punch_pos := global_position + Vector3(0.0, 0.98 * boss_scale_mult, 0.0) + facing_dir * (0.85 * boss_scale_mult)
 	if pat_name == "QUAKE_PUNCH_CRACK":
-		VfxHelper.spawn_whitebeard_quake_windup(fx_p, punch_pos, facing_dir, 2.45, 0.44)
+		VfxHelper.spawn_titan_quake_windup(fx_p, punch_pos, facing_dir, 2.45, 0.44)
 	elif pat_name == "SEAQUAKE_TSUNAMI_RING":
-		VfxHelper.spawn_whitebeard_quake_windup(fx_p, global_position + Vector3(0.0, 0.92 * boss_scale_mult, 0.0), facing_dir, 2.55, 0.46)
+		VfxHelper.spawn_titan_quake_windup(fx_p, global_position + Vector3(0.0, 0.92 * boss_scale_mult, 0.0), facing_dir, 2.55, 0.46)
 
 
 func _sync_boss_rig_and_collider_scale() -> void:
@@ -1861,7 +1831,7 @@ func _ensure_boss_aura_visual(accent_col: Color, is_phase2: bool) -> void:
 		_boss_aura_inner.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_boss_aura_root.add_child(_boss_aura_inner)
 
-	var ring_col := Color(0.76, 0.94, 1.0) if challenge_character_id == "op_whitebeard" else (Color(0.95, 0.22, 0.65) if is_phase2 else accent_col.lerp(Color(1.0, 0.45, 0.14), 0.35))
+	var ring_col := Color(0.76, 0.94, 1.0) if challenge_character_id == "titan_colossus" else (Color(0.95, 0.22, 0.65) if is_phase2 else accent_col.lerp(Color(1.0, 0.45, 0.14), 0.35))
 	_boss_aura_ring_mat.albedo_color = Color(ring_col.r, ring_col.g, ring_col.b, 0.44 if is_phase2 else 0.32)
 	_boss_aura_inner_mat.albedo_color = Color(ring_col.r * 0.45, ring_col.g * 0.35, ring_col.b * 0.45, 0.06 if is_phase2 else 0.04)
 	var aura_r := boss_scale_mult * (1.14 if is_phase2 else 1.06)
@@ -1953,10 +1923,10 @@ func _step_boss_leap_physics(delta: float) -> void:
 		_boss_active_pattern = ""
 		_boss_pattern_recovery = maxf(CHALLENGE_SANITIZER.BOSS_MIN_PUNISH_RECOVERY_SEC, _boss_pattern_next_recovery)
 		_boss_pattern_recovery_total = _boss_pattern_recovery
-		if challenge_character_id == "op_whitebeard" and slam_pat == "NAGINATA_QUAKE_CLEAVE":
+		if challenge_character_id == "titan_colossus" and slam_pat == "TITAN_QUAKE_CLEAVE":
 			var fx_p := _get_boss_vfx_parent()
 			if fx_p != null and is_instance_valid(fx_p):
-				VfxHelper.spawn_whitebeard_quake_crack(fx_p, _boss_leap_target, facing_dir, 6.4, false, 0.34)
+				VfxHelper.spawn_titan_quake_crack(fx_p, _boss_leap_target, facing_dir, 6.4, false, 0.34)
 
 
 func _update_pve_raid_boss_brain(delta: float) -> void:

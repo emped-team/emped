@@ -1216,7 +1216,7 @@ func start_boss_raid_pattern(
 	var dmg_mult := _boss_phase2_atk_mult if p2 else 1.0
 	var eff_scale := get_effective_boss_scale()
 
-	# Challenge Campaign Specialized Giant Boss Kits (Whitebeard Quake, Kaido Emperor, Susanoo Itachi)
+	# Challenge Campaign Specialized Giant Boss Kits (Titan Quake, Flame Warlord, Phantom Archon)
 	if CHALLENGE_PATTERNS.has_kit(_boss_kit_id):
 		var kit_spec := CHALLENGE_PATTERNS.build_pattern_spec(
 			_boss_kit_id,

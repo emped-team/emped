@@ -63,6 +63,7 @@
 | `docs/art/ULTRA_SYNC_CHARACTER_PIPELINE.md` | `CANONICAL_MASTER` | `#4 3D 모델·파이프라인` · `#7 리깅·모션` · `#16 색감·룩뎁` | HeroCraft 차세대 상용 3D 캐릭터(루트 C 6단계 + 오리지널 맨손 3체형 하이엔드 로드맵) 정본 마스터 |
 | `docs/art/ART_AUDITOR_PROTOCOL.md` | `CANONICAL_MASTER` | `[ART-AUDITOR]` (`gemini-4-carbon-high`) | 독립 비주얼 아트 5앵글 실GPU 육안 검수 헌법 & Auto-REJECT 규칙 정본 |
 | `docs/art/ROUTE_C_PHASE1_STATUS.md` | `SUPPORTING_SPEC` | `#4 3D 파이프라인 수석 아키텍트` | 상위: `docs/art/ULTRA_SYNC_CHARACTER_PIPELINE.md` (루트 C Phase 1 인프라·경로 A 검증·실행 런북) |
+| `docs/jungwon/PATCH_INTEGRATION_GUIDE.md` | `SUPPORTING_SPEC` | `#4 3D 모델·파이프라인` · `#7 리깅·모션` | 상위: `docs/art/ULTRA_SYNC_CHARACTER_PIPELINE.md` (공동창업자 정원 v2~v3 모델·눈·모션·VFX 통합 패치 레퍼런스 가이드) |
 | `docs/BASE_MODEL_SPEC.md` | `SUPPORTING_SPEC` | `#4 3D 모델·텍스처·모션 아티스트` | 상위: `docs/art/ULTRA_SYNC_CHARACTER_PIPELINE.md` (53본 `base_fighter.glb` 스켈레톤 및 기본 체형 명세) |
 | `docs/MOTION_LIBRARY_CATALOG.md` | `SUPPORTING_SPEC` | `#4 3D 모델·모션` · `#7 리깅·모션` | 상위: `docs/art/ULTRA_SYNC_CHARACTER_PIPELINE.md` (상업 허용 209클립 3D 모션 라이브러리 카탈로그) |
 | `docs/VROID_EXTERNAL_3D_PILOT_DESIGN.md` | `SUPPORTING_SPEC` | `#4 3D 모델·파이프라인` · `#7 리깅·모션` | 상위: `docs/art/ULTRA_SYNC_CHARACTER_PIPELINE.md` (VRoid `.vrm`/`.glb` & CC0 외부 3D 경로 A 파일럿 설계) |

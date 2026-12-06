@@ -3212,7 +3212,7 @@ static func create_pve_telegraph_visual(parent: Node, tel: Dictionary) -> Dictio
 
 	var pat_name := str(tel.get("pattern", "")).to_upper()
 	var tel_id := str(tel.get("id", "")).to_lower()
-	var is_quake_fx := bool(tel.get("quake_fx", false)) or tel_id.begins_with("wb_") or pat_name.begins_with("QUAKE_") or pat_name.begins_with("NAGINATA_QUAKE") or pat_name.begins_with("TREMOR_") or pat_name.begins_with("SEAQUAKE_")
+	var is_quake_fx := bool(tel.get("quake_fx", false)) or tel_id.begins_with("titan_") or pat_name.begins_with("QUAKE_") or pat_name.begins_with("TITAN_QUAKE") or pat_name.begins_with("TREMOR_") or pat_name.begins_with("SEAQUAKE_")
 	var theme_mode := 0
 	if is_quake_fx:
 		theme_mode = 1
@@ -3325,14 +3325,14 @@ static func recycle_pve_telegraph_visual(entry: Dictionary) -> void:
 		if theme_mode == 1:
 			if shape == "line":
 				var len_m := float(entry.get("length", 12.0))
-				spawn_whitebeard_quake_crack(parent_n, origin + dir * (len_m * 0.32), dir, 4.2, false, safe_r)
-				spawn_whitebeard_quake_crack(parent_n, origin + dir * (len_m * 0.72), dir, 4.8, false, safe_r)
+				spawn_titan_quake_crack(parent_n, origin + dir * (len_m * 0.32), dir, 4.2, false, safe_r)
+				spawn_titan_quake_crack(parent_n, origin + dir * (len_m * 0.72), dir, 4.8, false, safe_r)
 			elif shape == "cone":
-				spawn_whitebeard_quake_crack(parent_n, origin + dir * (rad * 0.42), dir, rad * 0.72, false, safe_r)
+				spawn_titan_quake_crack(parent_n, origin + dir * (rad * 0.42), dir, rad * 0.72, false, safe_r)
 			elif shape == "ring":
-				spawn_whitebeard_quake_crack(parent_n, origin, dir, rad, true, safe_r)
+				spawn_titan_quake_crack(parent_n, origin, dir, rad, true, safe_r)
 			else:
-				spawn_whitebeard_quake_crack(parent_n, origin, dir, rad, false, safe_r)
+				spawn_titan_quake_crack(parent_n, origin, dir, rad, false, safe_r)
 		elif theme_mode == 2:
 			# Kaido Bolo Breath 3-Chain: A-grade anime flame crescent detonation + scorched crater + cel dust!
 			var bp := Vector3(origin.x, 0.12, origin.z)
@@ -3351,7 +3351,7 @@ static func recycle_pve_telegraph_visual(entry: Dictionary) -> void:
 
 
 # ==============================================================================
-# WHITEBEARD GURA-GURA A-GRADE ANIME AIR-CRACK VFX (INK-OUTLINED SHATTERED AIR)
+# TITAN COLOSSUS A-GRADE ANIME AIR-CRACK VFX (INK-OUTLINED SHATTERED AIR)
 # ==============================================================================
 
 static func _add_crack_ribbon_seg(st: SurfaceTool, p0: Vector3, p1: Vector3, w0: float, w1: float, z_off: float = 0.0) -> void:
@@ -3436,7 +3436,7 @@ static func _get_quake_air_crack_ink_mesh() -> ArrayMesh:
 
 static func _create_quake_crack_entry() -> Dictionary:
 	var root := Node3D.new()
-	root.name = "WhitebeardQuakeAirCrack"
+	root.name = "TitanQuakeAirCrack"
 
 	var core_mat := StandardMaterial3D.new()
 	core_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -3538,15 +3538,15 @@ static func _spawn_quake_crack_web_instance(
 	tw.chain().tween_callback(Callable(VfxHelper, "_recycle_parked_entry").bind(root, _pool_quake_crack, entry, 14))
 
 
-## Compact ink-outlined air-fracture windup snapping around Whitebeard's clenched fist or Murakumogiri tip.
-static func spawn_whitebeard_quake_windup(
+## Compact ink-outlined air-fracture windup snapping around the Earth Titan's clenched fist or polearm tip.
+static func spawn_titan_quake_windup(
 	parent: Node,
 	world_pos: Vector3,
 	dir: Vector3 = Vector3.LEFT,
 	scale_r: float = 1.65,
 	duration: float = 0.44
 ) -> void:
-	if not VfxQualityFlags.is_enabled("ENABLE_WHITEBEARD_QUAKE_CRACK", VfxQualityFlags.ENABLE_WHITEBEARD_QUAKE_CRACK):
+	if not VfxQualityFlags.is_enabled("ENABLE_TITAN_QUAKE_CRACK", VfxQualityFlags.ENABLE_TITAN_QUAKE_CRACK):
 		return
 	if parent == null or not is_instance_valid(parent):
 		return
@@ -3554,8 +3554,8 @@ static func spawn_whitebeard_quake_windup(
 	spawn_hit_sparks(parent, world_pos, Color(0.76, 0.94, 1.0), 5, scale_r * 0.72, 0.20, Vector3.UP)
 
 
-## Full-scale A-grade Whitebeard Gura-Gura shattered-air detonation (ink radial cracks + ice_prism shock arcs + cel dust + impact frame).
-static func spawn_whitebeard_quake_crack(
+## Full-scale A-grade Earth Titan shattered-air detonation (ink radial cracks + ice_prism shock arcs + cel dust + impact frame).
+static func spawn_titan_quake_crack(
 	parent: Node,
 	world_pos: Vector3,
 	dir: Vector3 = Vector3.LEFT,
@@ -3563,7 +3563,7 @@ static func spawn_whitebeard_quake_crack(
 	is_ring: bool = false,
 	safezone_ratio: float = 0.34
 ) -> void:
-	if not VfxQualityFlags.is_enabled("ENABLE_WHITEBEARD_QUAKE_CRACK", VfxQualityFlags.ENABLE_WHITEBEARD_QUAKE_CRACK):
+	if not VfxQualityFlags.is_enabled("ENABLE_TITAN_QUAKE_CRACK", VfxQualityFlags.ENABLE_TITAN_QUAKE_CRACK):
 		return
 	if parent == null or not is_instance_valid(parent):
 		return

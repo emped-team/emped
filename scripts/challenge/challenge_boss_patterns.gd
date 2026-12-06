@@ -4,9 +4,9 @@ extends RefCounted
 ## Specialized Giant Boss Pattern Builder for Challenge Mode Theme Campaigns.
 ##
 ## Kits:
-##   - "whitebeard_quake" : 강철 요새 총력전 Final Boss 대지 거신 타이탄 (Earth Tremor / Quake patterns)
-##   - "kaido_emperor"    : 천공 항로 개척전 Final Boss 거대 폭염 투신 (Thunder Sweep / Flame Volley / Ring)
-##   - "susanoo_itachi"   : 그림자 전선 결전 Final Boss 환영 대사제 거신 아바타 (Cleave / Dark Flame / Barrier)
+##   - "titan_quake"     : 강철 요새 총력전 Final Boss 대지 거신 타이탄 (Earth Tremor / Quake patterns)
+##   - "flame_warlord"   : 천공 항로 개척전 Final Boss 거대 폭염 투신 (Thunder Sweep / Flame Volley / Ring)
+##   - "phantom_archon"  : 그림자 전선 결전 Final Boss 환영 대사제 거신 아바타 (Cleave / Dark Flame / Barrier)
 ##
 ## Every pattern enforces:
 ##   1. Explicit floor telegraph (charge_sec >= 1.15s) + readable boss windup pose.
@@ -16,32 +16,32 @@ extends RefCounted
 
 const SANITIZER := preload("res://scripts/challenge/challenge_skill_sanitizer.gd")
 
-const KIT_WHITEBEARD := "whitebeard_quake"
-const KIT_KAIDO := "kaido_emperor"
-const KIT_SUSANOO_ITACHI := "susanoo_itachi"
+const KIT_TITAN_QUAKE := "titan_quake"
+const KIT_FLAME_WARLORD := "flame_warlord"
+const KIT_PHANTOM_ARCHON := "phantom_archon"
 
 
 static func has_kit(kit_id: String) -> bool:
-	return kit_id in [KIT_WHITEBEARD, KIT_KAIDO, KIT_SUSANOO_ITACHI]
+	return kit_id in [KIT_TITAN_QUAKE, KIT_FLAME_WARLORD, KIT_PHANTOM_ARCHON]
 
 
 static func get_pattern_names_for_kit(kit_id: String) -> Array[String]:
 	match kit_id:
-		KIT_WHITEBEARD:
+		KIT_TITAN_QUAKE:
 			return [
 				"QUAKE_PUNCH_CRACK",
-				"NAGINATA_QUAKE_CLEAVE",
+				"TITAN_QUAKE_CLEAVE",
 				"TREMOR_AFTERSHOCK_TRIO",
 				"SEAQUAKE_TSUNAMI_RING",
 			]
-		KIT_KAIDO:
+		KIT_FLAME_WARLORD:
 			return [
 				"THUNDER_BAGUA_SWEEP",
 				"DRAGON_LEAP_SLAM",
 				"BOLO_BREATH_VOLLEY",
 				"FLAMING_DRAGON_SAFEZONE",
 			]
-		KIT_SUSANOO_ITACHI:
+		KIT_PHANTOM_ARCHON:
 			return [
 				"TOTSUKA_CLEAVE",
 				"SUSANOO_METEOR_SLAM",
@@ -88,12 +88,12 @@ static func build_pattern_spec(
 	var spd_mult := 0.90 if is_phase2 else 1.0 # Keep telegraphs strictly >= 1.15s even in Phase 2!
 
 	match kit_id:
-		KIT_WHITEBEARD:
-			return _build_whitebeard_pattern(idx, boss_name, origin, target_pos, dir, is_phase2, eff_scale, dmg_mult, spd_mult, arena_half_x, arena_half_z)
-		KIT_KAIDO:
-			return _build_kaido_pattern(idx, boss_name, origin, target_pos, dir, is_phase2, eff_scale, dmg_mult, spd_mult, arena_half_x, arena_half_z)
-		KIT_SUSANOO_ITACHI:
-			return _build_itachi_pattern(idx, boss_name, origin, target_pos, dir, is_phase2, eff_scale, dmg_mult, spd_mult, arena_half_x, arena_half_z)
+		KIT_TITAN_QUAKE:
+			return _build_titan_quake_pattern(idx, boss_name, origin, target_pos, dir, is_phase2, eff_scale, dmg_mult, spd_mult, arena_half_x, arena_half_z)
+		KIT_FLAME_WARLORD:
+			return _build_flame_warlord_pattern(idx, boss_name, origin, target_pos, dir, is_phase2, eff_scale, dmg_mult, spd_mult, arena_half_x, arena_half_z)
+		KIT_PHANTOM_ARCHON:
+			return _build_phantom_archon_pattern(idx, boss_name, origin, target_pos, dir, is_phase2, eff_scale, dmg_mult, spd_mult, arena_half_x, arena_half_z)
 		_:
 			return {}
 
@@ -109,7 +109,7 @@ static func _make_fair_tel(spec: Dictionary) -> Dictionary:
 	return out
 
 
-static func _build_whitebeard_pattern(
+static func _build_titan_quake_pattern(
 	idx: int,
 	boss_name: String,
 	origin: Vector3,
@@ -135,7 +135,7 @@ static func _build_whitebeard_pattern(
 			var dmg := roundf(minf(16.0, 13.5 * dmg_mult))
 			var punish_rec := 0.95 if not p2 else 0.85
 			var imm: Array[Dictionary] = [_make_fair_tel({
-				"id": "wb_quake_punch_crack",
+				"id": "titan_quake_punch_crack",
 				"pattern": "QUAKE_PUNCH_CRACK",
 				"label": "대지 진동 · 대기 균열 강타! (%s)" % boss_name,
 				"shape": "cone",
@@ -158,7 +158,7 @@ static func _build_whitebeard_pattern(
 					"track_live": false,
 					"origin": flat_orig,
 					"spec": _make_fair_tel({
-						"id": "wb_quake_fault_line",
+						"id": "titan_quake_fault_line",
 						"pattern": "QUAKE_PUNCH_CRACK",
 						"label": "대기 균열 · 직선 진동파!",
 						"shape": "line",
@@ -190,15 +190,15 @@ static func _build_whitebeard_pattern(
 				"pending_telegraphs": pend,
 			}
 
-		1: # NAGINATA_QUAKE_CLEAVE — 거신 창극 도약 진동 내려찍기
+		1: # TITAN_QUAKE_CLEAVE — 거신 창극 도약 진동 내려찍기
 			var slam_pos := _clamp_arena_xz(target_pos, 3.8, hx, hz)
 			var charge_s := snappedf(maxf(1.38, 1.56 * spd_mult), 0.01)
 			var rad := 6.0 if not p2 else 6.8
 			var dmg := roundf(minf(17.0, 14.5 * dmg_mult))
 			var punish_rec := 1.00 if not p2 else 0.88
 			var imm: Array[Dictionary] = [_make_fair_tel({
-				"id": "wb_naginata_quake_slam",
-				"pattern": "NAGINATA_QUAKE_CLEAVE",
+				"id": "titan_polearm_quake_slam",
+				"pattern": "TITAN_QUAKE_CLEAVE",
 				"label": "거신 창극 · 진동 대지 분쇄!",
 				"shape": "circle",
 				"origin": slam_pos,
@@ -219,8 +219,8 @@ static func _build_whitebeard_pattern(
 					"track_live": false,
 					"origin": slam_pos,
 					"spec": _make_fair_tel({
-						"id": "wb_naginata_aftershock_ring",
-						"pattern": "NAGINATA_QUAKE_CLEAVE",
+						"id": "titan_aftershock_ring",
+						"pattern": "TITAN_QUAKE_CLEAVE",
 						"label": "진동 여진 링! (중심 안전지대)",
 						"shape": "ring",
 						"origin": slam_pos,
@@ -237,7 +237,7 @@ static func _build_whitebeard_pattern(
 					}),
 				})
 			return {
-				"pattern": "NAGINATA_QUAKE_CLEAVE",
+				"pattern": "TITAN_QUAKE_CLEAVE",
 				"duration": charge_s,
 				"punish_recovery_sec": punish_rec,
 				"leap": true,
@@ -258,7 +258,7 @@ static func _build_whitebeard_pattern(
 			var p3_pos := _clamp_arena_xz(target_pos + dir * 5.2, 3.0, hx, hz)
 			var punish_rec := 1.00 if not p2 else 0.88
 			var imm: Array[Dictionary] = [_make_fair_tel({
-				"id": "wb_tremor_1",
+				"id": "titan_tremor_1",
 				"pattern": "TREMOR_AFTERSHOCK_TRIO",
 				"label": "진동 여진 · 1파!",
 				"shape": "circle",
@@ -281,7 +281,7 @@ static func _build_whitebeard_pattern(
 					"arena_half_x": hx,
 					"arena_half_z": hz,
 					"spec": _make_fair_tel({
-						"id": "wb_tremor_2",
+						"id": "titan_tremor_2",
 						"pattern": "TREMOR_AFTERSHOCK_TRIO",
 						"label": "진동 여진 · 2파!",
 						"shape": "circle",
@@ -303,7 +303,7 @@ static func _build_whitebeard_pattern(
 					"arena_half_x": hx,
 					"arena_half_z": hz,
 					"spec": _make_fair_tel({
-						"id": "wb_tremor_3",
+						"id": "titan_tremor_3",
 						"pattern": "TREMOR_AFTERSHOCK_TRIO",
 						"label": "진동 여진 · 3파 (대균열)!",
 						"shape": "circle",
@@ -341,7 +341,7 @@ static func _build_whitebeard_pattern(
 			var dmg := roundf(minf(18.0, 15.5 * dmg_mult))
 			var punish_rec := 1.10 if not p2 else 0.95
 			var imm: Array[Dictionary] = [_make_fair_tel({
-				"id": "wb_seaquake_tsunami_ring",
+				"id": "titan_seaquake_tsunami_ring",
 				"pattern": "SEAQUAKE_TSUNAMI_RING",
 				"label": "대격변 · 철벽 요새 대지진! (보스 발밑 안전지대)",
 				"shape": "ring",
@@ -364,7 +364,7 @@ static func _build_whitebeard_pattern(
 					"track_live": false,
 					"origin": center,
 					"spec": _make_fair_tel({
-						"id": "wb_seaquake_fissure",
+						"id": "titan_seaquake_fissure",
 						"pattern": "SEAQUAKE_TSUNAMI_RING",
 						"label": "대지 균열 충격선!",
 						"shape": "line",
@@ -396,7 +396,7 @@ static func _build_whitebeard_pattern(
 			}
 
 
-static func _build_kaido_pattern(
+static func _build_flame_warlord_pattern(
 	idx: int,
 	boss_name: String,
 	origin: Vector3,
@@ -593,7 +593,7 @@ static func _build_kaido_pattern(
 			}
 
 
-static func _build_itachi_pattern(
+static func _build_phantom_archon_pattern(
 	idx: int,
 	boss_name: String,
 	origin: Vector3,

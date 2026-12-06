@@ -13,7 +13,6 @@ const ChallengeBossPats := preload("res://scripts/challenge/challenge_boss_patte
 const ChallengeSanitizer := preload("res://scripts/challenge/challenge_skill_sanitizer.gd")
 const LabGate := preload("res://scripts/challenge/challenge_lab_gate.gd")
 const HeroColorScriptRef := preload("res://scripts/rig/hero_color_script.gd")
-const AccWhitebeardRef := preload("res://scripts/rig/acc_onepiece_whitebeard.gd")
 const VfxQualityFlagsRef := preload("res://scripts/vfx_quality_flags.gd")
 
 var _passed: int = 0
@@ -104,17 +103,29 @@ func _run_all() -> void:
 	var recycled_ids := ChallengeData.get_recycled_accessory_ids()
 	_assert(recycled_ids.size() == 19, "all_19_roster_accessories_recycled_in_challenge_campaigns", "count=%d ids=%s" % [recycled_ids.size(), str(recycled_ids)])
 
-	# Verify Whitebeard boss metadata in Marineford Stage 6
+	# Verify Titan Colossus boss metadata in Iron Fortress Stage 6 & zero op_/nr_ IP character IDs across all campaigns
 	var mf_s6 := ChallengeData.get_stage("marineford", 6)
-	var wb_cfg: Dictionary = mf_s6.get("boss_config", {})
-	var wb_ok := (
-		str(wb_cfg.get("id", "")) == "boss_challenge_whitebeard"
-		and str(wb_cfg.get("boss_kit_id", "")) == ChallengeBossPats.KIT_WHITEBEARD
-		and str(wb_cfg.get("challenge_character_id", "")) == "op_whitebeard"
-		and float(wb_cfg.get("boss_scale", 0.0)) >= 2.35
-		and float(wb_cfg.get("boss_scale", 0.0)) * float(wb_cfg.get("phase2_scale_mult", 1.0)) <= PveMgrScript.BOSS_SCALE_CAP
+	var titan_cfg: Dictionary = mf_s6.get("boss_config", {})
+	var ip_char_id_leaks: Array[String] = []
+	for c_ip in campaigns:
+		for st_ip in c_ip.get("stages", []):
+			var b_ip: Dictionary = st_ip.get("boss_config", {})
+			var bcid := str(b_ip.get("challenge_character_id", ""))
+			if bcid.begins_with("op_") or bcid.begins_with("nr_") or bcid.find("whitebeard") >= 0:
+				ip_char_id_leaks.append("boss:" + bcid)
+			for e_ip in st_ip.get("enemies", []):
+				var ecid := str((e_ip as Dictionary).get("challenge_character_id", ""))
+				if ecid.begins_with("op_") or ecid.begins_with("nr_") or ecid.find("whitebeard") >= 0:
+					ip_char_id_leaks.append("enemy:" + ecid)
+	var titan_ok := (
+		str(titan_cfg.get("id", "")) == "boss_challenge_titan"
+		and str(titan_cfg.get("boss_kit_id", "")) == ChallengeBossPats.KIT_TITAN_QUAKE
+		and str(titan_cfg.get("challenge_character_id", "")) == "titan_colossus"
+		and float(titan_cfg.get("boss_scale", 0.0)) >= 2.35
+		and float(titan_cfg.get("boss_scale", 0.0)) * float(titan_cfg.get("phase2_scale_mult", 1.0)) <= PveMgrScript.BOSS_SCALE_CAP
+		and ip_char_id_leaks.is_empty()
 	)
-	_assert(wb_ok, "marineford_stage6_giant_boss_whitebeard_contract", "scale=%.2f kit=%s" % [float(wb_cfg.get("boss_scale", 0.0)), str(wb_cfg.get("boss_kit_id", ""))])
+	_assert(titan_ok, "iron_fortress_stage6_giant_boss_titan_original_contract", "scale=%.2f kit=%s leaks=%s" % [float(titan_cfg.get("boss_scale", 0.0)), str(titan_cfg.get("boss_kit_id", "")), str(ip_char_id_leaks)])
 
 	# ------------------------------------------------------------------
 	# 2. Anti-BS ("사기 스킬 0개") Exhaustive Static Audit (19 Heroes x Normal+Awakened + All Boss Kits)
@@ -352,16 +363,16 @@ func _run_all() -> void:
 					stage_fail_detail += "[phase2_fail:%s state=%s sc=%.2f] " % [cid, str(bst_p2["state_name"]), float(bst_p2["effective_boss_scale"])]
 
 				if cid == "marineford":
-					# Deep runtime verification of Whitebeard Quake patterns + leap + punish recovery
+					# Deep runtime verification of Titan Quake patterns + leap + punish recovery
 					var pat_leap := main.pve.start_boss_raid_pattern(boss_f.global_position, main.player.global_position, 1, 23.0, 17.5)
 					boss_f.begin_pve_raid_pattern(pat_leap)
 					await _tick_physics(8)
 					var pat_ring := main.pve.start_boss_raid_pattern(boss_f.global_position, main.player.global_position, 3, 23.0, 17.5)
 					boss_f.begin_pve_raid_pattern(pat_ring)
 					wb_runtime_ok = (
-						boss_f.challenge_character_id == "op_whitebeard"
-						and str(bst_p2["boss_kit_id"]) == ChallengeBossPats.KIT_WHITEBEARD
-						and str(pat_leap["pattern"]) == "NAGINATA_QUAKE_CLEAVE"
+						boss_f.challenge_character_id == "titan_colossus"
+						and str(bst_p2["boss_kit_id"]) == ChallengeBossPats.KIT_TITAN_QUAKE
+						and str(pat_leap["pattern"]) == "TITAN_QUAKE_CLEAVE"
 						and bool(pat_leap["leap"])
 						and str(pat_ring["pattern"]) == "SEAQUAKE_TSUNAMI_RING"
 						and float(pat_ring["safezone_radius"]) >= 4.0
@@ -395,7 +406,7 @@ func _run_all() -> void:
 		"all_3_campaigns_18_stages_clearable_with_zero_softlocks",
 		"cleared=%d/18 detail=%s" % [total_stages_cleared, stage_fail_detail]
 	)
-	_assert(wb_runtime_ok, "whitebeard_runtime_quake_leap_safezone_and_punish_window_verified")
+	_assert(wb_runtime_ok, "titan_runtime_quake_leap_safezone_and_punish_window_verified")
 
 	# 4C) Live EnemyAIFighter Runtime Anti-BS Enforcement (Projectile Homing=0, Burst<=2, Teleport Remapped)
 	main.start_challenge_campaign("marineford", 3) # Stage 3: Aokiji + Kizaru
@@ -489,38 +500,39 @@ func _run_all() -> void:
 	)
 	_assert(
 		safezone_dodged and cone_guardable,
-		"whitebeard_quake_safezone_dodge_and_front_guard_verified",
+		"titan_quake_safezone_dodge_and_front_guard_verified",
 		"safe_dodge=%s guardable=%s guard_dmg=%.1f" % [str(safezone_dodged), str(cone_guardable), hp_before_guard - main.player.hp]
 	)
 
-	# 4E) Whitebeard Visual Silhouette, Murakumogiri GLB, 60-30-10 Palette & A-Grade Quake VFX Contract
-	var wb_pal: Dictionary = HeroColorScriptRef.get_challenge_character_palette("op_whitebeard")
-	var wb_coat_c: Color = wb_pal.get("coat_primary", Color.WHITE) as Color
-	var wb_must_c: Color = wb_pal.get("mustache_white", Color.WHITE) as Color
-	var wb_char_c: Color = wb_pal.get("bandana_charcoal", Color.BLACK) as Color
-	var wb_pal_ok := (
-		not wb_pal.is_empty()
-		and bool(wb_pal.get("bare_chest", false))
-		and wb_coat_c.r <= 0.92 and wb_coat_c.g <= 0.92 and wb_coat_c.b <= 0.92
-		and wb_must_c.r <= 0.92 and wb_must_c.g <= 0.92 and wb_must_c.b <= 0.92
-		and wb_char_c.r >= 0.10 and wb_char_c.g >= 0.10 and wb_char_c.b >= 0.10
-		and wb_pal.has("gold_trim")
-		and wb_pal.has("quake_rim")
+	# 4E) Titan Colossus Original 60-30-10 Palette, Legacy Whitebeard Script Purge & A-Grade Quake VFX Contract
+	var titan_pal: Dictionary = HeroColorScriptRef.get_challenge_character_palette("titan_colossus")
+	var titan_coat_c: Color = titan_pal.get("coat_primary", Color.WHITE) as Color
+	var titan_crest_c: Color = titan_pal.get("crest_white", Color.WHITE) as Color
+	var titan_char_c: Color = titan_pal.get("charcoal_armor", Color.BLACK) as Color
+	var titan_pal_ok := (
+		not titan_pal.is_empty()
+		and bool(titan_pal.get("bare_chest", false))
+		and titan_coat_c.r <= 0.92 and titan_coat_c.g <= 0.92 and titan_coat_c.b <= 0.92
+		and titan_crest_c.r <= 0.92 and titan_crest_c.g <= 0.92 and titan_crest_c.b <= 0.92
+		and titan_char_c.r >= 0.10 and titan_char_c.g >= 0.10 and titan_char_c.b >= 0.10
+		and titan_pal.has("gold_trim")
+		and titan_pal.has("quake_rim")
+		and HeroColorScriptRef.get_challenge_character_palette("op_whitebeard").is_empty()
 	)
 	_assert(
-		wb_pal_ok,
-		"whitebeard_60_30_10_color_script_palette_valid",
-		"coat=%s mustache=%s charcoal=%s" % [wb_coat_c.to_html(false), wb_must_c.to_html(false), wb_char_c.to_html(false)]
+		titan_pal_ok,
+		"titan_colossus_60_30_10_color_script_palette_valid",
+		"coat=%s crest=%s charcoal=%s" % [titan_coat_c.to_html(false), titan_crest_c.to_html(false), titan_char_c.to_html(false)]
 	)
 
 	var vfx_flags: Dictionary = VfxQualityFlagsRef.get_all_flags()
 	var quake_flag_ok := (
-		VfxQualityFlagsRef.ENABLE_WHITEBEARD_QUAKE_CRACK
-		and bool(vfx_flags.get("ENABLE_WHITEBEARD_QUAKE_CRACK", false))
+		VfxQualityFlagsRef.ENABLE_TITAN_QUAKE_CRACK
+		and bool(vfx_flags.get("ENABLE_TITAN_QUAKE_CRACK", false))
 	)
-	_assert(quake_flag_ok, "vfx_quality_flag_whitebeard_quake_crack_enabled")
+	_assert(quake_flag_ok, "vfx_quality_flag_titan_quake_crack_enabled")
 
-	var naginata_quarantined := not ResourceLoader.exists(AccWhitebeardRef.MURAKUMOGIRI_GLB_PATH)
+	var legacy_wb_script_purged := not ResourceLoader.exists("res://scripts/rig/acc_onepiece_whitebeard.gd")
 	var boss_rig_gated_off := (
 		not VfxQualityFlagsRef.ENABLE_UNAUDITED_PROTOTYPE_BOSS_RIG
 		and not bool(vfx_flags.get("ENABLE_UNAUDITED_PROTOTYPE_BOSS_RIG", true))
@@ -534,7 +546,7 @@ func _run_all() -> void:
 		and wb_rig.accessory_back_attach.get_node_or_null("WhitebeardCaptainCoat") == null
 		and wb_rig.right_hand_attach.get_node_or_null("WhitebeardMurakumogiri") == null
 	)
-	# Verify Phase 2 awakening + rescale stays <= BOSS_SCALE_CAP with 0 unapproved procedural boss meshes
+	# Verify Phase 2 awakening + rescale stays <= BOSS_SCALE_CAP with 0 legacy IP boss meshes
 	wb_boss.awakening_gauge = wb_boss.max_awakening_gauge
 	wb_boss.try_activate_awakening()
 	wb_boss.set_boss_giant_scale(2.70, true, Color(0.76, 0.94, 1.0))
@@ -547,11 +559,11 @@ func _run_all() -> void:
 		and wb_rig.accessory_back_attach.get_node_or_null("WhitebeardCaptainCoat") == null
 	)
 	# Verify A-grade Quake VFX + theme-coded telegraphs execute cleanly without error
-	VfxHelper.spawn_whitebeard_quake_windup(main.effects_node, wb_boss.global_position + Vector3(0.0, 2.2, 0.0), Vector3.LEFT, 1.8, 0.35)
-	VfxHelper.spawn_whitebeard_quake_crack(main.effects_node, wb_boss.global_position, Vector3.LEFT, 6.2, false, 0.34)
-	VfxHelper.spawn_whitebeard_quake_crack(main.effects_node, wb_boss.global_position, Vector3.LEFT, 12.6, true, 0.34)
+	VfxHelper.spawn_titan_quake_windup(main.effects_node, wb_boss.global_position + Vector3(0.0, 2.2, 0.0), Vector3.LEFT, 1.8, 0.35)
+	VfxHelper.spawn_titan_quake_crack(main.effects_node, wb_boss.global_position, Vector3.LEFT, 6.2, false, 0.34)
+	VfxHelper.spawn_titan_quake_crack(main.effects_node, wb_boss.global_position, Vector3.LEFT, 12.6, true, 0.34)
 	var tel_entry := VfxHelper.create_pve_telegraph_visual(main.effects_node, {
-		"id": "wb_seaquake_tsunami_ring",
+		"id": "titan_seaquake_tsunami_ring",
 		"pattern": "SEAQUAKE_TSUNAMI_RING",
 		"shape": "ring",
 		"origin": wb_boss.global_position,
@@ -566,7 +578,7 @@ func _run_all() -> void:
 	VfxHelper.recycle_pve_telegraph_visual(tel_entry)
 	await _tick_physics(2)
 
-	# Verify resetting away from Whitebeard leaves 0 leaked nodes
+	# Verify resetting away from Titan Colossus leaves 0 leaked nodes
 	wb_boss.reset_for_match(Vector3(4.0, 0.25, 0.0), Vector3.LEFT)
 	await process_frame
 	var wb_cleanup_ok := (
@@ -575,9 +587,9 @@ func _run_all() -> void:
 		and wb_rig.right_hand_attach.get_node_or_null("WhitebeardMurakumogiri") == null
 	)
 	_assert(
-		naginata_quarantined and boss_rig_gated_off and wb_parts_p1_quarantined and wb_parts_p2_quarantined and tel_theme_ok and wb_cleanup_ok,
-		"whitebeard_unapproved_mesh_quarantined_and_quake_vfx_verified",
-		"glb_gone=%s flag_off=%s p1_clean=%s p2_clean=%s tel_theme=%s clean=%s" % [str(naginata_quarantined), str(boss_rig_gated_off), str(wb_parts_p1_quarantined), str(wb_parts_p2_quarantined), str(tel_theme_ok), str(wb_cleanup_ok)]
+		legacy_wb_script_purged and boss_rig_gated_off and wb_parts_p1_quarantined and wb_parts_p2_quarantined and tel_theme_ok and wb_cleanup_ok,
+		"titan_boss_ip_mesh_purged_and_quake_vfx_verified",
+		"wb_purged=%s flag_off=%s p1_clean=%s p2_clean=%s tel_theme=%s clean=%s" % [str(legacy_wb_script_purged), str(boss_rig_gated_off), str(wb_parts_p1_quarantined), str(wb_parts_p2_quarantined), str(tel_theme_ok), str(wb_cleanup_ok)]
 	)
 
 	# ------------------------------------------------------------------

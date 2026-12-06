@@ -2,7 +2,6 @@ class_name GameHUD
 extends CanvasLayer
 
 const UIShonenTheme := preload("res://scripts/ui_shonen_theme.gd")
-const CUSTOM_LAB := preload("res://scripts/custom_fighter_lab.gd")
 const BODY_MORPH := preload("res://scripts/body_morph_data.gd")
 const JUNGWON_PROFILE := preload("res://scripts/jungwon_combo_profile.gd")
 const MOBILE_TOUCH_PAD := preload("res://scripts/mobile_touch_pad.gd")
@@ -117,7 +116,6 @@ var _p_badge_style: StyleBoxFlat = null
 var _last_p_style_id: int = -1
 var _last_p_acc_id: int = -1
 var _last_p_body_morph: String = "__init__"
-var _last_p_custom_sig: String = ""
 var _last_p_body_weapon: String = ""
 var _last_p_awakened: bool = false
 var _last_p_awakening_stage: int = 0
@@ -523,30 +521,6 @@ var _challenge_campaign_boss_lbl: Label
 var _challenge_campaign_start_btn: Button
 var _challenge_campaign_boss_btn: Button
 
-# --- CUSTOM FIGHTER LAB (DEV MODULAR PROTOTYPE STUDIO) ---
-var _custom_lab_overlay: ColorRect
-var _custom_lab_margin: MarginContainer
-var _custom_lab_left_panel: PanelContainer
-var _custom_lab_title_lbl: Label
-var _custom_lab_mode_pill: Label
-var _custom_lab_preview: Dictionary = {}
-var _custom_lab_body_info_lbl: Label
-var _custom_lab_skills_summary_lbl: Label
-var _custom_lab_skill_detail_lbl: Label
-var _custom_lab_stat_bars: Dictionary = {}
-var _custom_lab_stat_vals: Dictionary = {}
-var _custom_lab_demo_btns: Dictionary = {}
-var _custom_lab_body_btns: Dictionary = {}
-var _custom_lab_face_btns: Dictionary = {}
-var _custom_lab_head_btns: Dictionary = {}
-var _custom_lab_top_btns: Dictionary = {}
-var _custom_lab_bottom_btns: Dictionary = {}
-var _custom_lab_weapon_btns: Dictionary = {}
-var _custom_lab_skill_btns: Dictionary = {}
-var _custom_lab_deploy_hq_btn: Button
-var _custom_lab_deploy_duel_btn: Button
-var _custom_lab_cfg: Dictionary = {}
-
 # Screen 7: Audio / BGM / Dynamic Camera Settings Modal (_settings_overlay)
 var _modal_return_to_lobby: bool = false
 var _room_return_to_lobby: bool = false
@@ -766,9 +740,7 @@ func bind_fighters_list(player: FighterBase, all_fighters: Array) -> void:
 	_hud_cache_boss_enrage_tenths = -1
 
 	_rebuild_other_cards()
-	# main.start_mode applies a Custom Lab deploy right before this bind; re-equipping the My Page body
-	# here would clear custom_lab_active and silently undo the deploy (start_mode clears the lab otherwise).
-	if not _active_mypage_loadout.is_empty() and is_instance_valid(_player) and not _player.custom_lab_active:
+	if not _active_mypage_loadout.is_empty() and is_instance_valid(_player):
 		_apply_mypage_loadout_to_player(_active_mypage_loadout, false)
 	_refresh_hud()
 	_lobby_dirty = true
@@ -1234,7 +1206,6 @@ func _hide_all_overlay_screens(clear_match_banners: bool = false) -> void:
 		_lobby_overlay,
 		_room_overlay,
 		_myroom_overlay,
-		_custom_lab_overlay,
 		_challenge_campaign_overlay,
 		_pve_buff_overlay,
 		_pve_result_overlay,
@@ -1470,27 +1441,6 @@ func toggle_myroom() -> void:
 	call_deferred("_apply_responsive_layout")
 	_focus_control(_myroom_done_btn)
 
-func toggle_custom_lab() -> void:
-	if _custom_lab_overlay == null:
-		return
-	if _custom_lab_overlay.visible:
-		show_lobby()
-		return
-	_hide_all_overlay_screens(false)
-	if _custom_lab_cfg.is_empty():
-		_custom_lab_cfg = CUSTOM_LAB.get_barebones_config()
-	_custom_lab_overlay.visible = true
-	if _hud_layer:
-		_hud_layer.visible = false
-	_sync_touch_pad_visibility()
-	if _main:
-		_main.set_menu_open(true)
-	ensure_custom_lab_preview_ready()
-	_refresh_custom_lab_overlay()
-	_sync_preview_viewports()
-	call_deferred("_apply_responsive_layout")
-	_focus_control(_custom_lab_deploy_hq_btn)
-
 func toggle_settings_modal() -> void:
 	if _settings_overlay == null:
 		return
@@ -1583,9 +1533,6 @@ func handle_escape() -> bool:
 	if _pve_result_overlay != null and _pve_result_overlay.visible:
 		show_lobby()
 		return true
-	if _custom_lab_overlay != null and _custom_lab_overlay.visible:
-		show_lobby()
-		return true
 	if _challenge_campaign_overlay != null and _challenge_campaign_overlay.visible:
 		show_lobby()
 		return true
@@ -1614,10 +1561,6 @@ func _sync_preview_viewports() -> void:
 	if myroom_vp:
 		var want_myroom := (not is_headless) and (not any_pve_modal) and _myroom_overlay != null and _myroom_overlay.visible
 		myroom_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if want_myroom else SubViewport.UPDATE_DISABLED
-	var custom_vp: SubViewport = _custom_lab_preview.get("viewport", null)
-	if custom_vp:
-		var want_custom := (not is_headless) and (not any_pve_modal) and _custom_lab_overlay != null and _custom_lab_overlay.visible
-		custom_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if want_custom else SubViewport.UPDATE_DISABLED
 	var emote_vp: SubViewport = _emote_shop_preview.get("viewport", null)
 	if emote_vp:
 		var want_emote := (not is_headless) and (not any_pve_modal) and _emote_shop_overlay != null and _emote_shop_overlay.visible
@@ -1650,7 +1593,7 @@ func _apply_responsive_layout() -> void:
 	var pad_x := 12 if compact_w else 16
 	var pad_y := 8 if short_h else 12
 
-	for mg in [_lobby_margin, _room_margin, _myroom_margin, _custom_lab_margin, _challenge_campaign_margin, _emote_shop_margin]:
+	for mg in [_lobby_margin, _room_margin, _myroom_margin, _challenge_campaign_margin, _emote_shop_margin]:
 		if mg != null:
 			mg.add_theme_constant_override("margin_left", pad_x)
 			mg.add_theme_constant_override("margin_right", pad_x)
@@ -1715,8 +1658,6 @@ func _apply_responsive_layout() -> void:
 		_update_preview_camera_framing(_lobby_preview, str(_lobby_preview.get("form_id", "")), float(_lobby_preview.get("rig_scale", 1.0)), false)
 	if not _myroom_preview.is_empty() and bool(_myroom_preview.get("ready", false)):
 		_update_preview_camera_framing(_myroom_preview, str(_myroom_preview.get("form_id", "")), float(_myroom_preview.get("rig_scale", 1.0)), false)
-	if not _custom_lab_preview.is_empty() and bool(_custom_lab_preview.get("ready", false)):
-		_update_preview_camera_framing(_custom_lab_preview, str(_custom_lab_preview.get("form_id", "")), float(_custom_lab_preview.get("rig_scale", 1.0)), false)
 	if not _emote_shop_preview.is_empty() and bool(_emote_shop_preview.get("ready", false)):
 		_apply_emote_shop_camera_framing()
 
@@ -1734,15 +1675,11 @@ func _apply_responsive_layout() -> void:
 	if _emote_shop_left_panel != null:
 		_emote_shop_left_panel.custom_minimum_size.x = 344.0 if compact_w else 388.0
 
-	# 4) MyRoom & Custom Lab responsive left panels & titles
+	# 4) MyRoom responsive left panel & title
 	if _myroom_left_panel != null:
 		_myroom_left_panel.custom_minimum_size.x = 316.0 if compact_w else 340.0
 	if _myroom_title_lbl != null and _myroom_title_lbl.size.x > 40.0:
 		UIShonenTheme.autofit_label_font(_myroom_title_lbl, 18, 12, _myroom_title_lbl.size.x)
-	if _custom_lab_left_panel != null:
-		_custom_lab_left_panel.custom_minimum_size.x = 310.0 if compact_w else 336.0
-	if _custom_lab_title_lbl != null and _custom_lab_title_lbl.size.x > 40.0:
-		UIShonenTheme.autofit_label_font(_custom_lab_title_lbl, 18, 11, _custom_lab_title_lbl.size.x)
 
 	# 5) PVE Modals fit safely inside narrower viewports
 	if _pve_buff_frame != null:
@@ -1909,25 +1846,7 @@ func _refresh_command_sheet() -> void:
 	if _cmd_sheet_rows_cache.is_empty() or not is_instance_valid(_player):
 		return
 	var rows: Array = []
-	if _player.custom_lab_active:
-		if _cmd_sheet_title_lbl:
-			_cmd_sheet_title_lbl.text = "[커스텀] %s" % _player.fighter_name
-		var sc: Dictionary = _player.style_cfg
-		var ac: Dictionary = _player.accessory_cfg
-		var acc_c: Color = ac.get("color", COL_PURPLE)
-		var cc: Dictionary = _player.custom_lab_config
-		var zc_e := CUSTOM_LAB.get_skill_entry("zc", str(cc.get("skill_zc", "zc_none")))
-		var zx_e := CUSTOM_LAB.get_skill_entry("zx", str(cc.get("skill_zx", "zx_none")))
-		var zxc_e := CUSTOM_LAB.get_skill_entry("zxc", str(cc.get("skill_zxc", "zxc_none")))
-		rows = [
-			{"key": "C · X", "move": str(sc.get("desc", "기본 콤보 · 브레이크")), "col": COL_TEXT},
-			{"key": "X+C · F", "move": "가드/카운터 · 근접 잡기", "col": Color(0.55, 0.88, 1.0)},
-			{"key": "Z+C", "move": "%s (%dMP)" % [str(zc_e.get("label", "기본 장풍")), int(zc_e.get("mp_cost", 10))], "col": COL_CYAN},
-			{"key": "Z+X", "move": "%s (%dMP)" % [str(zx_e.get("label", "전진 강타")), int(zx_e.get("mp_cost", 20))], "col": COL_ORANGE},
-			{"key": "Z+XC", "move": "%s (%dMP)" % [str(zxc_e.get("label", "기합 폭발")), int(zxc_e.get("mp_cost", 32))], "col": acc_c},
-			{"key": "Z (꾹)", "move": "수동 록온 (오토에임 OFF)", "col": COL_GOLD},
-		]
-	elif _player.body_morph_id != "":
+	if _player.body_morph_id != "":
 		var bmeta := BODY_MORPH.get_body_meta(_player.body_morph_id)
 		var bw_id: String = _player.body_weapon_id if "body_weapon_id" in _player else BODY_MORPH.WEAPON_BARE
 		var wmeta := BODY_MORPH.get_weapon_meta(bw_id)
@@ -2111,13 +2030,6 @@ func _process(delta: float) -> void:
 			if not bool(_myroom_preview.get("dragging", false)):
 				mpiv.rotation.y += delta * 0.34
 			mrig.update_pose(delta, 0, true, 0.0, "", "", 0.0, arch)
-		if _custom_lab_overlay != null and _custom_lab_overlay.visible and not _custom_lab_preview.is_empty() and bool(_custom_lab_preview.get("ready", false)):
-			var cpiv: Node3D = _custom_lab_preview["pivot"]
-			var crig: SDCharacterRig = _custom_lab_preview["rig"]
-			if not bool(_custom_lab_preview.get("dragging", false)):
-				cpiv.rotation.y += delta * 0.34
-			var c_arch := CUSTOM_LAB.get_weapon_archetype(_custom_lab_cfg)
-			crig.update_pose(delta, 0, true, 0.0, "", "", 0.0, c_arch)
 		if _emote_shop_overlay != null and _emote_shop_overlay.visible:
 			_tick_emote_shop_preview(delta)
 		if _room_overlay != null and _room_overlay.visible and not _room_3d_stage.is_empty():
@@ -2404,15 +2316,6 @@ func _refresh_hud() -> void:
 		var acc_changed := (int(_player.accessory_id) != _last_p_acc_id)
 		var bm_now: String = _player.body_morph_id if "body_morph_id" in _player else ""
 		var body_changed := (bm_now != _last_p_body_morph)
-		var custom_sig_now := ""
-		if _player.custom_lab_active:
-			var cc: Dictionary = _player.custom_lab_config
-			custom_sig_now = "CL:%s:%s:%s:%s:%s:%s:%s:%s:%s" % [
-				str(cc.get("body_type", "")), str(cc.get("face_id", "")), str(cc.get("head_id", "")),
-				str(cc.get("top_id", "")), str(cc.get("bottom_id", "")), str(cc.get("weapon_id", "")),
-				str(cc.get("skill_zc", "")), str(cc.get("skill_zx", "")), str(cc.get("skill_zxc", ""))
-			]
-		var custom_changed := (custom_sig_now != _last_p_custom_sig)
 		var bw_now: String = _player.body_weapon_id if "body_weapon_id" in _player else BODY_MORPH.WEAPON_BARE
 		var weapon_changed := (bw_now != _last_p_body_weapon)
 		var awk_stage_now: int = _player.awakening_stage if "awakening_stage" in _player else (1 if _player.is_awakened else 0)
@@ -2426,22 +2329,19 @@ func _refresh_hud() -> void:
 					show_awakening_cutin(aw_t_bm, aw_c_bm, "[%s] %s" % [str(bm_aw.get("role", "3체형")), str(bm_aw.get("name", "파이터"))])
 				else:
 					var acc_name_c: String = str(_player.accessory_cfg.get("name", ""))
-					var role_c: String = "LAB" if _player.custom_lab_active else CharacterStyleData.get_mercenary_role_badge(int(_player.accessory_id))
+					var role_c: String = CharacterStyleData.get_mercenary_role_badge(int(_player.accessory_id))
 					var aw_info := CharacterStyleData.get_awakening_info(_player.accessory_id)
 					var aw_title := str(aw_info.get("title", "각성 발동!!"))
-					var aw_col: Color = _player.accessory_cfg.get("color", COL_GOLD) if _player.custom_lab_active else aw_info.get("color", COL_GOLD)
-					if awk_stage_now >= 2 and _player.accessory_id == CharacterStyleData.AccessoryId.OP_KAIDO and not _player.custom_lab_active:
+					var aw_col: Color = aw_info.get("color", COL_GOLD)
+					if awk_stage_now >= 2 and _player.accessory_id == CharacterStyleData.AccessoryId.OP_KAIDO:
 						aw_title = "2단계 각성 · 청룡 인수형!!"
 						aw_col = Color(0.68, 0.24, 1.0)
 					show_awakening_cutin(aw_title, aw_col, "[%s] %s" % [role_c, acc_name_c])
 
-		if style_changed or acc_changed or body_changed or custom_changed or weapon_changed:
+		if style_changed or acc_changed or body_changed or weapon_changed:
 			var acc_name: String = str(_player.accessory_cfg.get("name", ""))
 			var acc_col: Color = _player.accessory_cfg.get("color", COL_GOLD)
-			if _player.custom_lab_active:
-				_p_name_lbl.text = _player.fighter_name
-				_p_acc_chip.text = str(_player.accessory_cfg.get("desc", "커스텀 연구실 · 노장비"))
-			elif _player.body_morph_id != "":
+			if _player.body_morph_id != "":
 				var bmeta_hud := BODY_MORPH.get_body_meta(_player.body_morph_id)
 				var wmeta_hud := BODY_MORPH.get_weapon_meta(bw_now)
 				_p_name_lbl.text = _format_player_hud_name(_player.fighter_name, str(bmeta_hud.get("name", acc_name)))
@@ -2465,9 +2365,7 @@ func _refresh_hud() -> void:
 					_p_badge_panel.add_theme_stylebox_override("panel", _p_badge_style)
 				_p_badge_style.bg_color = acc_col.darkened(0.12)
 			if _p_badge_lbl:
-				if _player.custom_lab_active:
-					_p_badge_lbl.text = "LAB"
-				elif _player.body_morph_id == BODY_MORPH.BODY_AGILE:
+				if _player.body_morph_id == BODY_MORPH.BODY_AGILE:
 					_p_badge_lbl.text = "날"
 				elif _player.body_morph_id == BODY_MORPH.BODY_BALANCED:
 					_p_badge_lbl.text = "평"
@@ -2528,7 +2426,7 @@ func _refresh_hud() -> void:
 					_p_gd_val_lbl.text = "%d%%" % gd_pct
 					_p_gd_fill.bg_color = _guard_color(p_gd_ratio)
 
-			var hide_awk_hud := (_player.body_morph_id != "" or _player.custom_lab_active)
+			var hide_awk_hud := (_player.body_morph_id != "")
 			if _p_awk_row:
 				_p_awk_row.visible = not hide_awk_hud
 			if _p_awk_bar and not hide_awk_hud:
@@ -2629,11 +2527,10 @@ func _refresh_hud() -> void:
 
 			_refresh_combo_and_decay_telemetry()
 
-		if style_changed or acc_changed or body_changed or custom_changed or awk_changed or weapon_changed:
+		if style_changed or acc_changed or body_changed or awk_changed or weapon_changed:
 			_last_p_style_id = int(_player.style_id)
 			_last_p_acc_id = int(_player.accessory_id)
 			_last_p_body_morph = bm_now
-			_last_p_custom_sig = custom_sig_now
 			_last_p_body_weapon = bw_now
 			_last_p_awakened = _player.is_awakened
 			_last_p_awakening_stage = awk_stage_now
@@ -2875,7 +2772,6 @@ func _build_ui() -> void:
 	_build_lobby_screen(_root)
 	_build_waiting_room_screen(_root)
 	_build_myroom_screen(_root)
-	_build_custom_lab_screen(_root)
 	_build_challenge_campaign_modal(_root)
 	_build_pve_buff_modal(_root)
 	_build_pve_result_modal(_root)
@@ -3793,7 +3689,6 @@ func _has_any_modal_open() -> bool:
 		_lobby_overlay,
 		_room_overlay,
 		_myroom_overlay,
-		_custom_lab_overlay,
 		_settings_overlay,
 		_emote_shop_overlay,
 		_challenge_campaign_overlay,
@@ -4262,9 +4157,6 @@ func ensure_lobby_preview_ready() -> void:
 
 func ensure_myroom_preview_ready() -> void:
 	_ensure_single_preview_ready(_myroom_preview)
-
-func ensure_custom_lab_preview_ready() -> void:
-	_ensure_single_preview_ready(_custom_lab_preview)
 
 func ensure_emote_shop_preview_ready() -> void:
 	_ensure_single_preview_ready(_emote_shop_preview)
@@ -5240,7 +5132,6 @@ func _build_lobby_screen(parent: Control) -> void:
 	_style_clean_slate_pill(top_prac_btn, false, COL_GREEN)
 	top_prac_btn.pressed.connect(func() -> void:
 		if _main:
-			_main.clear_custom_lab_mode()
 			_quick_start_mode(MainGame.GameMode.HQ_TRAINING)
 	)
 	util_row.add_child(top_prac_btn)
@@ -5531,7 +5422,6 @@ func _build_lobby_screen(parent: Control) -> void:
 	_style_clean_action_btn(_lobby_quick_btn, Color(0.90, 0.34, 0.14), true)
 	_lobby_quick_btn.pressed.connect(func() -> void:
 		if _main:
-			_main.clear_custom_lab_mode()
 			_quick_start_mode(MainGame.GameMode.DUEL_1V1)
 	)
 	cta_v.add_child(_lobby_quick_btn)
@@ -5570,7 +5460,6 @@ func _build_lobby_screen(parent: Control) -> void:
 	_style_clean_action_btn(_lobby_practice_btn, COL_GREEN, false)
 	_lobby_practice_btn.pressed.connect(func() -> void:
 		if _main:
-			_main.clear_custom_lab_mode()
 			_quick_start_mode(MainGame.GameMode.HQ_TRAINING)
 	)
 	sec_row.add_child(_lobby_practice_btn)
@@ -6053,7 +5942,6 @@ func _build_challenge_campaign_modal(parent: Control) -> void:
 	_style_clean_action_btn(_challenge_campaign_start_btn, Color(0.90, 0.34, 0.14), true)
 	_challenge_campaign_start_btn.pressed.connect(func() -> void:
 		if _main:
-			_main.clear_custom_lab_mode()
 			close_all_modals()
 			_main.start_challenge_campaign(_challenge_campaign_selected_id, 1)
 	)
@@ -6070,7 +5958,6 @@ func _build_challenge_campaign_modal(parent: Control) -> void:
 		if _main:
 			var camp := CHALLENGE_DATA.get_campaign(_challenge_campaign_selected_id)
 			var last_s := maxi(1, int(camp.get("stage_count", 6)))
-			_main.clear_custom_lab_mode()
 			close_all_modals()
 			_main.start_challenge_campaign(_challenge_campaign_selected_id, last_s)
 	)
@@ -6173,7 +6060,6 @@ func _rebuild_challenge_campaign_stages(camp: Dictionary) -> void:
 		var cap_st := st_num
 		go_btn.pressed.connect(func() -> void:
 			if _main:
-				_main.clear_custom_lab_mode()
 				close_all_modals()
 				_main.start_challenge_campaign(cap_cid, cap_st)
 		)
@@ -7631,7 +7517,6 @@ func _build_myroom_screen(parent: Control) -> void:
 	test_hq_btn.pressed.connect(func() -> void:
 		close_all_modals()
 		if _main:
-			_main.clear_custom_lab_mode()
 			if _main.current_mode != MainGame.GameMode.HQ_TRAINING:
 				_main.start_mode(MainGame.GameMode.HQ_TRAINING)
 	)
@@ -7713,475 +7598,6 @@ func _refresh_myroom_overlay() -> void:
 	var morph_sum := _sanitize_ip_text(BODY_MORPH.get_weapon_morph_summary(cur_bid, cur_wid))
 	_myroom_desc_lbl.text = "▶ 체형 특성: %s\n▶ 무기 변형: %s\n▶ 기술서: 향후 PVE 파밍 스킬 조합 슬롯 예정" % [str(meta.get("gimmick", "")), morph_sum]
 	_sync_preview_rig(_myroom_preview)
-
-# ==============================================================================
-# SCREEN 4: MODULAR CUSTOM FIGHTER LAB (DEV PROTOTYPE STUDIO)
-# ==============================================================================
-
-func _build_custom_lab_screen(parent: Control) -> void:
-	_custom_lab_cfg = CUSTOM_LAB.get_barebones_config()
-
-	_custom_lab_overlay = ColorRect.new()
-	_custom_lab_overlay.name = "CustomLabScreen"
-	_custom_lab_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	UIShonenTheme.apply_shonen_backdrop(_custom_lab_overlay, COL_PURPLE)
-	_custom_lab_overlay.visible = false
-	parent.add_child(_custom_lab_overlay)
-
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 14)
-	margin.add_theme_constant_override("margin_right", 14)
-	margin.add_theme_constant_override("margin_top", 10)
-	margin.add_theme_constant_override("margin_bottom", 10)
-	_custom_lab_margin = margin
-	_custom_lab_overlay.add_child(margin)
-
-	var root_v := VBoxContainer.new()
-	root_v.add_theme_constant_override("separation", 8)
-	margin.add_child(root_v)
-
-	# --- TOP BAR ---
-	var top_bar := _make_header_bar_panel(COL_PURPLE)
-	root_v.add_child(top_bar)
-
-	var hdr_h := HBoxContainer.new()
-	hdr_h.add_theme_constant_override("separation", 8)
-	top_bar.add_child(hdr_h)
-
-	var back_lobby := _make_pill_btn("◀ 로비로", Color(0.26, 0.21, 0.24), true)
-	back_lobby.pressed.connect(show_lobby)
-	hdr_h.add_child(back_lobby)
-
-	var title := Label.new()
-	title.text = "커스텀 연구실 · 노장비 모듈 프로토타입"
-	title.custom_minimum_size = Vector2(180, 0)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.clip_text = true
-	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	UIShonenTheme.style_title_label(title, 18, COL_PURPLE.lightened(0.28), 3)
-	_custom_lab_title_lbl = title
-	hdr_h.add_child(title)
-
-	var pill_box := _make_sub_panel(COL_CYAN)
-	pill_box.size_flags_horizontal = Control.SIZE_SHRINK_END
-	hdr_h.add_child(pill_box)
-	_custom_lab_mode_pill = Label.new()
-	_custom_lab_mode_pill.text = "완전 맨몸 (노장비)"
-	UIShonenTheme.style_bold_label(_custom_lab_mode_pill, 11, COL_CYAN.lightened(0.22), 1)
-	pill_box.add_child(_custom_lab_mode_pill)
-
-	var to_myroom := _make_pill_btn("3체형 도감", COL_GOLD, true)
-	to_myroom.pressed.connect(toggle_myroom)
-	hdr_h.add_child(to_myroom)
-
-	var close_btn := _make_pill_btn("닫기", Color(0.32, 0.24, 0.28), true)
-	close_btn.pressed.connect(close_all_modals)
-	hdr_h.add_child(close_btn)
-
-	# --- MAIN 2-COLUMN BODY ---
-	var cols := HBoxContainer.new()
-	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	cols.add_theme_constant_override("separation", 10)
-	root_v.add_child(cols)
-
-	# LEFT COLUMN: Demo Presets + 3D Turnaround Pedestal + 5-Stat Readout + Skill Loadout + Deploy CTAs
-	var left_panel := _make_screen_panel(COL_PURPLE)
-	left_panel.custom_minimum_size = Vector2(336, 0)
-	left_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left_panel.size_flags_stretch_ratio = 0.34
-	_custom_lab_left_panel = left_panel
-	cols.add_child(left_panel)
-
-	var lv := VBoxContainer.new()
-	lv.add_theme_constant_override("separation", 6)
-	left_panel.add_child(lv)
-
-	var preset_hdr := _make_panel_header_strip("원클릭 데모 프리셋", "DEV 3종", COL_GOLD)
-	lv.add_child(preset_hdr)
-
-	var demo_row := HBoxContainer.new()
-	demo_row.add_theme_constant_override("separation", 5)
-	lv.add_child(demo_row)
-	_custom_lab_demo_btns.clear()
-	var demo_map := CUSTOM_LAB.get_demo_presets()
-	for pid in CUSTOM_LAB.DEMO_PRESET_ORDER:
-		var pd: Dictionary = demo_map.get(pid, {})
-		var pbtn := _make_card_btn(str(pd.get("label", pid)), true)
-		pbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		pbtn.custom_minimum_size = Vector2(0, 30)
-		pbtn.clip_text = true
-		pbtn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		pbtn.add_theme_font_size_override("font_size", 11)
-		var cap_pid: String = pid
-		pbtn.pressed.connect(func() -> void: apply_custom_lab_demo_preset(cap_pid))
-		demo_row.add_child(pbtn)
-		_custom_lab_demo_btns[pid] = pbtn
-
-	_custom_lab_preview = _create_3d_preview_stage(true, Vector2(250, 150))
-	lv.add_child(_custom_lab_preview["frame"])
-
-	var stat_box := _make_sub_panel(COL_BORDER)
-	lv.add_child(stat_box)
-	var sv := VBoxContainer.new()
-	sv.add_theme_constant_override("separation", 2)
-	stat_box.add_child(sv)
-	_custom_lab_stat_bars.clear()
-	_custom_lab_stat_vals.clear()
-	var custom_stat_defs := [
-		["str", "STR 화력", Color(0.96, 0.34, 0.28)],
-		["tec", "TEC 기술", Color(0.28, 0.80, 1.0)],
-		["spd", "SPD 민첩", Color(0.26, 0.90, 0.50)],
-		["jmp", "JMP 도약", Color(1.0, 0.78, 0.22)],
-		["def", "DEF 저항", Color(0.72, 0.48, 1.0)],
-	]
-	for sd in custom_stat_defs:
-		var skey: String = sd[0]
-		var srow := _make_slim_bar_row(sd[1], sd[2], 9, true, 64, true, 42)
-		var sbar: ProgressBar = srow["bar"]
-		sbar.max_value = 10
-		sv.add_child(srow["container"])
-		_custom_lab_stat_bars[skey] = sbar
-		_custom_lab_stat_vals[skey] = srow["val"]
-
-	var sum_box := _make_sub_panel(COL_PURPLE)
-	sum_box.custom_minimum_size = Vector2(0, 62)
-	lv.add_child(sum_box)
-	_custom_lab_skills_summary_lbl = Label.new()
-	_custom_lab_skills_summary_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	UIShonenTheme.style_bold_label(_custom_lab_skills_summary_lbl, 11, COL_TEXT, 1)
-	sum_box.add_child(_custom_lab_skills_summary_lbl)
-
-	var cta_row := HBoxContainer.new()
-	cta_row.add_theme_constant_override("separation", 6)
-	lv.add_child(cta_row)
-
-	_custom_lab_deploy_hq_btn = _make_pill_btn("연습장 테스트 출격", Color(0.18, 0.72, 0.44), true)
-	_custom_lab_deploy_hq_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_custom_lab_deploy_hq_btn.custom_minimum_size = Vector2(0, 40)
-	_custom_lab_deploy_hq_btn.clip_text = true
-	_custom_lab_deploy_hq_btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_custom_lab_deploy_hq_btn.add_theme_font_size_override("font_size", 13)
-	_custom_lab_deploy_hq_btn.pressed.connect(func() -> void: deploy_custom_lab(MainGame.GameMode.HQ_TRAINING))
-	cta_row.add_child(_custom_lab_deploy_hq_btn)
-
-	_custom_lab_deploy_duel_btn = _make_pill_btn("1:1 테스트 대전", COL_ORANGE, true)
-	_custom_lab_deploy_duel_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_custom_lab_deploy_duel_btn.custom_minimum_size = Vector2(0, 40)
-	_custom_lab_deploy_duel_btn.clip_text = true
-	_custom_lab_deploy_duel_btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_custom_lab_deploy_duel_btn.add_theme_font_size_override("font_size", 13)
-	_custom_lab_deploy_duel_btn.pressed.connect(func() -> void: deploy_custom_lab(MainGame.GameMode.DUEL_1V1))
-	cta_row.add_child(_custom_lab_deploy_duel_btn)
-
-	# RIGHT COLUMN: Two clean sub-panels side by side (Body & Parts | Tiered Skills)
-	var right_cols := HBoxContainer.new()
-	right_cols.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right_cols.size_flags_stretch_ratio = 0.66
-	right_cols.add_theme_constant_override("separation", 10)
-	cols.add_child(right_cols)
-
-	# SUB-COL A: Body Presets (4) + Modular Face/Head/Top/Bottom/Weapon Parts
-	var parts_panel := _make_screen_panel(COL_GOLD)
-	parts_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	parts_panel.size_flags_stretch_ratio = 0.49
-	right_cols.add_child(parts_panel)
-
-	var pv := VBoxContainer.new()
-	pv.add_theme_constant_override("separation", 6)
-	parts_panel.add_child(pv)
-
-	pv.add_child(_make_panel_header_strip("1. 체형 프리셋 (실시간 체형·스탯 반영)", "4종", COL_GOLD))
-
-	var body_grid := GridContainer.new()
-	body_grid.columns = 2
-	body_grid.add_theme_constant_override("h_separation", 6)
-	body_grid.add_theme_constant_override("v_separation", 5)
-	pv.add_child(body_grid)
-	_custom_lab_body_btns.clear()
-	var body_map := CUSTOM_LAB.get_body_presets()
-	for bid in CUSTOM_LAB.BODY_PRESET_ORDER:
-		var bd: Dictionary = body_map.get(bid, {})
-		var bbtn := _make_card_btn("%s (HP %d)" % [str(bd.get("label", bid)), int(bd.get("hp", 100))], true)
-		bbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		bbtn.custom_minimum_size = Vector2(0, 32)
-		bbtn.clip_text = true
-		bbtn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		bbtn.add_theme_font_size_override("font_size", 11)
-		var cap_bid: String = bid
-		bbtn.pressed.connect(func() -> void:
-			_custom_lab_cfg["body_type"] = cap_bid
-			_refresh_custom_lab_overlay()
-		)
-		body_grid.add_child(bbtn)
-		_custom_lab_body_btns[bid] = bbtn
-
-	_custom_lab_body_info_lbl = Label.new()
-	_custom_lab_body_info_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	UIShonenTheme.style_bold_label(_custom_lab_body_info_lbl, 10, COL_GOLD.lightened(0.22), 1)
-	pv.add_child(_custom_lab_body_info_lbl)
-
-	pv.add_child(_make_panel_header_strip("2. 외형 & 장비 파츠 탈부착", "저작권 안전 공용 소품", COL_CYAN))
-
-	var parts_scroll := ScrollContainer.new()
-	parts_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	parts_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	pv.add_child(parts_scroll)
-
-	var p_list := VBoxContainer.new()
-	p_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	p_list.add_theme_constant_override("separation", 6)
-	parts_scroll.add_child(p_list)
-
-	_custom_lab_face_btns.clear()
-	_custom_lab_head_btns.clear()
-	_custom_lab_top_btns.clear()
-	_custom_lab_bottom_btns.clear()
-	_custom_lab_weapon_btns.clear()
-
-	_add_custom_lab_part_group(p_list, "얼굴 프리셋 (4종)", "face_id", CUSTOM_LAB.FACE_PRESET_ORDER, CUSTOM_LAB.get_face_presets(), _custom_lab_face_btns, 2)
-	_add_custom_lab_part_group(p_list, "머리 / 모자 (5종)", "head_id", CUSTOM_LAB.HEAD_PRESET_ORDER, CUSTOM_LAB.get_head_presets(), _custom_lab_head_btns, 3)
-	_add_custom_lab_part_group(p_list, "상의 코스튬 (4종)", "top_id", CUSTOM_LAB.TOP_PRESET_ORDER, CUSTOM_LAB.get_top_presets(), _custom_lab_top_btns, 2)
-	_add_custom_lab_part_group(p_list, "하의 / 신발 (4종)", "bottom_id", CUSTOM_LAB.BOTTOM_PRESET_ORDER, CUSTOM_LAB.get_bottom_presets(), _custom_lab_bottom_btns, 2)
-	_add_custom_lab_part_group(p_list, "무기 파츠 (4종)", "weapon_id", CUSTOM_LAB.WEAPON_PRESET_ORDER, CUSTOM_LAB.get_weapon_presets(), _custom_lab_weapon_btns, 2)
-
-	# SUB-COL B: Tiered Skill Combinator (Z+C / Z+X / Z+XC, Zero Buff Skills, Strict Tier Lock)
-	var skills_panel := _make_screen_panel(COL_CYAN)
-	skills_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	skills_panel.size_flags_stretch_ratio = 0.51
-	right_cols.add_child(skills_panel)
-
-	var skv := VBoxContainer.new()
-	skv.add_theme_constant_override("separation", 6)
-	skills_panel.add_child(skv)
-
-	skv.add_child(_make_panel_header_strip("3. 슬롯 등급제 범용 스킬 조합", "티어 잠금 · 버프 0종", COL_CYAN))
-
-	var tier_rule_lbl := Label.new()
-	tier_rule_lbl.text = "규칙: 각 티어는 해당 슬롯 전용 (Z+C에 Z+X/초필살 혼용 금지 · 버프 스킬 0개)"
-	tier_rule_lbl.clip_text = true
-	tier_rule_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	UIShonenTheme.style_bold_label(tier_rule_lbl, 10, COL_SUBTEXT, 1)
-	skv.add_child(tier_rule_lbl)
-
-	var sk_scroll := ScrollContainer.new()
-	sk_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	sk_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	skv.add_child(sk_scroll)
-
-	var sk_list := VBoxContainer.new()
-	sk_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sk_list.add_theme_constant_override("separation", 7)
-	sk_scroll.add_child(sk_list)
-
-	_custom_lab_skill_btns.clear()
-	_add_custom_lab_skill_group(sk_list, "Z+C · 견제 티어 (약기술 · 10~13 MP)", "zc", COL_CYAN)
-	_add_custom_lab_skill_group(sk_list, "Z+X · 주력기 티어 (중/강기술 · 20~22 MP)", "zx", COL_ORANGE)
-	_add_custom_lab_skill_group(sk_list, "Z+XC · 초필살기 티어 (필살 · 32~36 MP)", "zxc", COL_CRIMSON)
-
-	var sk_detail_box := _make_sub_panel(COL_CYAN)
-	sk_detail_box.custom_minimum_size = Vector2(0, 56)
-	skv.add_child(sk_detail_box)
-	_custom_lab_skill_detail_lbl = Label.new()
-	_custom_lab_skill_detail_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	UIShonenTheme.style_bold_label(_custom_lab_skill_detail_lbl, 11, COL_TEXT, 1)
-	sk_detail_box.add_child(_custom_lab_skill_detail_lbl)
-
-func _add_custom_lab_part_group(parent: Control, title_txt: String, field_key: String, order: Array, table: Dictionary, store: Dictionary, cols: int) -> void:
-	var sec_v := VBoxContainer.new()
-	sec_v.add_theme_constant_override("separation", 3)
-	parent.add_child(sec_v)
-
-	var lbl := Label.new()
-	lbl.text = title_txt
-	UIShonenTheme.style_bold_label(lbl, 11, COL_SUBTEXT, 1)
-	sec_v.add_child(lbl)
-
-	var grid := GridContainer.new()
-	grid.columns = cols
-	grid.add_theme_constant_override("h_separation", 5)
-	grid.add_theme_constant_override("v_separation", 4)
-	sec_v.add_child(grid)
-
-	for pid in order:
-		var pd: Dictionary = table.get(pid, {})
-		var btn := _make_card_btn(str(pd.get("label", pid)), true)
-		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.custom_minimum_size = Vector2(0, 29)
-		btn.clip_text = true
-		btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		btn.add_theme_font_size_override("font_size", 11)
-		var cap_field: String = field_key
-		var cap_pid: String = pid
-		btn.pressed.connect(func() -> void:
-			_custom_lab_cfg[cap_field] = cap_pid
-			_refresh_custom_lab_overlay()
-		)
-		grid.add_child(btn)
-		store[pid] = btn
-
-func _add_custom_lab_skill_group(parent: Control, title_txt: String, slot_tier: String, accent: Color) -> void:
-	var sec_v := VBoxContainer.new()
-	sec_v.add_theme_constant_override("separation", 4)
-	parent.add_child(sec_v)
-
-	var hdr := _make_panel_header_strip(title_txt, "5종", accent)
-	sec_v.add_child(hdr)
-
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 5)
-	grid.add_theme_constant_override("v_separation", 4)
-	sec_v.add_child(grid)
-
-	var btn_map: Dictionary = {}
-	var pool: Array[Dictionary] = CUSTOM_LAB.get_tier_skills(slot_tier)
-	for sd in pool:
-		var sid := str(sd.get("id", ""))
-		var sk_label := str(sd.get("label", sd.get("short", sid)))
-		var sbtn := _make_card_btn(sk_label, true)
-		sbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		sbtn.custom_minimum_size = Vector2(0, 30)
-		sbtn.clip_text = true
-		sbtn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		sbtn.add_theme_font_size_override("font_size", 11)
-		var cap_tier: String = slot_tier
-		var cap_sid: String = sid
-		sbtn.pressed.connect(func() -> void:
-			CUSTOM_LAB.set_slot_skill(_custom_lab_cfg, cap_tier, cap_sid)
-			var chosen := CUSTOM_LAB.get_skill_entry(cap_tier, cap_sid)
-			if _custom_lab_skill_detail_lbl != null:
-				_custom_lab_skill_detail_lbl.text = _format_custom_skill_detail(cap_tier, chosen)
-			_refresh_custom_lab_overlay()
-		)
-		grid.add_child(sbtn)
-		btn_map[sid] = sbtn
-	_custom_lab_skill_btns[slot_tier] = btn_map
-
-func _format_custom_skill_detail(slot_tier: String, sk: Dictionary) -> String:
-	var tier_tag := "Z+C 견제" if slot_tier == "zc" else ("Z+X 주력" if slot_tier == "zx" else "Z+XC 초필살")
-	var mv: Dictionary = sk.get("move", {})
-	var gb_txt := " · 가드브레이크" if bool(mv.get("breaks_guard", false)) else ""
-	return "[%s] %s (%d MP) · 피해 %.1f · 넉백 %.1f%s" % [
-		tier_tag,
-		str(sk.get("label", sk.get("short", ""))),
-		int(sk.get("mp_cost", 10)),
-		float(mv.get("damage", 4.0)),
-		float(mv.get("kb_horiz", 10.0)),
-		gb_txt
-	]
-
-func get_custom_lab_config() -> Dictionary:
-	return CUSTOM_LAB.validate_and_sanitize_config(_custom_lab_cfg)
-
-func apply_custom_lab_demo_preset(preset_id: String) -> void:
-	_custom_lab_cfg = CUSTOM_LAB.get_demo_preset_config(preset_id)
-	if _custom_lab_skill_detail_lbl:
-		_custom_lab_skill_detail_lbl.text = ""
-	_refresh_custom_lab_overlay()
-
-func deploy_custom_lab(mode: MainGame.GameMode) -> void:
-	_custom_lab_cfg = CUSTOM_LAB.validate_and_sanitize_config(_custom_lab_cfg)
-	close_all_modals()
-	if _main:
-		_main.start_custom_lab_test(_custom_lab_cfg, mode)
-
-func _refresh_custom_lab_overlay() -> void:
-	_custom_lab_cfg = CUSTOM_LAB.validate_and_sanitize_config(_custom_lab_cfg)
-	var is_bare := CUSTOM_LAB.is_barebones(_custom_lab_cfg)
-	var accent := CUSTOM_LAB.get_accent_color(_custom_lab_cfg)
-
-	if _custom_lab_mode_pill:
-		_custom_lab_mode_pill.text = "완전 맨몸 (노장비)" if is_bare else "커스텀 모듈 조합 활성"
-		_custom_lab_mode_pill.add_theme_color_override("font_color", COL_CYAN.lightened(0.22) if is_bare else COL_GOLD)
-
-	var b_id := str(_custom_lab_cfg.get("body_type", "standard"))
-	var b_map := CUSTOM_LAB.get_body_presets()
-	var b_cfg: Dictionary = b_map.get(b_id, b_map["standard"])
-	if _custom_lab_body_info_lbl:
-		_custom_lab_body_info_lbl.text = "%s — %s" % [str(b_cfg.get("label", "표준")), str(b_cfg.get("desc", ""))]
-
-	var preset_match := "barebones" if is_bare else ""
-	if not is_bare:
-		for pid in CUSTOM_LAB.DEMO_PRESET_ORDER:
-			if pid == "barebones":
-				continue
-			var pd := CUSTOM_LAB.get_demo_preset_config(pid)
-			if (
-				str(pd.get("body_type", "")) == b_id
-				and str(pd.get("face_id", "")) == str(_custom_lab_cfg.get("face_id", ""))
-				and str(pd.get("head_id", "")) == str(_custom_lab_cfg.get("head_id", ""))
-				and str(pd.get("top_id", "")) == str(_custom_lab_cfg.get("top_id", ""))
-				and str(pd.get("bottom_id", "")) == str(_custom_lab_cfg.get("bottom_id", ""))
-				and str(pd.get("weapon_id", "")) == str(_custom_lab_cfg.get("weapon_id", ""))
-				and str(pd.get("skill_zc", "")) == str(_custom_lab_cfg.get("skill_zc", ""))
-				and str(pd.get("skill_zx", "")) == str(_custom_lab_cfg.get("skill_zx", ""))
-				and str(pd.get("skill_zxc", "")) == str(_custom_lab_cfg.get("skill_zxc", ""))
-			):
-				preset_match = pid
-				break
-
-	for pid in _custom_lab_demo_btns.keys():
-		_set_card_btn_active(_custom_lab_demo_btns[pid], pid == preset_match, COL_GOLD, true)
-	for bid in _custom_lab_body_btns.keys():
-		_set_card_btn_active(_custom_lab_body_btns[bid], bid == b_id, COL_GOLD, false)
-	for fid in _custom_lab_face_btns.keys():
-		_set_card_btn_active(_custom_lab_face_btns[fid], fid == str(_custom_lab_cfg.get("face_id", "basic")), COL_CYAN, false)
-	for hid in _custom_lab_head_btns.keys():
-		_set_card_btn_active(_custom_lab_head_btns[hid], hid == str(_custom_lab_cfg.get("head_id", "none")), COL_CYAN, false)
-	for tid in _custom_lab_top_btns.keys():
-		_set_card_btn_active(_custom_lab_top_btns[tid], tid == str(_custom_lab_cfg.get("top_id", "none")), COL_ORANGE, false)
-	for bmid in _custom_lab_bottom_btns.keys():
-		_set_card_btn_active(_custom_lab_bottom_btns[bmid], bmid == str(_custom_lab_cfg.get("bottom_id", "none")), COL_ORANGE, false)
-	for wid in _custom_lab_weapon_btns.keys():
-		_set_card_btn_active(_custom_lab_weapon_btns[wid], wid == str(_custom_lab_cfg.get("weapon_id", "none")), COL_CRIMSON, false)
-
-	var tier_field_map := {"zc": "skill_zc", "zx": "skill_zx", "zxc": "skill_zxc"}
-	var tier_colors := {"zc": COL_CYAN, "zx": COL_ORANGE, "zxc": COL_CRIMSON}
-	for tier_key in _custom_lab_skill_btns.keys():
-		var active_sid := str(_custom_lab_cfg.get(tier_field_map[tier_key], ""))
-		var bdict: Dictionary = _custom_lab_skill_btns[tier_key]
-		for sid in bdict.keys():
-			_set_card_btn_active(bdict[sid], sid == active_sid, tier_colors.get(tier_key, COL_GOLD), true)
-
-	var stats := CUSTOM_LAB.get_custom_5stats(_custom_lab_cfg)
-	for skey in ["str", "tec", "spd", "jmp", "def"]:
-		var val_i := int(stats.get(skey, 5))
-		if _custom_lab_stat_bars.has(skey):
-			(_custom_lab_stat_bars[skey] as ProgressBar).value = val_i
-		if _custom_lab_stat_vals.has(skey):
-			(_custom_lab_stat_vals[skey] as Label).text = "%d/10" % val_i
-
-	var zc_e := CUSTOM_LAB.get_skill_entry("zc", str(_custom_lab_cfg.get("skill_zc", "zc_none")))
-	var zx_e := CUSTOM_LAB.get_skill_entry("zx", str(_custom_lab_cfg.get("skill_zx", "zx_none")))
-	var zxc_e := CUSTOM_LAB.get_skill_entry("zxc", str(_custom_lab_cfg.get("skill_zxc", "zxc_none")))
-	if _custom_lab_skills_summary_lbl:
-		_custom_lab_skills_summary_lbl.text = "Z+C: %s (%dMP) | Z+X: %s (%dMP)\nZ+XC: %s (%dMP)\n무기: %s · %s" % [
-			str(zc_e.get("short", zc_e.get("label", ""))), int(zc_e.get("mp_cost", 10)),
-			str(zx_e.get("short", zx_e.get("label", ""))), int(zx_e.get("mp_cost", 20)),
-			str(zxc_e.get("short", zxc_e.get("label", ""))), int(zxc_e.get("mp_cost", 32)),
-			str(CUSTOM_LAB.get_weapon_presets().get(str(_custom_lab_cfg.get("weapon_id", "none")), {}).get("label", "노장비(맨손)")),
-			str(b_cfg.get("badge", ""))
-		]
-	if _custom_lab_skill_detail_lbl:
-		_custom_lab_skill_detail_lbl.text = _format_custom_skill_detail("zx", zx_e) if _custom_lab_skill_detail_lbl.text.strip_edges() == "" else _custom_lab_skill_detail_lbl.text
-
-	_sync_custom_lab_preview(accent)
-
-func _sync_custom_lab_preview(accent: Color = COL_PURPLE) -> void:
-	if _custom_lab_preview.is_empty() or not bool(_custom_lab_preview.get("ready", false)):
-		return
-	var rig: SDCharacterRig = _custom_lab_preview.get("rig", null)
-	if rig == null:
-		return
-	rig.apply_modular_custom_config(_custom_lab_cfg)
-	var rmat: StandardMaterial3D = _custom_lab_preview.get("ring_mat", null)
-	if rmat:
-		rmat.albedo_color = accent
-		rmat.emission = accent
-	_custom_lab_preview["form_id"] = ""
-	_custom_lab_preview["rig_scale"] = 1.0
-	_update_preview_camera_framing(_custom_lab_preview, "", 1.0, false)
 
 # ==============================================================================
 # PROGRESSION · ENHANCEMENT · PVE ROGUELITE UI CONTROLLERS

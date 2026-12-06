@@ -24,7 +24,6 @@ const CLOTH_UMBER_INK := Color(0.23, 0.14, 0.09, 1.0)
 const METAL_GUNMETAL_INK := Color(0.10, 0.12, 0.22, 1.0)
 
 static var _merc_cache: Dictionary = {}
-static var _custom_cache: Dictionary = {}
 static var _challenge_cache: Dictionary = {}
 
 static func sanitize_painterly_color(col: Color) -> Color:
@@ -529,130 +528,6 @@ static func get_style_fallback_palette(style_id: int, style_cfg: Dictionary) -> 
 				"forearm_skin": 1.0,
 			})
 
-static func get_custom_fighter_palette(top_id: String, bottom_id: String, head_id: String = "none") -> Dictionary:
-	var cache_key := "%s|%s|%s" % [top_id, bottom_id, head_id]
-	if _custom_cache.has(cache_key):
-		return _custom_cache[cache_key] as Dictionary
-
-	var skin_col := Color(0.93, 0.74, 0.60)
-	var hair_col := Color(0.12, 0.12, 0.17)
-	var hair_hi := Color(0.48, 0.52, 0.72)
-	match head_id:
-		"layered_crest", "wig_male_02_layered_crest":
-			hair_col = Color(0.60, 0.65, 0.76)
-			hair_hi = Color(0.84, 0.88, 0.92)
-		"high_ponytail", "wig_female_03_high_ponytail":
-			hair_col = Color(0.24, 0.20, 0.38)
-			hair_hi = Color(0.56, 0.44, 0.72)
-
-	var pants_col := Color(0.22, 0.25, 0.31)
-	var shoe_col := skin_col
-	match bottom_id:
-		"denim_sandals":
-			pants_col = Color(0.19, 0.37, 0.68)
-			shoe_col = skin_col
-		"gi_pants":
-			pants_col = Color(0.77, 0.76, 0.74)
-			shoe_col = Color(0.16, 0.18, 0.24)
-		"combat_boots":
-			pants_col = Color(0.14, 0.15, 0.21)
-			shoe_col = Color(0.12, 0.13, 0.18)
-		"striker_pants", "outfit_male_02_brawler_vest":
-			pants_col = Color(0.16, 0.18, 0.26)
-			shoe_col = Color(0.14, 0.15, 0.20)
-		"track_pants", "outfit_female_02_track_jacket":
-			pants_col = Color(0.14, 0.17, 0.27)
-			shoe_col = Color(0.15, 0.19, 0.30)
-
-	var primary_col := skin_col
-	var secondary_col := Color(0.86, 0.67, 0.53)
-	var rim_col := Color(0.94, 0.76, 0.62)
-	var glove_col := skin_col
-	var forearm_skin := 1.0
-	var collar_skin := 1.0
-	var bare_chest := true
-	var trim_col := pants_col
-	var shadow_tint := Color(0.58, 0.46, 0.60)
-	var outline_ink := SKIN_SEPIA_INK
-
-	match top_id:
-		"red_vest":
-			primary_col = Color(0.84, 0.20, 0.19)
-			secondary_col = Color(0.92, 0.72, 0.56)
-			rim_col = Color(0.96, 0.54, 0.42)
-			glove_col = skin_col
-			forearm_skin = 1.0
-			collar_skin = 1.0
-			bare_chest = false
-			trim_col = Color(0.90, 0.72, 0.24)
-			shadow_tint = Color(0.60, 0.46, 0.62)
-			outline_ink = CLOTH_BURGUNDY_INK
-		"martial_gi":
-			primary_col = Color(0.86, 0.83, 0.77)
-			secondary_col = Color(0.70, 0.71, 0.75)
-			rim_col = Color(0.78, 0.82, 0.88)
-			glove_col = Color(0.82, 0.80, 0.75)
-			forearm_skin = 0.88
-			collar_skin = 1.0
-			bare_chest = false
-			trim_col = Color(0.15, 0.16, 0.21)
-			shadow_tint = Color(0.54, 0.54, 0.76)
-			outline_ink = CLOTH_INDIGO_INK
-		"street_jacket":
-			primary_col = Color(0.16, 0.21, 0.32)
-			secondary_col = Color(0.24, 0.66, 0.86)
-			rim_col = Color(0.42, 0.82, 0.94)
-			glove_col = Color(0.17, 0.19, 0.25)
-			forearm_skin = 0.0
-			collar_skin = 0.0
-			bare_chest = false
-			trim_col = Color(0.28, 0.74, 0.90)
-			shadow_tint = Color(0.48, 0.52, 0.74)
-			outline_ink = CLOTH_INDIGO_INK
-		"brawler_vest", "outfit_male_02_brawler_vest":
-			primary_col = Color(0.18, 0.28, 0.50)
-			secondary_col = Color(0.74, 0.20, 0.21)
-			rim_col = Color(0.92, 0.72, 0.38)
-			glove_col = skin_col
-			forearm_skin = 1.0
-			collar_skin = 1.0
-			bare_chest = false
-			trim_col = Color(0.85, 0.67, 0.24)
-			shadow_tint = Color(0.48, 0.50, 0.74)
-			outline_ink = CLOTH_INDIGO_INK
-		"track_jacket", "outfit_female_02_track_jacket":
-			primary_col = Color(0.16, 0.49, 0.63)
-			secondary_col = Color(0.84, 0.86, 0.89)
-			rim_col = Color(0.48, 0.88, 0.96)
-			glove_col = skin_col
-			forearm_skin = 0.0
-			collar_skin = 0.0
-			bare_chest = false
-			trim_col = Color(0.88, 0.44, 0.24)
-			shadow_tint = Color(0.48, 0.54, 0.76)
-			outline_ink = CLOTH_INDIGO_INK
-
-	var entry := _make_entry({
-		"skin": skin_col,
-		"hair": hair_col,
-		"hair_highlight": hair_hi,
-		"primary": primary_col,
-		"secondary": secondary_col,
-		"pants": pants_col,
-		"glove": glove_col,
-		"shoe": shoe_col,
-		"trim": trim_col,
-		"rim": rim_col,
-		"shadow_tint": shadow_tint,
-		"outline_ink": outline_ink,
-		"hair_outline_ink": CLOTH_INDIGO_INK,
-		"forearm_skin": forearm_skin,
-		"collar_skin": collar_skin,
-		"bare_chest": bare_chest,
-	})
-	_custom_cache[cache_key] = entry
-	return entry
-
 static func get_challenge_character_palette(char_id: String) -> Dictionary:
 	var key := char_id.strip_edges().to_lower()
 	if key == "":
@@ -666,21 +541,21 @@ static func get_challenge_character_palette(char_id: String) -> Dictionary:
 
 static func _build_challenge_character_palette(char_id: String) -> Dictionary:
 	match char_id:
-		"op_whitebeard":
-			# Whitebeard (Edward Newgate) 60-30-10 Anime Color Script:
-			# 60%: Warm off-white captain coat (#E8E4DA, <=0.92) + tanned bronze bare torso (#D9A484)
-			# 30%: Deep charcoal pants/boots/bandana (#222430) + antique gold trim (#D4AF3C) + crimson sash
-			# 10%: Cool off-white crescent mustache (<=0.92) + ice-cyan Gura-Gura quake rim (#C2F0FF)
+		"titan_colossus":
+			# Earth Titan Colossus 60-30-10 Anime Color Script:
+			# 60%: Warm off-white vanguard coat (#E8E4DA, <=0.92) + weathered bronze armor/skin (#D9A484)
+			# 30%: Deep charcoal pants/boots/helm (#222430) + antique gold trim (#D4AF3C) + crimson sash
+			# 10%: Cool off-white crest (<=0.92) + pale frost-steel quake rim (#C2F0FF)
 			var coat_primary := Color(0.91, 0.89, 0.85)
 			var skin_bronze := Color(0.85, 0.64, 0.52)
 			var charcoal := Color(0.13, 0.14, 0.19)
 			var gold_trim := Color(0.83, 0.69, 0.24)
 			var sash_crimson := Color(0.68, 0.14, 0.16)
-			var mustache_white := Color(0.90, 0.91, 0.915)
+			var crest_white := Color(0.90, 0.91, 0.915)
 			var quake_rim := Color(0.76, 0.94, 1.0)
 			var entry := _make_entry({
 				"skin": skin_bronze,
-				"hair": mustache_white,
+				"hair": crest_white,
 				"hair_highlight": Color(0.86, 0.94, 1.0),
 				"primary": skin_bronze,
 				"secondary": sash_crimson,
@@ -703,10 +578,10 @@ static func _build_challenge_character_palette(char_id: String) -> Dictionary:
 				"angel_ring_strength": 1.08,
 			})
 			entry["coat_primary"] = coat_primary
-			entry["bandana_charcoal"] = charcoal
+			entry["charcoal_armor"] = charcoal
 			entry["gold_trim"] = gold_trim
 			entry["sash_crimson"] = sash_crimson
-			entry["mustache_white"] = mustache_white
+			entry["crest_white"] = crest_white
 			entry["quake_rim"] = quake_rim
 			return entry
 	return {}

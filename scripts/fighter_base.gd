@@ -179,7 +179,6 @@ const RIG_DISPATCHER := preload("res://scripts/rig/rig_dispatcher.gd")
 const BLADE_TRAIL_SCRIPT := preload("res://scripts/vfx_blade_trail.gd")
 const HIT_STATE_VFX_SCRIPT := preload("res://scripts/vfx_readability/hit_state_vfx_controller.gd")
 const ACC_BASIC_MOVES := preload("res://scripts/rig/accessory_basic_moves.gd")
-const CUSTOM_LAB := preload("res://scripts/custom_fighter_lab.gd")
 const BODY_MORPH := preload("res://scripts/body_morph_data.gd")
 const JUNGWON_PROFILE := preload("res://scripts/jungwon_combo_profile.gd")
 const SKILL_REGISTRY := preload("res://scripts/skill_registry.gd")
@@ -194,8 +193,6 @@ const GLOBAL_KB_VERT_SCALE := 0.86
 
 var _hit_state_vfx_bound: bool = false
 var _was_otg_ring_synced: bool = false
-var custom_lab_active: bool = false
-var custom_lab_config: Dictionary = {}
 var body_morph_id: String = ""
 var body_weapon_id: String = BODY_MORPH.WEAPON_BARE
 var combat_profile: String = "" # "" = follow JungwonComboProfile.active_profile ("default" vs "jungwon_mp")
@@ -662,7 +659,7 @@ func recompute_resource_caps(reset_resources: bool = false, preserve_ratios: boo
 	var hp_ratio := clampf(hp / max_hp, 0.0, 1.0) if max_hp > 0.0 else 1.0
 	var old_max_hp := max_hp
 	var base_hp := float(style_cfg.get("max_hp", 100.0))
-	if body_morph_id == "" and not custom_lab_active and style_id != CharacterStyleData.StyleId.AI_ENEMY and int(accessory_id) >= 0:
+	if body_morph_id == "" and style_id != CharacterStyleData.StyleId.AI_ENEMY and int(accessory_id) >= 0:
 		base_hp = CharacterStyleData.get_mercenary_archetype_hp(int(accessory_id))
 	var base_mp := float(style_cfg.get("max_mp", 100.0))
 	max_hp = maxf(10.0, roundf(base_hp * pve_hp_mult + pve_hp_flat_bonus))
@@ -697,18 +694,11 @@ func is_allied_with(other: Node) -> bool:
 	return false
 
 func get_effective_stats() -> Dictionary:
-	if custom_lab_active:
-		return CUSTOM_LAB.get_custom_5stats(custom_lab_config)
 	if body_morph_id != "" and style_cfg.has("stats"):
 		return (style_cfg["stats"] as Dictionary).duplicate()
 	return CharacterStyleData.get_effective_stats(style_id, accessory_id)
 
 func get_str_mult() -> float:
-	if custom_lab_active:
-		var cm := float(style_cfg.get("dmg_mult", 1.0))
-		if is_awakened:
-			cm *= 1.38 if awakening_stage >= 2 else 1.25
-		return cm * pve_atk_mult
 	if body_morph_id != "":
 		# BodyMorphData already encodes exact per-body damage numbers (Heavy high return vs Agile multi-hit)
 		var bm := 1.0
@@ -723,7 +713,7 @@ func get_str_mult() -> float:
 
 func get_speed_mult() -> float:
 	var spd_m := 1.0
-	if custom_lab_active or body_morph_id != "":
+	if body_morph_id != "":
 		spd_m = float(style_cfg.get("speed_mult", 1.0))
 	else:
 		var spd: int = int(get_effective_stats()["spd"])
@@ -736,7 +726,7 @@ func get_speed_mult() -> float:
 
 func get_jump_mult() -> float:
 	var jmp_m := 1.0
-	if custom_lab_active or body_morph_id != "":
+	if body_morph_id != "":
 		jmp_m = float(style_cfg.get("jump_mult", 1.0))
 	else:
 		var jmp: int = int(get_effective_stats()["jmp"])
@@ -746,7 +736,7 @@ func get_jump_mult() -> float:
 	return jmp_m * pve_jump_mult
 
 func get_def_mult() -> float:
-	if custom_lab_active or body_morph_id != "":
+	if body_morph_id != "":
 		return 1.0
 	var df: int = int(get_effective_stats()["def"])
 	return 1.25 - 0.05 * float(df)
@@ -789,7 +779,7 @@ func reset_combo_lab_records() -> void:
 	stats_changed.emit()
 
 func _get_skill_source_cfg() -> Dictionary:
-	if skill_source_accessory_id >= 0 and not custom_lab_active:
+	if skill_source_accessory_id >= 0:
 		var src_cfg := CharacterStyleData.get_accessory_config(skill_source_accessory_id as CharacterStyleData.AccessoryId)
 		if not src_cfg.is_empty():
 			return src_cfg
@@ -1147,11 +1137,6 @@ static func _is_auto_fighter_name(nm: String) -> bool:
 	return _auto_name_set.has(nm)
 
 func apply_style(new_style: CharacterStyleData.StyleId, reset_resources: bool = false) -> void:
-	if custom_lab_active:
-		custom_lab_active = false
-		custom_lab_config = {}
-		if sd_rig:
-			sd_rig.apply_modular_custom_config({})
 	style_id = new_style
 	style_cfg = CharacterStyleData.get_style_config(style_id)
 	if net_peer_id == 0 and _is_auto_fighter_name(fighter_name):
@@ -1180,11 +1165,6 @@ func equip_accessory(new_acc: CharacterStyleData.AccessoryId) -> void:
 	_clear_blade_trails()
 	if body_morph_id != "":
 		body_morph_id = ""
-	if custom_lab_active:
-		custom_lab_active = false
-		custom_lab_config = {}
-		if sd_rig:
-			sd_rig.apply_modular_custom_config({})
 	accessory_id = new_acc
 	accessory_cfg = CharacterStyleData.get_accessory_config(accessory_id)
 	var native_style := CharacterStyleData.get_mercenary_native_style(int(new_acc)) as CharacterStyleData.StyleId
@@ -1197,47 +1177,12 @@ func equip_accessory(new_acc: CharacterStyleData.AccessoryId) -> void:
 	_rebuild_accessory_visuals()
 	stats_changed.emit()
 
-func apply_custom_lab_loadout(cfg: Dictionary, reset_resources: bool = true) -> void:
-	if is_awakened:
-		_end_awakening()
-	_clear_blade_trails()
-	if body_morph_id != "":
-		body_morph_id = ""
-	if cfg.is_empty() or not bool(cfg.get("enabled", true)):
-		custom_lab_active = false
-		custom_lab_config = {}
-		equip_accessory(accessory_id)
-		return
-	var clean := CUSTOM_LAB.validate_and_sanitize_config(cfg)
-	custom_lab_active = true
-	custom_lab_config = clean.duplicate(true)
-	style_id = CharacterStyleData.StyleId.BRAWLER
-	style_cfg = CUSTOM_LAB.build_runtime_style_cfg(clean)
-	accessory_cfg = CUSTOM_LAB.build_runtime_accessory_cfg(clean)
-	fighter_name = str(clean.get("name", "커스텀 파이터"))
-
-	var radius: float = float(style_cfg.get("capsule_radius", 0.40))
-	var height: float = float(style_cfg.get("capsule_height", 1.75))
-	if collision_shape and collision_shape.shape is CapsuleShape3D:
-		var cs := collision_shape.shape as CapsuleShape3D
-		cs.radius = radius
-		cs.height = height
-		collision_shape.position.y = height * 0.5
-
-	recompute_resource_caps(reset_resources, not reset_resources)
-	if sd_rig:
-		sd_rig.apply_modular_custom_config(clean, held_item_visual)
-	stats_changed.emit()
-
 func equip_body_morph(body_id: String, reset_resources: bool = false) -> void:
 	if not BODY_MORPH.is_valid_body_id(body_id):
 		return
 	if is_awakened:
 		_end_awakening()
 	_clear_blade_trails()
-	if custom_lab_active:
-		custom_lab_active = false
-		custom_lab_config = {}
 	if not BODY_MORPH.is_valid_weapon_id(body_weapon_id):
 		body_weapon_id = BODY_MORPH.WEAPON_BARE
 	var cfg := BODY_MORPH.get_body_weapon_config(body_id, body_weapon_id)
@@ -2804,8 +2749,6 @@ func apply_net_snapshot(d: Dictionary) -> void:
 func get_weapon_archetype() -> String:
 	if held_item_type == FieldItem.ItemType.POWER_BAT:
 		return "heavy"
-	if custom_lab_active:
-		return CUSTOM_LAB.get_weapon_archetype(custom_lab_config)
 	if body_morph_id != "":
 		return str(style_cfg.get("weapon_archetype", "fist"))
 	match accessory_id:
@@ -4213,7 +4156,7 @@ func try_activate_awakening() -> bool:
 	if active_emote_id != "" and not active_emote_is_victory:
 		cancel_emote()
 	# Wave 22: Disable Awakening completely in 3-Body mode until basic combat & weapon morphs are finalized
-	if custom_lab_active or body_morph_id != "" or is_dead_or_respawning:
+	if body_morph_id != "" or is_dead_or_respawning:
 		return false
 	if not (state in [State.IDLE, State.MOVE, State.AIMING, State.DASH, State.BRAKE, State.GUARD]):
 		return false
@@ -4391,9 +4334,8 @@ func _process_state(delta: float) -> void:
 				var input_mag := clampf(move_vec.length(), 0.0, 1.0)
 				var desired_flat := move_vec.normalized() * (move_speed * input_mag)
 				if is_on_floor():
-					var accel_m := float(style_cfg.get("accel_mult", 1.0)) if custom_lab_active else 1.0
-					velocity.x = move_toward(velocity.x, desired_flat.x + knockback_vel.x, GROUND_TURN_ACCEL * accel_m * delta)
-					velocity.z = move_toward(velocity.z, desired_flat.z + knockback_vel.z, GROUND_TURN_ACCEL * accel_m * delta)
+					velocity.x = move_toward(velocity.x, desired_flat.x + knockback_vel.x, GROUND_TURN_ACCEL * delta)
+					velocity.z = move_toward(velocity.z, desired_flat.z + knockback_vel.z, GROUND_TURN_ACCEL * delta)
 				else:
 					velocity.x = desired_flat.x + knockback_vel.x
 					velocity.z = desired_flat.z + knockback_vel.z
@@ -6104,7 +6046,7 @@ func _get_cx_branch_move(c_step_used: int) -> Dictionary:
 		_jw_after_dc_pickup = false
 		return JUNGWON_PROFILE.get_jungwon_cx_after_dc_move(body_weapon_id)
 	_jw_after_dc_pickup = false
-	if (custom_lab_active or body_morph_id != "") and style_cfg.has("cx_branch"):
+	if body_morph_id != "" and style_cfg.has("cx_branch"):
 		return (style_cfg["cx_branch"] as Dictionary).duplicate()
 	var base_x: Dictionary = style_cfg["x_combo"][0]
 	var acc_col: Color = accessory_cfg.get("color", base_x.get("fx_color", Color.WHITE))
@@ -6129,7 +6071,7 @@ func _get_cx_branch_move(c_step_used: int) -> Dictionary:
 
 func _get_c_combo_chain() -> Array:
 	var base_c_list: Array = style_cfg["c_combo"]
-	if custom_lab_active or body_morph_id != "":
+	if body_morph_id != "":
 		return base_c_list.duplicate(true)
 	var acc_col: Color = accessory_cfg.get("color", Color.WHITE)
 	var chain: Array = []
@@ -6146,7 +6088,7 @@ func _get_c_combo_chain() -> Array:
 
 func _get_x_combo_chain() -> Array:
 	var base_x_list: Array = style_cfg["x_combo"]
-	if custom_lab_active or body_morph_id != "":
+	if body_morph_id != "":
 		return base_x_list.duplicate(true)
 	var acc_col: Color = accessory_cfg.get("color", Color.WHITE)
 	var out: Array = []
@@ -6162,7 +6104,7 @@ func _get_x_combo_chain() -> Array:
 	return out
 
 func _apply_flagship_move_tuning(raw_mv: Dictionary, kind: String, step: int, c_chain_size: int = -1) -> Dictionary:
-	if custom_lab_active or body_morph_id != "":
+	if body_morph_id != "":
 		return raw_mv
 	var prof := CharacterStyleData.get_combo_tuning_profile(accessory_id)
 	if prof.is_empty():
@@ -6488,7 +6430,7 @@ func _trigger_cancel_flash() -> void:
 			_update_visual_facing()
 
 func _get_accessory_basic_move(base_move: Dictionary, kind: String, step: int) -> Dictionary:
-	if custom_lab_active or body_morph_id != "":
+	if body_morph_id != "":
 		return base_move.duplicate()
 	var acc_col: Color = accessory_cfg.get("color", base_move.get("fx_color", Color.WHITE))
 	var mv: Dictionary = ACC_BASIC_MOVES.customize_move(base_move, int(accessory_id), kind, step, is_awakened, awakening_stage, acc_col)
@@ -6788,7 +6730,7 @@ func _resolve_special_slot_move(slot_key: String, ctx: Dictionary = {}) -> Dicti
 	return mv
 
 func _try_prepare_awakened_move(slot_key: String) -> bool:
-	if not is_awakened or custom_lab_active or decoupled_skill_slots.has(slot_key):
+	if not is_awakened or body_morph_id != "" or decoupled_skill_slots.has(slot_key):
 		return false
 	var eff_acc := get_effective_skill_accessory_id()
 	var awk_map: Dictionary = CharacterStyleData.get_awakened_moves(eff_acc)
@@ -6888,15 +6830,6 @@ func try_aim_weak() -> void:
 		facing_dir = to_at.normalized()
 		_update_visual_facing()
 	SfxHelper.play(vfx_parent, "special", -9.0, 1.32 if leesin_q2_now else 1.25)
-
-	if custom_lab_active:
-		var zc_id := str(custom_lab_config.get("skill_zc", "zc_none"))
-		if body_morph_id == "" or zc_id != "zc_none":
-			var zc_entry := CUSTOM_LAB.get_skill_entry("zc", zc_id)
-			_special_mode = str(zc_entry["special_mode"])
-			_active_move = (zc_entry["move"] as Dictionary).duplicate(true)
-			_begin_attack_state()
-			return
 
 	if body_morph_id != "" and style_cfg.has("specials"):
 		var bm_zc: Dictionary = (style_cfg["specials"] as Dictionary).get("a_s", {}) as Dictionary
@@ -7000,15 +6933,6 @@ func try_aim_strong() -> void:
 		_update_visual_facing()
 	SfxHelper.play(vfx_parent, "special", -7.0, 0.95)
 
-	if custom_lab_active:
-		var zx_id := str(custom_lab_config.get("skill_zx", "zx_none"))
-		if body_morph_id == "" or zx_id != "zx_none":
-			var zx_entry := CUSTOM_LAB.get_skill_entry("zx", zx_id)
-			_special_mode = str(zx_entry["special_mode"])
-			_active_move = (zx_entry["move"] as Dictionary).duplicate(true)
-			_begin_attack_state()
-			return
-
 	if body_morph_id != "" and style_cfg.has("specials"):
 		var bm_zx: Dictionary = (style_cfg["specials"] as Dictionary).get("a_b", {}) as Dictionary
 		if not bm_zx.is_empty():
@@ -7096,24 +7020,6 @@ func try_special_skill() -> void:
 			facing_dir = to_ap.normalized()
 			_update_visual_facing()
 	SfxHelper.play(vfx_parent, "special", -7.0)
-
-	if custom_lab_active:
-		var zxc_id := str(custom_lab_config.get("skill_zxc", "zxc_none"))
-		if body_morph_id == "" or (not is_air and not was_dashing and zxc_id != "zxc_none"):
-			if is_air:
-				_special_mode = "custom_air_slam"
-				var col_air: Color = style_cfg.get("color", Color(0.70, 0.85, 1.0))
-				_active_move = {"id": "j_z_custom_drop", "label": "공중 급강하 강타!", "damage": 5.8, "windup": 0.10, "active": 0.55, "recovery": 0.30, "kb_horiz": 16.5, "kb_vert": 6.4, "hitstun": 0.85, "radius": 3.8, "is_strong_mp": false, "gains_mp": false, "opens_chase": false, "spawns_projectile": false, "causes_knockdown": true, "fx_color": col_air, "motion_style": "overhead_slam", "vfx_element": "martial_impact"}
-			elif was_dashing and not was_aiming:
-				_special_mode = "custom_dash_strike"
-				var col_d: Color = style_cfg.get("color", Color(0.70, 0.85, 1.0))
-				_active_move = {"id": "d_z_custom_rush", "label": "대시 돌격 스매시!", "damage": 5.8, "windup": 0.08, "active": 0.24, "recovery": 0.26, "kb_horiz": 16.0, "kb_vert": 5.8, "hitstun": 0.82, "radius": 2.8, "is_strong_mp": false, "gains_mp": false, "opens_chase": false, "spawns_projectile": false, "causes_knockdown": true, "fx_color": col_d, "motion_style": "dash_shoulder_ram", "vfx_element": "martial_impact"}
-			else:
-				var zxc_entry := CUSTOM_LAB.get_skill_entry("zxc", zxc_id)
-				_special_mode = str(zxc_entry["special_mode"])
-				_active_move = (zxc_entry["move"] as Dictionary).duplicate(true)
-			_begin_attack_state()
-			return
 
 	if body_morph_id != "" and style_cfg.has("specials"):
 		var bm_slot := "j_x" if is_air else ("d_x" if (was_dashing and not was_aiming) else "a_x")
@@ -7405,8 +7311,6 @@ func _begin_attack_state() -> void:
 			"magma_meteor_rain", "ice_age", "light_yasakani", "aim_flame_storm",
 			"aim_zoro_tatsumaki", "aim_gravity_smash", "law_gamma_knife",
 			"pain_chibaku", "kaido_flaming_dragon", "kaido_ragnaraku",
-			"custom_zx_flame_pillar", "custom_zxc_aura_burst", "custom_zxc_energy_orb",
-			"custom_zxc_meteor_slam", "custom_zxc_zero_shockwave",
 			"awk_gravity_blackhole", "awk_gravity_earthshatter", "awk_gravity_meteor_impact",
 			"awk_leesin_thunder_resonate", "awk_zed_galaxy_mark"
 		]
@@ -7626,7 +7530,6 @@ func _process_attack(delta: float) -> void:
 			"leesin_iron_rush", "luffy_jet_rifle", "sasuke_lightning_dash",
 			"magma_hound_dash", "ice_capsule_dash", "light_kick_beam",
 			"law_takt_surge", "shanks_charge", "yasuo_gale_dash", "zoro_asura_dash",
-			"custom_zx_heavy_palm", "custom_dash_strike", "custom_zxc_storm_slashes",
 			"awk_cyber_overdrive_dash", "awk_cyber_dimension", "awk_yasuo_gale_twin",
 			"awk_yasuo_hellfire_dash", "awk_leesin_dragon_rush", "awk_zed_nebula_dash",
 			"awk_lux_prism_rush"
@@ -7664,7 +7567,7 @@ func _process_attack(delta: float) -> void:
 			"ice_glacier_drop", "law_takt_air", "shanks_divine_dive",
 			"itachi_crow_storm", "pain_almighty_drop", "yasuo_airblade",
 			"leesin_resonating_drop", "zed_shadow_drop", "lux_prismatic_drop",
-			"gravity_meteor_slam", "custom_air_slam",
+			"gravity_meteor_slam",
 			"awk_gravity_nebula_drop", "awk_yasuo_sky_rend", "awk_leesin_thunder_drop",
 			"awk_zed_cosmic_drop", "awk_lux_starlight_drop"
 		]
@@ -8703,10 +8606,6 @@ func _handle_active_frames(windup: float, active: float) -> void:
 				_spawn_move_projectile()
 		return
 
-	if _special_mode.begins_with("custom_"):
-		_handle_custom_lab_active_frames(windup, active, active_progress)
-		return
-
 	if _special_mode.begins_with("morph_") or _special_mode.begins_with("jw_") or _special_mode == "aqua_v_launch":
 		_handle_body_morph_active_frames(windup, active, active_progress)
 		return
@@ -9724,19 +9623,6 @@ const SPECIAL_HITBOX_SPECS := {
 	"cyber_phantom": {"shape": "melee", "radius": 2.8},
 	"cyber_slash": {"shape": "melee", "radius": 2.9},
 	"kaido_ragnaraku": {"shape": "melee", "radius": 3.4},
-	"custom_zc_elastic_punch": {"shape": "line", "length": 7.6, "width": 1.10},
-	"custom_zx_ice_wave": {"shape": "line", "length": 7.8, "width": 1.45},
-	"custom_zx_flame_pillar": {"shape": "aoe", "radius": 3.1, "center_mode": "front", "front_offset": 2.4},
-	"custom_zxc_aura_burst": {"shape": "aoe", "radius": 4.0, "center_mode": "self"},
-	"custom_zxc_energy_orb": {"shape": "aoe", "radius": 4.4, "center_mode": "aim", "aim_default": 5.5},
-	"custom_zxc_meteor_slam": {"shape": "aoe", "radius": 4.3, "center_mode": "aim", "aim_default": 5.2},
-	"custom_zxc_zero_shockwave": {"shape": "aoe", "radius": 4.2, "center_mode": "self"},
-	"custom_zx_heavy_palm": {"shape": "melee", "radius": 2.7},
-	"custom_zx_elastic_flurry": {"shape": "melee", "radius": 3.4},
-	"custom_zx_gale_slash": {"shape": "melee", "radius": 3.3},
-	"custom_zxc_storm_slashes": {"shape": "melee", "radius": 3.8},
-	"custom_dash_strike": {"shape": "melee", "radius": 2.8},
-	"custom_air_slam": {"shape": "aoe", "radius": 3.8, "center_mode": "self"},
 	"awk_cyber_orbital": {"shape": "line", "length": 10.5, "width": 1.65},
 	"awk_cyber_dimension": {"shape": "melee", "radius": 4.0},
 	"awk_cyber_overdrive_dash": {"shape": "melee", "radius": 3.5},
@@ -9766,11 +9652,6 @@ const SPECIAL_HITBOX_SPECS := {
 }
 
 func _resolve_move_vfx_element(move: Dictionary, mode_override: String = "") -> String:
-	if custom_lab_active:
-		var ce := str(move.get("vfx_element", ""))
-		if ce != "":
-			return ce
-		return "martial_impact"
 	var m_tag := "%s_%s_%s" % [
 		str(move.get("id", "")),
 		str(move.get("acc_vfx_tag", "")),
@@ -10130,7 +10011,7 @@ func _can_hit_target_vertically(
 			"naruto_oodama_drop", "kaido_dragon_twister", "magma_crimson_drop", "ice_glacier_drop",
 			"law_takt_air", "shanks_divine_dive", "itachi_crow_storm", "pain_almighty_drop",
 			"yasuo_airblade", "leesin_resonating_drop", "zed_shadow_drop", "lux_prismatic_drop",
-			"gravity_meteor_slam", "custom_air_slam", "morph_bal_air_fin", "morph_heavy_air_fin",
+			"gravity_meteor_slam", "morph_bal_air_fin", "morph_heavy_air_fin",
 			"awk_gravity_nebula_drop", "awk_yasuo_sky_rend", "awk_leesin_thunder_drop",
 			"awk_zed_cosmic_drop", "awk_lux_starlight_drop"
 		]
@@ -10747,7 +10628,7 @@ func _spawn_custom_projectile(kind: CombatProjectile.ProjKind, dir: Vector3, spe
 	projectiles_parent.add_child(proj)
 	proj.global_position = spawn_pos
 	var z_lock := _aim_locked_target if (homing > 0.0 and (_is_aiming() or _aim_was_active) and is_instance_valid(_aim_locked_target) and not _aim_locked_target.is_dead_or_respawning) else null
-	var eff_acc_id := -1 if _special_mode.begins_with("custom_zc_") else get_effective_skill_accessory_id()
+	var eff_acc_id := get_effective_skill_accessory_id()
 	var eff_move_id := str(_active_move.get("id", ""))
 	if eff_move_id == "" and _special_mode != "":
 		eff_move_id = _special_mode
@@ -10837,7 +10718,7 @@ func _spawn_move_projectile() -> void:
 
 	projectiles_parent.add_child(proj)
 	proj.global_position = spawn_pos
-	var eff_acc_id := -1 if _special_mode.begins_with("custom_zc_") else get_effective_skill_accessory_id()
+	var eff_acc_id := get_effective_skill_accessory_id()
 	var eff_move_id := str(_active_move.get("id", ""))
 	if eff_move_id == "" and _special_mode != "":
 		eff_move_id = _special_mode
@@ -11148,7 +11029,7 @@ func receive_hit(
 			attacker._just_frame_hit_bonus_consumed = true
 			jf_bonus_dmg = JUST_FRAME_BONUS_DAMAGE
 	var final_dmg := damage * dmg_mult * (1.0 if is_guarding else stat_scale * pve_incoming_dmg_mult)
-	var custom_kb_m := float(style_cfg.get("kb_taken_mult", 1.0)) if (custom_lab_active or body_morph_id != "") else 1.0
+	var custom_kb_m := float(style_cfg.get("kb_taken_mult", 1.0)) if body_morph_id != "" else 1.0
 	var final_kbh := kb_horiz * (0.15 if is_guarding else (0.65 if is_down_hit else 1.0)) * (attacker.pve_kb_mult if is_instance_valid(attacker) else 1.0) * custom_kb_m
 	var final_kbv := kb_vert * (0.1 if is_guarding else 1.0) * lerpf(1.0, custom_kb_m, 0.5)
 	if not is_guard_broken and not was_frozen and kb_horiz < 25.0:
@@ -12475,156 +12356,6 @@ func _handle_body_morph_active_frames(windup: float, active: float, active_progr
 				camera_rig.add_fov_punch(5.5)
 				camera_rig.trigger_impact_frame(2, col, 0.20)
 			_perform_melee_check(rad, dmg, kbh, kbv, stun, false, false, col, true, true)
-
-func _handle_custom_lab_active_frames(_windup: float, _active: float, active_progress: float) -> void:
-	var dmg: float = float(_active_move.get("damage", 5.0))
-	var kbh: float = float(_active_move.get("kb_horiz", 12.0))
-	var kbv: float = float(_active_move.get("kb_vert", 4.0))
-	var stun: float = float(_active_move.get("hitstun", 0.65))
-	var col: Color = _active_move.get("fx_color", Color(0.68, 0.86, 1.0)) as Color
-	var reach_m: float = float(style_cfg.get("reach_mult", 1.0))
-
-	if _special_mode == "custom_zx_elastic_flurry":
-		while _multi_hit_stage < 4 and active_progress >= float(_multi_hit_stage) / 4.0:
-			var is_fin := (_multi_hit_stage == 3)
-			_multi_hit_stage += 1
-			var emit_pos := _get_attack_emit_transform("right_hand").origin
-			VfxHelper.spawn_gatling_fists(vfx_parent, emit_pos, facing_dir, 4 if is_fin else 3, 3.6 * reach_m)
-			VfxHelper.spawn_burst(vfx_parent, emit_pos + facing_dir * (1.8 * reach_m), col, 0.35, 2.4, 0.22)
-			SfxHelper.play(vfx_parent, "hit_heavy" if is_fin else "hit_light", -6.0, 1.0 + float(_multi_hit_stage) * 0.08)
-			_perform_melee_check(2.85 * reach_m, dmg * (0.40 if is_fin else 0.20), kbh if is_fin else 3.2, kbv if is_fin else 1.2, stun if is_fin else 0.42, false, false, col, is_fin, is_fin)
-		return
-
-	if _special_mode == "custom_zxc_storm_slashes":
-		while _multi_hit_stage < 3 and active_progress >= float(_multi_hit_stage) / 3.0:
-			var is_fin3 := (_multi_hit_stage == 2)
-			_multi_hit_stage += 1
-			var tilt := -28.0 if _multi_hit_stage == 1 else (28.0 if _multi_hit_stage == 2 else 6.0)
-			var cx := global_position + Vector3(0.0, 1.05, 0.0) + facing_dir * (1.65 * reach_m)
-			VfxHelper.spawn_slash_arc_exact(vfx_parent, cx, facing_dir, col, 3.2 * reach_m, 0.26, tilt, "wind_blade")
-			if is_fin3:
-				VfxHelper.spawn_tornado_vortex(vfx_parent, cx, facing_dir, 4.4, col, 0.42)
-				VfxHelper.spawn_shockwave_ring_exact(vfx_parent, global_position + Vector3(0.0, 0.16, 0.0) + facing_dir * 1.4, col, 3.6, 0.32)
-				if camera_rig:
-					camera_rig.add_shake(0.68)
-					camera_rig.add_fov_punch(5.2)
-			SfxHelper.play(vfx_parent, "hit_heavy" if is_fin3 else "dash", -5.0, 1.15)
-			_perform_melee_check(3.4 * reach_m, dmg * (0.46 if is_fin3 else 0.27), kbh if is_fin3 else 4.2, kbv if is_fin3 else 2.2, stun if is_fin3 else 0.48, false, false, col, is_fin3, is_fin3, 0.0, is_fin3, 8.2)
-		return
-
-	if _attack_hit_done:
-		return
-	var req_impact_prog := float(_active_move.get("impact_progress", 0.0))
-	if req_impact_prog > 0.0 and active_progress < req_impact_prog:
-		return
-	_attack_hit_done = true
-	var emit_o := _get_attack_emit_transform().origin
-
-	match _special_mode:
-		"custom_zc_ki_wave":
-			_spawn_custom_projectile(CombatProjectile.ProjKind.ESPER_WAVE, facing_dir, 23.0, 1.05, dmg, kbh, kbv, stun, false, 0.0)
-			VfxHelper.spawn_burst(vfx_parent, emit_o, col, 0.28, 1.6, 0.18)
-		"custom_zc_elastic_punch":
-			var punch_len := 7.6 * reach_m
-			VfxHelper.spawn_rubber_arm(vfx_parent, emit_o, facing_dir, punch_len, 0.36, 0.26)
-			VfxHelper.spawn_burst(vfx_parent, emit_o + facing_dir * 1.2, col, 0.30, 1.8, 0.20)
-			SfxHelper.play(vfx_parent, "hit_heavy", -7.0, 1.18)
-			_perform_line_pierce(punch_len, 1.10, dmg, kbh, kbv, stun, col, false, false)
-		"custom_zc_flame_bullet":
-			_spawn_custom_projectile(CombatProjectile.ProjKind.FIRE_BALL, facing_dir, 26.0, 1.12, dmg, kbh, kbv, stun, false, 0.0)
-			VfxHelper.spawn_burst(vfx_parent, emit_o, col, 0.34, 2.0, 0.20)
-		"custom_zc_ice_needle":
-			for deg in [-7.0, 7.0]:
-				var dir_i := facing_dir.rotated(Vector3.UP, deg_to_rad(deg))
-				_spawn_custom_projectile(CombatProjectile.ProjKind.ICE_SPEAR, dir_i, 28.0, 0.95, dmg, kbh, kbv, stun, false, 0.0)
-			VfxHelper.spawn_burst(vfx_parent, emit_o, col, 0.28, 1.7, 0.18)
-		"custom_zc_shadow_shuriken":
-			for deg in [-13.0, 0.0, 13.0]:
-				var dir_s := facing_dir.rotated(Vector3.UP, deg_to_rad(deg))
-				_spawn_custom_projectile(CombatProjectile.ProjKind.SHURIKEN, dir_s, 30.0, 0.92, dmg, kbh, kbv, stun, false, 0.0)
-			VfxHelper.spawn_burst(vfx_parent, emit_o, col, 0.26, 1.6, 0.16)
-		"custom_zx_heavy_palm":
-			var p_rad := 2.7 * reach_m
-			VfxHelper.spawn_elemental_attack_vfx(vfx_parent, global_position + Vector3(0.0, 0.95, 0.0), facing_dir, "martial_impact", p_rad * 1.2, p_rad * 0.85, col, true, p_rad * 0.55, 8.0, 0.24)
-			VfxHelper.spawn_shockwave_ring_exact(vfx_parent, global_position + Vector3(0.0, 0.16, 0.0) + facing_dir * 1.1, col, p_rad * 0.85, 0.24)
-			SfxHelper.play(vfx_parent, "hit_heavy", -4.0, 0.95)
-			_perform_melee_check(p_rad, dmg, kbh, kbv, stun, false, false, col, true, true)
-		"custom_zx_ice_wave":
-			var iw_len := 7.8 * reach_m
-			VfxHelper.spawn_ice_spikes(vfx_parent, global_position + facing_dir * 2.8, 10, 2.8, 0.50)
-			VfxHelper.spawn_elemental_attack_vfx(vfx_parent, global_position + Vector3(0.0, 0.9, 0.0), facing_dir, "ice_prism", iw_len, 1.45, col, true, iw_len * 0.45, 0.0, 0.26)
-			SfxHelper.play(vfx_parent, "guard_break", -6.0, 1.15)
-			_perform_line_pierce(iw_len, 1.45, dmg, kbh, kbv, stun, col, true, false, false, 0.85)
-		"custom_zx_gale_slash":
-			var g_rad := 3.3 * reach_m
-			var g_cx := global_position + Vector3(0.0, 1.0, 0.0) + facing_dir * 1.4
-			VfxHelper.spawn_slash_arc_exact(vfx_parent, g_cx, facing_dir, col, g_rad, 0.24, -14.0, "wind_blade")
-			VfxHelper.spawn_shockwave_ring_exact(vfx_parent, global_position + Vector3(0.0, 0.16, 0.0) + facing_dir * 1.2, col, g_rad * 0.9, 0.24)
-			SfxHelper.play(vfx_parent, "hit_heavy", -4.0, 1.12)
-			_perform_melee_check(g_rad, dmg, kbh, kbv, stun, false, true, col, true, true)
-		"custom_zx_flame_pillar":
-			var pm := _get_move_hitbox_metrics(_active_move, "custom_zx_flame_pillar")
-			var p_rad := float(pm["eff_radius"])
-			var p_pos := global_position + facing_dir * float(pm["center_offset"])
-			VfxHelper.spawn_flame_pillar(vfx_parent, p_pos, 6.2, p_rad, col, 0.52)
-			VfxHelper.spawn_shockwave_ring_exact(vfx_parent, p_pos + Vector3(0.0, 0.16, 0.0), col, p_rad, 0.28)
-			SfxHelper.play(vfx_parent, "guard_break", -5.0, 0.96)
-			_perform_aoe_at(p_pos, p_rad, dmg, kbh, kbv, stun, false, col, true, true, 0.0, false, 8.0, true)
-		"custom_zxc_aura_burst":
-			var ab_rad := 4.0
-			VfxHelper.spawn_double_shell_orb(vfx_parent, global_position + Vector3(0.0, 1.0, 0.0), ab_rad, Color(1.0, 0.98, 0.86), col, 0.44)
-			VfxHelper.spawn_shockwave_ring_exact(vfx_parent, global_position + Vector3(0.0, 0.18, 0.0), col, ab_rad, 0.34)
-			if camera_rig:
-				camera_rig.add_shake(0.76)
-				camera_rig.add_fov_punch(5.5)
-			SfxHelper.play(vfx_parent, "ko", -4.0, 0.95)
-			_perform_aoe_at(global_position, ab_rad, dmg, kbh, kbv, stun, false, col, true, true)
-		"custom_zxc_energy_orb":
-			var em := _get_move_hitbox_metrics(_active_move, "custom_zxc_energy_orb")
-			var e_rad := float(em["eff_radius"])
-			var e_pos := _get_locked_aim_point(float(em["aim_default"]))
-			VfxHelper.spawn_double_shell_orb(vfx_parent, e_pos + Vector3(0.0, 1.2, 0.0), e_rad, Color(0.95, 0.90, 1.0), col, 0.60)
-			VfxHelper.spawn_energy_dome(vfx_parent, e_pos, e_rad, col, 0.50)
-			VfxHelper.spawn_shockwave_ring_exact(vfx_parent, e_pos + Vector3(0.0, 0.18, 0.0), col, e_rad, 0.36)
-			if camera_rig:
-				camera_rig.add_shake(0.84)
-				camera_rig.add_fov_punch(6.0)
-				camera_rig.trigger_impact_frame(2, col, 0.24)
-			SfxHelper.play(vfx_parent, "ko", -3.0, 0.86)
-			_perform_aoe_at(e_pos, e_rad, dmg, kbh, kbv, stun, false, col, true, true)
-		"custom_zxc_meteor_slam":
-			var mm := _get_move_hitbox_metrics(_active_move, "custom_zxc_meteor_slam")
-			var m_rad := float(mm["eff_radius"])
-			var m_pos := _get_locked_aim_point(float(mm["aim_default"]))
-			VfxHelper.spawn_flame_pillar(vfx_parent, m_pos, 7.2, m_rad * 0.95, col, 0.58)
-			VfxHelper.spawn_burst(vfx_parent, m_pos + Vector3(0.0, 0.9, 0.0), col, 0.90, m_rad, 0.36)
-			VfxHelper.spawn_shockwave_ring_exact(vfx_parent, m_pos + Vector3(0.0, 0.18, 0.0), col, m_rad, 0.36)
-			if camera_rig:
-				camera_rig.add_shake(0.86)
-				camera_rig.add_fov_punch(6.2)
-				camera_rig.trigger_impact_frame(2, col, 0.24)
-			SfxHelper.play(vfx_parent, "ko", -3.0, 0.84)
-			_perform_aoe_at(m_pos, m_rad, dmg, kbh, kbv, stun, false, col, true, true, 0.0, true, 8.2)
-		"custom_zxc_zero_shockwave":
-			var z_rad := 4.2
-			VfxHelper.spawn_ice_spikes(vfx_parent, global_position, 14, z_rad, 0.65)
-			VfxHelper.spawn_energy_dome(vfx_parent, global_position, z_rad, col, 0.52)
-			VfxHelper.spawn_shockwave_ring_exact(vfx_parent, global_position + Vector3(0.0, 0.18, 0.0), col, z_rad, 0.36)
-			if camera_rig:
-				camera_rig.add_shake(0.80)
-				camera_rig.add_fov_punch(5.5)
-				camera_rig.trigger_impact_frame(2, col, 0.22)
-			SfxHelper.play(vfx_parent, "guard_break", -3.0, 1.05)
-			_perform_aoe_at(global_position, z_rad, dmg, kbh, kbv, stun, false, col, true, true, 1.05)
-		"custom_dash_strike":
-			var d_rad := 2.8 * reach_m
-			VfxHelper.spawn_elemental_attack_vfx(vfx_parent, global_position + Vector3(0.0, 0.95, 0.0), facing_dir, "martial_impact", d_rad * 1.25, d_rad * 0.85, col, true, d_rad * 0.55, 0.0, 0.24)
-			_perform_melee_check(d_rad, dmg, kbh, kbv, stun, false, false, col, false, true)
-		"custom_air_slam":
-			var a_rad := 3.8
-			VfxHelper.spawn_burst(vfx_parent, global_position + Vector3(0.0, 0.4, 0.0), col, 0.65, a_rad, 0.30)
-			VfxHelper.spawn_shockwave_ring_exact(vfx_parent, global_position + Vector3(0.0, 0.15, 0.0), col, a_rad, 0.28)
-			_perform_aoe_at(global_position, a_rad, dmg, kbh, kbv, stun, false, col, false, true)
 
 func _trigger_awakened_cam_impact(col: Color, is_ult: bool, shake_amp: float = 0.72, fov_amp: float = 5.4) -> void:
 	if camera_rig == null:
