@@ -25,3 +25,7 @@ __pycache__/
 /tools/reels_studio/out/
 /tools/reels_studio/public/
 
+# Clean-Room Motion/Avatar Sandboxes & Quarantined Legacy Trash
+tools/motion_sandbox/
+tools/avatar_sandbox/
+assets/models/_quarantine_trash/

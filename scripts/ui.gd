@@ -287,10 +287,10 @@ var _cutin_title_lbl: Label
 var _cutin_timer: float = 0.0
 
 # Dedicated Sleek Upper-Band [Z+XC / E] Ultimate Special Cut-In (0.36s total: 0.06s in -> 0.18s hold -> 0.12s out)
-const ULT_CUTIN_DURATION := 0.36
-const ULT_CUTIN_IN := 0.06
-const ULT_CUTIN_HOLD := 0.18
-const ULT_CUTIN_OUT := 0.12
+const ULT_CUTIN_DURATION := 0.92
+const ULT_CUTIN_IN := 0.08
+const ULT_CUTIN_HOLD := 0.62
+const ULT_CUTIN_OUT := 0.22
 var _ult_cutin_root: Control = null
 var _ult_cutin_banner: PanelContainer = null
 var _ult_cutin_style: StyleBoxFlat = null
@@ -1416,6 +1416,8 @@ func _apply_mypage_loadout_to_player(loadout: Dictionary, reset_resources: bool 
 		_player.sd_rig.apply_modular_v2_loadout(MY_PAGE_STORE.to_assembler_config(clean))
 	_player.equip_body_morph(morph_id, reset_resources)
 	_player.equip_body_weapon(wep_id, reset_resources)
+	if _player.has_method("set_mypage_skill_loadout"):
+		_player.set_mypage_skill_loadout(clean)
 	if has_v2:
 		EYE_PROJECTOR.apply_to_rig(
 			_player.sd_rig,

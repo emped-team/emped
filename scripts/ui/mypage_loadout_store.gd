@@ -10,8 +10,53 @@ const SAVE_PATH := "user://emped_mypage_loadout.json"
 ## Headless runs (QA suites) save here instead: the exe and headless tests share one user:// folder,
 ## so tests must never read or overwrite the player's real My Page save (like main.gd's headless profile).
 const SAVE_PATH_HEADLESS := "user://emped_mypage_loadout_headless_tmp.json"
-const SCHEMA_VERSION := 2
-const LOOK_KEYS := ["head_id", "eye_style", "eye_spacing", "eye_offset_y", "eye_scale", "wig_id", "hair_tint", "skin_tint"]
+const SCHEMA_VERSION := 3
+const LOOK_KEYS := ["head_id", "face_preset_idx", "outfit_id", "eye_style", "eye_spacing", "eye_offset_y", "eye_scale", "hair_id", "wig_id", "hair_tint", "skin_tint"]
+
+const OUTFIT_CATALOG: Array[Dictionary] = [
+	{
+		"id": "base",
+		"label": "기본 베이스",
+		"badge": "기본 장착",
+		"accent": Color(0.56, 0.62, 0.72),
+		"desc": "검정색 트레이닝 베이스 (남: 블랙 트렁크 / 여: 블랙 브라탑·숏레깅스)",
+	},
+	{
+		"id": "techwear",
+		"label": "스트릿 테크웨어 전투복",
+		"badge": "테스트 의상",
+		"accent": Color(0.24, 0.82, 0.98),
+		"desc": "스트리노바/ZZZ 스타일 스트릿 테크웨어 전투복 (남/녀 전용 모델 자동 전환)",
+	},
+]
+
+const FACE_PRESET_CATALOG := {
+	"female": [
+		{"idx": 0, "id": "face_female_01", "label": "얼굴 01 · 밝은 미소", "tex_path": "res://assets/textures/strinova_faces/face_female_01.png", "accent": Color(0.96, 0.72, 0.30)},
+		{"idx": 1, "id": "face_female_02", "label": "얼굴 02 · 청순 소프트", "tex_path": "res://assets/textures/strinova_faces/face_female_02.png", "accent": Color(0.42, 0.78, 0.98)},
+		{"idx": 2, "id": "face_female_03", "label": "얼굴 03 · 쿨 시크", "tex_path": "res://assets/textures/strinova_faces/face_female_03.png", "accent": Color(0.76, 0.44, 0.98)},
+		{"idx": 3, "id": "face_female_04", "label": "얼굴 04 · 카리스마", "tex_path": "res://assets/textures/strinova_faces/face_female_04.png", "accent": Color(0.96, 0.34, 0.48)},
+		{"idx": 4, "id": "face_female_05", "label": "얼굴 05 · 생기발랄", "tex_path": "res://assets/textures/strinova_faces/face_female_05.png", "accent": Color(0.24, 0.88, 0.64)},
+	],
+	"male": [
+		{"idx": 0, "id": "face_male_01", "label": "얼굴 01 · 냉철 결의", "tex_path": "res://assets/textures/strinova_faces/face_male_01.png", "accent": Color(0.24, 0.84, 0.68)},
+		{"idx": 1, "id": "face_male_02", "label": "얼굴 02 · 샤프 파이터", "tex_path": "res://assets/textures/strinova_faces/face_male_02.png", "accent": Color(0.32, 0.76, 0.98)},
+		{"idx": 2, "id": "face_male_03", "label": "얼굴 03 · 맹수 투지", "tex_path": "res://assets/textures/strinova_faces/face_male_03.png", "accent": Color(0.95, 0.34, 0.22)},
+		{"idx": 3, "id": "face_male_04", "label": "얼굴 04 · 여유 미소", "tex_path": "res://assets/textures/strinova_faces/face_male_04.png", "accent": Color(0.98, 0.74, 0.22)},
+		{"idx": 4, "id": "face_male_05", "label": "얼굴 05 · 소년 영웅", "tex_path": "res://assets/textures/strinova_faces/face_male_05.png", "accent": Color(0.46, 0.66, 0.98)},
+	],
+}
+
+const UNIFIED_HAIR_CATALOG: Array[Dictionary] = [
+	{"id": "hair_01_spiky_short", "wig_id": "wig_01_spiky_short", "label": "01 · 뾰족 숏", "tag": "입체 숏컷"},
+	{"id": "hair_02_bob_cut", "wig_id": "wig_02_bob_cut", "label": "02 · 볼륨 보브", "tag": "풍성한 단발"},
+	{"id": "hair_03_high_ponytail", "wig_id": "wig_03_high_ponytail", "label": "03 · 하이 포니테일", "tag": "액션 포니테일"},
+	{"id": "hair_04_long_straight", "wig_id": "wig_04_long_straight", "label": "04 · 롱 스트레이트", "tag": "긴 생머리"},
+	{"id": "hair_05_wolf_cut", "wig_id": "wig_06_wolf_cut", "label": "05 · 울프 레이어드", "tag": "입체 레이어드"},
+	{"id": "hair_06_twin_tails", "wig_id": "wig_09_twin_tails", "label": "06 · 트윈 테일", "tag": "양갈래 볼륨"},
+]
+
+static var _face_tex_cache: Dictionary = {}
 
 const BODY_CATALOG: Array[Dictionary] = [
 	{
@@ -412,18 +457,73 @@ static func get_default_loadout() -> Dictionary:
 		"version": SCHEMA_VERSION,
 		"body_id": "body_male_balanced",
 		"head_id": "head_male_01_standard",
+		"face_preset_idx": 0,
+		"outfit_id": "base",
 		"eye_style": "eye_male_01_hero",
 		"eye_spacing": 0.0,
 		"eye_offset_y": 0.0,
 		"eye_scale": 1.0,
+		"hair_id": "hair_01_spiky_short",
 		"wig_id": "wig_01_spiky_short",
 		"hair_tint": "natural",
 		"skin_tint": "natural",
 		"weapon_id": "bare_fist",
-		"skill_zx": "zx_rising_drive",
-		"skill_zc": "zc_shock_pulse",
-		"skill_zxc": "zxc_quake_homerun",
+		"skill_zx": "zx_base",
+		"skill_zc": "zc_base",
+		"skill_zxc": "zxc_base",
 	}
+
+
+static func get_outfit_meta(outfit_id: String) -> Dictionary:
+	return find_entry(OUTFIT_CATALOG, outfit_id)
+
+
+static func get_face_presets_for_gender(gender: String) -> Array:
+	var g := "female" if gender.strip_edges().to_lower() == "female" else "male"
+	return FACE_PRESET_CATALOG.get(g, []) as Array
+
+
+static func get_face_preset_meta(gender: String, idx: int) -> Dictionary:
+	var arr := get_face_presets_for_gender(gender)
+	if arr.is_empty():
+		return {}
+	return arr[clampi(idx, 0, arr.size() - 1)] as Dictionary
+
+
+static func get_face_preset_texture(gender: String, idx: int) -> Texture2D:
+	var meta := get_face_preset_meta(gender, idx)
+	var key := String(meta.get("id", ""))
+	var res_path := String(meta.get("tex_path", ""))
+	if key.is_empty() or res_path.is_empty():
+		return null
+	if _face_tex_cache.has(key):
+		return _face_tex_cache[key] as Texture2D
+	var tex: Texture2D = null
+	if ResourceLoader.exists(res_path):
+		var loaded := ResourceLoader.load(res_path)
+		if loaded is Texture2D:
+			tex = loaded as Texture2D
+	if tex == null:
+		var abs_path := ProjectSettings.globalize_path(res_path)
+		if FileAccess.file_exists(abs_path):
+			var img := Image.load_from_file(abs_path)
+			if img != null and not img.is_empty():
+				img.generate_mipmaps()
+				tex = ImageTexture.create_from_image(img)
+	if tex != null:
+		_face_tex_cache[key] = tex
+	return tex
+
+
+static func get_unified_hair_meta(hair_id: String) -> Dictionary:
+	for h in UNIFIED_HAIR_CATALOG:
+		if String(h.get("id", "")) == hair_id or String(h.get("wig_id", "")) == hair_id:
+			return h
+	return UNIFIED_HAIR_CATALOG[0]
+
+
+static func wig_id_for_hair_id(hair_id: String) -> String:
+	return String(get_unified_hair_meta(hair_id).get("wig_id", "wig_01_spiky_short"))
 
 
 static func get_eye_transform(loadout: Dictionary) -> Dictionary:
@@ -484,6 +584,28 @@ static func get_skill_meta(slot_key: String, skill_id: String) -> Dictionary:
 	return {}
 
 
+static func get_body_base_skill_display(body_id: String, slot_key: String, weapon_id: String = "bare_fist") -> Dictionary:
+	var fallback := get_skill_meta(slot_key, "zx_base" if slot_key == "skill_zx" else ("zc_base" if slot_key == "skill_zc" else "zxc_base"))
+	var bmeta := get_body_meta(body_id)
+	var morph_id := String(bmeta.get("body_morph_id", BodyMorphData.BODY_BALANCED))
+	var cfg := BodyMorphData.get_body_weapon_config(morph_id, weapon_id)
+	var specials: Dictionary = cfg.get("specials", {}) as Dictionary
+	var sp_key := "a_b" if slot_key == "skill_zx" else ("a_s" if slot_key == "skill_zc" else "a_x")
+	var mv: Dictionary = specials.get(sp_key, {}) as Dictionary
+	if mv.is_empty():
+		return fallback
+	var body_short := String(bmeta.get("short", "체형"))
+	return {
+		"id": String(fallback.get("id", "")),
+		"slot": slot_key,
+		"label": String(mv.get("label", fallback.get("label", "체형 고유 스킬"))),
+		"mp_cost": int(round(float(mv.get("mp_cost", 0.0)))),
+		"role": "%s 고유 체술" % body_short,
+		"desc": String(fallback.get("desc", "체형 고유 기본 스킬이 발동합니다.")),
+		"accent": bmeta.get("accent", fallback.get("accent", Color(0.66, 0.70, 0.78))),
+	}
+
+
 static func _has_id(catalog: Array[Dictionary], entry_id: String) -> bool:
 	for item in catalog:
 		if String(item.get("id", "")) == entry_id:
@@ -509,6 +631,13 @@ static func sanitize_loadout(raw: Dictionary) -> Dictionary:
 	if head_id in valid_heads and _has_id(HEAD_CATALOG, head_id):
 		out["head_id"] = head_id
 
+	out["face_preset_idx"] = clampi(int(raw.get("face_preset_idx", 0)), 0, 4)
+	var outfit_id := String(raw.get("outfit_id", "base")).strip_edges().to_lower()
+	if _has_id(OUTFIT_CATALOG, outfit_id):
+		out["outfit_id"] = outfit_id
+	else:
+		out["outfit_id"] = "base"
+
 	var eye_style := String(raw.get("eye_style", out["eye_style"])).strip_edges()
 	if _has_id(EYE_STYLE_CATALOG, eye_style):
 		out["eye_style"] = eye_style
@@ -520,9 +649,15 @@ static func sanitize_loadout(raw: Dictionary) -> Dictionary:
 	out["eye_offset_y"] = snappedf(clampf(float(raw.get("eye_offset_y", 0.0)), -0.20, 0.20), 0.01)
 	out["eye_scale"] = snappedf(clampf(float(raw.get("eye_scale", 1.0)), 0.75, 1.30), 0.01)
 
+	var hair_id := String(raw.get("hair_id", "")).strip_edges()
 	var wig_id := String(raw.get("wig_id", out["wig_id"])).strip_edges()
-	if wig_id == "" or (wig_id in valid_wigs and _has_id(WIG_CATALOG, wig_id)):
-		out["wig_id"] = wig_id
+	if not hair_id.is_empty() and _has_id(UNIFIED_HAIR_CATALOG, hair_id):
+		out["hair_id"] = hair_id
+		out["wig_id"] = wig_id_for_hair_id(hair_id)
+	else:
+		if wig_id == "" or (wig_id in valid_wigs and _has_id(WIG_CATALOG, wig_id)):
+			out["wig_id"] = wig_id
+		out["hair_id"] = String(get_unified_hair_meta(String(out["wig_id"])).get("id", "hair_01_spiky_short"))
 
 	var hair_tint := String(raw.get("hair_tint", out["hair_tint"])).strip_edges()
 	if _has_id(HAIR_TINT_CATALOG, hair_tint):
@@ -536,17 +671,22 @@ static func sanitize_loadout(raw: Dictionary) -> Dictionary:
 	if _has_id(WEAPON_CATALOG, weapon_id):
 		out["weapon_id"] = weapon_id
 
-	var skill_zx := String(raw.get("skill_zx", out["skill_zx"])).strip_edges()
-	if _has_id(SKILL_ZX_CATALOG, skill_zx):
-		out["skill_zx"] = skill_zx
+	# Migrate pre-v3 saves whose legacy non-base defaults overrode per-body signature skills/ultimates
+	var raw_ver: int = int(raw.get("version", SCHEMA_VERSION)) if raw.has("version") else SCHEMA_VERSION
+	var migrate_legacy_skills: bool = raw_ver < 3
 
-	var skill_zc := String(raw.get("skill_zc", out["skill_zc"])).strip_edges()
-	if _has_id(SKILL_ZC_CATALOG, skill_zc):
-		out["skill_zc"] = skill_zc
+	if not migrate_legacy_skills:
+		var skill_zx := String(raw.get("skill_zx", out["skill_zx"])).strip_edges()
+		if _has_id(SKILL_ZX_CATALOG, skill_zx):
+			out["skill_zx"] = skill_zx
 
-	var skill_zxc := String(raw.get("skill_zxc", out["skill_zxc"])).strip_edges()
-	if _has_id(SKILL_ZXC_CATALOG, skill_zxc):
-		out["skill_zxc"] = skill_zxc
+		var skill_zc := String(raw.get("skill_zc", out["skill_zc"])).strip_edges()
+		if _has_id(SKILL_ZC_CATALOG, skill_zc):
+			out["skill_zc"] = skill_zc
+
+		var skill_zxc := String(raw.get("skill_zxc", out["skill_zxc"])).strip_edges()
+		if _has_id(SKILL_ZXC_CATALOG, skill_zxc):
+			out["skill_zxc"] = skill_zxc
 
 	var looks_out := {}
 	var raw_looks: Variant = raw.get("looks", {})
@@ -568,12 +708,16 @@ static func sanitize_loadout(raw: Dictionary) -> Dictionary:
 static func default_look_for_body(body_id: String) -> Dictionary:
 	var female := body_id.contains("_female_")
 	var male_heavy := body_id == "body_male_heavy"
+	var def_hair := "hair_02_bob_cut" if female else "hair_01_spiky_short"
 	return {
 		"head_id": "head_female_01_standard" if female else ("head_male_03_broad" if male_heavy else "head_male_01_standard"),
+		"face_preset_idx": 0,
+		"outfit_id": "base",
 		"eye_style": get_default_eye_for_gender("female" if female else "male"),
 		"eye_spacing": 0.0,
 		"eye_offset_y": 0.0,
 		"eye_scale": 1.0,
+		"hair_id": def_hair,
 		"wig_id": "wig_02_bob_cut" if female else ("wig_07_undercut_slick" if male_heavy else "wig_01_spiky_short"),
 		"hair_tint": "natural",
 		"skin_tint": "natural",
@@ -621,6 +765,9 @@ static func to_assembler_config(loadout: Dictionary) -> Dictionary:
 	return {
 		"body_id": String(clean["body_id"]),
 		"head_id": String(clean["head_id"]),
+		"face_preset_idx": int(clean["face_preset_idx"]),
+		"outfit_id": String(clean["outfit_id"]),
+		"hair_id": String(clean["hair_id"]),
 		"wig_id": String(clean["wig_id"]),
 		"gender": String(bmeta.get("gender", "male")),
 		"archetype": String(bmeta.get("archetype", "balanced")),
@@ -640,10 +787,10 @@ static func to_assembler_config(loadout: Dictionary) -> Dictionary:
 
 static func get_loadout_signature(loadout: Dictionary) -> String:
 	var c := sanitize_loadout(loadout)
-	return "%s|%s|%s|%.3f|%.3f|%.3f|%s|%s|%s|%s|%s|%s|%s" % [
-		c["body_id"], c["head_id"], c["eye_style"],
+	return "%s|%s|%d|%s|%s|%.3f|%.3f|%.3f|%s|%s|%s|%s|%s|%s|%s|%s" % [
+		c["body_id"], c["head_id"], int(c["face_preset_idx"]), c["outfit_id"], c["eye_style"],
 		float(c["eye_spacing"]), float(c["eye_offset_y"]), float(c["eye_scale"]),
-		c["wig_id"], c["hair_tint"], c["skin_tint"], c["weapon_id"],
+		c["hair_id"], c["wig_id"], c["hair_tint"], c["skin_tint"], c["weapon_id"],
 		c["skill_zx"], c["skill_zc"], c["skill_zxc"],
 	]
 

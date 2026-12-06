@@ -143,7 +143,11 @@ static func prepare_ultimate_presentation(f, title: String, accent_col: Color) -
 	f._active_move["is_ultimate"] = true
 	f._ultimate_chase_target = null
 	f._ultimate_surge_active = false
-	var near_ult = f._find_nearest_enemy(5.2)
+	var near_ult = null
+	if is_instance_valid(f._aim_locked_target) and not f._aim_locked_target.is_dead_or_respawning and f.global_position.distance_to(f._aim_locked_target.global_position) <= 5.2:
+		near_ult = f._aim_locked_target
+	if near_ult == null:
+		near_ult = f._find_enemy_in_direction(f.facing_dir, 5.2, null, true)
 	if is_instance_valid(near_ult) and not near_ult.is_dead_or_respawning:
 		f._ultimate_chase_target = near_ult
 		var to_u: Vector3 = near_ult.global_position - f.global_position
@@ -152,15 +156,16 @@ static func prepare_ultimate_presentation(f, title: String, accent_col: Color) -
 			f.facing_dir = to_u.normalized()
 			f._update_visual_facing()
 		f._ultimate_surge_active = (to_u.length() > 1.10)
-	VfxHelper.spawn_shockwave_ring_exact(f.vfx_parent, f.global_position + Vector3(0.0, 0.20, 0.0), accent_col, 2.35, 0.26)
-	VfxHelper.spawn_burst(f.vfx_parent, f.global_position + Vector3(0.0, 1.05, 0.0), accent_col, 0.34, 1.65, 0.22)
-	SfxHelper.play(f.vfx_parent, "special", -3.8, 0.86)
+	VfxHelper.spawn_shockwave_ring_exact(f.vfx_parent, f.global_position + Vector3(0.0, 0.16, 0.0), accent_col, 2.85, 0.34)
+	VfxHelper.spawn_shockwave_ring_exact(f.vfx_parent, f.global_position + Vector3(0.0, 0.95, 0.0), accent_col.lightened(0.28), 2.15, 0.28)
+	VfxHelper.spawn_burst(f.vfx_parent, f.global_position + Vector3(0.0, 1.05, 0.0), accent_col, 0.48, 2.25, 0.28)
+	SfxHelper.play(f.vfx_parent, "special", -2.6, 0.82)
 	if f.camera_rig:
 		if f.camera_rig.has_method("trigger_ultimate_startup"):
 			f.camera_rig.trigger_ultimate_startup(f.global_position + Vector3(0.0, 1.0, 0.0), accent_col)
 		else:
-			f.camera_rig.kick_fov(-6.0, 0.28)
-			f.camera_rig.set_dramatic_focus(f.global_position + Vector3(0.0, 1.0, 0.0), 0.52, 0.32)
+			f.camera_rig.kick_fov(-9.0, 0.38)
+			f.camera_rig.set_dramatic_focus(f.global_position + Vector3(0.0, 1.0, 0.0), 0.65, 0.44)
 	var clean_title := title.strip_edges()
 	if clean_title == "":
 		clean_title = str(f._active_move.get("label", "필살기 발동!!"))

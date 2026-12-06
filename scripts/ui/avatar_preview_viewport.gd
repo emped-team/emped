@@ -91,39 +91,40 @@ func _build_stage() -> void:
 	_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if DisplayServer.get_name() != "headless" else SubViewport.UPDATE_DISABLED
 	_svc.add_child(_vp)
 
-	# Studio WorldEnvironment (warm-cool arcade lookdev)
+	# Studio WorldEnvironment (balanced matte cel studio — zero whiteout on pale peach skin)
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(0.055, 0.068, 0.112, 1.0)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.56, 0.62, 0.76, 1.0)
-	env.ambient_light_energy = 0.72
+	env.ambient_light_color = Color(0.56, 0.60, 0.72, 1.0)
+	env.ambient_light_energy = 0.50
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_exposure = 0.92
 	var we := WorldEnvironment.new()
 	we.environment = env
 	_vp.add_child(we)
 
-	# 3-Point Studio Lighting: Warm Key + Cool Rim + Soft Front Fill
+	# 3-Point Matte Studio Lighting: Neutral-Warm Key + Cool Rim + Soft Front Fill (~30% reduced vs prior over-exposure)
 	var key_light := DirectionalLight3D.new()
 	key_light.name = "StudioKeyLight"
-	key_light.light_color = Color(1.0, 0.95, 0.88)
-	key_light.light_energy = 1.65
+	key_light.light_color = Color(1.0, 0.96, 0.91)
+	key_light.light_energy = 1.15
 	key_light.shadow_enabled = false
 	key_light.rotation_degrees = Vector3(-26.0, 28.0, 0.0)
 	_vp.add_child(key_light)
 
 	var rim_light := DirectionalLight3D.new()
 	rim_light.name = "StudioRimLight"
-	rim_light.light_color = Color(0.42, 0.78, 1.0)
-	rim_light.light_energy = 1.15
+	rim_light.light_color = Color(0.46, 0.78, 1.0)
+	rim_light.light_energy = 0.80
 	rim_light.shadow_enabled = false
 	rim_light.rotation_degrees = Vector3(-16.0, -148.0, 0.0)
 	_vp.add_child(rim_light)
 
 	var fill_light := OmniLight3D.new()
 	fill_light.name = "StudioFillLight"
-	fill_light.light_color = Color(0.96, 0.86, 0.74)
-	fill_light.light_energy = 0.85
+	fill_light.light_color = Color(0.96, 0.88, 0.78)
+	fill_light.light_energy = 0.55
 	fill_light.omni_range = 6.5
 	fill_light.position = Vector3(-1.3, 1.45, 2.2)
 	_vp.add_child(fill_light)
@@ -346,8 +347,9 @@ func apply_loadout(loadout: Dictionary, force: bool = false) -> Dictionary:
 	if not force and sig == _last_sig and _last_assembly_ok:
 		return {"ok": true, "reused": true}
 
-	var mesh_sig := "%s|%s|%s|%s|%s" % [
-		clean["body_id"], clean["head_id"], clean["wig_id"], clean["hair_tint"], clean["weapon_id"]
+	var mesh_sig := "%s|%s|%s|%d|%s|%s|%s|%s" % [
+		clean["body_id"], clean["head_id"], clean["outfit_id"], int(clean["face_preset_idx"]),
+		clean["wig_id"], clean["hair_tint"], clean["skin_tint"], clean["weapon_id"]
 	]
 	var eye_id := String(clean["eye_style"])
 	var eye_xf := LOADOUT_STORE.get_eye_transform(clean)
@@ -370,6 +372,13 @@ func apply_loadout(loadout: Dictionary, force: bool = false) -> Dictionary:
 	_last_mesh_sig = mesh_sig
 	_last_eye_id = eye_id
 
+	var outfit_id := String(clean.get("outfit_id", "base"))
+	var face_idx := int(clean.get("face_preset_idx", 0))
+	if _assembler.has_method("set_unified_outfit"):
+		_assembler.call("set_unified_outfit", outfit_id)
+	if _assembler.has_method("set_face_preset"):
+		_assembler.call("set_face_preset", face_idx)
+
 	# Start idle pose first, then ground feet cleanly & compute exact Full-Body + Face-Closeup framing
 	_start_preview_idle_animation()
 	_ground_and_frame_assembled_avatar()
@@ -386,8 +395,9 @@ func apply_loadout(loadout: Dictionary, force: bool = false) -> Dictionary:
 
 	_last_triangle_count = _assembler.get_visible_triangle_count()
 	if _status_chip_lbl != null:
-		var b_short := String(bmeta.get("short", "모듈 v2"))
-		_status_chip_lbl.text = "LIVE 3D · %s (%d Tris)" % [b_short, _last_triangle_count]
+		var b_short := String(bmeta.get("short", "통합 캐릭터"))
+		var outfit_tag := " · 테크웨어" if outfit_id == "techwear" else ""
+		_status_chip_lbl.text = "LIVE 3D · %s%s (%d Tris)" % [b_short, outfit_tag, _last_triangle_count]
 
 	return res
 

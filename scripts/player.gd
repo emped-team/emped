@@ -5,7 +5,9 @@ signal net_input_packet(pkt: Dictionary)
 
 const DOUBLE_TAP_WINDOW := 0.28
 const XC_CHORD_DEBOUNCE := 0.042
+const ZXC_CHORD_DEBOUNCE := 0.095
 const XC_GUARD_GRACE := 0.08
+const ZXC_PROMOTE_GRACE := 0.165
 const GUEST_X_CHARGE_HOLD_SEC := 0.135
 const NET_INPUT_INTERVAL := 0.030
 const NET_IDLE_INPUT_INTERVAL := 0.050
@@ -25,6 +27,8 @@ var _xc_pending_timer: float = 0.0
 var _xc_pending_aim: bool = false
 var _xc_pending_strong_released: bool = false
 var _xc_chord_consumed: bool = false
+var _recent_aim_tap_key: String = ""
+var _recent_aim_tap_timer: float = 0.0
 var _charge_started_via_input: bool = false
 var touch_move_vec: Vector2 = Vector2.ZERO
 var touch_dash_held: bool = false
@@ -113,6 +117,8 @@ func _clear_combat_timers() -> void:
 	_xc_pending_aim = false
 	_xc_pending_strong_released = false
 	_xc_chord_consumed = false
+	_recent_aim_tap_key = ""
+	_recent_aim_tap_timer = 0.0
 	_charge_started_via_input = false
 	_touch_strong_held = false
 	_net_queued_acts.clear()
@@ -761,6 +767,8 @@ func _flush_xc_pending(was_released: bool = false) -> void:
 		return
 	if key == "c":
 		if use_aim and _has_ground_below(0.38):
+			_recent_aim_tap_key = "c"
+			_recent_aim_tap_timer = ZXC_PROMOTE_GRACE
 			try_aim_weak()
 		else:
 			try_weak_attack()
@@ -768,6 +776,8 @@ func _flush_xc_pending(was_released: bool = false) -> void:
 		if state == State.CHARGING and not strong_rel:
 			return
 		if use_aim and _has_ground_below(0.38):
+			_recent_aim_tap_key = "x"
+			_recent_aim_tap_timer = ZXC_PROMOTE_GRACE
 			try_aim_strong()
 		elif _guard_counter_timer > 0.0 and _has_enough_mp(_get_guard_counter_cost()) and state in [State.GUARD, State.IDLE, State.MOVE]:
 			try_strong_attack()
@@ -777,12 +787,47 @@ func _flush_xc_pending(was_released: bool = false) -> void:
 		else:
 			try_strong_attack()
 
+func _try_promote_aim_attack_to_zxc(pressed_key: String) -> bool:
+	if net_client_puppet or not _is_aim_held():
+		return false
+	var complement_key := "x" if pressed_key == "c" else "c"
+	var from_recent_tap: bool = (_recent_aim_tap_key == complement_key and _recent_aim_tap_timer > 0.0)
+	var cur_slot := str(_active_move.get("slot", ""))
+	var is_aim_starter: bool = (
+		state == State.ATTACK
+		and _attack_elapsed <= ZXC_PROMOTE_GRACE
+		and (
+			(pressed_key == "c" and (cur_slot == "a_b" or _special_mode.contains("_zx_") or _special_mode.begins_with("mypage_zx_")))
+			or (pressed_key == "x" and (cur_slot == "a_s" or _special_mode in ["morph_agile_sand_kick", "morph_bal_duck_hook", "morph_heavy_hand_clap"] or _special_mode.begins_with("mypage_zc_")))
+		)
+	)
+	if not is_aim_starter and not from_recent_tap:
+		return false
+	_xc_pending_key = ""
+	_xc_pending_timer = 0.0
+	_xc_pending_aim = false
+	_xc_pending_strong_released = false
+	_recent_aim_tap_key = ""
+	_recent_aim_tap_timer = 0.0
+	if state == State.ATTACK and _attack_elapsed <= ZXC_PROMOTE_GRACE:
+		refund_recent_skew_mp()
+		_active_move = {}
+		_special_mode = ""
+		_buffered_input = ""
+		_combo_step = 0
+		_combo_kind = ""
+		state = State.AIMING if is_on_floor() else State.IDLE
+	try_special_skill(true, "a_x")
+	return true
+
 func _trigger_xc_chord() -> void:
 	_xc_chord_consumed = true
 	_xc_pending_key = ""
 	_xc_pending_timer = 0.0
 	_xc_pending_aim = false
 	_xc_pending_strong_released = false
+	_recent_aim_tap_key = ""
+	_recent_aim_tap_timer = 0.0
 	if net_client_puppet:
 		_pred_combo_kind = _pred_prev_combo_kind
 		_pred_combo_step = _pred_prev_combo_step
@@ -800,7 +845,7 @@ func _trigger_xc_chord() -> void:
 			_queue_net_act("guard_on")
 		return
 	if _is_aim_held():
-		if state == State.ATTACK and _attack_elapsed <= XC_GUARD_GRACE:
+		if state == State.ATTACK and _attack_elapsed <= ZXC_PROMOTE_GRACE:
 			refund_recent_skew_mp()
 			_active_move = {}
 			_special_mode = ""
@@ -808,7 +853,7 @@ func _trigger_xc_chord() -> void:
 			_combo_step = 0
 			_combo_kind = ""
 			state = State.AIMING if is_on_floor() else State.IDLE
-		try_special_skill()
+		try_special_skill(true, "a_x")
 		return
 	elif _is_airborne_now() or _recent_jump_timer > 0.0 or velocity.y > 1.5:
 		if state == State.ATTACK and _attack_elapsed <= XC_GUARD_GRACE:
@@ -1060,6 +1105,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("grab"):
 		try_grab()
 	elif event.is_action_pressed("attack_weak"):
+		if _try_promote_aim_attack_to_zxc("c"):
+			return
 		if state == State.ATTACK and not _is_airborne_now() and not _is_aim_held() and not _is_dash_held() and _recent_jump_timer <= 0.0 and _attack_elapsed > XC_GUARD_GRACE:
 			_xc_pending_key = ""
 			_xc_pending_timer = 0.0
@@ -1072,13 +1119,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			if _xc_pending_key == "c":
 				_flush_xc_pending(false)
 			_xc_pending_key = "c"
-			_xc_pending_timer = XC_CHORD_DEBOUNCE
+			_xc_pending_timer = ZXC_CHORD_DEBOUNCE if _is_aim_held() else XC_CHORD_DEBOUNCE
 			_xc_pending_aim = _is_aim_held()
 			_xc_pending_strong_released = false
 	elif event.is_action_released("attack_weak"):
 		if _xc_pending_key == "c":
-			_flush_xc_pending(true)
+			if not _is_aim_held():
+				_flush_xc_pending(true)
+			else:
+				_xc_pending_timer = minf(_xc_pending_timer, 0.055)
 	elif event.is_action_pressed("attack_strong"):
+		if _try_promote_aim_attack_to_zxc("x"):
+			return
 		if state == State.ATTACK and not _is_airborne_now() and not _is_aim_held() and not _is_dash_held() and _recent_jump_timer <= 0.0 and _attack_elapsed > XC_GUARD_GRACE:
 			_xc_pending_key = ""
 			_xc_pending_timer = 0.0
@@ -1089,13 +1141,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			if _xc_pending_key == "x":
 				_flush_xc_pending(false)
 			_xc_pending_key = "x"
-			_xc_pending_timer = XC_CHORD_DEBOUNCE
+			_xc_pending_timer = ZXC_CHORD_DEBOUNCE if _is_aim_held() else XC_CHORD_DEBOUNCE
 			_xc_pending_aim = _is_aim_held()
 			_xc_pending_strong_released = false
 	elif event.is_action_released("attack_strong"):
 		if _xc_pending_key == "x":
 			_xc_pending_strong_released = true
-			_flush_xc_pending(true)
+			if not _is_aim_held():
+				_flush_xc_pending(true)
+			else:
+				_xc_pending_timer = minf(_xc_pending_timer, 0.055)
 		elif state == State.CHARGING:
 			_charge_started_via_input = false
 			release_charge_strong()
@@ -1246,6 +1301,11 @@ func _physics_process(delta: float) -> void:
 		_xc_chord_consumed = false
 
 	if not is_dead_or_respawning and not input_blocked:
+		if _recent_aim_tap_timer > 0.0:
+			_recent_aim_tap_timer = maxf(0.0, _recent_aim_tap_timer - delta)
+			if _recent_aim_tap_timer <= 0.0 or not _is_aim_held():
+				_recent_aim_tap_key = ""
+				_recent_aim_tap_timer = 0.0
 		if _xc_pending_key != "":
 			if _is_aim_held():
 				_xc_pending_aim = true

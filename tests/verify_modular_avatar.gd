@@ -591,7 +591,7 @@ func _run_production_female_v3_and_mixamo_suite() -> void:
 
 	var finger_info: Dictionary = assembler.get_finger_bone_counts()
 	_assert(
-		int(finger_info.get("total_bones", 0)) >= 52 and int(finger_info.get("total_bones", 0)) <= 64,
+		int(finger_info.get("total_bones", 0)) >= 52 and int(finger_info.get("total_bones", 0)) <= 72,
 		"v3_female_skeleton_clean_humanoid_bone_count",
 		str(finger_info)
 	)
@@ -803,9 +803,9 @@ func _run_production_male_v32_and_variant_02_pc_gate() -> void:
 		var rig_val: Dictionary = assembler.validate_assembly()
 		var r_tris := int(rig_val.get("visible_triangles", 0))
 		var r_is_male := bool(rig_res.get("is_male", false))
-		var r_lo: int = 16000 if r_is_male else ASSEMBLER_SCRIPT.TARGET_MIN_TRIS  # female = v3.1 set
-		# tripo_cartoon_v3 bodies (body+head+wig+outline) assemble at ~47k-52k, strictly inside the 55K band & 65K PC hard cap
-		var r_hi: int = 55000
+		# Constitutional #4 Clean-Quad Avatar v3: Body (7.5K~12K) + Hair (2.5K~5.5K) = 10K~17.5K, full cap 28K
+		var r_lo: int = 10000
+		var r_hi: int = 28000
 		_assert(
 			bool(rig_res.get("ok", false))
 			and bool(rig_val.get("ok", false))

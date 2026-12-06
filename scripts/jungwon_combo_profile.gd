@@ -92,7 +92,7 @@ static func apply_jungwon_overrides(base_cfg: Dictionary, body_id: String, weapo
 				3.8, 0.225, 0.145, 0.365, 0.28, 12.6, 1.24, 2.28, col_p,
 				{
 					"is_strong_mp": true, "opens_chase": true, "chain_finisher": true,
-					"motion_style": "sky_kick_launch", "emit_socket": "right_foot", "step_in_impulse": 7.2,
+					"motion_style": "agile_somersault_launch", "emit_socket": "right_foot", "step_in_impulse": 7.2,
 					"hit_zone": "launcher", "ground_reaction": "launch", "air_reaction": "launch",
 					"vfx_element": "lightning_haki", "hitstop_bonus": 0.020,
 				}
@@ -106,7 +106,7 @@ static func apply_jungwon_overrides(base_cfg: Dictionary, body_id: String, weapo
 				{
 					"slot": "j_x", "mp_cost": 18.0, "special_mode": "jw_agile_air_upper",
 					"opens_chase": true, "causes_bounce": false, "causes_knockdown": false,
-					"motion_style": "sky_upper_launch",
+					"motion_style": "agile_air_uppercut",
 					"emit_socket": _wep_socket(w_id, "right_hand"),
 					"step_in_impulse": 3.8, "impact_progress": 0.32,
 					"hit_zone": "launcher", "ground_reaction": "launch", "air_reaction": "launch",
@@ -235,9 +235,9 @@ static func get_jungwon_air_chain_move(step_name: String, weapon_id: String) -> 
 				"vfx_element": "lightning_haki", "hitstop_bonus": 0.010,
 			})
 		"air_c2":
-			return BODY_MORPH._make_move("air_c2", "공중 마르텔로 2타", 4.0, 0.056, 0.12, 0.15, 0.22, 5.6, 0.88, 2.58, col_c, {
+			return BODY_MORPH._make_move("air_c2", "공중 스핀 훅 2타", 4.0, 0.056, 0.12, 0.15, 0.22, 5.6, 0.88, 2.58, col_c, {
 				"opens_chase": true,
-				"motion_style": "sword_slash_left" if is_sw else "mixamo_martelo_kick",
+				"motion_style": "sword_slash_left" if is_sw else "agile_air_spin_kick",
 				"emit_socket": "weapon_tip" if is_sw else "left_foot", "step_in_impulse": 3.4,
 				"hit_zone": "body", "ground_reaction": "light", "air_reaction": "air_hit",
 				"vfx_element": "lightning_haki", "hitstop_bonus": 0.012,
@@ -258,7 +258,7 @@ static func get_jungwon_air_chain_move(step_name: String, weapon_id: String) -> 
 				{
 					"is_strong_mp": true, "causes_knockdown": false, "causes_bounce": false, "hits": 1,
 					"chain_finisher": true, "self_lift_vy": -6.5,
-					"motion_style": "mocap_accad_axe_kick", "emit_socket": sock, "step_in_impulse": 4.8,
+					"motion_style": "agile_air_dive_spike", "emit_socket": sock, "step_in_impulse": 4.8,
 					"hit_zone": "slam", "ground_reaction": "knockback", "air_reaction": "knockback",
 					"vfx_element": "lightning_haki", "hitstop_bonus": 0.018,
 				}
@@ -319,7 +319,7 @@ static func get_jungwon_charge_move(body_id: String, weapon_id: String, after_cm
 			{
 				"is_strong_mp": true, "breaks_guard": true, "causes_knockdown": true, "causes_bounce": false,
 				"hyper_armor": true, "hits_downed": false, "melee_reach": 1.85, "melee_width": 0.85,
-				"motion_style": "sword_slash_right" if is_sw else "mixamo_hook_punch",
+				"motion_style": "sword_slash_right" if is_sw else "heavy_homerun_lariat",
 				"emit_socket": "weapon_tip" if is_sw else "right_hand",
 				"step_in_impulse": 6.0,
 				"hit_zone": "body", "ground_reaction": "knockback", "air_reaction": "knockback",
