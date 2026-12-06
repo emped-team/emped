@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BioForge · HeroCraft 납품 보고서 · 2026-12-04 07:30</title>
+    <meta name="theme-color" content="#F5F3EE" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="../report.css" />
+    <style>
+      /* BioForge × HeroCraft — Frontend Slides Anti-AI-Slop Editorial Refinement */
+      html, body {
+        overflow-x: clip;
+        word-break: keep-all;
+        -moz-osx-font-smoothing: grayscale;
+      }
+      .mono {
+        font-variant-numeric: tabular-nums;
+      }
+      .deck-topbar {
+        height: 52px;
+        border-bottom: 1px solid var(--hairline-strong);
+        background: rgba(245, 243, 238, 0.96);
+      }
+      .deck-brand {
+        font-family: var(--font-display);
+        font-size: 13px;
+        letter-spacing: 0.05em;
+      }
+      .deck-back-link,
+      .btn-primary,
+      .btn-outline,
+      .deck-step-btn,
+      .deck-dot {
+        transition: background-color 0.15s cubic-bezier(0.2, 0, 0, 1),
+          color 0.15s cubic-bezier(0.2, 0, 0, 1),
+          border-color 0.15s cubic-bezier(0.2, 0, 0, 1),
+          transform 0.14s cubic-bezier(0.2, 0, 0, 1);
+      }
+      .deck-back-link:focus-visible,
+      .btn-primary:focus-visible,
+      .btn-outline:focus-visible,
+      .deck-step-btn:focus-visible,
+      .deck-dot:focus-visible {
+        outline: 2px solid var(--vermilion);
+        outline-offset: 2px;
+      }
+      .btn-primary:not(:disabled):active,
+      .btn-outline:not(:disabled):active,
+      .deck-step-btn:not(:disabled):active {
+        transform: scale(0.97);
+      }
+      .slide {
+        padding: 68px 20px 68px;
+      }
+      .slide-inner {
+        max-width: 1080px;
+        gap: 18px;
+      }
+      .slide-title {
+        font-size: clamp(24px, 4.2vw, 40px);
+        line-height: 1.16;
+        letter-spacing: -0.028em;
+        text-wrap: balance;
+      }
+      .cover-card {
+        background: var(--paper-card);
+        color: var(--ink);
+        border: 1px solid var(--ink);
+        border-top: 3px solid var(--vermilion);
+        border-left: 1px solid var(--ink);
+        border-radius: 2px;
+        padding: clamp(24px, 4.5vw, 44px);
+        gap: 18px;
+        box-shadow: 0 1px 2px rgba(20, 21, 26, 0.05), 0 16px 36px rgba(20, 21, 26, 0.07);
+      }
+      .cover-id {
+        color: var(--ink-soft);
+        font-weight: 600;
+      }
+      .verdict-badge {
+        background: var(--obsidian);
+        color: #FFFFFF;
+        border-width: 1px;
+        font-size: 12px;
+        padding: 5px 12px;
+      }
+      .cover-title {
+        color: var(--ink);
+        font-size: clamp(26px, 5vw, 42px);
+        line-height: 1.14;
+        letter-spacing: -0.03em;
+        text-wrap: balance;
+      }
+      .cover-summary {
+        color: var(--ink-muted);
+        font-size: clamp(15px, 2.2vw, 18px);
+        line-height: 1.62;
+        max-width: 68ch;
+        text-wrap: pretty;
+      }
+      .cover-meta-row {
+        padding-top: 14px;
+        border-top: 1px solid var(--hairline);
+        color: var(--ink-muted);
+      }
+      .meta-chip {
+        background: var(--paper);
+        border: 1px solid var(--hairline-strong);
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .change-card,
+      .showcase-card {
+        border: 1px solid var(--hairline-strong);
+        box-shadow: 0 1px 2px rgba(20, 21, 26, 0.04);
+      }
+      .slide-dark .showcase-card {
+        border-color: var(--obsidian-border);
+      }
+      .video-pane {
+        outline: 1px solid oklch(0 0 0 / 0.1);
+        outline-offset: -1px;
+      }
+      .slide-dark .video-pane {
+        outline-color: oklch(1 0 0 / 0.1);
+      }
+      .proof-img {
+        width: 100%;
+        height: auto;
+        display: block;
+        background: #14161D;
+      }
+      .showcase-grid.is-two {
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      }
+      .key-card {
+        border: 1px solid var(--hairline-strong);
+        box-shadow: none;
+        padding: 12px 14px;
+        gap: 6px;
+      }
+      .gate-row {
+        padding: 12px 16px;
+        border-left: 2px solid var(--obsidian-border);
+      }
+      .gate-row.is-pass {
+        border-left-color: var(--led-pass);
+      }
+      .gate-row.is-fail {
+        border-left-color: var(--vermilion);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        @keyframes bioforgeSlideIn {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .slide-inner > * {
+          animation: bioforgeSlideIn 0.28s cubic-bezier(0.2, 0, 0, 1) both;
+        }
+        .slide-inner > *:nth-child(2) { animation-delay: 45ms; }
+        .slide-inner > *:nth-child(3) { animation-delay: 90ms; }
+        .slide-inner > *:nth-child(4) { animation-delay: 135ms; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .slide-inner > * { animation: none; }
+        .deck-back-link, .btn-primary, .btn-outline, .deck-step-btn, .deck-dot { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="deck-topbar">
+      <a class="deck-brand mono" href="../../#deliveries">
+        <span class="deck-brand-dot" aria-hidden="true"></span>
+        <span>BIOFORGE // DELIVERY</span>
+      </a>
+      <span class="deck-counter mono" id="deck-counter">01 / 06</span>
+      <a class="deck-back-link mono" href="../../#deliveries">캘린더 ←</a>
+    </header>
+
+    <main class="deck-scroller" id="deck-scroller">
+      <!-- Slide 1: Cover -->
+      <section class="slide" aria-label="표지">
+        <div class="slide-inner">
+          <div class="cover-card">
+            <div class="cover-top">
+              <span class="cover-id mono">HEROCRAFT DELIVERY #2026-12-04-0730 · 2026-12-04 07:30 KST</span>
+              <span class="verdict-badge is-hold mono"><i class="led is-hold"></i>본선 HOLD · /preview/ 안전</span>
+            </div>
+            <h1 class="cover-title">Mixamo 274클립 실모캡 리타게팅 · 평범이 C-C-C/X-X 완성 · 2클라 &gt;15° 동기화 · IP 대청소 · 31/31 QA 완료</h1>
+            <p class="cover-summary">가짜 절차적 뼈 비틀기를 전면 OFF하고 Mixamo 실모캡 274클립(XZ 드리프트 0.00000)을 Godot 4.7 Humanoid로 리타게팅했습니다. 평범이 C-C-C(잽→크로스→훅)·X-X(강발차기→샤파 바운드)·C-C-X·가드/피격/다운, 66ms RTT 호스트·게스트 2클라 3D 본 회전(75.9°~117.1°) 동기화, .pck/.wasm/.js 캐시 버스팅, 외부 IP 무기 GLB 16종·JUST!·PVE 고유명사 전수 정화, AX Pre-Flight Hook 영구 크론(05:30/18:00), 31/31 병렬 QA(FAILED=0)를 완료했습니다. 독립 Carbon/Art 감사관 모두 P0=0 · preview_safe=true를 확인했으며, Phase 3 모듈형 아바타 본선 바디 교체 완료 전까지 공식 루트(/)는 HOLD로 안전 보호하고 공동창업자 /preview/로 최신 반영했습니다.</p>
+            <div class="cover-meta-row mono">
+              <span class="meta-chip">STUDIO BioForge</span>
+              <span class="meta-chip">COMMIT 4993c68</span>
+              <span class="meta-chip">BACKUP archive/legacy-v1-full</span>
+              <span class="meta-chip">QA 31/31 PASS</span>
+            </div>
+          </div>
+          <p class="slide-lead mono">아래로 스와이프하거나 → 키로 슬라이드를 넘기세요.</p>
+        </div>
+      </section>
+
+      <!-- Slide 2: Top 3 Changes (Live 30fps Video + 2-Client Compare + Female v3) -->
+      <section class="slide" aria-label="핵심 변경 3장">
+        <div class="slide-inner">
+          <span class="slide-kicker mono">02 / CORE CHANGES (REAL MOCAP · 2-CLIENT · CLEANUP)</span>
+          <h2 class="slide-title">핵심 변경 3장 (실모캡 30fps 영상 &amp; 2클라 대조)</h2>
+          <div class="changes-grid">
+            <article class="change-card">
+              <div class="card-head">
+                <span>평범이 Mixamo 실모캡 C-C-C · X-X · C-C-X (30fps)</span>
+                <span class="card-tag mono">MOCAP · 274 CLIPS</span>
+              </div>
+              <div class="split-videos is-single">
+                <div class="video-pane">
+                  <span class="video-pane-label mono is-after">30FPS FORWARD+</span>
+                  <video muted loop playsinline controls preload="metadata" poster="./media/herocraft_2346_balanced_ccc_xx_30fps_web.png">
+                    <source src="./media/herocraft_2346_balanced_ccc_xx_30fps_web.mp4" type="video/mp4" />
+                  </video>
+                  <div class="video-placeholder mono" hidden>
+                    <span>영상은 배포본에서 재생</span>
+                    <span>herocraft_2346_balanced_ccc_xx_30fps_web.mp4</span>
+                  </div>
+                </div>
+              </div>
+              <p class="card-caption">C1 Lead_Jab → C2 Cross_Punch → C3 Hook_Punch(3타 다운 완결·루프 0%)와 X1 Roundhouse_Kick → X2 Chapa_Giratoria_2(바운드) 실모캡 연동 및 절차적 관절 오버라이드 0% 적용. [ART-AUDITOR] APPROVE 획득.</p>
+              <p class="before-note mono">이전: 코드 뼈 비틀기 기반 C 13연타 무한루프 · JUST! 팝업 혼잡</p>
+            </article>
+
+            <article class="change-card">
+              <div class="card-head">
+                <span>호스트 vs 게스트 66ms RTT 2클라 실렌더 &amp; .pck 캐시 버스팅</span>
+                <span class="card-tag mono">NET · &gt;15° GATE</span>
+              </div>
+              <div class="split-videos is-single">
+                <div class="video-pane">
+                  <span class="video-pane-label mono is-after">HOST vs GUEST</span>
+                  <img class="proof-img" src="./media/host_vs_guest_motion_compare.png" alt="호스트 대 게스트 66ms RTT 3D 모션 대조" loading="lazy" />
+                </div>
+              </div>
+              <p class="card-caption">66ms RTT 릴레이에서 호스트(109.5°/117.1°)와 게스트 본인/상대 퍼펫(75.9°~117.1°) 모두 동일 Mixamo 실모캡 및 스윙 VFX 재생을 실측 검증했고, index.js/.wasm/.pck ?v=&lt;sha&gt; 자동 캐시버스팅과 우하단 PCK:&lt;sha&gt; 스탬프를 적용했습니다.</p>
+              <p class="before-note mono">이전: 구버전 .pck 브라우저 캐시 + 게스트 콤보 와이프 + X 단타 차지 프리징</p>
+            </article>
+
+            <article class="change-card">
+              <div class="card-head">
+                <span>외부 IP GLB 16종·PVE 정화 + 여성 마네킹 v3 + AX Pre-Flight Hook</span>
+                <span class="card-tag mono">CLEAN-SLATE · AX</span>
+              </div>
+              <div class="split-videos is-single">
+                <div class="video-pane">
+                  <span class="video-pane-label mono is-after">FEMALE V3 · MIXAMO</span>
+                  <img class="proof-img" src="./media/female_v3_mixamo_showcase.png" alt="모듈형 여성 마네킹 v3 Mixamo 하이킥" loading="lazy" />
+                </div>
+              </div>
+              <p class="card-caption">archive/legacy-v1-full 안전 백업 후 외부 IP 무기 GLB 16종·레거시 19용병 UI·JUST!·PVE 80개 잔여 고유명사를 정리하고, 05:30/18:00 영구 AX Pre-Flight Hook 크론과 여성 마네킹 v3(3,509 verts · 100/100 QA)을 구축했습니다.</p>
+              <p class="before-note mono">이전: 외부 IP 무기·PVE 실명 잔존 · 재발 방지 자동 Hook 부재</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 3: Mixamo Frame-by-Frame Filmstrip Showcase -->
+      <section class="slide slide-dark" aria-label="실모캡 연속 프레임 쇼케이스">
+        <div class="slide-inner">
+          <span class="slide-kicker mono">03 / MIXAMO FRAME-BY-FRAME PROOF</span>
+          <h2 class="slide-title">평범이 Mixamo 실모캡 연속 6프레임 검수</h2>
+          <div class="showcase-grid is-two">
+            <article class="showcase-card">
+              <div class="card-head">
+                <span>평범이 · C → C → C (3타 다운 완결)</span>
+                <span class="card-tag mono">Lead_Jab → Cross_Punch → Hook_Punch</span>
+              </div>
+              <div class="split-videos is-single">
+                <div class="video-pane">
+                  <span class="video-pane-label mono is-after">6-FRAME FORWARD+</span>
+                  <img class="proof-img" src="./media/filmstrip_balanced_ccc.png" alt="평범이 C-C-C 6프레임 필름스트립" loading="lazy" />
+                </div>
+              </div>
+              <p class="card-caption">1타 왼손 리드 잽(턱 가드 유지) → 2타 허리 회전 오른손 크로스(끊어치기·300ms 반응 여유) → 3타 어크로스 훅 다운 피니시. 3타 종료 후 루프·창작 콤보 0%.</p>
+            </article>
+
+            <article class="showcase-card">
+              <div class="card-head">
+                <span>평범이 · X → X (강발차기 → 바운드 발차기)</span>
+                <span class="card-tag mono">Roundhouse_Kick → Chapa_Giratoria_2</span>
+              </div>
+              <div class="split-videos is-single">
+                <div class="video-pane">
+                  <span class="video-pane-label mono is-after">6-FRAME FORWARD+</span>
+                  <img class="proof-img" src="./media/filmstrip_balanced_xx.png" alt="평범이 X-X 6프레임 필름스트립" loading="lazy" />
+                </div>
+              </div>
+              <p class="card-caption">1타 하이 라운드하우스 킥(무릎꿇기 경직) → 2타 카포에이라 샤파 지라토리아 회전 내려찍기(단일 BOUNCE! 바닥 바운드 · 히트 프레임 1:1 정렬).</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 4: 5 Gates + Honest Independent Dual Carbon Auditor -->
+      <section class="slide slide-dark" aria-label="납품 관문 현황">
+        <div class="slide-inner">
+          <span class="slide-kicker mono">04 / 5-GATE CHECK &amp; DUAL CARBON AUDITORS</span>
+          <h2 class="slide-title">납품 관문 5개 &amp; 독립 감사관 판정</h2>
+          <div class="gates-list">
+            <div class="gate-row is-pass">
+              <span class="gate-icon mono" aria-hidden="true">✓</span>
+              <div class="gate-body">
+                <div class="gate-name">1. 31종 병렬 헤드리스 QA (신규 퍼징 + 2클라 &gt;15° 게이트 포함)</div>
+                <div class="gate-note">tools/run_qa_parallel.ps1 31/31 PASS (FAILED=0, MISSING=0) · verify_combat_fuzzing 6/6 (C×20·X×20·CCCCCCCC X·1.3s 리셋·F잡기 0·600f 퍼징·JUST! 0) · verify_host_guest_visual_motion 3/3 (75.9°~117.1°) · UI 66화면 0위반 · 4P 7.45ms</div>
+              </div>
+            </div>
+            <div class="gate-row is-pass">
+              <span class="gate-icon mono" aria-hidden="true">✓</span>
+              <div class="gate-body">
+                <div class="gate-name">2. Mixamo 274클립 실모캡 · .pck 캐시 버스팅 · 안전 백업</div>
+                <div class="gate-note">archive/legacy-v1-full 브랜치+태그 원격 백업 완료 · 274클립 XZ 드리프트 0.00000 · 절차적 오버라이드 0% · web/custom_shell.html ?v=&lt;sha&gt; 자동 버스팅 &amp; Preview/루트 공용 PCK:&lt;sha&gt; 배지(P2-01 해소) · 단일 BOUNCE! 팝업(P2-02 해소)</div>
+              </div>
+            </div>
+            <div class="gate-row is-pass">
+              <span class="gate-icon mono" aria-hidden="true">✓</span>
+              <div class="gate-body">
+                <div class="gate-name">3. AX Pre-Flight Hook 영구 크론 · 외부 IP 대청소 · DOC-GUARDIAN · 콘텐츠</div>
+                <div class="gate-note">매일 05:30/18:00 AX Hook 크론 &amp; AX_PREFLIGHT_HOOK.md 원장 등재 · 외부 IP 무기 GLB 16종 삭제 + Wave 3.2(4993c68) PVE 3체형 비주얼(apply_body_morph_visuals) &amp; 80개 잔여 고유명사 정화 완료 · 네이버 블로그 Day 2(Humanizer)·겟콤카 Stage 0·15초 릴스 콘티·오늘의 한줌 #07 · DOC_GUARDIAN_PASS</div>
+              </div>
+            </div>
+            <div class="gate-row is-fail">
+              <span class="gate-icon mono" aria-hidden="true">✗</span>
+              <div class="gate-body">
+                <div class="gate-name">4. 독립 [ART-AUDITOR] 3D 비주얼 게이트 (부분 승인 · 본선 루트 HOLD)</div>
+                <div class="gate-note">Mixamo 실모캡 비주얼(APPROVE) 및 이모션 상점 카메라 프레이밍(APPROVE)은 통과. 단, 본선 인게임 캐릭터가 아직 구형 base_fighter.glb(무손가락·단순 안면·허리 링) 상태이고 여성 마네킹 v3 잔여 룩뎁(단발 뒷머리 외곽선·암홀 내피·상완 노말) 마감이 남아 공식 루트(/)는 REJECT(HOLD), /preview/는 안전(preview_safe=true) 판정.</div>
+              </div>
+            </div>
+            <div class="gate-row is-fail">
+              <span class="gate-icon mono" aria-hidden="true">✗</span>
+              <div class="gate-body">
+                <div class="gate-name">5. 독립 [CARBON-AUDITOR] 최종 승인 (P0=0 · P2=0 · /preview/ 안전)</div>
+                <div class="gate-note">전투·모션·2클라 동기화·캐시 버스팅·31/31 QA·보안/PII(P0=0 · P2=0) 전 항목 통과 및 Wave 3.2(4993c68)로 P1-02(PVE 비주얼/고유명사) 추가 교정 완료. Phase 3 모듈형 아바타 본선 바디 교체 및 [ART-AUDITOR] 전체 APPROVE 전까지 공식 루트(/) HOLD 유지, /preview/ 배포 승인(preview_safe=true).</div>
+              </div>
+            </div>
+          </div>
+          <div class="auditor-box is-hold">
+            <div class="auditor-label mono">DUAL CARBON AUDITORS // OFFICIAL ROOT: HOLD · FOUNDERS /preview/: PREVIEW_SAFE (P0=0, P2=0)</div>
+            <p class="auditor-line">평범이 Mixamo 실모캡(C-C-C/X-X/C-C-X · 가짜 오버라이드 0%), 66ms RTT 호스트·게스트 2클라 3D 본 회전(75.9°~117.1°), .pck 캐시 버스팅, 외부 IP 무기 16종·JUST!·PVE 정화(Wave 3.2 4993c68), 31/31 병렬 QA(P0=0) 모두 검증 통과해 /preview/ 테스트 배포는 안전합니다. 공식 루트(/)는 Phase 3 모듈형 아바타 본선 교체 및 [ART-AUDITOR] 최종 승인까지 HOLD를 정직하게 유지합니다.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 5: 3-Minute Test Guide -->
+      <section class="slide" aria-label="3분 테스트 가이드">
+        <div class="slide-inner">
+          <span class="slide-kicker mono">05 / 3-MIN FOUNDERS TEST</span>
+          <h2 class="slide-title">아침 3분 실플레이 확인 가이드 (/preview/)</h2>
+          <div class="key-grid">
+            <div class="key-card"><span class="key-cap mono">C → C → C</span><span class="key-desc">평범이 실모캡 잽→크로스→훅 (3타 다운·루프 0)</span></div>
+            <div class="key-card"><span class="key-cap mono">X → X</span><span class="key-desc">강발차기(라운드하우스) → 샤파 바운드 발차기</span></div>
+            <div class="key-card"><span class="key-cap mono">C→C→X→D+C→X</span><span class="key-desc">평범이 정원 표준 바운드 콤보 (단일 BOUNCE!)</span></div>
+            <div class="key-card"><span class="key-cap mono">X+C</span><span class="key-desc">Center Block 실모캡 가드 · 끊어치기 심리전</span></div>
+            <div class="key-card"><span class="key-cap mono">2창 멀티</span><span class="key-desc">방 생성→게스트 입장 후 C-C-C/X-X 양쪽 모션 확인</span></div>
+            <div class="key-card"><span class="key-cap mono">우하단 배지</span><span class="key-desc">[FOUNDERS PREVIEW · ... · PCK:&lt;sha&gt;] 최신 로드 확인</span></div>
+          </div>
+          <div class="mobile-pad-note">이제 브라우저를 새로고침만 해도 index.js·index.wasm·index.pck에 자동 ?v=&lt;sha&gt; 쿼리가 붙어 구버전 캐시 문제가 재발하지 않으며, 화면 우하단 배지의 PCK:&lt;sha&gt;로 실제 로드된 게임 데이터를 즉시 대조할 수 있습니다.</div>
+          <div class="cta-row">
+            <a class="btn-primary" href="https://emped-team.github.io/emped/preview/" target="_blank" rel="noopener">Founders /preview/ 바로 플레이 ↗</a>
+            <a class="btn-outline" href="../../learning/deck.html?id=harness-h6-deadcode-dual-audit">오늘의 한줌 #08 (데드 코드·듀얼 감사관) →</a>
+            <a class="btn-outline" href="../../learning/deck.html?id=paper-b4-motion-retargeting">오늘의 논문 (모션 리타게팅 B4) →</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 6: Remaining Issues & Next Delivery -->
+      <section class="slide slide-dark" aria-label="남은 문제와 다음 납품 예고">
+        <div class="slide-inner">
+          <span class="slide-kicker mono">06 / REMAINING &amp; NEXT SLOT</span>
+          <h2 class="slide-title">남은 과제 · 다음 납품 예고 (12:30 KST)</h2>
+          <ul class="next-list">
+            <li class="next-item">P1 본선 바디 교체 (Phase 3): 인게임 3체형·로비·이모션 상점의 구형 base_fighter.glb를 검수 완료된 모듈형 남/여 마네킹 v3+로 전면 교체해 [ART-AUDITOR] 본선 APPROVE 도전.</li>
+            <li class="next-item">P1 여성 마네킹 v3 룩뎁 마감: 단발 가발(wig_02_twist_bob) 백페이스 외곽선 두께 축소, 민소매 암홀 내피 정리, 상완 DataTransfer Custom Split Normals 전사 및 발목 관통 마감.</li>
+            <li class="next-item">P2 PVE 보스 2페이즈 오리지널 각성 폼 &amp; 날렵이/뚱이 Mixamo 모션 세밀 튜닝 + [ART-AUDITOR] Wave 3.2(4993c68) 정식 재판정으로 ip_purge APPROVE 확정.</li>
+          </ul>
+          <div class="next-slot-box mono">NEXT // 2026-12-04 12:30 KST — 여성 마네킹 v3 룩뎁 마감 + 모듈형 아바타 Phase 3 본선 파이터 교체 파일럿 &amp; 날렵이/뚱이 Mixamo 타격감 고도화</div>
+          <div class="cta-row">
+            <a class="btn-primary" href="https://emped-team.github.io/emped/preview/" target="_blank" rel="noopener">Founders /preview/ 바로 플레이 ↗</a>
+            <a class="btn-outline" href="../../#deliveries">납품 캘린더로 돌아가기 ←</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="deck-footer-nav">
+      <button type="button" class="deck-step-btn mono" id="deck-prev">◀ 이전</button>
+      <div class="deck-dots" role="tablist" aria-label="슬라이드 이동">
+        <button type="button" class="deck-dot is-active" aria-label="1번 슬라이드"></button>
+        <button type="button" class="deck-dot" aria-label="2번 슬라이드"></button>
+        <button type="button" class="deck-dot" aria-label="3번 슬라이드"></button>
+        <button type="button" class="deck-dot" aria-label="4번 슬라이드"></button>
+        <button type="button" class="deck-dot" aria-label="5번 슬라이드"></button>
+        <button type="button" class="deck-dot" aria-label="6번 슬라이드"></button>
+      </div>
+      <button type="button" class="deck-step-btn mono" id="deck-next">다음 ▶</button>
+    </footer>
+
+    <script src="../report.js"></script>
+  </body>
+</html>

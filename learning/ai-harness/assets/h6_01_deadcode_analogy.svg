@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="일상 비유 — 스위치 이름표 오타로 전선이 끊겨 불이 안 켜지는 데드 코드와 정상 배선 비교">
+  <defs>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#14151A"/>
+    </marker>
+    <marker id="arr-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#E5392D"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#16A34A"/>
+    </marker>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#D5CFC3" opacity="0.6"/>
+    </pattern>
+  </defs>
+
+  <!-- Canvas & Frame -->
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="20" y="66" width="920" height="408" fill="url(#dots)"/>
+
+  <!-- Header Bar -->
+  <rect x="18" y="18" width="924" height="48" rx="6" fill="#14151A"/>
+  <rect x="18" y="52" width="924" height="14" fill="#14151A"/>
+  <rect x="30" y="28" width="84" height="28" rx="4" fill="#E5392D"/>
+  <text x="72" y="47" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12.5" font-weight="800" fill="#FFFFFF">H-6 · 01</text>
+  <text x="128" y="48" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">일상 비유 — 스위치 이름표 오타로 영원히 안 켜지는 '데드 코드'</text>
+
+  <!-- LEFT PANEL: Dead Code (Broken Wiring) -->
+  <rect x="38" y="84" width="430" height="372" rx="8" fill="#FFFFFF" stroke="#E5392D" stroke-width="2.4"/>
+  <rect x="38" y="84" width="430" height="38" rx="6" fill="#FEF2F2"/>
+  <rect x="38" y="112" width="430" height="10" fill="#FEF2F2"/>
+  <text x="253" y="109" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="800" fill="#E5392D">✕ 데드 코드 (이름표 불일치 → 조용히 건너뜀)</text>
+
+  <!-- Switch Box Left -->
+  <rect x="64" y="172" width="118" height="114" rx="6" fill="#FAF8F4" stroke="#14151A" stroke-width="2.2"/>
+  <rect x="103" y="190" width="40" height="50" rx="4" fill="#E5392D" stroke="#14151A" stroke-width="2"/>
+  <text x="123" y="220" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12" font-weight="800" fill="#FFFFFF">ON</text>
+  <rect x="74" y="252" width="98" height="24" rx="3" fill="#FEF2F2" stroke="#E5392D" stroke-width="1.4"/>
+  <text x="123" y="268" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#B91C1C">"거실등" 호출</text>
+
+  <!-- Broken Wire with Gap -->
+  <line x1="182" y1="224" x2="244" y2="224" stroke="#E5392D" stroke-width="3" stroke-dasharray="6 4"/>
+  <circle cx="256" cy="224" r="15" fill="#E5392D"/>
+  <text x="256" y="229" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#FFFFFF">✕</text>
+  <line x1="272" y1="224" x2="314" y2="224" stroke="#C5BFB2" stroke-width="2.5" stroke-dasharray="5 5"/>
+  <rect x="200" y="150" width="114" height="44" rx="4" fill="#14151A"/>
+  <text x="257" y="169" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11" font-weight="700" fill="#FCA5A5">false (불발!)</text>
+  <text x="257" y="186" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="10.5" fill="#F5F3EE">에러·경고 0건</text>
+
+  <!-- Unlit Lamp Left -->
+  <rect x="320" y="156" width="124" height="146" rx="6" fill="#EBE7DE" stroke="#4C505B" stroke-width="2"/>
+  <circle cx="382" cy="206" r="24" fill="#C5BFB2" stroke="#4C505B" stroke-width="2.2"/>
+  <rect x="372" y="230" width="20" height="12" rx="2" fill="#4C505B"/>
+  <text x="382" y="211" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11" font-weight="800" fill="#4C505B">OFF</text>
+  <rect x="330" y="256" width="104" height="34" rx="3" fill="#FFFFFF" stroke="#4C505B" stroke-width="1.3"/>
+  <text x="382" y="271" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="10.5" font-weight="700" fill="#4C505B">실제 전구 이름:</text>
+  <text x="382" y="285" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11" font-weight="800" fill="#14151A">"거실등_메인"</text>
+
+  <!-- Left Summary Box -->
+  <rect x="58" y="324" width="390" height="114" rx="6" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.5"/>
+  <text x="76" y="352" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#B91C1C">왜 제일 무서운 유령 버그일까요?</text>
+  <text x="76" y="378" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" fill="#14151A">• 문법 에러가 안 나고 프로그램도 안 꺼져요</text>
+  <text x="76" y="402" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" fill="#14151A">• 조건문이 조용히 건너뛰어 코드는 0% 실행!</text>
+  <text x="76" y="426" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#E5392D">→ 방에 들어가 눈으로 보기 전엔 불 꺼진 줄 몰라요</text>
+
+  <!-- RIGHT PANEL: Live Code (Matched Wiring) -->
+  <rect x="492" y="84" width="430" height="372" rx="8" fill="#FFFFFF" stroke="#16A34A" stroke-width="2.4"/>
+  <rect x="492" y="84" width="430" height="38" rx="6" fill="#ECFDF5"/>
+  <rect x="492" y="112" width="430" height="10" fill="#ECFDF5"/>
+  <text x="707" y="109" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="800" fill="#15803D">✓ 정상 배선 (이름표 100% 일치 → 즉시 점등)</text>
+
+  <!-- Switch Box Right -->
+  <rect x="518" y="172" width="124" height="114" rx="6" fill="#FAF8F4" stroke="#14151A" stroke-width="2.2"/>
+  <rect x="560" y="190" width="40" height="50" rx="4" fill="#16A34A" stroke="#14151A" stroke-width="2"/>
+  <text x="580" y="220" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12" font-weight="800" fill="#FFFFFF">ON</text>
+  <rect x="526" y="252" width="108" height="24" rx="3" fill="#ECFDF5" stroke="#16A34A" stroke-width="1.4"/>
+  <text x="580" y="268" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11" font-weight="800" fill="#15803D">"거실등_메인"</text>
+
+  <!-- Solid Live Wire -->
+  <line x1="642" y1="224" x2="762" y2="224" stroke="#16A34A" stroke-width="3.5" marker-end="url(#arr-g)"/>
+  <rect x="658" y="160" width="90" height="40" rx="4" fill="#ECFDF5" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="703" y="178" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11.5" font-weight="800" fill="#15803D">true!</text>
+  <text x="703" y="193" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="10.5" font-weight="700" fill="#14151A">100% 연결</text>
+
+  <!-- Lit Lamp Right -->
+  <rect x="774" y="156" width="124" height="146" rx="6" fill="#FFFBEB" stroke="#16A34A" stroke-width="2.2"/>
+  <circle cx="836" cy="206" r="24" fill="#FDE047" stroke="#D97706" stroke-width="2.4"/>
+  <!-- Crisp geometric light rays -->
+  <line x1="836" y1="168" x2="836" y2="175" stroke="#D97706" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="802" y1="206" x2="795" y2="206" stroke="#D97706" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="870" y1="206" x2="877" y2="206" stroke="#D97706" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="812" y1="180" x2="806" y2="174" stroke="#D97706" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="860" y1="180" x2="866" y2="174" stroke="#D97706" stroke-width="2.2" stroke-linecap="round"/>
+  <rect x="826" y="230" width="20" height="12" rx="2" fill="#14151A"/>
+  <text x="836" y="211" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11" font-weight="800" fill="#92400E">ON!</text>
+  <rect x="784" y="256" width="104" height="34" rx="3" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.3"/>
+  <text x="836" y="271" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="10.5" font-weight="700" fill="#15803D">실제 전구 이름:</text>
+  <text x="836" y="285" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11" font-weight="800" fill="#14151A">"거실등_메인"</text>
+
+  <!-- Right Summary Box -->
+  <rect x="512" y="324" width="390" height="114" rx="6" fill="#ECFDF5" stroke="#BBF7D0" stroke-width="1.5"/>
+  <text x="530" y="352" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#15803D">어떻게 확실히 켜졌는지 확인할까요?</text>
+  <text x="530" y="378" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" fill="#14151A">• 배선 전 실제 전구 이름표를 글자 그대로 대조</text>
+  <text x="530" y="402" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" fill="#14151A">• 스위치만 누르지 말고 방이 환해졌는지 눈 확인!</text>
+  <text x="530" y="426" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#15803D">→ 오늘 새벽 HeroCraft에서 실제로 벌어진 일이에요</text>
+
+  <!-- Footer -->
+  <line x1="36" y1="476" x2="924" y2="476" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="36" y="503" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="600" fill="#4C505B">데드 코드(Dead Code): 적어 놓았지만 조건문 오타로 영원히 거짓이 되어 0% 실행되는 죽은 코드</text>
+  <text x="924" y="503" text-anchor="end" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11.5" font-weight="700" fill="#4C505B">BIOFORGE EDU-2 · H-6</text>
+</svg>

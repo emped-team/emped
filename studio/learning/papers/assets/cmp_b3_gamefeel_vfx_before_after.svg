@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="전/후 비교 — 뿌연 3D 글로우 난사 vs 히트스톱·먹선 작화 애니 VFX 등급제">
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="16" y="16" width="928" height="508" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="16" y="16" width="928" height="46" rx="6" fill="#14151A"/>
+  <rect x="16" y="50" width="928" height="12" fill="#14151A"/>
+  <text x="34" y="45" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">전/후 비교 — 뿌연 3D 글로우 난사 vs 히트스톱·먹선 작화 애니 VFX 등급제</text>
+  <rect x="782" y="27" width="146" height="24" rx="4" fill="#E5392D"/>
+  <text x="855" y="43" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#FFFFFF">C등급 21종 OFF!</text>
+  <rect x="34" y="78" width="424" height="266" rx="8" fill="#FFF4F3" stroke="#E5392D" stroke-width="2"/>
+  <rect x="34" y="78" width="424" height="40" rx="6" fill="#E5392D"/>
+  <rect x="34" y="108" width="424" height="10" fill="#E5392D"/>
+  <text x="50" y="104" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#FFFFFF">BEFORE · 개선 전 · C등급 원시도형·뿌연 글로우 VFX</text>
+  <text x="50" y="139" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#B91C1C">화려해 보이려 겹친 반짝이·비눗방울이 타격 포즈를 가림</text>
+  <rect x="48" y="154" width="396" height="48" rx="6" fill="#FFFFFF" stroke="#FECACA" stroke-width="1.5"/>
+  <rect x="58" y="165" width="52" height="26" rx="4" fill="#FEE2E2"/>
+  <text x="84" y="183" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#B91C1C">도형</text>
+  <text x="120" y="176" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">구체·캡슐·유리 원통·네모 벽돌 노출</text>
+  <text x="120" y="194" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">비눗방울 구체·바퀴살 링·사각 큐브가 조악함 유발</text>
+  <rect x="48" y="212" width="396" height="48" rx="6" fill="#FFFFFF" stroke="#FECACA" stroke-width="1.5"/>
+  <rect x="58" y="223" width="52" height="26" rx="4" fill="#FEE2E2"/>
+  <text x="84" y="241" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#B91C1C">번짐</text>
+  <text x="120" y="234" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">외곽선 없는 뿌연 글로우가 캐릭터 삼킴</text>
+  <text x="120" y="252" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">맞는 부위와 공격 방향이 안 보여 타격감 반감</text>
+  <rect x="48" y="270" width="396" height="48" rx="6" fill="#FFFFFF" stroke="#FECACA" stroke-width="1.5"/>
+  <rect x="58" y="281" width="52" height="26" rx="4" fill="#FEE2E2"/>
+  <text x="84" y="299" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#B91C1C">단조</text>
+  <text x="120" y="292" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">약공격·강공격 구분 없는 밋밋한 반응</text>
+  <text x="120" y="310" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">히트스톱·카메라 펀치 없으면 솜방망이 체감</text>
+  <circle cx="480" cy="210" r="22" fill="#14151A"/>
+  <text x="480" y="216" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">→</text>
+  <rect x="502" y="78" width="424" height="266" rx="8" fill="#F0FDF4" stroke="#16A34A" stroke-width="2.5"/>
+  <rect x="502" y="78" width="424" height="40" rx="6" fill="#16A34A"/>
+  <rect x="502" y="108" width="424" height="10" fill="#16A34A"/>
+  <text x="518" y="104" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#FFFFFF">AFTER · 개선 후 · BioForge #6 애니 작화 A등급 + 히트스톱</text>
+  <text x="518" y="139" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#15803D">어색하면 아예 OFF(21종) + 먹선·3단 셀·임팩트 프레임 집중</text>
+  <rect x="516" y="154" width="396" height="48" rx="6" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1.5"/>
+  <rect x="526" y="165" width="52" height="26" rx="4" fill="#DCFCE7"/>
+  <text x="552" y="183" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#15803D">절제</text>
+  <text x="588" y="176" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">C등급 21종 플래그 OFF · 잡레이어 제거</text>
+  <text x="588" y="194" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">캐릭터 실루엣과 접촉 부위가 100% 또렷하게 노출</text>
+  <rect x="516" y="212" width="396" height="48" rx="6" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1.5"/>
+  <rect x="526" y="223" width="52" height="26" rx="4" fill="#DCFCE7"/>
+  <text x="552" y="241" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#15803D">먹선</text>
+  <text x="588" y="234" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">진한 잉크 외곽선 + 2~3단 하드 셀 톤</text>
+  <text x="588" y="252" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">3D 검기 리본 · 만화 타격 별 · 1~2f 흑백 임팩트</text>
+  <rect x="516" y="270" width="396" height="48" rx="6" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1.5"/>
+  <rect x="526" y="281" width="52" height="26" rx="4" fill="#DCFCE7"/>
+  <text x="552" y="299" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#15803D">3박자</text>
+  <text x="588" y="292" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">히트스톱 + 방향성 카메라 + 무기별 VFX</text>
+  <text x="588" y="310" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">IEEE 논문 TOP 3 타격감 기둥을 60fps에 정밀 구현</text>
+  <rect x="34" y="362" width="288" height="104" rx="8" fill="#14151A"/>
+  <text x="50" y="388" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#9CA3AF">화면 노출 VFX 전수 감사</text>
+  <text x="50" y="422" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="700" fill="#FCA5A5">44종 혼재</text>
+  <text x="146" y="422" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#F5F3EE">→</text>
+  <text x="168" y="423" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="17" font-weight="800" fill="#4ADE80">C등급 21종 OFF</text>
+  <rect x="50" y="436" width="256" height="20" rx="4" fill="#272933"/>
+  <text x="58" y="450" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="700" fill="#FDE68A">어색한 원시도형·글로우 21종 즉시 비활성화</text>
+  <rect x="336" y="362" width="288" height="104" rx="8" fill="#14151A"/>
+  <text x="352" y="388" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#9CA3AF">A/B급 애니 작화 정제</text>
+  <text x="352" y="422" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="700" fill="#FCA5A5">뿌연 알파</text>
+  <text x="448" y="422" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#F5F3EE">→</text>
+  <text x="470" y="423" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="17" font-weight="800" fill="#4ADE80">먹선 3단 셀</text>
+  <rect x="352" y="436" width="256" height="20" rx="4" fill="#272933"/>
+  <text x="360" y="450" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="700" fill="#FDE68A">1~2프레임(0.017~0.055s) 흑백 임팩트 프레임</text>
+  <rect x="638" y="362" width="288" height="104" rx="8" fill="#14151A"/>
+  <text x="654" y="388" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#9CA3AF">스팀 28만 리뷰 타격감 기둥</text>
+  <text x="654" y="422" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="700" fill="#FCA5A5">단순 흔들림</text>
+  <text x="750" y="422" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#F5F3EE">→</text>
+  <text x="772" y="423" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="17" font-weight="800" fill="#4ADE80">3대 기둥 일치</text>
+  <rect x="654" y="436" width="256" height="20" rx="4" fill="#272933"/>
+  <text x="662" y="450" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="700" fill="#FDE68A">① 히트스톱 ② 사운드 일치 ③ 카메라 제어 완비</text>
+  <line x1="34" y1="482" x2="926" y2="482" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="34" y="506" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" fill="#4C505B">출처 요약: Pichlmair &amp; Johansen (IEEE ToG 2022, arXiv:2011.09201) · Lin et al. (IEEE GEM 2022, arXiv:2208.06155) · HeroCraft VFX_ANIME_GRADE.md</text>
+</svg>

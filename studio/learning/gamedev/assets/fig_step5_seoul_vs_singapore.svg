@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="싱가포르 무료 서버(91.3ms) vs AWS Lightsail 서울 실서버(8.90ms, 10.3배 가속) 실측 비교">
+  <defs>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#E5392D"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#16A34A"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="18" y="18" width="924" height="48" rx="6" fill="#14151A"/>
+  <text x="38" y="48" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">STEP 5 · 싱가포르 91.3ms → 방금 개통한 서울 8.90ms! (왕복 우편이 10.3배 빨라졌어요)</text>
+
+  <!-- Top: Before Singapore -->
+  <rect x="40" y="88" width="880" height="148" rx="10" fill="#FFFFFF" stroke="#E5392D" stroke-width="2.5"/>
+  <rect x="40" y="88" width="880" height="34" rx="8" fill="#FEF2F2"/>
+  <text x="62" y="110" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="800" fill="#E5392D">🐢 BEFORE: 기존 싱가포르 무료 서버 — 옆집 친구랑 싸우는데 편지가 바다 건너 4,600km 왕복!</text>
+
+  <!-- Korea -> Long curvy line -> Singapore -->
+  <g transform="translate(68,142)">
+    <rect x="0" y="14" width="118" height="54" rx="8" fill="#14151A"/>
+    <text x="59" y="38" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#FFFFFF">🇰🇷 한국 집</text>
+    <text x="59" y="57" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11" fill="#F5F3EE">내 키보드 입력</text>
+
+    <!-- Long bumpy path (Jitter!) -->
+    <path d="M126,38 Q220,4 314,38 T502,38" fill="none" stroke="#E5392D" stroke-width="4" stroke-dasharray="10 6" marker-end="url(#arr-r)"/>
+    <text x="318" y="16" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#E5392D">✉️ 편지(패킷) + 파도 흔들림(지터 ±30ms)</text>
+    <text x="318" y="72" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="15" font-weight="900" fill="#E5392D">왕복 핑 91.30 ms (최대 150~250ms)</text>
+
+    <rect x="514" y="14" width="166" height="54" rx="8" fill="#FEF2F2" stroke="#E5392D" stroke-width="2"/>
+    <text x="597" y="38" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#E5392D">🇸🇬 싱가포르 서버</text>
+    <text x="597" y="57" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11" fill="#4C505B">초기 연결 273ms · 백업 전환</text>
+
+    <rect x="698" y="14" width="130" height="54" rx="8" fill="#FEE2E2"/>
+    <text x="763" y="38" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#B91C1C">약 5~6프레임 지연</text>
+    <text x="763" y="57" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" fill="#7F1D1D">"좀 끈적거려요!"</text>
+  </g>
+
+  <!-- Bottom: After AWS Seoul -->
+  <rect x="40" y="254" width="880" height="194" rx="10" fill="#FFFFFF" stroke="#16A34A" stroke-width="3"/>
+  <rect x="40" y="254" width="880" height="36" rx="8" fill="#F0FDF4"/>
+  <text x="62" y="278" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#15803D">⚡ AFTER: 신규 AWS Lightsail 서울 실서버 개통! — 옆 동네 우체통에 0.0089초 만에 도착!</text>
+
+  <g transform="translate(68,308)">
+    <rect x="0" y="14" width="118" height="58" rx="8" fill="#14151A"/>
+    <text x="59" y="39" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#FFFFFF">🇰🇷 한국 방장</text>
+    <text x="59" y="59" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11" fill="#4ADE80">키 입력 즉시!</text>
+
+    <!-- Super short lightning line -->
+    <line x1="126" y1="43" x2="240" y2="43" stroke="#16A34A" stroke-width="5" marker-end="url(#arr-g)"/>
+    <text x="183" y="26" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="16" font-weight="900" fill="#15803D">8.90 ms!</text>
+    <text x="183" y="64" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#16A34A">10.3배 가속!</text>
+
+    <rect x="252" y="10" width="200" height="66" rx="8" fill="#14151A" stroke="#22C55E" stroke-width="2.5"/>
+    <text x="352" y="36" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#4ADE80">🇰🇷 AWS 서울 릴레이</text>
+    <text x="352" y="58" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#F5F3EE">초기연결 31.6ms (8.6배↑)</text>
+
+    <line x1="460" y1="43" x2="554" y2="43" stroke="#16A34A" stroke-width="5" marker-end="url(#arr-g)"/>
+    <text x="507" y="26" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="800" fill="#15803D">2인 E2E</text>
+    <text x="507" y="64" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="800" fill="#15803D">16.99 ms</text>
+
+    <rect x="566" y="14" width="118" height="58" rx="8" fill="#0EA5E9" stroke="#14151A" stroke-width="2"/>
+    <text x="625" y="39" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#FFFFFF">🇰🇷 한국 친구</text>
+    <text x="625" y="59" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11" fill="#E0F2FE">1프레임급 도착!</text>
+
+    <!-- Highlight summary pill -->
+    <rect x="702" y="10" width="130" height="66" rx="8" fill="#16A34A"/>
+    <text x="767" y="38" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="18" font-weight="900" fill="#FFFFFF">-90.3%</text>
+    <text x="767" y="60" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#DCFCE7">지연 시간 단축!</text>
+
+    <!-- Bottom bar chart comparison -->
+    <text x="0" y="106" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#4C505B">싱가포르 91.3ms</text>
+    <rect x="118" y="92" width="540" height="18" rx="4" fill="#FCA5A5"/>
+    <text x="0" y="128" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#15803D">서울 실서버 8.9ms</text>
+    <rect x="118" y="114" width="53" height="18" rx="4" fill="#16A34A"/>
+    <text x="180" y="128" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#15803D">← 막대 길이가 1/10로 줄어든 것 보이시죠?!</text>
+  </g>
+
+  <!-- Footer -->
+  <line x1="38" y1="472" x2="922" y2="472" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="38" y="500" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#4C505B">2026-12-03 한국 PC → 실서버 30회 왕복 실측: 91.30ms → 8.90ms (2인 방 중계 왕복 16.99ms, 1프레임=16.7ms급!)</text>
+</svg>

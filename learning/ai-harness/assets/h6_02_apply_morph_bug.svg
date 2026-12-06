@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="HeroCraft 실제 사건 — main.gd has_method 오타로 31/31 헤드리스 QA가 초록불인데도 외형 치환이 불발된 데드 코드와 Wave 3.2 교정 비교">
+  <defs>
+    <marker id="arr-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#E5392D"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#16A34A"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas & Outer Frame -->
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+
+  <!-- Header Bar -->
+  <rect x="18" y="18" width="924" height="48" rx="6" fill="#14151A"/>
+  <rect x="18" y="52" width="924" height="14" fill="#14151A"/>
+  <rect x="30" y="28" width="84" height="28" rx="4" fill="#E5392D"/>
+  <text x="72" y="47" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12.5" font-weight="800" fill="#FFFFFF">H-6 · 02</text>
+  <text x="128" y="48" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">오늘 새벽 실화 — 31/31 초록불 뒤에 숨은 1줄 오타 (51db66d → 4993c68)</text>
+
+  <!-- TOP BAND: Wave 3.1 Bug (51db66d) -->
+  <rect x="38" y="84" width="884" height="184" rx="8" fill="#FFF7F6" stroke="#E5392D" stroke-width="2.2"/>
+  <rect x="38" y="84" width="884" height="34" rx="6" fill="#E5392D"/>
+  <rect x="38" y="108" width="884" height="10" fill="#E5392D"/>
+  <text x="56" y="106" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#FFFFFF">BEFORE · Wave 3.1 (51db66d) — 메서드 이름 1단어 누락으로 0% 실행!</text>
+
+  <!-- Node 1: Caller main.gd -->
+  <rect x="54" y="134" width="268" height="116" rx="6" fill="#14151A"/>
+  <text x="70" y="158" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11.5" font-weight="700" fill="#FCA5A5">scripts/main.gd : 1432</text>
+  <text x="70" y="186" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12" fill="#F5F3EE">if rig.has_method(</text>
+  <text x="70" y="208" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12.5" font-weight="800" fill="#FDE047">  "apply_body_morph"</text>
+  <text x="70" y="232" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12" fill="#F5F3EE">): apply_body_morph(2인자)</text>
+
+  <!-- Arrow 1 -->
+  <line x1="324" y1="192" x2="366" y2="192" stroke="#E5392D" stroke-width="3" marker-end="url(#arr-v)"/>
+  <text x="345" y="180" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="10.5" font-weight="800" fill="#E5392D">false</text>
+
+  <!-- Node 2: Target sd_character_rig.gd -->
+  <rect x="374" y="134" width="278" height="116" rx="6" fill="#FFFFFF" stroke="#14151A" stroke-width="2"/>
+  <text x="390" y="158" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11.5" font-weight="700" fill="#1D4ED8">sd_character_rig.gd : 4470</text>
+  <text x="390" y="186" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="700" fill="#4C505B">실제 존재하는 함수 이름:</text>
+  <text x="390" y="210" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12" font-weight="800" fill="#14151A">apply_body_morph_visuals</text>
+  <text x="390" y="234" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11" fill="#E5392D">(body_id, held_item, weapon)</text>
+
+  <!-- Arrow 2 -->
+  <line x1="654" y1="192" x2="692" y2="192" stroke="#E5392D" stroke-width="3" marker-end="url(#arr-v)"/>
+
+  <!-- Node 3: Blindspot Outcome -->
+  <rect x="700" y="134" width="206" height="116" rx="6" fill="#FEF2F2" stroke="#E5392D" stroke-width="2"/>
+  <rect x="716" y="148" width="174" height="28" rx="4" fill="#16A34A"/>
+  <text x="803" y="167" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11.5" font-weight="800" fill="#FFFFFF">헤드리스 QA 31/31 PASS</text>
+  <text x="803" y="198" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#B91C1C">에러 0건 · 실행도 0%!</text>
+  <text x="803" y="220" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.5" fill="#14151A">실GPU 캡처에 구형 외형이</text>
+  <text x="803" y="238" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="700" fill="#E5392D">그대로 남아 즉시 적발!</text>
+
+  <!-- BOTTOM BAND: Wave 3.2 Fix (4993c68) -->
+  <rect x="38" y="286" width="884" height="172" rx="8" fill="#F0FDF4" stroke="#16A34A" stroke-width="2.4"/>
+  <rect x="38" y="286" width="884" height="34" rx="6" fill="#16A34A"/>
+  <rect x="38" y="310" width="884" height="10" fill="#16A34A"/>
+  <text x="56" y="308" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#FFFFFF">AFTER · Wave 3.2 (4993c68) — 정확한 3인자 시그니처 교정 + 80건 정화!</text>
+
+  <!-- Fixed Node 1 -->
+  <rect x="54" y="336" width="322" height="106" rx="6" fill="#14151A"/>
+  <text x="70" y="360" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11.5" font-weight="700" fill="#86EFAC">scripts/main.gd : 1432, 1447 (교정)</text>
+  <text x="70" y="388" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11.5" font-weight="800" fill="#86EFAC">has_method("apply_body_morph_visuals")</text>
+  <text x="70" y="412" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11.5" fill="#F5F3EE">apply_body_morph_visuals(</text>
+  <text x="70" y="430" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11" fill="#FDE047">  vis_bm, ai_f.held_item_visual, vis_bw)</text>
+
+  <!-- Arrow Fixed -->
+  <line x1="378" y1="389" x2="424" y2="389" stroke="#16A34A" stroke-width="3.5" marker-end="url(#arr-g)"/>
+  <text x="401" y="377" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11" font-weight="800" fill="#15803D">true!</text>
+
+  <!-- Fixed Node 2 -->
+  <rect x="434" y="336" width="222" height="106" rx="6" fill="#FFFFFF" stroke="#16A34A" stroke-width="2"/>
+  <text x="545" y="364" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#15803D">3체형 오리지널 치환 작동</text>
+  <text x="545" y="390" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#14151A">정확한 함수명 + 3인자 일치</text>
+  <text x="545" y="412" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#14151A">PVE 잔여 명칭 80건 동시 정화</text>
+  <text x="545" y="432" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11" font-weight="700" fill="#16A34A">Dead Code 0% 복구</text>
+
+  <!-- Arrow Fixed 2 -->
+  <line x1="658" y1="389" x2="692" y2="389" stroke="#16A34A" stroke-width="3.5" marker-end="url(#arr-g)"/>
+
+  <!-- Fixed Node 3 -->
+  <rect x="700" y="336" width="206" height="106" rx="6" fill="#FFFFFF" stroke="#14151A" stroke-width="2"/>
+  <text x="803" y="364" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#14151A">다음 단계: 실GPU 재검증</text>
+  <text x="803" y="390" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.5" fill="#4C505B">4개 웨이브 화면 사진으로</text>
+  <text x="803" y="410" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.5" fill="#4C505B">구형 부착물 0건 최종 확인</text>
+  <text x="803" y="431" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11" font-weight="800" fill="#1D4ED8">12:30 Wave 3.3 게이트</text>
+
+  <!-- Footer -->
+  <line x1="36" y1="476" x2="924" y2="476" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="36" y="503" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="600" fill="#4C505B">핵심 교훈: has_method()는 안전장치가 아니라, 오타가 나면 에러 없이 버그를 숨기는 함정이 될 수 있어요!</text>
+  <text x="924" y="503" text-anchor="end" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11.5" font-weight="700" fill="#4C505B">COMMIT 51db66d → 4993c68</text>
+</svg>

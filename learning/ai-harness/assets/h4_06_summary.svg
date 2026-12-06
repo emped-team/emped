@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="에이전트 하네싱 핵심 공식과 3대 기둥 요약 도식">
+  <defs>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#14151A"/>
+    </marker>
+    <marker id="arr-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#E5392D"/>
+    </marker>
+    <marker id="arr-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#0369A1"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#16A34A"/>
+    </marker>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#D5CFC3" opacity="0.65"/>
+    </pattern>
+    
+  </defs>
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="20" y="64" width="920" height="412" fill="url(#dots)"/>
+  <!-- Header Bar -->
+  <rect x="18" y="18" width="924" height="46" rx="6" fill="#14151A"/>
+  <rect x="18" y="50" width="924" height="14" fill="#14151A"/>
+  <rect x="30" y="27" width="84" height="28" rx="4" fill="#16A34A"/>
+  <text x="72" y="46" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12.5" font-weight="800" fill="#FFFFFF">H-4 · 요약</text>
+  <text x="128" y="47" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">H-4 정복 완료! 에이전트 하네싱 3대 기둥</text>
+  <!-- Main Body -->
+  
+  <!-- Formula Banner -->
+  <rect x="48" y="92" width="864" height="72" rx="10" fill="#14151A" stroke="#E5392D" stroke-width="2.5"/>
+  <text x="480" y="124" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="19" font-weight="800" fill="#FFFFFF">진짜 AI 실력  =  <tspan fill="#38BDF8">모델 (엔진)</tspan>  ×  <tspan fill="#FDE047">하네스 (제어장치 · 심판)</tspan></text>
+  <text x="480" y="150" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" fill="#CBD5E1">엔진은 누구나 돈 내면 빌리지만, 튼튼한 하네스는 우리 팀만의 진짜 자산이에요!</text>
+
+  <!-- 3 Pillars -->
+  <rect x="48" y="186" width="272" height="184" rx="10" fill="#FFFFFF" stroke="#0369A1" stroke-width="2.2"/>
+  <text x="184" y="220" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="15.5" font-weight="800" fill="#0369A1">🔄 1. 자동 루프 강제</text>
+  <text x="68" y="256" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" fill="#14151A">계획 → 실행 → 자동 테스트를</text>
+  <text x="68" y="280" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" fill="#14151A">통과할 때까지 스스로 반복해요.</text>
+  <rect x="68" y="312" width="232" height="36" rx="6" fill="#F0F9FF"/>
+  <text x="184" y="335" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#0369A1">1회성 답변 → 끝장 완성 루프</text>
+
+  <rect x="344" y="186" width="272" height="184" rx="10" fill="#FFFFFF" stroke="#E5392D" stroke-width="2.2"/>
+  <text x="480" y="220" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="15.5" font-weight="800" fill="#E5392D">⚖️ 2. 생성·감사 분리</text>
+  <text x="364" y="256" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" fill="#14151A">만든 워커가 통과 선언 못 하게</text>
+  <text x="364" y="280" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" fill="#14151A">독립 Carbon 감사관이 채점해요.</text>
+  <rect x="364" y="312" width="232" height="36" rx="6" fill="#FEF2F2"/>
+  <text x="480" y="335" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#E5392D">거짓 PASS · 엉성함 원천 차단</text>
+
+  <rect x="640" y="186" width="272" height="184" rx="10" fill="#FFFFFF" stroke="#16A34A" stroke-width="2.2"/>
+  <text x="776" y="220" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="15.5" font-weight="800" fill="#166534">💾 3. 체크포인트 보험</text>
+  <text x="660" y="256" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" fill="#14151A">검증된 결과는 금고에 먼저 저장,</text>
+  <text x="660" y="280" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" fill="#14151A">실패해도 언제든 1초 만에 복구!</text>
+  <rect x="660" y="312" width="232" height="36" rx="6" fill="#F0FDF4"/>
+  <text x="776" y="335" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#166534">밤새 돌려도 안심하는 안전망</text>
+
+  <rect x="48" y="392" width="864" height="68" rx="8" fill="#FFFFFF" stroke="#14151A" stroke-width="2"/>
+  <rect x="68" y="404" width="136" height="44" rx="6" fill="#F0FDF4" stroke="#16A34A" stroke-width="2"/>
+  <text x="136" y="423" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12" font-weight="800" fill="#166534">✓ H-1</text>
+  <text x="136" y="440" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="700" fill="#14151A">책상·캐시</text>
+  <line x1="206" y1="426" x2="220" y2="426" stroke="#14151A" stroke-width="2" marker-end="url(#arr-k)"/>
+  <rect x="224" y="404" width="136" height="44" rx="6" fill="#F0FDF4" stroke="#16A34A" stroke-width="2"/>
+  <text x="292" y="423" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12" font-weight="800" fill="#166534">✓ H-2</text>
+  <text x="292" y="440" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="700" fill="#14151A">룰·스킬·훅</text>
+  <line x1="362" y1="426" x2="376" y2="426" stroke="#14151A" stroke-width="2" marker-end="url(#arr-k)"/>
+  <rect x="380" y="404" width="136" height="44" rx="6" fill="#F0FDF4" stroke="#16A34A" stroke-width="2"/>
+  <text x="448" y="423" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12" font-weight="800" fill="#166534">✓ H-3</text>
+  <text x="448" y="440" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="700" fill="#14151A">MCP 포트</text>
+  <line x1="518" y1="426" x2="532" y2="426" stroke="#14151A" stroke-width="2" marker-end="url(#arr-k)"/>
+  <rect x="536" y="404" width="136" height="44" rx="6" fill="#E5392D" stroke="#14151A" stroke-width="2"/>
+  <text x="604" y="423" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12" font-weight="800" fill="#FFFFFF">● H-4</text>
+  <text x="604" y="440" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="700" fill="#FFF1F0">하네싱</text>
+  <line x1="674" y1="426" x2="688" y2="426" stroke="#14151A" stroke-width="2" marker-end="url(#arr-k)"/>
+  <rect x="692" y="404" width="136" height="44" rx="6" fill="#EBE7DE" stroke="#C9C3B8" stroke-width="2"/>
+  <text x="760" y="423" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12" font-weight="800" fill="#4C505B">H-5</text>
+  <text x="760" y="440" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="700" fill="#4C505B">멀티분업</text>
+  <rect x="838" y="404" width="64" height="44" rx="6" fill="#14151A"/>
+  <text x="870" y="423" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11" font-weight="800" fill="#FDE047">NEXT</text>
+  <text x="870" y="440" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">H-5</text>
+
+  <!-- Footer -->
+  <line x1="36" y1="476" x2="924" y2="476" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="36" y="503" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="600" fill="#4C505B">마지막 편 H-5 예고: AI 6명을 6배 빠르게 굴리는 도마 쪼개기와 뇌·손발 분업!</text>
+  <text x="924" y="503" text-anchor="end" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11.5" font-weight="700" fill="#4C505B">BIOFORGE EDU-2 · AI HARNESS</text>
+</svg>

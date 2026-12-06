@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="BioForge AI 게임 스튜디오 5단계 출하 관문 컨베이어 벨트">
+  <defs>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#14151A"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#E5392D"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="18" y="18" width="924" height="48" rx="6" fill="#14151A"/>
+  <text x="38" y="48" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">STEP 6 · 대표님 두 분 대신 AI 스튜디오가 품질을 지키는 5단계 출하 관문!</text>
+
+  <!-- 5 Gate Cards on a conveyor belt -->
+  <!-- Gate 1 -->
+  <rect x="34" y="114" width="160" height="236" rx="10" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="2.5"/>
+  <rect x="34" y="114" width="160" height="36" rx="8" fill="#E0F2FE"/>
+  <text x="114" y="138" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#0369A1">관문 ① 자동 QA</text>
+  <text x="114" y="186" text-anchor="middle" font-size="34">🤖</text>
+  <text x="114" y="220" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="15" font-weight="900" fill="#0369A1">20종 · 14병렬</text>
+  <text x="114" y="246" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#14151A">화면 없이 로봇이</text>
+  <text x="114" y="266" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#14151A">20개 시험을 14줄로</text>
+  <text x="114" y="286" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#14151A">동시에 90초 검사!</text>
+  <rect x="52" y="308" width="124" height="26" rx="13" fill="#0EA5E9"/>
+  <text x="114" y="325" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="800" fill="#FFFFFF">20/20 EXIT=0</text>
+
+  <line x1="194" y1="232" x2="212" y2="232" stroke="#14151A" stroke-width="3" marker-end="url(#arr-k)"/>
+
+  <!-- Gate 2 -->
+  <rect x="218" y="114" width="160" height="236" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="2.5"/>
+  <rect x="218" y="114" width="160" height="36" rx="8" fill="#FFFBEB"/>
+  <text x="298" y="138" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#B45309">관문 ② 육안 검수</text>
+  <text x="298" y="186" text-anchor="middle" font-size="34">👁️</text>
+  <text x="298" y="220" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="900" fill="#B45309">연속 프레임 촬영</text>
+  <text x="298" y="246" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#14151A">공격→접촉→피격</text>
+  <text x="298" y="266" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#14151A">→복귀까지 실제</text>
+  <text x="298" y="286" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#14151A">GPU 사진을 눈 확인!</text>
+  <rect x="236" y="308" width="124" height="26" rx="13" fill="#D97706"/>
+  <text x="298" y="325" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#FFFFFF">거짓 PASS 차단!</text>
+
+  <line x1="378" y1="232" x2="396" y2="232" stroke="#14151A" stroke-width="3" marker-end="url(#arr-k)"/>
+
+  <!-- Gate 3: Independent Carbon Auditor -->
+  <rect x="402" y="114" width="160" height="236" rx="10" fill="#14151A" stroke="#E5392D" stroke-width="3"/>
+  <rect x="402" y="114" width="160" height="36" rx="8" fill="#E5392D"/>
+  <text x="482" y="138" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#FFFFFF">관문 ③ 독립 감사관</text>
+  <text x="482" y="186" text-anchor="middle" font-size="34">🕵️</text>
+  <text x="482" y="220" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="900" fill="#FDE047">Carbon 감사관</text>
+  <text x="482" y="246" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#F5F3EE">개발자와 완전 분리!</text>
+  <text x="482" y="266" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#F5F3EE">엉성한 모션·과장 보고</text>
+  <text x="482" y="286" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#F5F3EE">잡아내면 즉시 반려!</text>
+  <rect x="420" y="308" width="124" height="26" rx="13" fill="#FDE047"/>
+  <text x="482" y="325" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="900" fill="#14151A">승인 / 반려 도장</text>
+
+  <line x1="562" y1="232" x2="580" y2="232" stroke="#14151A" stroke-width="3" marker-end="url(#arr-k)"/>
+
+  <!-- Gate 4: Git Checkpoint -->
+  <rect x="586" y="114" width="160" height="236" rx="10" fill="#FFFFFF" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="586" y="114" width="160" height="36" rx="8" fill="#F3F4F6"/>
+  <text x="666" y="138" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">관문 ④ Git 세이브</text>
+  <text x="666" y="186" text-anchor="middle" font-size="34">💾</text>
+  <text x="666" y="220" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="900" fill="#14151A">안전 체크포인트</text>
+  <text x="666" y="246" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#14151A">검증 끝난 버전을</text>
+  <text x="666" y="266" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#14151A">게임 세이브처럼</text>
+  <text x="666" y="286" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#14151A">안전하게 커밋 저장!</text>
+  <rect x="604" y="308" width="124" height="26" rx="13" fill="#14151A"/>
+  <text x="666" y="325" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="800" fill="#FFFFFF">언제든 복원 OK</text>
+
+  <line x1="746" y1="232" x2="764" y2="232" stroke="#14151A" stroke-width="3" marker-end="url(#arr-k)"/>
+
+  <!-- Gate 5: 3x Daily Delivery & 3-URL Deploy -->
+  <rect x="770" y="114" width="156" height="236" rx="10" fill="#FFFFFF" stroke="#16A34A" stroke-width="2.8"/>
+  <rect x="770" y="114" width="156" height="36" rx="8" fill="#F0FDF4"/>
+  <text x="848" y="138" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#15803D">관문 ⑤ 3곳 배포</text>
+  <text x="848" y="186" text-anchor="middle" font-size="34">🚀</text>
+  <text x="848" y="220" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13.5" font-weight="900" fill="#15803D">07:30·12:30·19:30</text>
+  <text x="848" y="246" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#14151A">하루 3회 정기 납품!</text>
+  <text x="848" y="266" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#14151A">게임 + /studio/ 를</text>
+  <text x="848" y="286" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#14151A">3개 라이브 URL로!</text>
+  <rect x="786" y="308" width="124" height="26" rx="13" fill="#16A34A"/>
+  <text x="848" y="325" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#FFFFFF">증거 보고서 발송</text>
+
+  <!-- Reject Loop Arrow from Gate 3 back to Gate 1 -->
+  <path d="M482,354 L482,412 L114,412 L114,358" fill="none" stroke="#E5392D" stroke-width="3.5" stroke-dasharray="8 5" marker-end="url(#arr-r)"/>
+  <rect x="184" y="396" width="234" height="30" rx="15" fill="#E5392D"/>
+  <text x="301" y="416" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#FFFFFF">❌ 하나라도 실패·반려 → 수정 후 1번부터 재검사!</text>
+
+  <!-- Footer -->
+  <line x1="38" y1="472" x2="922" y2="472" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="38" y="500" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#4C505B">검증 안 된 코드는 절대 배포 불가! 실패하면 솔직히 "보류(Hold)"를 보고하는 것이 BioForge 스튜디오의 자존심이에요.</text>
+</svg>

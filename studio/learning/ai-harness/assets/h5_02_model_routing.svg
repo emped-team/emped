@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="Carbon High 뇌 역할과 Neon XHigh 손발 역할의 BioForge 모델 라우팅 분업 도식">
+  <defs>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#14151A"/>
+    </marker>
+    <marker id="arr-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#E5392D"/>
+    </marker>
+    <marker id="arr-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#0369A1"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#16A34A"/>
+    </marker>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#D5CFC3" opacity="0.65"/>
+    </pattern>
+    
+  </defs>
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="20" y="64" width="920" height="412" fill="url(#dots)"/>
+  <!-- Header Bar -->
+  <rect x="18" y="18" width="924" height="46" rx="6" fill="#14151A"/>
+  <rect x="18" y="50" width="924" height="14" fill="#14151A"/>
+  <rect x="30" y="27" width="84" height="28" rx="4" fill="#0369A1"/>
+  <text x="72" y="46" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12.5" font-weight="800" fill="#FFFFFF">H-5 · 02</text>
+  <text x="128" y="47" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">모델 라우팅 — 뇌(Carbon High)와 손발(Neon XHigh) 투톱 편성</text>
+  <!-- Main Body -->
+  
+  <text x="48" y="106" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="15.5" font-weight="800" fill="#14151A">BioForge 투톱 모델 라우팅 — 뇌(Carbon High)와 손발(Neon XHigh) 분업!</text>
+
+  <!-- Left: Carbon High (Brain) -->
+  <rect x="44" y="124" width="424" height="252" rx="10" fill="#14151A" stroke="#E5392D" stroke-width="2.8"/>
+  <rect x="64" y="142" width="176" height="32" rx="16" fill="#E5392D"/>
+  <text x="152" y="163" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12.5" font-weight="800" fill="#FFFFFF">gemini-4-carbon-high</text>
+  <text x="254" y="164" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#FDE047">🧠 깊은 사고 · 뇌</text>
+  <line x1="64" y1="188" x2="448" y2="188" stroke="#334155" stroke-width="1.5"/>
+
+  <text x="68" y="218" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF">• #1 전투·프레임 손맛 &amp; 콤보 판정</text>
+  <text x="68" y="246" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF">• #4 3D 구조 대개편 · #7 리깅/모션 정합</text>
+  <text x="68" y="274" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF">• #11 버그 근본 원인 추적 · #17 실전 검수</text>
+  <text x="68" y="302" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#FCA5A5">• ⚖️ 독립 감사관 (결함 적발 · 최종 승인)</text>
+
+  <rect x="64" y="324" width="384" height="36" rx="6" fill="#1E293B"/>
+  <text x="256" y="347" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="700" fill="#FDE047">역할: 조금 느려도 절대 틀리면 안 되는 핵심 수술·심판!</text>
+
+  <!-- Right: Neon XHigh (Fast Hands) -->
+  <rect x="492" y="124" width="424" height="252" rx="10" fill="#FFFFFF" stroke="#0369A1" stroke-width="2.8"/>
+  <rect x="512" y="142" width="176" height="32" rx="16" fill="#0369A1"/>
+  <text x="600" y="163" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12.5" font-weight="800" fill="#FFFFFF">gemini-4-neon-xhigh</text>
+  <text x="702" y="164" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#0369A1">⚡ 고속 병렬 · 손발</text>
+  <line x1="512" y1="188" x2="896" y2="188" stroke="#DDD8CE" stroke-width="1.5"/>
+
+  <text x="516" y="218" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="700" fill="#14151A">• #0 총괄 지휘 · #2 PVE · #3 보상/경제</text>
+  <text x="516" y="246" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="700" fill="#14151A">• #5 아레나 · #6 VFX · #9 UI·로비·QA·배포</text>
+  <text x="516" y="274" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="700" fill="#14151A">• #14 스튜디오 대시보드 · #16 색감/룩뎁</text>
+  <text x="516" y="302" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#0369A1">• 📚 교육개발 본부 4파트 &amp; [AX Team] 자문</text>
+
+  <rect x="512" y="324" width="384" height="36" rx="6" fill="#F0F9FF"/>
+  <text x="704" y="347" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#0369A1">역할: 6개 부서를 동시에 팡팡 뽑아내는 고속 정예 부대!</text>
+
+  <!-- Bottom Guardrail Strip -->
+  <rect x="44" y="394" width="872" height="62" rx="8" fill="#FEF2F2" stroke="#E5392D" stroke-width="2"/>
+  <text x="480" y="420" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#E5392D">🚫 BioForge 자동 배정 금지 규칙 (규정집에 영구 잠금)</text>
+  <text x="480" y="443" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" fill="#14151A">저성능 자동 강등("pro" 별칭·경량 모델) 영구 금지 · 외부 쿼터 제한 모델은 대표님 명시 지시 시에만 사용!</text>
+
+  <!-- Footer -->
+  <line x1="36" y1="476" x2="924" y2="476" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="36" y="503" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="600" fill="#4C505B">BioForge 모델 정책: 정확한 공식 모델 ID를 코드와 룰에 고정해 무제한 속도와 품질을 동시 확보!</text>
+  <text x="924" y="503" text-anchor="end" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11.5" font-weight="700" fill="#4C505B">BIOFORGE EDU-2 · AI HARNESS</text>
+</svg>

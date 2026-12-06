@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="브라우저 pck 캐시 버스팅 일상 비유: 어제 찍어 둔 메뉴 사진 재사용 vs 오늘 날짜표(?v=해시) 부착으로 최신 패치 강제 수신">
+  <defs>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#14151A"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#16A34A"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#E5392D"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="4" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+
+  <!-- Header -->
+  <rect x="18" y="18" width="924" height="48" rx="4" fill="#14151A"/>
+  <text x="38" y="48" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">브라우저 .pck 캐시 버스팅 (Cache Busting) — 왜 고쳤는데 내 화면엔 어제 버그가 남을까?</text>
+
+  <!-- LEFT PANEL: BEFORE (Stale Cache Trap) -->
+  <rect x="38" y="86" width="424" height="378" rx="4" fill="#FFFFFF" stroke="#14151A" stroke-width="2"/>
+  <rect x="38" y="86" width="424" height="40" rx="4" fill="#FEF2F2" stroke="#14151A" stroke-width="2"/>
+  <text x="58" y="112" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="15" font-weight="800" fill="#E5392D">BEFORE · 꼬리표 없음 (어제 메뉴 사진 재사용)</text>
+
+  <!-- Server box -->
+  <rect x="60" y="146" width="166" height="84" rx="4" fill="#FAF8F4" stroke="#14151A" stroke-width="1.8"/>
+  <text x="143" y="170" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">웹 서버 (최신 배포)</text>
+  <rect x="76" y="182" width="134" height="32" rx="3" fill="#14151A"/>
+  <text x="143" y="203" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#FDE047">index.pck (NEW)</text>
+
+  <!-- Browser box -->
+  <rect x="274" y="146" width="166" height="84" rx="4" fill="#FFF7ED" stroke="#E5392D" stroke-width="2"/>
+  <text x="357" y="170" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="13.5" font-weight="800" fill="#E5392D">내 브라우저 임시창고</text>
+  <rect x="290" y="182" width="134" height="32" rx="3" fill="#FEF2F2" stroke="#E5392D" stroke-width="1.5"/>
+  <text x="357" y="203" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#E5392D">index.pck (어제)</text>
+
+  <!-- Blocked dashed line -->
+  <line x1="226" y1="188" x2="270" y2="188" stroke="#94A3B8" stroke-width="2" stroke-dasharray="4 4"/>
+  <text x="248" y="182" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="16" font-weight="800" fill="#E5392D">✕</text>
+
+  <!-- Self loop arrow inside browser -->
+  <path d="M357,232 L357,282" fill="none" stroke="#E5392D" stroke-width="2.5" marker-end="url(#arr-r)"/>
+  <rect x="236" y="242" width="112" height="30" rx="4" fill="#FEF2F2" stroke="#E5392D" stroke-width="1.5"/>
+  <text x="292" y="261" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="11.5" font-weight="800" fill="#E5392D">이름 같네? 패스!</text>
+
+  <!-- Result box left -->
+  <rect x="60" y="290" width="380" height="152" rx="4" fill="#FAF8F4" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="80" y="320" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="14" font-weight="800" fill="#14151A">식당 일상 비유:</text>
+  <text x="80" y="346" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="13.5" fill="#3F434D">가게 주인이 오늘 신메뉴로 바꿨는데,</text>
+  <text x="80" y="368" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="13.5" fill="#3F434D">손님이 폰에 저장된 어제 메뉴 사진만 계속 보는 상황!</text>
+  <rect x="80" y="388" width="340" height="38" rx="4" fill="#FEF2F2" stroke="#E5392D" stroke-width="1.5"/>
+  <text x="250" y="412" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="13" font-weight="800" fill="#E5392D">결과: "수정했다는데 왜 게스트 모션 또 안 보여?!"</text>
+
+  <!-- RIGHT PANEL: AFTER (Cache Busting ?v=hash) -->
+  <rect x="498" y="86" width="424" height="378" rx="4" fill="#FFFFFF" stroke="#16A34A" stroke-width="2.5"/>
+  <rect x="498" y="86" width="424" height="40" rx="4" fill="#ECFDF5" stroke="#16A34A" stroke-width="2"/>
+  <text x="518" y="112" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="15" font-weight="800" fill="#15803D">AFTER · ?v=커밋해시 꼬리표 부착 (강제 새로받기)</text>
+
+  <!-- Server box right -->
+  <rect x="520" y="146" width="176" height="84" rx="4" fill="#ECFDF5" stroke="#16A34A" stroke-width="2"/>
+  <text x="608" y="170" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="13.5" font-weight="800" fill="#15803D">웹 서버 (해시 꼬리표)</text>
+  <rect x="530" y="182" width="156" height="32" rx="3" fill="#E5392D"/>
+  <text x="608" y="203" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="800" fill="#FFFFFF">index.pck?v=bd991ac</text>
+
+  <!-- Strong download arrow -->
+  <line x1="698" y1="188" x2="736" y2="188" stroke="#16A34A" stroke-width="3" marker-end="url(#arr-g)"/>
+
+  <!-- Browser box right -->
+  <rect x="742" y="146" width="158" height="84" rx="4" fill="#FFFFFF" stroke="#14151A" stroke-width="2"/>
+  <text x="821" y="170" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">내 브라우저 화면</text>
+  <rect x="754" y="182" width="134" height="32" rx="3" fill="#16A34A"/>
+  <text x="821" y="203" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="12" font-weight="800" fill="#FFFFFF">새 파일 즉시 수신!</text>
+
+  <!-- Explanation arrow down -->
+  <path d="M821,232 L821,282" fill="none" stroke="#16A34A" stroke-width="2.5" marker-end="url(#arr-g)"/>
+  <rect x="646" y="242" width="166" height="30" rx="4" fill="#ECFDF5" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="729" y="261" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="11.5" font-weight="800" fill="#15803D">주소 다르네! 바로 새로 받자</text>
+
+  <!-- Result box right -->
+  <rect x="520" y="290" width="380" height="152" rx="4" fill="#FAF8F4" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="540" y="320" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="14" font-weight="800" fill="#15803D">해결 원리 (Cache Busting):</text>
+  <text x="540" y="346" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="13.5" fill="#14151A">index.pck · index.wasm 주소 뒤에 커밋 해시를 붙여</text>
+  <text x="540" y="368" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="13.5" fill="#14151A">브라우저가 옛날 캐시를 버리고 새 빌드를 받게 해요!</text>
+  <rect x="540" y="388" width="340" height="38" rx="4" fill="#16A34A"/>
+  <text x="710" y="412" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="13" font-weight="800" fill="#FFFFFF">결과: 링크만 열면 Ctrl+F5 없이도 100% 최신 패치!</text>
+
+  <!-- Footer -->
+  <line x1="38" y1="482" x2="922" y2="482" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="38" y="507" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="600" fill="#4C505B">HeroCraft 실전 적용: 웹 배포 스크립트가 커밋 해시 쿼리(?v=&lt;short_hash&gt;)를 자동 주입해 낡은 .pck 캐시 오염을 차단해요.</text>
+</svg>

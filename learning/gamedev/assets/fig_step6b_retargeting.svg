@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="모션 리타게팅 일상 비유: 프로 무술가 Mixamo 실모캡 230+ 동작을 Godot SkeletonProfileHumanoid 번역기로 HeroCraft 3체형 SD 뼈대에 옮겨 꽂는 구조">
+  <defs>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#14151A"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#E5392D"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="4" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+
+  <!-- Header -->
+  <rect x="18" y="18" width="924" height="48" rx="4" fill="#14151A"/>
+  <text x="38" y="48" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">리타게팅 (Retargeting) — 키 큰 무술가의 실모캡을 내 SD 캐릭터 뼈대에 옮겨 꽂는 번역기</text>
+
+  <!-- Column 1: Source Skeleton (Mixamo Real Mocap) -->
+  <rect x="38" y="88" width="256" height="366" rx="4" fill="#FFFFFF" stroke="#14151A" stroke-width="2"/>
+  <rect x="38" y="88" width="256" height="40" rx="4" fill="#EFF6FF" stroke="#14151A" stroke-width="2"/>
+  <text x="166" y="113" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="14.5" font-weight="800" fill="#1D4ED8">① 원본 뼈대 (Mixamo 실모캡)</text>
+
+  <!-- Tall 8-head martial artist skeleton -->
+  <g transform="translate(166,148)">
+    <circle cx="0" cy="18" r="14" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.5"/>
+    <line x1="0" y1="32" x2="0" y2="112" stroke="#1D4ED8" stroke-width="4" stroke-linecap="round"/>
+    <line x1="-30" y1="48" x2="34" y2="48" stroke="#1D4ED8" stroke-width="3.5" stroke-linecap="round"/>
+    <!-- Punching arm -->
+    <line x1="34" y1="48" x2="62" y2="44" stroke="#1D4ED8" stroke-width="3.5" stroke-linecap="round"/>
+    <line x1="62" y1="44" x2="90" y2="42" stroke="#E5392D" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="90" cy="42" r="6" fill="#E5392D"/>
+    <!-- Guard arm -->
+    <line x1="-30" y1="48" x2="-46" y2="78" stroke="#1D4ED8" stroke-width="3.5" stroke-linecap="round"/>
+    <line x1="-46" y1="78" x2="-24" y2="90" stroke="#1D4ED8" stroke-width="3.5" stroke-linecap="round"/>
+    <!-- Long legs -->
+    <line x1="0" y1="112" x2="-24" y2="162" stroke="#1D4ED8" stroke-width="4" stroke-linecap="round"/>
+    <line x1="-24" y1="162" x2="-34" y2="210" stroke="#1D4ED8" stroke-width="4" stroke-linecap="round"/>
+    <line x1="0" y1="112" x2="26" y2="158" stroke="#1D4ED8" stroke-width="4" stroke-linecap="round"/>
+    <line x1="26" y1="158" x2="40" y2="210" stroke="#1D4ED8" stroke-width="4" stroke-linecap="round"/>
+    <!-- Joint dots -->
+    <circle cx="0" cy="48" r="4.5" fill="#14151A"/>
+    <circle cx="34" cy="48" r="4.5" fill="#14151A"/>
+    <circle cx="62" cy="44" r="4.5" fill="#14151A"/>
+    <circle cx="0" cy="112" r="5" fill="#14151A"/>
+    <circle cx="-24" cy="162" r="4.5" fill="#14151A"/>
+    <circle cx="26" cy="158" r="4.5" fill="#14151A"/>
+  </g>
+  <rect x="56" y="382" width="220" height="54" rx="4" fill="#F5F3EE" stroke="#C5BFB2" stroke-width="1.5"/>
+  <text x="166" y="403" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="13" font-weight="800" fill="#14151A">키 180cm 실제 무술 배우</text>
+  <text x="166" y="424" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#1D4ED8">6개 팩 + 15클립 = 230+ 실모캡</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="296" y1="268" x2="338" y2="268" stroke="#E5392D" stroke-width="3" marker-end="url(#arr-r)"/>
+
+  <!-- Column 2: Retargeting Translator (Focal Vermilion) -->
+  <rect x="344" y="88" width="272" height="366" rx="4" fill="#FFFFFF" stroke="#E5392D" stroke-width="2.5"/>
+  <rect x="344" y="88" width="272" height="40" rx="4" fill="#E5392D"/>
+  <text x="480" y="113" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="14.5" font-weight="800" fill="#FFFFFF">② 관절 자동 번역기 (리타게팅)</text>
+
+  <!-- 3 Steps inside translator -->
+  <rect x="364" y="148" width="232" height="72" rx="4" fill="#FAF8F4" stroke="#14151A" stroke-width="1.5"/>
+  <text x="378" y="172" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">1. 뼈 이름표 1:1 통역</text>
+  <text x="378" y="193" font-family="JetBrains Mono, monospace" font-size="10.2" font-weight="700" fill="#E5392D">Mixamo:RightArm → DEF-upper_arm</text>
+  <text x="378" y="211" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="11.5" fill="#4C505B">Godot 4.7 SkeletonProfileHumanoid</text>
+
+  <rect x="364" y="234" width="232" height="72" rx="4" fill="#FAF8F4" stroke="#14151A" stroke-width="1.5"/>
+  <text x="380" y="258" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">2. 체형 비율 자동 환산</text>
+  <text x="380" y="280" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="12.5" fill="#3F434D">어깨·팔꿈치 회전 각도만 깔끔히 옮기고</text>
+  <text x="380" y="297" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="12.5" fill="#3F434D">발 미끄러짐(XZ)은 Blender 5.3 제거!</text>
+
+  <rect x="364" y="320" width="232" height="62" rx="4" fill="#FEF2F2" stroke="#E5392D" stroke-width="1.8"/>
+  <text x="480" y="346" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="13.5" font-weight="800" fill="#E5392D">3. 가짜 코드 뼈 비틀기 OFF!</text>
+  <text x="480" y="368" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="12" font-weight="700" fill="#14151A">실모캡 원형 포즈 그대로 100% 재생</text>
+
+  <rect x="364" y="396" width="232" height="40" rx="4" fill="#14151A"/>
+  <text x="480" y="421" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="12.5" font-weight="800" fill="#FDE047">비유: 어른 춤을 꼬마 인형에 자동 번역!</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="618" y1="268" x2="660" y2="268" stroke="#E5392D" stroke-width="3" marker-end="url(#arr-r)"/>
+
+  <!-- Column 3: Target Skeleton (HeroCraft SD Fighter) -->
+  <rect x="666" y="88" width="256" height="366" rx="4" fill="#FFFFFF" stroke="#16A34A" stroke-width="2"/>
+  <rect x="666" y="88" width="256" height="40" rx="4" fill="#ECFDF5" stroke="#16A34A" stroke-width="2"/>
+  <text x="794" y="113" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="14.5" font-weight="800" fill="#15803D">③ 내 캐릭터 뼈대 (HeroCraft)</text>
+
+  <!-- Compact SD HeroCraft fighter doing the exact same punch -->
+  <g transform="translate(790,174)">
+    <circle cx="0" cy="20" r="22" fill="#ECFDF5" stroke="#16A34A" stroke-width="2.5"/>
+    <line x1="0" y1="42" x2="0" y2="96" stroke="#16A34A" stroke-width="4.5" stroke-linecap="round"/>
+    <line x1="-28" y1="56" x2="28" y2="56" stroke="#16A34A" stroke-width="4" stroke-linecap="round"/>
+    <!-- Punching arm matching source pose -->
+    <line x1="28" y1="56" x2="54" y2="52" stroke="#16A34A" stroke-width="4" stroke-linecap="round"/>
+    <line x1="54" y1="52" x2="80" y2="50" stroke="#E5392D" stroke-width="4.5" stroke-linecap="round"/>
+    <circle cx="80" cy="50" r="7" fill="#E5392D"/>
+    <!-- Guard arm -->
+    <line x1="-28" y1="56" x2="-40" y2="78" stroke="#16A34A" stroke-width="4" stroke-linecap="round"/>
+    <line x1="-40" y1="78" x2="-22" y2="86" stroke="#16A34A" stroke-width="4" stroke-linecap="round"/>
+    <!-- Compact SD legs -->
+    <line x1="0" y1="96" x2="-22" y2="128" stroke="#16A34A" stroke-width="4.5" stroke-linecap="round"/>
+    <line x1="-22" y1="128" x2="-28" y2="156" stroke="#16A34A" stroke-width="4.5" stroke-linecap="round"/>
+    <line x1="0" y1="96" x2="22" y2="126" stroke="#16A34A" stroke-width="4.5" stroke-linecap="round"/>
+    <line x1="22" y1="126" x2="32" y2="156" stroke="#16A34A" stroke-width="4.5" stroke-linecap="round"/>
+    <circle cx="0" cy="56" r="4.5" fill="#14151A"/>
+    <circle cx="28" cy="56" r="4.5" fill="#14151A"/>
+    <circle cx="54" cy="52" r="4.5" fill="#14151A"/>
+    <circle cx="0" cy="96" r="5" fill="#14151A"/>
+  </g>
+
+  <!-- Combo badges -->
+  <rect x="684" y="346" width="220" height="90" rx="4" fill="#FAF8F4" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="794" y="369" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="13" font-weight="800" fill="#15803D">평범이 기본기 실모캡 완성!</text>
+  <text x="794" y="394" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#14151A">C-C-C: Jab → Cross → Hook</text>
+  <text x="794" y="416" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#E5392D">X-X: 강발차기 → 회전 바운드!</text>
+
+  <!-- Footer -->
+  <line x1="38" y1="478" x2="922" y2="478" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="38" y="504" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="600" fill="#4C505B">HeroCraft 실전 적용: 3체형(날렵이·평범이·뚱이)과 모듈형 마네킹 양쪽에서 동일 Mixamo 실모캡 창고를 공유해요.</text>
+</svg>

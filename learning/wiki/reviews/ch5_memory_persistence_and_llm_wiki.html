@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ko" dir="ltr"><head><title>Ch.05 · 영속 메모리 &amp; LLM Wiki · BioForge Intelligence</title><meta charset="utf-8"/><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source Serif 4:wght@400;700&amp;family=Inter:ital,wght@0,400;0,600;1,400;1,600&amp;family=JetBrains Mono:wght@400;600&amp;display=swap"/><link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin="anonymous"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="og:site_name" content="BioForge Intelligence"/><meta property="og:title" content="Ch.05 · 영속 메모리 &amp; LLM Wiki · BioForge Intelligence"/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Ch.05 · 영속 메모리 &amp; LLM Wiki · BioForge Intelligence"/><meta name="twitter:description" content="Ch.05 메모리 · 상태 영속화 · Karpathy LLM Wiki — 왜 조각난 RAG는 썩고 컴파일 위키는 복리로 강해지는가 교과서 지도: 이전 장 Ch.04 현대 하네스 4계층 → 현재 장 Ch.05 → 다음 장 Ch.06 워크플로우 vs 병렬 자율 에이전트 1."/><meta property="og:description" content="Ch.05 메모리 · 상태 영속화 · Karpathy LLM Wiki — 왜 조각난 RAG는 썩고 컴파일 위키는 복리로 강해지는가 교과서 지도: 이전 장 Ch.04 현대 하네스 4계층 → 현재 장 Ch.05 → 다음 장 Ch.06 워크플로우 vs 병렬 자율 에이전트 1."/><meta property="og:image:alt" content="Ch.05 메모리 · 상태 영속화 · Karpathy LLM Wiki — 왜 조각난 RAG는 썩고 컴파일 위키는 복리로 강해지는가 교과서 지도: 이전 장 Ch.04 현대 하네스 4계층 → 현재 장 Ch.05 → 다음 장 Ch.06 워크플로우 vs 병렬 자율 에이전트 1."/><meta property="og:image" content="https://emped-team.github.io/emped/learning/wiki/static/og-image.png"/><meta property="og:image:url" content="https://emped-team.github.io/emped/learning/wiki/static/og-image.png"/><meta name="twitter:image" content="https://emped-team.github.io/emped/learning/wiki/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="emped-team.github.io/emped/learning/wiki"/><meta property="og:url" content="https://emped-team.github.io/emped/learning/wiki/reviews/ch5_memory_persistence_and_llm_wiki"/><meta property="twitter:url" content="https://emped-team.github.io/emped/learning/wiki/reviews/ch5_memory_persistence_and_llm_wiki"/><link rel="icon" type="image/svg+xml" href="../static/bioforge_mark.svg"/><link rel="icon" type="image/png" href="../static/icon.png"/><link rel="apple-touch-icon" href="../static/icon.png"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,500..700;1,8..60,400&amp;display=swap"/><link rel="stylesheet" as="style" crossorigin="anonymous" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"/><meta name="description" content="Ch.05 메모리 · 상태 영속화 · Karpathy LLM Wiki — 왜 조각난 RAG는 썩고 컴파일 위키는 복리로 강해지는가 교과서 지도: 이전 장 Ch.04 현대 하네스 4계층 → 현재 장 Ch.05 → 다음 장 Ch.06 워크플로우 vs 병렬 자율 에이전트 1."/><meta name="generator" content="Quartz"/><link href="../index.css" rel="stylesheet" type="text/css" data-persist="true"/><style>.expand-button {
+  position: absolute;
+  display: flex;
+  float: right;
+  padding: 0.4rem;
+  margin: 0.3rem;
+  right: 0;
+  color: var(--gray);
+  border-color: var(--dark);
+  background-color: var(--light);
+  border: 1px solid;
+  border-radius: 5px;
+  opacity: 0;
+  transition: 0.2s;
+}
+.expand-button > svg {
+  fill: var(--light);
+  filter: contrast(0.3);
+}
+.expand-button:hover {
+  cursor: pointer;
+  border-color: var(--secondary);
+}
+.expand-button:focus {
+  outline: 0;
+}
+
+pre:hover > .expand-button {
+  opacity: 1;
+  transition: 0.2s;
+}
+
+#mermaid-container {
+  position: fixed;
+  contain: layout;
+  z-index: 999;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: none;
+  backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.5);
+}
+#mermaid-container.active {
+  display: inline-block;
+}
+#mermaid-container > #mermaid-space {
+  border: 1px solid var(--lightgray);
+  background-color: var(--light);
+  border-radius: 5px;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  height: 80vh;
+  width: 80vw;
+  overflow: hidden;
+}
+#mermaid-container > #mermaid-space > .mermaid-content {
+  position: relative;
+  transform-origin: 0 0;
+  transition: transform 0.1s ease;
+  overflow: visible;
+  min-height: 200px;
+  min-width: 200px;
+}
+#mermaid-container > #mermaid-space > .mermaid-content pre {
+  margin: 0;
+  border: none;
+}
+#mermaid-container > #mermaid-space > .mermaid-content svg {
+  max-width: none;
+  height: auto;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  background: var(--light);
+  border: 1px solid var(--lightgray);
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  z-index: 2;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--lightgray);
+  background: var(--light);
+  color: var(--dark);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  font-family: var(--bodyFont);
+  transition: all 0.2s ease;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:hover {
+  background: var(--lightgray);
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:active {
+  transform: translateY(1px);
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:nth-child(2) {
+  width: auto;
+  padding: 0 12px;
+  font-size: 14px;
+}
+/*# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VSb290IjoiQzpcXGRldlxcYmlvZm9yZ2Vfd2lraVxccXVhcnR6XFxxdWFydHpcXGNvbXBvbmVudHNcXHN0eWxlcyIsInNvdXJjZXMiOlsibWVybWFpZC5pbmxpbmUuc2NzcyJdLCJuYW1lcyI6W10sIm1hcHBpbmdzIjoiQUFBQTtFQUNFO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7RUFDQTs7QUFHRjtFQUNFO0VBQ0E7O0FBR0Y7RUFDRTs7O0FBS0Y7RUFDRTtFQUNBOzs7QUFJSjtFQUNFO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7O0FBRUE7RUFDRTs7QUFHRjtFQUNFO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7RUFDQTs7QUFHRjtFQUNFO0VBQ0E7O0FBSUo7RUFDRTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTs7QUFFQTtFQUNFOztBQUdGO0VBQ0U7O0FBSUY7RUFDRTtFQUNBO0VBQ0EiLCJzb3VyY2VzQ29udGVudCI6WyIuZXhwYW5kLWJ1dHRvbiB7XG4gIHBvc2l0aW9uOiBhYnNvbHV0ZTtcbiAgZGlzcGxheTogZmxleDtcbiAgZmxvYXQ6IHJpZ2h0O1xuICBwYWRkaW5nOiAwLjRyZW07XG4gIG1hcmdpbjogMC4zcmVtO1xuICByaWdodDogMDsgLy8gTk9URTogcmlnaHQgd2lsbCBiZSBzZXQgaW4gbWVybWFpZC5pbmxpbmUudHNcbiAgY29sb3I6IHZhcigtLWdyYXkpO1xuICBib3JkZXItY29sb3I6IHZhcigtLWRhcmspO1xuICBiYWNrZ3JvdW5kLWNvbG9yOiB2YXIoLS1saWdodCk7XG4gIGJvcmRlcjogMXB4IHNvbGlkO1xuICBib3JkZXItcmFkaXVzOiA1cHg7XG4gIG9wYWNpdHk6IDA7XG4gIHRyYW5zaXRpb246IDAuMnM7XG5cbiAgJiA+IHN2ZyB7XG4gICAgZmlsbDogdmFyKC0tbGlnaHQpO1xuICAgIGZpbHRlcjogY29udHJhc3QoMC4zKTtcbiAgfVxuXG4gICY6aG92ZXIge1xuICAgIGN1cnNvcjogcG9pbnRlcjtcbiAgICBib3JkZXItY29sb3I6IHZhcigtLXNlY29uZGFyeSk7XG4gIH1cblxuICAmOmZvY3VzIHtcbiAgICBvdXRsaW5lOiAwO1xuICB9XG59XG5cbnByZSB7XG4gICY6aG92ZXIgPiAuZXhwYW5kLWJ1dHRvbiB7XG4gICAgb3BhY2l0eTogMTtcbiAgICB0cmFuc2l0aW9uOiAwLjJzO1xuICB9XG59XG5cbiNtZXJtYWlkLWNvbnRhaW5lciB7XG4gIHBvc2l0aW9uOiBmaXhlZDtcbiAgY29udGFpbjogbGF5b3V0O1xuICB6LWluZGV4OiA5OTk7XG4gIGxlZnQ6IDA7XG4gIHRvcDogMDtcbiAgd2lkdGg6IDEwMHZ3O1xuICBoZWlnaHQ6IDEwMHZoO1xuICBvdmVyZmxvdzogaGlkZGVuO1xuICBkaXNwbGF5OiBub25lO1xuICBiYWNrZHJvcC1maWx0ZXI6IGJsdXIoNHB4KTtcbiAgYmFja2dyb3VuZDogcmdiYSgwLCAwLCAwLCAwLjUpO1xuXG4gICYuYWN0aXZlIHtcbiAgICBkaXNwbGF5OiBpbmxpbmUtYmxvY2s7XG4gIH1cblxuICAmID4gI21lcm1haWQtc3BhY2Uge1xuICAgIGJvcmRlcjogMXB4IHNvbGlkIHZhcigtLWxpZ2h0Z3JheSk7XG4gICAgYmFja2dyb3VuZC1jb2xvcjogdmFyKC0tbGlnaHQpO1xuICAgIGJvcmRlci1yYWRpdXM6IDVweDtcbiAgICBwb3NpdGlvbjogZml4ZWQ7XG4gICAgdG9wOiA1MCU7XG4gICAgbGVmdDogNTAlO1xuICAgIHRyYW5zZm9ybTogdHJhbnNsYXRlKC01MCUsIC01MCUpO1xuICAgIGhlaWdodDogODB2aDtcbiAgICB3aWR0aDogODB2dztcbiAgICBvdmVyZmxvdzogaGlkZGVuO1xuXG4gICAgJiA+IC5tZXJtYWlkLWNvbnRlbnQge1xuICAgICAgcG9zaXRpb246IHJlbGF0aXZlO1xuICAgICAgdHJhbnNmb3JtLW9yaWdpbjogMCAwO1xuICAgICAgdHJhbnNpdGlvbjogdHJhbnNmb3JtIDAuMXMgZWFzZTtcbiAgICAgIG92ZXJmbG93OiB2aXNpYmxlO1xuICAgICAgbWluLWhlaWdodDogMjAwcHg7XG4gICAgICBtaW4td2lkdGg6IDIwMHB4O1xuXG4gICAgICBwcmUge1xuICAgICAgICBtYXJnaW46IDA7XG4gICAgICAgIGJvcmRlcjogbm9uZTtcbiAgICAgIH1cblxuICAgICAgc3ZnIHtcbiAgICAgICAgbWF4LXdpZHRoOiBub25lO1xuICAgICAgICBoZWlnaHQ6IGF1dG87XG4gICAgICB9XG4gICAgfVxuXG4gICAgJiA+IC5tZXJtYWlkLWNvbnRyb2xzIHtcbiAgICAgIHBvc2l0aW9uOiBhYnNvbHV0ZTtcbiAgICAgIGJvdHRvbTogMjBweDtcbiAgICAgIHJpZ2h0OiAyMHB4O1xuICAgICAgZGlzcGxheTogZmxleDtcbiAgICAgIGdhcDogOHB4O1xuICAgICAgcGFkZGluZzogOHB4O1xuICAgICAgYmFja2dyb3VuZDogdmFyKC0tbGlnaHQpO1xuICAgICAgYm9yZGVyOiAxcHggc29saWQgdmFyKC0tbGlnaHRncmF5KTtcbiAgICAgIGJvcmRlci1yYWRpdXM6IDZweDtcbiAgICAgIGJveC1zaGFkb3c6IDAgMnB4IDRweCByZ2JhKDAsIDAsIDAsIDAuMSk7XG4gICAgICB6LWluZGV4OiAyO1xuXG4gICAgICAubWVybWFpZC1jb250cm9sLWJ1dHRvbiB7XG4gICAgICAgIGRpc3BsYXk6IGZsZXg7XG4gICAgICAgIGFsaWduLWl0ZW1zOiBjZW50ZXI7XG4gICAgICAgIGp1c3RpZnktY29udGVudDogY2VudGVyO1xuICAgICAgICB3aWR0aDogMzJweDtcbiAgICAgICAgaGVpZ2h0OiAzMnB4O1xuICAgICAgICBwYWRkaW5nOiAwO1xuICAgICAgICBib3JkZXI6IDFweCBzb2xpZCB2YXIoLS1saWdodGdyYXkpO1xuICAgICAgICBiYWNrZ3JvdW5kOiB2YXIoLS1saWdodCk7XG4gICAgICAgIGNvbG9yOiB2YXIoLS1kYXJrKTtcbiAgICAgICAgYm9yZGVyLXJhZGl1czogNHB4O1xuICAgICAgICBjdXJzb3I6IHBvaW50ZXI7XG4gICAgICAgIGZvbnQtc2l6ZTogMTZweDtcbiAgICAgICAgZm9udC1mYW1pbHk6IHZhcigtLWJvZHlGb250KTtcbiAgICAgICAgdHJhbnNpdGlvbjogYWxsIDAuMnMgZWFzZTtcblxuICAgICAgICAmOmhvdmVyIHtcbiAgICAgICAgICBiYWNrZ3JvdW5kOiB2YXIoLS1saWdodGdyYXkpO1xuICAgICAgICB9XG5cbiAgICAgICAgJjphY3RpdmUge1xuICAgICAgICAgIHRyYW5zZm9ybTogdHJhbnNsYXRlWSgxcHgpO1xuICAgICAgICB9XG5cbiAgICAgICAgLy8gU3R5bGUgdGhlIHJlc2V0IGJ1dHRvbiBkaWZmZXJlbnRseVxuICAgICAgICAmOm50aC1jaGlsZCgyKSB7XG4gICAgICAgICAgd2lkdGg6IGF1dG87XG4gICAgICAgICAgcGFkZGluZzogMCAxMnB4O1xuICAgICAgICAgIGZvbnQtc2l6ZTogMTRweDtcbiAgICAgICAgfVxuICAgICAgfVxuICAgIH1cbiAgfVxufVxuIl19 */</style><link href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../prescript.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../static/contentIndex.json").then(data => data.json())</script></head><body data-slug="reviews/ch5_memory_persistence_and_llm_wiki"><div id="quartz-root" class="page"><div class="inst-topbar-slot"><header><div class="inst-masthead" role="banner"><div class="inst-masthead-inner"><div class="inst-masthead-left"><button type="button" class="inst-mobile-index-btn" aria-label="Open research index" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><line x1="3" y1="5" x2="17" y2="5"></line><line x1="3" y1="10" x2="17" y2="10"></line><line x1="3" y1="15" x2="17" y2="15"></line></svg><span class="inst-mobile-index-label">Index</span></button><a href=".." class="inst-brand internal" aria-label="BioForge Intelligence Home"><img class="inst-mark inst-mark-light" src="../static/bioforge_mark.svg" alt width="26" height="26"/><img class="inst-mark inst-mark-dark" src="../static/bioforge_mark_dark.svg" alt width="26" height="26"/><span class="inst-brand-text"><span class="inst-wordmark">BioForge Intelligence</span><span class="inst-division-tag">RESEARCH ARCHIVE</span></span></a></div><div class="inst-masthead-actions"><div class="inst-masthead-search"><div class="search"><button class="search-button"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>검색</p></button><div class="search-container"><div class="search-space"><input autocomplete="off" class="search-bar" name="search" type="text" aria-label="검색어를 입력하세요" placeholder="검색어를 입력하세요"/><div class="search-layout" data-preview="true"></div></div></div></div></div><button type="button" class="inst-nav-btn global-graph-icon" aria-label="Open interactive knowledge graph" title="Knowledge Graph (Ctrl+G)"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="5" cy="6" r="2.2"></circle><circle cx="15" cy="5.5" r="2.2"></circle><circle cx="10" cy="14.5" r="2.4"></circle><line x1="6.9" y1="7.3" x2="8.8" y2="12.5"></line><line x1="13.5" y1="7.3" x2="11.3" y2="12.5"></line><line x1="7.2" y1="5.9" x2="12.8" y2="5.6"></line></svg><span class="inst-nav-btn-label">Graph</span></button><div class="inst-masthead-theme"><button class="darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="다크 모드"><title>다크 모드</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="라이트 모드"><title>라이트 모드</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><span class="inst-masthead-divider" aria-hidden="true"></span><a href="https://emped-team.github.io/emped/studio/review/" class="inst-studio-link" target="_blank" rel="noopener noreferrer"><span>BioForge Studio</span><span class="inst-ext-arrow" aria-hidden="true">↗</span></a></div></div></div><div class="inst-drawer-backdrop" aria-hidden="true"></div></header></div><div id="quartz-body"><div class="left sidebar"><div class="explorer" data-behavior="collapse" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sortFn&quot;:&quot;(a,b)=>{let folderOrder={skills:1,reviews:2,algorithms:3,bio_ai:4,papers:5},itemOrder={bioforge_signature_skills_showcase:1,rfc_004_skill_1_godot_combat_xray:2,rfc_005_skill_2_godot_vram_diet:3,rfc_007_skill_3_godot_move_showcase_ci:4,gamedev_skill_ecosystem_gap_analysis:5,ch0_ai_agent_empirical_review:20,ch1_context_window_physics:21,ch2_prompt_to_context_engineering:22,ch3_agent_loops_and_tool_interfaces:23,ch4_modern_harness_4_layers:24,ch5_memory_persistence_and_llm_wiki:25,ch6_workflows_vs_autonomous_agents:26,ch7_multi_agent_topology_and_modularity:27,ch8_critics_debate_and_physical_verifiers:28,ch9_eval_observability_and_token_economics:29,ch10_2026_frontier_living_chapter:30,harness_4_layers:31,multi_agent_scaling_and_failure:32,algo00_practical_cs_roadmap:40,algo01_big_o_and_data_structures:41,algo02_sorting_and_binary_search:42,algo03_trees_graphs_and_astar:43,critic_and_physical_verifiers:50,\&quot;2025_swanson_virtual_lab\&quot;:51,\&quot;2026_gottweis_ai_coscientist\&quot;:52,\&quot;2026_huang_biomni\&quot;:53,rfc_002_herocraft_rule_hygiene_and_godot_aci:60,rfc_003_herocraft_verified_godot_skills:61,herocraft_asset_sourcing_catalog:62,rfc_006_herocraft_free_vfx_motion_sfx_pilot:63,rfc_001_studio_4plus1_architecture:64,\&quot;2024_liu_lost_in_the_middle\&quot;:71,\&quot;2025_modarressi_nolima\&quot;:72,\&quot;2022_wei_chain_of_thought\&quot;:73,\&quot;2024_zheng_personas_system_prompts\&quot;:74,\&quot;2024_tam_speak_freely_format_restrictions\&quot;:75,\&quot;2023_yao_react\&quot;:76,\&quot;2024_yang_swe_agent_aci\&quot;:77,\&quot;2024_wang_codeact\&quot;:78,\&quot;2026_kassis_scientific_agent_skills\&quot;:79,\&quot;2025_gan_rag_mcp_prompt_bloat\&quot;:80,\&quot;2025_xu_amem_agentic_memory\&quot;:81,\&quot;2025_chhikara_mem0_scalable_memory\&quot;:82,\&quot;2024_xia_agentless\&quot;:83,\&quot;2025_xia_live_swe_agent\&quot;:84,\&quot;2025_cemri_mast_multi_agent_failure\&quot;:85,\&quot;2025_kim_scaling_agent_systems\&quot;:86,\&quot;2025_cui_free_mad\&quot;:87,\&quot;2025_zhang_swebench_live\&quot;:88,\&quot;2025_snell_test_time_compute\&quot;:89,\&quot;2025_guo_deepseek_r1\&quot;:90};if(a.isFolder&amp;&amp;b.isFolder){let oa=folderOrder[a.slugSegment]??99,ob=folderOrder[b.slugSegment]??99;return oa!==ob?oa-ob:a.displayName.localeCompare(b.displayName,\&quot;ko\&quot;,{numeric:!0,sensitivity:\&quot;base\&quot;})}if(!a.isFolder&amp;&amp;!b.isFolder){let ia=itemOrder[a.slugSegment]??999,ib=itemOrder[b.slugSegment]??999;return ia!==ib?ia-ib:a.displayName.localeCompare(b.displayName,\&quot;ko\&quot;,{numeric:!0,sensitivity:\&quot;base\&quot;})}return a.isFolder?-1:1}&quot;,&quot;filterFn&quot;:&quot;node=>node.slugSegment!==\&quot;tags\&quot;&amp;&amp;node.slugSegment!==\&quot;assets\&quot;&quot;,&quot;mapFn&quot;:&quot;node=>{if(node.isFolder){let folderNames={skills:\&quot;01 \\xB7 Signature Skills\&quot;,reviews:\&quot;02 \\xB7 Agent Architecture\&quot;,algorithms:\&quot;03 \\xB7 Practical CS &amp; Algorithms\&quot;,bio_ai:\&quot;04 \\xB7 Bio \\xD7 AI\&quot;,papers:\&quot;05 \\xB7 Papers &amp; Studio R&amp;D\&quot;};folderNames[node.slugSegment]&amp;&amp;(node.displayName=folderNames[node.slugSegment])}}&quot;}"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-42"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>INDEX</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-42" class="explorer-content" aria-expanded="false" role="group"><ul class="explorer-ul overflow" id="list-0"><li class="overflow-end"></li></ul></div><template id="template-file"><li><a href="#"></a></li></template><template id="template-folder"><li><div class="folder-container"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="folder-icon"><polyline points="6 9 12 15 18 9"></polyline></svg><div><button class="folder-button"><span class="folder-title"></span></button></div></div><div class="folder-outer"><ul class="content"></ul></div></li></template></div></div><div class="center"><div class="page-header"><div class="popover-hint"><div class="monograph-header"><div class="monograph-topbar"><a href="../reviews" class="monograph-track-crumb internal">02 · Agent Architecture</a><div class="monograph-actions"><button type="button" class="inst-ghost-btn global-graph-icon">Knowledge Graph</button><a href=".." class="inst-ghost-btn internal">← All Publications</a></div></div><h1 class="article-title monograph-title">Ch.05 · 영속 메모리 &amp; LLM Wiki</h1><div class="monograph-meta-ledger"><div class="monograph-meta-item"><span class="monograph-meta-label">INSTITUTE</span><span class="monograph-meta-value">BioForge Intelligence</span></div><div class="monograph-meta-item"><span class="monograph-meta-label">UPDATED</span><span class="monograph-meta-value is-mono">2026.12.06</span></div><div class="monograph-meta-item"><span class="monograph-meta-label">READING</span><span class="monograph-meta-value is-mono">11 min</span></div><div class="monograph-meta-item"><span class="monograph-meta-label">STATUS</span><span class="inst-status is-verified">verified</span></div></div><details class="monograph-toc"><summary>Contents (7)</summary><ol class="monograph-toc-grid"><li class="d-1"><a href="#1-핵심-요약--용어어원-사전">1. 핵심 요약 &amp; 용어·어원 사전</a></li><li class="d-2"><a href="#핵심-약어--어원-사전-abbreviation--왜-이렇게-부를까">핵심 약어 · 어원 사전 (Abbreviation &amp; “왜 이렇게 부를까?“)</a></li><li class="d-1"><a href="#2-아키텍처-도해--실전-판단-기준">2. 아키텍처 도해 &amp; 실전 판단 기준</a></li><li class="d-2"><a href="#herocraft--bioforge-11-적용표">HeroCraft · BioForge 1:1 적용표</a></li><li class="d-1"><a href="#3-1차-문헌-실측-근거--심화-분석">3. 1차 문헌 실측 근거 &amp; 심화 분석</a></li><li class="d-2"><a href="#보조-원문-figure--mem0-추출--addupdatedelete-영속-메모리-chhikara-et-al-2025">보조 원문 Figure — Mem0 추출 &amp; ADD/UPDATE/DELETE 영속 메모리 (Chhikara et al. 2025)</a></li><li class="d-2"><a href="#2025-근거-문헌-정량-요약표">2025 근거 문헌 정량 요약표</a></li></ol></details></div></div></div><article class="popover-hint"><h1 id="ch05-메모리--상태-영속화--karpathy-llm-wiki--왜-조각난-rag는-썩고-컴파일-위키는-복리로-강해지는가">Ch.05 메모리 · 상태 영속화 · Karpathy LLM Wiki — 왜 조각난 RAG는 썩고 컴파일 위키는 복리로 강해지는가<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#ch05-메모리--상태-영속화--karpathy-llm-wiki--왜-조각난-rag는-썩고-컴파일-위키는-복리로-강해지는가" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1>
+<blockquote>
+<p><strong>교과서 지도:</strong> 이전 장 <a href="../reviews/ch4_modern_harness_4_layers" class="internal alias" data-slug="reviews/ch4_modern_harness_4_layers">Ch.04 현대 하네스 4계층</a> → <strong>현재 장 Ch.05</strong> → 다음 장 <a href="../reviews/ch6_workflows_vs_autonomous_agents" class="internal alias" data-slug="reviews/ch6_workflows_vs_autonomous_agents">Ch.06 워크플로우 vs 병렬 자율 에이전트</a></p>
+</blockquote>
+<h2 id="1-핵심-요약--용어어원-사전">1. 핵심 요약 &amp; 용어·어원 사전<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#1-핵심-요약--용어어원-사전" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<blockquote class="callout abstract" data-callout="abstract">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>💬 30초 한 줄 요약 </p></div>
+                  
+                </div>
+<div class="callout-content">
+<p>AI 채팅창은 전원을 끄면 사라지는 <strong>임시 기억</strong>이에요. 게다가 문서를 무작정 500자씩 찢어 박스에 던져 두면 옛날 정보와 새 정보가 뒤섞여 엉뚱한 조각을 집어 와요. 탐정처럼 <strong>원본은 그대로 보존하고, 핵심 카드끼리 실로 연결해 최신 상태로 계속 고쳐 나가는 위키 보드</strong>를 쓰면 여러 단서를 잇는 실력이 2.8배 강해지고 비용은 90% 줄어요!</p>
+</div>
+</blockquote>
+<blockquote class="callout note" data-callout="note">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>핵심 대비 (실패 패턴 vs 해결 원칙) </p></div>
+                  
+                </div>
+<div class="callout-content">
+<ul>
+<li><strong>❌ 실패 패턴 (찢어진 종이 조각 박스 · 평면 RAG):</strong> 문서를 기계적으로 잘라 던져 두면 맥락이 끊기고 옛날 메모와 새 메모가 충돌해요.</li>
+<li><strong>✅ 해결 원칙 (실로 연결된 탐정 보드 · LLM Wiki / A-MEM):</strong> 핵심 카드를 정리해 실(링크)로 엮고, 새 사실이 오면 보드 전체를 최신으로 진화시켜요!</li>
+</ul>
+</div>
+</blockquote>
+<h3 id="핵심-약어--어원-사전-abbreviation--왜-이렇게-부를까">핵심 약어 · 어원 사전 (<code>Abbreviation</code> &amp; “왜 이렇게 부를까?“)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#핵심-약어--어원-사전-abbreviation--왜-이렇게-부를까" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th style="text-align:left;">용어 (약어)</th><th style="text-align:left;">영어 원문 (Full Name)</th><th style="text-align:left;">💡 왜 이렇게 부를까? (어원 · 직역)</th><th style="text-align:left;">실전 핵심 뜻 &amp; 주의점</th></tr></thead><tbody><tr><td style="text-align:left;">💻 <strong>RAM vs Disk (대화창 vs 파일 금고)</strong></td><td style="text-align:left;">Random Access Memory(임시 기억) vs Persistent Disk(영구 저장소)</td><td style="text-align:left;">컴퓨터 <strong>RAM</strong>이 전원을 끄면 작업 내용이 싹 날아가듯, AI 채팅창도 대화창(세션)을 닫으면 기억이 증발해요. 그래서 영구 파일(<strong>Disk</strong>: <code>wiki/</code>, <code>HANDOFF.md</code>)로 빼둬야 해요!</td><td style="text-align:left;">기억은 채팅창이 아니라 파일에 구조화해 쌓아야 복리가 붙어요. <strong>🚨 주의: 100만 글자 창(1M)이 있어도 대화창(RAM)은 닫으면 증발하고 길어지면 부패하므로 파일 기억을 대체 못 해요!</strong></td></tr><tr><td style="text-align:left;">✂️ <strong>RAG (검색 증강 생성)</strong></td><td style="text-align:left;">Retrieval-Augmented Generation</td><td style="text-align:left;">AI가 머릿속 기억만으로 답을 지어내지(<strong>Generation</strong>) 말고, 외부 서랍에서 자료를 <strong>꺼내 와(Retrieval = 회수)</strong> 지식을 <strong>보강한 뒤(Augmented = 증강)</strong> 답한다는 3단계를 그대로 이은 약자예요!</td><td style="text-align:left;">단, 문서를 기계적으로 500자씩 찢는 ‘평면 RAG’는 시간 모순과 여러 단서 이어 맞추기(다중 홉)에 약해요. <strong>🚨 주의: 문서를 찢어만 두는 평면 RAG와, AI가 요약·링크로 진화시키는 LLM Wiki는 전혀 다른 구조예요!</strong></td></tr><tr><td style="text-align:left;">🗂️ <strong>A-MEM &amp; LLM Wiki (컴파일·진화 보드)</strong></td><td style="text-align:left;">Agentic Memory · Compiled Wiki (컴파일 = 읽기 좋게 정리·묶기)</td><td style="text-align:left;">사람이 정해 둔 칸에 가만히 쌓이는 죽은 창고가 아니라, 흩어진 원본을 AI가 읽기 좋게 정리·요약(<strong>컴파일</strong>)하고, 새 사실이 오면 <strong>에이전트 스스로(Agentic) 옛날 카드의 링크와 태그를 함께 진화시키기</strong> 때문이에요!</td><td style="text-align:left;">평면 저장 대비 여러 단서를 이어 맞추는(다중 홉) 정확도가 2.8배 뛰어요.</td></tr><tr><td style="text-align:left;">🤝 <strong>HANDOFF.md &amp; Mem0 (인수인계 · 0번 기억층)</strong></td><td style="text-align:left;">Hand Off(바턴 넘기기) · Memory Layer Zero</td><td style="text-align:left;"><strong>HANDOFF.md</strong>는 다음 주자에게 바턴을 건네듯(<strong>Hand off</strong>) 현재 진행 상태만 40줄로 적는 간단한 메모 파일이고, <strong>Mem0</strong>는 새 사실이 올 때마다 <strong>추가(ADD)·수정(UPDATE)·삭제</strong>(DELETE)로 기억 충돌을 자동 정리하는 ‘0번 기본 기억층’ 엔진이에요!</td><td style="text-align:left;">전체 대화 투입 대비 토큰 -90%·기다리는 시간 -91%를 줄이면서, OpenAI 기본 메모리 대비 정확도를 +26% 올려요.</td></tr><tr><td style="text-align:left;">🏷️ <strong>유효기간 꼬리표 (현행 · 주의 · 대체됨)</strong></td><td style="text-align:left;">Temporal Validity: current · aging · superseded</td><td style="text-align:left;">새 논문이 나와 옛 결론이 뒤집혀도 <strong>원본 기록을 몰래 지우면 근거가 사라지기</strong> 때문이에요! 대신 <code>현행(current) → 주의(aging) → 대체됨(superseded)</code> 꼬리표를 붙여 AI가 옛 정보에 속지 않게 막아요.</td><td style="text-align:left;">BioForge 위키의 모든 논문 카드에 의무적으로 붙이는 시간 안전장치예요.</td></tr></tbody></table></div>
+<pre><button class="expand-button" aria-label="Expand mermaid diagram" data-view-component="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M3.72 3.72a.75.75 0 011.06 1.06L2.56 7h10.88l-2.22-2.22a.75.75 0 011.06-1.06l3.5 3.5a.75.75 0 010 1.06l-3.5 3.5a.75.75 0 11-1.06-1.06l2.22-2.22H2.56l2.22 2.22a.75.75 0 11-1.06 1.06l-3.5-3.5a.75.75 0 010-1.06l3.5-3.5z"></path></svg></button><code class="mermaid" data-clipboard="&quot;flowchart LR\r\n    RAW[\&quot;① raw/ 불변 원본 금고&lt;br/>(수정·삭제 금지 · 100% 추적)\&quot;] --> WIKI[\&quot;② wiki/ 연결·진화 볼트&lt;br/>(컴파일 + Wikilink + Supersedes)\&quot;]\r\n    WIKI --> HAND[\&quot;③ index.md + HANDOFF.md&lt;br/>(세션 교체 · 0원 린트 검증)\&quot;]&quot;">flowchart LR
+    RAW[&quot;① raw/ 불변 원본 금고&lt;br/>(수정·삭제 금지 · 100% 추적)&quot;] --> WIKI[&quot;② wiki/ 연결·진화 볼트&lt;br/>(컴파일 + Wikilink + Supersedes)&quot;]
+    WIKI --> HAND[&quot;③ index.md + HANDOFF.md&lt;br/>(세션 교체 · 0원 린트 검증)&quot;]
+</code><div id="mermaid-container" role="dialog"><div id="mermaid-space"><div class="mermaid-content"></div></div></div></pre>
+<p><em>도식 5-1. 기억은 닫으면 사라지는 채팅창(RAM)이 아니라 영구 파일 폴더(Disk: raw/ → wiki/ → HANDOFF.md)에 저장합니다.</em></p>
+<h2 id="2-아키텍처-도해--실전-판단-기준">2. 아키텍처 도해 &amp; 실전 판단 기준<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#2-아키텍처-도해--실전-판단-기준" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<pre><button class="expand-button" aria-label="Expand mermaid diagram" data-view-component="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M3.72 3.72a.75.75 0 011.06 1.06L2.56 7h10.88l-2.22-2.22a.75.75 0 011.06-1.06l3.5 3.5a.75.75 0 010 1.06l-3.5 3.5a.75.75 0 11-1.06-1.06l2.22-2.22H2.56l2.22 2.22a.75.75 0 11-1.06 1.06l-3.5-3.5a.75.75 0 010-1.06l3.5-3.5z"></path></svg></button><code class="mermaid" data-clipboard="&quot;flowchart LR\r\n    subgraph AMEM[\&quot;A-MEM (NeurIPS 2025 · LoCoMo F1)\&quot;]\r\n      A1[\&quot;Multi-Hop: 링크 제거 9.65% → 완전체 27.02% (2.8×)\&quot;]\r\n      A2[\&quot;Temporal: 링크 제거 24.55% → 완전체 45.85% (+21.3%p)\&quot;]\r\n    end\r\n    subgraph MEM0[\&quot;Mem0 (2025 · 영속 상태 압축)\&quot;]\r\n      M1[\&quot;풀컨텍스트 대비 토큰 -90%+ · p95 지연 -91% · 정확도 +26%\&quot;]\r\n    end&quot;">flowchart LR
+    subgraph AMEM[&quot;A-MEM (NeurIPS 2025 · LoCoMo F1)&quot;]
+      A1[&quot;Multi-Hop: 링크 제거 9.65% → 완전체 27.02% (2.8×)&quot;]
+      A2[&quot;Temporal: 링크 제거 24.55% → 완전체 45.85% (+21.3%p)&quot;]
+    end
+    subgraph MEM0[&quot;Mem0 (2025 · 영속 상태 압축)&quot;]
+      M1[&quot;풀컨텍스트 대비 토큰 -90%+ · p95 지연 -91% · 정확도 +26%&quot;]
+    end
+</code><div id="mermaid-container" role="dialog"><div id="mermaid-space"><div class="mermaid-content"></div></div></div></pre>
+<p><em>도식 5-2. 2025년 NeurIPS·LoCoMo 실측이 입증한 ‘링크 진화형 메모리’와 ‘상태 압축 영속화’의 정량 격차 (p95=하위 5% 지연 경계 · F1=정밀·재현 균형 점수)</em></p>
+<blockquote class="callout failure" data-callout="failure">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>❌ 하지 마라 (Anti-Pattern) </p></div>
+                  
+                </div>
+<div class="callout-content">
+<ul>
+<li>장기 프로젝트의 모든 결정·오류 이력을 단일 채팅창 RAM에만 의존</li>
+<li>문서 수백 개를 무작정 500자 청크 벡터 DB에 넣고 모순 문서를 방치</li>
+<li>새 논문이 나왔을 때 기존 위키 요약의 구형 결론을 몰래 덮어쓰기</li>
+</ul>
+</div>
+</blockquote>
+<blockquote class="callout success" data-callout="success">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>✅ 이렇게 해라 (2026 Best Practice) </p></div>
+                  
+                </div>
+<div class="callout-content">
+<ul>
+<li><code>HANDOFF.md</code>(작업 상태) + <code>LLM Wiki</code>(축적 지식) + <code>Git</code>(이력) 3종 외부 영속화</li>
+<li>새 정보 유입 시 <code>A-MEM/Mem0</code>처럼 기존 관련 노트의 링크·상태를 함께 진화</li>
+<li><code>index.md → frontmatter → 섹션</code> 순의 단계적 조회로 불필요한 전문 읽기 차단</li>
+</ul>
+</div>
+</blockquote>
+<blockquote class="callout tip" data-callout="tip">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>🔄 2026 최신 모델 기준 판정 — &quot;장문맥 시대에 메모리/RAG는 죽었는가?&quot; </p></div>
+                  
+                </div>
+<div class="callout-content">
+<ul>
+<li><strong>🔴 단순 청크 RAG 약화</strong> <strong>단순 500자 키워드 RAG:</strong> 소규모 문서(<code>≤10K</code>)에서는 2026 장문맥 모델이 직접 읽는 편이 청크 절단 오류보다 낫다.</li>
+<li><strong>🟢 컴파일 지식 메모리(LLM Wiki · A-MEM · Mem0) 압승</strong> <strong>장기·다중 세션 프로젝트:</strong> Chroma <em>Context Rot</em>(2025.07), <code>A-MEM</code>(NeurIPS 2025), <code>Mem0</code>(2025.04)가 입증했듯 수십 세션·수백 문서 규모에서는 <strong>사전 컴파일된 교차링크·시간축 메모리</strong>가 비용(<code>-90%</code>)과 다중 홉 정확도(<code>2.8×</code>)를 모두 지배한다.</li>
+</ul>
+</div>
+</blockquote>
+<h3 id="herocraft--bioforge-11-적용표">HeroCraft · BioForge 1:1 적용표<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#herocraft--bioforge-11-적용표" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th style="text-align:left;">스튜디오 시스템</th><th style="text-align:left;">메모리 논문 원리</th><th style="text-align:left;">실제 파일·운영 방식</th></tr></thead><tbody><tr><td style="text-align:left;"><strong>BioForge Intelligence</strong></td><td style="text-align:left;"><em>Karpathy LLM Wiki</em> + <code>A-MEM</code></td><td style="text-align:left;"><code>raw/</code> 불변 → <code>wiki/</code> 양방향 컴파일 → <code>index.md</code> → <code>log.md</code> → <code>lint_wiki.py</code></td></tr><tr><td style="text-align:left;"><strong>HeroCraft 세션 로테이션</strong></td><td style="text-align:left;"><code>Mem0</code> (<code>ADD/UPDATE/DELETE</code>)</td><td style="text-align:left;"><code>C:\dev\emped_ceo_relay\HANDOFF.md</code> 압축 유지 + <a href="../rfc_001_studio_4plus1_architecture" class="internal alias" data-slug="rfc_001_studio_4plus1_architecture">RFC-001</a></td></tr><tr><td style="text-align:left;"><strong>세대 교체 지식 관리</strong></td><td style="text-align:left;"><em>Temporal Validity</em></td><td style="text-align:left;">모든 논문 카드에 <code>tested_models</code> + <code>validity</code>(<code>current</code>/<code>aging</code>/<code>superseded</code>) 명시</td></tr></tbody></table></div>
+<h4 id="-herocraft--bioforge-실전-복붙-프롬프트-mem0식-상태-갱신--llm-wiki-컴파일">📋 HeroCraft · BioForge 실전 복붙 프롬프트 (Mem0식 상태 갱신 &amp; LLM Wiki 컴파일)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#-herocraft--bioforge-실전-복붙-프롬프트-mem0식-상태-갱신--llm-wiki-컴파일" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h4>
+<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line><span>[반영할 새 논문·실험 로그·작업 변경 사항 붙여넣기]</span></span>
+<span data-line><span>위 새 원본 자료를 반영할 때 기존 문서를 몰래 덮어쓰지 말고 아래 순서로 처리해 줘:</span></span>
+<span data-line><span>1) 원본은 raw/에 날짜 접두사로 불변 저장 (수정·삭제 금지)</span></span>
+<span data-line><span>2) wiki/에 핵심 카드 작성 + 기존 관련 카드의 링크와 유효성(current/aging/superseded) 함께 진화</span></span>
+<span data-line><span>3) HANDOFF.md는 ADD(신규)·UPDATE(변경)·DELETE(완료 삭제)만 반영해 40줄 이내 유지 후 lint 실행!</span></span></code></pre></figure>
+<h2 id="3-1차-문헌-실측-근거--심화-분석">3. 1차 문헌 실측 근거 &amp; 심화 분석<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#3-1차-문헌-실측-근거--심화-분석" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p><img src=".././assets/annotated/ch5_amem_ko.png" alt="A-MEM NeurIPS 2025 제텔카스텐 노트 생성·링크·진화 한글 주석 원문 도표"/></p>
+<blockquote>
+<p><strong>원문 실측 해부:</strong> Xu et al. (NeurIPS 2025, <a href="../papers/2025_xu_amem_agentic_memory" class="internal alias" data-slug="papers/2025_xu_amem_agentic_memory">Xu et al. 2025</a>), Figure 2. ① 대화를 속성(시간·키워드·태그·문맥)이 붙은 원자적 노트로 컴파일 → ② 유사 과거 노트를 찾아 양방향 연결 및 기존 기억 진화(Memory Evolution) → ③ 검색 시 연결된 이웃 박스 전체를 함께 회수해 링크·진화 제거 대비 Multi-Hop F1을 <code>2.8×</code> 향상.</p>
+</blockquote>
+<h3 id="보조-원문-figure--mem0-추출--addupdatedelete-영속-메모리-chhikara-et-al-2025">보조 원문 Figure — Mem0 추출 &amp; <code>ADD/UPDATE/DELETE</code> 영속 메모리 (<a href="../papers/2025_chhikara_mem0_scalable_memory" class="internal alias" data-slug="papers/2025_chhikara_mem0_scalable_memory">Chhikara et al. 2025</a>)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#보조-원문-figure--mem0-추출--addupdatedelete-영속-메모리-chhikara-et-al-2025" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p><img src=".././assets/figures/2025_chhikara_mem0_scalable_memory_fig2.png" alt="Mem0 Figure 2"/></p>
+<h3 id="2025-근거-문헌-정량-요약표">2025 근거 문헌 정량 요약표<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#2025-근거-문헌-정량-요약표" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<blockquote>
+<p><strong>표 읽는 법 (3대 실측 지표):</strong> <strong><code>LoCoMo</code></strong> = <em>Long-Term Conversational Memory</em> (초장기 대화 기억 벤치마크) · <strong><code>p95</code></strong> = 100회 응답 중 95번째로 느린 경계값(최악 구간 버벅임 포착) · <strong><code>F1</code></strong> = 정밀도와 재현율의 1:1 조화평균 점수(<code>β=1</code>).</p>
+</blockquote>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th style="text-align:left;">2025 1차 문헌</th><th style="text-align:left;">실험 모델 (<code>tested_models</code>)</th><th style="text-align:left;">핵심 실측 수치</th><th style="text-align:center;">유효성 (<code>validity</code>)</th></tr></thead><tbody><tr><td style="text-align:left;"><strong><a href="../papers/2025_xu_amem_agentic_memory" class="internal alias" data-slug="papers/2025_xu_amem_agentic_memory">Xu 2025 (A-MEM)</a></strong> (NeurIPS 2025)</td><td style="text-align:left;"><code>GPT-4o</code>, <code>GPT-4o-mini</code>, <code>Llama-3.2</code>, <code>Qwen2.5</code> (6종)</td><td style="text-align:left;">링크·진화 제거(<code>w/o LG &amp; ME</code>) 대비 Multi-Hop F1 <code>9.65% → 27.02%</code>(<code>2.8×</code>), Temporal <code>24.55% → 45.85%</code> (1,826회 인용)</td><td style="text-align:center;"><strong><code>current</code></strong></td></tr><tr><td style="text-align:left;"><strong><a href="../papers/2025_chhikara_mem0_scalable_memory" class="internal alias" data-slug="papers/2025_chhikara_mem0_scalable_memory">Chhikara 2025 (Mem0)</a></strong> (<code>2025.04</code>)</td><td style="text-align:left;"><code>GPT-4o-mini</code> × <code>LoCoMo</code> (6대 비교군)</td><td style="text-align:left;"><code>Full-Context</code> 대비 토큰 <code>-90%+</code> · <code>p95</code> 지연 <code>-91%</code> / <strong><code>OpenAI Memory</code> 대비 정확도 <code>+26%</code></strong> (1,450회 인용)</td><td style="text-align:center;"><strong><code>current</code></strong></td></tr><tr><td style="text-align:left;"><strong>Chroma <em>Context Rot</em></strong> (<code>2025.07</code>)</td><td style="text-align:left;">18개 프론티어 모델</td><td style="text-align:left;">입력 증가 및 모순·유사 방해자 혼입 시 전 모델 비선형 추락</td><td style="text-align:center;"><strong><code>current</code></strong></td></tr></tbody></table></div>
+<blockquote class="callout warning" data-callout="warning">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>다음 장으로 넘기는 한계 </p></div>
+                  
+                </div>
+<div class="callout-content">
+<p>이제 단일 에이전트가 4계층 하네스(<a href="../reviews/ch4_modern_harness_4_layers" class="internal alias" data-slug="reviews/ch4_modern_harness_4_layers">Ch.04</a>)와 영속 위키 메모리(<code>Ch.05</code>)까지 갖췄다. <strong>그렇다면 실전에서 언제 단일 에이전트로 끝내야 하고, 언제 여러 에이전트를 병렬로 띄워야 하는가? 왜 Anthropic은 <code>+90.2%</code>를 외치고 Google/MIT는 <code>-70%</code>와 <code>17.2×</code> 오류 증폭을 경고하는가?</strong> → <a href="../reviews/ch6_workflows_vs_autonomous_agents" class="internal alias" data-slug="reviews/ch6_workflows_vs_autonomous_agents">Ch.06 워크플로우 vs 병렬 자율 에이전트</a>에서 정면 판결한다!</p>
+</div>
+</blockquote>
+<ul>
+<li><strong>연결 허브 &amp; 논문:</strong> <a href="../papers/2024_liu_lost_in_the_middle" class="internal" data-slug="papers/2024_liu_lost_in_the_middle">2024_liu_lost_in_the_middle</a> · <a href="../papers/2025_modarressi_nolima" class="internal" data-slug="papers/2025_modarressi_nolima">2025_modarressi_nolima</a> · <a href="../rfc_001_studio_4plus1_architecture" class="internal" data-slug="rfc_001_studio_4plus1_architecture">rfc_001_studio_4plus1_architecture</a></li>
+</ul></article><hr/><div class="page-footer"><div class="graph"><div class="graph-header-row"><div class="graph-header-text"><h3>Knowledge Graph</h3><span class="graph-hint">6 Core Hubs labeled · Hover or zoom to reveal neighbors · Click to navigate</span></div><button type="button" class="global-graph-icon graph-expand-btn" aria-label="Open full-screen knowledge graph">Expand Full View ↗</button></div><div class="graph-legend" aria-label="Knowledge graph taxonomy legend"><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-hub);"></span>Index Hub</span><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-skills);"></span>01 · Skills</span><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-agents);"></span>02 · Agents</span><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-algos);"></span>03 · Algorithms</span><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-bio);"></span>04 · Bio × AI</span><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-papers);"></span>05 · Papers &amp; R&amp;D</span></div><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:0.85,&quot;repelForce&quot;:2.4,&quot;centerForce&quot;:0.1,&quot;linkDistance&quot;:105,&quot;fontSize&quot;:0.52,&quot;opacityScale&quot;:1.2,&quot;showTags&quot;:false,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:false}"></div></div><div class="global-graph-outer"><div class="global-graph-modal-bar"><div class="global-graph-modal-hint"><strong>BioForge Intelligence — Knowledge Graph</strong> · Hover/Zoom for neighbors · Click to open · <code>ESC</code> to close</div><div class="graph-legend is-modal"><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-hub);"></span>Index Hub</span><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-skills);"></span>01 · Skills</span><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-agents);"></span>02 · Agents</span><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-algos);"></span>03 · Algorithms</span><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-bio);"></span>04 · Bio × AI</span><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-papers);"></span>05 · Papers &amp; R&amp;D</span></div></div><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.85,&quot;repelForce&quot;:2.4,&quot;centerForce&quot;:0.1,&quot;linkDistance&quot;:105,&quot;fontSize&quot;:0.52,&quot;opacityScale&quot;:1.2,&quot;showTags&quot;:false,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:false}"></div></div></div><section class="monograph-connections" aria-label="Connected Monographs"><div class="monograph-conn-head"><div class="monograph-conn-title-group"><h3>Referenced &amp; Connected Monographs</h3><span class="monograph-conn-count">8</span></div><div class="monograph-actions"><button type="button" class="inst-ghost-btn global-graph-icon">Open Knowledge Graph</button><a href=".." class="inst-ghost-btn internal">← Index</a></div></div><ul class="monograph-conn-list"><li><span class="monograph-conn-code">02 · Agents</span><a href="../reviews/ch0_ai_agent_empirical_review" class="internal monograph-conn-link">Ch.00 · AI 에이전트 총론 리뷰</a><span class="inst-status is-verified">verified</span></li><li><span class="monograph-conn-code">02 · Agents</span><a href="../reviews/ch4_modern_harness_4_layers" class="internal monograph-conn-link">Ch.04 · 현대 하네스 4계층 해부</a><span class="inst-status is-verified">verified</span></li><li><span class="monograph-conn-code">02 · Agents</span><a href="../reviews/ch6_workflows_vs_autonomous_agents" class="internal monograph-conn-link">Ch.06 · 워크플로우 vs 자율 에이전트</a><span class="inst-status is-verified">verified</span></li><li><span class="monograph-conn-code">02 · Agents</span><a href="../reviews/harness_4_layers" class="internal monograph-conn-link">요약 · 하네스 4계층 핵심 허브</a><span class="inst-status is-verified">verified</span></li><li><span class="monograph-conn-code">05 · Papers &amp; R&amp;D</span><a href="../papers/2024_liu_lost_in_the_middle" class="internal monograph-conn-link">[문맥] Lost in the Middle · 중간 망각 (2024)</a><span class="inst-status is-verified">verified</span></li><li><span class="monograph-conn-code">05 · Papers &amp; R&amp;D</span><a href="../papers/2025_modarressi_nolima" class="internal monograph-conn-link">[문맥] NoLiMa · 32K 추론 붕괴 (2025)</a><span class="inst-status is-verified">verified</span></li><li><span class="monograph-conn-code">05 · Papers &amp; R&amp;D</span><a href="../papers/2025_xu_amem_agentic_memory" class="internal monograph-conn-link">[메모리] A-MEM · 동적 링크 메모리 (2025)</a><span class="inst-status is-verified">verified</span></li><li><span class="monograph-conn-code">05 · Papers &amp; R&amp;D</span><a href="../papers/2025_chhikara_mem0_scalable_memory" class="internal monograph-conn-link">[메모리] Mem0 · 토큰 -90% 메모리 (2025)</a><span class="inst-status is-verified">verified</span></li></ul></section></div></div><div class="right sidebar"></div><footer class><p><strong>BioForge Intelligence</strong> · BioForge 산하 독립 지식·AI 연구소 · Powered by Quartz v4.5.2 © 2026</p><ul><li><a href="../">Index</a></li><li><a href="../skills/bioforge_signature_skills_showcase">01 · Signature Skills</a></li><li><a href="../reviews/ch0_ai_agent_empirical_review">02 · Agent Architecture</a></li><li><a href="../algorithms/algo00_practical_cs_roadmap">03 · Practical CS &amp; Algorithms</a></li><li><a href="https://emped-team.github.io/emped/studio/review/">BioForge Studio ↗</a></li></ul></footer></div></div></body><script type="application/javascript" data-persist="true">function n(){let t=this.parentElement;t.classList.toggle("is-collapsed");let e=t.getElementsByClassName("callout-content")[0];if(!e)return;let l=t.classList.contains("is-collapsed");e.style.gridTemplateRows=l?"0fr":"1fr"}function c(){let t=document.getElementsByClassName("callout is-collapsible");for(let e of t){let l=e.getElementsByClassName("callout-title")[0],s=e.getElementsByClassName("callout-content")[0];if(!l||!s)continue;l.addEventListener("click",n),window.addCleanup(()=>l.removeEventListener("click",n));let o=e.classList.contains("is-collapsed");s.style.gridTemplateRows=o?"0fr":"1fr"}}document.addEventListener("nav",c);
+</script><script type="module" data-persist="true">function E(a,e){if(!a)return;function t(o){o.target===this&&(o.preventDefault(),o.stopPropagation(),e())}function n(o){o.key.startsWith("Esc")&&(o.preventDefault(),e())}a?.addEventListener("click",t),window.addCleanup(()=>a?.removeEventListener("click",t)),document.addEventListener("keydown",n),window.addCleanup(()=>document.removeEventListener("keydown",n))}function f(a){for(;a.firstChild;)a.removeChild(a.firstChild)}var m=class{constructor(e,t){this.container=e;this.content=t;this.setupEventListeners(),this.setupNavigationControls(),this.resetTransform()}isDragging=!1;startPan={x:0,y:0};currentPan={x:0,y:0};scale=1;MIN_SCALE=.5;MAX_SCALE=3;cleanups=[];setupEventListeners(){let e=this.onMouseDown.bind(this),t=this.onMouseMove.bind(this),n=this.onMouseUp.bind(this),o=this.onTouchStart.bind(this),r=this.onTouchMove.bind(this),i=this.onTouchEnd.bind(this),s=this.resetTransform.bind(this);this.container.addEventListener("mousedown",e),document.addEventListener("mousemove",t),document.addEventListener("mouseup",n),this.container.addEventListener("touchstart",o,{passive:!1}),document.addEventListener("touchmove",r,{passive:!1}),document.addEventListener("touchend",i),window.addEventListener("resize",s),this.cleanups.push(()=>this.container.removeEventListener("mousedown",e),()=>document.removeEventListener("mousemove",t),()=>document.removeEventListener("mouseup",n),()=>this.container.removeEventListener("touchstart",o),()=>document.removeEventListener("touchmove",r),()=>document.removeEventListener("touchend",i),()=>window.removeEventListener("resize",s))}cleanup(){for(let e of this.cleanups)e()}setupNavigationControls(){let e=document.createElement("div");e.className="mermaid-controls";let t=this.createButton("+",()=>this.zoom(.1)),n=this.createButton("-",()=>this.zoom(-.1)),o=this.createButton("Reset",()=>this.resetTransform());e.appendChild(n),e.appendChild(o),e.appendChild(t),this.container.appendChild(e)}createButton(e,t){let n=document.createElement("button");return n.textContent=e,n.className="mermaid-control-button",n.addEventListener("click",t),window.addCleanup(()=>n.removeEventListener("click",t)),n}onMouseDown(e){e.button===0&&(this.isDragging=!0,this.startPan={x:e.clientX-this.currentPan.x,y:e.clientY-this.currentPan.y},this.container.style.cursor="grabbing")}onMouseMove(e){this.isDragging&&(e.preventDefault(),this.currentPan={x:e.clientX-this.startPan.x,y:e.clientY-this.startPan.y},this.updateTransform())}onMouseUp(){this.isDragging=!1,this.container.style.cursor="grab"}onTouchStart(e){if(e.touches.length!==1)return;this.isDragging=!0;let t=e.touches[0];this.startPan={x:t.clientX-this.currentPan.x,y:t.clientY-this.currentPan.y}}onTouchMove(e){if(!this.isDragging||e.touches.length!==1)return;e.preventDefault();let t=e.touches[0];this.currentPan={x:t.clientX-this.startPan.x,y:t.clientY-this.startPan.y},this.updateTransform()}onTouchEnd(){this.isDragging=!1}zoom(e){let t=Math.min(Math.max(this.scale+e,this.MIN_SCALE),this.MAX_SCALE),n=this.content.getBoundingClientRect(),o=n.width/2,r=n.height/2,i=t-this.scale;this.currentPan.x-=o*i,this.currentPan.y-=r*i,this.scale=t,this.updateTransform()}updateTransform(){this.content.style.transform=`translate(${this.currentPan.x}px, ${this.currentPan.y}px) scale(${this.scale})`}resetTransform(){let t=this.content.querySelector("svg").getBoundingClientRect(),n=t.width/this.scale,o=t.height/this.scale;this.scale=1,this.currentPan={x:(this.container.clientWidth-n)/2,y:(this.container.clientHeight-o)/2},this.updateTransform()}},T=["--secondary","--tertiary","--gray","--light","--lightgray","--highlight","--dark","--darkgray","--codeFont"],y;document.addEventListener("nav",async()=>{let e=document.querySelector(".center").querySelectorAll("code.mermaid");if(e.length===0)return;y||=await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.4.0/mermaid.esm.min.mjs");let t=y.default,n=new WeakMap;for(let r of e)n.set(r,r.innerText);async function o(){for(let s of e){s.removeAttribute("data-processed");let c=n.get(s);c&&(s.innerHTML=c)}let r=T.reduce((s,c)=>(s[c]=window.getComputedStyle(document.documentElement).getPropertyValue(c),s),{}),i=document.documentElement.getAttribute("saved-theme")==="dark";t.initialize({startOnLoad:!1,securityLevel:"loose",theme:i?"dark":"base",themeVariables:{fontFamily:r["--codeFont"],primaryColor:r["--light"],primaryTextColor:r["--darkgray"],primaryBorderColor:r["--tertiary"],lineColor:r["--darkgray"],secondaryColor:r["--secondary"],tertiaryColor:r["--tertiary"],clusterBkg:r["--light"],edgeLabelBackground:r["--highlight"]}}),await t.run({nodes:e})}await o(),document.addEventListener("themechange",o),window.addCleanup(()=>document.removeEventListener("themechange",o));for(let r=0;r<e.length;r++){let v=function(){let g=l.querySelector("#mermaid-space"),h=l.querySelector(".mermaid-content");if(!h)return;f(h);let w=i.querySelector("svg").cloneNode(!0);h.appendChild(w),l.classList.add("active"),g.style.cursor="grab",u=new m(g,h)},M=function(){l.classList.remove("active"),u?.cleanup(),u=null},i=e[r],s=i.parentElement,c=s.querySelector(".clipboard-button"),d=s.querySelector(".expand-button"),p=window.getComputedStyle(c),L=c.offsetWidth+parseFloat(p.marginLeft||"0")+parseFloat(p.marginRight||"0");d.style.right=`calc(${L}px + 0.3rem)`,s.prepend(d);let l=s.querySelector("#mermaid-container");if(!l)return;let u=null;d.addEventListener("click",v),E(l,M),window.addCleanup(()=>{u?.cleanup(),d.removeEventListener("click",v)})}});
+</script><script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/copy-tex.min.js" type="application/javascript" data-persist="true"></script><script src="../postscript.js" type="module" data-persist="true"></script></html>

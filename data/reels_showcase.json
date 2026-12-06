@@ -1,0 +1,186 @@
+{
+  "schema_version": 3,
+  "generated_at": "2026-12-06T19:55:00+09:00",
+  "engine": "Remotion 4.0.242 (PatchNoteReel3Split + CombatXRayReelV2)",
+  "auto_upload": false,
+  "policy": "로컬 Remotion v2 렌더링 · 스튜디오 시사실 게시 · 07:30/19:30 정기 납품 이메일 및 공동창업자 폰 텔레그램 시사 전용 (외부 SNS 자동 업로드 영구 OFF)",
+  "items": [
+    {
+      "id": "patchnote_2026-12-06_v123",
+      "kind": "delivery_patchnote",
+      "template": "PatchNoteReel3Split",
+      "release_label": "2026-12-06 · v1.2.3",
+      "series_badge": "CO-FOUNDERS DELIVERY REEL · v1.2.3 · 3-SPLIT",
+      "title": "📦 12/06 패치노트 3분할 릴스 (v1.2.3 · 정원 아바타 v3 + HUD + 72종 3축 시사실)",
+      "subtitle": "정원 아바타 v3 클린쿼드 · HUD 5대 리뉴얼 · 72종 3축 시사실 (상·중·하 3분할 동시 요약)",
+      "spec": "27.5초 · 1080×1920 · PatchNoteReel3Split + edge-tts + 3트랙 SFX · auto_upload=false",
+      "status": "screening_ready",
+      "auto_upload": false,
+      "video_path": "assets/reels/patchnote_2026-12-06_v123.mp4",
+      "thumb_path": "assets/reels/patchnote_2026-12-06_v123.jpg",
+      "video": "../assets/reels/patchnote_2026-12-06_v123.mp4",
+      "poster": "../assets/reels/patchnote_2026-12-06_v123.jpg",
+      "repo_video_path": "site/assets/reels/patchnote_2026-12-06_v123.mp4",
+      "repo_poster_path": "site/assets/reels/patchnote_2026-12-06_v123.jpg",
+      "width": 1080,
+      "height": 1920,
+      "fps": 30.0,
+      "duration_sec": 78.9,
+      "voice": "ko-KR-HyunsuMultilingualNeural",
+      "audio_mix": "3-track (edge-tts WordBoundary 0dB + CC0 Arena BGM -19dB + CC0 transition SFX -9dB)",
+      "beats": [
+        {
+          "index": 1,
+          "id": "title_card",
+          "label": "01 / 05 · TITLE CARD (0.0-2.5s)",
+          "headline": "이번 납품 핵심 패치 3가지",
+          "subtitle": "2026-12-06 · v1.2.3 · BioForge 공식 마크 + 3종 패치 프리뷰 스트립",
+          "duration_sec": 2.5
+        },
+        {
+          "index": 2,
+          "id": "patch_01",
+          "label": "02 / 05 · PATCH #1 (2.5-9.5s)",
+          "headline": "클린 쿼드 아바타 v3 & 날렵이·뚱이 32종 신규 모션",
+          "subtitle": "AVATAR v3 · 32 MOTIONS · 6체형·6헤어·2K 셀 셰이더 + A-Pose 주먹 쥠 전면 개편",
+          "duration_sec": 7.0
+        },
+        {
+          "index": 3,
+          "id": "patch_02",
+          "label": "03 / 05 · PATCH #2 (9.5-16.5s)",
+          "headline": "인게임 전투 HUD 5대 리뉴얼",
+          "subtitle": "COMBAT HUD POLISH · 임시 '날' 퇴출 → 1P·2P 실3D 얼굴 초상화 · 사선 베벨 · Esc 메뉴",
+          "duration_sec": 7.0
+        },
+        {
+          "index": 4,
+          "id": "patch_03",
+          "label": "04 / 05 · PATCH #3 (16.5-23.5s)",
+          "headline": "72종 8커맨드 3축 평가 · 즉석 소리교체 · 실시간 동기화",
+          "subtitle": "3-AXIS REVIEW STUDIO · 모션/VFX/타격음 분리 평가 + 0.5x 슬로모 + 서버 공유",
+          "duration_sec": 7.0
+        },
+        {
+          "index": 5,
+          "id": "three_split_summary",
+          "label": "05 / 05 · 3-SPLIT VERTICAL STACK (23.5-27.5s)",
+          "headline": "한눈에 보는 오늘의 패치 3종",
+          "subtitle": "상단(#1)·중단(#2)·하단(#3) 3분할 동시 재생 + 시사·선정실 /studio/review/",
+          "duration_sec": 4.0
+        }
+      ],
+      "copyable_caption": "📦 HeroCraft 2026-12-06 · v1.2.3 정기 납품 패치노트 3분할 릴스\n\n• PATCH #1: 클린 쿼드 아바타 v3 & 날렵이·뚱이 32종 신규 모션\n• PATCH #2: 인게임 전투 HUD 5대 리뉴얼 (1P·2P 실3D 얼굴 초상화 · 사선 베벨)\n• PATCH #3: 72종 8커맨드 3축 시사실 (모션/VFX/타격음 분리 평가 + 즉석 소리교체)\n\n공동창업자 내부 시사용 (auto_upload=false) · /studio/review/ 에서 바로 채택/수정 의견을 남겨주세요.",
+      "hashtags": [
+        "#HeroCraft",
+        "#BioForge",
+        "#패치노트",
+        "#아바타v3",
+        "#전투HUD",
+        "#시사실"
+      ],
+      "hashtags_line": "#HeroCraft #BioForge #패치노트 #아바타v3 #전투HUD #시사실",
+      "file_bytes": 47961212,
+      "file_mb": 45.739,
+      "poster_bytes": 252684,
+      "video_codec": "h264",
+      "audio_codec": "aac",
+      "keyframe_audit": "6/6 EXTRACTED (C:\\dev\\emped_videos\\patchnote_reel_audit)",
+      "voice_rate": "+1%",
+      "breathing_gap_sec": 0.52
+    }
+  ],
+  "promo_archive": [
+    {
+      "id": "pilot_01_combat_xray_30s",
+      "legacy_id": "pilot_01_combat_xray",
+      "kind": "promo_media_only",
+      "template": "CombatXRayReelV2",
+      "rfc": "RFC-004",
+      "note": "외부 홍보 전용 (2. BioForge Media 트랙 · 정기 납품 재탕 금지)",
+      "series_badge": "BIOFORGE TECH REEL #01 v2 · REMOTION",
+      "title": "허공인데 왜 맞아? — Godot 4.7 3D Combat X-Ray (v2 Remotion)",
+      "subtitle": "실제 3D 전투 풀폭 루프 + 직각 X-Ray 레이저 스캔 + 99기술 터미널 스윕 + Before/After 상하 분할 비교 (Remotion v2)",
+      "spec": "26초 · 1080×1920 · Remotion 키네틱 자막 + edge-tts + 3트랙 SFX",
+      "status": "screening_ready",
+      "auto_upload": false,
+      "video_path": "assets/reels/pilot_01_combat_xray_30s.mp4",
+      "thumb_path": "assets/reels/pilot_01_combat_xray_30s.jpg",
+      "video": "../assets/reels/pilot_01_combat_xray_30s.mp4",
+      "poster": "../assets/reels/pilot_01_combat_xray_30s.jpg",
+      "repo_video_path": "site/assets/reels/pilot_01_combat_xray_30s.mp4",
+      "repo_poster_path": "site/assets/reels/pilot_01_combat_xray_30s.jpg",
+      "width": 1080,
+      "height": 1920,
+      "fps": 30.0,
+      "duration_sec": 25.92,
+      "file_bytes": 12228904,
+      "file_mb": 11.662,
+      "poster_bytes": 27656,
+      "video_codec": "h264",
+      "pixel_format": "yuvj420p",
+      "audio_codec": "aac",
+      "voice": "ko-KR-InJoonNeural",
+      "audio_mix": "3-track (edge-tts WordBoundary + BGM ducking + CC0 SFX)",
+      "keyframe_audit": "6/6 PASS (C:\\dev\\emped_videos\\reels_v2_audit\\kf_01..06.png)",
+      "beats": [
+        {
+          "index": 1,
+          "id": "hook",
+          "label": "01 / 05 · HOOK (3D LIVE LOOP)",
+          "headline": "허공인데 왜 맞아?!",
+          "subtitle": "발끝: 여기 (0.71m) vs 피격: 저 멀리 (3.28m) — 허공 2.24m 유령 타격",
+          "duration_sec": 3.484
+        },
+        {
+          "index": 2,
+          "id": "xray",
+          "label": "02 / 05 · LIVE X-RAY",
+          "headline": "AI 전용 히트박스 투시경",
+          "subtitle": "공중 킥 X-Ray 레이저 스캔 · 빨강(실제 판정) / 초록(손발·칼끝) / 노랑(최대 리치)",
+          "duration_sec": 5.094
+        },
+        {
+          "index": 3,
+          "id": "terminal",
+          "label": "03 / 05 · ZERO-TOKEN SCAN",
+          "headline": "99기술 0원 자동 스캔",
+          "subtitle": "godot --headless -s tools/combat_xray/audit.gd · 99/99 전수 스윕 · LLM TOKENS: 0",
+          "duration_sec": 6.13
+        },
+        {
+          "index": 4,
+          "id": "compare",
+          "label": "04 / 05 · BEFORE vs AFTER",
+          "headline": "실제 전투 BEFORE vs AFTER",
+          "subtitle": "상하 동시 분할 비교 · 허공 유령 타격 → 0.00m 밀착 타격 · 셀 리본",
+          "duration_sec": 5.06
+        },
+        {
+          "index": 5,
+          "id": "outro",
+          "label": "05 / 05 · OUTRO (3D DUEL)",
+          "headline": "BioForge × HeroCraft",
+          "subtitle": "Godot 4.7 × AI Agent Swarm · Combat X-Ray 스킬 GitHub 공개 예고",
+          "duration_sec": 6.152
+        }
+      ],
+      "copyable_caption": "잠깐, 방금 허공에 발 찼는데 왜 맞냐고?!\n\n60프레임이라 눈으론 절대 안 보이는 2.24m 유령 타격 버그 — Godot 4.7 헤드리스로 99개 기술을 AI 토큰 0원에 자동 스캔하고 직각 X-Ray로 투시해 0.00m 밀착 타격으로 잡았습니다.\n\n- 1단계 (0원 자동 스윕): 99/99 기술 리치·타이밍 불일치 자동 추출\n- 2단계 (직각 X-Ray): 발끝 0.71m vs 판정 3.28m 순간만 레이저 투시 캡처\n- 결과: 유령 타격 박멸 · 0.00m 밀착 타격 & 셀 셰이딩 리본\n\nBioForge × HeroCraft — 비전공 둘이 AI 에이전트 스웜과 함께 깎는 3D 격투게임.",
+      "hashtags": [
+        "#Godot4",
+        "#게임개발",
+        "#인디게임개발",
+        "#3D액션게임",
+        "#히트박스",
+        "#CombatXRay",
+        "#BioForge",
+        "#HeroCraft",
+        "#게임QA",
+        "#Devlog"
+      ],
+      "hashtags_line": "#Godot4 #게임개발 #인디게임개발 #3D액션게임 #히트박스 #CombatXRay #BioForge #HeroCraft #게임QA #Devlog",
+      "telegram_preview_sent": true,
+      "telegram_sent_at": "2026-12-06T16:35:00+09:00"
+    }
+  ]
+}

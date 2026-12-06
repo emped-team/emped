@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="HeroCraft 애니 VFX 등급제 필터: 44종 전수 감사 결과 A/B등급 유지 및 C등급 21종 과감히 OFF">
+  <defs>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#14151A"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#16A34A"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#E5392D"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="18" y="18" width="924" height="48" rx="6" fill="#14151A"/>
+  <text x="38" y="48" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">대표님 원칙: "어색한 이펙트는 넣을 바엔 아예 빼라!" — 44종 VFX 애니 등급제 필터</text>
+
+  <!-- Left Input Box -->
+  <rect x="40" y="160" width="190" height="200" rx="10" fill="#14151A"/>
+  <text x="135" y="200" text-anchor="middle" font-size="34">✨</text>
+  <text x="135" y="238" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#FDE047">전수 감사 44종</text>
+  <text x="135" y="266" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#F5F3EE">화면 노출 이펙트를</text>
+  <text x="135" y="286" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#F5F3EE">한 장씩 GPU 실사 촬영</text>
+  <text x="135" y="318" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="800" fill="#38BDF8">5대 애니 작화 기준</text>
+
+  <!-- Funnel / Filter -->
+  <line x1="230" y1="260" x2="278" y2="260" stroke="#14151A" stroke-width="3.5" marker-end="url(#arr-k)"/>
+  <polygon points="290,152 386,204 386,316 290,368" fill="#FEF3C7" stroke="#D97706" stroke-width="3"/>
+  <text x="336" y="250" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="900" fill="#B45309">애니 작화</text>
+  <text x="336" y="274" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="900" fill="#B45309">심사 필터</text>
+
+  <!-- Top Output: A & B+ PASS -->
+  <path d="M386,228 L442,166" fill="none" stroke="#16A34A" stroke-width="4" marker-end="url(#arr-g)"/>
+  <rect x="454" y="88" width="464" height="174" rx="10" fill="#FFFFFF" stroke="#16A34A" stroke-width="2.8"/>
+  <rect x="454" y="88" width="464" height="38" rx="8" fill="#F0FDF4"/>
+  <text x="474" y="113" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#15803D">✅ A · B+ 등급 (21종 ON 유지 &amp; 먹선 보강!)</text>
+  <text x="476" y="152" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">• 굵고 또렷한 먹선 초승달 검기 &amp; 3D 실시간 검기 리본</text>
+  <text x="476" y="178" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" fill="#14151A">• 1~2프레임 흑백 반전 임팩트 프레임 + 24fps 만화 집중선</text>
+  <text x="476" y="204" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" fill="#14151A">• 굵은 먹선 타격 별 + 2단 셀 흙먼지 + 용암 균열 데칼</text>
+  <text x="476" y="238" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#15803D">→ 캐릭터 포즈와 맞은 부위를 가리지 않고 타격 방향만 강조!</text>
+
+  <!-- Bottom Output: C Grade 21 OFF -->
+  <path d="M386,292 L442,356" fill="none" stroke="#E5392D" stroke-width="4" marker-end="url(#arr-r)"/>
+  <rect x="454" y="278" width="464" height="172" rx="10" fill="#FFFFFF" stroke="#E5392D" stroke-width="2.8"/>
+  <rect x="454" y="278" width="464" height="38" rx="8" fill="#FEF2F2"/>
+  <text x="474" y="303" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#E5392D">🚫 C등급 21종 과감히 스위치 OFF! (vfx_quality_flags.gd)</text>
+  <text x="476" y="342" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">• 단순 공(비눗방울 구체) · 알약 캡슐 잔상 · 눈사람 분신</text>
+  <text x="476" y="368" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" fill="#14151A">• 둥둥 뜨는 사각 큐브 반짝이 · 바퀴살 훌라후프 링</text>
+  <text x="476" y="394" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" fill="#14151A">• 양끝 뚝 잘린 유리 원통 빔 · 캐릭터 가리는 뿌연 글로우</text>
+  <text x="476" y="428" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#E5392D">→ 코드는 보존하고 화면 스위치만 OFF! (2종은 타 부서 인계)</text>
+
+  <!-- Footer -->
+  <line x1="38" y1="472" x2="922" y2="472" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="38" y="500" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#4C505B">화려한 잡티를 덜어냈더니 오히려 화면이 깨끗해지고, 타격감과 애니 작화 퀄리티가 확 올라갔어요!</text>
+</svg>

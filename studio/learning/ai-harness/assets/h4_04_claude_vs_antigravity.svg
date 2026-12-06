@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="Anthropic Claude Code와 Google Antigravity 에이전트 하네스 구조 비교표">
+  <defs>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#14151A"/>
+    </marker>
+    <marker id="arr-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#E5392D"/>
+    </marker>
+    <marker id="arr-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#0369A1"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#16A34A"/>
+    </marker>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#D5CFC3" opacity="0.65"/>
+    </pattern>
+    
+  </defs>
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="20" y="64" width="920" height="412" fill="url(#dots)"/>
+  <!-- Header Bar -->
+  <rect x="18" y="18" width="924" height="46" rx="6" fill="#14151A"/>
+  <rect x="18" y="50" width="924" height="14" fill="#14151A"/>
+  <rect x="30" y="27" width="84" height="28" rx="4" fill="#0369A1"/>
+  <text x="72" y="46" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12.5" font-weight="800" fill="#FFFFFF">H-4 · 04</text>
+  <text x="128" y="47" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">실전 비교 — Claude Code vs Google Antigravity 하네스</text>
+  <!-- Main Body -->
+  
+  <text x="48" y="106" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="15.5" font-weight="800" fill="#14151A">세계 양대 에이전트 하네스 실전 비교 — 겉모습은 달라도 뼈대는 똑같아요!</text>
+
+  <!-- Left: Anthropic Claude Code -->
+  <rect x="44" y="124" width="424" height="252" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="2.5"/>
+  <rect x="44" y="124" width="424" height="42" rx="8" fill="#D97706"/>
+  <text x="256" y="151" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="15.5" font-weight="800" fill="#FFFFFF">터미널 최강자 · Anthropic Claude Code</text>
+
+  <text x="68" y="196" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#B45309">무대: 명령창(터미널) 중심 고속 자동화</text>
+  <line x1="68" y1="210" x2="444" y2="210" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="68" y="238" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" fill="#14151A">📘 룰 계층: <tspan font-family="'JetBrains Mono', 'Consolas', monospace" font-weight="700">CLAUDE.md</tspan> (전역·프로젝트·폴더별)</text>
+  <text x="68" y="266" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" fill="#14151A">🧰 스킬 팩: <tspan font-family="'JetBrains Mono', 'Consolas', monospace" font-weight="700">.claude/skills/SKILL.md</tspan></text>
+  <text x="68" y="294" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" fill="#14151A">🚨 결정적 훅: <tspan font-family="'JetBrains Mono', 'Consolas', monospace" font-weight="700">PreTool / PostTool / Stop</tspan></text>
+  <text x="68" y="322" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" fill="#14151A">🔌 확장 포트: 표준 MCP + 서브에이전트 분업</text>
+  <rect x="68" y="338" width="376" height="26" rx="5" fill="#FFFBEB"/>
+  <text x="256" y="355" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#B45309">강점: 가볍고 정밀한 코드·테스트·훅 파이프라인</text>
+
+  <!-- Right: Google Antigravity -->
+  <rect x="492" y="124" width="424" height="252" rx="10" fill="#FFFFFF" stroke="#0369A1" stroke-width="2.5"/>
+  <rect x="492" y="124" width="424" height="42" rx="8" fill="#0369A1"/>
+  <text x="704" y="151" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="15.5" font-weight="800" fill="#FFFFFF">통합 에이전트 IDE · Google Antigravity</text>
+
+  <text x="516" y="196" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#0369A1">무대: 에디터 + 터미널 + 내장 브라우저 올인원</text>
+  <line x1="516" y1="210" x2="892" y2="210" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="516" y="238" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" fill="#14151A">📘 룰 계층: <tspan font-family="'JetBrains Mono', 'Consolas', monospace" font-weight="700">AGENTS.md · .agents/rules/</tspan></text>
+  <text x="516" y="266" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" fill="#14151A">🧰 스킬 팩: <tspan font-family="'JetBrains Mono', 'Consolas', monospace" font-weight="700">.agents/skills/SKILL.md</tspan></text>
+  <text x="516" y="294" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" fill="#14151A">🎛️ 2단 전환: <tspan font-family="'JetBrains Mono', 'Consolas', monospace" font-weight="700">Orchestrator (Plan ↔ Execute)</tspan></text>
+  <text x="516" y="322" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" fill="#14151A">🔌 확장 포트: 멀티세션 · 자동 압축 · MCP · 크론</text>
+  <rect x="516" y="338" width="376" height="26" rx="5" fill="#F0F9FF"/>
+  <text x="704" y="355" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#0369A1">강점: BioForge 17개 부서 다중 세션 지휘에 최적화!</text>
+
+  <!-- Convergence Bottom Banner -->
+  <rect x="44" y="394" width="872" height="64" rx="10" fill="#14151A" stroke="#E5392D" stroke-width="2.5"/>
+  <text x="480" y="421" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="800" fill="#FDE047">🎯 놀라운 공통점: 두 플랫폼 모두 같은 설계 철학으로 수렴했어요!</text>
+  <text x="480" y="445" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" fill="#FFFFFF">“① 파일로 고정된 룰  +  ② 꺼내 쓰는 스킬  +  ③ MCP 도구 연결  +  ④ 계획·실행·검증 루프”</text>
+
+  <!-- Footer -->
+  <line x1="36" y1="476" x2="924" y2="476" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="36" y="503" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="600" fill="#4C505B">핵심 통찰: 어떤 도구를 쓰든 하네스 설계 원칙을 알면 팀 역량을 100% 그대로 옮길 수 있어요!</text>
+  <text x="924" y="503" text-anchor="end" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11.5" font-weight="700" fill="#4C505B">BIOFORGE EDU-2 · AI HARNESS</text>
+</svg>

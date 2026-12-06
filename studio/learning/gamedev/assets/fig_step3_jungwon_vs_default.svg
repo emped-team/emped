@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="기본 모델 vs 정원 모델(비파괴 1클릭 프리셋) 비교 도식">
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="18" y="18" width="924" height="48" rx="6" fill="#14151A"/>
+  <text x="38" y="48" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">고민될 땐 둘 다 넣고 직접 쳐 보자! — 「기본 모델」 vs 「정원 모델」 1클릭 비교 프리셋</text>
+
+  <!-- Left: Default Model -->
+  <rect x="40" y="88" width="416" height="358" rx="10" fill="#FFFFFF" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="40" y="88" width="416" height="44" rx="8" fill="#EFF6FF"/>
+  <text x="248" y="116" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#0369A1">📘 기본 모델 (default)</text>
+
+  <g transform="translate(62,150)">
+    <rect x="0" y="0" width="372" height="54" rx="8" fill="#F5F3EE"/>
+    <text x="16" y="23" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">핵심 철학: 0 MP로도 정석 연장 1회 완주!</text>
+    <text x="16" y="44" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#4C505B">초보자도 MP 걱정 없이 체형별 대표 연장기를 찰지게 체험</text>
+
+    <text x="6" y="86" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#0369A1">⚡ 날렵이</text>
+    <text x="90" y="86" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#14151A">0 MP로 V 공중 재점프 1회 → 10단 공중 콤보</text>
+
+    <text x="6" y="122" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#E5392D">🥊 평범이</text>
+    <text x="90" y="122" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#14151A">0 MP로 C4 발앞 저공 바운드 → C1·C2·X</text>
+
+    <text x="6" y="158" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#B45309">🪨 뚱이</text>
+    <text x="90" y="158" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#14151A">0 MP로 X1 바운드 / X2 벽꽝 → X1 땅긁</text>
+
+    <rect x="0" y="186" width="372" height="78" rx="8" fill="#EFF6FF" stroke="#0EA5E9" stroke-width="1.8"/>
+    <text x="186" y="212" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#0369A1">👍 이런 느낌을 원할 때 좋아요!</text>
+    <text x="186" y="236" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#14151A">손에 익은 기본기로 매번 화려한 콤보를 꽂고,</text>
+    <text x="186" y="254" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#14151A">MP는 주로 특수기나 VV 탈출에 아껴 쓰고 싶을 때</text>
+  </g>
+
+  <!-- Center 1-Click Switch Badge -->
+  <circle cx="480" cy="268" r="32" fill="#14151A" stroke="#FDE047" stroke-width="3"/>
+  <text x="480" y="264" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" font-weight="900" fill="#FDE047">1클릭</text>
+  <text x="480" y="281" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#FFFFFF">⇄ 전환</text>
+
+  <!-- Right: Jungwon Model -->
+  <rect x="504" y="88" width="416" height="358" rx="10" fill="#FFFFFF" stroke="#E5392D" stroke-width="3"/>
+  <rect x="504" y="88" width="416" height="44" rx="8" fill="#FEF2F2"/>
+  <text x="712" y="116" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#E5392D">🔥 정원 모델 (jungwon_mp)</text>
+
+  <g transform="translate(526,150)">
+    <rect x="0" y="0" width="372" height="54" rx="8" fill="#FEF2F2"/>
+    <text x="16" y="23" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#E5392D">핵심 철학: 0 MP는 담백하게, MP 쓰면 화끈하게!</text>
+    <text x="16" y="44" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#4C505B">평타로 MP를 모아 결정적 순간에 MP 콤보 연장을 터뜨림</text>
+
+    <text x="6" y="86" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#0369A1">⚡ 날렵이</text>
+    <text x="90" y="86" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#14151A">공중 XC(MP 소모) → 2차 V 추격 확장!</text>
+
+    <text x="6" y="122" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#E5392D">🥊 평범이</text>
+    <text x="90" y="122" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#14151A">대시 XC &gt; Z+X(MP 소모) → 2차 바운딩!</text>
+
+    <text x="6" y="158" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#B45309">🪨 뚱이</text>
+    <text x="90" y="158" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#14151A">대시 X → 가드무시 XC 잡기 → 풀차지 홈런!</text>
+
+    <rect x="0" y="186" width="372" height="78" rx="8" fill="#14151A"/>
+    <text x="186" y="212" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#FDE047">💡 비파괴 프리셋(A/B 테스트)의 힘!</text>
+    <text x="186" y="236" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#F5F3EE">기존 코드를 안 망가뜨리고 스위치만 추가해서,</text>
+    <text x="186" y="254" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#F5F3EE">두 대표님이 직접 쳐 보고 더 재밌는 쪽을 채택해요!</text>
+  </g>
+
+  <!-- Footer -->
+  <line x1="38" y1="472" x2="922" y2="472" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="38" y="500" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#4C505B">두 모델 모두 피격자 +3.5 MP 재생 · VV 탈출 · 3종 보정 안전망이 똑같이 연동돼요!</text>
+</svg>

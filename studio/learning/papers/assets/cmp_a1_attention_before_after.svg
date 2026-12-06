@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="전/후 비교 — 한 글자씩 읽던 옛 AI vs 한눈에 스포트라이트 켜는 Transformer">
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="16" y="16" width="928" height="508" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="16" y="16" width="928" height="46" rx="6" fill="#14151A"/>
+  <rect x="16" y="50" width="928" height="12" fill="#14151A"/>
+  <text x="34" y="45" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">전/후 비교 — 한 글자씩 읽던 옛 AI vs 한눈에 스포트라이트 켜는 Transformer</text>
+  <rect x="782" y="27" width="146" height="24" rx="4" fill="#E5392D"/>
+  <text x="855" y="43" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#FFFFFF">전/후 핵심 요약</text>
+  <rect x="34" y="78" width="424" height="266" rx="8" fill="#FFF4F3" stroke="#E5392D" stroke-width="2"/>
+  <rect x="34" y="78" width="424" height="40" rx="6" fill="#E5392D"/>
+  <rect x="34" y="108" width="424" height="10" fill="#E5392D"/>
+  <text x="50" y="104" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#FFFFFF">BEFORE · 기존 순차 모델 (RNN·LSTM)</text>
+  <text x="50" y="139" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#B91C1C">앞에서부터 1단어씩 차례대로 읽다 앞부분 망각</text>
+  <rect x="48" y="154" width="396" height="48" rx="6" fill="#FFFFFF" stroke="#FECACA" stroke-width="1.5"/>
+  <rect x="58" y="165" width="52" height="26" rx="4" fill="#FEE2E2"/>
+  <text x="84" y="183" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#B91C1C">순차</text>
+  <text x="120" y="176" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">줄 서서 한 단어씩 처리</text>
+  <text x="120" y="194" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">GPU 100대가 있어도 앞 단어 끝날 때까지 대기</text>
+  <rect x="48" y="212" width="396" height="48" rx="6" fill="#FFFFFF" stroke="#FECACA" stroke-width="1.5"/>
+  <rect x="58" y="223" width="52" height="26" rx="4" fill="#FEE2E2"/>
+  <text x="84" y="241" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#B91C1C">망각</text>
+  <text x="120" y="234" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">문장이 길면 앞 내용 증발</text>
+  <text x="120" y="252" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">10줄만 넘어가도 주어·지시어를 까먹음</text>
+  <rect x="48" y="270" width="396" height="48" rx="6" fill="#FFFFFF" stroke="#FECACA" stroke-width="1.5"/>
+  <rect x="58" y="281" width="52" height="26" rx="4" fill="#FEE2E2"/>
+  <text x="84" y="299" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#B91C1C">비용</text>
+  <text x="120" y="292" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">학습에 수 주~수 개월 소요</text>
+  <text x="120" y="310" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">초대형 AI 모델로 키우기 사실상 불가능</text>
+  <circle cx="480" cy="210" r="22" fill="#14151A"/>
+  <text x="480" y="216" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">→</text>
+  <rect x="502" y="78" width="424" height="266" rx="8" fill="#F0FDF4" stroke="#16A34A" stroke-width="2.5"/>
+  <rect x="502" y="78" width="424" height="40" rx="6" fill="#16A34A"/>
+  <rect x="502" y="108" width="424" height="10" fill="#16A34A"/>
+  <text x="518" y="104" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#FFFFFF">AFTER · Transformer (어텐션 100%)</text>
+  <text x="518" y="139" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#15803D">전체 문장을 동시에 펼치고 핵심 단어끼리 직접 연결</text>
+  <rect x="516" y="154" width="396" height="48" rx="6" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1.5"/>
+  <rect x="526" y="165" width="52" height="26" rx="4" fill="#DCFCE7"/>
+  <text x="552" y="183" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#15803D">병렬</text>
+  <text x="588" y="176" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">전 단어를 한꺼번에 동시 계산</text>
+  <text x="588" y="194" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">GPU 수천 개를 100% 풀가동해 초고속 학습</text>
+  <rect x="516" y="212" width="396" height="48" rx="6" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1.5"/>
+  <rect x="526" y="223" width="52" height="26" rx="4" fill="#DCFCE7"/>
+  <text x="552" y="241" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#15803D">집중</text>
+  <text x="588" y="234" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">멀리 떨어진 단어도 1칸 만에 연결</text>
+  <text x="588" y="252" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">100페이지 규칙 문서 속 핵심 조건도 즉시 참조</text>
+  <rect x="516" y="270" width="396" height="48" rx="6" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1.5"/>
+  <rect x="526" y="281" width="52" height="26" rx="4" fill="#DCFCE7"/>
+  <text x="552" y="299" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#15803D">확장</text>
+  <text x="588" y="292" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">오늘날 모든 거대 AI의 공통 뼈대</text>
+  <text x="588" y="310" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">Gemini · GPT · Claude 전부 Transformer 계승</text>
+  <rect x="34" y="362" width="288" height="104" rx="8" fill="#14151A"/>
+  <text x="50" y="388" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#9CA3AF">영-독 번역 최고 품질 (WMT14)</text>
+  <text x="50" y="422" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="700" fill="#FCA5A5">기존 26.4</text>
+  <text x="146" y="422" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#F5F3EE">→</text>
+  <text x="168" y="423" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="17" font-weight="800" fill="#4ADE80">28.4 BLEU</text>
+  <rect x="50" y="436" width="256" height="20" rx="4" fill="#272933"/>
+  <text x="58" y="450" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="700" fill="#FDE68A">세계 최고 기록을 단숨에 +2.0 돌파</text>
+  <rect x="336" y="362" width="288" height="104" rx="8" fill="#14151A"/>
+  <text x="352" y="388" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#9CA3AF">영-불 학습 연산 비용</text>
+  <text x="352" y="422" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="700" fill="#FCA5A5">기존 10배+</text>
+  <text x="448" y="422" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#F5F3EE">→</text>
+  <text x="470" y="423" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="17" font-weight="800" fill="#4ADE80">약 1/4 비용</text>
+  <rect x="352" y="436" width="256" height="20" rx="4" fill="#272933"/>
+  <text x="360" y="450" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="700" fill="#FDE68A">P100 GPU 8대로 단 3.5일 만에 학습</text>
+  <rect x="638" y="362" width="288" height="104" rx="8" fill="#14151A"/>
+  <text x="654" y="388" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#9CA3AF">멀리 떨어진 단어 연결 거리</text>
+  <text x="654" y="422" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="700" fill="#FCA5A5">N단계 전달</text>
+  <text x="750" y="422" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#F5F3EE">→</text>
+  <text x="772" y="423" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="17" font-weight="800" fill="#4ADE80">단 1단계!</text>
+  <rect x="654" y="436" width="256" height="20" rx="4" fill="#272933"/>
+  <text x="662" y="450" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="700" fill="#FDE68A">문장 길이와 무관하게 즉시 직접 연결</text>
+  <line x1="34" y1="482" x2="926" y2="482" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="34" y="506" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" fill="#4C505B">출처 요약 도식: Vaswani et al. (Google Brain, NeurIPS 2017), Table 2 · https://arxiv.org/abs/1706.03762</text>
+</svg>

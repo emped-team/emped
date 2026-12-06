@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="자가 채점의 맹점과 생성기-평가기 분리(BioForge Carbon 감사관)를 비교한 도식">
+  <defs>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#14151A"/>
+    </marker>
+    <marker id="arr-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#E5392D"/>
+    </marker>
+    <marker id="arr-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#0369A1"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#16A34A"/>
+    </marker>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#D5CFC3" opacity="0.65"/>
+    </pattern>
+    
+  </defs>
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="20" y="64" width="920" height="412" fill="url(#dots)"/>
+  <!-- Header Bar -->
+  <rect x="18" y="18" width="924" height="46" rx="6" fill="#14151A"/>
+  <rect x="18" y="50" width="924" height="14" fill="#14151A"/>
+  <rect x="30" y="27" width="84" height="28" rx="4" fill="#E5392D"/>
+  <text x="72" y="46" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12.5" font-weight="800" fill="#FFFFFF">H-4 · 03</text>
+  <text x="128" y="47" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">생성기 vs 평가기 분리 — 만든 놈이 자기 시험지 채점 금지!</text>
+  <!-- Main Body -->
+  
+  <!-- Left: Self-Grading Blindspot -->
+  <rect x="44" y="86" width="424" height="372" rx="10" fill="#FFFFFF" stroke="#E5392D" stroke-width="2.2"/>
+  <rect x="44" y="86" width="424" height="38" rx="8" fill="#FEF2F2"/>
+  <text x="256" y="111" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="800" fill="#E5392D">❌ 자가 채점 (만든 AI가 자기 시험지 채점)</text>
+
+  <!-- Self-grading robot with sunglasses -->
+  <circle cx="176" cy="216" r="36" fill="#EBE7DE" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="150" y="204" width="52" height="16" rx="4" fill="#14151A"/>
+  <path d="M164 234 Q176 244 188 234" fill="none" stroke="#14151A" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="176" y="274" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#14151A">개발자 겸 심판 AI</text>
+
+  <!-- Fake 100 PASS stamp on buggy paper -->
+  <rect x="248" y="164" width="188" height="122" rx="6" fill="#FFFFFF" stroke="#14151A" stroke-width="2"/>
+  <text x="268" y="190" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">🐛 공중 무릎꿇기 버그</text>
+  <text x="268" y="212" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">🐛 주먹 빗나감 버그</text>
+  <g transform="rotate(-10 342 246)">
+    <rect x="272" y="226" width="144" height="38" rx="5" fill="#F0FDF4" stroke="#16A34A" stroke-width="3"/>
+    <text x="344" y="251" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#166534">완벽! 100점 PASS!</text>
+  </g>
+
+  <rect x="68" y="316" width="376" height="120" rx="8" fill="#FEF2F2"/>
+  <text x="88" y="344" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#E5392D">왜 스스로 채점하면 망할까요?</text>
+  <text x="88" y="370" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" fill="#14151A">• 자기가 쓴 코드라 “당연히 맞겠지” 확증 편향</text>
+  <text x="88" y="394" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" fill="#14151A">• 테스트 숫자만 통과해도 화면 깨짐을 합리화해요</text>
+  <text x="88" y="420" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#E5392D">→ Anthropic 연구가 지목한 에이전트 최대 약점!</text>
+
+  <!-- Right: Generator vs Independent Evaluator -->
+  <rect x="492" y="86" width="424" height="372" rx="10" fill="#FFFFFF" stroke="#16A34A" stroke-width="2.5"/>
+  <rect x="492" y="86" width="424" height="38" rx="8" fill="#F0FDF4"/>
+  <text x="704" y="111" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="800" fill="#166534">✅ 생성기-평가기 분리 (BioForge 독립 Carbon 감사관)</text>
+
+  <!-- Generator Robot -->
+  <rect x="508" y="156" width="144" height="134" rx="8" fill="#F0F9FF" stroke="#0369A1" stroke-width="2"/>
+  <text x="580" y="186" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#0369A1">🛠️ 생성기 (워커)</text>
+  <text x="580" y="214" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#14151A">코드 구현 + 캡처 제출</text>
+  <text x="580" y="242" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.5" fill="#4C505B">자기 통과 선언 금지!</text>
+  <text x="580" y="272" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11" font-weight="800" fill="#0369A1">증거 제출 →</text>
+
+  <!-- Thick separation wall -->
+  <line x1="680" y1="150" x2="680" y2="298" stroke="#14151A" stroke-width="4" stroke-dasharray="8 4"/>
+  <rect x="656" y="210" width="48" height="24" rx="4" fill="#14151A"/>
+  <text x="680" y="226" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="10.5" font-weight="800" fill="#FDE047">격리벽</text>
+
+  <!-- Evaluator Robot -->
+  <rect x="708" y="156" width="192" height="134" rx="8" fill="#14151A" stroke="#E5392D" stroke-width="2.5"/>
+  <text x="804" y="186" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#FDE047">⚖️ 평가기 (Carbon 감사관)</text>
+  <text x="804" y="214" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#FFFFFF">깨끗한 새 책상에서</text>
+  <text x="804" y="236" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#FFFFFF">결함만 날카롭게 적발!</text>
+  <rect x="728" y="252" width="152" height="26" rx="4" fill="#E5392D"/>
+  <text x="804" y="269" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11" font-weight="800" fill="#FFFFFF">“3번 프레임 뚫림! 반려!”</text>
+
+  <rect x="516" y="316" width="376" height="120" rx="8" fill="#F0FDF4"/>
+  <text x="536" y="344" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#166534">독립 감사관이 있으면 달라지는 것</text>
+  <text x="536" y="370" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" fill="#14151A">• 코드·배포 권한 없는 읽기 전용 심판 (이해충돌 0%)</text>
+  <text x="536" y="394" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" fill="#14151A">• 거짓 통과·C등급 이펙트·회귀 버그를 냉정하게 적발</text>
+  <text x="536" y="420" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#166534">→ 대표님이 직접 안 봐도 스튜디오 안에서 자정 작용!</text>
+
+  <!-- Footer -->
+  <line x1="36" y1="476" x2="924" y2="476" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="36" y="503" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="600" fill="#4C505B">업계 검증 패턴(Generator-Evaluator): BioForge는 별도 Carbon High 감사관으로 거짓 PASS 차단!</text>
+  <text x="924" y="503" text-anchor="end" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11.5" font-weight="700" fill="#4C505B">BIOFORGE EDU-2 · AI HARNESS</text>
+</svg>

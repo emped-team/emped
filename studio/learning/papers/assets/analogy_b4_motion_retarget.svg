@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="일상 비유 — 관절 각도 단순 복사 vs 공통 표준 뼈대 모션 리타게팅">
+  <!-- Paper Canvas & Outer Frame -->
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="16" y="16" width="928" height="508" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+
+  <!-- Header Bar -->
+  <rect x="16" y="16" width="928" height="46" rx="6" fill="#14151A"/>
+  <rect x="16" y="50" width="928" height="12" fill="#14151A"/>
+  <text x="34" y="45" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">일상 비유 — 185cm 선수 동작을 키·체형 다른 캐릭터에 옮기면?</text>
+  <rect x="768" y="27" width="160" height="24" rx="4" fill="#E5392D"/>
+  <text x="848" y="43" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#FFFFFF">일상 비유 · 1초 이해</text>
+
+  <!-- LEFT PANEL: BEFORE (Naive Copy) -->
+  <rect x="34" y="78" width="366" height="378" rx="8" fill="#FFF4F3" stroke="#E5392D" stroke-width="2"/>
+  <rect x="34" y="78" width="366" height="38" rx="6" fill="#E5392D"/>
+  <rect x="34" y="106" width="366" height="10" fill="#E5392D"/>
+  <text x="50" y="103" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="800" fill="#FFFFFF">BEFORE · 관절 각도만 단순 복붙 (Copy)</text>
+  <text x="50" y="138" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#B91C1C">체형 차이를 무시하고 각도만 복사하면 생기는 대참사</text>
+
+  <!-- Stage Box Left -->
+  <rect x="48" y="150" width="338" height="212" rx="6" fill="#FFFFFF" stroke="#FECACA" stroke-width="1.5"/>
+  <!-- Ground Line -->
+  <line x1="60" y1="322" x2="374" y2="322" stroke="#14151A" stroke-width="2" stroke-dasharray="5 3"/>
+  <rect x="294" y="158" width="84" height="20" rx="4" fill="#F3F4F6"/>
+  <text x="336" y="172" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="10.5" font-weight="700" fill="#4B5563">바닥 (y=0)</text>
+
+  <!-- Figure 1: Tall 185cm Source -->
+  <g stroke="#1D4ED8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <circle cx="96" cy="182" r="11" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2.5"/>
+    <line x1="96" y1="194" x2="96" y2="252"/>
+    <!-- Punching arm & guard arm -->
+    <polyline points="96,208 118,205 138,202"/>
+    <circle cx="138" cy="202" r="4.5" fill="#1D4ED8"/>
+    <polyline points="96,208 80,222 86,236"/>
+    <!-- Legs planted on ground y=322 -->
+    <polyline points="96,252 82,288 78,322"/>
+    <polyline points="96,252 112,288 118,322"/>
+  </g>
+  <circle cx="78" cy="322" r="3.5" fill="#1D4ED8"/>
+  <circle cx="118" cy="322" r="3.5" fill="#1D4ED8"/>
+  <text x="98" y="346" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#1D4ED8">185cm 원본</text>
+
+  <!-- Small Copy Arrow -->
+  <line x1="146" y1="238" x2="170" y2="238" stroke="#E5392D" stroke-width="2"/>
+  <polygon points="170,233 179,238 170,243" fill="#E5392D"/>
+  <text x="160" y="229" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="10.5" font-weight="800" fill="#E5392D">복붙</text>
+
+  <!-- Figure 2: Short 155cm Floating Feet -->
+  <g stroke="#E5392D" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <circle cx="212" cy="198" r="10" fill="#FEE2E2" stroke="#E5392D" stroke-width="2.5"/>
+    <line x1="212" y1="209" x2="212" y2="250"/>
+    <polyline points="212,218 228,215 242,213"/>
+    <polyline points="212,218 200,228 204,239"/>
+    <!-- Legs stop SHORT above ground y=292! -->
+    <polyline points="212,250 202,272 199,292"/>
+    <polyline points="212,250 223,272 227,292"/>
+  </g>
+  <!-- Air gap indicator -->
+  <line x1="199" y1="296" x2="199" y2="320" stroke="#E5392D" stroke-width="1.5" stroke-dasharray="3 2"/>
+  <line x1="227" y1="296" x2="227" y2="320" stroke="#E5392D" stroke-width="1.5" stroke-dasharray="3 2"/>
+  <rect x="180" y="331" width="66" height="20" rx="4" fill="#FEE2E2"/>
+  <text x="213" y="345" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11" font-weight="800" fill="#B91C1C">발 붕 뜸!</text>
+
+  <!-- Figure 3: Chubby Character Self-Clipping -->
+  <!-- Wide body ellipse -->
+  <ellipse cx="322" cy="240" rx="30" ry="34" fill="#FEE2E2" stroke="#E5392D" stroke-width="2.2"/>
+  <circle cx="322" cy="192" r="11" fill="#FEE2E2" stroke="#E5392D" stroke-width="2.5"/>
+  <g stroke="#E5392D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- Arm crosses INSIDE torso! -->
+    <polyline points="296,216 312,232 332,238"/>
+    <polyline points="348,216 364,228 358,244"/>
+    <polyline points="310,272 304,298 302,322"/>
+    <polyline points="334,272 340,298 344,322"/>
+  </g>
+  <!-- Red Clipping X Mark -->
+  <circle cx="326" cy="238" r="10" fill="#E5392D"/>
+  <text x="326" y="242" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#FFFFFF">✕</text>
+  <rect x="286" y="331" width="72" height="20" rx="4" fill="#FEE2E2"/>
+  <text x="322" y="345" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11" font-weight="800" fill="#B91C1C">배 관통!</text>
+
+  <!-- Left Bottom Note -->
+  <rect x="48" y="374" width="338" height="68" rx="6" fill="#FFFFFF" stroke="#FECACA" stroke-width="1.5"/>
+  <text x="62" y="400" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#B91C1C">키·배 둘레·뼈 수가 다르면 동작이 망가져요</text>
+  <text x="62" y="424" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">단순 복사는 발이 공중에 뜨거나 팔이 몸을 뚫고 지나가요</text>
+
+  <!-- CENTER BRIDGE: PRIMAL SKELETON TRANSLATOR -->
+  <line x1="400" y1="264" x2="417" y2="264" stroke="#14151A" stroke-width="3"/>
+  <polygon points="415,258 426,264 415,270" fill="#14151A"/>
+
+  <rect x="426" y="168" width="108" height="196" rx="10" fill="#14151A" stroke="#E5392D" stroke-width="2.5"/>
+  <!-- Mini Primal Skeleton Icon -->
+  <circle cx="480" cy="196" r="8" fill="#FAF8F4"/>
+  <g stroke="#FAF8F4" stroke-width="3.2" stroke-linecap="round">
+    <line x1="480" y1="204" x2="480" y2="244"/>
+    <line x1="454" y1="218" x2="506" y2="218"/>
+    <line x1="480" y1="244" x2="462" y2="274"/>
+    <line x1="480" y1="244" x2="498" y2="274"/>
+  </g>
+  <circle cx="480" cy="218" r="4.5" fill="#E5392D"/>
+  <circle cx="480" cy="244" r="4.5" fill="#E5392D"/>
+  <circle cx="454" cy="218" r="3.5" fill="#E5392D"/>
+  <circle cx="506" cy="218" r="3.5" fill="#E5392D"/>
+  <circle cx="462" cy="274" r="3.5" fill="#E5392D"/>
+  <circle cx="498" cy="274" r="3.5" fill="#E5392D"/>
+  <text x="480" y="302" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#F5F3EE">공통 표준 뼈대</text>
+  <text x="480" y="322" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#FCA5A5">동작 번역기</text>
+  <rect x="438" y="334" width="84" height="20" rx="4" fill="#272933"/>
+  <text x="480" y="348" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10.5" font-weight="700" fill="#FDE68A">Primal Rig</text>
+
+  <line x1="534" y1="264" x2="551" y2="264" stroke="#16A34A" stroke-width="3"/>
+  <polygon points="549,258 560,264 549,270" fill="#16A34A"/>
+
+  <!-- RIGHT PANEL: AFTER (Skeleton-Aware Retargeting) -->
+  <rect x="560" y="78" width="366" height="378" rx="8" fill="#F0FDF4" stroke="#16A34A" stroke-width="2.5"/>
+  <rect x="560" y="78" width="366" height="38" rx="6" fill="#16A34A"/>
+  <rect x="560" y="106" width="366" height="10" fill="#16A34A"/>
+  <text x="576" y="103" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="800" fill="#FFFFFF">AFTER · 공통 뼈대 맞춤 리타게팅</text>
+  <text x="576" y="138" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#15803D">표준 뼈대로 번역 후 각자 체형에 맞게 자동 수선!</text>
+
+  <!-- Stage Box Right -->
+  <rect x="574" y="150" width="338" height="212" rx="6" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1.5"/>
+  <!-- Solid Ground Line -->
+  <line x1="586" y1="322" x2="900" y2="322" stroke="#16A34A" stroke-width="2.5"/>
+  <rect x="586" y="158" width="96" height="20" rx="4" fill="#DCFCE7"/>
+  <text x="634" y="172" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="10.5" font-weight="800" fill="#15803D">발 접지 100%</text>
+
+  <!-- Figure 1 Right: Agile (155cm) planted firmly -->
+  <g stroke="#15803D" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <circle cx="630" cy="216" r="10" fill="#DCFCE7" stroke="#15803D" stroke-width="2.5"/>
+    <line x1="630" y1="227" x2="630" y2="270"/>
+    <polyline points="630,238 648,235 664,232"/>
+    <circle cx="664" cy="232" r="4" fill="#15803D"/>
+    <polyline points="630,238 616,248 621,260"/>
+    <!-- Feet squarely on y=322 -->
+    <polyline points="630,270 619,296 616,322"/>
+    <polyline points="630,270 642,296 646,322"/>
+  </g>
+  <circle cx="616" cy="322" r="4" fill="#16A34A"/>
+  <circle cx="646" cy="322" r="4" fill="#16A34A"/>
+  <text x="632" y="346" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#15803D">날렵이 · 여성 v3</text>
+
+  <!-- Figure 2 Right: Balanced (175cm) planted firmly -->
+  <g stroke="#15803D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <circle cx="744" cy="190" r="11" fill="#DCFCE7" stroke="#15803D" stroke-width="2.5"/>
+    <line x1="744" y1="202" x2="744" y2="256"/>
+    <polyline points="744,216 765,212 785,209"/>
+    <circle cx="785" cy="209" r="4.5" fill="#15803D"/>
+    <polyline points="744,216 728,230 734,244"/>
+    <polyline points="744,256 731,290 727,322"/>
+    <polyline points="744,256 758,290 763,322"/>
+  </g>
+  <circle cx="727" cy="322" r="4" fill="#16A34A"/>
+  <circle cx="763" cy="322" r="4" fill="#16A34A"/>
+  <text x="745" y="346" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#15803D">평범이</text>
+
+  <!-- Figure 3 Right: Heavy (Wide torso, NO clipping!) -->
+  <ellipse cx="850" cy="242" rx="28" ry="33" fill="#DCFCE7" stroke="#15803D" stroke-width="2.2"/>
+  <circle cx="850" cy="195" r="11" fill="#DCFCE7" stroke="#15803D" stroke-width="2.5"/>
+  <g stroke="#15803D" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- Punch cleanly clears torso! -->
+    <polyline points="874,218 890,213 902,210"/>
+    <circle cx="902" cy="210" r="4.5" fill="#15803D"/>
+    <polyline points="824,220 812,236 818,248"/>
+    <polyline points="838,274 832,298 830,322"/>
+    <polyline points="862,274 868,298 871,322"/>
+  </g>
+  <circle cx="830" cy="322" r="4" fill="#16A34A"/>
+  <circle cx="871" cy="322" r="4" fill="#16A34A"/>
+  <text x="852" y="346" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#15803D">뚱이 (관통 0%)</text>
+
+  <!-- Right Bottom Note -->
+  <rect x="574" y="374" width="338" height="68" rx="6" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1.5"/>
+  <text x="588" y="400" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#15803D">실모캡 1세트 → 전 체형·남/여 100% 공유!</text>
+  <text x="588" y="424" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">발 접지(y=0) 유지 · 관절 꼬임 0% · 체형 비율 자동 맞춤</text>
+
+  <!-- Footer -->
+  <line x1="34" y1="476" x2="926" y2="476" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="34" y="502" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" font-weight="700" fill="#4C505B">핵심 비유: 옷 수선사가 키·어깨에 맞춰 정장을 줄이듯, 리타게팅은 표준 뼈대를 거쳐 무술 동작을 체형별로 자동 수선해요!</text>
+</svg>

@@ -1,0 +1,92 @@
+{
+  "id": "2026-12-03-1230",
+  "date": "2026-12-03",
+  "slot": "12:30",
+  "status": "hold",
+  "title": "Wave 25~26 모션 1차 개선 + 하루 3회 납품 체제 가동",
+  "summary": "3회 납품 캘린더·18종 QA(14병렬) 구축 완료. 모션 부분 시각 검수(6케이스) 결함으로 감사관 반려(보류) — 19:30 집중 수정 착수.",
+  "commit": "429769d",
+  "generated_at": "2026-12-03 11:13 KST",
+  "play_url": "https://emped-team.github.io/emped/",
+  "changes": [
+    {
+      "title": "평범이 C1 잽 경직 개선 (1차)",
+      "tag": "HIT-02 · MOT-04",
+      "before_media": "jab_before",
+      "after_media": "jab_after",
+      "caption": "만세·뒤로 꺾임 경직과 60% 후딜 정지를 제거 (잔여 P1: 뒷발 들림·명치 타점 보정 예정)."
+    },
+    {
+      "title": "공중 피격 무릎꿇기 차단 (1차)",
+      "tag": "HIT-01",
+      "before_media": "air_kneel_before",
+      "after_media": "air_kneel_after",
+      "caption": "공중 피격 시 kneel을 차단하고 air_hit 유지 (잔여 P1: 단상·계단 고도 하드코딩 회귀 수정 예정)."
+    },
+    {
+      "title": "런처 388° 헬리콥터 회전 제거 (1차)",
+      "tag": "HIT-03",
+      "before_media": "launcher_before",
+      "after_media": "launcher_after",
+      "caption": "피격자 강제 헬리콥터 회전을 제거 (잔여 P1: 발 접촉 공백·공격자 판자 기울기·착지 캡처 보완 예정)."
+    }
+  ],
+  "showcase": [
+    {
+      "body": "날렵이 (AGILE)",
+      "move": "C1→C2→C3 복부 니킥",
+      "media": "showcase_agile_knee",
+      "caption": "무릎 굽힘 복부 타격 → body_crumple (감사관 P1: 접촉 간격 축소·피격 무릎 힘 풀림 보강 필요)."
+    },
+    {
+      "body": "평범이 (BALANCED)",
+      "move": "C1→C2→C3 바디훅",
+      "media": "showcase_balanced_bodyhook",
+      "caption": "왼손 바디훅 → 복부 접힘(body_crumple) (감사관 P1: 뒷발 접지·몸 관통 분리 보강 필요)."
+    },
+    {
+      "body": "뚱이 (HEAVY)",
+      "move": "C1→C2→C3 바닥찍기→X1 땅긁",
+      "media": "showcase_heavy_otg",
+      "caption": "kneel → 다운 슬램 → 대시 추격 → 땅긁(OTG) (감사관 P1: 몸 겹침·OTG 엄격 assert 보강 필요)."
+    }
+  ],
+  "gates": [
+    {
+      "name": "18종 헤드리스 QA 전부 EXIT=0",
+      "status": "pass",
+      "note": "tools/run_qa_parallel.ps1 (MaxParallel=14) 18/18 PASS (244s, FAILED=0, MISSING=0) + -Loop 17/17 PASS"
+    },
+    {
+      "name": "실키 입력 콤보·연타·점프 통과",
+      "status": "pass",
+      "note": "3body 12/12 (brawl 1800f) · key_mash 7/7 (1425f) · signature_combo_trials 23/23 PASS"
+    },
+    {
+      "name": "Forward+ 연속 프레임 직접 육안 검수",
+      "status": "fail",
+      "note": "부분 시각 검수(Agile·Balanced 맨손 6케이스): 스윕·kneel·런처 공백·니킥 간격·발 들림·몸 관통 결함 적발 (나머지 미검증)"
+    },
+    {
+      "name": "Opus 5.5 감사관 승인",
+      "status": "fail",
+      "note": "18종 QA는 통과했지만 화면에서는 로우 스윕·무릎꿇기·런처 접촉·니킥 간격이 아직 엉성하고, 테스트 일부가 느슨해져 '10건 전부 수정' 보고는 과장입니다 — 반려합니다."
+    },
+    {
+      "name": "증거 기반 납품 보고서·미디어 패키지",
+      "status": "pass",
+      "note": "전/후 3쌍 + 3체형 3종 총 9편 MP4(118~498KB) 외부 인코딩 및 PII 차단 검증 통과 (P0 0건 · P1 14건 · P2 6건)"
+    }
+  ],
+  "auditor": {
+    "verdict": "REJECT",
+    "one_line": "18종 QA는 통과했지만 화면에서는 로우 스윕·무릎꿇기·런처 접촉·니킥 간격이 아직 엉성하고, 테스트 일부가 느슨해져 '10건 전부 수정' 보고는 과장입니다 — 반려합니다."
+  },
+  "mobile_pad_note": "모바일 접속 시 좌측 가상 조이스틱 + 우측 C/X/V/Z 격투 패드가 자동 표시됩니다(멀티터치·홀드 차지 지원).",
+  "remaining": [
+    "모션·접촉(P1): X1 스윕(직립·발 불일치)·kneel(뒷발 들림)·C+X 런처(1m 공백/기울기)·C3 니킥(0.4m 간격)·잽/바디훅(뒷발 들림·몸 관통) 집중 교정.",
+    "지상 판정 회귀(P1): HIT-01의 y<=0.26 고도 하드코딩으로 콜로세움 단상·계단 위 피격자가 air_hit을 받는 회귀 즉시 수정.",
+    "QA·검수 범위(P1): 느슨해진 kneel/스윕/OTG assert와 삭제된 슬램·검 베기 회귀 감시 복원 + 미검증(뚱이·무기·19용병·웹/온라인) 단계 확대."
+  ],
+  "next_preview": "2026-12-03 19:30 KST — Opus 5.5 #7 리깅·모션 워커로 P1 모션·단상 회귀·엄격 assert 교정 후 재캡처·재감사"
+}

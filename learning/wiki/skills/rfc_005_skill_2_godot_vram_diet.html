@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ko" dir="ltr"><head><title>Skill #2 · Godot VRAM Diet (BC7 외과 압축) · BioForge Intelligence</title><meta charset="utf-8"/><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source Serif 4:wght@400;700&amp;family=Inter:ital,wght@0,400;0,600;1,400;1,600&amp;family=JetBrains Mono:wght@400;600&amp;display=swap"/><link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin="anonymous"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="og:site_name" content="BioForge Intelligence"/><meta property="og:title" content="Skill #2 · Godot VRAM Diet (BC7 외과 압축) · BioForge Intelligence"/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Skill #2 · Godot VRAM Diet (BC7 외과 압축) · BioForge Intelligence"/><meta name="twitter:description" content="RFC-005 · Skill #2 godot-vram-diet — 4K 비압축 VRAM -58.5% BC7 외과 패치 R&amp;D 지도: 🏆 보유 오픈소스 스킬 3종 쇼케이스 · Skill 1호 godot-combat-xray ↔ 현재 제안서 RFC-005 (Skill #2 godot-vram-diet) ↔ Skill 3호 godot-move-showcase-ci · 이론 근거(Ch.09 평가 · 관측성 · 경제학) · 검증 헌법(SCHEMA.md 제4절) 💬 30초 한 줄 요약 화질은 눈으로 구별이 안 될 만큼 똑같은데, 게..."/><meta property="og:description" content="RFC-005 · Skill #2 godot-vram-diet — 4K 비압축 VRAM -58.5% BC7 외과 패치 R&amp;D 지도: 🏆 보유 오픈소스 스킬 3종 쇼케이스 · Skill 1호 godot-combat-xray ↔ 현재 제안서 RFC-005 (Skill #2 godot-vram-diet) ↔ Skill 3호 godot-move-showcase-ci · 이론 근거(Ch.09 평가 · 관측성 · 경제학) · 검증 헌법(SCHEMA.md 제4절) 💬 30초 한 줄 요약 화질은 눈으로 구별이 안 될 만큼 똑같은데, 게..."/><meta property="og:image:alt" content="RFC-005 · Skill #2 godot-vram-diet — 4K 비압축 VRAM -58.5% BC7 외과 패치 R&amp;D 지도: 🏆 보유 오픈소스 스킬 3종 쇼케이스 · Skill 1호 godot-combat-xray ↔ 현재 제안서 RFC-005 (Skill #2 godot-vram-diet) ↔ Skill 3호 godot-move-showcase-ci · 이론 근거(Ch.09 평가 · 관측성 · 경제학) · 검증 헌법(SCHEMA.md 제4절) 💬 30초 한 줄 요약 화질은 눈으로 구별이 안 될 만큼 똑같은데, 게..."/><meta property="og:image" content="https://emped-team.github.io/emped/learning/wiki/static/og-image.png"/><meta property="og:image:url" content="https://emped-team.github.io/emped/learning/wiki/static/og-image.png"/><meta name="twitter:image" content="https://emped-team.github.io/emped/learning/wiki/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="emped-team.github.io/emped/learning/wiki"/><meta property="og:url" content="https://emped-team.github.io/emped/learning/wiki/skills/rfc_005_skill_2_godot_vram_diet"/><meta property="twitter:url" content="https://emped-team.github.io/emped/learning/wiki/skills/rfc_005_skill_2_godot_vram_diet"/><link rel="icon" type="image/svg+xml" href="../static/bioforge_mark.svg"/><link rel="icon" type="image/png" href="../static/icon.png"/><link rel="apple-touch-icon" href="../static/icon.png"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,500..700;1,8..60,400&amp;display=swap"/><link rel="stylesheet" as="style" crossorigin="anonymous" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"/><meta name="description" content="RFC-005 · Skill #2 godot-vram-diet — 4K 비압축 VRAM -58.5% BC7 외과 패치 R&amp;D 지도: 🏆 보유 오픈소스 스킬 3종 쇼케이스 · Skill 1호 godot-combat-xray ↔ 현재 제안서 RFC-005 (Skill #2 godot-vram-diet) ↔ Skill 3호 godot-move-showcase-ci · 이론 근거(Ch.09 평가 · 관측성 · 경제학) · 검증 헌법(SCHEMA.md 제4절) 💬 30초 한 줄 요약 화질은 눈으로 구별이 안 될 만큼 똑같은데, 게..."/><meta name="generator" content="Quartz"/><link href="../index.css" rel="stylesheet" type="text/css" data-persist="true"/><style>.expand-button {
+  position: absolute;
+  display: flex;
+  float: right;
+  padding: 0.4rem;
+  margin: 0.3rem;
+  right: 0;
+  color: var(--gray);
+  border-color: var(--dark);
+  background-color: var(--light);
+  border: 1px solid;
+  border-radius: 5px;
+  opacity: 0;
+  transition: 0.2s;
+}
+.expand-button > svg {
+  fill: var(--light);
+  filter: contrast(0.3);
+}
+.expand-button:hover {
+  cursor: pointer;
+  border-color: var(--secondary);
+}
+.expand-button:focus {
+  outline: 0;
+}
+
+pre:hover > .expand-button {
+  opacity: 1;
+  transition: 0.2s;
+}
+
+#mermaid-container {
+  position: fixed;
+  contain: layout;
+  z-index: 999;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: none;
+  backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.5);
+}
+#mermaid-container.active {
+  display: inline-block;
+}
+#mermaid-container > #mermaid-space {
+  border: 1px solid var(--lightgray);
+  background-color: var(--light);
+  border-radius: 5px;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  height: 80vh;
+  width: 80vw;
+  overflow: hidden;
+}
+#mermaid-container > #mermaid-space > .mermaid-content {
+  position: relative;
+  transform-origin: 0 0;
+  transition: transform 0.1s ease;
+  overflow: visible;
+  min-height: 200px;
+  min-width: 200px;
+}
+#mermaid-container > #mermaid-space > .mermaid-content pre {
+  margin: 0;
+  border: none;
+}
+#mermaid-container > #mermaid-space > .mermaid-content svg {
+  max-width: none;
+  height: auto;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  background: var(--light);
+  border: 1px solid var(--lightgray);
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  z-index: 2;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--lightgray);
+  background: var(--light);
+  color: var(--dark);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  font-family: var(--bodyFont);
+  transition: all 0.2s ease;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:hover {
+  background: var(--lightgray);
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:active {
+  transform: translateY(1px);
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:nth-child(2) {
+  width: auto;
+  padding: 0 12px;
+  font-size: 14px;
+}
+/*# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VSb290IjoiQzpcXGRldlxcYmlvZm9yZ2Vfd2lraVxccXVhcnR6XFxxdWFydHpcXGNvbXBvbmVudHNcXHN0eWxlcyIsInNvdXJjZXMiOlsibWVybWFpZC5pbmxpbmUuc2NzcyJdLCJuYW1lcyI6W10sIm1hcHBpbmdzIjoiQUFBQTtFQUNFO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7RUFDQTs7QUFHRjtFQUNFO0VBQ0E7O0FBR0Y7RUFDRTs7O0FBS0Y7RUFDRTtFQUNBOzs7QUFJSjtFQUNFO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7O0FBRUE7RUFDRTs7QUFHRjtFQUNFO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7RUFDQTs7QUFHRjtFQUNFO0VBQ0E7O0FBSUo7RUFDRTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTs7QUFFQTtFQUNFOztBQUdGO0VBQ0U7O0FBSUY7RUFDRTtFQUNBO0VBQ0EiLCJzb3VyY2VzQ29udGVudCI6WyIuZXhwYW5kLWJ1dHRvbiB7XG4gIHBvc2l0aW9uOiBhYnNvbHV0ZTtcbiAgZGlzcGxheTogZmxleDtcbiAgZmxvYXQ6IHJpZ2h0O1xuICBwYWRkaW5nOiAwLjRyZW07XG4gIG1hcmdpbjogMC4zcmVtO1xuICByaWdodDogMDsgLy8gTk9URTogcmlnaHQgd2lsbCBiZSBzZXQgaW4gbWVybWFpZC5pbmxpbmUudHNcbiAgY29sb3I6IHZhcigtLWdyYXkpO1xuICBib3JkZXItY29sb3I6IHZhcigtLWRhcmspO1xuICBiYWNrZ3JvdW5kLWNvbG9yOiB2YXIoLS1saWdodCk7XG4gIGJvcmRlcjogMXB4IHNvbGlkO1xuICBib3JkZXItcmFkaXVzOiA1cHg7XG4gIG9wYWNpdHk6IDA7XG4gIHRyYW5zaXRpb246IDAuMnM7XG5cbiAgJiA+IHN2ZyB7XG4gICAgZmlsbDogdmFyKC0tbGlnaHQpO1xuICAgIGZpbHRlcjogY29udHJhc3QoMC4zKTtcbiAgfVxuXG4gICY6aG92ZXIge1xuICAgIGN1cnNvcjogcG9pbnRlcjtcbiAgICBib3JkZXItY29sb3I6IHZhcigtLXNlY29uZGFyeSk7XG4gIH1cblxuICAmOmZvY3VzIHtcbiAgICBvdXRsaW5lOiAwO1xuICB9XG59XG5cbnByZSB7XG4gICY6aG92ZXIgPiAuZXhwYW5kLWJ1dHRvbiB7XG4gICAgb3BhY2l0eTogMTtcbiAgICB0cmFuc2l0aW9uOiAwLjJzO1xuICB9XG59XG5cbiNtZXJtYWlkLWNvbnRhaW5lciB7XG4gIHBvc2l0aW9uOiBmaXhlZDtcbiAgY29udGFpbjogbGF5b3V0O1xuICB6LWluZGV4OiA5OTk7XG4gIGxlZnQ6IDA7XG4gIHRvcDogMDtcbiAgd2lkdGg6IDEwMHZ3O1xuICBoZWlnaHQ6IDEwMHZoO1xuICBvdmVyZmxvdzogaGlkZGVuO1xuICBkaXNwbGF5OiBub25lO1xuICBiYWNrZHJvcC1maWx0ZXI6IGJsdXIoNHB4KTtcbiAgYmFja2dyb3VuZDogcmdiYSgwLCAwLCAwLCAwLjUpO1xuXG4gICYuYWN0aXZlIHtcbiAgICBkaXNwbGF5OiBpbmxpbmUtYmxvY2s7XG4gIH1cblxuICAmID4gI21lcm1haWQtc3BhY2Uge1xuICAgIGJvcmRlcjogMXB4IHNvbGlkIHZhcigtLWxpZ2h0Z3JheSk7XG4gICAgYmFja2dyb3VuZC1jb2xvcjogdmFyKC0tbGlnaHQpO1xuICAgIGJvcmRlci1yYWRpdXM6IDVweDtcbiAgICBwb3NpdGlvbjogZml4ZWQ7XG4gICAgdG9wOiA1MCU7XG4gICAgbGVmdDogNTAlO1xuICAgIHRyYW5zZm9ybTogdHJhbnNsYXRlKC01MCUsIC01MCUpO1xuICAgIGhlaWdodDogODB2aDtcbiAgICB3aWR0aDogODB2dztcbiAgICBvdmVyZmxvdzogaGlkZGVuO1xuXG4gICAgJiA+IC5tZXJtYWlkLWNvbnRlbnQge1xuICAgICAgcG9zaXRpb246IHJlbGF0aXZlO1xuICAgICAgdHJhbnNmb3JtLW9yaWdpbjogMCAwO1xuICAgICAgdHJhbnNpdGlvbjogdHJhbnNmb3JtIDAuMXMgZWFzZTtcbiAgICAgIG92ZXJmbG93OiB2aXNpYmxlO1xuICAgICAgbWluLWhlaWdodDogMjAwcHg7XG4gICAgICBtaW4td2lkdGg6IDIwMHB4O1xuXG4gICAgICBwcmUge1xuICAgICAgICBtYXJnaW46IDA7XG4gICAgICAgIGJvcmRlcjogbm9uZTtcbiAgICAgIH1cblxuICAgICAgc3ZnIHtcbiAgICAgICAgbWF4LXdpZHRoOiBub25lO1xuICAgICAgICBoZWlnaHQ6IGF1dG87XG4gICAgICB9XG4gICAgfVxuXG4gICAgJiA+IC5tZXJtYWlkLWNvbnRyb2xzIHtcbiAgICAgIHBvc2l0aW9uOiBhYnNvbHV0ZTtcbiAgICAgIGJvdHRvbTogMjBweDtcbiAgICAgIHJpZ2h0OiAyMHB4O1xuICAgICAgZGlzcGxheTogZmxleDtcbiAgICAgIGdhcDogOHB4O1xuICAgICAgcGFkZGluZzogOHB4O1xuICAgICAgYmFja2dyb3VuZDogdmFyKC0tbGlnaHQpO1xuICAgICAgYm9yZGVyOiAxcHggc29saWQgdmFyKC0tbGlnaHRncmF5KTtcbiAgICAgIGJvcmRlci1yYWRpdXM6IDZweDtcbiAgICAgIGJveC1zaGFkb3c6IDAgMnB4IDRweCByZ2JhKDAsIDAsIDAsIDAuMSk7XG4gICAgICB6LWluZGV4OiAyO1xuXG4gICAgICAubWVybWFpZC1jb250cm9sLWJ1dHRvbiB7XG4gICAgICAgIGRpc3BsYXk6IGZsZXg7XG4gICAgICAgIGFsaWduLWl0ZW1zOiBjZW50ZXI7XG4gICAgICAgIGp1c3RpZnktY29udGVudDogY2VudGVyO1xuICAgICAgICB3aWR0aDogMzJweDtcbiAgICAgICAgaGVpZ2h0OiAzMnB4O1xuICAgICAgICBwYWRkaW5nOiAwO1xuICAgICAgICBib3JkZXI6IDFweCBzb2xpZCB2YXIoLS1saWdodGdyYXkpO1xuICAgICAgICBiYWNrZ3JvdW5kOiB2YXIoLS1saWdodCk7XG4gICAgICAgIGNvbG9yOiB2YXIoLS1kYXJrKTtcbiAgICAgICAgYm9yZGVyLXJhZGl1czogNHB4O1xuICAgICAgICBjdXJzb3I6IHBvaW50ZXI7XG4gICAgICAgIGZvbnQtc2l6ZTogMTZweDtcbiAgICAgICAgZm9udC1mYW1pbHk6IHZhcigtLWJvZHlGb250KTtcbiAgICAgICAgdHJhbnNpdGlvbjogYWxsIDAuMnMgZWFzZTtcblxuICAgICAgICAmOmhvdmVyIHtcbiAgICAgICAgICBiYWNrZ3JvdW5kOiB2YXIoLS1saWdodGdyYXkpO1xuICAgICAgICB9XG5cbiAgICAgICAgJjphY3RpdmUge1xuICAgICAgICAgIHRyYW5zZm9ybTogdHJhbnNsYXRlWSgxcHgpO1xuICAgICAgICB9XG5cbiAgICAgICAgLy8gU3R5bGUgdGhlIHJlc2V0IGJ1dHRvbiBkaWZmZXJlbnRseVxuICAgICAgICAmOm50aC1jaGlsZCgyKSB7XG4gICAgICAgICAgd2lkdGg6IGF1dG87XG4gICAgICAgICAgcGFkZGluZzogMCAxMnB4O1xuICAgICAgICAgIGZvbnQtc2l6ZTogMTRweDtcbiAgICAgICAgfVxuICAgICAgfVxuICAgIH1cbiAgfVxufVxuIl19 */</style><link href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../prescript.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../static/contentIndex.json").then(data => data.json())</script></head><body data-slug="skills/rfc_005_skill_2_godot_vram_diet"><div id="quartz-root" class="page"><div class="inst-topbar-slot"><header><div class="inst-masthead" role="banner"><div class="inst-masthead-inner"><div class="inst-masthead-left"><button type="button" class="inst-mobile-index-btn" aria-label="Open research index" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><line x1="3" y1="5" x2="17" y2="5"></line><line x1="3" y1="10" x2="17" y2="10"></line><line x1="3" y1="15" x2="17" y2="15"></line></svg><span class="inst-mobile-index-label">Index</span></button><a href=".." class="inst-brand internal" aria-label="BioForge Intelligence Home"><img class="inst-mark inst-mark-light" src="../static/bioforge_mark.svg" alt width="26" height="26"/><img class="inst-mark inst-mark-dark" src="../static/bioforge_mark_dark.svg" alt width="26" height="26"/><span class="inst-brand-text"><span class="inst-wordmark">BioForge Intelligence</span><span class="inst-division-tag">RESEARCH ARCHIVE</span></span></a></div><div class="inst-masthead-actions"><div class="inst-masthead-search"><div class="search"><button class="search-button"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>검색</p></button><div class="search-container"><div class="search-space"><input autocomplete="off" class="search-bar" name="search" type="text" aria-label="검색어를 입력하세요" placeholder="검색어를 입력하세요"/><div class="search-layout" data-preview="true"></div></div></div></div></div><button type="button" class="inst-nav-btn global-graph-icon" aria-label="Open interactive knowledge graph" title="Knowledge Graph (Ctrl+G)"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="5" cy="6" r="2.2"></circle><circle cx="15" cy="5.5" r="2.2"></circle><circle cx="10" cy="14.5" r="2.4"></circle><line x1="6.9" y1="7.3" x2="8.8" y2="12.5"></line><line x1="13.5" y1="7.3" x2="11.3" y2="12.5"></line><line x1="7.2" y1="5.9" x2="12.8" y2="5.6"></line></svg><span class="inst-nav-btn-label">Graph</span></button><div class="inst-masthead-theme"><button class="darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="다크 모드"><title>다크 모드</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="라이트 모드"><title>라이트 모드</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><span class="inst-masthead-divider" aria-hidden="true"></span><a href="https://emped-team.github.io/emped/studio/review/" class="inst-studio-link" target="_blank" rel="noopener noreferrer"><span>BioForge Studio</span><span class="inst-ext-arrow" aria-hidden="true">↗</span></a></div></div></div><div class="inst-drawer-backdrop" aria-hidden="true"></div></header></div><div id="quartz-body"><div class="left sidebar"><div class="explorer" data-behavior="collapse" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sortFn&quot;:&quot;(a,b)=>{let folderOrder={skills:1,reviews:2,algorithms:3,bio_ai:4,papers:5},itemOrder={bioforge_signature_skills_showcase:1,rfc_004_skill_1_godot_combat_xray:2,rfc_005_skill_2_godot_vram_diet:3,rfc_007_skill_3_godot_move_showcase_ci:4,gamedev_skill_ecosystem_gap_analysis:5,ch0_ai_agent_empirical_review:20,ch1_context_window_physics:21,ch2_prompt_to_context_engineering:22,ch3_agent_loops_and_tool_interfaces:23,ch4_modern_harness_4_layers:24,ch5_memory_persistence_and_llm_wiki:25,ch6_workflows_vs_autonomous_agents:26,ch7_multi_agent_topology_and_modularity:27,ch8_critics_debate_and_physical_verifiers:28,ch9_eval_observability_and_token_economics:29,ch10_2026_frontier_living_chapter:30,harness_4_layers:31,multi_agent_scaling_and_failure:32,algo00_practical_cs_roadmap:40,algo01_big_o_and_data_structures:41,algo02_sorting_and_binary_search:42,algo03_trees_graphs_and_astar:43,critic_and_physical_verifiers:50,\&quot;2025_swanson_virtual_lab\&quot;:51,\&quot;2026_gottweis_ai_coscientist\&quot;:52,\&quot;2026_huang_biomni\&quot;:53,rfc_002_herocraft_rule_hygiene_and_godot_aci:60,rfc_003_herocraft_verified_godot_skills:61,herocraft_asset_sourcing_catalog:62,rfc_006_herocraft_free_vfx_motion_sfx_pilot:63,rfc_001_studio_4plus1_architecture:64,\&quot;2024_liu_lost_in_the_middle\&quot;:71,\&quot;2025_modarressi_nolima\&quot;:72,\&quot;2022_wei_chain_of_thought\&quot;:73,\&quot;2024_zheng_personas_system_prompts\&quot;:74,\&quot;2024_tam_speak_freely_format_restrictions\&quot;:75,\&quot;2023_yao_react\&quot;:76,\&quot;2024_yang_swe_agent_aci\&quot;:77,\&quot;2024_wang_codeact\&quot;:78,\&quot;2026_kassis_scientific_agent_skills\&quot;:79,\&quot;2025_gan_rag_mcp_prompt_bloat\&quot;:80,\&quot;2025_xu_amem_agentic_memory\&quot;:81,\&quot;2025_chhikara_mem0_scalable_memory\&quot;:82,\&quot;2024_xia_agentless\&quot;:83,\&quot;2025_xia_live_swe_agent\&quot;:84,\&quot;2025_cemri_mast_multi_agent_failure\&quot;:85,\&quot;2025_kim_scaling_agent_systems\&quot;:86,\&quot;2025_cui_free_mad\&quot;:87,\&quot;2025_zhang_swebench_live\&quot;:88,\&quot;2025_snell_test_time_compute\&quot;:89,\&quot;2025_guo_deepseek_r1\&quot;:90};if(a.isFolder&amp;&amp;b.isFolder){let oa=folderOrder[a.slugSegment]??99,ob=folderOrder[b.slugSegment]??99;return oa!==ob?oa-ob:a.displayName.localeCompare(b.displayName,\&quot;ko\&quot;,{numeric:!0,sensitivity:\&quot;base\&quot;})}if(!a.isFolder&amp;&amp;!b.isFolder){let ia=itemOrder[a.slugSegment]??999,ib=itemOrder[b.slugSegment]??999;return ia!==ib?ia-ib:a.displayName.localeCompare(b.displayName,\&quot;ko\&quot;,{numeric:!0,sensitivity:\&quot;base\&quot;})}return a.isFolder?-1:1}&quot;,&quot;filterFn&quot;:&quot;node=>node.slugSegment!==\&quot;tags\&quot;&amp;&amp;node.slugSegment!==\&quot;assets\&quot;&quot;,&quot;mapFn&quot;:&quot;node=>{if(node.isFolder){let folderNames={skills:\&quot;01 \\xB7 Signature Skills\&quot;,reviews:\&quot;02 \\xB7 Agent Architecture\&quot;,algorithms:\&quot;03 \\xB7 Practical CS &amp; Algorithms\&quot;,bio_ai:\&quot;04 \\xB7 Bio \\xD7 AI\&quot;,papers:\&quot;05 \\xB7 Papers &amp; Studio R&amp;D\&quot;};folderNames[node.slugSegment]&amp;&amp;(node.displayName=folderNames[node.slugSegment])}}&quot;}"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-52"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>INDEX</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-52" class="explorer-content" aria-expanded="false" role="group"><ul class="explorer-ul overflow" id="list-0"><li class="overflow-end"></li></ul></div><template id="template-file"><li><a href="#"></a></li></template><template id="template-folder"><li><div class="folder-container"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="folder-icon"><polyline points="6 9 12 15 18 9"></polyline></svg><div><button class="folder-button"><span class="folder-title"></span></button></div></div><div class="folder-outer"><ul class="content"></ul></div></li></template></div></div><div class="center"><div class="page-header"><div class="popover-hint"><div class="monograph-header"><div class="monograph-topbar"><a href="../skills" class="monograph-track-crumb internal">01 · Signature Skills</a><div class="monograph-actions"><button type="button" class="inst-ghost-btn global-graph-icon">Knowledge Graph</button><a href=".." class="inst-ghost-btn internal">← All Publications</a></div></div><h1 class="article-title monograph-title">Skill #2 · Godot VRAM Diet (BC7 외과 압축)</h1><div class="monograph-meta-ledger"><div class="monograph-meta-item"><span class="monograph-meta-label">INSTITUTE</span><span class="monograph-meta-value">BioForge Intelligence</span></div><div class="monograph-meta-item"><span class="monograph-meta-label">UPDATED</span><span class="monograph-meta-value is-mono">2026.12.06</span></div><div class="monograph-meta-item"><span class="monograph-meta-label">READING</span><span class="monograph-meta-value is-mono">16 min</span></div><div class="monograph-meta-item"><span class="monograph-meta-label">STATUS</span><span class="inst-status is-draft">draft</span></div></div><details class="monograph-toc"><summary>Contents (6)</summary><ol class="monograph-toc-grid"><li class="d-2"><a href="#핵심-약어--어원-사전-abbreviation--왜-이렇게-부를까">핵심 약어 · 어원 사전 (Abbreviation &amp; “왜 이렇게 부를까?“)</a></li><li class="d-2"><a href="#1-오픈소스-skillmd-패키징-설계-godot-vram-diet-v10">1. 오픈소스 SKILL.md 패키징 설계 (godot-vram-diet v1.0)</a></li><li class="d-2"><a href="#2-schemamd-52-ab-실측-검증-규격-단일-변인-공개-게이트">2. SCHEMA.md 5.2 A/B 실측 검증 규격 (단일 변인 공개 게이트)</a></li><li class="d-1"><a href="#-2-bioforge-media-핸드오프-핵심-검증-수치-3줄">📤 2. BioForge Media 핸드오프 핵심 검증 수치 (3줄)</a></li><li class="d-2"><a href="#herocraft-assetsmodels-import-전수-감사-원장-2026-12-06-1420-kst-실측">HeroCraft assets/models/ .import 전수 감사 원장 (2026-12-06 14:20 KST 실측)</a></li><li class="d-2"><a href="#herocraft-v121-격리-벤치마크run_bench_isolatedps1-실측-요약표">HeroCraft v1.2.1 격리 벤치마크(run_bench_isolated.ps1) 실측 요약표</a></li></ol></details></div></div></div><article class="popover-hint"><h1 id="rfc-005--skill-2-godot-vram-diet--4k-비압축-vram--585-bc7-외과-패치">RFC-005 · Skill #2 <code>godot-vram-diet</code> — 4K 비압축 VRAM -58.5% BC7 외과 패치<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#rfc-005--skill-2-godot-vram-diet--4k-비압축-vram--585-bc7-외과-패치" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1>
+<blockquote>
+<p><strong>R&amp;D 지도:</strong> <a href="../bioforge_signature_skills_showcase" class="internal alias" data-slug="bioforge_signature_skills_showcase">🏆 보유 오픈소스 스킬 3종 쇼케이스</a> · <a href="../rfc_004_skill_1_godot_combat_xray" class="internal alias" data-slug="rfc_004_skill_1_godot_combat_xray">Skill 1호 godot-combat-xray</a> ↔ <strong>현재 제안서 RFC-005 (Skill #2 <code>godot-vram-diet</code>)</strong> ↔ <a href="../skills/rfc_007_skill_3_godot_move_showcase_ci" class="internal alias" data-slug="skills/rfc_007_skill_3_godot_move_showcase_ci">Skill 3호 godot-move-showcase-ci</a> · 이론 근거(<a href="../reviews/ch9_eval_observability_and_token_economics" class="internal alias" data-slug="reviews/ch9_eval_observability_and_token_economics">Ch.09 평가 · 관측성 · 경제학</a>) · 검증 헌법(<code>SCHEMA.md</code> 제4절)</p>
+</blockquote>
+<blockquote class="callout abstract" data-callout="abstract">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>💬 30초 한 줄 요약 </p></div>
+                  
+                </div>
+<div class="callout-content">
+<p>화질은 눈으로 구별이 안 될 만큼 똑같은데, 게임이 잡아먹는 그래픽카드 메모리를 반토막 넘게 줄이고 배포 용량까지 42% 덜어 낼 수 있다면 어떨까요? <strong>고화질 그림 파일의 숨은 설정만 안전하게 압축해서 화질은 그대로 지키고 그래픽카드 메모리와 용량을 절반 가까이 다이어트해 주는(미리 데우기와 결합 시 2초 로딩 끊김까지 -87.7% 해소) BioForge Intelligence 2호 오픈소스 무기예요!</strong></p>
+</div>
+</blockquote>
+<h3 id="핵심-약어--어원-사전-abbreviation--왜-이렇게-부를까">핵심 약어 · 어원 사전 (<code>Abbreviation</code> &amp; “왜 이렇게 부를까?“)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#핵심-약어--어원-사전-abbreviation--왜-이렇게-부를까" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th style="text-align:left;">용어 (약어)</th><th style="text-align:left;">영어 원문 (Full Name)</th><th style="text-align:left;">💡 왜 이렇게 부를까? (어원 · 직역)</th><th style="text-align:left;">실전 핵심 뜻 &amp; 주의점</th></tr></thead><tbody><tr><td style="text-align:left;">🗜️ <strong>BC7 &amp; BC5 (화질 지키는 GPU 블록 압축)</strong></td><td style="text-align:left;">Block Compression 7(컬러) · 5(입체감) | GPU (Graphics Processing Unit = 그래픽 처리 칩) · VRAM (Video Random Access Memory = 그래픽카드 영상 전용 기억장치)</td><td style="text-align:left;">그래픽 처리 칩(<code>GPU</code>)이 압축을 풀지 않고 바로 읽는 블록 압축 규격 중, <strong>7번</strong>(<code>BC7</code>)은 색깔·투명 그림을 최고 화질로 줄이고, <strong>5번</strong>(<code>BC5</code>)은 울퉁불퉁한 표면 입체감(노멀맵)의 <strong>가로·세로 기울기 정보 2가지</strong>(2채널)만 정밀하게 지켜 주기 때문이에요!</td><td style="text-align:left;">일반 PNG·JPG 그림은 그래픽카드 영상 전용 기억장치(<code>VRAM</code>)에 올라갈 때 뚱뚱하게 풀려 버리지만, <code>BC7/BC5</code>는 압축된 채로 바로 그려서 메모리를 반토막 넘게 줄여요. <strong>🚨 주의: 입체감 그림(노멀맵)에 일반 컬러 압축을 쓰면 캐릭터 피부·갑옷에 흉측한 네모 깨짐이 생겨요 — 반드시 <code>BC5</code>로 자동 분리해야 해요!</strong></td></tr><tr><td style="text-align:left;">🏷️ <strong>UID 보존 외과 패치 (링크 안 깨는 수리)</strong></td><td style="text-align:left;">Unique Identifier (고유 식별 번호) Preserving Patch</td><td style="text-align:left;">게임 엔진은 3D 캐릭터 겉면에 입히는 옷감 그림(텍스처)마다 고유 주민등록번호(<code>UID</code>)를 붙여 연결해 둬요! 설정 파일을 통째 지우면 번호가 바뀌어 캐릭터가 <strong>분홍색 오류 덩어리</strong>로 깨지기 때문에, 압축 옵션 줄만 핀셋처럼 골라 고쳐야 해요!</td><td style="text-align:left;">주민번호(<code>uid://</code>)와 연결 경로는 1글자도 안 건드리고 압축 설정만 안전하게 바꿉니다. <strong>🚨 주의: AI에게 “3D 모델 옷감 그림(텍스처) 설정 파일 새로 써 줘”라고 시키면 고유 번호가 날아가 수십 개 3D 게임 장면(씬)이 한꺼번에 깨질 수 있어요!</strong></td></tr><tr><td style="text-align:left;">🥶 <strong>Hitch &amp; Prewarm (로딩 멈칫과 미리 데우기)</strong></td><td style="text-align:left;">Hitch (걸려 넘어지듯 삐끗 멈춤) · Staggered Prewarm (시간차를 두어 나눠 미리 데우기)</td><td style="text-align:left;">차가운 엔진을 겨울에 미리 예열하듯, 무거운 3D 캐릭터를 전투 도중 갑자기 불러오면 화면이 <strong>2초간 삐끗 멈추기(Hitch)</strong> 때문에 여유 시간에 시간차를 두어 조금씩 미리 데워 두는 거예요!</td><td style="text-align:left;">그림 압축(<code>BC7/BC5</code>)은 메모리·용량을 줄이는 무기이고, 2초 멈칫을 0.2초대로 87.7% 줄인 기록은 <strong>그림 압축과 미리 데우기를 함께 적용한 결합 성과</strong>예요. <strong>🚨 주의: 그림 압축만 하고 무거운 3D 몸체를 전투 중에 처음 부르면 멈칫이 남을 수 있어, 압축 단독 효과와 미리 데우기 결합 효과를 반드시 구분해 재야 해요!</strong></td></tr><tr><td style="text-align:left;">👁️ <strong>SSIM ≥ 0.98 (눈으로 구분 불가 화질 보증)</strong></td><td style="text-align:left;">Structural Similarity Index Measure (화질 구조 유사도)</td><td style="text-align:left;">“제 눈엔 괜찮아 보여요”는 주관적이에요! 원본과 압축본의 밝기·윤곽·질감 구조(<code>Structure</code>)를 수학으로 비교해 <strong><code>0.98</code> 이상</strong>(1.00=완전 동일)이 나와야만 통과시키는 객관적 화질 보증서예요!</td><td style="text-align:left;">메모리만 줄이고 화질이 뭉개지면 실패! <code>SSIM ≥ 0.98</code>이 합격 필수 관문이에요. <strong>🚨 주의: 파일 크기와 메모리만 확 줄였다가 캐릭터 얼굴·갑옷이 깍두기처럼 뭉개지면 실패이므로, 0.98 미달 시 즉시 기각해요!</strong></td></tr></tbody></table></div>
+<pre><button class="expand-button" aria-label="Expand mermaid diagram" data-view-component="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M3.72 3.72a.75.75 0 011.06 1.06L2.56 7h10.88l-2.22-2.22a.75.75 0 011.06-1.06l3.5 3.5a.75.75 0 010 1.06l-3.5 3.5a.75.75 0 11-1.06-1.06l2.22-2.22H2.56l2.22 2.22a.75.75 0 11-1.06 1.06l-3.5-3.5a.75.75 0 010-1.06l3.5-3.5z"></path></svg></button><code class="mermaid" data-clipboard="&quot;flowchart LR\r\n    S1[\&quot;① 비압축 4K 자동 스캔&lt;br/>1,184 MB · 컬러/노멀 분류\&quot;] --> S2[\&quot;② UID 보존 외과 압축&lt;br/>[params]만 BC7/BC5 패치\&quot;]\r\n    S2 --> S3[\&quot;③ 화질·3드라이버 보증&lt;br/>VRAM -58.5% · SSIM ≥ 0.98\&quot;]&quot;">flowchart LR
+    S1[&quot;① 비압축 4K 자동 스캔&lt;br/>1,184 MB · 컬러/노멀 분류&quot;] --> S2[&quot;② UID 보존 외과 압축&lt;br/>[params]만 BC7/BC5 패치&quot;]
+    S2 --> S3[&quot;③ 화질·3드라이버 보증&lt;br/>VRAM -58.5% · SSIM ≥ 0.98&quot;]
+</code><div id="mermaid-container" role="dialog"><div id="mermaid-space"><div class="mermaid-content"></div></div></div></pre>
+<p><em>도식 R5-1. 고유번호(UID)를 보호하면서 79장 3D 캐릭터 옷감 그림(텍스처)을 BC7/BC5로 일괄 다이어트하고 화질·성능을 수치로 증명하는 3단계 흐름입니다.</em></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th style="text-align:left;">HeroCraft <code>v1.2.1</code> 실측 항목 (<code>79</code>장 <code>BC7/BC5</code>)</th><th style="text-align:center;">Before</th><th style="text-align:center;">After</th><th style="text-align:center;">변화율</th></tr></thead><tbody><tr><td style="text-align:left;"><strong>텍스처 <code>VRAM</code> 사용량</strong></td><td style="text-align:center;"><code>1,184 MB</code></td><td style="text-align:center;"><strong><code>493 MB</code></strong></td><td style="text-align:center;"><strong><code>-58.5%</code></strong> (정수 <code>-58.4%</code>)</td></tr><tr><td style="text-align:left;"><strong>배포 <code>ZIP</code> 용량</strong></td><td style="text-align:center;"><code>358 MB</code></td><td style="text-align:center;"><strong><code>207 MB</code></strong></td><td style="text-align:center;"><strong><code>-42.1%</code></strong></td></tr><tr><td style="text-align:left;"><strong>무기/마이페이지 멈칫 (프리워밍 결합)</strong></td><td style="text-align:center;">기준선</td><td style="text-align:center;">프리워밍+BC7 결합</td><td style="text-align:center;"><strong><code>-87.7% ~ -91.1%</code></strong></td></tr><tr><td style="text-align:left;"><strong><code>RGB8</code> 경고 / 3드라이버 테스트</strong></td><td style="text-align:center;">다수 경고</td><td style="text-align:center;"><strong><code>0건</code> · 3/3 PASS</strong></td><td style="text-align:center;">무결성 보증</td></tr></tbody></table></div>
+<p><em>도식 R5-2. HeroCraft v1.2.1(1de2b9a/5961fec) 실측 Before → After: 텍스처 압축(VRAM -58.5%·ZIP -42.1%·경고 0건)과 프리워밍 결합(멈칫 -87.7%–-91.1%).</em></p>
+<h3 id="1-오픈소스-skillmd-패키징-설계-godot-vram-diet-v10">1. 오픈소스 <code>SKILL.md</code> 패키징 설계 (<code>godot-vram-diet</code> v1.0)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#1-오픈소스-skillmd-패키징-설계-godot-vram-diet-v10" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p>HeroCraft에서 실전 검증된 <code>tools/optimize_model_textures.py</code> + <code>tools/bench/run_bench_isolated.ps1</code> 구조를 <strong>범용 오픈소스 Godot 4 VRAM 최적화 + 화질 검증(<code>SSIM</code>) 스킬</strong>로 패키징한다:</p>
+<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line><span>godot-vram-diet/</span></span>
+<span data-line><span>├── SKILL.md                   # 점진적 공개 진입 문서 (≤ 120줄)</span></span>
+<span data-line><span>├── scripts/</span></span>
+<span data-line><span>│   ├── audit_and_diet.py      # [params] 외과 BC7/BC5 패치 (--dry-run · uid 보존)</span></span>
+<span data-line><span>│   ├── ssim_visual_gate.py    # 동일 카메라 SSIM ≥ 0.98 검증 + 1:1 비교 PNG</span></span>
+<span data-line><span>│   └── run_vram_bench.ps1     # 격리 user:// 부팅 · VRAM · RGB8 경고 0건 계측</span></span>
+<span data-line><span>└── presets/</span></span>
+<span data-line><span>    └── size_tier_rules.json   # 해상도 정책 (body=2048, head/prop=1024, BC5)</span></span></code></pre></figure>
+<blockquote>
+<p><strong>핵심 용어 &amp; 버전 범위 (<code>SCHEMA.md</code> 5.1 정렬):</strong> <code>[params]</code>(압축 옵션 구역) · <code>--dry-run</code>(파일 미수정 모의 스캔) · <code>격리 user:// 부팅</code>(깨끗한 임시 프로필 실행) · <code>RGB8→RGBA8</code>(3채널 그림 강제 변환 경고). <code>v1.0</code>은 HeroCraft 검증 완료 범위인 <strong><code>BC7/BC5</code> 외과 패치 + <code>Mipmap</code> + <code>SSIM ≥ 0.98</code> 화질 게이트</strong>를 우선 패키징하고, <code>v1.1</code> 확장에서 <strong><code>ORM</code> 3채널 패킹</strong> 자동화를 추가한다.</p>
+</blockquote>
+<h3 id="2-schemamd-52-ab-실측-검증-규격-단일-변인-공개-게이트">2. <code>SCHEMA.md</code> 5.2 A/B 실측 검증 규격 (단일 변인 공개 게이트)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#2-schemamd-52-ab-실측-검증-규격-단일-변인-공개-게이트" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<blockquote>
+<p><strong>통제 프로토콜 (<code>SCHEMA.md</code> 5.2):</strong> 동일 PC · GPU 드라이버 · <code>Godot 4.7.2</code> · <strong>동일 프리워밍 고정 조건</strong>에서 오직 <code>godot-vram-diet</code> ON/OFF만 변경(<strong>단일 변인 통제</strong>)하며, <strong><code>N ≥ 3</code>회 반복 계측해 중앙값(Median)과 최악값(Worst)을 함께 기록</strong>한다.</p>
+</blockquote>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th style="text-align:left;">검증 항목</th><th style="text-align:left;">대조군 <code>Control A</code> (<code>compress/mode=0</code> 비압축)</th><th style="text-align:left;">실험군 <code>Treatment B</code> (<code>godot-vram-diet</code> 단독 ON)</th><th style="text-align:left;">필수 합격 임계치 (<code>N ≥ 3</code> 반복 · 중앙값/최악값 기록)</th></tr></thead><tbody><tr><td style="text-align:left;"><strong>최적화 작업 시간(<code>sec</code>) · 재시도</strong></td><td style="text-align:left;">수동 <code>.import</code> 편집 + 누락 재작업</td><td style="text-align:left;"><code>audit_and_diet.py --dry-run</code> → 일괄 패치 <em>(단독 A/B 계측 예정)</em></td><td style="text-align:left;"><strong>작업 시간 단축 · 오류 재시도 <code>0회</code></strong></td></tr><tr><td style="text-align:left;"><strong><code>RENDER_VIDEO_MEM_USED</code> / <code>TEXTURE_MEM_USED</code></strong></td><td style="text-align:left;"><code>1,184 MB</code> (<code>compress/mode=0</code> 비압축)</td><td style="text-align:left;"><code>493 MB</code> (<code>HeroCraft v1.2.1</code> 실측 · <code>TEXTURE_MEM_USED</code> 단독 A/B 추가 계측)</td><td style="text-align:left;"><strong><code>-40% – -70%</code></strong> (현재 <code>-58.5%</code>, 정수 환산 <code>-58.4%</code> 달성!)</td></tr><tr><td style="text-align:left;"><strong><code>1% Low FPS</code>(하위 1% 최저 프레임) · 단독 멈칫</strong></td><td style="text-align:left;">비압축 텍스처 스트리밍 부하</td><td style="text-align:left;">프리워밍 고정 조건에서 <code>BC7/BC5</code> 단독 <code>1% Low FPS</code> · 멈칫 계측 <em>(예정)</em></td><td style="text-align:left;"><strong><code>1% Low FPS</code> 유지/상승</strong> <em>(결합 멈칫 <code>-87.7%</code>와 엄격 분리 보고)</em></td></tr><tr><td style="text-align:left;"><strong>화질 구조 유사도 (<code>SSIM</code>)</strong></td><td style="text-align:left;">원본 비압축 골든프레임 기준 <code>1.00</code></td><td style="text-align:left;"><code>ssim_visual_gate.py</code> 자동 비교 <em>(오픈소스 전 필수 계측)</em></td><td style="text-align:left;"><strong><code>SSIM ≥ 0.98</code></strong> (육안 열화 <code>0%</code>)</td></tr><tr><td style="text-align:left;"><strong>안전성 · 호환성</strong></td><td style="text-align:left;"><code>RGB8→RGBA8</code>(3채널 강제 변환 경고) 다수 · <code>UID</code> 파손 위험</td><td style="text-align:left;"><code>[params]</code>(압축 구역) 단독 패치 · <code>[remap]/[deps]</code>(고유번호·원본 연결 구역) 무수정</td><td style="text-align:left;"><strong><code>UID</code> 깨짐 <code>0건</code> · <code>RGB8</code> 경고 <code>0건</code></strong></td></tr><tr><td style="text-align:left;"><strong>필수 시각 증거 (<code>raw/bioforge_data/</code>)</strong></td><td style="text-align:left;">비압축 Before 캡처 + VRAM 모니터</td><td style="text-align:left;"><code>YYYY-MM-DD_godot_vram_diet_ab_proof.png</code> (1:1 확대 비교) + <code>ab_metrics.json</code></td><td style="text-align:left;"><strong>1:1 화질 비교 스샷 미첨부 시 공개 금지</strong></td></tr></tbody></table></div>
+<blockquote class="callout failure" data-callout="failure">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>❌ 하지 마라 (Anti-Pattern) </p></div>
+                  
+                </div>
+<div class="callout-content">
+<ul>
+<li><code>.import</code> 파일을 통째 삭제·재생성해 <code>uid://</code> 참조를 깨뜨리고 3D 씬을 마젠타 오류로 파괴</li>
+<li>노멀맵(<code>_normal</code>·<code>_nrm</code>)에 일반 컬러 압축을 적용해 캐릭터 표면에 블록 노이즈 유발</li>
+<li><code>.glb.import</code> 내부 임베디드 텍스처(<code>embedded_image_handling != 1</code>)를 누락해 숨은 4K 비압축 방치</li>
+</ul>
+</div>
+</blockquote>
+<blockquote class="callout success" data-callout="success">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>✅ 이렇게 해라 (Skill R&amp;D 2호 표준) </p></div>
+                  
+                </div>
+<div class="callout-content">
+<ul>
+<li><strong><code>[params]</code>(압축 구역) 외과 패치 + <code>--dry-run</code>(모의 스캔):</strong> <code>[remap]/[deps]/uid://</code> 100% 보존 확인 후 실행</li>
+<li><strong>자동 용도별 분류:</strong> 몸체 <code>2048px</code> · 헤드/소품 <code>1024px</code> · 노멀맵 <code>BC5</code>(<code>normal_map=1</code>) · 컬러 <code>BC7</code>(<code>compress/mode=2</code>)</li>
+<li><strong><code>SSIM ≥ 0.98</code> + 격리 <code>user://</code> 벤치:</strong> 화질 무손실과 <code>RGB8</code> 경고 <code>0건</code>을 수치·이미지로 동시 증명</li>
+</ul>
+</div>
+</blockquote>
+<hr/>
+<h2 id="-2-bioforge-media-핸드오프-핵심-검증-수치-3줄">📤 <code>2. BioForge Media</code> 핸드오프 핵심 검증 수치 (3줄)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#-2-bioforge-media-핸드오프-핵심-검증-수치-3줄" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<blockquote>
+<p>스토리보드·내레이션·편집은 홍보 전담 본부 <strong><code>2. BioForge Media</code></strong> (<code>C:\dev\bioforge_reels\storyboards\</code>)가 전담합니다. 연구소 RFC에는 검증된 팩트 3줄만 제공합니다 (<code>SCHEMA.md</code> §4.3).</p>
+</blockquote>
+<ol>
+<li><strong>문제 기준선 (Before):</strong> <code>HeroCraft v1.2</code> 비압축 4K 모델 텍스처 79장 기준 런타임 VRAM <strong><code>1,184 MB</code></strong>, Windows 배포 ZIP <strong><code>358 MB</code></strong>, <code>RGB8→RGBA8</code> 경고 다수, <code>body_heavy</code> 첫 로드 멈칫 <strong><code>2,181 ms</code></strong>.</li>
+<li><strong>스킬 적용 결과/목표 (After):</strong> <code>[params]</code> 외과 BC7/BC5 압축 단독 <strong>VRAM <code>493 MB</code> (<code>-58.5%</code>, 정수 <code>-58.4%</code>)</strong>, <strong>ZIP <code>207 MB</code> (<code>-42.1%</code>)</strong>, <code>RGB8</code> 경고 <strong><code>0건</code></strong>, 3드라이버 PASS (프리워밍 결합 시 멈칫 <strong><code>268 ms</code>, <code>-87.7%</code></strong>) · A/B 합격 임계치: <strong><code>SSIM ≥ 0.98</code></strong>, UID 파손 <strong><code>0건</code></strong>.</li>
+<li><strong>원본 시각 증거 경로:</strong> <code>raw/bioforge_data/2026-12-06_skill2_vram_diet_bc7_errata.md</code> (A/B 최종: <code>raw/bioforge_data/YYYY-MM-DD_godot_vram_diet_ab_proof.png</code>).</li>
+</ol>
+<h4 id="-발동-rfc-005-패키징-및-ssim-단일-변인-검증-착수-시-vram-diet-검증-프롬프트">📋 [발동: RFC-005 패키징 및 SSIM 단일 변인 검증 착수 시] VRAM Diet 검증 프롬프트<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#-발동-rfc-005-패키징-및-ssim-단일-변인-검증-착수-시-vram-diet-검증-프롬프트" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h4>
+<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line><span>[여기에 대상 Godot 4 프로젝트의 3D 모델 폴더 경로(예: assets/models/)와 해상도 정책을 붙여넣기]</span></span>
+<span data-line><span>RFC-005 규격에 따라 godot-vram-diet 외과 패치 및 A/B 검증을 실행해 줘:</span></span>
+<span data-line><span>1) 먼저 --dry-run(파일 미수정 모의 스캔)으로 비압축(compress/mode=0) 텍스처와 embedded_image_handling != 1인 .glb.import 목록을 전수 스캔하라.</span></span>
+<span data-line><span>2) [remap]/[deps]/uid://는 1바이트도 수정하지 말고 [params](압축 옵션 구역)만 BC7/BC5 + mipmaps + size_limit으로 패치하라.</span></span>
+<span data-line><span>3) 단일 변인 통제(동일 PC·GPU·Godot 4.7.2·동일 프리워밍 고정 조건에서 스킬 ON/OFF만 변경)로 Control A(비압축) vs Treatment B(BC7/BC5 단독)를 N ≥ 3회 격리 user:// 부팅해 중앙값(Median)·최악값(Worst) 기준 RENDER_VIDEO_MEM_USED, TEXTURE_MEM_USED, 1% Low FPS, 작업 시간(sec), RGB8 경고 수, 골든프레임 SSIM을 ab_metrics.json과 1:1 비교 이미지로 저장하라.</span></span>
+<span data-line><span>4) 합격 임계: VRAM -40%–-70%, SSIM ≥ 0.98, 1% Low FPS 유지/상승, UID 파손 0건, RGB8 경고 0건, 오류 재시도 0회 모두 충족 시에만 verified 승격.</span></span></code></pre></figure>
+<h3 id="herocraft-assetsmodels-import-전수-감사-원장-2026-12-06-1420-kst-실측">HeroCraft <code>assets/models/</code> <code>.import</code> 전수 감사 원장 (<code>2026-12-06 14:20 KST</code> 실측)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#herocraft-assetsmodels-import-전수-감사-원장-2026-12-06-1420-kst-실측" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<pre><button class="expand-button" aria-label="Expand mermaid diagram" data-view-component="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M3.72 3.72a.75.75 0 011.06 1.06L2.56 7h10.88l-2.22-2.22a.75.75 0 011.06-1.06l3.5 3.5a.75.75 0 010 1.06l-3.5 3.5a.75.75 0 11-1.06-1.06l2.22-2.22H2.56l2.22 2.22a.75.75 0 11-1.06 1.06l-3.5-3.5a.75.75 0 010-1.06l3.5-3.5z"></path></svg></button><code class="mermaid" data-clipboard="&quot;flowchart TD\r\n    IMP[\&quot;.import 파일 외과 패치 경계\&quot;] --> LOCK[\&quot;🔒 절대 무수정 구역 ([remap] · [deps])&lt;br/>importer · uid:// · source_file 0바이트 변경\&quot;]\r\n    IMP --> EDIT[\&quot;✂️ 외과 수정 구역 ([params] 단독)&lt;br/>compress/mode=2 · BC7/BC5 · Mipmap 활성화\&quot;]\r\n    EDIT --> RES[\&quot;79/79 BC7·BC5 적용 · 68 GLB 중 10 임베드 감사\&quot;]&quot;">flowchart TD
+    IMP[&quot;.import 파일 외과 패치 경계&quot;] --> LOCK[&quot;🔒 절대 무수정 구역 ([remap] · [deps])&lt;br/>importer · uid:// · source_file 0바이트 변경&quot;]
+    IMP --> EDIT[&quot;✂️ 외과 수정 구역 ([params] 단독)&lt;br/>compress/mode=2 · BC7/BC5 · Mipmap 활성화&quot;]
+    EDIT --> RES[&quot;79/79 BC7·BC5 적용 · 68 GLB 중 10 임베드 감사&quot;]
+</code><div id="mermaid-container" role="dialog"><div id="mermaid-space"><div class="mermaid-content"></div></div></div></pre>
+<p><em>도식 R5-3. optimize_model_textures.py의 [params] 외과 경계와 HeroCraft assets/models/ 전수 스캔(79/79 BC7·BC5, 68 GLB 중 10개 임베드 감사).</em></p>
+<h3 id="herocraft-v121-격리-벤치마크run_bench_isolatedps1-실측-요약표">HeroCraft <code>v1.2.1</code> 격리 벤치마크(<code>run_bench_isolated.ps1</code>) 실측 요약표<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#herocraft-v121-격리-벤치마크run_bench_isolatedps1-실측-요약표" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th style="text-align:left;">계측 항목</th><th style="text-align:right;">Before (<code>v1.2</code> 비압축 기준)</th><th style="text-align:right;">After (<code>1de2b9a</code> / <code>5961fec</code>)</th><th style="text-align:center;">변화 (<code>Δ%</code>)</th><th style="text-align:left;">검증 스크립트</th></tr></thead><tbody><tr><td style="text-align:left;"><strong>런타임 VRAM (<code>RENDER_VIDEO_MEM</code>)</strong></td><td style="text-align:right;"><code>1,184 MB</code></td><td style="text-align:right;"><strong><code>493 MB</code></strong></td><td style="text-align:center;"><strong><code>-58.5%</code></strong> <em>(정수 <code>-58.4%</code>)</em></td><td style="text-align:left;"><code>run_bench_isolated.ps1</code> (<code>leak_weapons.gd</code>, <code>HANDOFF.md</code> L178)</td></tr><tr><td style="text-align:left;"><strong>Windows 배포판 ZIP 용량</strong></td><td style="text-align:right;"><code>358 MB</code></td><td style="text-align:right;"><strong><code>207 MB</code></strong></td><td style="text-align:center;"><strong><code>-42.1%</code></strong></td><td style="text-align:left;"><code>v1.2.1-preview-20261206</code> 릴리즈 산출물</td></tr><tr><td style="text-align:left;"><strong><code>body_heavy</code> 첫 로드 멈칫(Hitch)</strong></td><td style="text-align:right;"><code>2,181 ms</code></td><td style="text-align:right;"><strong><code>268 ms</code></strong></td><td style="text-align:center;"><strong><code>-87.7%</code></strong></td><td style="text-align:left;"><code>hitch_weapons.gd</code> (L58, <em>BC7+프리워밍 결합</em>)</td></tr><tr><td style="text-align:left;"><strong><code>body_male_heavy</code> 첫 로드 멈칫</strong></td><td style="text-align:right;"><code>1,985 ms</code></td><td style="text-align:right;"><strong><code>176 ms</code></strong></td><td style="text-align:center;"><strong><code>-91.1%</code></strong></td><td style="text-align:left;"><code>hitch_mypage.gd</code> (L44, <em>BC7+프리워밍 결합</em>)</td></tr><tr><td style="text-align:left;"><strong>GPU <code>RGB8→RGBA8</code> 경고 · 3드라이버</strong></td><td style="text-align:right;">경고 다수 · D3D12 편중</td><td style="text-align:right;"><strong>경고 <code>0건</code> · <code>3/3</code> 부팅 45프레임 PASS</strong></td><td style="text-align:center;"><strong>100%</strong></td><td style="text-align:left;"><code>vulkan</code> · <code>d3d12</code> · <code>opengl3</code> 교차 실측</td></tr></tbody></table></div>
+<blockquote class="callout warning" data-callout="warning">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>단일 변인 분리 · 원천 정정 추록 &amp; 오픈소스 승격 경계 ( <code>status: draft</code>)</p></div>
+                  
+                </div>
+<div class="callout-content">
+<ul>
+<li><strong>원천 정정 추록(<code>raw/bioforge_data/2026-12-06_skill2_vram_diet_bc7_errata.md</code>):</strong> <code>1,184 → 493 MB</code>는 <code>HANDOFF.md</code> L178 원문 기록 <code>-58.5%</code>이며 정수 환산은 <code>-58.4%</code>이다. 원천 4종에 기록되지 않은 초기 추정치는 전면 제거하고 실측 기준선 <code>1,184 MB</code>로 통일했다.</li>
+<li><strong>결합 효과 분리:</strong> <code>HeroCraft v1.2.1</code>(<code>1de2b9a</code>)의 <code>-87.7% – -91.1%</code> 멈칫 개선은 <strong>79장 BC7/BC5 압축 + 6체형 GLB 스태거 프리워밍 + 33셰이더 워밍업</strong>의 결합 효과다. 따라서 오픈소스 공개 전 <code>SCHEMA.md</code> 5.2 규격에 따라 <strong><code>audit_and_diet.py</code> 단독 변인 <code>N ≥ 3</code> 재계측과 <code>ssim_visual_gate.py</code> (<code>SSIM ≥ 0.98</code>) 실측</strong>을 별도로 완료해 <code>status: verified</code>로 승격한다.</li>
+<li>이전 제안서: <a href="../rfc_004_skill_1_godot_combat_xray" class="internal alias" data-slug="rfc_004_skill_1_godot_combat_xray">RFC-004 Skill 1호 godot-combat-xray</a> · 다음 제안서: <a href="../skills/rfc_007_skill_3_godot_move_showcase_ci" class="internal alias" data-slug="skills/rfc_007_skill_3_godot_move_showcase_ci">RFC-007 Skill 3호 godot-move-showcase-ci</a> · 전체 로드맵: <a href="../gamedev_skill_ecosystem_gap_analysis" class="internal alias" data-slug="gamedev_skill_ecosystem_gap_analysis">오픈소스 스킬 생태계 공백 리포트</a>.</li>
+</ul>
+</div>
+</blockquote></article><hr/><div class="page-footer"><div class="graph"><div class="graph-header-row"><div class="graph-header-text"><h3>Knowledge Graph</h3><span class="graph-hint">6 Core Hubs labeled · Hover or zoom to reveal neighbors · Click to navigate</span></div><button type="button" class="global-graph-icon graph-expand-btn" aria-label="Open full-screen knowledge graph">Expand Full View ↗</button></div><div class="graph-legend" aria-label="Knowledge graph taxonomy legend"><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-hub);"></span>Index Hub</span><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-skills);"></span>01 · Skills</span><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-agents);"></span>02 · Agents</span><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-algos);"></span>03 · Algorithms</span><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-bio);"></span>04 · Bio × AI</span><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-papers);"></span>05 · Papers &amp; R&amp;D</span></div><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:0.85,&quot;repelForce&quot;:2.4,&quot;centerForce&quot;:0.1,&quot;linkDistance&quot;:105,&quot;fontSize&quot;:0.52,&quot;opacityScale&quot;:1.2,&quot;showTags&quot;:false,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:false}"></div></div><div class="global-graph-outer"><div class="global-graph-modal-bar"><div class="global-graph-modal-hint"><strong>BioForge Intelligence — Knowledge Graph</strong> · Hover/Zoom for neighbors · Click to open · <code>ESC</code> to close</div><div class="graph-legend is-modal"><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-hub);"></span>Index Hub</span><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-skills);"></span>01 · Skills</span><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-agents);"></span>02 · Agents</span><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-algos);"></span>03 · Algorithms</span><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-bio);"></span>04 · Bio × AI</span><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-papers);"></span>05 · Papers &amp; R&amp;D</span></div></div><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.85,&quot;repelForce&quot;:2.4,&quot;centerForce&quot;:0.1,&quot;linkDistance&quot;:105,&quot;fontSize&quot;:0.52,&quot;opacityScale&quot;:1.2,&quot;showTags&quot;:false,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:false}"></div></div></div><section class="monograph-connections" aria-label="Connected Monographs"><div class="monograph-conn-head"><div class="monograph-conn-title-group"><h3>Referenced &amp; Connected Monographs</h3><span class="monograph-conn-count">2</span></div><div class="monograph-actions"><button type="button" class="inst-ghost-btn global-graph-icon">Open Knowledge Graph</button><a href=".." class="inst-ghost-btn internal">← Index</a></div></div><ul class="monograph-conn-list"><li><span class="monograph-conn-code">01 · Skills</span><a href="../skills/rfc_007_skill_3_godot_move_showcase_ci" class="internal monograph-conn-link">Skill #3 · Move Showcase CI (증분 촬영·검문)</a><span class="inst-status is-draft">draft</span></li><li><span class="monograph-conn-code">02 · Agents</span><a href="../reviews/ch9_eval_observability_and_token_economics" class="internal monograph-conn-link">Ch.09 · 평가 · 관측성 · 토큰 경제학</a><span class="inst-status is-verified">verified</span></li></ul></section></div></div><div class="right sidebar"></div><footer class><p><strong>BioForge Intelligence</strong> · BioForge 산하 독립 지식·AI 연구소 · Powered by Quartz v4.5.2 © 2026</p><ul><li><a href="../">Index</a></li><li><a href="../skills/bioforge_signature_skills_showcase">01 · Signature Skills</a></li><li><a href="../reviews/ch0_ai_agent_empirical_review">02 · Agent Architecture</a></li><li><a href="../algorithms/algo00_practical_cs_roadmap">03 · Practical CS &amp; Algorithms</a></li><li><a href="https://emped-team.github.io/emped/studio/review/">BioForge Studio ↗</a></li></ul></footer></div></div></body><script type="application/javascript" data-persist="true">function n(){let t=this.parentElement;t.classList.toggle("is-collapsed");let e=t.getElementsByClassName("callout-content")[0];if(!e)return;let l=t.classList.contains("is-collapsed");e.style.gridTemplateRows=l?"0fr":"1fr"}function c(){let t=document.getElementsByClassName("callout is-collapsible");for(let e of t){let l=e.getElementsByClassName("callout-title")[0],s=e.getElementsByClassName("callout-content")[0];if(!l||!s)continue;l.addEventListener("click",n),window.addCleanup(()=>l.removeEventListener("click",n));let o=e.classList.contains("is-collapsed");s.style.gridTemplateRows=o?"0fr":"1fr"}}document.addEventListener("nav",c);
+</script><script type="module" data-persist="true">function E(a,e){if(!a)return;function t(o){o.target===this&&(o.preventDefault(),o.stopPropagation(),e())}function n(o){o.key.startsWith("Esc")&&(o.preventDefault(),e())}a?.addEventListener("click",t),window.addCleanup(()=>a?.removeEventListener("click",t)),document.addEventListener("keydown",n),window.addCleanup(()=>document.removeEventListener("keydown",n))}function f(a){for(;a.firstChild;)a.removeChild(a.firstChild)}var m=class{constructor(e,t){this.container=e;this.content=t;this.setupEventListeners(),this.setupNavigationControls(),this.resetTransform()}isDragging=!1;startPan={x:0,y:0};currentPan={x:0,y:0};scale=1;MIN_SCALE=.5;MAX_SCALE=3;cleanups=[];setupEventListeners(){let e=this.onMouseDown.bind(this),t=this.onMouseMove.bind(this),n=this.onMouseUp.bind(this),o=this.onTouchStart.bind(this),r=this.onTouchMove.bind(this),i=this.onTouchEnd.bind(this),s=this.resetTransform.bind(this);this.container.addEventListener("mousedown",e),document.addEventListener("mousemove",t),document.addEventListener("mouseup",n),this.container.addEventListener("touchstart",o,{passive:!1}),document.addEventListener("touchmove",r,{passive:!1}),document.addEventListener("touchend",i),window.addEventListener("resize",s),this.cleanups.push(()=>this.container.removeEventListener("mousedown",e),()=>document.removeEventListener("mousemove",t),()=>document.removeEventListener("mouseup",n),()=>this.container.removeEventListener("touchstart",o),()=>document.removeEventListener("touchmove",r),()=>document.removeEventListener("touchend",i),()=>window.removeEventListener("resize",s))}cleanup(){for(let e of this.cleanups)e()}setupNavigationControls(){let e=document.createElement("div");e.className="mermaid-controls";let t=this.createButton("+",()=>this.zoom(.1)),n=this.createButton("-",()=>this.zoom(-.1)),o=this.createButton("Reset",()=>this.resetTransform());e.appendChild(n),e.appendChild(o),e.appendChild(t),this.container.appendChild(e)}createButton(e,t){let n=document.createElement("button");return n.textContent=e,n.className="mermaid-control-button",n.addEventListener("click",t),window.addCleanup(()=>n.removeEventListener("click",t)),n}onMouseDown(e){e.button===0&&(this.isDragging=!0,this.startPan={x:e.clientX-this.currentPan.x,y:e.clientY-this.currentPan.y},this.container.style.cursor="grabbing")}onMouseMove(e){this.isDragging&&(e.preventDefault(),this.currentPan={x:e.clientX-this.startPan.x,y:e.clientY-this.startPan.y},this.updateTransform())}onMouseUp(){this.isDragging=!1,this.container.style.cursor="grab"}onTouchStart(e){if(e.touches.length!==1)return;this.isDragging=!0;let t=e.touches[0];this.startPan={x:t.clientX-this.currentPan.x,y:t.clientY-this.currentPan.y}}onTouchMove(e){if(!this.isDragging||e.touches.length!==1)return;e.preventDefault();let t=e.touches[0];this.currentPan={x:t.clientX-this.startPan.x,y:t.clientY-this.startPan.y},this.updateTransform()}onTouchEnd(){this.isDragging=!1}zoom(e){let t=Math.min(Math.max(this.scale+e,this.MIN_SCALE),this.MAX_SCALE),n=this.content.getBoundingClientRect(),o=n.width/2,r=n.height/2,i=t-this.scale;this.currentPan.x-=o*i,this.currentPan.y-=r*i,this.scale=t,this.updateTransform()}updateTransform(){this.content.style.transform=`translate(${this.currentPan.x}px, ${this.currentPan.y}px) scale(${this.scale})`}resetTransform(){let t=this.content.querySelector("svg").getBoundingClientRect(),n=t.width/this.scale,o=t.height/this.scale;this.scale=1,this.currentPan={x:(this.container.clientWidth-n)/2,y:(this.container.clientHeight-o)/2},this.updateTransform()}},T=["--secondary","--tertiary","--gray","--light","--lightgray","--highlight","--dark","--darkgray","--codeFont"],y;document.addEventListener("nav",async()=>{let e=document.querySelector(".center").querySelectorAll("code.mermaid");if(e.length===0)return;y||=await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.4.0/mermaid.esm.min.mjs");let t=y.default,n=new WeakMap;for(let r of e)n.set(r,r.innerText);async function o(){for(let s of e){s.removeAttribute("data-processed");let c=n.get(s);c&&(s.innerHTML=c)}let r=T.reduce((s,c)=>(s[c]=window.getComputedStyle(document.documentElement).getPropertyValue(c),s),{}),i=document.documentElement.getAttribute("saved-theme")==="dark";t.initialize({startOnLoad:!1,securityLevel:"loose",theme:i?"dark":"base",themeVariables:{fontFamily:r["--codeFont"],primaryColor:r["--light"],primaryTextColor:r["--darkgray"],primaryBorderColor:r["--tertiary"],lineColor:r["--darkgray"],secondaryColor:r["--secondary"],tertiaryColor:r["--tertiary"],clusterBkg:r["--light"],edgeLabelBackground:r["--highlight"]}}),await t.run({nodes:e})}await o(),document.addEventListener("themechange",o),window.addCleanup(()=>document.removeEventListener("themechange",o));for(let r=0;r<e.length;r++){let v=function(){let g=l.querySelector("#mermaid-space"),h=l.querySelector(".mermaid-content");if(!h)return;f(h);let w=i.querySelector("svg").cloneNode(!0);h.appendChild(w),l.classList.add("active"),g.style.cursor="grab",u=new m(g,h)},M=function(){l.classList.remove("active"),u?.cleanup(),u=null},i=e[r],s=i.parentElement,c=s.querySelector(".clipboard-button"),d=s.querySelector(".expand-button"),p=window.getComputedStyle(c),L=c.offsetWidth+parseFloat(p.marginLeft||"0")+parseFloat(p.marginRight||"0");d.style.right=`calc(${L}px + 0.3rem)`,s.prepend(d);let l=s.querySelector("#mermaid-container");if(!l)return;let u=null;d.addEventListener("click",v),E(l,M),window.addCleanup(()=>{u?.cleanup(),d.removeEventListener("click",v)})}});
+</script><script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/copy-tex.min.js" type="application/javascript" data-persist="true"></script><script src="../postscript.js" type="module" data-persist="true"></script></html>

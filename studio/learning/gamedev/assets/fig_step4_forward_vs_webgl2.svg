@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="Windows PC 네이티브 Forward+ Direct3D12 주력 엔진과 선택적 브라우저 WebGL2 간편 체크 비교 도식">
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="18" y="18" width="924" height="48" rx="6" fill="#14151A"/>
+  <text x="38" y="48" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">1055_P0 전환 — Windows PC 네이티브 Forward+(주력) vs 웹 WebGL2(선택적 간편 체크)</text>
+
+  <!-- Top: Draw Call Delivery & LOD0 Analogy -->
+  <rect x="40" y="84" width="880" height="142" rx="10" fill="#FFFFFF" stroke="#14151A" stroke-width="2.2"/>
+  <rect x="40" y="84" width="880" height="34" rx="8" fill="#FFFBEB"/>
+  <text x="60" y="106" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="800" fill="#B45309">📦 드로우콜(Draw Call) 묶음 배송 + 풀링 = PC 65,000 폴리곤에서도 60fps를 지키는 기본 체력!</text>
+
+  <!-- Bad: 100 tiny trips -->
+  <rect x="64" y="130" width="380" height="82" rx="8" fill="#FEF2F2" stroke="#E5392D" stroke-width="2"/>
+  <text x="84" y="156" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#E5392D">❌ 상자 1개씩 300번 왕복 (CPU 병목)</text>
+  <text x="84" y="179" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.2" fill="#4C505B">이펙트를 매 프레임 새로 만들고 따로 그리면</text>
+  <text x="84" y="198" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.2" fill="#4C505B">아무리 좋은 GPU도 주문 받다 지쳐요!</text>
+
+  <text x="480" y="178" text-anchor="middle" font-size="28" font-weight="900" fill="#16A34A">→</text>
+
+  <!-- Good: Bundled & Pooled -->
+  <rect x="516" y="130" width="380" height="82" rx="8" fill="#F0FDF4" stroke="#16A34A" stroke-width="2"/>
+  <text x="536" y="156" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#15803D">✅ 묶음 배송 + 풀링 + Direct3D12 직통 도로!</text>
+  <text x="536" y="179" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.2" fill="#14151A">HeroCraft는 이펙트 풀링과 D3D12 GPU 직결로</text>
+  <text x="536" y="198" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.2" fill="#14151A">4096px 그림자·4× MSAA·65K LOD0 60fps 유지!</text>
+
+  <!-- Bottom Left: PC Forward+ (PRIMARY) -->
+  <rect x="40" y="242" width="464" height="214" rx="10" fill="#14151A" stroke="#E5392D" stroke-width="3"/>
+  <rect x="56" y="256" width="136" height="24" rx="4" fill="#E5392D"/>
+  <text x="124" y="273" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="800" fill="#FFFFFF">PRIMARY · 주력 타깃</text>
+  <text x="202" y="274" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15.5" font-weight="800" fill="#FDE047">PC 네이티브 Forward+ (Direct3D12)</text>
+  <text x="60" y="308" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.2" fill="#F5F3EE">• 8차선 GPU 직통 도로(Direct3D12) · Jolt Physics 60fps</text>
+  <text x="60" y="335" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.2" fill="#F5F3EE">• 4× MSAA + SSAO 구석 음영 + 4096px 그림자 (면적 16배!)</text>
+  <text x="60" y="362" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.2" fill="#F5F3EE">• LOD0 아바타 15K~45K (상한 65,000 tris) · 2K PBR 텍스처</text>
+  <text x="60" y="389" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.2" fill="#86EFAC">• 단일 HeroCraft.exe (HeroCraft-win64.zip · Steam 지향)</text>
+  <rect x="60" y="406" width="424" height="34" rx="6" fill="#272935"/>
+  <text x="272" y="428" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.8" font-weight="800" fill="#38BDF8">웹 때문에 PC 셰이더·폴리곤·모캡을 절대 깎지 않음!</text>
+
+  <!-- Bottom Right: Web WebGL2 (OPTIONAL NON-BLOCKING) -->
+  <rect x="524" y="242" width="396" height="214" rx="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.2" stroke-dasharray="6 4"/>
+  <rect x="542" y="256" width="160" height="24" rx="4" fill="#E2E8F0"/>
+  <text x="622" y="273" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="800" fill="#334155">OPTIONAL · 선택 미리보기</text>
+  <text x="542" y="308" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#0369A1">브라우저 /preview/ · WebGL2</text>
+  <text x="542" y="336" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#4C505B">• 브라우저 통역층(gl_compatibility) 경유</text>
+  <text x="542" y="362" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#4C505B">• MSAA OFF · 0.85배 축소 · 1024px 그림자</text>
+  <text x="542" y="388" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#4C505B">• 실패해도 PC 출하 비차단 (Best-Effort)</text>
+  <rect x="542" y="406" width="360" height="34" rx="6" fill="#F1F5F9"/>
+  <text x="722" y="428" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="800" fill="#475569">용도: 링크 간편 확인 전용 (본편은 PC .exe!)</text>
+
+  <!-- Footer -->
+  <line x1="38" y1="474" x2="922" y2="474" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="38" y="502" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#4C505B">1055_P0 원칙: HeroCraft의 유일한 주력 타깃은 Windows PC 네이티브 Forward+(Direct3D12)이며, 웹은 비차단 간편 체크만 담당해요!</text>
+</svg>

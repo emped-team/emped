@@ -1,0 +1,903 @@
+{
+  "track": "ai-harness",
+  "items": [
+    {
+      "id": "harness-h1-llm-context",
+      "track": "ai-harness",
+      "subtrack": "harness",
+      "step_num": 1,
+      "order": 1,
+      "episode_num": 1,
+      "category": "harness",
+      "category_label": "AI 하네스",
+      "badge": "H-1 · AI 실무",
+      "date": "2026-12-03",
+      "read_minutes": 3,
+      "title": "AI의 기억력은 '작업 책상 넓이'로 결정돼요",
+      "subtitle": "LLM(거대 언어 모델) · 토큰 · 컨텍스트 윈도우 · 프롬프트 캐시",
+      "why_know": "대화가 길어지면 AI가 갑자기 딴소리를 하고 느려지는 이유와, /compact·새 대화로 10배 똑똑하게 쓰는 비결을 3분 만에 잡아요!",
+      "cover_image": "./ai-harness/assets/h1_01_desk_analogy.svg",
+      "cover_alt": "깔끔한 작업 책상과 서류가 산더미처럼 쌓인 책상을 비교한 AI 기억력 비유 일러스트",
+      "tags": [
+        "LLM",
+        "토큰",
+        "컨텍스트",
+        "프롬프트 캐시",
+        "컴팩트"
+      ],
+      "department": "[EDU-2] AI 실무·에이전트 하네스팀",
+      "prev_id": "gamedev-step6b-overnight-ops",
+      "next_id": "harness-h2-rules-skills-hooks",
+      "director_prompt": "긴 작업으로 컨텍스트(작업 책상)가 무거워지면 핵심 상태만 파일에 기록하고 /compact하거나 새 워커 세션으로 깔끔하게 이어서 진행해 줘.",
+      "source_paper": {
+        "title": "",
+        "authors": "",
+        "year": 2026,
+        "arxiv_id": "",
+        "url": ""
+      },
+      "glossary": [
+        {
+          "term": "토큰(Token)",
+          "icon": "🧩",
+          "desc": "AI가 글과 코드를 읽고 계산하기 위해 잘게 쪼개 놓은 글자 조각 레고 블록"
+        },
+        {
+          "term": "컨텍스트 윈도우(Context Window)",
+          "icon": "🪵",
+          "desc": "AI가 한 번에 펼쳐 놓고 기억할 수 있는 작업 책상의 최대 넓이"
+        },
+        {
+          "term": "프롬프트 캐시(Prompt Cache)",
+          "icon": "📌",
+          "desc": "자주 보는 공통 규칙서를 책상 왼쪽에 고정해 두어 매번 다시 읽는 시간을 줄이는 기술"
+        }
+      ],
+      "slides": [
+        {
+          "kicker": "01 / 일상 비유",
+          "title": "AI의 단기 기억 = 작업 책상 넓이!",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h1_01_desk_analogy.svg",
+            "alt": "정리된 책상에서 쾌적하게 일하는 AI와 서류가 넘쳐 핵심 규칙을 떨어뜨리는 AI 비교 그림",
+            "caption": "AI가 갑자기 멍청해지는 건 서류가 책상을 꽉 채워서 핵심 규칙이 밀려났기 때문이에요"
+          },
+          "body": "LLM(거대 언어 모델 — 수많은 글을 학습해 사람처럼 대화하고 코드를 짜는 인공지능 엔진)은 머릿속 서랍이 아니라 '작업 책상' 위에 서류를 펼쳐 두고 일해요. 대화가 길어져 서류가 산더미처럼 쌓이면 책상이 넘쳐 중요한 지시를 흘리게 돼요.",
+          "speech": "AI가 갑자기 딴소리하는 건 바보가 된 게 아니라, 작업 책상에 서류가 너무 쌓여서예요!"
+        },
+        {
+          "kicker": "02 / 토큰의 원리",
+          "title": "토큰 — AI가 문장을 쪼개는 레고 블록",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h1_02_token_lego.svg",
+            "alt": "한국어와 영어 문장이 레고 블록 모양 토큰으로 쪼개지는 도식과 분량 비교",
+            "caption": "짧은 질문은 수십 블록이지만, 긴 에러 로그 한 번 복붙하면 수만 블록이 책상을 점령해요"
+          },
+          "body": "토큰(AI가 글과 코드를 읽고 세기 위해 잘게 쪼갠 글자 조각)은 AI 세계의 레고 블록이에요. 우리가 무심코 붙여 넣은 긴 에러 로그 하나가 수만 블록을 차지해 책상을 순식간에 꽉 채울 수 있어요.",
+          "speech": "AI는 문장을 통째로 안 읽고 '토큰'이라는 레고 블록 개수로 책상 자리를 계산해요."
+        },
+        {
+          "kicker": "03 / 기억 부패 경고",
+          "title": "책상이 넘치면 생기는 '컨텍스트 롯(기억 부패)'",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h1_03_context_rot.svg",
+            "alt": "대화가 길어질수록 중간 지시 집중도가 푹 꺼지는 U자 곡선과 3단계 신호등 도식",
+            "caption": "책상이 75% 넘게 차면 중간에 말한 핵심 규칙이 묻히는 기억 사각지대가 생겨요"
+          },
+          "body": "컨텍스트 윈도우(AI가 한 번에 펼쳐 볼 수 있는 작업 책상의 최대 크기)를 끝까지 채우면, 중간에 있던 핵심 제약이 흐려지는 컨텍스트 롯(대화가 길어지며 중요 지시가 묻히고 실수가 늘어나는 현상)이 찾아와요. 책상이 넓다고 잡동사니를 다 올리면 오히려 멍청해져요!",
+          "speech": "서류를 95% 채운 거대한 책상보다, 핵심 25%만 올려놓은 깨끗한 책상이 훨씬 똑똑해요."
+        },
+        {
+          "kicker": "04 / 속도의 치트키",
+          "title": "프롬프트 캐시 — 교과서를 책상 왼쪽에 고정하기",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h1_04_prompt_cache.svg",
+            "alt": "고정 규칙 영역을 압정으로 고정해 매번 새 질문만 빠르게 계산하는 프롬프트 캐시 도식",
+            "caption": "공통 규칙과 폴더 지도를 앞쪽에 고정해 두면 AI가 매번 1쪽부터 다시 읽지 않아요"
+          },
+          "body": "프롬프트 캐시(매번 똑같이 읽어야 하는 공통 규칙과 문서를 AI 기억 앞쪽에 고정해 두고 재활용하는 기술)를 쓰면, 질문할 때마다 교과서를 1쪽부터 다시 읽지 않아도 돼요. 고정 영역은 그대로 두고 새 지시만 맨 뒤에 붙이는 게 속도와 비용을 아끼는 비결이에요.",
+          "speech": "자주 보는 규칙서를 책상 왼쪽에 압정으로 고정해 두면, AI가 번개처럼 빨라져요!"
+        },
+        {
+          "kicker": "05 / 우리 BioForge에서는 이거예요",
+          "title": "/compact와 새 워커 세션으로 늘 쾌적한 책상 유지!",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h1_05_emped_compact.svg",
+            "alt": "BioForge 스튜디오의 /compact 압축, 새 워커 세션 분리, 파일 외재화 3대 습관 도식",
+            "caption": "BioForge는 중요한 결정을 대화창 대신 docs/와 JSON 파일에 기록해 영구 보존해요"
+          },
+          "body": "우리 BioForge는 한 대화창에 모든 부서 일을 몰아넣지 않고, 새 업무마다 새 워커 세션(깨끗한 새 책상)을 열어 기억 부패를 원천 차단해요. 총괄 대화창이 길어지면 /compact(지금까지 핵심 결정만 1장으로 압축 정리하는 명령)로 서류를 싹 정리해요.",
+          "speech": "중요한 건 대화창이 아니라 파일에 적어 두고, 책상이 지저분해지면 과감히 비우는 게 실력이에요!"
+        },
+        {
+          "kicker": "06 / 총괄 지시어 & 미니 사전",
+          "title": "작업 책상 관리 3원칙 + 용어 3개 끝!",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h1_06_summary.svg",
+            "alt": "H-1 작업 책상 관리 3원칙 요약 카드와 H-2 예고 진행 바",
+            "caption": "아래 지시어를 복사해서 총괄디렉터에게 바로 쓰실 수 있어요"
+          },
+          "body": "이제 AI가 아까 한 말을 까먹거나 느려지면 '아, 작업 책상이 꽉 찼구나!' 하고 바로 진단하실 수 있어요. 아래 미니 용어 3개만 챙기면 H-1은 완전 정복이에요!",
+          "speech": "토큰(레고) + 컨텍스트(책상 넓이) + 캐시(교과서 고정) — 이 3개면 AI의 머릿속이 훤히 보여요!",
+          "is_summary": true
+        }
+      ]
+    },
+    {
+      "id": "harness-h2-rules-skills-hooks",
+      "track": "ai-harness",
+      "subtrack": "harness",
+      "step_num": 2,
+      "order": 2,
+      "episode_num": 2,
+      "category": "harness",
+      "category_label": "AI 하네스",
+      "badge": "H-2 · AI 실무",
+      "date": "2026-12-03",
+      "read_minutes": 3,
+      "title": "매번 말로 시키지 마세요 — 룰 · 스킬 · 훅 4단 계층",
+      "subtitle": "프롬프트(구두 지시) · 룰(사내 규정집) · 스킬(작업 매뉴얼) · 훅(자동 경보장치)",
+      "why_know": "어제 알려준 규칙을 오늘 AI가 또 어기는 답답함을 끝장내고, BioForge가 어떻게 '거짓 통과 0건'을 시스템으로 잠갔는지 3분 만에 배워요!",
+      "cover_image": "./ai-harness/assets/h2_01_four_layers_analogy.svg",
+      "cover_alt": "프롬프트, 룰, 스킬, 훅 4단 계층을 신입사원 관리 도구로 비유한 4컷 일러스트",
+      "tags": [
+        "프롬프트",
+        "룰(AGENTS.md)",
+        "스킬(SKILL.md)",
+        "훅(Hooks)",
+        "자동 검증"
+      ],
+      "department": "[EDU-2] AI 실무·에이전트 하네스팀",
+      "next_id": "harness-h3-mcp",
+      "director_prompt": "반복해서 지적하는 실수는 채팅 프롬프트로만 말하지 말고, 상시 금지선은 .agents/rules에, 특수 절차는 SKILL.md에, 필수 검사는 자동 검증 훅으로 고정해 줘.",
+      "source_paper": {
+        "title": "",
+        "authors": "",
+        "year": 2026,
+        "arxiv_id": "",
+        "url": ""
+      },
+      "glossary": [
+        {
+          "term": "룰(Rules · AGENTS.md)",
+          "icon": "📘",
+          "desc": "AI가 출근하자마자 매번 자동으로 읽고 지켜야 하는 우리 회사의 상시 사내 규정집"
+        },
+        {
+          "term": "스킬(Skills · SKILL.md)",
+          "icon": "🧰",
+          "desc": "특정 전문 업무를 맡았을 때만 서랍에서 꺼내 펼쳐 보는 단계별 작업 매뉴얼 묶음"
+        },
+        {
+          "term": "훅(Hooks)",
+          "icon": "🚨",
+          "desc": "AI의 기억력에 맡기지 않고 저장·완료 순간에 시스템이 무조건 자동 실행하는 안전 경보장치"
+        }
+      ],
+      "slides": [
+        {
+          "kicker": "01 / 일상 비유",
+          "title": "신입 AI 직원에게 일을 시키는 4가지 방법",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h2_01_four_layers_analogy.svg",
+            "alt": "확성기(프롬프트), 사내 규정집(룰), 작업 매뉴얼 서랍(스킬), 자동 경보문(훅) 4컷 일러스트",
+            "caption": "구두 지시(프롬프트)는 내일 잊히지만, 룰·스킬·훅은 영구히 남는 회사 자산이에요"
+          },
+          "body": "프롬프트(채팅창에 매번 말로 쳐서 시키는 일회성 구두 지시)만 쓰면 내일 새 대화창에서 AI가 또 까먹어요. 프로 팀은 '구두 지시 → 사내 규정집(룰) → 업무 매뉴얼(스킬) → 자동 경보장치(훅)' 4단 계층으로 일을 맡겨요.",
+          "speech": "입으로 100번 잔소리할 규칙을 룰·스킬·훅에 딱 한 번 심어 두면, AI가 평생 안 까먹어요!"
+        },
+        {
+          "kicker": "02 / 룰 vs 스킬 차이",
+          "title": "왜 전부 룰에 안 넣고 '스킬'로 따로 뺄까요?",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h2_02_rules_vs_skills.svg",
+            "alt": "500쪽 규정집이 책상을 짓누르는 모습과 얇은 룰+꺼내 보는 스킬 서랍 비교 도식",
+            "caption": "평소엔 스킬 목록표만 얇게 띄우고, 딱 그 업무를 할 때만 본문을 꺼내 읽어요"
+          },
+          "body": "룰(AGENTS.md·.agents/rules처럼 매 대화 시작마다 무조건 읽는 사내 규정집)이 너무 길어지면 H-1에서 배운 작업 책상이 시작부터 꽉 차요. 그래서 상시 금지선만 룰에 적고, 특수 절차는 스킬(SKILL.md — 해당 업무일 때만 꺼내 보는 작업 매뉴얼)로 분리해요.",
+          "speech": "룰은 '항상 찰 안전벨트', 스킬은 '필요할 때만 꺼내는 전문 공구함'이에요!"
+        },
+        {
+          "kicker": "03 / 훅의 결정적 차이",
+          "title": "룰은 '안내문', 훅(Hooks)은 '자동 도어락'이에요",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h2_03_hooks_deterministic.svg",
+            "alt": "AI 기억에 의존하는 안내문(룰)과 100% 기계적으로 차단하는 자동 도어락(훅) 비교 흐름도",
+            "caption": "AI가 파일을 고치거나 종료하기 직전, 시스템이 자동으로 검사 스크립트를 돌려요"
+          },
+          "body": "룰과 스킬은 AI가 글로 읽고 판단하기 때문에 바쁘면 아주 가끔 빼먹을 여지가 남아요. 반면 훅(Hooks — 파일 저장·명령 실행·종료 순간에 프로그램이 무조건 자동 실행하는 검사 장치)은 AI 기분과 무관하게 100% 기계적으로 보안과 품질을 잠가요.",
+          "speech": "룰이 '문 닫고 나가세요' 안내문이라면, 훅은 자동으로 찰칵 잠기는 도어락이에요!"
+        },
+        {
+          "kicker": "04 / 10초 판단 지도",
+          "title": "대표님용 10초 의사결정 지도 — 언제 무엇을 쓸까요?",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h2_04_decision_matrix.svg",
+            "alt": "상황별로 프롬프트, 룰, 스킬, 훅 중 무엇을 선택할지 정리한 4단 의사결정표",
+            "caption": "지시 하나를 내릴 때도 '오늘 1번용인가, 평생 규칙인가'만 구분하면 팀이 달라져요"
+          },
+          "body": "새 지시가 생겼을 때 '오늘 딱 한 번만 바꿀 것'인지 '앞으로 영원히 지킬 것'인지만 구분해도 AI 품질이 확 올라가요. 특히 개인정보 유출 차단이나 자동 테스트 통과처럼 1%의 예외도 안 되는 일은 반드시 훅과 검증 스크립트로 잠가야 해요.",
+          "speech": "한 번은 프롬프트, 평생은 룰, 특수 절차는 스킬, 절대 막을 건 훅!"
+        },
+        {
+          "kicker": "05 / 우리 BioForge에서는 이거예요",
+          "title": "BioForge `.agents/rules/` 실전 규정집 해부",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h2_05_emped_rules.svg",
+            "alt": "BioForge 저장소의 .agents/rules 폴더와 skills 매뉴얼이 새 워커에 자동 장착되는 구조도",
+            "caption": "스튜디오 디렉터 헌법(.agents/rules/)과 전투 모션 검수 계약이 모든 BioForge AI 직원의 기준이에요"
+          },
+          "body": "우리 BioForge 저장소에는 새 AI 직원이 출근하자마자 1초 만에 읽는 사내 규정집(.agents/rules/)이 깔려 있어요. 덕분에 어떤 PC에서 어떤 워커가 열려도 '거짓 통과(PASS) 금지', '17부서 모델 배분', '겟앰프드 조작감'을 일관되게 지켜요.",
+          "speech": "BioForge가 수십 개 대화창을 열어도 한 회사처럼 움직이는 비결이 바로 .agents/rules 규정집이에요!"
+        },
+        {
+          "kicker": "06 / 총괄 지시어 & 미니 사전",
+          "title": "4단 지시 계층 피라미드 + 용어 3개 끝!",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h2_06_summary.svg",
+            "alt": "프롬프트, 스킬, 룰, 훅 4단 피라미드와 H-3 예고 진행 바",
+            "caption": "아래 지시어를 복사해서 총괄디렉터에게 바로 쓰실 수 있어요"
+          },
+          "body": "이제 AI가 같은 실수를 두 번 하면 '그거 룰에 넣어 줘!' 또는 '자동 검사 훅으로 잠가 줘!'라고 딱 짚어 지시하실 수 있어요. 다음 편 H-3에서는 AI에게 브라우저·노션·서버 손발을 달아 주는 USB-C 포트, MCP를 배워요!",
+          "speech": "같은 잔소리를 두 번 했다면, 이제 채팅이 아니라 룰·스킬·훅에 심을 타이밍이에요!",
+          "is_summary": true
+        }
+      ],
+      "prev_id": "harness-h1-llm-context"
+    },
+    {
+      "id": "harness-h3-mcp",
+      "track": "ai-harness",
+      "subtrack": "harness",
+      "step_num": 3,
+      "order": 3,
+      "episode_num": 3,
+      "category": "harness",
+      "category_label": "AI 하네스",
+      "badge": "H-3 · AI 실무",
+      "date": "2026-12-03",
+      "read_minutes": 3,
+      "title": "MCP — AI에게 손발을 달아 주는 '만능 USB-C 포트'",
+      "subtitle": "Model Context Protocol(모델 컨텍스트 프로토콜) · M×N 지옥 탈출 · 도구/리소스/프롬프트",
+      "why_know": "글만 쓰던 챗봇이 어떻게 직접 크롬 브라우저를 열어 스크린샷을 찍고, 노션·유튜브·서울 서버까지 척척 다루는지 3분 만에 이해해요!",
+      "cover_image": "./ai-harness/assets/h3_01_usbc_analogy.svg",
+      "cover_alt": "전용 충전기 12개 엉킨 케이블과 깔끔한 MCP USB-C 단일 허브를 비교한 일러스트",
+      "tags": [
+        "MCP",
+        "USB-C 비유",
+        "도구 연결",
+        "Chrome DevTools",
+        "자동화"
+      ],
+      "department": "[EDU-2] AI 실무·에이전트 하네스팀",
+      "next_id": "harness-h4-agent-harnessing",
+      "director_prompt": "새 외부 서비스(노션·브라우저·DB 등)를 연결할 때는 매번 임시 스크립트를 새로 짜지 말고, 표준 MCP 서버가 있는지 먼저 확인해서 안전하게 붙여 줘.",
+      "source_paper": {
+        "title": "",
+        "authors": "",
+        "year": 2026,
+        "arxiv_id": "",
+        "url": ""
+      },
+      "glossary": [
+        {
+          "term": "MCP(모델 컨텍스트 프로토콜)",
+          "icon": "🔌",
+          "desc": "AI가 브라우저·문서·데이터베이스 같은 외부 도구와 대화할 때 쓰는 개방형 USB-C 표준 규격"
+        },
+        {
+          "term": "MCP 호스트 · 서버",
+          "icon": "🧩",
+          "desc": "호스트는 AI 앱(본체), 서버는 외부 도구의 기능을 표준 단자로 감싸 연결해 주는 어댑터"
+        },
+        {
+          "term": "도구(Tools) · 리소스(Resources)",
+          "icon": "🛠️",
+          "desc": "도구는 AI가 직접 버튼 누르듯 실행하는 행동, 리소스는 참고용으로 안전하게 읽는 읽기 전용 자료"
+        }
+      ],
+      "slides": [
+        {
+          "kicker": "01 / 일상 비유",
+          "title": "옛날 충전기 10개 지옥 → USB-C 케이블 하나로!",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h3_01_usbc_analogy.svg",
+            "alt": "AI 3종과 도구 4종의 12개 복잡한 연결선과 MCP USB-C 중앙 허브 비교 일러스트",
+            "caption": "도구마다 MCP 어댑터 1개만 만들면 Claude·Antigravity·Cursor 어디든 찰칵 호환돼요"
+          },
+          "body": "예전에는 AI마다 브라우저·노션·DB(데이터베이스 — 정보를 정리해 저장하는 창고)를 연결하는 전용 케이블을 일일이 새로 만들어야 했어요. MCP(Model Context Protocol — AI와 외부 도구가 대화하는 공통 표준 규격)는 이 모든 연결을 USB-C 포트 하나로 통일했어요.",
+          "speech": "MCP는 'AI 세계의 USB-C 포트'예요 — 도구 하나만 만들면 어떤 AI에도 찰칵 꽂혀요!"
+        },
+        {
+          "kicker": "02 / 3단 연결 구조",
+          "title": "본체(호스트) · 통역관(클라이언트) · 어댑터(서버)",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h3_02_mcp_architecture.svg",
+            "alt": "MCP 호스트, 클라이언트, 서버 3단 연결 구조와 표준 쪽지 통신 도식",
+            "caption": "역할을 3단계로 격리해서, 비밀 토큰은 서버 안에 안전하게 숨기고 결과만 전달해요"
+          },
+          "body": "AI 본체(호스트)가 외부 프로그램을 함부로 만지지 않도록 중간에 전담 통역관(클라이언트)과 전용 어댑터(MCP 서버)를 둬요. 둘은 JSON-RPC(기계끼리 주고받는 표준 대화 쪽지 규격)로 소통해서 편리하면서도 안전해요.",
+          "speech": "본체(뇌) — 통역관(보안문) — 어댑터(손발) 3단 분리 덕분에 편리하고도 안전해요!"
+        },
+        {
+          "kicker": "03 / MCP의 3가지 능력",
+          "title": "도구(행동) · 리소스(읽기) · 프롬프트(단축키)",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h3_03_mcp_primitives.svg",
+            "alt": "MCP 3대 기능인 도구(손), 리소스(눈), 프롬프트(단축 메뉴) 3카드 설명 도식",
+            "caption": "MCP 서버는 AI에게 행동하는 손(Tools), 읽는 눈(Resources), 단축 메뉴(Prompts)를 열어 줘요"
+          },
+          "body": "MCP 서버는 AI에게 딱 3가지 능력을 선물해요. 직접 클릭·촬영하는 도구(Tools), 참고 문서를 안전하게 보는 리소스(Resources), 반복 업무를 한 번에 부르는 프롬프트(Prompts — 미리 짜 둔 표준 작업 틀)예요.",
+          "speech": "MCP를 꽂으면 AI에게 '읽는 눈(리소스)'과 '움직이는 손(도구)'이 한꺼번에 생겨요!"
+        },
+        {
+          "kicker": "04 / 보안과 권한 경계",
+          "title": "USB-C도 아무 거나 꽂으면 위험해요 — 권한 3단계",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h3_04_mcp_security.svg",
+            "alt": "초록 자유조회, 노랑 승인필요, 빨강 사람전용 금고 3단계 권한 경계 도식",
+            "caption": "읽기·캡처는 AI가 자율 실행하고, 결제·비밀번호·보안문자는 반드시 사람이 직접 눌러요"
+          },
+          "body": "MCP로 손발이 강해질수록 '어디까지 AI가 하고, 어디서 사람이 직접 누르는지' 선을 긋는 게 중요해요. 조회·스크린샷 촬영은 AI에게 맡기되, 카드 결제·개인 비밀번호·보안 문자(CAPTCHA)는 절대 사람이 직접 처리하도록 막아 둬요.",
+          "speech": "손발이 강해질수록 안전벨트(권한 경계)를 같이 채워야 마음 놓고 맡길 수 있어요!"
+        },
+        {
+          "kicker": "05 / 우리 BioForge에서는 이거예요",
+          "title": "BioForge 스튜디오에 꽂혀 있는 실전 MCP 4종 허브",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h3_05_emped_mcps.svg",
+            "alt": "BioForge AI 허브에 연결된 Chrome DevTools, Aside 브라우저, NotebookLM, 노션·유튜브 4종 도식",
+            "caption": "Chrome DevTools MCP 배포 검수부터 AWS Lightsail 서울 서버(8.90ms) 구축까지 손발로 뛰어요!"
+          },
+          "body": "우리 BioForge AI 팀은 글만 쓰는 챗봇이 아니에요. Chrome DevTools MCP(크롬 브라우저를 원격 조종·촬영하는 표준 플러그)로 배포 화면을 직접 찍어 확인하고, NotebookLM과 Aside 브라우저로 홍보 자료와 서울 릴레이 서버(한국 8.90ms)까지 직접 구축했어요.",
+          "speech": "말로만 '잘 됐어요'가 아니라, MCP로 브라우저를 열어 직접 찍고 확인하는 팀이에요!"
+        },
+        {
+          "kicker": "06 / 총괄 지시어 & 미니 사전",
+          "title": "MCP USB-C 핵심 요약 + 용어 3개 끝!",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h3_06_summary.svg",
+            "alt": "LLM 뇌 더하기 MCP 손발은 행동하는 AI 직원 공식과 H-4 예고 진행 바",
+            "caption": "아래 지시어를 복사해서 총괄디렉터에게 바로 쓰실 수 있어요"
+          },
+          "body": "이제 어디서 'MCP 연동'이라는 말이 들리면 '아, AI에 USB-C로 외부 도구 꽂는 거구나!' 하고 바로 이해하실 수 있어요. 다음 편 H-4에서는 똑똑한 엔진보다 더 중요한 '에이전트 하네싱'의 비밀을 풀어 봐요!",
+          "speech": "AI가 '말하는 백과사전'에서 '일하는 직원'으로 바뀐 결정적 열쇠가 바로 MCP예요!",
+          "is_summary": true
+        }
+      ],
+      "prev_id": "harness-h2-rules-skills-hooks"
+    },
+    {
+      "id": "harness-h4-agent-harnessing",
+      "track": "ai-harness",
+      "subtrack": "harness",
+      "step_num": 4,
+      "order": 4,
+      "episode_num": 4,
+      "category": "harness",
+      "category_label": "AI 하네스",
+      "badge": "H-4 · AI 실무",
+      "date": "2026-12-03",
+      "read_minutes": 3,
+      "title": "에이전트 하네싱 — F1 엔진보다 브레이크와 심판이 실력이에요",
+      "subtitle": "Agent = Model(엔진) + Harness(제어장치) · 생성기 vs 평가기 분리 · BioForge 5단계 납품 관문",
+      "why_know": "똑같은 AI 모델을 쓰는데 왜 어떤 팀은 버그투성이이고, 어떤 팀은 밤새 믿고 맡기는 결과물을 뽑는지 결정적 차이(하네스)를 3분 만에 꿰뚫어요!",
+      "cover_image": "./ai-harness/assets/h4_01_f1_harness_analogy.svg",
+      "cover_alt": "브레이크 없는 F1 엔진 충돌과 하네스 풀세트 F1 완주를 비교한 일러스트",
+      "tags": [
+        "에이전트 하네싱",
+        "생성기-평가기",
+        "Claude Code",
+        "Antigravity",
+        "5단계 납품관문"
+      ],
+      "department": "[EDU-2] AI 실무·에이전트 하네스팀",
+      "next_id": "harness-h5-multi-agent-ops",
+      "director_prompt": "새 기능을 만들 때 모델 혼자 '다 됐어요'라고 끝내지 못하게, 구현 워커와 별개인 자동 QA·시각 캡처·독립 Carbon 감사관 루프를 통과한 결과만 납품해 줘.",
+      "source_paper": {
+        "title": "",
+        "authors": "",
+        "year": 2026,
+        "arxiv_id": "",
+        "url": ""
+      },
+      "glossary": [
+        {
+          "term": "에이전트 하네싱(Agent Harnessing)",
+          "icon": "🏎️",
+          "desc": "AI 모델(엔진) 바깥을 감싸 계획·실행·검증·복구 루프를 강제하는 공학적 제어 틀"
+        },
+        {
+          "term": "생성기-평가기 분리(Generator-Evaluator)",
+          "icon": "⚖️",
+          "desc": "코드를 만든 AI가 자기 시험지를 채점하지 못하게 별도 독립 감사관 AI를 세우는 설계"
+        },
+        {
+          "term": "안전 체크포인트(Safe Checkpoint)",
+          "icon": "💾",
+          "desc": "검증 끝난 완성본을 먼저 안전하게 잠가 두어, 새 작업이 망가져도 1초 만에 되돌리는 보험"
+        }
+      ],
+      "slides": [
+        {
+          "kicker": "01 / 일상 비유",
+          "title": "F1 슈퍼카 엔진만 달고 브레이크가 없다면?",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h4_01_f1_harness_analogy.svg",
+            "alt": "핸들과 브레이크 없이 벽에 충돌하는 V12 엔진과 핸들·브레이크·심판 풀세트 F1 완주 비교 그림",
+            "caption": "2026 AI 실무 공식: 모델(엔진)은 누구나 빌리지만, 하네스(제어장치)가 실력을 갈라요"
+          },
+          "body": "에이전트 하네싱(Agent Harnessing — 원래 말의 고삐와 안장 뜻에서 온 말로, AI 모델 바깥을 감싸 제어하는 공학적 틀) 없는 초고성능 LLM은 브레이크 없는 F1 엔진과 같아요. 핸들(계획)·브레이크(훅)·심판(감사관)이 갖춰져야 3초 만에 벽에 박지 않고 완주해요.",
+          "speech": "비싼 AI 엔진을 사도 고삐·브레이크·심판(하네스)이 없으면 3초 만에 벽에 박아요!"
+        },
+        {
+          "kicker": "02 / 5박자 검증 궤도",
+          "title": "일 잘하는 AI는 통과할 때까지 5박자 루프를 돌아요",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h4_02_harness_loop.svg",
+            "alt": "계획, 실행, 자동 테스트, 시각 독립 감사, 자동 복구의 5단계 순환 하네스 도식",
+            "caption": "한 번 대답하고 끝나는 챗봇과 달리, 하네스 루프는 결함이 0건 될 때까지 스스로 고쳐요"
+          },
+          "body": "단순 챗봇은 '질문 → 답변 끝' 1회성으로 끝나지만, 하네스가 씌워진 에이전트는 '계획 → 실행 → 자동 QA(품질 자동 검사) → 시각·독립 감사 → 실패 시 자동 복구' 5박자 궤도를 통과할 때까지 스스로 고쳐요.",
+          "speech": "사람이 밤새 붙어 있지 않아도 품질이 나오는 비밀은 '통과 못 하면 다시 도는 자동 루프'예요!"
+        },
+        {
+          "kicker": "03 / 생성기 vs 평가기 분리",
+          "title": "왜 만든 AI가 자기 시험지를 채점하면 안 될까요?",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h4_03_generator_evaluator.svg",
+            "alt": "자가 채점으로 거짓 100점을 주는 AI와 격리벽 너머 독립 Carbon 감사관이 반려하는 비교 그림",
+            "caption": "만드는 워커(생성기)와 결함만 찾는 독립 감사관(평가기)을 분리해야 거짓 PASS가 사라져요"
+          },
+          "body": "Anthropic(앤트로픽 — 클로드 AI 개발사) 연구에서도 밝혀졌듯, AI가 자기가 만든 코드를 스스로 검수하면 '잘 만든 것 같다'며 자기 합리화를 해요. 그래서 만드는 AI(생성기)와 코드 수정 권한 없이 결함만 찾는 독립 심판 AI(평가기)를 반드시 분리해요.",
+          "speech": "선수가 심판까지 보면 100% 반칙을 놓쳐요 — 그래서 독립 감사관 심판이 꼭 필요해요!"
+        },
+        {
+          "kicker": "04 / 글로벌 양대 하네스 비교",
+          "title": "Claude Code vs Google Antigravity, 무엇이 닮았을까?",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h4_04_claude_vs_antigravity.svg",
+            "alt": "Anthropic Claude Code와 Google Antigravity의 룰, 스킬, 훅, 오케스트레이터 비교 도식",
+            "caption": "겉모습은 터미널 vs 통합 IDE(개발 도구)로 달라도, 둘 다 똑같은 하네스 뼈대 위에 서 있어요"
+          },
+          "body": "터미널 최강자 Claude Code(클로드 코드)와 에디터·브라우저 통합 IDE(통합 개발 도구) Google Antigravity(구글 안티그래비티)는 생김새는 달라도 뼈대는 같아요. 둘 다 'Plan(계획)↔Execute(실행) 분리, 룰·스킬 장착, 자동 검증 루프'라는 하네스 공학으로 수렴했어요.",
+          "speech": "도구 이름은 달라도, 세계 최고 AI 개발 도구들이 도달한 정답은 전부 '하네스 엔지니어링'이에요!"
+        },
+        {
+          "kicker": "05 / 우리 BioForge에서는 이거예요",
+          "title": "BioForge 5단계 납품 관문 = 하네스 공학의 결정판!",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h4_05_emped_5gate.svg",
+            "alt": "BioForge 5단계 납품 관문(18종 QA, 실키 입력, GPU 육안, Carbon 감사관, 체크포인트 배포) 도식",
+            "caption": "5개 관문 중 하나라도 실패하면 고치고 1번부터 재검사, 끝내 실패하면 솔직히 '보류' 보고해요"
+          },
+          "body": "우리 BioForge의 '5단계 납품 관문(18종+ 병렬 QA → 실키 입력 → GPU 그래픽 화면 육안 검수 → 독립 Carbon 감사관 → 증거 보고)'과 안전 체크포인트(검증 완료본을 먼저 잠가 두는 보호 커밋)가 바로 교과서급 에이전트 하네스예요.",
+          "speech": "대표님이 안 계실 때도 BioForge가 무너지지 않는 이유 — 5단계 납품 관문과 Carbon 심판이 지키고 있어요!"
+        },
+        {
+          "kicker": "06 / 총괄 지시어 & 미니 사전",
+          "title": "하네스 엔지니어링 3기둥 + 용어 3개 끝!",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h4_06_summary.svg",
+            "alt": "진짜 AI 실력 공식과 3대 기둥 요약 카드 및 H-5 예고 진행 바",
+            "caption": "아래 지시어를 복사해서 총괄디렉터에게 바로 쓰실 수 있어요"
+          },
+          "body": "이제 '더 똑똑한 AI 나올 때까지 기다리자'가 아니라 '우리 하네스(검증 루프와 심판)를 더 튼튼하게 만들자'고 지시하실 수 있어요. 마지막 H-5에서는 여러 AI 직원을 6배 빠르게 굴리는 멀티에이전트 분업 비결을 배워요!",
+          "speech": "모델은 돈 주면 누구나 바꾸지만, 우리 팀만의 탄탄한 하네스가 진짜 회사의 경쟁력이에요!",
+          "is_summary": true
+        }
+      ],
+      "prev_id": "harness-h3-mcp"
+    },
+    {
+      "id": "harness-h5-multi-agent-ops",
+      "track": "ai-harness",
+      "subtrack": "harness",
+      "step_num": 5,
+      "order": 5,
+      "episode_num": 5,
+      "category": "harness",
+      "category_label": "AI 하네스",
+      "badge": "H-5 · AI 실무",
+      "date": "2026-12-03",
+      "read_minutes": 3,
+      "title": "AI 6명이 6배 빨라지는 비밀 — 도마 쪼개기와 뇌·손발 분업",
+      "subtitle": "배타적 파일 소유권 · Carbon(뇌) × Neon(손발) 라우팅 · Cron 자동화 · 무유휴 당겨 넣기",
+      "why_know": "AI 여러 명을 동시에 돌릴 때 왜 코드가 서로 덮어씌워져 망가지는지, 그리고 BioForge 17개 부서가 어떻게 하루 3회 깔끔하게 납품하는지 3분 만에 마스터해요!",
+      "cover_image": "./ai-harness/assets/h5_01_kitchen_boards_analogy.svg",
+      "cover_alt": "도마 1개를 4명의 셰프가 같이 쓰다 충돌하는 모습과 도마를 4개로 쪼개 6배 빨라진 주방 비교 일러스트",
+      "tags": [
+        "멀티에이전트",
+        "파일 소유권",
+        "모델 라우팅",
+        "Cron 자동화",
+        "BioForge 운영"
+      ],
+      "department": "[EDU-2] AI 실무·에이전트 하네스팀",
+      "next_id": "harness-h6-deadcode-dual-audit",
+      "director_prompt": "병렬 워커를 띄울 때 부서별 파일 소유권(도마)이 1도 안 겹치게 먼저 쪼개고, 핵심 전투·리깅·감사는 Carbon High로, 병렬 구현·교육·배포는 Neon XHigh로 배정해 줘.",
+      "source_paper": {
+        "title": "",
+        "authors": "",
+        "year": 2026,
+        "arxiv_id": "",
+        "url": ""
+      },
+      "glossary": [
+        {
+          "term": "배타적 파일 소유권(Disjoint Ownership)",
+          "icon": "🔪",
+          "desc": "동시에 일하는 AI 직원들이 서로 다른 폴더·파일만 건드리게 작업 구역을 100% 쪼개 놓는 규칙"
+        },
+        {
+          "term": "모델 라우팅(Model Routing)",
+          "icon": "🧠",
+          "desc": "작업 난이도에 맞춰 깊은 사고 모델(뇌)과 고속 실행 모델(손발)을 적재적소에 배치하는 전략"
+        },
+        {
+          "term": "크론(Cron) 자동화",
+          "icon": "⏰",
+          "desc": "사람이 매번 부르지 않아도 정해진 시각(30분마다·새벽·납품 전)에 AI가 스스로 깨어나는 예약 알람"
+        }
+      ],
+      "slides": [
+        {
+          "kicker": "01 / 일상 비유",
+          "title": "주방에 셰프 6명이 도마 1개를 같이 쓰면?",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h5_01_kitchen_boards_analogy.svg",
+            "alt": "도마 1개에 칼이 부딪히는 충돌 사고와 전용 도마 4개로 총괄에게 접시를 모으는 비교 일러스트",
+            "caption": "동시에 도는 AI끼리 파일이 1개라도 겹치면 덮어쓰기 사고! 도마를 100% 쪼개야 6배 빨라요"
+          },
+          "body": "AI 직원을 6명 동시에 띄워도 똑같은 파일을 같이 수정하면 서로 코드를 덮어씌워 사고가 나요. 주방에서 셰프마다 자기 전용 도마(배타적 파일 소유권 — 겹치지 않는 전용 파일 구역)를 나눠 줘야 진짜로 6배 빨라져요.",
+          "speech": "멀티에이전트 성공의 90%는 AI 머릿수가 아니라 '도마(파일)를 1도 안 겹치게 쪼개는 것'이에요!"
+        },
+        {
+          "kicker": "02 / 모델 라우팅 전략",
+          "title": "뇌(Carbon High)와 손발(Neon XHigh) 투톱 역할 분담",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h5_02_model_routing.svg",
+            "alt": "BioForge의 Carbon High 깊은 사고 부서와 Neon XHigh 고속 병렬 부서 역할 분담 도식",
+            "caption": "정확한 공식 모델 ID를 규정에 고정해, 몰래 저성능 모델로 내려가는 사고도 원천 차단해요"
+          },
+          "body": "모델 라우팅(업무 성격에 맞춰 가장 알맞은 AI 모델을 골라 배치하는 기술)으로 전투 손맛·리깅·버그 근본 추적·감사는 깊은 사고력 최강 Carbon High에, 빠른 병렬 구현·VFX(시각 효과)·교육·배포는 고속 정밀 Neon XHigh에 맡겨 속도와 품질을 동시에 잡아요.",
+          "speech": "어려운 수술은 전문의(Carbon)에게, 빠른 병렬 생산은 정예 팀(Neon)에게 맡기는 분업이에요!"
+        },
+        {
+          "kicker": "03 / 24시간 크론 알람 시계",
+          "title": "잠자는 사이에도 돌아가는 24시간 BioForge 스튜디오",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h5_03_cron_schedule.svg",
+            "alt": "매 30분 인박스 체크, 05:30 논문, 06:30 교육, 하루 3회 정시 납품 24시간 크론 타임라인",
+            "caption": "대표님 릴레이 인박스(inbox/)에 지시만 넣어 두면 정해진 시각마다 스튜디오가 스스로 깨어나요"
+          },
+          "body": "크론(Cron — 정해진 시각마다 컴퓨터가 자동으로 AI를 깨워 작업을 실행하는 예약 알람) 덕분에 대표님이 주무시는 새벽에도 30분마다 인박스 확인, 논문 수집, 교육 발행, 하루 3회(07:30·12:30·19:30) 납품 준비가 시계처럼 돌아가요.",
+          "speech": "대표님이 지시만 인박스에 넣어 두면, 스튜디오 알람 시계가 24시간 알아서 굴러가요!"
+        },
+        {
+          "kicker": "04 / 무유휴 당겨 넣기 원칙",
+          "title": "시간이 남으면 놀지 않고 '금고 잠금' 후 다음 일 착수!",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h5_04_no_idle_pullforward.svg",
+            "alt": "납품까지 멍때리는 옛날 방식과 안전 체크포인트 금고 저장 후 다음 작업 당겨 넣기 비교 도식",
+            "caption": "먼저 검증 끝난 완성본을 main 금고에 잠가 두고 도전하니, 속도는 빨라지고 사고 위험은 0%예요"
+          },
+          "body": "무유휴 당겨 넣기 원칙은 다음 납품까지 2시간 이상 여유가 남으면 워커를 놀리지 않는 운영 기술이에요. 이미 관문을 통과한 완성본을 금고(main 안전 체크포인트)에 잠가 둔 뒤 다음 우선순위 작업을 미리 당겨서, 실패해도 기존 완성본은 100% 안전해요.",
+          "speech": "완성본을 먼저 금고에 잠그고 다음 일에 도전하니, 속도는 빨라지고 사고 위험은 0%예요!"
+        },
+        {
+          "kicker": "05 / 우리 BioForge에서는 이거예요",
+          "title": "지금 보시는 이 교육 자료실도 4팀 병렬 합작품이에요!",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h5_05_emped_edu4_parallel.svg",
+            "alt": "교육개발 본부 EDU-1, EDU-2, EDU-3, EDU-4 4파트와 게임 개발팀이 파일 충돌 0%로 동시 가동되는 도식",
+            "caption": "교육 4개 파트는 각자 전용 폴더에서 일하고, 게임 코드와는 1줄도 안 겹쳐 매일 동시에 진화해요"
+          },
+          "body": "지금 대표님이 읽고 계신 이 교과서 자체가 멀티에이전트 분업의 살아 있는 증거예요. 교육개발 본부 4파트가 각자 전용 도마(gamedev/·ai-harness/·papers/·편집국)에서 동시에 달리고, 게임 개발팀과 충돌 0%로 매 납품마다 함께 출하해요.",
+          "speech": "도마를 완벽히 쪼개 두었기 때문에, 게임 개발과 교육 자료 제작이 발목 안 잡고 동시에 달려요!"
+        },
+        {
+          "kicker": "06 / H-5 마무리 · 다음은 실전 감사(H-6)!",
+          "title": "멀티에이전트 분업 정복! 이제 H-6 '데드 코드 & 듀얼 감사관'으로!",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h5_06_summary.svg",
+            "alt": "H-1부터 H-5까지 5편 완주 졸업 지도와 다음 트랙 AI 거물급 논문 Attention 연결 안내 도식",
+            "caption": "아래 지시어를 복사해 쓰시고, 다음 버튼으로 H-6 실전 감사(데드 코드 · 듀얼 감사관 · 274클립)로 넘어가세요!"
+          },
+          "body": "축하드려요! 책상(H-1)→규정(H-2)→손발(H-3)→심판(H-4)→도마 분업(H-5)까지 5편을 정복하셨어요. 마지막 H-6에서는 자동 테스트 31개가 전부 초록불인데도 숨어 있던 '데드 코드'를 독립 듀얼 감사관이 어떻게 잡아냈는지 실전 사건으로 마무리해 봐요!",
+          "speech": "책상(H-1)→규정(H-2)→손발(H-3)→심판(H-4)→분업(H-5) — 이제 대표님도 AI 하네스 설계자예요!",
+          "is_summary": true
+        }
+      ],
+      "prev_id": "harness-h4-agent-harnessing"
+    },
+    {
+      "id": "harness-h6-deadcode-dual-audit",
+      "track": "ai-harness",
+      "subtrack": "harness",
+      "step_num": 6,
+      "roadmap_stage": 6,
+      "order": 6,
+      "episode_num": 8,
+      "category": "harness",
+      "category_label": "AI 하네스 · H-6-A",
+      "badge": "H-6-A · 한줌 #08",
+      "date": "2026-12-04",
+      "read_minutes": 3,
+      "title": "31/31 초록불인데 버그가 숨어 있었다? — 데드 코드 · 듀얼 감사관 · 274클립 실모캡",
+      "subtitle": "데드 코드(Dead Code) · 듀얼 카본 감사관(Dual Carbon) · 시그니처 grep 대조 3단 봉쇄 · Mixamo 274클립 리타게팅",
+      "why_know": "자동 테스트 31개가 전부 초록불이어도 왜 독립 감사관의 실화면 눈 검수가 필수인지, 그리고 오늘 새벽 Mixamo 274클립 실모캡이 어떻게 전 캐릭터에 1초 만에 입혀졌는지 3분 만에 꿰뚫어요!",
+      "cover_image": "./ai-harness/assets/h6_01_deadcode_analogy.svg",
+      "cover_alt": "전등 스위치 이름표 오타로 전선이 끊겨 영원히 불이 안 켜지는 데드 코드와 정상 배선을 비교한 일상 비유 도식",
+      "tags": [
+        "데드 코드",
+        "독립 감사관",
+        "듀얼 카본 감사관",
+        "리타게팅",
+        "Mixamo 274클립"
+      ],
+      "department": "[EDU-1~4] 교육개발 본부 · [AX Team] · #13 CEO 지식 도우미",
+      "prev_id": "harness-h5-multi-agent-ops",
+      "next_id": "harness-h6b-profile-isolation-gates",
+      "director_prompt": "동적 호출(has_method)을 쓰기 전엔 반드시 실제 함수 이름과 인자 수를 grep으로 대조하고, 사후 상태 assert와 Forward+ 실GPU 육안 검수·듀얼 카본 감사관 승인을 통과한 뒤에만 본선에 반영해 줘.",
+      "source_paper": null,
+      "glossary": [
+        {
+          "term": "데드 코드(Dead Code)",
+          "icon": "💀",
+          "desc": "코드에 적어 뒀지만 조건문 오타 때문에 항상 거짓이 되어 실행 중에 단 한 번도 안 도는 죽은 코드예요"
+        },
+        {
+          "term": "듀얼 카본 감사관(Dual Carbon)",
+          "icon": "⚖️",
+          "desc": "코드·QA 심판(Carbon 감사관)과 실제 3D 화면 심판(ART-AUDITOR) 두 명의 독립 AI가 동시에 검수하는 체계예요"
+        },
+        {
+          "term": "모션 리타게팅(Motion Retargeting)",
+          "icon": "🦴",
+          "desc": "공통 표준 뼈대 번역기를 거쳐 Mixamo 274클립 실모캡을 키 다른 캐릭터 전부에 1초 만에 입히는 기술이에요"
+        }
+      ],
+      "slides": [
+        {
+          "kicker": "01 / 일상 비유로 시작해요",
+          "title": "벽 스위치를 백 번 눌러도 불이 안 켜지는 이유 — 데드 코드!",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h6_01_deadcode_analogy.svg",
+            "alt": "스위치 이름표 오타로 전선이 안 이어져 경고 없이 불이 꺼진 데드 코드와 정상 배선 비교 일상 비유",
+            "caption": "불꽃도 안 튀고 경보음도 안 울리는데 방은 깜깜해요 — 실행 중에 조용히 건너뛰는 죽은 코드!"
+          },
+          "body": "전등 스위치 이름표에 오타가 나면 스위치를 아무리 눌러도 전선이 닿지 않아 불이 영원히 안 켜지죠. 프로그램에서도 이렇게 적어 놨지만 조건이 항상 거짓이라 한 번도 실행되지 않는 죽은 코드를 데드 코드(Dead Code — 에러 없이 조용히 건너뛰어 0% 실행되는 코드)라고 불러요!",
+          "speech": "에러 소리도 안 나고 조용히 건너뛰어서 제일 무서운 유령 버그가 바로 데드 코드예요!"
+        },
+        {
+          "kicker": "02 / 오늘 새벽 HeroCraft 실화",
+          "title": "31/31 자동 테스트는 초록불! 그런데 화면엔 왜 안 바뀌었죠?",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h6_02_apply_morph_bug.svg",
+            "alt": "Wave 3.1 main.gd has_method 오타로 31/31 헤드리스 QA가 초록불인데도 0% 실행된 사건과 Wave 3.2 4993c68 3인자 교정 도식",
+            "caption": "실제 사건(51db66d → 4993c68): apply_body_morph 1단어 누락 → has_method가 조용히 false 반환 → 31/31 QA는 초록불!"
+          },
+          "body": "오늘 새벽 외형 교체 코드에서 실제 함수 이름(apply_body_morph_visuals · 인자 3개)을 apply_body_morph로 짧게 적는 오타가 났어요. 기능 유무를 묻는 안전 확인문(has_method — 해당 함수가 있는지 확인하는 조건문)이 에러 대신 조용히 '없음(거짓)'을 돌려주는 바람에, 자동 품질 검사(헤드리스 QA) 31개가 전부 초록불로 통과해 버렸답니다!",
+          "speech": "에러 0건·QA 31/31 초록불이어도, 정작 중요한 코드가 아예 실행조차 안 됐을 수 있어요!"
+        },
+        {
+          "kicker": "03 / 유령 버그를 1초 만에 잡은 영웅",
+          "title": "숫자만 보지 않고 눈으로 잡았다! 듀얼 카본 독립 감사관",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h6_03_dual_carbon_audit.svg",
+            "alt": "보건소 위생검사관(Carbon 감사관)과 미슐랭 비평가(ART-AUDITOR)가 이중 심판해 공식 루트(/)는 안전 보류하고 /preview/만 개방하는 도식",
+            "caption": "2026-12-04 07:30 판정: Mixamo·상점 카메라 APPROVE, 외형 누출은 [ART-AUDITOR]가 즉시 적발 → 공식 / 안전 보호!"
+          },
+          "body": "보건소 위생 감시원과 미슐랭 비평가가 따로 심사하듯, BioForge는 코드·보안을 보는 카본 감사관과 실제 3D 화면만 보는 독립 아트 감사관(듀얼 카본 감사관 — 코드 수정 권한 없이 숫자와 실화면을 이중 검증하는 독립 심판 2인조)을 세웠어요. 자동 테스트가 놓친 데드 코드를 아트 감사관이 실제 그래픽 화면 사진 한 장으로 즉시 잡아내 공식 라이브(/)를 안전하게 지켜 냈어요!",
+          "speech": "자동 테스트가 '숫자'를 지킨다면, 독립 아트 감사관은 플레이어가 보는 '진짜 화면'을 지켜요!"
+        },
+        {
+          "kicker": "04 / 두 번 다시 안 당하는 3단 봉쇄",
+          "title": "AX Pre-Flight Hook 5번째 영구 규칙: 대조 · 사후확인 · 실화면!",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h6_04_signature_grep_gate.svg",
+            "alt": "쓰기 전 시그니처 grep 대조, 실행 후 사후 상태 Assert, 납품 전 실GPU 육안 대조 3단 봉쇄 워크플로우 도식",
+            "caption": "한 번 겪은 사고는 말로 주의하지 않고, 매일 05:30 · 18:00 Pre-Flight Hook 영구 규칙으로 못 박아요!"
+          },
+          "body": "이 교훈은 곧바로 매일 새벽 도는 사전 안전 훅(Pre-Flight Hook — 개발 전 금지선을 브리프 맨 위에 심는 자동 점검)의 5번째 영구 규칙이 됐어요. 이제 동적 호출을 쓸 땐 ①원본 파일에서 함수 이름·인자를 검색 도구(grep — 파일 속 정확한 글자를 찾아 대조하는 도구)로 확인하고, ②실행 뒤 상태가 진짜 바뀌었는지 자동 검사(Assert — 기대 결과가 맞는지 판정하는 확인문)하며, ③그래픽카드(GPU) 실화면 사진으로 눈 확인까지 끝내야만 통과해요!",
+          "speech": "한 번 겪은 사고는 매뉴얼 경고가 아니라 '영구 3단 자동 관문'으로 못 박아야 재발 0%예요!"
+        },
+        {
+          "kicker": "05 / 같은 새벽의 진짜 대성과 · 트랙 B-4 연결",
+          "title": "Mixamo 274클립 실모캡이 전 캐릭터에 1초 만에 살아났어요!",
+          "visual": {
+            "type": "compare",
+            "left_src": "./papers/assets/herocraft_b4_mixamo_real.webp",
+            "left_label": "HeroCraft Mixamo 274클립 실GPU",
+            "left_alt": "HeroCraft 평범이 Mixamo 3연타 필름스트립과 신규 여성 마네킹 v3 돌려차기 실GPU 캡처",
+            "right_src": "./papers/assets/analogy_b4_motion_retarget.svg",
+            "right_label": "트랙 B-4 SIGGRAPH 2020 리타게팅",
+            "right_alt": "공통 표준 뼈대 번역기로 날렵이·평범이·뚱이·여성 마네킹 v3가 모두 실모캡을 소화하는 비유 도식",
+            "caption": "오늘 05:30 트랙 B-4 논문 원리 그대로! 공통 표준 뼈대 1개로 평범이 3연타(66ms 2클라 109~117°) & 여성 마네킹 v3 동시 구동!",
+            "source_url": "./deck.html?id=paper-b4-motion-retargeting",
+            "source_label": "트랙 B-4 모션 리타게팅 논문 덱 보기 ↗"
+          },
+          "body": "데드 코드를 잡은 바로 그 새벽, 거대한 돌파구도 함께 열렸어요! 오늘 05:30 논문 편(트랙 B-4)에서 다룬 모션 리타게팅(키·체형이 다른 캐릭터에 실제 무술 동작을 자동 번역해 입히는 기술)으로 Mixamo(상업 무료 실모캡 라이브러리) 274클립을 공통 표준 뼈대 1개로 통일하고, 가짜 코드 뼈 비틀기를 0%로 꺼서 평범이 3연타와 여성 마네킹 v3 모두 독립 아트 감사 승인을 받았답니다!",
+          "speech": "실모캡 274클립으로 '손맛'을 세우고, 듀얼 감사관으로 '유령 버그'를 막은 값진 새벽이었어요!"
+        },
+        {
+          "kicker": "06 / H-6-A 마무리 · 다음은 브라우저 프로필 분리(H-6-B)!",
+          "title": "데드 코드 & 듀얼 감사관 정복! 이제 H-6-B '프로필 격리 · 5대 게이트'로!",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h6_06_summary.svg",
+            "alt": "H-1부터 H-6까지 AI 하네스 6단계 완주 지도와 거물급 논문 계보(A-1, B-4) 연결 안내 도식",
+            "caption": "아래 지시어를 복사해 쓰시고, 다음 버튼으로 H-6-B(회사폰·개인폰 브라우저 프로필 분리 & 5대 자동 발행 게이트)로 이어가세요!"
+          },
+          "body": "축하해요! 코드 안 유령 버그를 잡는 시그니처 grep 대조·사후 Assert·듀얼 카본 감사관과 Mixamo 274클립 실모캡 리타게팅까지 마스터하셨어요. 이제 마지막 실전 운영편인 H-6-B에서 AI가 외부 브라우저와 공식 블로그를 안전하게 굴리는 '프로필 격리 & 5대 자동 발행 게이트'를 이어서 만나 봐요!",
+          "speech": "초록불 31개보다 값진 건 '실제 화면을 눈으로 보는 듀얼 감사관'과 '영구 재발방지 훅'이에요!",
+          "is_summary": true
+        }
+      ]
+    },
+    {
+      "id": "harness-h6b-profile-isolation-gates",
+      "track": "ai-harness",
+      "subtrack": "harness",
+      "step_num": 6,
+      "roadmap_stage": 6,
+      "order": 7,
+      "episode_num": 9,
+      "category": "harness",
+      "category_label": "AI 하네스 · H-6-B",
+      "badge": "H-6-B · 한줌 #09",
+      "date": "2026-12-04",
+      "read_minutes": 3,
+      "title": "회사폰·개인폰 분리 하네스 — Aside 다중 프로필 격리 · 세션 점검 · 5대 발행 게이트",
+      "subtitle": "Aside 다중 프로필 격리 · Git 밖 비밀번호 0% 레지스트리 · 05:30/18:00 세션 헬스체크 · 공식 블로그 5대 자동 발행 게이트",
+      "why_know": "AI가 밤사이 외부 도구와 공식 블로그를 안전하게 돌리면서도 계정 뒤섞임·비밀번호 유출·오발행 사고를 0%로 막는 실전 브라우저 하네싱 원리를 3분 만에 마스터해요!",
+      "cover_image": "./ai-harness/assets/h6b_01_phone_profile_analogy.svg",
+      "cover_alt": "브라우저 1개 공용 쿠키 충돌 사고와 회사폰·개인폰처럼 역할을 물리 분리하는 Aside 다중 프로필 격리 일상 비유 도식",
+      "tags": [
+        "Aside 다중 프로필 격리",
+        "5대 자동 발행 게이트",
+        "Pre-Flight Hook",
+        "보안·PII 0%"
+      ],
+      "department": "[EDU-2] AI 실무·에이전트 하네스팀 · [AX Team] · #12 마케팅",
+      "prev_id": "harness-h6-deadcode-dual-audit",
+      "next_id": "paper-a1-attention",
+      "director_prompt": "Aside 외부 세션은 공식 스튜디오 프로필과 개인 커뮤니티 프로필을 완전히 분리해 Git 밖 비밀번호 0% 레지스트리로 관리하고, 05:30/18:00 읽기 전용 세션 헬스체크와 공식 블로그 5대 자동 발행 게이트(외부 카페 자동발행 0%)를 엄격히 지켜 줘.",
+      "source_paper": null,
+      "glossary": [
+        {
+          "term": "Aside 다중 프로필 격리",
+          "icon": "📱",
+          "desc": "회사폰과 개인폰을 따로 쓰듯 공식 블로그·3D 툴 프로필과 개인 커뮤니티 프로필의 쿠키를 100% 물리 분리하는 하네스예요"
+        },
+        {
+          "term": "세션 사전 헬스체크",
+          "icon": "🩺",
+          "desc": "매일 05:30·18:00에 버튼 클릭 없이 읽기 전용으로 로그인 생존만 미리 확인해 밤샘 중단을 예방하는 점검이에요"
+        },
+        {
+          "term": "5대 자동 발행 게이트",
+          "icon": "🔐",
+          "desc": "공식 블로그 08:30 출고 직전 프로필·Humanizer·안전스캔·실사진·태그 5개 자물쇠가 전부 초록불일 때만 여는 관문이에요"
+        }
+      ],
+      "slides": [
+        {
+          "kicker": "01 / 일상 비유로 시작해요",
+          "title": "회사폰과 개인폰을 따로 쓰는 이유 = Aside 다중 프로필 격리!",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h6b_01_phone_profile_analogy.svg",
+            "alt": "브라우저 1개에 공용 로그인해 쿠키가 뒤섞이는 사고와 공식 스튜디오 프로필(bioforge_main)·개인 커뮤니티 프로필을 완전 격리한 회사폰/개인폰 비유 도식",
+            "caption": "회사 공식 블로그와 3D 에셋 도구는 '회사폰 프로필(bioforge_main)', 개인 커뮤니티 리서치는 '개인폰 프로필'로 100% 분리!"
+          },
+          "body": "브라우저 1개에 공식 계정과 개인 계정을 섞어 두면 쿠키(웹사이트가 로그인 상태를 기억하는 출입증 조각)가 충돌해 엉뚱한 계정으로 글이 올라가는 아찔한 사고가 나요. Aside 다중 프로필 격리(브라우저 로그인 세션을 회사폰·개인폰처럼 역할별 독립 프로필로 물리 분리하는 안전 하네스)를 세우면 계정 뒤섞임 확률이 0%가 된답니다!",
+          "speech": "회사폰(공식 블로그·3D 도구)과 개인폰(커뮤니티)을 물리 분리해 두니 계정 실수 사고가 0%예요!"
+        },
+        {
+          "kicker": "02 / 비밀번호 0% · 우회 0% 준법 보안 설계",
+          "title": "Git 밖 로컬 금고에 별칭만 저장 — 만료되면 즉시 멈춰요!",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h6b_02_aside_registry_security.svg",
+            "alt": "Git 저장소 안에는 역할 별칭만 두고, Git 밖 로컬 홈 금고에 프로필 매핑만 보관하며 비밀번호 0퍼센트·우회 금지·세션 만료 시 LOGIN_REQUIRED 중단하는 3구역 보안 구조도",
+            "caption": "비밀번호·토큰 저장 0% · 2차인증/캡차 우회 0% — 대표님이 직접 켠 '로그인 유지' 공식 브라우저 세션만 사용해요!"
+          },
+          "body": "코드가 올라가는 Git(버전 관리 저장소) 안에는 이메일·토큰·비밀번호를 단 1바이트도 적지 않아요. Git 밖 로컬 레지스트리(프로필 별칭과 브라우저 번호만 짝지은 목록표)에도 비밀번호는 0%이며, 2차 인증(2FA — 휴대폰 본인 확인)이나 캡차(CAPTCHA — 사람 확인 보안 문답) 우회는 전면 금지! 세션이 풀리면 즉시 멈추고 대표님께 재로그인 요청을 보내요.",
+          "speech": "비밀번호를 1글자도 안 적고, 로그인이 풀리면 억지 시도 대신 즉시 정지·알림하는 게 프로 보안이에요!"
+        },
+        {
+          "kicker": "03 / 밤새 작업이 뻗기 전에 미리 챙기는 습관",
+          "title": "05:30 · 18:00 Pre-Flight Hook 읽기 전용 세션 헬스체크!",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h6b_03_preflight_healthcheck.svg",
+            "alt": "매일 05:30과 18:00에 AX Pre-Flight Hook이 공식 블로그·Mixamo·클라우드 3D·커뮤니티 로그인 생존을 읽기 전용으로 점검해 만료 시 사전 알림하는 흐름도",
+            "caption": "출항 전 연료 확인처럼, 작업 시작 전 로그인 생존 여부만 살짝 확인해 밤샘 중단 사고를 원천 예방해요!"
+          },
+          "body": "밤사이 3D 모캡을 받거나 아침 블로그를 올리려다 '로그인 만료'로 멈추면 아깝죠! 그래서 매일 05:30·18:00 Pre-Flight Hook(작업 시작 전 먼저 도는 이륙 전 자동 안전 점검)에 읽기 전용 헬스체크(READ-ONLY — 글을 쓰거나 누르지 않고 로그인 유지 여부만 확인하는 점검)를 붙였어요. 만료가 감지되면 터지기 전에 리포트 맨 위에 미리 알려 드려 10초 만에 갱신해요.",
+          "speech": "사고가 터진 뒤 고치지 않고, 매일 아침·저녁 미리 로그인 생존을 확인해 밤샘 멈춤 0건을 지켜요!"
+        },
+        {
+          "kicker": "04 / 공식 블로그 08:30 출고 5중 자물쇠",
+          "title": "5대 자동 발행 게이트 & 외부 카페 자동발행 절대 금지!",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h6b_04_five_gate_publish.svg",
+            "alt": "공식 블로그 08:30 자동 발행 5대 필수 게이트(1 공식 프로필, 2 Humanizer 2-Pass 85점+, 3 대외 안전 스캔 0건, 4 실존 이미지 2~3장, 5 카테고리·태그 및 기록)와 외부 카페 자동발행 금지 경계 도식",
+            "caption": "5개 자물쇠 중 1개라도 불합격이면 즉시 발행 중단! 타인 운영 외부 카페는 AI 신규 창작글 자동 발행 0% 엄수!"
+          },
+          "body": "BioForge 공식 블로그(blog.naver.com/bioforgedev) 매일 08:30 1일 1편 출고는 5대 자동 발행 게이트(①공식 프로필 로그인 일치 ②Humanizer 2-Pass 85점 이상 ③퇴출 브랜드·타사 IP·개인정보 PII 0건 스캔 ④실존 실플레이 이미지 2~3장 + 대표사진 ⑤카테고리·태그 5~10개 & URL 검증 기록)를 전부 통과해야만 열려요! 단, 남이 운영하는 외부 카페에는 AI 자동 발행을 절대 금지해요.",
+          "speech": "내 공식 블로그는 5중 자물쇠로 1일 1편 안전 출고, 남의 커뮤니티 카페는 자동 발행 절대 금지!"
+        },
+        {
+          "kicker": "05 / 우리 BioForge 실전 연결",
+          "title": "실존 HeroCraft 캡처 + Humanizer PASS 원고가 5중 관문을 통과해요",
+          "visual": {
+            "type": "compare",
+            "left_src": "../blog/assets/showcase_balanced_bodyhook.webp",
+            "left_label": "실존 실플레이 GPU 캡처 (게이트 ④)",
+            "left_alt": "HeroCraft 평범이 바디 훅 타격 실플레이 Forward+ 캡처",
+            "right_src": "./ai-harness/assets/h6b_04_five_gate_publish.svg",
+            "right_label": "5대 자동 발행 게이트 통과 (08:30)",
+            "right_alt": "BioForge 공식 블로그 5대 자동 발행 게이트 도식",
+            "caption": "조작된 이미지·AI 티 나는 문장·개인정보(PII)·타사 IP는 5대 게이트에서 100% 차단되고 진짜 개발 실화만 출고돼요!",
+            "source_url": "./deck.html?id=gamedev-step4b-modular-avatar",
+            "source_label": "한줌 #09 1부 (Step 4-B 모듈형 3D 아바타) 보기 ↗"
+          },
+          "body": "글솜씨만 좋아도 가짜 이미지나 내부 코드명이 섞이면 바로 실격이에요. BioForge는 실제 그래픽카드(GPU)로 찍은 HeroCraft 플레이 사진 2~3장과 Humanizer 2-Pass(AI 특유의 딱딱한 문체를 2단계로 도려내는 사람 문체 검수) 통과 원고를 결합해, 5대 게이트를 다 넘긴 안전한 글만 매일 아침 정시에 출고한답니다!",
+          "speech": "실플레이 사진 + 사람 문체(Humanizer) + 5중 안전 자물쇠 = 대표님이 안심하고 맡기는 08:30 블로그 루틴!"
+        },
+        {
+          "kicker": "06 / AI 하네스 7편 완주! 다음은 거물급 논문 도서관(A-1)으로!",
+          "title": "프로필 격리 · 5대 게이트 정복 완료! 이제 논문 계보(A-1)로!",
+          "visual": {
+            "type": "image",
+            "src": "./ai-harness/assets/h6b_06_summary_harness.svg",
+            "alt": "H-1부터 H-6-B까지 AI 실무 하네스 7편 완주 로드맵과 다음 트랙 거물급 논문 도서관 A-1 연결 도식",
+            "caption": "아래 지시어를 복사해 쓰시고, 다음 버튼으로 AI 거물급 논문 도서관(A-1 트랜스포머)을 열어 보세요!"
+          },
+          "body": "축하해요! 작업 책상(H-1)부터 룰·스킬·훅(H-2), 만능 손발(H-3), 경주차 브레이크(H-4), 도마 분업(H-5), 데드 코드 듀얼 감사(H-6-A), 그리고 오늘 배운 브라우저 프로필 격리·5대 발행 게이트(H-6-B)까지 AI 실무 하네스 7편을 완벽히 마스터하셨어요. 이제 다음 트랙인 거물급 논문 도서관(A-1)으로 책 넘기듯 이어가 보세요!",
+          "speech": "회사폰·개인폰 프로필 격리 + 05:30 세션 헬스체크 + 5대 자동 발행 게이트 = 사고 0% 자율 운영 하네스!",
+          "is_summary": true
+        }
+      ]
+    }
+  ],
+  "updated_at": "2026-12-04 12:30 KST"
+}

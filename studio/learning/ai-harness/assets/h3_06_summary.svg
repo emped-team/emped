@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="LLM 뇌와 MCP USB-C 손발이 합쳐져 행동하는 AI 직원이 되는 요약 도식">
+  <defs>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#14151A"/>
+    </marker>
+    <marker id="arr-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#E5392D"/>
+    </marker>
+    <marker id="arr-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#0369A1"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#16A34A"/>
+    </marker>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#D5CFC3" opacity="0.65"/>
+    </pattern>
+    
+  </defs>
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="20" y="64" width="920" height="412" fill="url(#dots)"/>
+  <!-- Header Bar -->
+  <rect x="18" y="18" width="924" height="46" rx="6" fill="#14151A"/>
+  <rect x="18" y="50" width="924" height="14" fill="#14151A"/>
+  <rect x="30" y="27" width="84" height="28" rx="4" fill="#16A34A"/>
+  <text x="72" y="46" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12.5" font-weight="800" fill="#FFFFFF">H-3 · 요약</text>
+  <text x="128" y="47" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">H-3 정복 완료! AI 전용 USB-C 표준 포트, MCP</text>
+  <!-- Main Body -->
+  
+  <text x="48" y="110" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#14151A">H-3 한눈에 복습 — AI가 '백과사전'에서 '직원'이 된 순간</text>
+
+  <!-- Big Equation Banner -->
+  <rect x="48" y="134" width="234" height="114" rx="10" fill="#FFFFFF" stroke="#14151A" stroke-width="2.4"/>
+  <text x="165" y="178" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="26">🧠</text>
+  <text x="165" y="208" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#14151A">LLM (생각하는 뇌)</text>
+  <text x="165" y="232" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">글을 읽고 계획을 세워요</text>
+
+  <text x="314" y="200" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="34" font-weight="800" fill="#E5392D">+</text>
+
+  <rect x="346" y="134" width="256" height="114" rx="10" fill="#F0F9FF" stroke="#0369A1" stroke-width="2.5"/>
+  <text x="474" y="178" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="26">🔌</text>
+  <text x="474" y="208" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#0369A1">MCP (USB-C 손발)</text>
+  <text x="474" y="232" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#14151A">브라우저·문서·서버 표준 연결</text>
+
+  <text x="634" y="200" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="34" font-weight="800" fill="#14151A">=</text>
+
+  <rect x="666" y="134" width="246" height="114" rx="10" fill="#14151A" stroke="#E5392D" stroke-width="2.8"/>
+  <text x="789" y="178" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="26">🤖</text>
+  <text x="789" y="208" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#FDE047">행동하는 AI 직원!</text>
+  <text x="789" y="232" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#E2E8F0">직접 보고·누르고·검증해요</text>
+
+  <!-- Bottom 3 Quick Checks -->
+  <rect x="48" y="274" width="864" height="96" rx="10" fill="#FFFFFF" stroke="#14151A" stroke-width="2"/>
+  <text x="72" y="306" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#0369A1">✓ 기억 포인트 1</text>
+  <text x="206" y="306" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" fill="#14151A">M×N 전용 케이블 지옥을 USB-C 표준(M+N) 하나로 통일했어요.</text>
+  <text x="72" y="332" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#E5392D">✓ 기억 포인트 2</text>
+  <text x="206" y="332" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" fill="#14151A">도구(행동)·리소스(읽기)·프롬프트(단축) 3종으로 안전하게 역할을 나눠요.</text>
+  <text x="72" y="358" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#166534">✓ 다음 편 연결</text>
+  <text x="206" y="358" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="700" fill="#166534">손발이 생겼으니, 이제 폭주하지 않게 잡아 줄 브레이크와 심판(H-4 하네싱)을 달아요!</text>
+
+  <rect x="48" y="392" width="864" height="68" rx="8" fill="#FFFFFF" stroke="#14151A" stroke-width="2"/>
+  <rect x="68" y="404" width="136" height="44" rx="6" fill="#F0FDF4" stroke="#16A34A" stroke-width="2"/>
+  <text x="136" y="423" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12" font-weight="800" fill="#166534">✓ H-1</text>
+  <text x="136" y="440" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="700" fill="#14151A">책상·캐시</text>
+  <line x1="206" y1="426" x2="220" y2="426" stroke="#14151A" stroke-width="2" marker-end="url(#arr-k)"/>
+  <rect x="224" y="404" width="136" height="44" rx="6" fill="#F0FDF4" stroke="#16A34A" stroke-width="2"/>
+  <text x="292" y="423" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12" font-weight="800" fill="#166534">✓ H-2</text>
+  <text x="292" y="440" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="700" fill="#14151A">룰·스킬·훅</text>
+  <line x1="362" y1="426" x2="376" y2="426" stroke="#14151A" stroke-width="2" marker-end="url(#arr-k)"/>
+  <rect x="380" y="404" width="136" height="44" rx="6" fill="#E5392D" stroke="#14151A" stroke-width="2"/>
+  <text x="448" y="423" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12" font-weight="800" fill="#FFFFFF">● H-3</text>
+  <text x="448" y="440" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="700" fill="#FFF1F0">MCP 포트</text>
+  <line x1="518" y1="426" x2="532" y2="426" stroke="#14151A" stroke-width="2" marker-end="url(#arr-k)"/>
+  <rect x="536" y="404" width="136" height="44" rx="6" fill="#EBE7DE" stroke="#C9C3B8" stroke-width="2"/>
+  <text x="604" y="423" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12" font-weight="800" fill="#4C505B">H-4</text>
+  <text x="604" y="440" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="700" fill="#4C505B">하네싱</text>
+  <line x1="674" y1="426" x2="688" y2="426" stroke="#14151A" stroke-width="2" marker-end="url(#arr-k)"/>
+  <rect x="692" y="404" width="136" height="44" rx="6" fill="#EBE7DE" stroke="#C9C3B8" stroke-width="2"/>
+  <text x="760" y="423" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12" font-weight="800" fill="#4C505B">H-5</text>
+  <text x="760" y="440" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="700" fill="#4C505B">멀티분업</text>
+  <rect x="838" y="404" width="64" height="44" rx="6" fill="#14151A"/>
+  <text x="870" y="423" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11" font-weight="800" fill="#FDE047">NEXT</text>
+  <text x="870" y="440" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">H-4</text>
+
+  <!-- Footer -->
+  <line x1="36" y1="476" x2="924" y2="476" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="36" y="503" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="600" fill="#4C505B">다음 편 H-4 예고: 똑똑한 엔진보다 제어장치가 진짜 실력이다 — 에이전트 하네싱!</text>
+  <text x="924" y="503" text-anchor="end" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11.5" font-weight="700" fill="#4C505B">BIOFORGE EDU-2 · AI HARNESS</text>
+</svg>

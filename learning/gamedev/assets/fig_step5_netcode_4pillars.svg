@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="150ms 가짜 랙 자동 시험을 통과한 HeroCraft 4대 넷코드 기술 전후 실측 성적표">
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="18" y="18" width="924" height="48" rx="6" fill="#14151A"/>
+  <text x="38" y="48" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">일부러 150ms 랙 + 흔들림 ±30ms + 2% 손실을 걸고 통과한 HeroCraft 4대 넷코드 성적표</text>
+
+  <!-- 2x2 Scorecard Grid -->
+  <!-- 1. Client 1-Frame Prediction -->
+  <rect x="40" y="88" width="428" height="170" rx="10" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="2.5"/>
+  <rect x="40" y="88" width="428" height="36" rx="8" fill="#E0F2FE"/>
+  <text x="60" y="111" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="800" fill="#0369A1">① 클라이언트 1프레임 예측 (내 키 즉시 반응!)</text>
+  <text x="60" y="152" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#4C505B">참가자가 점프(V) 누르고 화면이 움직이기까지:</text>
+  <text x="60" y="192" font-family="JetBrains Mono, monospace" font-size="22" font-weight="900" fill="#9CA3AF" text-decoration="line-through">427.7 ms</text>
+  <text x="196" y="192" font-size="22" font-weight="900" fill="#0EA5E9">→</text>
+  <text x="228" y="194" font-family="JetBrains Mono, monospace" font-size="28" font-weight="900" fill="#0369A1">17.3 ms</text>
+  <rect x="352" y="170" width="96" height="28" rx="14" fill="#0EA5E9"/>
+  <text x="400" y="189" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="800" fill="#FFFFFF">-96.0%!</text>
+  <text x="60" y="238" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#14151A">서버 답장 기다리지 않고 내 화면부터 1프레임(~17ms) 만에 발동!</text>
+
+  <!-- 2. Host Lag Compensation Rewind -->
+  <rect x="492" y="88" width="428" height="170" rx="10" fill="#FFFFFF" stroke="#E5392D" stroke-width="2.5"/>
+  <rect x="492" y="88" width="428" height="36" rx="8" fill="#FEF2F2"/>
+  <text x="512" y="111" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="800" fill="#E5392D">② 방장 지연보상 리와인드 (시간 되감아 판정!)</text>
+  <text x="512" y="152" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#4C505B">뒤로 빠지는 상대를 참가자가 20번 때렸을 때 적중:</text>
+  <text x="512" y="192" font-family="JetBrains Mono, monospace" font-size="22" font-weight="900" fill="#9CA3AF" text-decoration="line-through">0 / 20회</text>
+  <text x="642" y="192" font-size="22" font-weight="900" fill="#E5392D">→</text>
+  <text x="674" y="194" font-family="JetBrains Mono, monospace" font-size="28" font-weight="900" fill="#E5392D">20 / 20회</text>
+  <rect x="822" y="170" width="80" height="28" rx="14" fill="#E5392D"/>
+  <text x="862" y="189" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="800" fill="#FFFFFF">100%!</text>
+  <text x="512" y="238" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#14151A">방장이 참가자 시점으로 0.05~0.15초 되감아 억까 0건 달성!</text>
+
+  <!-- 3. 80% Delta Compression -->
+  <rect x="40" y="278" width="428" height="170" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="2.5"/>
+  <rect x="40" y="278" width="428" height="36" rx="8" fill="#FFFBEB"/>
+  <text x="60" y="301" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="800" fill="#B45309">③ 80% 델타 압축 (바뀐 숫자만 쪽지로 보내기!)</text>
+  <text x="60" y="342" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#4C505B">4인 난투 1장당 통신 패킷 크기 (데이터 다이어트):</text>
+  <text x="60" y="382" font-family="JetBrains Mono, monospace" font-size="22" font-weight="900" fill="#9CA3AF" text-decoration="line-through">930 Bytes</text>
+  <text x="200" y="382" font-size="22" font-weight="900" fill="#D97706">→</text>
+  <text x="232" y="384" font-family="JetBrains Mono, monospace" font-size="28" font-weight="900" fill="#B45309">193 Bytes</text>
+  <rect x="380" y="360" width="74" height="28" rx="14" fill="#D97706"/>
+  <text x="417" y="379" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="800" fill="#FFFFFF">-80%!</text>
+  <text x="60" y="428" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#14151A">똑같은 정보 반복 전송 대신 바뀐 값만 보내 4인전도 쾌적!</text>
+
+  <!-- 4. Zero Rubberbanding -->
+  <rect x="492" y="278" width="428" height="170" rx="10" fill="#FFFFFF" stroke="#16A34A" stroke-width="2.5"/>
+  <rect x="492" y="278" width="428" height="36" rx="8" fill="#F0FDF4"/>
+  <text x="512" y="301" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="800" fill="#15803D">④ 러버밴딩(고무줄 끌림) 0회 &amp; 손실 복구!</text>
+  <text x="512" y="342" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#4C505B">연속 대시·점프 중 뒤로 잡아끌리는 횟수 (150ms):</text>
+  <text x="512" y="382" font-family="JetBrains Mono, monospace" font-size="22" font-weight="900" fill="#9CA3AF" text-decoration="line-through">14 회 끌림</text>
+  <text x="650" y="382" font-size="22" font-weight="900" fill="#16A34A">→</text>
+  <text x="684" y="384" font-family="JetBrains Mono, monospace" font-size="28" font-weight="900" fill="#15803D">0 회!</text>
+  <rect x="782" y="360" width="118" height="28" rx="14" fill="#16A34A"/>
+  <text x="841" y="379" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#FFFFFF">완전 해소!</text>
+  <text x="512" y="428" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#14151A">최근 6개 입력을 겹쳐 보내 2% 패킷이 사라져도 0.02초 뒤 복구!</text>
+
+  <!-- Footer -->
+  <line x1="38" y1="472" x2="922" y2="472" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="38" y="500" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#4C505B">HeroCraft 자동 넷코드 관문 테스트(tests/verify_netcode_latency.gd) 실측 확정 수치 (Wave 27)</text>
+</svg>

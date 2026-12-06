@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="BioForge 공식 네이버 블로그 08:30 자동 발행 5대 필수 게이트와 외부 카페 자동발행 금지 경계">
+  <defs>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#14151A"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#16A34A"/>
+    </marker>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#D5CFC3" opacity="0.6"/>
+    </pattern>
+  </defs>
+
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="6" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="20" y="66" width="920" height="408" fill="url(#dots)"/>
+
+  <!-- Header -->
+  <rect x="18" y="18" width="924" height="48" rx="4" fill="#14151A"/>
+  <rect x="18" y="52" width="924" height="14" fill="#14151A"/>
+  <rect x="30" y="28" width="96" height="28" rx="4" fill="#E5392D"/>
+  <text x="78" y="47" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="12" font-weight="800" fill="#FFFFFF">H-6-B · 04</text>
+  <text x="140" y="48" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">공식 블로그 08:30 자동 발행 5대 필수 게이트 (1건 미달 = 즉시 중단!)</text>
+
+  <!-- Trigger Pill -->
+  <rect x="38" y="84" width="884" height="40" rx="5" fill="#14151A"/>
+  <text x="480" y="109" text-anchor="middle" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="13" font-weight="800" fill="#FDE047">매일 08:30 KST · 공식 블로그(blog.naver.com/bioforgedev) 1일 1편 엄수 · 아래 5중 자물쇠 전부 초록불일 때만 출고!</text>
+
+  <!-- 5 Gate Cards (Horizontal Conveyor) -->
+  <!-- Gate 1 -->
+  <rect x="38" y="142" width="160" height="196" rx="6" fill="#FFFFFF" stroke="#14151A" stroke-width="2"/>
+  <circle cx="118" cy="170" r="16" fill="#E5392D"/>
+  <text x="118" y="176" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="14" font-weight="800" fill="#FFFFFF">1</text>
+  <text x="118" y="210" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">공식 프로필</text>
+  <text x="118" y="230" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">로그인 확인</text>
+  <text x="118" y="262" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="11.2" fill="#4C505B">bioforge_main</text>
+  <text x="118" y="280" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="11.2" fill="#4C505B">전용 계정 일치</text>
+  <text x="118" y="314" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="11" font-weight="800" fill="#B91C1C">타 계정 즉시 중단</text>
+
+  <line x1="198" y1="240" x2="215" y2="240" stroke="#14151A" stroke-width="2.2" marker-end="url(#arr-k)"/>
+
+  <!-- Gate 2 -->
+  <rect x="219" y="142" width="160" height="196" rx="6" fill="#FFFFFF" stroke="#14151A" stroke-width="2"/>
+  <circle cx="299" cy="170" r="16" fill="#14151A"/>
+  <text x="299" y="176" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="14" font-weight="800" fill="#FFFFFF">2</text>
+  <text x="299" y="210" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">Humanizer</text>
+  <text x="299" y="230" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">2-Pass 통과</text>
+  <text x="299" y="262" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="700" fill="#15803D">PASS &gt;= 85점</text>
+  <text x="299" y="280" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="11.2" fill="#4C505B">10대 AI 티 0건</text>
+  <text x="299" y="314" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="11" font-weight="700" fill="#1D4ED8">모바일 1~2줄 호흡</text>
+
+  <line x1="379" y1="240" x2="396" y2="240" stroke="#14151A" stroke-width="2.2" marker-end="url(#arr-k)"/>
+
+  <!-- Gate 3 (Focal Security Gate) -->
+  <rect x="400" y="142" width="160" height="196" rx="6" fill="#FEF2F2" stroke="#E5392D" stroke-width="2.4"/>
+  <circle cx="480" cy="170" r="16" fill="#E5392D"/>
+  <text x="480" y="176" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="14" font-weight="800" fill="#FFFFFF">3</text>
+  <text x="480" y="210" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="13.5" font-weight="800" fill="#B91C1C">대외 안전 스캔</text>
+  <text x="480" y="230" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="13.5" font-weight="800" fill="#B91C1C">3종 0건 확인</text>
+  <text x="480" y="262" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="11.2" font-weight="700" fill="#14151A">• 퇴출 브랜드 0건</text>
+  <text x="480" y="282" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="11.2" font-weight="700" fill="#14151A">• 타사 IP명 0건</text>
+  <text x="480" y="302" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="11.2" font-weight="700" fill="#14151A">• 개인정보(PII) 0건</text>
+
+  <line x1="560" y1="240" x2="577" y2="240" stroke="#14151A" stroke-width="2.2" marker-end="url(#arr-k)"/>
+
+  <!-- Gate 4 -->
+  <rect x="581" y="142" width="160" height="196" rx="6" fill="#FFFFFF" stroke="#14151A" stroke-width="2"/>
+  <circle cx="661" cy="170" r="16" fill="#14151A"/>
+  <text x="661" y="176" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="14" font-weight="800" fill="#FFFFFF">4</text>
+  <text x="661" y="210" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">실존 이미지</text>
+  <text x="661" y="230" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">2~3장 첨부</text>
+  <text x="661" y="262" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="11.2" fill="#4C505B">실플레이 GPU 캡처</text>
+  <text x="661" y="280" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="11.2" fill="#4C505B">정상 업로드 확인</text>
+  <text x="661" y="314" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="11" font-weight="700" fill="#15803D">+ 대표사진 지정</text>
+
+  <line x1="741" y1="240" x2="758" y2="240" stroke="#16A34A" stroke-width="2.2" marker-end="url(#arr-g)"/>
+
+  <!-- Gate 5 -->
+  <rect x="762" y="142" width="160" height="196" rx="6" fill="#ECFDF5" stroke="#16A34A" stroke-width="2.2"/>
+  <circle cx="842" cy="170" r="16" fill="#16A34A"/>
+  <text x="842" y="176" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="14" font-weight="800" fill="#FFFFFF">5</text>
+  <text x="842" y="210" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="13.5" font-weight="800" fill="#15803D">카테고리 · 태그</text>
+  <text x="842" y="230" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="13.5" font-weight="800" fill="#15803D">&amp; 발행 후 증빙</text>
+  <text x="842" y="262" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="11.2" fill="#14151A">카테고리 자동 매핑</text>
+  <text x="842" y="280" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="11.2" fill="#14151A">핵심 태그 5~10개</text>
+  <text x="842" y="314" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="11" font-weight="800" fill="#15803D">URL·캡처 트래커 기록</text>
+
+  <!-- BOTTOM GUARDRAIL BAR: External Cafe Hard Boundary -->
+  <rect x="38" y="358" width="884" height="96" rx="6" fill="#FFFFFF" stroke="#E5392D" stroke-width="2.2"/>
+  <rect x="38" y="358" width="196" height="96" rx="5" fill="#E5392D"/>
+  <text x="136" y="400" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="14" font-weight="800" fill="#FFFFFF">외부 커뮤니티 카페</text>
+  <text x="136" y="424" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="13" font-weight="800" fill="#FDE047">자동 발행 절대 금지!</text>
+  <text x="254" y="392" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="13.2" font-weight="800" fill="#14151A">공식 자사 블로그(bioforgedev)만 5대 게이트 하에 매일 08:30 자동 발행해요!</text>
+  <text x="254" y="418" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="12.2" fill="#4C505B">• 타인이 운영하는 네이버 카페에는 AI가 새 창작글을 자동 게시하지 않아요 (약관·신뢰 보호).</text>
+  <text x="254" y="438" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="12.2" fill="#4C505B">• 대표님이 직접 승인한 원고 풀만 분리된 개인 프로필로 수동 승인 게시하는 이중 안전선!</text>
+
+  <!-- Footer -->
+  <line x1="36" y1="476" x2="924" y2="476" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="36" y="503" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="12.5" font-weight="600" fill="#4C505B">5대 자동 발행 게이트: 5개 자물쇠 중 1개라도 불합격이면 발행을 멈추고 사유를 보고하는 안전 출고관문이에요.</text>
+  <text x="924" y="503" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="700" fill="#4C505B">BIOFORGE EDU-2 · H-6-B</text>
+</svg>

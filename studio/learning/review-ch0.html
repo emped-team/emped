@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Ch.0 총론 시각 리뷰 논문 — AI 에이전트는 진짜 효과가 있는가, 아니면 비싼 역할놀이인가? | BioForge</title>
+    <meta name="theme-color" content="#F5F3EE" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23FAF8F4' stroke='%2314151A' stroke-width='3'/%3E%3Crect x='6' y='6' width='20' height='5' fill='%2314151A'/%3E%3Crect x='17' y='17' width='9' height='9' fill='%23E5392D'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="./review-ch0.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-review">본문으로 바로가기</a>
+
+    <header class="review-header">
+      <div class="container review-header-inner">
+        <a class="brand-lockup" href="./" aria-label="BioForge 교육 자료실로 돌아가기">
+          <span class="brand-mark" aria-hidden="true">
+            <span class="brand-mark-bar"></span>
+            <span class="brand-mark-dot"></span>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">BioForge VISUAL REVIEW</span>
+            <span class="brand-sub mono">CH.0 EMPIRICAL TEXTBOOK · 6 LINEAGES</span>
+          </span>
+        </a>
+
+        <div class="header-actions">
+          <a class="chip-btn mono hide-sm" href="./wiki/">Karpathy LLM Wiki ↗</a>
+          <a class="chip-btn mono" href="./">← 교육 자료실</a>
+          <a class="chip-btn chip-btn-vermilion mono" href="../">스튜디오 홈</a>
+        </div>
+      </div>
+      <div class="read-progress-track" aria-hidden="true">
+        <div class="read-progress-bar" id="read-progress-bar"></div>
+      </div>
+    </header>
+
+    <section class="paper-hero">
+      <div class="container">
+        <div class="paper-meta-strip mono">
+          <span>BIOFORGE REVIEW MONOGRAPH // CH.0 (TRACK 1 FOUNDATION)</span>
+          <span>PRIMARY SOURCES: 16 PEER-REVIEWED &amp; BENCHMARK PAPERS (2023–2026)</span>
+          <span>UPDATED: 2026-12-06 KST</span>
+        </div>
+
+        <div class="paper-hero-grid">
+          <div>
+            <p class="paper-kicker mono">CHAPTER 0 // VISUAL REVIEW PAPER &amp; STUDIO STRUCTURAL AUDIT</p>
+            <h1 class="paper-title">AI 에이전트는 진짜 효과가 있는가, 아니면 비싼 역할놀이인가?</h1>
+            <p class="paper-abstract">
+              단일 연구자나 특정 프레임워크 홍보가 아니라, 2023~2026년 1급 실증 문헌 6대 계보(Anthropic, Stanford Nature,
+              UC Berkeley MAST, Google/DeepMind/MIT, Princeton SWE-agent, Chroma Context Rot)를 실제 원문 Figure와 수치로 총망라했습니다.
+              마지막 장에서는 이 기준표로 현재 우리 <strong>BioForge 스튜디오 구조</strong>를 객관적·비판적으로 채점합니다.
+            </p>
+            <div class="paper-hero-actions">
+              <a class="chip-btn chip-btn-vermilion mono" href="#sec-7-diagnosis">§7 BioForge 적합성 진단표 바로가기 ↓</a>
+              <a class="chip-btn mono" href="./wiki/#ch0_ai_agent_empirical_review">원본 위키 문서 · Backlinks 보기 ↗</a>
+            </div>
+          </div>
+
+          <aside class="hero-verdict-box" aria-label="리뷰 논문 핵심 3줄 결론">
+            <p class="verdict-kicker mono">EXECUTIVE VERDICT // EMPIRICAL SUMMARY</p>
+            <ul class="verdict-list">
+              <li>
+                <span class="verdict-num is-neg mono">-39% ~ -70%</span>
+                <strong>역할놀이·순차 멀티에이전트의 실패:</strong> 단순 페르소나 프롬프트는 정확도를 못 올리고(<em>Zheng 2024</em>),
+                프레임워크 실패율은 <code>41.4% ~ 86.7%</code>(<em>MAST 2025</em>), 순차 작업은 오히려 악화됩니다.
+              </li>
+              <li>
+                <span class="verdict-num is-pos mono">+80.8% ~ +90.2%</span>
+                <strong>진짜 효과가 터지는 조건:</strong> 실행 가능한 도구 환경(ACI·CodeAct) + 독립 병렬 분해 +
+                <strong>수정 권한 없는 외부 비판자(Critic) &amp; 물리 검증기</strong>가 결합될 때만 도약합니다.
+              </li>
+              <li>
+                <span class="verdict-num is-blue mono">58.0M → 3.18M</span>
+                <strong>BioForge 진단 결과:</strong> 독립 감사관·Git 워크트리·<code>wait_for_event.ps1</code>은 1급 문헌과 정확히 합치하고,
+                과잉 17부서 이름표는 <strong>4+1 실전 트랙</strong> 개편이 실측상 유리합니다.
+              </li>
+            </ul>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <div class="container">
+      <div class="review-layout">
+        <nav class="review-toc" aria-label="리뷰 논문 목차">
+          <p class="toc-heading mono">CONTENTS // 9 SECTIONS (§0–§8)</p>
+          <ul class="toc-list">
+            <li><a class="toc-link is-active" href="#sec-0-spectrum"><span class="toc-idx mono">§0</span>4단계 스펙트럼 &amp; 라우터</a></li>
+            <li><a class="toc-link" href="#sec-1-single-vs-multi"><span class="toc-idx mono">§1</span>단일 vs 멀티에이전트 경계</a></li>
+            <li><a class="toc-link" href="#sec-2-persona-critic"><span class="toc-idx mono">§2</span>역할놀이 한계 vs Critic</a></li>
+            <li><a class="toc-link" href="#sec-3-sop-mast"><span class="toc-idx mono">§3</span>SOP·MAST 실패율·스케일링</a></li>
+            <li><a class="toc-link" href="#sec-4-harness"><span class="toc-idx mono">§4</span>하네스 4계층 &amp; Biomni</a></li>
+            <li><a class="toc-link" href="#sec-5-context-rot"><span class="toc-idx mono">§5</span>Context Rot &amp; 영속 상태</a></li>
+            <li><a class="toc-link" href="#sec-6-eval-proof"><span class="toc-idx mono">§6</span>자가승인 함정 vs 실증 증거</a></li>
+            <li><a class="toc-link" href="#sec-7-diagnosis"><span class="toc-idx mono">§7</span>BioForge 적합성 진단표 ★</a></li>
+            <li><a class="toc-link" href="#sec-8-references"><span class="toc-idx mono">§8</span>핵심 참고문헌 16선</a></li>
+          </ul>
+          <div class="toc-meta mono">
+            <span>KARPATHY LLM WIKI SYNC</span>
+            <a class="toc-wiki-link" href="./wiki/">전체 위키 그래프 열기 ↗</a>
+          </div>
+        </nav>
+
+        <main class="review-article" id="main-review">
+          <!-- §0 -->
+          <section class="paper-section" id="sec-0-spectrum">
+            <p class="sec-kicker mono">SECTION 00 // TAXONOMY &amp; COST MULTIPLIERS</p>
+            <h2 class="sec-title">챗봇, 워크플로우, 단일 에이전트, 멀티에이전트는 완전히 다른 도구다</h2>
+            <p class="lead-note">
+              실무에서 에이전트 도입이 실패하는 첫 번째 원인은 <strong>문제를 가리지 않고 가장 비싼 멀티에이전트부터 붙이기 때문</strong>입니다.
+              Anthropic Engineering(2024~2025)과 Xia et al.(<em>Agentless</em>, 2024)은 작업을 4단계 비용-자율성 스펙트럼으로 명확히 가릅니다.
+            </p>
+
+            <figure class="paper-figure">
+              <div class="figure-bar mono">
+                <span><span class="figure-badge">FIG 01</span> 4단계 스펙트럼 &amp; 작업 토폴로지 라우팅 도식</span>
+                <span>ARCHIFY EDITORIAL SCHEMATIC</span>
+              </div>
+              <div class="figure-media">
+                <img
+                  src="./assets/ch0/fig_ch0_4tiers_decision.svg"
+                  alt="일반 챗봇, 고정 워크플로우, 단일 에이전트와 하네스, 중앙통제 멀티에이전트 4단계와 작업 토폴로지 의사결정 도식"
+                  width="960"
+                  height="410"
+                />
+              </div>
+              <figcaption class="figure-caption">
+                <span>정형 반복은 0토큰 스크립트·고정 파이프라인으로, 순차 코딩은 단일 에이전트로, 독립 병렬 탐색만 중앙통제 멀티에이전트로 보내야 합니다.</span>
+                <a class="figure-source-link mono" href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Anthropic 원문 ↗</a>
+              </figcaption>
+            </figure>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>단계</th>
+                    <th>작동 원리</th>
+                    <th>실측 강점</th>
+                    <th>실측 한계 / 비용</th>
+                    <th>대표 문헌</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>1. 일반 챗봇</strong></td>
+                    <td>질문 → 1회 생성 → 끝</td>
+                    <td>가장 빠르고 저렴 (<code>1×</code>)</td>
+                    <td>컴파일·테스트 반증 불가 → 환각 출력</td>
+                    <td>기본 LLM 대화</td>
+                  </tr>
+                  <tr>
+                    <td><strong>2. 고정 워크플로우</strong></td>
+                    <td><code>위치 특정 → 수정 → 검증</code> 고정 파이프라인</td>
+                    <td>예측 가능, 초저비용 (<code>$0.34~$0.70/건</code>)</td>
+                    <td>비정형 탐색·새 오류 대응 불가</td>
+                    <td><strong>Agentless</strong> (2024)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>3. 단일 에이전트 + 하네스</strong></td>
+                    <td><code>추론 → 도구/코드 실행 → 관찰 → 수정</code> 루프</td>
+                    <td>ACI <code>+10.7%p</code> · CodeAct <code>+20.7%p</code></td>
+                    <td>토큰 <code>~4×</code> · 장기 세션 시 Context Rot</td>
+                    <td><strong>SWE-agent</strong> (2024), <strong>CodeAct</strong> (2024), <strong>Biomni</strong> (2025)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>4. 중앙통제 멀티에이전트</strong></td>
+                    <td>격리 컨텍스트 병렬 워커 + 중앙 검증기</td>
+                    <td>병렬 탐색 <strong><code>+80.8% ~ +90.2%</code></strong></td>
+                    <td>토큰 <strong><code>~15×</code></strong> · 순차 작업 시 <code>-39~-70%</code></td>
+                    <td><strong>The Virtual Lab</strong> (<em>Nature</em> 2025), <strong>AI Co-Scientist</strong> (2025)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- §1 -->
+          <section class="paper-section" id="sec-1-single-vs-multi">
+            <p class="sec-kicker mono">SECTION 01 // LINEAGE 1 — SINGLE AGENT HARNESS VS MULTI-AGENT</p>
+            <h2 class="sec-title">언제 "좋은 도구를 쥔 단일 에이전트"가 멀티에이전트를 압도하는가?</h2>
+            <p>
+              Anthropic의 <em>Building Effective Agents</em>(2024)가 내린 제1원칙은 단순합니다.
+              <strong>"가장 단순한 구조로 시작하고, 측정된 병목이 증명될 때만 복잡도를 올려라."</strong>
+              실제로 단일 에이전트의 실력을 가르는 것은 에이전트 마릿수가 아니라 <strong>도구 인터페이스(ACI)와 코드 실행 루프(CodeAct)</strong>입니다.
+            </p>
+
+            <div class="evidence-cards">
+              <article class="ev-card">
+                <div class="ev-card-head mono">
+                  <span>PRINCETON · NEURIPS 2024</span>
+                  <span>+10.7%p GAIN</span>
+                </div>
+                <h3>SWE-agent (ACI: Agent-Computer Interface)</h3>
+                <p>
+                  같은 LLM이라도 날것 리눅스 셸 대신 에이전트 전용 파일 뷰어·라인 편집기·자동 문법 가드레일(ACI)을 쥐여 주면
+                  SWE-bench 해결률이 <code>+10.7%p</code> 상승합니다. 사람에게 VSCode가 있듯, 에이전트에게는 ACI가 필요합니다.
+                </p>
+              </article>
+              <article class="ev-card">
+                <div class="ev-card-head mono">
+                  <span>UIUC · ICML 2024</span>
+                  <span>+20.7%p · -30% TURNS</span>
+                </div>
+                <h3>CodeAct (JSON 대신 실행 가능한 Python 액션)</h3>
+                <p>
+                  딱딱한 JSON 함수 호출을 10번 왕복하는 대신, 에이전트가 직접 짧은 Python 코드를 작성해 반복문·필터·집계를 1턴에 실행하면
+                  성공률이 최대 <code>+20.7%p</code> 오르고 왕복 턴 수가 <code>-30%</code> 줄어듭니다.
+                </p>
+              </article>
+            </div>
+
+            <figure class="paper-figure">
+              <div class="figure-bar mono">
+                <span><span class="figure-badge is-cobalt">ARXIV REAL FIGURE</span> SWE-agent Figures 1 &amp; 2 — AI 전용 작업대(ACI)</span>
+                <span>Yang et al. · NeurIPS 2024</span>
+              </div>
+              <div class="figure-media">
+                <img
+                  src="./papers/assets/fig_a3_swe_aci_real.webp"
+                  alt="SWE-agent 원문 Figure 1과 2: Agent-Computer Interface(ACI)와 자동 문법 피드백 가드레일"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption class="figure-caption">
+                <span>실제 원문 Figure 해설: 에이전트 실수를 편집 순간 즉시 문법 검사기로 되돌려 주는 피드백 루프가 단일 에이전트 성능을 끌어올립니다.</span>
+                <a class="figure-source-link mono" href="https://arxiv.org/abs/2405.15793" target="_blank" rel="noopener">arXiv:2405.15793 ↗</a>
+              </figcaption>
+            </figure>
+
+            <figure class="paper-figure">
+              <div class="figure-bar mono">
+                <span><span class="figure-badge is-cobalt">ARXIV REAL FIGURE</span> CodeAct Figure 1 — Text/JSON 반복 호출 vs Python 코드 액션</span>
+                <span>Wang et al. · ICML 2024</span>
+              </div>
+              <div class="figure-media">
+                <img
+                  src="./assets/ch0/fig_codeact_arxiv_real.webp"
+                  alt="CodeAct 원문 Figure 1: 기존 Text/JSON 다회 호출과 Python 루프 단일 실행 비교"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption class="figure-caption">
+                <span>실제 원문 Figure: 왼쪽 JSON 방식은 국가마다 API를 반복 호출하지만, 오른쪽 CodeAct는 <code>for</code> 루프와 <code>min()</code>으로 한 번에 끝냅니다.</span>
+                <a class="figure-source-link mono" href="https://arxiv.org/abs/2402.01030" target="_blank" rel="noopener">arXiv:2402.01030 ↗</a>
+              </figcaption>
+            </figure>
+
+            <div class="callout-box is-blue">
+              <span class="callout-label mono">PRACTICAL LESSON // CLAUDE CODE &amp; AGENTLESS</span>
+              <p>
+                실제 2026-12-04~06 BioForge 실전에서도 단일 집중 세션(Claude Code + Git worktree)이 이틀 만에 버그 18건, 압력파 링 VFX 11종, 모션 리타임, <code>HeroCraft.exe</code> 릴리즈까지 완주했습니다.
+                반면 파일이 서로 겹치는 순차 수정에 멀티에이전트를 억지로 쪼개면 컨텍스트 손실과 병합 충돌만 급증합니다.
+              </p>
+            </div>
+          </section>
+
+          <!-- §2 -->
+          <section class="paper-section" id="sec-2-persona-critic">
+            <p class="sec-kicker mono">SECTION 02 // LINEAGE 2 — PERSONA MYTH VS ADVERSARIAL CRITIC</p>
+            <h2 class="sec-title">역할(Persona) 이름표의 한계 vs 구조화된 비판자(Critic)의 위력</h2>
+            <p>
+              "너는 20년 차 수석 개발자다" 같은 역할 프롬프트만으로 AI가 똑똑해질까요?
+              <strong>Zheng et al. (EMNLP 2024 Findings)</strong>은 <strong>162개 페르소나 × 4개 모델군 × 2,410개 객관식 문항</strong>을 대규모 검증했고,
+              페르소나 부여가 객관적 정확도를 체계적으로 높이지 못한다는 결과를 발표했습니다.
+              또한 검증 없는 LLM 토론(Pure Multi-Agent Debate)은 <em>SYCON-Bench</em> 및 <em>Talk Isn't Always Cheap</em> 연구가 밝힌 대로
+              서로 맞장구치는 <strong>아첨(Sycophancy)</strong>으로 집단 오답에 조기 수렴하기 쉽습니다.
+            </p>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>구분</th>
+                    <th>실패하는 역할놀이 토론 (Pure MAD)</th>
+                    <th>성공하는 과학·공학 검증 (Virtual Lab · AI Co-Scientist · BioForge)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>비판자 권한</strong></td>
+                    <td>동료끼리 자유 토론 → 아첨·조기 합의</td>
+                    <td><strong>전용 <code>Scientific Critic</code> / 독립 감사관</strong> — 수정 권한 0%, 반례·결함만 공격</td>
+                  </tr>
+                  <tr>
+                    <td><strong>채점 근거</strong></td>
+                    <td>그럴듯한 텍스트 설득력</td>
+                    <td><strong>외부 물리·실행 검증기:</strong> ESM · AlphaFold-Multimer · Rosetta · Wet-Lab / Godot QA · 실GPU 렌더</td>
+                  </tr>
+                  <tr>
+                    <td><strong>대표 실증</strong></td>
+                    <td>Zheng (2024) 무효 · SYCON-Bench 아첨 붕괴</td>
+                    <td><strong>The Virtual Lab</strong> (<em>Nature</em> 2025, 신규 나노바디 실제 합성 성공) · <strong>AI Co-Scientist</strong> (2025, AML·간섬유화 Wet-Lab 입증)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="callout-box is-pass">
+              <span class="callout-label mono">KEY INSIGHT // WHY STANFORD VIRTUAL LAB &amp; GOOGLE AI CO-SCIENTIST WORKED</span>
+              <p>
+                James Zou 연구팀의 <em>The Virtual Lab</em>(<em>Nature</em> 2025)과 Google의 <em>AI Co-Scientist</em>(2025)가 성공한 핵심은
+                "과학자 흉내를 냈기 때문"이 아닙니다. <strong>① 생성자와 완전히 분리된 적대적 비판자(Critic / Tournament Elo)</strong>를 두고,
+                <strong>② 모든 가설을 계산 물리 시뮬레이터(AlphaFold·Rosetta)와 Wet-Lab 실험이라는 현실 반증기</strong>에 강제 연결했기 때문입니다.
+                Reflexion(NeurIPS 2023) 역시 실행 에러 로그를 반성 메모리에 기록할 때만 효과가 났습니다.
+              </p>
+            </div>
+          </section>
+
+          <!-- §3 -->
+          <section class="paper-section" id="sec-3-sop-mast">
+            <p class="sec-kicker mono">SECTION 03 // LINEAGE 3 — SOP FRAMEWORKS, MAST FAILURE RATES &amp; SCALING LAWS</p>
+            <h2 class="sec-title">회사/SOP 모방형 멀티에이전트 실측: 실패율 41~87%와 토폴로지 법칙</h2>
+            <p>
+              MetaGPT(ICLR 2024), ChatDev(ACL 2024), AutoGen, CrewAI는 소프트웨어 회사의 직무(PM·아키텍트·엔지니어·QA)와 표준 절차(SOP)를 모방했습니다.
+              산출물 스키마 계약은 분명한 장점이 있지만, 2025년 UC Berkeley <strong>MAST</strong>(<em>Cemri, Stoica, Zaharia et al.</em>)와
+              Google Research / DeepMind / MIT의 <strong>Scaling Agent Systems</strong>(<em>Kim, Liu et al.</em>)는 냉혹한 실측 수치를 공개했습니다.
+            </p>
+
+            <!-- Interactive Chart 1: MAST -->
+            <div class="chart-module">
+              <div class="chart-head">
+                <div class="chart-title-wrap">
+                  <span class="chart-kicker mono">INTERACTIVE DATA 01 // UC BERKELEY MAST (1,642 TRACES)</span>
+                  <h3 class="chart-title">멀티에이전트 프레임워크 실측 실패율 &amp; 14대 실패 유형</h3>
+                </div>
+                <div class="chart-tabs" role="group" aria-label="MAST 차트 보기 전환">
+                  <button type="button" class="chart-tab mono is-active" data-chart="mast" data-view="frameworks" aria-pressed="true">프레임워크 실패율 (%)</button>
+                  <button type="button" class="chart-tab mono" data-chart="mast" data-view="taxonomy" aria-pressed="false">14대 실패 군집 (FC1~FC3)</button>
+                </div>
+              </div>
+              <div class="chart-stage" id="chart-mast-stage"></div>
+              <div class="chart-footnote" id="chart-mast-foot"></div>
+            </div>
+
+            <figure class="paper-figure">
+              <div class="figure-bar mono">
+                <span><span class="figure-badge is-vermilion">ARXIV REAL FIGURE</span> MAST Taxonomy Pipeline &amp; 14 Failure Modes (MASFT)</span>
+                <span>Cemri, Stoica, Zaharia et al. · arXiv:2503.13657</span>
+              </div>
+              <div class="figure-media">
+                <img
+                  src="./assets/ch0/fig_mast_arxiv_real.png"
+                  alt="UC Berkeley MAST 원문 Figure: 멀티에이전트 트레이스 수집, 인간 주석 합의, 14대 실패 분류표(MASFT) 구축 파이프라인"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption class="figure-caption">
+                <span>실제 원문 Figure: 모델을 최신 버전으로 바꿔도 14대 구조 결함(역할 경계 모호, 대화 리셋, 검증 없는 조기 종료)은 자동으로 사라지지 않습니다.</span>
+                <a class="figure-source-link mono" href="https://arxiv.org/abs/2503.13657" target="_blank" rel="noopener">arXiv:2503.13657 ↗</a>
+              </figcaption>
+            </figure>
+
+            <!-- Interactive Chart 2: Google/MIT Scaling -->
+            <div class="chart-module">
+              <div class="chart-head">
+                <div class="chart-title-wrap">
+                  <span class="chart-kicker mono">INTERACTIVE DATA 02 // GOOGLE · DEEPMIND · MIT SCALING LAWS</span>
+                  <h3 class="chart-title">작업 토폴로지별 성능 변화(+80.8% vs -70%) · 오류 증폭 · 비용 배수</h3>
+                </div>
+                <div class="chart-tabs" role="group" aria-label="스케일링 차트 보기 전환">
+                  <button type="button" class="chart-tab mono is-active" data-chart="scaling" data-view="topology" aria-pressed="true">병렬 vs 순차 성능 (%)</button>
+                  <button type="button" class="chart-tab mono" data-chart="scaling" data-view="error_cost" aria-pressed="false">오류 증폭 &amp; 토큰 배수</button>
+                </div>
+              </div>
+              <div class="chart-stage" id="chart-scaling-stage"></div>
+              <div class="chart-footnote" id="chart-scaling-foot"></div>
+            </div>
+
+            <figure class="paper-figure">
+              <div class="figure-bar mono">
+                <span><span class="figure-badge is-cobalt">ARXIV REAL FIGURE</span> Scaling Agent Systems — OpenAI · Google · Anthropic 모델별 SAS vs MAS 곡선</span>
+                <span>Kim, Liu et al. · arXiv:2512.08296</span>
+              </div>
+              <div class="figure-media">
+                <img
+                  src="./assets/ch0/fig_scaling_arxiv_real.png"
+                  alt="Google DeepMind MIT Scaling Agent Systems 원문 Figure: GPT, Gemini, Claude 모델 지능 지수에 따른 단일 에이전트(SAS)와 멀티에이전트(MAS) 성능 곡선"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption class="figure-caption">
+                <span>실제 원문 Figure: 상위 모델(Sonnet 4.5 등)에서는 단일 에이전트(SAS) 기준선이 높아져 어설픈 멀티에이전트가 오히려 <code>-4.6%</code> 손해를 내는 구간이 실측됩니다.</span>
+                <a class="figure-source-link mono" href="https://arxiv.org/abs/2512.08296" target="_blank" rel="noopener">arXiv:2512.08296 ↗</a>
+              </figcaption>
+            </figure>
+          </section>
+
+          <!-- §4 -->
+          <section class="paper-section" id="sec-4-harness">
+            <p class="sec-kicker mono">SECTION 04 // LINEAGE 4 — 4-LAYER HARNESS &amp; DYNAMIC ACTION SPACE</p>
+            <h2 class="sec-title">도구·컨텍스트 4계층(Rule · Skill · MCP · Hook)과 Biomni 동적 검색</h2>
+            <p>
+              도구 150개와 매뉴얼 30개를 매 턴 프롬프트에 전부 쏟아부으면 모델은 핵심 규칙을 잃어버리고 입력 토큰만 폭증합니다.
+              Stanford <strong>Biomni</strong>(Huang, Leskovec, Zou et al., 2025)는 25개 바이오 도메인의 <strong>~150개 도구 · ~59개 DB · ~105개 소프트웨어 패키지</strong>를 통합하되,
+              질문에 필요한 도구만 <strong>동적으로 검색(Retrieval)</strong>해 컨텍스트에 올리고 Python 코드로 실행하는 구조를 채택했습니다.
+              소프트웨어 엔지니어링 하네스에서도 이는 동일한 <strong>4계층 분리(Progressive Disclosure)</strong>로 귀결됩니다.
+            </p>
+
+            <figure class="paper-figure">
+              <div class="figure-bar mono">
+                <span><span class="figure-badge">FIG 02</span> 하네스 4계층 — 로드 시점 × 강제 주체 아키텍처</span>
+                <span>RULE · SKILL · MCP · HOOK</span>
+              </div>
+              <div class="figure-media">
+                <img
+                  src="./assets/ch0/fig_ch0_harness_4layers.svg"
+                  alt="에이전트 하네스 4계층 아키텍처: Rule 상시, Skill 온디맨드, MCP 동적 검색, Hook LLM 외부 결정론 게이트"
+                  width="960"
+                  height="400"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption class="figure-caption">
+                <span>핵심 공식: 기계적으로 판별 가능한 규칙(QA, 링크 검사, 0토큰 대기, 위키 린트)은 전부 4층 <code>Hook</code>으로 내려야 토큰 0 · 신뢰도 100%가 됩니다.</span>
+                <a class="figure-source-link mono" href="./wiki/#harness_4_layers">위키 상세 노트 ↗</a>
+              </figcaption>
+            </figure>
+          </section>
+
+          <!-- §5 -->
+          <section class="paper-section" id="sec-5-context-rot">
+            <p class="sec-kicker mono">SECTION 05 // LINEAGE 5 — CONTEXT ROT &amp; EXTERNALIZED STATE</p>
+            <h2 class="sec-title">컨텍스트 부패(Context Rot): 1만 스텝 대화창이 반드시 망가지는 이유</h2>
+            <p>
+              "컨텍스트 윈도우가 100만 토큰이니 한 대화창에서 계속 작업하면 되지 않을까?" 두 편의 핵심 실증 연구가 이를 정면 반박합니다.
+            </p>
+            <div class="evidence-cards">
+              <article class="ev-card">
+                <div class="ev-card-head mono">
+                  <span>STANFORD · TACL 2024</span>
+                  <span>U-SHAPED ATTENTION</span>
+                </div>
+                <h3>Lost in the Middle (Liu et al.)</h3>
+                <p>
+                  입력 문서가 길어질수록 LLM은 맨 앞과 맨 뒤 정보만 잘 기억하고, <strong>가운데 묻힌 지침과 사실의 회수율이 U자형으로 급락</strong>합니다.
+                </p>
+              </article>
+              <article class="ev-card">
+                <div class="ev-card-head mono">
+                  <span>CHROMA RESEARCH · 2025</span>
+                  <span>18 FRONTIER MODELS</span>
+                </div>
+                <h3>Context Rot (Hong, Troynikov, Huber)</h3>
+                <p>
+                  18개 최신 프론티어 모델 전수 측정 결과, 입력 길이가 늘어날수록 산만한 잡음·비유사 오답에 취약해지며 실효 추론 정확도가 비선형적으로 부패합니다.
+                </p>
+              </article>
+            </div>
+            <div class="callout-box is-warn">
+              <span class="callout-label mono">SOLUTION // OS-STYLE PAGED MEMORY (MEMGPT/LETTA) → GIT + HANDOFF.MD + LLM WIKI</span>
+              <p>
+                장기 기억을 대화창 안에 쌓지 말고 <strong>디스크 위 구조화된 외부 파일(Git 커밋 · <code>HANDOFF.md</code> · <code>Karpathy LLM Wiki</code>)</strong>로 밀어내야 합니다.
+                BioForge의 기존 <code>0. 총괄디렉터</code> 세션(<code>340b73b7</code>)이 <strong>10,126스텝</strong>까지 비대해지며 하루 <code>12.52M</code>을 태운 것이 Context Rot의 교과서적 실증 사례입니다.
+                Token-Diet v2의 <strong>1,500스텝(4MB) 세션 로테이션 + <code>wait_for_event.ps1</code> 0토큰 대기</strong>가 정확한 해법입니다.
+              </p>
+            </div>
+          </section>
+
+          <!-- §6 -->
+          <section class="paper-section" id="sec-6-eval-proof">
+            <p class="sec-kicker mono">SECTION 06 // LINEAGE 6 — EXECUTION EVAL &amp; SELF-CERTIFICATION TRAP</p>
+            <h2 class="sec-title">자가승인(Self-Certification)의 함정: 우리 스튜디오 실제 Before / After 증거</h2>
+            <p>
+              SWE-bench와 MAST(FC3)가 공통으로 지적하는 최악의 실패는 <strong>작업을 수행한 에이전트가 스스로 "잘 고쳤다(PASS)"고 인증하는 자가승인</strong>입니다.
+              BioForge 역시 제작 워커가 스스로 <code>PASS</code>를 적던 시기에 백색 종이인형 피격 플래시(<code>#FFFFFF</code>), 와인드업 과잉 별스파크, 구형 마네킹 결함이 그대로 보고서를 통과했습니다.
+              <strong>코드 수정 권한이 0%인 독립 <code>[ART-AUDITOR]</code> + 실GPU(Forward+) 6프레임 필름스트립 픽셀 검수</strong>를 도입한 직후 결과가 극적으로 갈렸습니다.
+            </p>
+
+            <div class="compare-grid">
+              <article class="compare-card is-bad">
+                <div class="compare-head mono">
+                  <span>BEFORE // SELF-CERTIFICATION ERA</span>
+                  <span>2026-12-04 07:30</span>
+                </div>
+                <img
+                  src="./assets/ch0/bioforge_before_self_cert.jpg"
+                  alt="자가승인 시절 HeroCraft 실GPU 캡처: 백색 종이인형 피격 플래시와 과잉 와인드업 별스파크"
+                  loading="lazy"
+                />
+                <div class="compare-body">
+                  <strong>자가승인 통과 결함: 백색 종이인형 + 허공 별스파크</strong>
+                  피격 시 캐릭터 전체가 하얀 실루엣(<code>#FFFFFF</code>)으로 뭉개지고, 주먹이 닿기도 전 와인드업(F3/F5)에서 거대한 노란 별스파크가 터졌으나 제작 워커는 스스로 PASS를 보고했습니다.
+                </div>
+              </article>
+
+              <article class="compare-card is-good">
+                <div class="compare-head mono">
+                  <span>AFTER // INDEPENDENT [ART-AUDITOR] GATE</span>
+                  <span>2026-12-04 12:30 · 9/10 PASS</span>
+                </div>
+                <img
+                  src="./assets/ch0/bioforge_after_auditor_combat.jpg"
+                  alt="독립 아트 감사관 도입 후 HeroCraft 실GPU 캡처: 모듈러 v3 캐릭터, 와인드업 별스파크 0건, 셀 음영 피격"
+                  loading="lazy"
+                />
+                <div class="compare-body">
+                  <strong>독립 감사관 도입 후: 접촉 정점(Apex) 절제 스파크 · 셀 음영 유지</strong>
+                  수정 권한 없는 <code>[ART-AUDITOR]</code>의 강제 반려 후 와인드업 별스파크 0건, 접촉 정점(F2/F4/F6) 국소 스파크, 근육·의상 셀 음영이 살아 있는 피격으로 교정되었습니다.
+                </div>
+              </article>
+            </div>
+
+            <figure class="paper-figure">
+              <div class="figure-bar mono">
+                <span><span class="figure-badge is-vermilion">BIOFORGE REAL GPU CAPTURE</span> 독립 [ART-AUDITOR] 5/5 부문 9/10 APPROVE — 남/여 모듈러 아바타 v3.1/v3</span>
+                <span>FORWARD+ D3D12 · 2026-12-04 12:30</span>
+              </div>
+              <div class="figure-media">
+                <img
+                  src="./assets/ch0/bioforge_after_auditor_v3.jpg"
+                  alt="HeroCraft 남녀 모듈러 아바타 v3.1과 v3 실제 Godot 4.7 Forward+ 렌더링 쇼케이스"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption class="figure-caption">
+                <span>실제 Forward+ 무보정 캡처: 독립 감사관이 단발 외곽선·암홀·상완 노말·발목 클리핑(F1~F4)을 전수 반려·재검수한 뒤 9/10 최종 승인을 내린 결과물입니다.</span>
+                <a class="figure-source-link mono" href="../reports/2026-12-04-1230/">12:30 납품 보고서 ↗</a>
+              </figcaption>
+            </figure>
+          </section>
+
+          <!-- §7: Mandatory Final Chapter — BioForge Structural Fitness Diagnosis -->
+          <section class="paper-section is-spotlight" id="sec-7-diagnosis">
+            <p class="sec-kicker mono">SECTION 07 // MANDATORY AUDIT — BIOFORGE STRUCTURAL FITNESS SCORECARD</p>
+            <h2 class="sec-title">최종 장: 6대 1급 문헌으로 채점한 우리 BioForge 스튜디오 구조 적합성 진단표</h2>
+            <p class="lead-note">
+              칭찬이 아니라 <strong>실측 데이터(2026-12-04 58.0M 토큰 원장 vs 2026-12-06 3.18M Token-Diet v2)와 16편 문헌</strong>으로
+              우리 스튜디오의 무엇이 맞고 무엇이 과잉·부적합했는지 냉정하게 채점합니다.
+            </p>
+
+            <!-- Interactive Chart 3: BioForge Token Ledger -->
+            <div class="chart-module">
+              <div class="chart-head">
+                <div class="chart-title-wrap">
+                  <span class="chart-kicker mono">INTERACTIVE DATA 03 // BIOFORGE MEASURED TOKEN LEDGER</span>
+                  <h3 class="chart-title">실측 토큰 원장: 2026-12-04 (58.0M/일) vs Token-Diet v2 (3.18M)</h3>
+                </div>
+                <div class="chart-tabs" role="group" aria-label="토큰 원장 차트 전환">
+                  <button type="button" class="chart-tab mono is-active" data-chart="ledger" data-view="dec04" aria-pressed="true">12-04 부서별 58.0M 실측</button>
+                  <button type="button" class="chart-tab mono" data-chart="ledger" data-view="before_after" aria-pressed="false">개편 전 vs Token-Diet v2</button>
+                </div>
+              </div>
+              <div class="chart-stage" id="chart-ledger-stage"></div>
+              <div class="chart-footnote" id="chart-ledger-foot"></div>
+            </div>
+
+            <div class="score-filter-row">
+              <div class="filter-pills" role="group" aria-label="적합성 진단 필터">
+                <button type="button" class="filter-pill is-active" data-score-filter="all" aria-pressed="true">전체 8항목</button>
+                <button type="button" class="filter-pill" data-score-filter="fit" aria-pressed="false">적합 · 유지 강화</button>
+                <button type="button" class="filter-pill" data-score-filter="partial" aria-pressed="false">부분 적합 · 진행 중</button>
+                <button type="button" class="filter-pill" data-score-filter="overfit" aria-pressed="false">과잉 · 개편 대상</button>
+              </div>
+              <span class="mono" id="fitness-filter-count" style="font-size: 12px; color: var(--ink-soft);">8 / 8 항목 표시</span>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>BioForge 구성 요소</th>
+                    <th>대조 문헌 기준</th>
+                    <th>판정</th>
+                    <th>실측 근거 &amp; 구체적 개편안</th>
+                  </tr>
+                </thead>
+                <tbody id="fitness-score-body">
+                  <tr data-grade="fit">
+                    <td><strong>독립 듀얼 감사관</strong><br /><code>[ART/CARBON-AUDITOR]</code></td>
+                    <td><em>Virtual Lab</em> (<em>Nature</em> 2025) <code>Scientific Critic</code> · <em>MAST</em> FC3</td>
+                    <td><span class="grade-badge grade-fit mono">적합 · 유지</span></td>
+                    <td>수정 권한 0% + 실GPU 픽셀 반증으로 백색 종이인형·와인드업 스파크 적발 후 9/10 달성. 재시도 상한 1회 유지.</td>
+                  </tr>
+                  <tr data-grade="fit">
+                    <td><strong>Git 워크트리 &amp; 3축 브랜치 분리</strong><br />(Antigravity · Claude · 정원)</td>
+                    <td><em>Google/MIT</em> (2025) 배타적 병렬 분해 · <em>Anthropic</em> 격리 컨텍스트</td>
+                    <td><span class="grade-badge grade-fit mono">적합 · 유지</span></td>
+                    <td>파일 비겹침 소유권으로 공동창업자(<code>origin/jungwon/*</code>) 핵심 4파일 충돌 0건 유지.</td>
+                  </tr>
+                  <tr data-grade="fit">
+                    <td><strong>Rule 압축 (223→58줄) &amp; Skill 분리</strong></td>
+                    <td><em>Context Rot</em> (Chroma 2025) · <em>Lost in the Middle</em> (TACL 2024)</td>
+                    <td><span class="grade-badge grade-fit mono">적합 · 유지</span></td>
+                    <td>상시 규칙 75% 축소로 매 턴 컨텍스트 부패 억제. 절차 매뉴얼은 <code>SKILL.md</code> 온디맨드 유지.</td>
+                  </tr>
+                  <tr data-grade="fit">
+                    <td><strong><code>wait_for_event.ps1</code> 0토큰 대기 &amp; Python Hook</strong></td>
+                    <td><em>Agentless</em> (2024) · 하네스 4계층 <code>Hook</code></td>
+                    <td><span class="grade-badge grade-fit mono">적합 · 유지</span></td>
+                    <td>3분 폴링·무유휴 스폰 폐지로 총괄 폴링 낭비(<code>12.52M/일</code>)를 구조적으로 0토큰화.</td>
+                  </tr>
+                  <tr data-grade="fit">
+                    <td><strong><code>HANDOFF.md</code> + <code>Karpathy LLM Wiki</code> 외부 상태화</strong></td>
+                    <td><em>MemGPT/Letta</em> · <em>Context Rot</em> 세션 로테이션</td>
+                    <td><span class="grade-badge grade-fit mono">적합 · 강화</span></td>
+                    <td>1,500스텝 로테이션과 디스크 영속화로 1만 스텝 공룡 컨텍스트 재발 방지.</td>
+                  </tr>
+                  <tr data-grade="partial">
+                    <td><strong>아침 EDU/논문 1회 (<code>06:30</code> Neon XHigh) + 납품 2회</strong></td>
+                    <td><em>Anthropic</em> (2025) 비용 정당성 검증</td>
+                    <td><span class="grade-badge grade-partial mono">부분 적합 · 경량화</span></td>
+                    <td>하루 3회 병렬 EDU(<code>3.89M/일</code>) 폐지 완료. 새 커밋 없으면 납품 스킵 + 주 1회(일요일)만 전체 목차 재편집.</td>
+                  </tr>
+                  <tr data-grade="overfit">
+                    <td><strong>17개 부서 이름표 &amp; 18석 장식 오피스</strong></td>
+                    <td><em>Zheng</em> (EMNLP 2024) 페르소나 무효 · <em>MAST</em> 역할 경계 모호</td>
+                    <td><span class="grade-badge grade-overfit mono">과잉 · 개편</span></td>
+                    <td>ChatDev식 이름표 세분화가 오버헤드 유발. <strong><code>RFC-001</code>: 4개 실전 파일 소유권 트랙 + 1개 독립 감사관 (4+1)</strong> 전환 및 <code>/studio/</code> 실측 활동 보드 개편.</td>
+                  </tr>
+                  <tr data-grade="overfit">
+                    <td><strong>자가승인 루프 &amp; 무제한 재수정</strong></td>
+                    <td><em>MAST</em> FC3 조기 종료 · <em>SYCON-Bench</em> 아첨</td>
+                    <td><span class="grade-badge grade-overfit mono">부적합 · 폐기</span></td>
+                    <td>제작 워커 자기 PASS 금지 및 감사 반려 후 자동 재시도 최대 1회 상한(2회 연속 실패 시 즉시 CEO 에스컬레이션)으로 봉인.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <figure class="paper-figure">
+              <div class="figure-bar mono">
+                <span><span class="figure-badge is-vermilion">FIG 03 · RFC-001</span> BioForge 구조 개편안: 구 17부서 이름표 → 4+1 실전 트랙 + 독립 Critic</span>
+                <span>BASED ON 2026-12-04 &amp; 12-06 MEASURED DATA</span>
+              </div>
+              <div class="figure-media">
+                <img
+                  src="./assets/ch0/fig_ch0_studio_4plus1_migration.svg"
+                  alt="BioForge 스튜디오 구 17부서 모델에서 배타적 파일 소유권 4트랙과 독립 감사관 4+1 구조로의 개편 도식"
+                  width="960"
+                  height="420"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption class="figure-caption">
+                <span><code>/studio/</code> 대시보드도 18석 가짜 장식 오피스에서 탈피해 이 <code>4+1</code> 실전 트랙 + 실시간 GitHub 브랜치·토큰 실측 보드로 직결됩니다.</span>
+                <a class="figure-source-link mono" href="./wiki/#rfc_001_studio_4plus1_architecture">RFC-001 전문 보기 ↗</a>
+              </figcaption>
+            </figure>
+          </section>
+
+          <!-- §8 -->
+          <section class="paper-section" id="sec-8-references">
+            <p class="sec-kicker mono">SECTION 08 // VERIFIED PRIMARY REFERENCES (16 PAPERS)</p>
+            <h2 class="sec-title">검증된 1급 핵심 참고문헌 16선 &amp; Karpathy LLM Wiki 연동</h2>
+            <p class="lead-note">
+              향후 매일 <code>06:30 KST</code> 아침 EDU/논문 루틴에서는 아래 16편과 신규 arXiv/Nature 논문을 <code>bioforge_wiki</code>의
+              <code>Ingest → Synthesis → Lint</code> 파이프라인으로 개별 논문 카드로 누적 컴파일합니다.
+            </p>
+            <ol class="ref-list">
+              <li>Yao et al. (2023), <em>ReAct: Synergizing Reasoning and Acting in Language Models</em>, ICLR 2023. <a href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">arXiv:2210.03629 ↗</a></li>
+              <li>Shinn et al. (2023), <em>Reflexion: Language Agents with Verbal Reinforcement Learning</em>, NeurIPS 2023. <a href="https://arxiv.org/abs/2303.11366" target="_blank" rel="noopener">arXiv:2303.11366 ↗</a></li>
+              <li>Packer et al. (2023), <em>MemGPT: Towards LLMs as Operating Systems</em> (Letta). <a href="https://arxiv.org/abs/2310.08560" target="_blank" rel="noopener">arXiv:2310.08560 ↗</a></li>
+              <li>Liu et al. (2024), <em>Lost in the Middle: How Language Models Use Long Contexts</em>, TACL 2024. <a href="https://arxiv.org/abs/2307.03172" target="_blank" rel="noopener">arXiv:2307.03172 ↗</a></li>
+              <li>Hong et al. (2024), <em>MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework</em>, ICLR 2024. <a href="https://arxiv.org/abs/2308.00352" target="_blank" rel="noopener">arXiv:2308.00352 ↗</a></li>
+              <li>Qian et al. (2024), <em>ChatDev: Communicative Agents for Software Development</em>, ACL 2024. <a href="https://arxiv.org/abs/2307.07924" target="_blank" rel="noopener">arXiv:2307.07924 ↗</a></li>
+              <li>Wang et al. (2024), <em>Executable Code Actions Elicit Better LLM Agents (CodeAct)</em>, ICML 2024. <a href="https://arxiv.org/abs/2402.01030" target="_blank" rel="noopener">arXiv:2402.01030 ↗</a></li>
+              <li>Yang et al. (2024), <em>SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering</em>, NeurIPS 2024. <a href="https://arxiv.org/abs/2405.15793" target="_blank" rel="noopener">arXiv:2405.15793 ↗</a></li>
+              <li>Xia et al. (2024), <em>Agentless: Demystifying LLM-based Software Engineering Agents</em>. <a href="https://arxiv.org/abs/2407.01489" target="_blank" rel="noopener">arXiv:2407.01489 ↗</a></li>
+              <li>Zheng et al. (2024), <em>When "A Helpful Assistant" Is Not Really Helpful: Personas in System Prompts Do Not Improve Performances</em>, EMNLP 2024 Findings. <a href="https://arxiv.org/abs/2311.10054" target="_blank" rel="noopener">arXiv:2311.10054 ↗</a></li>
+              <li>Anthropic Engineering (2024/2025), <em>Building Effective Agents</em> &amp; <em>How we built our multi-agent research system</em>. <a href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Anthropic ↗</a></li>
+              <li>Swanson, Zou et al. (2025), <em>The Virtual Lab of AI agents designs new SARS-CoV-2 nanobodies</em>, <strong>Nature</strong> 2025. <a href="https://www.nature.com/articles/s41586-025-09442-9" target="_blank" rel="noopener">Nature DOI ↗</a></li>
+              <li>Huang, Leskovec, Zou et al. (2025), <em>Biomni: A General-Purpose Biomedical AI Agent</em>, Stanford / bioRxiv 2025. <a href="https://biomni.stanford.edu/" target="_blank" rel="noopener">Stanford Biomni ↗</a></li>
+              <li>Gottweis et al. (2025), <em>Towards an AI Co-Scientist</em>, Google Research. <a href="https://arxiv.org/abs/2502.18864" target="_blank" rel="noopener">arXiv:2502.18864 ↗</a></li>
+              <li>Cemri, Stoica, Zaharia et al. (2025), <em>Why Do Multi-Agent LLM Systems Fail? (MAST)</em>, UC Berkeley. <a href="https://arxiv.org/abs/2503.13657" target="_blank" rel="noopener">arXiv:2503.13657 ↗</a></li>
+              <li>Hong, Troynikov, Huber (2025), <em>Context Rot</em> (Chroma Research) &amp; Kim, Liu et al. (2025), <em>Towards a Science of Scaling Agent Systems</em> (Google/DeepMind/MIT). <a href="https://arxiv.org/abs/2512.08296" target="_blank" rel="noopener">arXiv:2512.08296 ↗</a></li>
+            </ol>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <footer class="review-footer">
+      <div class="container review-footer-inner mono">
+        <span>BIOFORGE KNOWLEDGE LAB // CH.0 VISUAL REVIEW PAPER · NOINDEX</span>
+        <span>SYNCED WITH KARPATHY LLM WIKI · ZERO FABRICATED TELEMETRY</span>
+      </div>
+    </footer>
+
+    <script src="./review-ch0.js"></script>
+  </body>
+</html>

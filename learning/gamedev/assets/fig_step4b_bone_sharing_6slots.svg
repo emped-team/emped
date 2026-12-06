@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="HeroCraft 모듈형 스켈레톤 본 공유 구조: 하나의 Skeleton3D에 6개 의상 슬롯이 mesh.skeleton=NodePath(..)로 실시간 연동되는 아키텍처">
+  <defs>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#14151A"/>
+    </marker>
+    <marker id="arr-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#E5392D"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#1D4ED8"/>
+    </marker>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#D5CFC3" opacity="0.6"/>
+    </pattern>
+  </defs>
+
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="6" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="20" y="66" width="920" height="408" fill="url(#dots)"/>
+
+  <!-- Header -->
+  <rect x="18" y="18" width="924" height="48" rx="4" fill="#14151A"/>
+  <rect x="18" y="52" width="924" height="14" fill="#14151A"/>
+  <rect x="30" y="28" width="116" height="28" rx="4" fill="#E5392D"/>
+  <text x="88" y="47" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="800" fill="#FFFFFF">STEP 4-B · 02</text>
+  <text x="160" y="48" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="15.5" font-weight="800" fill="#F5F3EE">본 공유 의상 6슬롯 — 뼈대 1개가 움직이면 옷 6벌이 동시에 접혀요!</text>
+
+  <!-- LEFT: Motion Input -->
+  <rect x="36" y="142" width="214" height="244" rx="6" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2.2"/>
+  <rect x="36" y="142" width="214" height="36" rx="5" fill="#EFF6FF"/>
+  <rect x="36" y="168" width="214" height="10" fill="#EFF6FF"/>
+  <text x="143" y="166" text-anchor="middle" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="13.5" font-weight="800" fill="#1D4ED8">① 실모캡 춤 악보</text>
+
+  <rect x="52" y="196" width="182" height="54" rx="4" fill="#FAF8F4" stroke="#C5BFB2" stroke-width="1.4"/>
+  <text x="143" y="218" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="12.5" font-weight="800" fill="#14151A">Mixamo 274클립</text>
+  <text x="143" y="238" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10.8" fill="#1D4ED8">Jab · Hook · Roundhouse</text>
+
+  <rect x="52" y="264" width="182" height="54" rx="4" fill="#FAF8F4" stroke="#C5BFB2" stroke-width="1.4"/>
+  <text x="143" y="286" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="12.5" font-weight="800" fill="#14151A">3체형 비율 프리셋</text>
+  <text x="143" y="306" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="11.2" fill="#4C505B">날렵이 · 평범이 · 뚱이</text>
+
+  <text x="143" y="352" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="11.8" font-weight="700" fill="#1D4ED8">표준 인간형 관절 지도</text>
+  <text x="143" y="370" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10.2" fill="#4C505B">SkeletonProfileHumanoid</text>
+
+  <!-- Arrow Left -> Center -->
+  <line x1="252" y1="264" x2="300" y2="264" stroke="#1D4ED8" stroke-width="3" marker-end="url(#arr-b)"/>
+
+  <!-- CENTER: Focal Master Skeleton3D -->
+  <rect x="308" y="96" width="268" height="346" rx="6" fill="#FFFFFF" stroke="#E5392D" stroke-width="2.6"/>
+  <rect x="308" y="96" width="268" height="42" rx="5" fill="#E5392D"/>
+  <rect x="308" y="128" width="268" height="10" fill="#E5392D"/>
+  <text x="442" y="122" text-anchor="middle" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="14" font-weight="800" fill="#FFFFFF">② 마스터 뼈대 (단 1개!)</text>
+
+  <text x="442" y="164" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="13" font-weight="800" fill="#14151A">Skeleton3D (53 + 30본)</text>
+  <text x="442" y="185" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="12" fill="#4C505B">몸통 53관절 + 양손 5손가락 30관절</text>
+
+  <!-- Visual Puppet Control Cross -->
+  <g transform="translate(442,248)">
+    <line x1="0" y1="-40" x2="0" y2="42" stroke="#E5392D" stroke-width="4.5" stroke-linecap="round"/>
+    <line x1="-54" y1="-22" x2="54" y2="-22" stroke="#E5392D" stroke-width="4" stroke-linecap="round"/>
+    <line x1="0" y1="42" x2="-34" y2="74" stroke="#14151A" stroke-width="4" stroke-linecap="round"/>
+    <line x1="0" y1="42" x2="34" y2="74" stroke="#14151A" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="0" cy="-40" r="9" fill="#FAF8F4" stroke="#E5392D" stroke-width="2.5"/>
+    <circle cx="-54" cy="-22" r="6" fill="#14151A"/>
+    <circle cx="54" cy="-22" r="6" fill="#14151A"/>
+    <circle cx="0" cy="-22" r="6" fill="#14151A"/>
+    <circle cx="0" cy="42" r="6.5" fill="#14151A"/>
+  </g>
+
+  <!-- Key Code Snippet Box -->
+  <rect x="326" y="346" width="232" height="78" rx="5" fill="#14151A"/>
+  <text x="442" y="368" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="11.5" font-weight="700" fill="#FDE047">옷마다 뼈대를 새로 안 만들고 딱 1줄 연결!</text>
+  <text x="442" y="392" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="700" fill="#86EFAC">mesh.skeleton = NodePath("..")</text>
+  <text x="442" y="412" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="10.8" fill="#CBD5E1">→ 마네킹 관절 회전을 0.000초 실시간 공유</text>
+
+  <!-- Fan-out Arrows Center -> Right 6 Slots -->
+  <line x1="578" y1="264" x2="626" y2="128" stroke="#E5392D" stroke-width="2" marker-end="url(#arr-v)"/>
+  <line x1="578" y1="264" x2="626" y2="184" stroke="#E5392D" stroke-width="2" marker-end="url(#arr-v)"/>
+  <line x1="578" y1="264" x2="626" y2="240" stroke="#E5392D" stroke-width="2" marker-end="url(#arr-v)"/>
+  <line x1="578" y1="264" x2="626" y2="296" stroke="#E5392D" stroke-width="2" marker-end="url(#arr-v)"/>
+  <line x1="578" y1="264" x2="626" y2="352" stroke="#E5392D" stroke-width="2" marker-end="url(#arr-v)"/>
+  <line x1="578" y1="264" x2="626" y2="408" stroke="#E5392D" stroke-width="2" marker-end="url(#arr-v)"/>
+
+  <!-- RIGHT: 6 Garment Slots -->
+  <rect x="634" y="102" width="290" height="46" rx="5" fill="#FFFFFF" stroke="#14151A" stroke-width="1.8"/>
+  <rect x="644" y="112" width="78" height="26" rx="3" fill="#14151A"/>
+  <text x="683" y="130" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="800" fill="#FFFFFF">1. TOP</text>
+  <text x="734" y="130" font-family="'Pretendard', sans-serif" font-size="12.5" font-weight="700" fill="#14151A">상의 (도복 · 재킷 · 셔츠)</text>
+
+  <rect x="634" y="158" width="290" height="46" rx="5" fill="#FFFFFF" stroke="#14151A" stroke-width="1.8"/>
+  <rect x="644" y="168" width="78" height="26" rx="3" fill="#14151A"/>
+  <text x="683" y="186" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="800" fill="#FFFFFF">2. BOTTOM</text>
+  <text x="734" y="186" font-family="'Pretendard', sans-serif" font-size="12.5" font-weight="700" fill="#14151A">하의 (바지 · 치마 · 각반)</text>
+
+  <rect x="634" y="214" width="290" height="46" rx="5" fill="#FFFFFF" stroke="#14151A" stroke-width="1.8"/>
+  <rect x="644" y="224" width="78" height="26" rx="3" fill="#1D4ED8"/>
+  <text x="683" y="242" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="800" fill="#FFFFFF">3. COAT</text>
+  <text x="734" y="242" font-family="'Pretendard', sans-serif" font-size="12.5" font-weight="700" fill="#14151A">외투 · 후디 · 어깨 갑주</text>
+
+  <rect x="634" y="270" width="290" height="46" rx="5" fill="#FFFFFF" stroke="#14151A" stroke-width="1.8"/>
+  <rect x="644" y="280" width="78" height="26" rx="3" fill="#1D4ED8"/>
+  <text x="683" y="298" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="800" fill="#FFFFFF">4. GLOVES</text>
+  <text x="734" y="298" font-family="'Pretendard', sans-serif" font-size="12.5" font-weight="700" fill="#14151A">장갑 · 권투 글러브 · 건틀릿</text>
+
+  <rect x="634" y="326" width="290" height="46" rx="5" fill="#FFFFFF" stroke="#14151A" stroke-width="1.8"/>
+  <rect x="644" y="336" width="78" height="26" rx="3" fill="#16A34A"/>
+  <text x="683" y="354" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="800" fill="#FFFFFF">5. SHOES</text>
+  <text x="734" y="354" font-family="'Pretendard', sans-serif" font-size="12.5" font-weight="700" fill="#14151A">운동화 · 전투 부츠</text>
+
+  <rect x="634" y="382" width="290" height="46" rx="5" fill="#FFFFFF" stroke="#14151A" stroke-width="1.8"/>
+  <rect x="644" y="392" width="78" height="26" rx="3" fill="#16A34A"/>
+  <text x="683" y="410" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10.2" font-weight="800" fill="#FFFFFF">6. BACK</text>
+  <text x="734" y="410" font-family="'Pretendard', sans-serif" font-size="12.5" font-weight="700" fill="#14151A">등 망토 · 날개 · 가방 장식</text>
+
+  <!-- Footer -->
+  <line x1="36" y1="476" x2="924" y2="476" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="36" y="503" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="12.5" font-weight="600" fill="#4C505B">본 공유(Bone Sharing): 옷 6벌이 각자 뼈대를 안 돌리고, 마네킹 뼈대 1개에 매달려 가볍고 정확하게 움직여요.</text>
+  <text x="924" y="503" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="700" fill="#4C505B">BIOFORGE EDU-1 · STEP 4-B</text>
+</svg>

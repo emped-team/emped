@@ -1,0 +1,96 @@
+{
+  "id": "2026-12-03-2100",
+  "date": "2026-12-03",
+  "slot": "21:00",
+  "status": "hold",
+  "title": "Wave 29 전투·모션·SVG 95곳 정화·보스 격리·27/27 QA 완료 + 공동창업자 /preview/ 빌드 (본선 아트 전환 보류)",
+  "summary": "19:30 반려 결함(단상 절벽 허공 OTG 차단·청백색 캡슐 제거·Hex Guard Crest 교체·니킥 상체 간격 0.49m·SVG 47개 95곳 리브랜딩·미승인 보스 GLB 격리·외부 감사 JSON 배포 대조)을 모두 교정하고 27/27 병렬 QA(EXIT=0)를 통과했습니다. 단, 독립 [ART-AUDITOR]는 보스 격리는 승인(APPROVE)했으나 본선 인게임 구형 바디(base_fighter.glb) 및 레포 외 모듈형 아바타 v2 잔여 결함으로 전체 REJECT를 유지해 본선 루트(/)는 보류(HOLD) 보호하고, CEO 지시에 따라 공동창업자 테스트 전용 /preview/ 빌드로 분리 배포합니다.",
+  "commit": "07b59fe",
+  "generated_at": "2026-12-03 21:59 KST",
+  "play_url": "https://emped-team.github.io/emped/preview/",
+  "changes": [
+    {
+      "title": "40° 망원 카메라 + 이동방향 속도 트래킹 (활성 대시 컷)",
+      "tag": "CAM-40 · 1635",
+      "before_media": "",
+      "after_media": "compare_camera_52_vs_40",
+      "before_note": "52° 광각 고정 시야 · 교전 중 이동 선행 리드 소실",
+      "caption": "40° 망원 압축 시야 + 고속 대시 동적 FOV(43.8°)·Look-Ahead(0.83m)·절제된 Yaw(-4.0°)/Roll(-1.1°) 트래킹 및 설정 52° 클래식 전환 지원."
+    },
+    {
+      "title": "19:30 모션 P1 전수 교정 (절벽 OTG 차단 · 캡슐 0 · 니킥 0.49m)",
+      "tag": "MOT-P1 · W29",
+      "before_media": "launcher_before",
+      "after_media": "launcher_after",
+      "caption": "단상 1.40m 절벽 너머 허공 OTG 차단(_can_hit_target_vertically), 청백색 원시 캡슐 제거, 니킥 몸통 간격 0.486m 및 중립 기상 자세 복구를 완료했습니다."
+    },
+    {
+      "title": "애니 작화 등급 VFX + Hex Guard Crest 교체 (C등급 0%)",
+      "tag": "VFX-GRADE · P2-1",
+      "before_media": "",
+      "after_media": "vfx_anime_after",
+      "before_note": "구형 구체·원기둥 C등급 21종 + 반투명 비눗방울 가드 실드",
+      "caption": "C등급 구형 VFX 21종 비활성화에 더해 FighterBase 가드 실드도 육각 애니 배리어(Hex Guard Crest)로 교체해 비눗방울 구체를 완전히 제거했습니다."
+    }
+  ],
+  "showcase": [
+    {
+      "body": "날렵이 (AGILE)",
+      "move": "C1→C2→C3 복부 니킥 (간격 0.49m)",
+      "media": "showcase_agile_knee",
+      "caption": "복부 니킥 상체 겹침 교정(torso_clearance_x 0.486~0.493m · Trial 6B-2 최소 간격 assert 추가) 및 피격 중 VV 탈출(-28 MP)을 검증했습니다."
+    },
+    {
+      "body": "평범이 (BALANCED)",
+      "move": "C1→C2→C3 바디훅 · 결계 벽꽝",
+      "media": "showcase_balanced_bodyhook",
+      "caption": "바디훅 뒷발 접지 정합 및 제3맵 결계 격투장(CLOSED_ARENA · 낙사 0% · 상단 HUD '결계 격투장 (벽꽝)' 동기화 완료)을 검증했습니다."
+    },
+    {
+      "body": "뚱이 (HEAVY)",
+      "move": "C1→C2→C3 바닥찍기→X1 땅긁 (OTG)",
+      "media": "showcase_heavy_otg",
+      "caption": "평지 실제 X1 땅긁(DOWN HIT! -8 · 캡슐 0)과 1.40m 단상 절벽 너머 허공 OTG 차단, 직립 기상 복구(rx=0.00)를 연속 프레임으로 확인했습니다."
+    }
+  ],
+  "gates": [
+    {
+      "name": "27종 병렬 헤드리스 QA 전부 EXIT=0",
+      "status": "pass",
+      "note": "tools/run_qa_parallel.ps1 27/27 PASS (FAILED=0, MISSING=0) · UI 66화면 0위반 · 28셰이더 · 4P 7.372ms(obj_delta=0) · WAN 100/150ms 러버밴딩 0 · PII 0건"
+    },
+    {
+      "name": "AWS 서울 실서버(8.90ms) · 결계 격투장 · 4곡 BGM · 비틱 상점",
+      "status": "pass",
+      "note": "싱가포르 91.30ms→서울 8.90ms(-90.3% · 2인 E2E 16.99ms) · 결계 격투장 HUD 동기화 30/30 PASS · 4곡 BGM · 13종 비틱 랜덤박스(5연차 전설 연출) 완료"
+    },
+    {
+      "name": "Forward+ 시각 검수 & 독립 [ART-AUDITOR] 3D 게이트",
+      "status": "fail",
+      "note": "미승인 보스 3D 에셋 격리는 APPROVE 완료(naginata_murakumogiri.glb 삭제 · ENABLE_UNAUDITED_PROTOTYPE_BOSS_RIG=false). 단, 본선 인게임 캐릭터가 아직 구형 무손가락·무안면 바디(base_fighter.glb)이고 레포 외 모듈형 아바타 v2(여성 마네킹 3,389 verts·반팔 소매 톱니·단발 수평 절단) 및 이모션 대사/프레이밍 결함이 남아 [ART-AUDITOR] 전체 REJECT를 정직하게 유지합니다."
+    },
+    {
+      "name": "독립 Carbon 감사관 + DOC-GUARDIAN 최종 승인",
+      "status": "fail",
+      "note": "19:30 반려 결함(절벽 허공 OTG·캡슐·니킥 겹침·SVG 95곳·미승인 보스 GLB 격리·보고서 은폐)과 27/27 QA·보안/PII(P0 0건)는 모두 해소됐으나, [ART-AUDITOR] REJECT(인게임 구형 base_fighter 바디·이모션 왕관 대사 중첩/상점 머리 잘림·파일럿 v2 여성 마네킹 결함)가 남아 본선(/)은 REJECT(HOLD) 유지하되 CEO 2015 시나리오 B(/preview/ 공동창업자 테스트 배포)는 안전(preview_safe=true)합니다."
+    },
+    {
+      "name": "BioForge × HeroCraft 리브랜딩 · 교과서 SVG 47개 · 문서 단일화",
+      "status": "pass",
+      "note": "교과서 SVG 47개(95곳) 및 report.css 퇴출 브랜드 전수 정화 완료 · doc_guardian.py 80개 공개 파일 스캔 DOC_GUARDIAN_PASS · deploy_web.ps1 외부 감사 JSON 대조 및 -PreviewOnly 본선 보호 구축"
+    }
+  ],
+  "auditor": {
+    "model_label": "CARBON HIGH AUDITOR + DOC-GUARDIAN",
+    "verdict": "REJECT",
+    "one_line": "19:30 반려 결함(절벽 허공 OTG·캡슐·니킥 겹침·SVG 95곳·미승인 보스 GLB 격리·보고서 은폐)과 27/27 QA·보안/PII(P0 0건)는 모두 해소됐으나, [ART-AUDITOR] REJECT(인게임 구형 base_fighter 바디·이모션 왕관 대사 중첩/상점 머리 잘림·파일럿 v2 여성 마네킹 결함)가 남아 본선(/)은 REJECT(HOLD) 유지하되 CEO 2015 시나리오 B(/preview/ 공동창업자 테스트 배포)는 안전(preview_safe=true)합니다."
+  },
+  "mobile_pad_note": "모바일 접속 시 좌측 가상 조이스틱 + 우측 C/X/V/Z 격투 패드가 자동 표시됩니다(피격 중 V 2연타 'VV 탈출!' 큐 지원). 화면 구석의 [FOUNDERS PREVIEW · 12/03 · 07b59fe] 배지로 최신 빌드 여부를 즉시 확인할 수 있습니다.",
+  "remaining": [
+    "P1 3D/아트 (모듈형 3D 아바타 Phase 3 및 본선 교체): 레포 외 모듈형 아바타 v2 여성 마네킹(>=3,500 verts · 상완 데시메이트 완화)·반팔 소매 톱니·단발 테이퍼링을 교정해 [ART-AUDITOR] APPROVE를 획득한 뒤 구형 base_fighter.glb를 본선 교체.",
+    "P1 이모션·상점 프레이밍 보강: 3D 황금 왕관·네온 L 홀로그램과 대사 라벨 비겹침 미세 조정, 상점 5연차 당첨 배너와 프리뷰 캐릭터 머리 비겹침 및 하단 설명 카드 선택 동기화.",
+    "P2 QA·배포 게이트 잠금: verify_modular_avatar.gd 여성 조립체 >=8,500 tris / >=3,500 verts 하한 assert 추가 및 deploy_web.ps1 -AllowHold가 -PreviewOnly + preview_safe==true 동반 시에만 통과하도록 잠금.",
+    "본선 정식 승인(APPROVE) 승격: [ART-AUDITOR] APPROVE 달성 후 본선 루트(/) 공식 배포로 승격 예정."
+  ],
+  "next_preview": "2026-12-04 07:30 KST — [AX-SCOUT] blender-skills 도입 + 모듈형 아바타 v3 여성 마네킹·반팔·단발 교정 및 이모션 프레이밍 보강 후 [ART-AUDITOR] 재도전"
+}

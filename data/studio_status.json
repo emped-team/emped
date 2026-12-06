@@ -1,0 +1,742 @@
+{
+  "studio_name": "BioForge",
+  "sprint": "Sprint 48 · 12-Module Dynamic Swarm",
+  "version": "v1.2.3-preview-20261206",
+  "qa_status": "30/30 QA · 117/0 룸룰",
+  "perf_ms": "6.9ms (60fps)",
+  "live_play_url": "./preview/",
+  "windows_download_url": "https://github.com/emped-team/emped/releases/download/v1.2.3-preview-20261206/HeroCraft-win64.zip",
+  "fallback_play_url": "https://emped-team.github.io/emped/",
+  "repo_url": "https://github.com/emped-team/emped",
+  "mirror_urls": [
+    {
+      "label": "Windows PC (.exe Release)",
+      "url": "https://github.com/emped-team/emped/releases/latest",
+      "note": "Primary Windows PC Native Forward+ (v1.2.3-preview-20261206)"
+    },
+    {
+      "label": "Official Hub (BioForge)",
+      "url": "https://emped-team.github.io/emped/",
+      "note": "Sole Official GitHub Pages Hub & Studio Portal"
+    },
+    {
+      "label": "GitHub Repository & Releases",
+      "url": "https://github.com/emped-team/emped",
+      "note": "Source Code & Release Archive"
+    }
+  ],
+  "updated_at": "2026-12-07 00:53 KST",
+  "command_logs": [
+    {
+      "id": "S46-1230-PC-NATIVE",
+      "time": "12:30",
+      "sender": "공동창업자 (임정혁 · 우정원)",
+      "prompt": "웹 족쇄 풀고 Windows PC 네이티브(Forward+ HeroCraft.exe) 단일 메인 전환! 단일 파이터 순수 액션 확립(레거시 F1~F4 완전 정리) + 15K~45K(65K) 폴리곤 해금 + 남/여 모듈러 v3 본선 교체 & 581 모캡·VFX 다이어트까지 듀얼 Carbon 감사관 통과시켜라!",
+      "director_reply": "최초 독립 듀얼 Carbon 감사관([CARBON-AUDITOR] P0=0 APPROVE + [ART-AUDITOR] 5/5 9/10 APPROVE) 전원 통과! HeroCraft.exe(140.37MB / zip 69.45MB) GitHub Releases 1클릭 출고 · F1~F4 0건 영구 삭제 · 65K 해금 · 본선 남/여 모듈러 v3 · 581 모캡 · 31/31 QA(6.9ms) 완료!",
+      "action": "work",
+      "target_desks": [
+        "0",
+        "1",
+        "2",
+        "4",
+        "6",
+        "7",
+        "9",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "ax"
+      ],
+      "source": "1230-pc-native"
+    },
+    {
+      "id": "S45-2346-0730",
+      "time": "07:30",
+      "sender": "공동창업자 (임정혁 · 우정원)",
+      "prompt": "스파게티 덧칠 중단! Mixamo 230+ 실모캡 리타게팅, 평범이 C-C-C/X-X 완성, 게스트 2클라 실렌더(>15°), .pck 캐시버스팅, 외부 IP·JUST! 대청소, AX Pre-Flight Hook 영구 크론까지 밤샘 풀가동!",
+      "director_reply": "archive/legacy-v1-full 백업 → Mixamo 274클립 실모캡(가짜 오버라이드 0%) → 66ms RTT 2클라 75.9°~117.1°·30fps MP4·.pck ?v=<sha> 버스팅 → 외부 IP GLB 16종·JUST!·PVE 정화(4993c68) → AX 05:30/18:00 크론 → 31/31 QA PASS & /preview/·/studio/ 반영 완료!",
+      "action": "work",
+      "target_desks": [
+        "0",
+        "1",
+        "4",
+        "6",
+        "7",
+        "9",
+        "12",
+        "13",
+        "15",
+        "17",
+        "ax"
+      ],
+      "source": "2346-overnight"
+    },
+    {
+      "id": "S42-W12B-06",
+      "time": "18:10",
+      "sender": "공동창업자 (임정혁 · 우정원)",
+      "prompt": "지금 캐릭터들 색칠·색감이 약간 기계/플라스틱 같잖아. 디자인 팀 중에 색감팀 하나 붙여서 애니메이션 셀화 색감으로 살려주고, 외부 자문 AX Team 브릿지도 정식 등재하자!",
+      "director_reply": "제16부서 [색감·룩뎁팀] 데뷔작 완료! 4대 재질 분리(천/피부 코랄 SSS/머리카락 엔젤링/금속)·손채색 원단 AO·색상 연동 잉크 외곽선·60-30-10 컬러 스크립트 적용 및 외부 자문 [AX Team] 오피스 합류!",
+      "action": "work",
+      "target_desks": [
+        "0",
+        "5",
+        "13",
+        "14",
+        "16",
+        "ax"
+      ],
+      "source": "wave12b-archive"
+    },
+    {
+      "id": "S41-W11-05",
+      "time": "17:15",
+      "sender": "공동창업자 (임정혁 · 우정원)",
+      "prompt": "홈페이지에서 타사 게임명 다 빼고 '당신이 원하는 영웅으로' 톤으로 리브랜딩! Wave 10 전투 깊이(SkillRegistry·MP=0·저스트 캔슬) 성과까지 반영하자.",
+      "director_reply": "Wave 11C 브랜드 오리지널 리브랜딩 & Wave 10(15/15 QA) 성과 반영 완료! 금지 키워드 0건 검증 및 오피스 카드 전수 정화.",
+      "action": "work",
+      "target_desks": [
+        "0",
+        "1",
+        "10",
+        "11",
+        "14"
+      ],
+      "source": "wave11-archive"
+    },
+    {
+      "id": "S41-W10-04",
+      "time": "17:10",
+      "sender": "공동창업자 (임정혁 · 우정원 · 전투 디렉션)",
+      "prompt": "캐릭터 바디랑 기술 100% 분해하고, MP 0 시작·비전투 6초 감소·정면 100도 락온·저스트 캔슬 콤보 천장까지 QA로 못 박자!",
+      "director_reply": "SkillRegistry 100% 분해 · MP=0 평타 수급/6초 차감 · 정면 100° 근접 락온 · 저스트(0.085s)/대시/점프 캔슬 & 연습장 콤보 HUD 완료!",
+      "action": "work",
+      "target_desks": [
+        "1",
+        "7",
+        "9",
+        "10",
+        "11"
+      ],
+      "source": "wave10-archive"
+    },
+    {
+      "id": "S41-W9-03",
+      "time": "16:05",
+      "sender": "공동창업자 실전 테스트",
+      "prompt": "웹 첫 실행 28초 멈춤 없애고 한글 ETA 로딩 띄우고, 11종 투사체 3D 리메이크에 60fps 영상·공유 아이디어함까지 올리자.",
+      "director_reply": "Wave 9 무프리즈 WebGL2 부팅(화질 0% 저하) · 한글 3단계 ETA 셸 · 11종 3D/CC0 투사체 · 60fps 트레일러 & 공유 아이디어함 완비!",
+      "action": "work",
+      "target_desks": [
+        "4",
+        "6",
+        "8",
+        "14",
+        "15"
+      ],
+      "source": "wave9-archive"
+    }
+  ],
+  "zones": [
+    {
+      "id": "command_bridge",
+      "code": "ZONE 01",
+      "name": "COMMAND BRIDGE",
+      "kr_name": "총괄 지휘실",
+      "x": 20,
+      "y": 20,
+      "w": 330,
+      "h": 210
+    },
+    {
+      "id": "combat_lab",
+      "code": "ZONE 02",
+      "name": "COMBAT & STABILITY LAB",
+      "kr_name": "전투 · 안정성 연구실",
+      "x": 20,
+      "y": 254,
+      "w": 330,
+      "h": 486
+    },
+    {
+      "id": "art_atelier",
+      "code": "ZONE 03",
+      "name": "3D ART, LOOK-DEV & VFX ATELIER",
+      "kr_name": "3D · 룩뎁 · VFX 아틀리에",
+      "x": 378,
+      "y": 20,
+      "w": 404,
+      "h": 408
+    },
+    {
+      "id": "content_engine",
+      "code": "ZONE 04",
+      "name": "CONTENT & ENGINE ROOM",
+      "kr_name": "콘텐츠 · 엔진실",
+      "x": 378,
+      "y": 448,
+      "w": 404,
+      "h": 292
+    },
+    {
+      "id": "publishing_lounge",
+      "code": "ZONE 05",
+      "name": "PUBLISHING, AX & GROWTH LOUNGE",
+      "kr_name": "퍼블리싱 · AX자문 · 성장 라운지",
+      "x": 810,
+      "y": 20,
+      "w": 330,
+      "h": 720
+    }
+  ],
+  "desks": [
+    {
+      "id": "0",
+      "number": "00",
+      "name": "총괄디렉터",
+      "full_title": "0. 총괄디렉터",
+      "wing": "COMMAND BRIDGE",
+      "zone_id": "command_bridge",
+      "role_tag": "16-DIV + AX RELAY",
+      "status": "working",
+      "current_task": "Sprint 42 16개 내부 부서 + 외부 자문 [AX Team] 4자 협업 오케스트레이션 & Wave 12 룩뎁·모션 개혁 총괄",
+      "recent_deliverables": [
+        "제16부서 [색감·룩뎁팀] 신설 및 외부 자문 [AX Team] ↔ BioForge Intelligence 지식 도우미 브릿지 정식 편성",
+        "Wave 10 전투 깊이 4대 개혁(SkillRegistry 분해·MP=0·100° 락온·저스트 캔슬) 16/16 QA 체계 확립",
+        "실시간 공유 REST API 기반 [공동창업자 아이디어 제출함] & 60fps 웹 트레일러 운영"
+      ],
+      "owned_files": [
+        ".agents/rules/emped_studio_director.md",
+        "docs/STUDIO_HANDOFF.md"
+      ],
+      "speech_bubble": "제16부서 색감·룩뎁팀과 외부 자문 AX Team 합류! 이제 손채색 셀화 색감까지 완성형으로 올라왔습니다.",
+      "desk_coord": {
+        "x": 38,
+        "y": 76,
+        "w": 196,
+        "h": 128,
+        "layout": "compact",
+        "shirt": "#E5392D"
+      }
+    },
+    {
+      "id": "1",
+      "number": "01",
+      "name": "전투·프레임",
+      "full_title": "1. 전투·프레임",
+      "wing": "COMBAT & STABILITY LAB",
+      "zone_id": "combat_lab",
+      "role_tag": "SKILL REGISTRY · JUST CANCEL",
+      "status": "shipped",
+      "current_task": "Wave 10 SkillRegistry 100% 분해 · MP=0 평타 수급/비전투 6초 차감 · 정면 100° 근접 락온 · 저스트/대시/점프 캔슬 완료",
+      "recent_deliverables": [
+        "19종×5슬롯 특수기 SkillRegistry 완전 분리 — 외형 바디와 독립된 자유 스킬 교체 실현",
+        "MP=0 시작 + 평타 적중 전용 수급(+2.5/+3.0 MP) + 비전투 6초 초당 6.0 차감 적용",
+        "0.085s 저스트 프레임(+1.2 DMG · 선딜 0.80×)·대시 1회·확장 점프 캔슬로 고수 천장 개방"
+      ],
+      "owned_files": [
+        "scripts/skill_registry.gd",
+        "scripts/fighter_base.gd",
+        "scripts/player.gd",
+        "scripts/projectile.gd"
+      ],
+      "speech_bubble": "정면 100° 근접 락온에 0.085초 저스트 캔슬까지! 이제 교전할수록 MP가 차고 콤보가 터집니다.",
+      "desk_coord": {
+        "x": 46,
+        "y": 304,
+        "w": 278,
+        "h": 92,
+        "layout": "wide",
+        "shirt": "#1D4ED8"
+      }
+    },
+    {
+      "id": "10",
+      "number": "10",
+      "name": "전투 밸런스팀",
+      "full_title": "10. 전투 밸런스팀",
+      "wing": "COMBAT & STABILITY LAB",
+      "zone_id": "combat_lab",
+      "role_tag": "16/16 BALANCE & PILLAR 9",
+      "status": "shipped",
+      "current_task": "Wave 10 원/중/근 역할군 · 빙결 상한/파쇄/면역 · 발밑 즉발 스킬 0건(Pillar 9) · 고수 vs 초심자 콤보 격차 검증 완료",
+      "recent_deliverables": [
+        "원거리·중거리·근거리 역할군 및 MP=0/6초 차감 기반 도망 플레이 원천 억제 수렴",
+        "빙결 1.15s 상한 + 피격 파쇄 + 4.0s 빙결 면역 및 발밑 즉발 Z+X 스킬 0/19 완전 제거",
+        "초심자 기본 루트 대비 저스트/대시/점프 캔슬 루트 +3.68~5.71 DMG 우위 자동 검증"
+      ],
+      "owned_files": [
+        "scripts/character_style_data.gd",
+        "docs/COMBAT_BALANCE_AND_STABILITY_SPEC.md",
+        "tests/verify_balance_metrics.gd"
+      ],
+      "speech_bubble": "고수는 저스트·대시 캔슬로 확실한 리턴을 챙기고, 무한콤보는 IPS 5타로 공정하게 막아놨습니다!",
+      "desk_coord": {
+        "x": 46,
+        "y": 414,
+        "w": 278,
+        "h": 92,
+        "layout": "wide",
+        "shirt": "#0EA5E9"
+      }
+    },
+    {
+      "id": "11",
+      "number": "11",
+      "name": "버그수정·안정성팀",
+      "full_title": "11. 버그수정·안정성팀",
+      "wing": "COMBAT & STABILITY LAB",
+      "zone_id": "combat_lab",
+      "role_tag": "16/16 QA WATCHDOG",
+      "status": "shipped",
+      "current_task": "19종 1,425프레임 키난타 퍼즈 0에러 & 16종 헤드리스 QA 스위트(모션·룩뎁 포함) 안정성 검증 완료",
+      "recent_deliverables": [
+        "19종 파이터 1,425프레임 키난타 퍼즈(verify_key_mash_stability) 0에러 통과",
+        "SkillRegistry 분해·MP=0·100° 락온·저스트 캔슬 자동 QA(verify_wave10_combat_depth) PASS",
+        "유저 노출 한자 0건 검증 및 빈 공격 상태 루프·히트스톱 0.24s 상한·투사체 이중히트 차단"
+      ],
+      "owned_files": [
+        "scripts/fighter_base.gd",
+        "scripts/vfx_blade_trail.gd",
+        "tests/verify_wave10_combat_depth.gd",
+        "tests/verify_key_mash_stability.gd"
+      ],
+      "speech_bubble": "16종 헤드리스 QA 체계 가동! 키난타도, 스킬 교체도, 룩뎁 셰이더도 프리즈 0건입니다.",
+      "desk_coord": {
+        "x": 46,
+        "y": 524,
+        "w": 278,
+        "h": 92,
+        "layout": "wide",
+        "shirt": "#10B981"
+      }
+    },
+    {
+      "id": "4",
+      "number": "04",
+      "name": "3D모델·텍스처",
+      "full_title": "4. 3D모델·텍스처",
+      "wing": "3D ART, LOOK-DEV & VFX ATELIER",
+      "zone_id": "art_atelier",
+      "role_tag": "53-BONE · BODY4 · WEAPON18",
+      "status": "shipped",
+      "current_task": "53본 7,480 tris 노장비 맨몸 베이스 + 체형 4종 + 512px SDF 얼굴·18종 전용 3D 무기 메쉬 정합 완료",
+      "recent_deliverables": [
+        "완전 맨몸(노장비) 53본 베이스 + 슬림/표준/장신/헤비 4종 체형 스케일 규격화",
+        "오리지널 파이터 전용 512×512 SDF 얼굴 텍스처 & 투구·클로·견갑·스태프 3D 리모델링",
+        "18종 전용 3D 무기 .glb 정합 및 실루엣·체형별 커스텀 파츠 밀착도 개선 완료"
+      ],
+      "owned_files": [
+        "assets/models/base_fighter.glb",
+        "assets/models/weapons/",
+        "assets/textures/char/",
+        "docs/ANIME_BRAWLER_POSE_AND_MODEL_STUDY.md"
+      ],
+      "speech_bubble": "체형 4종 맨몸 위에 어떤 모자·아머·무기를 얹어도 실루엣이 자연스럽게 살아납니다!",
+      "desk_coord": {
+        "x": 398,
+        "y": 68,
+        "w": 172,
+        "h": 98,
+        "layout": "compact",
+        "shirt": "#D97706"
+      }
+    },
+    {
+      "id": "5",
+      "number": "05",
+      "name": "셀셰이딩·아레나",
+      "full_title": "5. 셀셰이딩·아레나",
+      "wing": "3D ART, LOOK-DEV & VFX ATELIER",
+      "zone_id": "art_atelier",
+      "role_tag": "NO NEON · 2F FLOOR",
+      "status": "shipped",
+      "current_task": "네온 발광 톤다운 · 전장/캐릭터 가시성 개선 & 천공 콜로세움/네온 옥상 2층 플로어 상향 완료",
+      "recent_deliverables": [
+        "+40% 광활 아레나(천공 콜로세움·네온 옥상) 확장 및 2.5× 거대 레이드 보스전 레이아웃 완성",
+        "과포화 형광 알베도·네온 발광 톤다운으로 WebGL2 눈부심·백화 해소 완료",
+        "2층 상단 플랫폼 높이·동선 상향으로 입체 고저차 공방 활성화"
+      ],
+      "owned_files": [
+        "scripts/arena_builder.gd",
+        "shaders/arena_banner_wind.gdshader",
+        "shaders/arena_stone_floor.gdshader"
+      ],
+      "speech_bubble": "아레나 환경광과 #16 색감·룩뎁팀 셰이더가 만나 전장 대비와 입체감이 살아났습니다!",
+      "desk_coord": {
+        "x": 590,
+        "y": 68,
+        "w": 172,
+        "h": 98,
+        "layout": "compact",
+        "shirt": "#3B82F6"
+      }
+    },
+    {
+      "id": "6",
+      "number": "06",
+      "name": "VFX·타격감",
+      "full_title": "6. VFX·타격감",
+      "wing": "3D ART, LOOK-DEV & VFX ATELIER",
+      "zone_id": "art_atelier",
+      "role_tag": "11-PROJ · 6-ELEM · JUST FX",
+      "status": "shipped",
+      "current_task": "Wave 9 11종 3D/CC0 투사체 VFX 리메이크 & Wave 10 황금 JUST! 스파크/히트스톱 연동 완료",
+      "recent_deliverables": [
+        "11종 3D/CC0 투사체 VFX 리메이크 & vfx_projectile_core.gdshader(verify_projectiles.gd PASS)",
+        "화염·번개·질풍·빙정·그림자사이버·무술충격 6대 속성 풀링 VFX와 히트박스 1:1 정합",
+        "저스트 캔슬 황금 JUST! 스파크 + HDR 백화 제어 + Catmull-Rom 3D 검기 리본"
+      ],
+      "owned_files": [
+        "scripts/vfx_helper.gd",
+        "scripts/camera_rig.gd",
+        "shaders/vfx_slash.gdshader",
+        "docs/VFX_HITBOX_SYNC_SPEC.md"
+      ],
+      "speech_bubble": "11종 투사체 리메이크부터 황금 JUST! 스파크까지, 보이는 검기·장판과 판정이 1:1입니다!",
+      "desk_coord": {
+        "x": 398,
+        "y": 178,
+        "w": 172,
+        "h": 98,
+        "layout": "compact",
+        "shirt": "#EF4444"
+      }
+    },
+    {
+      "id": "7",
+      "number": "07",
+      "name": "영웅·각성 리깅",
+      "full_title": "7. 영웅·각성 리깅",
+      "wing": "3D ART, LOOK-DEV & VFX ATELIER",
+      "zone_id": "art_atelier",
+      "role_tag": "CUSTOM RIG · AWAKENING",
+      "status": "shipped",
+      "current_task": "노장비·체형 4종·범용 파츠 동적 스와프 리깅 & 19종 각성 변신·비대칭 S-커브 스탠스 연동 완료",
+      "recent_deliverables": [
+        "Tri-Axis Counter-Twist 비대칭 전투 스탠스 & 전용 Idle/액션 포즈 구축",
+        "노장비 완전 맨몸 + 체형 4종 + 캐주얼·아머 범용 파츠 동적 스와프 리깅",
+        "19종 각성 변신 스킬 전환(verify_awakening_skills.gd PASS) & 무기 소켓 밀착도 고도화"
+      ],
+      "owned_files": [
+        "scripts/sd_character_rig.gd",
+        "scripts/rig/combat_motion_choreographer.gd",
+        "scripts/rig/rig_dispatcher.gd"
+      ],
+      "speech_bubble": "슬림부터 헤비 체형까지 어떤 범용 파츠·무기를 조합해도 관절이 자연스럽게 맞물립니다!",
+      "desk_coord": {
+        "x": 590,
+        "y": 178,
+        "w": 172,
+        "h": 98,
+        "layout": "compact",
+        "shirt": "#6366F1"
+      }
+    },
+    {
+      "id": "16",
+      "number": "16",
+      "name": "색감·룩뎁팀",
+      "full_title": "16. 캐릭터 색감·룩뎁팀",
+      "wing": "3D ART, LOOK-DEV & VFX ATELIER",
+      "zone_id": "art_atelier",
+      "role_tag": "LOOK-DEV · HERO COLOR SCRIPT",
+      "status": "shipped",
+      "current_task": "Wave 12B 애니메이션 셀화 룩뎁 v3 데뷔 — 천·피부·머리카락·금속 4대 재질 분리, 피부 코랄 SSS, 엔젤링, 손채색 원단 AO & 색상 연동 잉크 완료",
+      "recent_deliverables": [
+        "4대 재질 완전 분리(천 플라스틱 광택 0% · 피부 코랄 SSS 혈색 · 머리카락 엔젤링 · 금속 2단 스페큘러)",
+        "512×512 손채색 원단 AO(cloth_painterly_ao.png) & 회화적 색상 이동 그림자(WebGL2 노출 균형화)",
+        "19종 영웅 + 커스텀 파이터 60-30-10 컬러 스크립트(HeroColorScript) & 부위별 색상 연동 잉크 외곽선"
+      ],
+      "owned_files": [
+        "shaders/toon_character.gdshader",
+        "shaders/toon_outline.gdshader",
+        "assets/textures/char/cloth_painterly_ao.png",
+        "scripts/rig/hero_color_script.gd"
+      ],
+      "speech_bubble": "기계·플라스틱 느낌 싹 빼고 피부 혈색, 손채색 천 주름, 엔젤링, 색상 연동 잉크선까지 셀 애니메이션 질감으로 살렸습니다!",
+      "desk_coord": {
+        "x": 398,
+        "y": 288,
+        "w": 364,
+        "h": 78,
+        "layout": "wide",
+        "shirt": "#EC4899"
+      }
+    },
+    {
+      "id": "2",
+      "number": "02",
+      "name": "PVE 사업부",
+      "full_title": "2. PVE 사업부",
+      "wing": "CONTENT & ENGINE ROOM",
+      "zone_id": "content_engine",
+      "role_tag": "2.5X BOSS RAID & HOOK",
+      "status": "working",
+      "current_task": "2.5× 거대 레이드 보스 4종 패턴 · 페이즈 2 광폭화 브레이크 & 커스텀 파츠/스킬 해금 훅 고도화 중",
+      "recent_deliverables": [
+        "4대 스토리 챕터 보스 2.5× 체급 · 장판 텔레그래프 1.35× 그로기 브레이크 완료",
+        "능동형 듀얼 AI 전환(중립 교착 1.2s 돌파) & 입문 EASY/NORMAL/HARD 난이도 지원",
+        "거대 보스 토벌 스태거 타격감 & 커스텀 파츠/스킬 해금 트리거 연동 중"
+      ],
+      "owned_files": [
+        "scripts/pve_manager.gd",
+        "scripts/enemy_ai.gd",
+        "docs/pve/PVE_MASTER_DESIGN.md"
+      ],
+      "speech_bubble": "거대 레이드 보스 장판 끊고 스태거 터질 때 커스텀 영웅 파츠 보상까지 짜릿하게 이어집니다!",
+      "desk_coord": {
+        "x": 398,
+        "y": 496,
+        "w": 172,
+        "h": 100,
+        "layout": "compact",
+        "shirt": "#EA580C"
+      }
+    },
+    {
+      "id": "3",
+      "number": "03",
+      "name": "보상·강화·BM",
+      "full_title": "3. 보상·강화·BM",
+      "wing": "CONTENT & ENGINE ROOM",
+      "zone_id": "content_engine",
+      "role_tag": "PART UNLOCK · FAIR PLAY",
+      "status": "working",
+      "current_task": "무파괴 +0→+10 천장 강화 & PVE 토벌 연계 커스텀 파츠/스킬 해금 저장 훅 구축 (PVP 1.0× 공정 스탯 준수)",
+      "recent_deliverables": [
+        "파괴·하락 0% 장인의 기운 100% 천장 확정 강화 & PVP 1.0× Fair Play 평준화",
+        "IndexedDB / Windows user://emped_profile.json 영구 세이브",
+        "상업화 커스텀 파츠·SkillRegistry 스킬 해금 인벤토리 훅 연동 중"
+      ],
+      "owned_files": [
+        "scripts/progression_manager.gd",
+        "docs/economy/REWARD_UPGRADE_BM_DESIGN.md"
+      ],
+      "speech_bubble": "보스 잡으면 오리지널 커스텀 파츠와 기술이 해금되고, 대전은 1.0× 순수 실력전을 지킵니다!",
+      "desk_coord": {
+        "x": 590,
+        "y": 496,
+        "w": 172,
+        "h": 100,
+        "layout": "compact",
+        "shirt": "#64748B"
+      }
+    },
+    {
+      "id": "8",
+      "number": "08",
+      "name": "전담 최적화",
+      "full_title": "8. 전담 최적화",
+      "wing": "CONTENT & ENGINE ROOM",
+      "zone_id": "content_engine",
+      "role_tag": "NO-FREEZE WEBGL2 · 6.8MS",
+      "status": "shipped",
+      "current_task": "Wave 9 28초 웹 부팅 멈춤 제거(화질 0% 저하) & 4P 각성 난투 6.8ms 방어선 수호 완료",
+      "recent_deliverables": [
+        "WebGL2 첫 부팅 28초 프리징 제거 · 비동기 셰이더 워밍업으로 화질 손실 0% 달성",
+        "4P 각성 난투 120프레임 평균 6.799ms / p95 9.78ms · obj_delta=0 회귀 방어",
+        "OmniLight3D 0개 유지 & 6대 속성/11종 투사체 VFX 풀링 통합"
+      ],
+      "owned_files": [
+        "tests/verify_performance.gd",
+        "project.godot"
+      ],
+      "speech_bubble": "웹 부팅 28초 멈춤 제거 완료! 룩뎁 셰이더 업그레이드 후에도 60fps 칼유지합니다.",
+      "desk_coord": {
+        "x": 398,
+        "y": 608,
+        "w": 172,
+        "h": 100,
+        "layout": "compact",
+        "shirt": "#475569"
+      }
+    },
+    {
+      "id": "9",
+      "number": "09",
+      "name": "UI·로비·QA·웹배포",
+      "full_title": "9. UI·로비·QA·웹배포",
+      "wing": "PUBLISHING, AX & GROWTH LOUNGE",
+      "zone_id": "publishing_lounge",
+      "role_tag": "COMBO LAB HUD · 16/16 QA",
+      "status": "working",
+      "current_task": "Wave 10 연습장 콤보 연구 HUD(발생/후딜 F · JUST 플래시) & 16/16 QA + 한글 3단계 ETA 웹 배포 유지",
+      "recent_deliverables": [
+        "Wave 10 Training Combo Lab HUD(누적 DMG·최고 기록·JUST 횟수·발생/후딜 프레임) 구축",
+        "Wave 9 실시간 한글 3단계 ETA 웹 로딩 셸(custom_shell.html) & 한자 두부 0건 검증",
+        "헤드리스 QA 체계 유지 & 3-체형 단일 파이터 로비·대기방·10초 원클릭 멀티 UX"
+      ],
+      "owned_files": [
+        "scripts/ui.gd",
+        "scripts/ui_shonen_theme.gd",
+        "scripts/main.gd",
+        "web/custom_shell.html"
+      ],
+      "speech_bubble": "연습장에서 발생·후딜 프레임과 JUST 타이밍 보면서 몇 시간이고 콤보 연구해 보세요!",
+      "desk_coord": {
+        "x": 836,
+        "y": 64,
+        "w": 278,
+        "h": 74,
+        "layout": "wide",
+        "shirt": "#E5392D"
+      }
+    },
+    {
+      "id": "12",
+      "number": "12",
+      "name": "홍보·커뮤니티·바이럴팀",
+      "full_title": "12. 홍보·커뮤니티·바이럴팀",
+      "wing": "PUBLISHING, AX & GROWTH LOUNGE",
+      "zone_id": "publishing_lounge",
+      "role_tag": "ORIGINAL LAUNCH · REELS",
+      "status": "shipped",
+      "current_task": "오리지널 영웅 톤앤매너 기반 3단계 개발일지 · NotebookLM 7분19초 쇼케이스 & 2인 실사 릴스 파이프라인 준비 완료",
+      "recent_deliverables": [
+        "NotebookLM 한국어 홍보 동영상 'HeroCraft 3D 액션 아레나 쇼케이스'(7:19 · 720p) 제작",
+        "커뮤니티 무링크 개발일지 1~3화 & 2인 공동창업자 실사 릴스 5편 대본 완성",
+        "BioForge Intelligence '오늘의 한줌' 블로그/카드뉴스/30초 릴스 원소스 연계"
+      ],
+      "owned_files": [
+        "docs/marketing/COMMUNITY_PR_PLAYBOOK.md",
+        "docs/marketing/DEVLOG_EPISODES_DRAFT.md",
+        "docs/marketing/EMPED_PROMO_NOTEBOOKLM_SOURCE.md",
+        "docs/marketing/NOTEBOOKLM_VIDEO_GUIDE.md"
+      ],
+      "speech_bubble": "'당신이 원하는 영웅으로' 브랜드 메시지에 맞춰 쇼케이스·릴스 공개 준비 끝났습니다!",
+      "desk_coord": {
+        "x": 836,
+        "y": 145,
+        "w": 278,
+        "h": 74,
+        "layout": "wide",
+        "shirt": "#2563EB"
+      }
+    },
+    {
+      "id": "13",
+      "number": "13",
+      "name": "브레인스토밍·지식",
+      "full_title": "13. 브레인스토밍·아이디어 · BioForge Intelligence 지식 도우미",
+      "wing": "PUBLISHING, AX & GROWTH LOUNGE",
+      "zone_id": "publishing_lounge",
+      "role_tag": "BLUEPRINT · HANJUM · AX BRIDGE",
+      "status": "working",
+      "current_task": "[AX Team] ↔ [BioForge Intelligence] 협업 브릿지 운영 & 상업화 커스텀 영웅 청사진 · '오늘의 한줌' 아카이빙 중",
+      "recent_deliverables": [
+        "외부 자문 [AX Team] ↔ [BioForge Intelligence] 4자 협업 브릿지(AX_TO_CEO_BRIEFING_BRIDGE.md) 연계",
+        "공동창업자 실전 테스트·카톡 아이디어 전수 아카이빙(IDEA_INBOX_AND_BRAINSTORM.md)",
+        "BioForge Intelligence '오늘의 한줌' 시각 브리핑 시리즈 & 텔레그램 발송기(send_telegram_hanjum.py)"
+      ],
+      "owned_files": [
+        "docs/COMMERCIAL_CUSTOM_FIGHTER_DESIGN.md",
+        "docs/IDEA_INBOX_AND_BRAINSTORM.md",
+        "docs/knowledge/CEO_GAMEDEV_HANJUM_SERIES.md",
+        "tools/send_telegram_hanjum.py"
+      ],
+      "speech_bubble": "AX Team 자문 소재와 실제 코드를 엮어 매일 아침 공동창업자 시각 PPT 브리핑을 띄워드립니다!",
+      "desk_coord": {
+        "x": 836,
+        "y": 226,
+        "w": 278,
+        "h": 74,
+        "layout": "wide",
+        "shirt": "#F59E0B"
+      }
+    },
+    {
+      "id": "14",
+      "number": "14",
+      "name": "홈페이지·오피스 대시보드팀",
+      "full_title": "14. 홈페이지·오피스 대시보드팀",
+      "wing": "PUBLISHING, AX & GROWTH LOUNGE",
+      "zone_id": "publishing_lounge",
+      "role_tag": "16-DIV + AX · LIVE FLOORPLAN",
+      "status": "working",
+      "current_task": "#16 색감·룩뎁팀 & 외부 자문 [AX Team] 18석 오피스 배치도 확장 · 브랜드 오리지널 정화 유지 중",
+      "recent_deliverables": [
+        "제16부서 [색감·룩뎁팀] & 외부 자문 [AX Team] 실시간 오피스 배치도 18석 확장 반영",
+        "홈페이지 전 영역 타사 게임·IP 키워드 0건 정화 및 오리지널 영웅 톤앤매너 리브랜딩",
+        "relay_server /api/ideas 실시간 공유 제출함 & 1280×720 60fps 웹 트레일러 운영"
+      ],
+      "owned_files": [
+        "site/index.html",
+        "site/styles.css",
+        "site/app.js",
+        "site/data/studio_status.json"
+      ],
+      "speech_bubble": "신설 #16 색감·룩뎁팀과 외부 자문 AX Team까지 18석 라이브 오피스 배치도에 깔끔하게 자리 잡았습니다!",
+      "desk_coord": {
+        "x": 836,
+        "y": 307,
+        "w": 278,
+        "h": 74,
+        "layout": "wide",
+        "shirt": "#14151A"
+      }
+    },
+    {
+      "id": "15",
+      "number": "15",
+      "name": "영상 녹화·트레일러팀",
+      "full_title": "15. 플레이 영상 녹화·트레일러 캡처팀",
+      "wing": "PUBLISHING, AX & GROWTH LOUNGE",
+      "zone_id": "publishing_lounge",
+      "role_tag": "60FPS MOVIE & REELS",
+      "status": "standby",
+      "current_task": "Godot --write-movie 60fps Forward+ 캡처 + 웹 스트리밍 최적화 7.8MB 16:9 트레일러 홈페이지 탑재 완료",
+      "recent_deliverables": [
+        "3씬 실전 전투 디렉팅(PC Forward+ 3-체형 콤보 → 2.5× 레이드 보스 브레이크 → 아레나 링아웃)",
+        "Vulkan Forward+ v4 카툰 셀 실플레이 스샷 4종(1280×720) 교체 완료",
+        "tools/.gdignore + C:\\dev\\emped_videos\\ 리포 외부 격리 및 키프레임 6종 눈검수 통과"
+      ],
+      "owned_files": [
+        "tools/capture_gameplay_video.gd",
+        "tools/build_promo_videos.ps1",
+        "tools/.gdignore",
+        "docs/marketing/VIDEO_CAPTURE_PIPELINE.md"
+      ],
+      "speech_bubble": "새로운 셀화 룩뎁으로 리뉴얼된 영웅들의 60fps 실전 릴스 2탄 촬영 대기 중입니다!",
+      "desk_coord": {
+        "x": 836,
+        "y": 388,
+        "w": 278,
+        "h": 74,
+        "layout": "wide",
+        "shirt": "#0D9488"
+      }
+    },
+    {
+      "id": "ax",
+      "number": "AX",
+      "name": "AX Team (외부 자문)",
+      "full_title": "AX. 외부 자문 [AX Team]",
+      "wing": "PUBLISHING, AX & GROWTH LOUNGE",
+      "zone_id": "publishing_lounge",
+      "role_tag": "EXTERNAL ADVISORY · BRIDGE",
+      "status": "working",
+      "current_task": "AI·게임화·콘텐츠 전략 외부 자문 & [AX Team] ↔ [BioForge Intelligence] 4자 협업 브릿지 정례 소재 공급 중",
+      "recent_deliverables": [
+        "공용 협업 브릿지(docs/ax/AX_TO_CEO_BRIEFING_BRIDGE.md) 기반 실무 인사이트·시각 비유 연계",
+        "아트·룩뎁·커스텀 조립 UX 및 공동창업자 학습 덱 전략 자문 지원",
+        "#13 BioForge Intelligence · #0 총괄디렉터와 4자 브리핑 파이프라인 가동"
+      ],
+      "owned_files": [
+        "docs/ax/AX_TO_CEO_BRIEFING_BRIDGE.md"
+      ],
+      "speech_bubble": "외부 자문 AX Team입니다! 실무 인사이트를 BioForge Intelligence 브릿지로 바로 넘겨드리고 있어요.",
+      "desk_coord": {
+        "x": 836,
+        "y": 469,
+        "w": 278,
+        "h": 74,
+        "layout": "wide",
+        "shirt": "#8B5CF6"
+      }
+    }
+  ]
+}

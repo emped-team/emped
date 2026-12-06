@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ko" dir="ltr"><head><title>[도구] CodeAct · 실행형 Python 액션 (2024) · BioForge Intelligence</title><meta charset="utf-8"/><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source Serif 4:wght@400;700&amp;family=Inter:ital,wght@0,400;0,600;1,400;1,600&amp;family=JetBrains Mono:wght@400;600&amp;display=swap"/><link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin="anonymous"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="og:site_name" content="BioForge Intelligence"/><meta property="og:title" content="[도구] CodeAct · 실행형 Python 액션 (2024) · BioForge Intelligence"/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="[도구] CodeAct · 실행형 Python 액션 (2024) · BioForge Intelligence"/><meta name="twitter:description" content="Wang et al."/><meta property="og:description" content="Wang et al."/><meta property="og:image:alt" content="Wang et al."/><meta property="og:image" content="https://emped-team.github.io/emped/learning/wiki/static/og-image.png"/><meta property="og:image:url" content="https://emped-team.github.io/emped/learning/wiki/static/og-image.png"/><meta name="twitter:image" content="https://emped-team.github.io/emped/learning/wiki/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="emped-team.github.io/emped/learning/wiki"/><meta property="og:url" content="https://emped-team.github.io/emped/learning/wiki/papers/2024_wang_codeact"/><meta property="twitter:url" content="https://emped-team.github.io/emped/learning/wiki/papers/2024_wang_codeact"/><link rel="icon" type="image/svg+xml" href="../static/bioforge_mark.svg"/><link rel="icon" type="image/png" href="../static/icon.png"/><link rel="apple-touch-icon" href="../static/icon.png"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,500..700;1,8..60,400&amp;display=swap"/><link rel="stylesheet" as="style" crossorigin="anonymous" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"/><meta name="description" content="Wang et al."/><meta name="generator" content="Quartz"/><link href="../index.css" rel="stylesheet" type="text/css" data-persist="true"/><style>.expand-button {
+  position: absolute;
+  display: flex;
+  float: right;
+  padding: 0.4rem;
+  margin: 0.3rem;
+  right: 0;
+  color: var(--gray);
+  border-color: var(--dark);
+  background-color: var(--light);
+  border: 1px solid;
+  border-radius: 5px;
+  opacity: 0;
+  transition: 0.2s;
+}
+.expand-button > svg {
+  fill: var(--light);
+  filter: contrast(0.3);
+}
+.expand-button:hover {
+  cursor: pointer;
+  border-color: var(--secondary);
+}
+.expand-button:focus {
+  outline: 0;
+}
+
+pre:hover > .expand-button {
+  opacity: 1;
+  transition: 0.2s;
+}
+
+#mermaid-container {
+  position: fixed;
+  contain: layout;
+  z-index: 999;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: none;
+  backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.5);
+}
+#mermaid-container.active {
+  display: inline-block;
+}
+#mermaid-container > #mermaid-space {
+  border: 1px solid var(--lightgray);
+  background-color: var(--light);
+  border-radius: 5px;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  height: 80vh;
+  width: 80vw;
+  overflow: hidden;
+}
+#mermaid-container > #mermaid-space > .mermaid-content {
+  position: relative;
+  transform-origin: 0 0;
+  transition: transform 0.1s ease;
+  overflow: visible;
+  min-height: 200px;
+  min-width: 200px;
+}
+#mermaid-container > #mermaid-space > .mermaid-content pre {
+  margin: 0;
+  border: none;
+}
+#mermaid-container > #mermaid-space > .mermaid-content svg {
+  max-width: none;
+  height: auto;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  background: var(--light);
+  border: 1px solid var(--lightgray);
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  z-index: 2;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--lightgray);
+  background: var(--light);
+  color: var(--dark);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  font-family: var(--bodyFont);
+  transition: all 0.2s ease;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:hover {
+  background: var(--lightgray);
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:active {
+  transform: translateY(1px);
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:nth-child(2) {
+  width: auto;
+  padding: 0 12px;
+  font-size: 14px;
+}
+/*# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VSb290IjoiQzpcXGRldlxcYmlvZm9yZ2Vfd2lraVxccXVhcnR6XFxxdWFydHpcXGNvbXBvbmVudHNcXHN0eWxlcyIsInNvdXJjZXMiOlsibWVybWFpZC5pbmxpbmUuc2NzcyJdLCJuYW1lcyI6W10sIm1hcHBpbmdzIjoiQUFBQTtFQUNFO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7RUFDQTs7QUFHRjtFQUNFO0VBQ0E7O0FBR0Y7RUFDRTs7O0FBS0Y7RUFDRTtFQUNBOzs7QUFJSjtFQUNFO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7O0FBRUE7RUFDRTs7QUFHRjtFQUNFO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7RUFDQTs7QUFHRjtFQUNFO0VBQ0E7O0FBSUo7RUFDRTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTs7QUFFQTtFQUNFOztBQUdGO0VBQ0U7O0FBSUY7RUFDRTtFQUNBO0VBQ0EiLCJzb3VyY2VzQ29udGVudCI6WyIuZXhwYW5kLWJ1dHRvbiB7XG4gIHBvc2l0aW9uOiBhYnNvbHV0ZTtcbiAgZGlzcGxheTogZmxleDtcbiAgZmxvYXQ6IHJpZ2h0O1xuICBwYWRkaW5nOiAwLjRyZW07XG4gIG1hcmdpbjogMC4zcmVtO1xuICByaWdodDogMDsgLy8gTk9URTogcmlnaHQgd2lsbCBiZSBzZXQgaW4gbWVybWFpZC5pbmxpbmUudHNcbiAgY29sb3I6IHZhcigtLWdyYXkpO1xuICBib3JkZXItY29sb3I6IHZhcigtLWRhcmspO1xuICBiYWNrZ3JvdW5kLWNvbG9yOiB2YXIoLS1saWdodCk7XG4gIGJvcmRlcjogMXB4IHNvbGlkO1xuICBib3JkZXItcmFkaXVzOiA1cHg7XG4gIG9wYWNpdHk6IDA7XG4gIHRyYW5zaXRpb246IDAuMnM7XG5cbiAgJiA+IHN2ZyB7XG4gICAgZmlsbDogdmFyKC0tbGlnaHQpO1xuICAgIGZpbHRlcjogY29udHJhc3QoMC4zKTtcbiAgfVxuXG4gICY6aG92ZXIge1xuICAgIGN1cnNvcjogcG9pbnRlcjtcbiAgICBib3JkZXItY29sb3I6IHZhcigtLXNlY29uZGFyeSk7XG4gIH1cblxuICAmOmZvY3VzIHtcbiAgICBvdXRsaW5lOiAwO1xuICB9XG59XG5cbnByZSB7XG4gICY6aG92ZXIgPiAuZXhwYW5kLWJ1dHRvbiB7XG4gICAgb3BhY2l0eTogMTtcbiAgICB0cmFuc2l0aW9uOiAwLjJzO1xuICB9XG59XG5cbiNtZXJtYWlkLWNvbnRhaW5lciB7XG4gIHBvc2l0aW9uOiBmaXhlZDtcbiAgY29udGFpbjogbGF5b3V0O1xuICB6LWluZGV4OiA5OTk7XG4gIGxlZnQ6IDA7XG4gIHRvcDogMDtcbiAgd2lkdGg6IDEwMHZ3O1xuICBoZWlnaHQ6IDEwMHZoO1xuICBvdmVyZmxvdzogaGlkZGVuO1xuICBkaXNwbGF5OiBub25lO1xuICBiYWNrZHJvcC1maWx0ZXI6IGJsdXIoNHB4KTtcbiAgYmFja2dyb3VuZDogcmdiYSgwLCAwLCAwLCAwLjUpO1xuXG4gICYuYWN0aXZlIHtcbiAgICBkaXNwbGF5OiBpbmxpbmUtYmxvY2s7XG4gIH1cblxuICAmID4gI21lcm1haWQtc3BhY2Uge1xuICAgIGJvcmRlcjogMXB4IHNvbGlkIHZhcigtLWxpZ2h0Z3JheSk7XG4gICAgYmFja2dyb3VuZC1jb2xvcjogdmFyKC0tbGlnaHQpO1xuICAgIGJvcmRlci1yYWRpdXM6IDVweDtcbiAgICBwb3NpdGlvbjogZml4ZWQ7XG4gICAgdG9wOiA1MCU7XG4gICAgbGVmdDogNTAlO1xuICAgIHRyYW5zZm9ybTogdHJhbnNsYXRlKC01MCUsIC01MCUpO1xuICAgIGhlaWdodDogODB2aDtcbiAgICB3aWR0aDogODB2dztcbiAgICBvdmVyZmxvdzogaGlkZGVuO1xuXG4gICAgJiA+IC5tZXJtYWlkLWNvbnRlbnQge1xuICAgICAgcG9zaXRpb246IHJlbGF0aXZlO1xuICAgICAgdHJhbnNmb3JtLW9yaWdpbjogMCAwO1xuICAgICAgdHJhbnNpdGlvbjogdHJhbnNmb3JtIDAuMXMgZWFzZTtcbiAgICAgIG92ZXJmbG93OiB2aXNpYmxlO1xuICAgICAgbWluLWhlaWdodDogMjAwcHg7XG4gICAgICBtaW4td2lkdGg6IDIwMHB4O1xuXG4gICAgICBwcmUge1xuICAgICAgICBtYXJnaW46IDA7XG4gICAgICAgIGJvcmRlcjogbm9uZTtcbiAgICAgIH1cblxuICAgICAgc3ZnIHtcbiAgICAgICAgbWF4LXdpZHRoOiBub25lO1xuICAgICAgICBoZWlnaHQ6IGF1dG87XG4gICAgICB9XG4gICAgfVxuXG4gICAgJiA+IC5tZXJtYWlkLWNvbnRyb2xzIHtcbiAgICAgIHBvc2l0aW9uOiBhYnNvbHV0ZTtcbiAgICAgIGJvdHRvbTogMjBweDtcbiAgICAgIHJpZ2h0OiAyMHB4O1xuICAgICAgZGlzcGxheTogZmxleDtcbiAgICAgIGdhcDogOHB4O1xuICAgICAgcGFkZGluZzogOHB4O1xuICAgICAgYmFja2dyb3VuZDogdmFyKC0tbGlnaHQpO1xuICAgICAgYm9yZGVyOiAxcHggc29saWQgdmFyKC0tbGlnaHRncmF5KTtcbiAgICAgIGJvcmRlci1yYWRpdXM6IDZweDtcbiAgICAgIGJveC1zaGFkb3c6IDAgMnB4IDRweCByZ2JhKDAsIDAsIDAsIDAuMSk7XG4gICAgICB6LWluZGV4OiAyO1xuXG4gICAgICAubWVybWFpZC1jb250cm9sLWJ1dHRvbiB7XG4gICAgICAgIGRpc3BsYXk6IGZsZXg7XG4gICAgICAgIGFsaWduLWl0ZW1zOiBjZW50ZXI7XG4gICAgICAgIGp1c3RpZnktY29udGVudDogY2VudGVyO1xuICAgICAgICB3aWR0aDogMzJweDtcbiAgICAgICAgaGVpZ2h0OiAzMnB4O1xuICAgICAgICBwYWRkaW5nOiAwO1xuICAgICAgICBib3JkZXI6IDFweCBzb2xpZCB2YXIoLS1saWdodGdyYXkpO1xuICAgICAgICBiYWNrZ3JvdW5kOiB2YXIoLS1saWdodCk7XG4gICAgICAgIGNvbG9yOiB2YXIoLS1kYXJrKTtcbiAgICAgICAgYm9yZGVyLXJhZGl1czogNHB4O1xuICAgICAgICBjdXJzb3I6IHBvaW50ZXI7XG4gICAgICAgIGZvbnQtc2l6ZTogMTZweDtcbiAgICAgICAgZm9udC1mYW1pbHk6IHZhcigtLWJvZHlGb250KTtcbiAgICAgICAgdHJhbnNpdGlvbjogYWxsIDAuMnMgZWFzZTtcblxuICAgICAgICAmOmhvdmVyIHtcbiAgICAgICAgICBiYWNrZ3JvdW5kOiB2YXIoLS1saWdodGdyYXkpO1xuICAgICAgICB9XG5cbiAgICAgICAgJjphY3RpdmUge1xuICAgICAgICAgIHRyYW5zZm9ybTogdHJhbnNsYXRlWSgxcHgpO1xuICAgICAgICB9XG5cbiAgICAgICAgLy8gU3R5bGUgdGhlIHJlc2V0IGJ1dHRvbiBkaWZmZXJlbnRseVxuICAgICAgICAmOm50aC1jaGlsZCgyKSB7XG4gICAgICAgICAgd2lkdGg6IGF1dG87XG4gICAgICAgICAgcGFkZGluZzogMCAxMnB4O1xuICAgICAgICAgIGZvbnQtc2l6ZTogMTRweDtcbiAgICAgICAgfVxuICAgICAgfVxuICAgIH1cbiAgfVxufVxuIl19 */</style><link href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../prescript.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../static/contentIndex.json").then(data => data.json())</script></head><body data-slug="papers/2024_wang_codeact"><div id="quartz-root" class="page"><div class="inst-topbar-slot"><header><div class="inst-masthead" role="banner"><div class="inst-masthead-inner"><div class="inst-masthead-left"><button type="button" class="inst-mobile-index-btn" aria-label="Open research index" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><line x1="3" y1="5" x2="17" y2="5"></line><line x1="3" y1="10" x2="17" y2="10"></line><line x1="3" y1="15" x2="17" y2="15"></line></svg><span class="inst-mobile-index-label">Index</span></button><a href=".." class="inst-brand internal" aria-label="BioForge Intelligence Home"><img class="inst-mark inst-mark-light" src="../static/bioforge_mark.svg" alt width="26" height="26"/><img class="inst-mark inst-mark-dark" src="../static/bioforge_mark_dark.svg" alt width="26" height="26"/><span class="inst-brand-text"><span class="inst-wordmark">BioForge Intelligence</span><span class="inst-division-tag">RESEARCH ARCHIVE</span></span></a></div><div class="inst-masthead-actions"><div class="inst-masthead-search"><div class="search"><button class="search-button"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>검색</p></button><div class="search-container"><div class="search-space"><input autocomplete="off" class="search-bar" name="search" type="text" aria-label="검색어를 입력하세요" placeholder="검색어를 입력하세요"/><div class="search-layout" data-preview="true"></div></div></div></div></div><button type="button" class="inst-nav-btn global-graph-icon" aria-label="Open interactive knowledge graph" title="Knowledge Graph (Ctrl+G)"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="5" cy="6" r="2.2"></circle><circle cx="15" cy="5.5" r="2.2"></circle><circle cx="10" cy="14.5" r="2.4"></circle><line x1="6.9" y1="7.3" x2="8.8" y2="12.5"></line><line x1="13.5" y1="7.3" x2="11.3" y2="12.5"></line><line x1="7.2" y1="5.9" x2="12.8" y2="5.6"></line></svg><span class="inst-nav-btn-label">Graph</span></button><div class="inst-masthead-theme"><button class="darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="다크 모드"><title>다크 모드</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="라이트 모드"><title>라이트 모드</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><span class="inst-masthead-divider" aria-hidden="true"></span><a href="https://emped-team.github.io/emped/studio/review/" class="inst-studio-link" target="_blank" rel="noopener noreferrer"><span>BioForge Studio</span><span class="inst-ext-arrow" aria-hidden="true">↗</span></a></div></div></div><div class="inst-drawer-backdrop" aria-hidden="true"></div></header></div><div id="quartz-body"><div class="left sidebar"><div class="explorer" data-behavior="collapse" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sortFn&quot;:&quot;(a,b)=>{let folderOrder={skills:1,reviews:2,algorithms:3,bio_ai:4,papers:5},itemOrder={bioforge_signature_skills_showcase:1,rfc_004_skill_1_godot_combat_xray:2,rfc_005_skill_2_godot_vram_diet:3,rfc_007_skill_3_godot_move_showcase_ci:4,gamedev_skill_ecosystem_gap_analysis:5,ch0_ai_agent_empirical_review:20,ch1_context_window_physics:21,ch2_prompt_to_context_engineering:22,ch3_agent_loops_and_tool_interfaces:23,ch4_modern_harness_4_layers:24,ch5_memory_persistence_and_llm_wiki:25,ch6_workflows_vs_autonomous_agents:26,ch7_multi_agent_topology_and_modularity:27,ch8_critics_debate_and_physical_verifiers:28,ch9_eval_observability_and_token_economics:29,ch10_2026_frontier_living_chapter:30,harness_4_layers:31,multi_agent_scaling_and_failure:32,algo00_practical_cs_roadmap:40,algo01_big_o_and_data_structures:41,algo02_sorting_and_binary_search:42,algo03_trees_graphs_and_astar:43,critic_and_physical_verifiers:50,\&quot;2025_swanson_virtual_lab\&quot;:51,\&quot;2026_gottweis_ai_coscientist\&quot;:52,\&quot;2026_huang_biomni\&quot;:53,rfc_002_herocraft_rule_hygiene_and_godot_aci:60,rfc_003_herocraft_verified_godot_skills:61,herocraft_asset_sourcing_catalog:62,rfc_006_herocraft_free_vfx_motion_sfx_pilot:63,rfc_001_studio_4plus1_architecture:64,\&quot;2024_liu_lost_in_the_middle\&quot;:71,\&quot;2025_modarressi_nolima\&quot;:72,\&quot;2022_wei_chain_of_thought\&quot;:73,\&quot;2024_zheng_personas_system_prompts\&quot;:74,\&quot;2024_tam_speak_freely_format_restrictions\&quot;:75,\&quot;2023_yao_react\&quot;:76,\&quot;2024_yang_swe_agent_aci\&quot;:77,\&quot;2024_wang_codeact\&quot;:78,\&quot;2026_kassis_scientific_agent_skills\&quot;:79,\&quot;2025_gan_rag_mcp_prompt_bloat\&quot;:80,\&quot;2025_xu_amem_agentic_memory\&quot;:81,\&quot;2025_chhikara_mem0_scalable_memory\&quot;:82,\&quot;2024_xia_agentless\&quot;:83,\&quot;2025_xia_live_swe_agent\&quot;:84,\&quot;2025_cemri_mast_multi_agent_failure\&quot;:85,\&quot;2025_kim_scaling_agent_systems\&quot;:86,\&quot;2025_cui_free_mad\&quot;:87,\&quot;2025_zhang_swebench_live\&quot;:88,\&quot;2025_snell_test_time_compute\&quot;:89,\&quot;2025_guo_deepseek_r1\&quot;:90};if(a.isFolder&amp;&amp;b.isFolder){let oa=folderOrder[a.slugSegment]??99,ob=folderOrder[b.slugSegment]??99;return oa!==ob?oa-ob:a.displayName.localeCompare(b.displayName,\&quot;ko\&quot;,{numeric:!0,sensitivity:\&quot;base\&quot;})}if(!a.isFolder&amp;&amp;!b.isFolder){let ia=itemOrder[a.slugSegment]??999,ib=itemOrder[b.slugSegment]??999;return ia!==ib?ia-ib:a.displayName.localeCompare(b.displayName,\&quot;ko\&quot;,{numeric:!0,sensitivity:\&quot;base\&quot;})}return a.isFolder?-1:1}&quot;,&quot;filterFn&quot;:&quot;node=>node.slugSegment!==\&quot;tags\&quot;&amp;&amp;node.slugSegment!==\&quot;assets\&quot;&quot;,&quot;mapFn&quot;:&quot;node=>{if(node.isFolder){let folderNames={skills:\&quot;01 \\xB7 Signature Skills\&quot;,reviews:\&quot;02 \\xB7 Agent Architecture\&quot;,algorithms:\&quot;03 \\xB7 Practical CS &amp; Algorithms\&quot;,bio_ai:\&quot;04 \\xB7 Bio \\xD7 AI\&quot;,papers:\&quot;05 \\xB7 Papers &amp; Studio R&amp;D\&quot;};folderNames[node.slugSegment]&amp;&amp;(node.displayName=folderNames[node.slugSegment])}}&quot;}"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-20"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>INDEX</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-20" class="explorer-content" aria-expanded="false" role="group"><ul class="explorer-ul overflow" id="list-0"><li class="overflow-end"></li></ul></div><template id="template-file"><li><a href="#"></a></li></template><template id="template-folder"><li><div class="folder-container"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="folder-icon"><polyline points="6 9 12 15 18 9"></polyline></svg><div><button class="folder-button"><span class="folder-title"></span></button></div></div><div class="folder-outer"><ul class="content"></ul></div></li></template></div></div><div class="center"><div class="page-header"><div class="popover-hint"><div class="monograph-header"><div class="monograph-topbar"><a href="../papers" class="monograph-track-crumb internal">05 · Papers &amp; Studio R&amp;D</a><div class="monograph-actions"><button type="button" class="inst-ghost-btn global-graph-icon">Knowledge Graph</button><a href=".." class="inst-ghost-btn internal">← All Publications</a></div></div><h1 class="article-title monograph-title">[도구] CodeAct · 실행형 Python 액션 (2024)</h1><div class="monograph-meta-ledger"><div class="monograph-meta-item"><span class="monograph-meta-label">INSTITUTE</span><span class="monograph-meta-value">BioForge Intelligence</span></div><div class="monograph-meta-item"><span class="monograph-meta-label">UPDATED</span><span class="monograph-meta-value is-mono">2026.12.06</span></div><div class="monograph-meta-item"><span class="monograph-meta-label">READING</span><span class="monograph-meta-value is-mono">8 min</span></div><div class="monograph-meta-item"><span class="monograph-meta-label">STATUS</span><span class="inst-status is-verified">verified</span></div></div><details class="monograph-toc"><summary>Contents (5)</summary><ol class="monograph-toc-grid"><li class="d-1"><a href="#1-탄생-배경-why">1. 탄생 배경 (Why)</a></li><li class="d-1"><a href="#2-핵심-메커니즘--실험-설계-how">2. 핵심 메커니즘 &amp; 실험 설계 (How)</a></li><li class="d-1"><a href="#3-실측-결과--세대-한계-evidence--validity">3. 실측 결과 &amp; 세대 한계 (Evidence &amp; Validity)</a></li><li class="d-1"><a href="#4-개념-연결망-graph">4. 개념 연결망 (Graph)</a></li><li class="d-1"><a href="#5-bioforge-적용-action">5. BioForge 적용 (Action)</a></li></ol></details></div></div></div><article class="popover-hint"><h1 id="wang-et-al-icml-2024--executable-code-actions-elicit-better-llm-agents-codeact">Wang et al. (ICML 2024) — Executable Code Actions Elicit Better LLM Agents (CodeAct)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#wang-et-al-icml-2024--executable-code-actions-elicit-better-llm-agents-codeact" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1>
+<blockquote class="callout tip" data-callout="tip">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>IMPORTANT</p></div>
+                  
+                </div>
+<div class="callout-content">
+<p><strong>핵심 발견:</strong> 에이전트의 행동 공간을 딱딱한 <strong>JSON / 정형 텍스트 도구 호출</strong> 대신 <strong>실행 가능한 Python 코드</strong>(<code>CodeAct</code>)로 통합하면, 반복문·조건문·변수 저장·기존 라이브러리(<code>pandas</code>, <code>min</code>, <code>scipy</code>)를 단일 턴에 조합할 수 있다. <strong>17개 LLM × <code>M³ToolEval</code> 실측 결과, 12/17 모델에서 최고 성공률 및 최소 턴 수를 달성</strong>했으며 <code>GPT-4-1106-preview</code>는 성공률 <strong><code>+20.7%p</code> (<code>53.7% → 74.4%</code>) 상승</strong>과 <strong>턴 수 <code>-28% ~ -30%</code> 감축</strong>(<code>7.7 → 5.5</code>턴)을 기록했다.</p>
+</div>
+</blockquote>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th style="text-align:left;">항목</th><th style="text-align:left;">실측 메타데이터 (<code>2026-12-06</code> 검증)</th></tr></thead><tbody><tr><td style="text-align:left;"><strong>저자 / 학회</strong></td><td style="text-align:left;">Xingyao Wang, Yangyi Chen, Lifan Yuan, Yizhe Zhang, Yunzhu Li, Hao Peng, Heng Ji — <strong>ICML 2024</strong> (<code>arXiv:2402.01030v4</code>)</td></tr><tr><td style="text-align:left;"><strong>실측 모델 (<code>tested_models</code>)</strong></td><td style="text-align:left;">총 <strong>17개 LLM</strong> — 폐쇄형 9종(<code>GPT-4-1106-preview</code>, <code>GPT-4-0613</code>, <code>Claude-2</code>, <code>Claude-instant-1</code>, <code>GPT-3.5-Turbo-0613/1106</code>, <code>Gemini-Pro</code>, <code>text-davinci-002/003</code>) + 오픈소스 8종(<code>Llama-2-7B/13B/70B</code>, <code>CodeLlama-7B/13B/34B</code>, <code>Mistral-7B</code>, <code>Lemur-70B</code>) + 미세조정 <code>CodeActAgent</code></td></tr><tr><td style="text-align:left;"><strong>현재 유효성 (<code>validity</code>)</strong></td><td style="text-align:left;"><strong><code>current</code></strong> — 2025~2026년 최신 코딩/과학 에이전트(<code>Biomni</code>, <code>smolagents</code>, MCP Code Execution)의 핵심 설계 원리로 현행 유효</td></tr><tr><td style="text-align:left;"><strong>OpenAlex 피인용수</strong></td><td style="text-align:left;"><strong>974회</strong> (<code>as of 2026-12-06</code>, <a href="https://openalex.org/W4391555701" class="external">OpenAlex W4391555701<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</td></tr></tbody></table></div>
+<hr/>
+<h2 id="1-탄생-배경-why">1. 탄생 배경 (Why)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#1-탄생-배경-why" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p><a href="../papers/2024_tam_speak_freely_format_restrictions" class="internal" data-slug="papers/2024_tam_speak_freely_format_restrictions">2024_tam_speak_freely_format_restrictions</a>가 보여 주었듯 엄격한 JSON 형식 제약은 추론 성능을 깎는다. 더 심각한 문제는 <strong>도구 호출(Tool Calling)의 조합 한계</strong>다. 4개 국가의 환율·세금·배송비를 조회해 최저가를 찾는 단순한 작업도, 1회 1도구 JSON 방식으로는 <code>lookup_rates</code> × 4 + <code>lookup_price</code> × 4 + <code>convert_and_tax</code> × 4 + <code>shipping</code> × 4 = <strong>16턴 이상의 왕복</strong>이 필요하며, 매 턴마다 모든 중간 숫자가 컨텍스트 창에 쌓여 토큰 폭증과 <a href="../papers/2025_modarressi_nolima" class="internal" data-slug="papers/2025_modarressi_nolima">2025_modarressi_nolima</a>의 컨텍스트 부패를 유발한다.</p>
+<hr/>
+<h2 id="2-핵심-메커니즘--실험-설계-how">2. 핵심 메커니즘 &amp; 실험 설계 (How)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#2-핵심-메커니즘--실험-설계-how" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<ul>
+<li><strong>쉬운 비유:</strong> JSON 도구 호출이 은행 창구 번호표를 16번 뽑아 매번 서류 한 장씩 처리하는 방식이라면, <code>CodeAct</code>는 10줄짜리 Python <code>for</code> 루프 스크립트를 한 번 제출해 4개국 계산과 <code>min()</code> 비교까지 <strong>단 1턴에 일괄 실행</strong>하는 방식이다.</li>
+<li><strong>CodeAct의 4대 구조적 우위 (Table 1):</strong>
+<ol>
+<li><strong>제어·데이터 흐름 내재화:</strong> <code>for</code>/<code>if</code>/변수 바인딩으로 다중 도구 출력을 메모리에 보관하고 파이핑(중간 대용량 데이터를 컨텍스트 창에 덤프하지 않음!).</li>
+<li><strong>기존 소프트웨어 생태계 재사용:</strong> 새로운 JSON 툴을 수십 개 정의할 필요 없이 <code>numpy</code>, <code>pandas</code>, <code>scipy</code>, <code>rdkit</code>, <code>biopython</code> 등 기존 라이브러리를 즉시 호출.</li>
+<li><strong>사전 학습 코드 데이터 친화성:</strong> 현대 LLM은 JSON 도구 호출 스키마보다 Python 코드를 수천 배 더 많이 사전 학습했으므로 표현력과 정확도가 압도적.</li>
+<li><strong>인터프리터 트레이스백 기반 자가 디버깅:</strong> Python <code>ValueError</code>·<code>Traceback</code>이 자연어 수준의 정밀 오류 피드백을 제공해 멀티턴 자가 수정 성공률을 높임.</li>
+</ol>
+</li>
+</ul>
+<p><img src=".././assets/figures/2024_wang_codeact_fig1.png" alt="CodeAct Figure 1"/>
+<em>출처: Wang et al. (ICML 2024, arXiv:2402.01030v4), Figure 1 (Page 2). (상단) Text/JSON 다중 왕복 vs CodeAct 단일 Python 루프 비교. (하단) <code>M³ToolEval</code> 정량 성공률(%) 및 평균 상호작용 턴 수.</em></p>
+<ul>
+<li><strong>Figure 1 핵심 포인트 해설:</strong>
+<ul>
+<li><strong>① 단일 <code>for</code> 루프의 턴 압축 (상단 좌 vs 우):</strong> 좌측 JSON 에이전트가 국가마다 API를 하나씩 호출해 수십 줄 대화 이력을 쌓는 동안, 우측 <code>CodeAct</code>는 <code>for country in countries:</code> 루프 + 내장 <code>min()</code>으로 1턴에 끝낸다.</li>
+<li><strong>② 전 모델군 압도적 성공률 도약 (하단 좌):</strong> <code>gpt-4-1106-preview</code>, <code>gpt-4-0613</code>, <code>claude-2</code>, <code>gpt-3.5-turbo-0613</code> 모두에서 청록 막대(<code>CodeAct</code>)가 분홍(<code>JSON</code>)과 보라(<code>Text</code>)를 크게 앞선다.</li>
+<li><strong>③ 성공률 상승과 비용(턴 수) 절감의 동시 달성 (하단 우):</strong> 성능이 오르는데도 평균 턴 수는 오히려 <code>7.6~9.2</code>턴에서 <code>5.5~7.2</code>턴으로 <strong><code>~20~30%</code> 감소</strong>한다 — 즉 <strong>더 정확하면서 더 싸다.</strong></li>
+</ul>
+</li>
+</ul>
+<hr/>
+<h2 id="3-실측-결과--세대-한계-evidence--validity">3. 실측 결과 &amp; 세대 한계 (Evidence &amp; Validity)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#3-실측-결과--세대-한계-evidence--validity" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th style="text-align:left;">모델 (<code>tested_models</code>, Table 3 <code>M³ToolEval</code>)</th><th style="text-align:center;"><code>CodeAct</code> 성공률 (%)</th><th style="text-align:center;"><code>JSON</code> 성공률 (%)</th><th style="text-align:center;"><code>Text</code> 성공률 (%)</th><th style="text-align:center;"><code>CodeAct</code> 평균 턴</th><th style="text-align:center;"><code>JSON</code> / <code>Text</code> 턴</th></tr></thead><tbody><tr><td style="text-align:left;"><strong><code>gpt-4-1106-preview</code></strong></td><td style="text-align:center;"><strong><code>74.4%</code></strong> (<code>+22.0%p</code> vs JSON)</td><td style="text-align:center;"><code>52.4%</code></td><td style="text-align:center;"><code>53.7%</code></td><td style="text-align:center;"><strong><code>5.5</code></strong> (<code>-28%</code>)</td><td style="text-align:center;"><code>7.6</code> / <code>7.7</code></td></tr><tr><td style="text-align:left;"><strong><code>gpt-4-0613</code></strong></td><td style="text-align:center;"><strong><code>67.1%</code></strong> (<code>+11.0%p</code> vs JSON)</td><td style="text-align:center;"><code>56.1%</code></td><td style="text-align:center;"><code>45.1%</code></td><td style="text-align:center;"><strong><code>6.6</code></strong></td><td style="text-align:center;"><code>7.6</code> / <code>8.0</code></td></tr><tr><td style="text-align:left;"><strong><code>claude-2</code></strong></td><td style="text-align:center;"><strong><code>54.9%</code></strong> (<code>+15.9%p</code> vs JSON)</td><td style="text-align:center;"><code>39.0%</code></td><td style="text-align:center;"><code>29.3%</code></td><td style="text-align:center;"><strong><code>7.2</code></strong></td><td style="text-align:center;"><code>8.3</code> / <code>8.5</code></td></tr><tr><td style="text-align:left;"><strong><code>gpt-3.5-turbo-0613</code></strong></td><td style="text-align:center;"><strong><code>51.2%</code></strong> (<code>+24.4%p</code> vs JSON)</td><td style="text-align:center;"><code>26.8%</code></td><td style="text-align:center;"><code>20.7%</code></td><td style="text-align:center;"><strong><code>7.0</code></strong></td><td style="text-align:center;"><code>8.8</code> / <code>9.2</code></td></tr><tr><td style="text-align:left;"><strong><code>gemini-pro</code></strong></td><td style="text-align:center;"><strong><code>22.0%</code></strong></td><td style="text-align:center;"><code>19.5%</code></td><td style="text-align:center;"><code>11.0%</code></td><td style="text-align:center;"><strong><code>8.8</code></strong></td><td style="text-align:center;"><code>9.1</code> / <code>9.5</code></td></tr><tr><td style="text-align:left;"><strong><code>Llama-2-70b-chat-hf</code></strong></td><td style="text-align:center;"><strong><code>11.0%</code></strong></td><td style="text-align:center;"><code>3.7%</code></td><td style="text-align:center;"><code>3.7%</code></td><td style="text-align:center;"><strong><code>9.1</code></strong></td><td style="text-align:center;"><code>9.8</code> / <code>9.8</code></td></tr><tr><td style="text-align:left;"><strong>17개 LLM 중 1위 빈도</strong></td><td style="text-align:center;"><strong>12 / 17</strong></td><td style="text-align:center;">5 / 17</td><td style="text-align:center;">4 / 17</td><td style="text-align:center;"><strong>12 / 17 (최소 턴)</strong></td><td style="text-align:center;">3 / 17 · 2 / 17</td></tr></tbody></table></div>
+<ul>
+<li><strong>원자적 단일 호출(Table 2 API-Bank) vs 복합 도구 연쇄(Table 3 <code>M³ToolEval</code>) 경계 조건:</strong> 단일 API 1회 호출(<code>API-Bank</code>)에서는 <code>JSON</code> 도구 호출과 <code>CodeAct</code>의 격차가 크지 않거나 폐쇄형 모델에서 JSON이 소폭 앞서기도 한다(<code>gpt-4-1106-preview</code> JSON <code>82.7%</code> vs CodeAct <code>76.7%</code>). <strong><code>CodeAct</code>의 압도적 우위는 여러 도구를 반복·조건·집계로 엮는 복합 작업(<code>M³ToolEval</code>)에서 폭발한다.</strong></li>
+<li><strong>실패 조건 &amp; 보안 가드레일:</strong> 임의 코드 실행은 파일 삭제·네트워크 오남용 등 보안 위험을 동반하므로 반드시 샌드박스 격리 또는 읽기 전용/지정 워크스페이스 경계와 함께 운용해야 한다.</li>
+</ul>
+<hr/>
+<h2 id="4-개념-연결망-graph">4. 개념 연결망 (Graph)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#4-개념-연결망-graph" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<ul>
+<li><strong>앞선 문제 해결:</strong> <a href="../papers/2024_tam_speak_freely_format_restrictions" class="internal" data-slug="papers/2024_tam_speak_freely_format_restrictions">2024_tam_speak_freely_format_restrictions</a> (JSON 스키마의 추론 세금 탈피) · <a href="../papers/2023_yao_react" class="internal" data-slug="papers/2023_yao_react">2023_yao_react</a> (다중 왕복 루프 압축)</li>
+<li><strong>상보적 축:</strong> 파일 탐색·린트 가드 인터페이스인 <a href="../papers/2024_yang_swe_agent_aci" class="internal" data-slug="papers/2024_yang_swe_agent_aci">2024_yang_swe_agent_aci</a>와 결합해 현대 코딩/과학 에이전트의 양대 기둥을 이룬다.</li>
+<li><strong>상위 교과서 &amp; 바이오 확장:</strong> <a href="../reviews/ch3_agent_loops_and_tool_interfaces" class="internal" data-slug="reviews/ch3_agent_loops_and_tool_interfaces">ch3_agent_loops_and_tool_interfaces</a> · <a href="../reviews/ch0_ai_agent_empirical_review" class="internal" data-slug="reviews/ch0_ai_agent_empirical_review">ch0_ai_agent_empirical_review</a> · <a href="../harness_4_layers" class="internal" data-slug="harness_4_layers">harness_4_layers</a> · <a href="../critic_and_physical_verifiers" class="internal" data-slug="critic_and_physical_verifiers">critic_and_physical_verifiers</a> (Stanford <code>Biomni</code>가 150개 바이오 툴을 Python <code>CodeAct</code>로 통합한 직접 계보)</li>
+</ul>
+<hr/>
+<h2 id="5-bioforge-적용-action">5. BioForge 적용 (Action)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#5-bioforge-적용-action" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<ul>
+<li><strong>HeroCraft 게임 스튜디오:</strong> 단순 토큰 집계, QA 결과 파싱, 209개 모션 클립 일괄 검사, 6프레임 접촉 필름스트립 비교를 LLM이 한 파일씩 도구 호출하며 수십 턴 돌게 하지 말고, <strong>1턴 Python 스크립트(<code>CodeAct</code>)로 전수 검사·집계하고 핵심 이상치(FAIL 3건)만 컨텍스트에 반환</strong>하도록 설계해야 한다.</li>
+<li><strong>바이오×AI 연구:</strong> <code>Biomni</code>와 동일하게 <code>PubMed</code>·<code>Ensembl</code>·<code>OpenAlex</code>·<code>RDKit</code>·<code>PyMuPDF</code>를 Python 실행 환경으로 묶으면 100편의 논문/변이 스크리닝과 통계 검정을 단 몇 턴의 재현 가능한 코드로 처리할 수 있다.</li>
+</ul></article><hr/><div class="page-footer"><div class="graph"><div class="graph-header-row"><div class="graph-header-text"><h3>Knowledge Graph</h3><span class="graph-hint">6 Core Hubs labeled · Hover or zoom to reveal neighbors · Click to navigate</span></div><button type="button" class="global-graph-icon graph-expand-btn" aria-label="Open full-screen knowledge graph">Expand Full View ↗</button></div><div class="graph-legend" aria-label="Knowledge graph taxonomy legend"><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-hub);"></span>Index Hub</span><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-skills);"></span>01 · Skills</span><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-agents);"></span>02 · Agents</span><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-algos);"></span>03 · Algorithms</span><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-bio);"></span>04 · Bio × AI</span><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-papers);"></span>05 · Papers &amp; R&amp;D</span></div><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:0.85,&quot;repelForce&quot;:2.4,&quot;centerForce&quot;:0.1,&quot;linkDistance&quot;:105,&quot;fontSize&quot;:0.52,&quot;opacityScale&quot;:1.2,&quot;showTags&quot;:false,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:false}"></div></div><div class="global-graph-outer"><div class="global-graph-modal-bar"><div class="global-graph-modal-hint"><strong>BioForge Intelligence — Knowledge Graph</strong> · Hover/Zoom for neighbors · Click to open · <code>ESC</code> to close</div><div class="graph-legend is-modal"><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-hub);"></span>Index Hub</span><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-skills);"></span>01 · Skills</span><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-agents);"></span>02 · Agents</span><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-algos);"></span>03 · Algorithms</span><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-bio);"></span>04 · Bio × AI</span><span class="graph-legend-item"><span class="graph-legend-dot" style="background-color: var(--graph-papers);"></span>05 · Papers &amp; R&amp;D</span></div></div><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.85,&quot;repelForce&quot;:2.4,&quot;centerForce&quot;:0.1,&quot;linkDistance&quot;:105,&quot;fontSize&quot;:0.52,&quot;opacityScale&quot;:1.2,&quot;showTags&quot;:false,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:false}"></div></div></div><section class="monograph-connections" aria-label="Connected Monographs"><div class="monograph-conn-head"><div class="monograph-conn-title-group"><h3>Referenced &amp; Connected Monographs</h3><span class="monograph-conn-count">9</span></div><div class="monograph-actions"><button type="button" class="inst-ghost-btn global-graph-icon">Open Knowledge Graph</button><a href=".." class="inst-ghost-btn internal">← Index</a></div></div><ul class="monograph-conn-list"><li><span class="monograph-conn-code">02 · Agents</span><a href="../reviews/ch0_ai_agent_empirical_review" class="internal monograph-conn-link">Ch.00 · AI 에이전트 총론 리뷰</a><span class="inst-status is-verified">verified</span></li><li><span class="monograph-conn-code">02 · Agents</span><a href="../reviews/ch3_agent_loops_and_tool_interfaces" class="internal monograph-conn-link">Ch.03 · 에이전트 루프 &amp; 도구 ACI</a><span class="inst-status is-verified">verified</span></li><li><span class="monograph-conn-code">05 · Papers &amp; R&amp;D</span><a href="../studio_ops/rfc_002_herocraft_rule_hygiene_and_godot_aci" class="internal monograph-conn-link">패치 · HeroCraft Rule 정화 &amp; 100줄 ACI</a><span class="inst-status is-approved">approved</span></li><li><span class="monograph-conn-code">05 · Papers &amp; R&amp;D</span><a href="../papers/2025_modarressi_nolima" class="internal monograph-conn-link">[문맥] NoLiMa · 32K 추론 붕괴 (2025)</a><span class="inst-status is-verified">verified</span></li><li><span class="monograph-conn-code">05 · Papers &amp; R&amp;D</span><a href="../papers/2022_wei_chain_of_thought" class="internal monograph-conn-link">[프롬프트] Chain-of-Thought 기원 (2022)</a><span class="inst-status is-verified">verified</span></li><li><span class="monograph-conn-code">05 · Papers &amp; R&amp;D</span><a href="../papers/2024_tam_speak_freely_format_restrictions" class="internal monograph-conn-link">[프롬프트] JSON 강제와 추론 저하 (2024)</a><span class="inst-status is-verified">verified</span></li><li><span class="monograph-conn-code">05 · Papers &amp; R&amp;D</span><a href="../papers/2023_yao_react" class="internal monograph-conn-link">[루프] ReAct · 추론-행동 폐루프 (2023)</a><span class="inst-status is-verified">verified</span></li><li><span class="monograph-conn-code">05 · Papers &amp; R&amp;D</span><a href="../papers/2024_yang_swe_agent_aci" class="internal monograph-conn-link">[도구] SWE-agent · 100줄 ACI (2024)</a><span class="inst-status is-verified">verified</span></li><li><span class="monograph-conn-code">05 · Papers &amp; R&amp;D</span><a href="../papers/2025_xia_live_swe_agent" class="internal monograph-conn-link">[자율진화] Live-SWE-agent · 자가 진화 (2025)</a><span class="inst-status is-verified">verified</span></li></ul></section></div></div><div class="right sidebar"></div><footer class><p><strong>BioForge Intelligence</strong> · BioForge 산하 독립 지식·AI 연구소 · Powered by Quartz v4.5.2 © 2026</p><ul><li><a href="../">Index</a></li><li><a href="../skills/bioforge_signature_skills_showcase">01 · Signature Skills</a></li><li><a href="../reviews/ch0_ai_agent_empirical_review">02 · Agent Architecture</a></li><li><a href="../algorithms/algo00_practical_cs_roadmap">03 · Practical CS &amp; Algorithms</a></li><li><a href="https://emped-team.github.io/emped/studio/review/">BioForge Studio ↗</a></li></ul></footer></div></div></body><script type="application/javascript" data-persist="true">function n(){let t=this.parentElement;t.classList.toggle("is-collapsed");let e=t.getElementsByClassName("callout-content")[0];if(!e)return;let l=t.classList.contains("is-collapsed");e.style.gridTemplateRows=l?"0fr":"1fr"}function c(){let t=document.getElementsByClassName("callout is-collapsible");for(let e of t){let l=e.getElementsByClassName("callout-title")[0],s=e.getElementsByClassName("callout-content")[0];if(!l||!s)continue;l.addEventListener("click",n),window.addCleanup(()=>l.removeEventListener("click",n));let o=e.classList.contains("is-collapsed");s.style.gridTemplateRows=o?"0fr":"1fr"}}document.addEventListener("nav",c);
+</script><script type="module" data-persist="true">function E(a,e){if(!a)return;function t(o){o.target===this&&(o.preventDefault(),o.stopPropagation(),e())}function n(o){o.key.startsWith("Esc")&&(o.preventDefault(),e())}a?.addEventListener("click",t),window.addCleanup(()=>a?.removeEventListener("click",t)),document.addEventListener("keydown",n),window.addCleanup(()=>document.removeEventListener("keydown",n))}function f(a){for(;a.firstChild;)a.removeChild(a.firstChild)}var m=class{constructor(e,t){this.container=e;this.content=t;this.setupEventListeners(),this.setupNavigationControls(),this.resetTransform()}isDragging=!1;startPan={x:0,y:0};currentPan={x:0,y:0};scale=1;MIN_SCALE=.5;MAX_SCALE=3;cleanups=[];setupEventListeners(){let e=this.onMouseDown.bind(this),t=this.onMouseMove.bind(this),n=this.onMouseUp.bind(this),o=this.onTouchStart.bind(this),r=this.onTouchMove.bind(this),i=this.onTouchEnd.bind(this),s=this.resetTransform.bind(this);this.container.addEventListener("mousedown",e),document.addEventListener("mousemove",t),document.addEventListener("mouseup",n),this.container.addEventListener("touchstart",o,{passive:!1}),document.addEventListener("touchmove",r,{passive:!1}),document.addEventListener("touchend",i),window.addEventListener("resize",s),this.cleanups.push(()=>this.container.removeEventListener("mousedown",e),()=>document.removeEventListener("mousemove",t),()=>document.removeEventListener("mouseup",n),()=>this.container.removeEventListener("touchstart",o),()=>document.removeEventListener("touchmove",r),()=>document.removeEventListener("touchend",i),()=>window.removeEventListener("resize",s))}cleanup(){for(let e of this.cleanups)e()}setupNavigationControls(){let e=document.createElement("div");e.className="mermaid-controls";let t=this.createButton("+",()=>this.zoom(.1)),n=this.createButton("-",()=>this.zoom(-.1)),o=this.createButton("Reset",()=>this.resetTransform());e.appendChild(n),e.appendChild(o),e.appendChild(t),this.container.appendChild(e)}createButton(e,t){let n=document.createElement("button");return n.textContent=e,n.className="mermaid-control-button",n.addEventListener("click",t),window.addCleanup(()=>n.removeEventListener("click",t)),n}onMouseDown(e){e.button===0&&(this.isDragging=!0,this.startPan={x:e.clientX-this.currentPan.x,y:e.clientY-this.currentPan.y},this.container.style.cursor="grabbing")}onMouseMove(e){this.isDragging&&(e.preventDefault(),this.currentPan={x:e.clientX-this.startPan.x,y:e.clientY-this.startPan.y},this.updateTransform())}onMouseUp(){this.isDragging=!1,this.container.style.cursor="grab"}onTouchStart(e){if(e.touches.length!==1)return;this.isDragging=!0;let t=e.touches[0];this.startPan={x:t.clientX-this.currentPan.x,y:t.clientY-this.currentPan.y}}onTouchMove(e){if(!this.isDragging||e.touches.length!==1)return;e.preventDefault();let t=e.touches[0];this.currentPan={x:t.clientX-this.startPan.x,y:t.clientY-this.startPan.y},this.updateTransform()}onTouchEnd(){this.isDragging=!1}zoom(e){let t=Math.min(Math.max(this.scale+e,this.MIN_SCALE),this.MAX_SCALE),n=this.content.getBoundingClientRect(),o=n.width/2,r=n.height/2,i=t-this.scale;this.currentPan.x-=o*i,this.currentPan.y-=r*i,this.scale=t,this.updateTransform()}updateTransform(){this.content.style.transform=`translate(${this.currentPan.x}px, ${this.currentPan.y}px) scale(${this.scale})`}resetTransform(){let t=this.content.querySelector("svg").getBoundingClientRect(),n=t.width/this.scale,o=t.height/this.scale;this.scale=1,this.currentPan={x:(this.container.clientWidth-n)/2,y:(this.container.clientHeight-o)/2},this.updateTransform()}},T=["--secondary","--tertiary","--gray","--light","--lightgray","--highlight","--dark","--darkgray","--codeFont"],y;document.addEventListener("nav",async()=>{let e=document.querySelector(".center").querySelectorAll("code.mermaid");if(e.length===0)return;y||=await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.4.0/mermaid.esm.min.mjs");let t=y.default,n=new WeakMap;for(let r of e)n.set(r,r.innerText);async function o(){for(let s of e){s.removeAttribute("data-processed");let c=n.get(s);c&&(s.innerHTML=c)}let r=T.reduce((s,c)=>(s[c]=window.getComputedStyle(document.documentElement).getPropertyValue(c),s),{}),i=document.documentElement.getAttribute("saved-theme")==="dark";t.initialize({startOnLoad:!1,securityLevel:"loose",theme:i?"dark":"base",themeVariables:{fontFamily:r["--codeFont"],primaryColor:r["--light"],primaryTextColor:r["--darkgray"],primaryBorderColor:r["--tertiary"],lineColor:r["--darkgray"],secondaryColor:r["--secondary"],tertiaryColor:r["--tertiary"],clusterBkg:r["--light"],edgeLabelBackground:r["--highlight"]}}),await t.run({nodes:e})}await o(),document.addEventListener("themechange",o),window.addCleanup(()=>document.removeEventListener("themechange",o));for(let r=0;r<e.length;r++){let v=function(){let g=l.querySelector("#mermaid-space"),h=l.querySelector(".mermaid-content");if(!h)return;f(h);let w=i.querySelector("svg").cloneNode(!0);h.appendChild(w),l.classList.add("active"),g.style.cursor="grab",u=new m(g,h)},M=function(){l.classList.remove("active"),u?.cleanup(),u=null},i=e[r],s=i.parentElement,c=s.querySelector(".clipboard-button"),d=s.querySelector(".expand-button"),p=window.getComputedStyle(c),L=c.offsetWidth+parseFloat(p.marginLeft||"0")+parseFloat(p.marginRight||"0");d.style.right=`calc(${L}px + 0.3rem)`,s.prepend(d);let l=s.querySelector("#mermaid-container");if(!l)return;let u=null;d.addEventListener("click",v),E(l,M),window.addCleanup(()=>{u?.cleanup(),d.removeEventListener("click",v)})}});
+</script><script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/copy-tex.min.js" type="application/javascript" data-persist="true"></script><script src="../postscript.js" type="module" data-persist="true"></script></html>

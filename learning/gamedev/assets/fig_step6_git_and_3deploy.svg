@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="Git 안전 체크포인트 세이브 슬롯 비유와 하루 3회 3곳 웹 배포, 그리고 AI 실무 트랙 연결">
+  <defs>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#14151A"/>
+    </marker>
+    <marker id="arr-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#E5392D"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="18" y="18" width="924" height="48" rx="6" fill="#14151A"/>
+  <text x="38" y="48" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">Git(게임 세이브 파일)으로 망가짐 0% 방어 → 3곳 동시 배포 → 다음 트랙(AI 하네스)으로!</text>
+
+  <!-- Top: Git Save-Slot Timeline -->
+  <rect x="40" y="86" width="880" height="176" rx="10" fill="#FFFFFF" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="40" y="86" width="880" height="34" rx="8" fill="#EFF6FF"/>
+  <text x="60" y="108" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="800" fill="#0369A1">💾 Git 커밋(Commit) &amp; 브랜치(Branch) = RPG 게임의 "보스전 직전 세이브 슬롯!"</text>
+
+  <!-- Main branch line -->
+  <line x1="80" y1="168" x2="720" y2="168" stroke="#14151A" stroke-width="5"/>
+  <!-- Commit 1 -->
+  <circle cx="130" cy="168" r="14" fill="#16A34A" stroke="#14151A" stroke-width="3"/>
+  <text x="130" y="144" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="800" fill="#15803D">세이브 #26</text>
+  <text x="130" y="198" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" fill="#4C505B">모션 10건 수정</text>
+  <!-- Commit 2 -->
+  <circle cx="340" cy="168" r="16" fill="#0EA5E9" stroke="#14151A" stroke-width="3"/>
+  <text x="340" y="142" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="800" fill="#0369A1">안전 체크포인트 #27</text>
+  <text x="340" y="198" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" fill="#14151A">서울 8.9ms · 20/20 QA</text>
+  <!-- Experimental branch going down -->
+  <path d="M352,178 Q410,224 468,224 L610,224" fill="none" stroke="#D97706" stroke-width="3.5" stroke-dasharray="6 4"/>
+  <circle cx="520" cy="224" r="11" fill="#FEF3C7" stroke="#D97706" stroke-width="2.5"/>
+  <text x="520" y="250" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#B45309">실험 브랜치 (망해도 main 안전!)</text>
+  <!-- Merge back -->
+  <path d="M610,224 Q650,224 676,178" fill="none" stroke="#16A34A" stroke-width="3.5" marker-end="url(#arr-k)"/>
+  <circle cx="688" cy="168" r="14" fill="#16A34A" stroke="#14151A" stroke-width="3"/>
+  <text x="688" y="144" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="800" fill="#15803D">통과 후 합치기!</text>
+
+  <!-- Right Callout inside Git box -->
+  <rect x="740" y="134" width="160" height="108" rx="8" fill="#14151A"/>
+  <text x="820" y="160" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#FDE047">왜 꼭 나눠 쓸까요?</text>
+  <text x="820" y="186" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" fill="#F5F3EE">새 기능 실험하다</text>
+  <text x="820" y="204" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" fill="#F5F3EE">실수해도 1초 만에</text>
+  <text x="820" y="222" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#4ADE80">세이브로 원상복구!</text>
+
+  <!-- Bottom Left: PC Native Release & Studio Portal Deploy -->
+  <rect x="40" y="282" width="440" height="168" rx="10" fill="#FFFFFF" stroke="#16A34A" stroke-width="2.5"/>
+  <rect x="40" y="282" width="440" height="34" rx="8" fill="#F0FDF4"/>
+  <text x="60" y="304" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#15803D">🚀 Windows PC 주력 출하 + /studio/ 공식 포털 배포</text>
+  <text x="62" y="344" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#14151A">① 주력: HeroCraft.exe (HeroCraft-win64.zip · Forward+)</text>
+  <text x="62" y="372" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.8" fill="#4C505B">② 공식 포털 &amp; /studio/ 교육실 3개 URL 동시 갱신</text>
+  <text x="62" y="400" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.8" fill="#4C505B">• 매일 07:30 · 12:30 · 19:30 (KST) 정기 납품 &amp; 알림</text>
+  <text x="62" y="428" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.2" font-weight="800" fill="#15803D">• 브라우저 /preview/는 PC 품질을 깎지 않는 선택 체크!</text>
+
+  <!-- Bottom Right: Graduation Bridge to Track 2 (AI Harness) -->
+  <rect x="500" y="282" width="420" height="168" rx="10" fill="#14151A" stroke="#E5392D" stroke-width="3"/>
+  <rect x="500" y="282" width="420" height="34" rx="8" fill="#E5392D"/>
+  <text x="520" y="304" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="800" fill="#FFFFFF">🎓 게임개발 Step 1~6 완주! 다음 코스 안내 →</text>
+  <text x="522" y="344" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#FDE047">이제 "게임 만드는 법"은 완벽히 마스터하셨어요!</text>
+  <text x="522" y="374" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#F5F3EE">다음 트랙에서는 이 17개 AI 부서를 어떻게</text>
+  <text x="522" y="396" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#F5F3EE">똑똑하게 부리고 지휘하는지(LLM·MCP·하네싱) 배워요!</text>
+  <rect x="522" y="410" width="374" height="28" rx="6" fill="#FDE047"/>
+  <text x="709" y="429" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="900" fill="#14151A">다음 읽기: AI 실무 H-1 · LLM · 토큰 · 컨텍스트 →</text>
+
+  <!-- Footer -->
+  <line x1="38" y1="472" x2="922" y2="472" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="38" y="500" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#4C505B">BioForge 게임개발 6단계 교과서 완결! 이제 개발팀과 프로 디렉터처럼 척척 소통하실 수 있어요.</text>
+</svg>

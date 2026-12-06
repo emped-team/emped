@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="격투게임 기술 3박자 프레임 타임라인 도식">
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="6" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+
+  <rect x="18" y="18" width="924" height="46" rx="4" fill="#14151A"/>
+  <text x="36" y="47" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="16" font-weight="700" fill="#F5F3EE">HeroCraft 격투게임 3박자 — 선딜 · 활성 · 후딜 프레임 타임라인</text>
+
+  <!-- Main Timeline Bar -->
+  <text x="60" y="128" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#14151A">주먹 한 방이 나갈 때 0.5초 동안 벌어지는 일</text>
+
+  <!-- 1. Windup -->
+  <rect x="60" y="152" width="270" height="86" rx="6" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="3"/>
+  <text x="195" y="188" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="20" font-weight="800" fill="#1D4ED8">① 선딜 (준비)</text>
+  <text x="195" y="216" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" fill="#14151A">팔을 뒤로 젖히는 순간</text>
+
+  <!-- 2. Active -->
+  <rect x="342" y="152" width="186" height="86" rx="6" fill="#E5392D" stroke="#14151A" stroke-width="3"/>
+  <text x="435" y="188" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="20" font-weight="800" fill="#FFFFFF">② 활성 (타격!)</text>
+  <text x="435" y="216" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" fill="#FFF1F0">진짜 맞는 투명 판정 ON</text>
+
+  <!-- 3. Recovery -->
+  <rect x="540" y="152" width="360" height="86" rx="6" fill="#EBE7DE" stroke="#14151A" stroke-width="3"/>
+  <text x="720" y="188" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="20" font-weight="800" fill="#14151A">③ 후딜 (빈틈·회수)</text>
+  <text x="720" y="216" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" fill="#4C505B">주먹 거두는 시간 → 상대 반격 찬스!</text>
+
+  <!-- Bottom 3 Cards -->
+  <rect x="60" y="280" width="270" height="156" rx="6" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2"/>
+  <text x="80" y="314" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#1D4ED8">선딜이 너무 길면?</text>
+  <text x="80" y="346" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" fill="#14151A">"기술이 답답하게 나가요!"</text>
+  <text x="80" y="376" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#4C505B">반대로 너무 짧으면 상대가</text>
+  <text x="80" y="398" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#4C505B">보고 가드할 틈이 없어져요.</text>
+
+  <rect x="342" y="280" width="186" height="156" rx="6" fill="#FEF2F2" stroke="#E5392D" stroke-width="2"/>
+  <text x="360" y="314" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#E5392D">칼빛 = 판정 1:1</text>
+  <text x="360" y="346" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#14151A">보이는 이펙트(VFX)와</text>
+  <text x="360" y="370" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#14151A">투명 판정(히트박스)이</text>
+  <text x="360" y="394" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#E5392D">딱 1:1이어야 억까 0%!</text>
+
+  <rect x="540" y="280" width="360" height="156" rx="6" fill="#FFFFFF" stroke="#14151A" stroke-width="2"/>
+  <text x="560" y="314" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#14151A">후딜이 있어야 심리전이 산다!</text>
+  <text x="560" y="346" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#4C505B">• 헛치면 후딜 동안 상대에게 반격당해요</text>
+  <text x="560" y="372" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#4C505B">• 맞췄을 때만 점프·대시 캔슬로 후딜을 줄여요</text>
+  <text x="560" y="398" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#166534">• 다운 시 낙법 0.6초 무적으로 역습 숨통!</text>
+
+  <line x1="36" y1="472" x2="924" y2="472" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="36" y="500" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#4C505B">BioForge CEO 지식 도우미 「오늘의 한줌 #01」 — 프레임 3박자 &amp; 히트박스 1:1 정합 도식</text>
+</svg>

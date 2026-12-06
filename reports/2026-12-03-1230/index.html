@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EMPED 납품 보고서 · 2026-12-03 12:30</title>
+    <meta name="theme-color" content="#F5F3EE" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="../report.css" />
+  </head>
+  <body>
+    <header class="deck-topbar">
+      <a class="deck-brand mono" href="../../#deliveries">
+        <span class="deck-brand-dot" aria-hidden="true"></span>
+        <span>EMPED DELIVERY</span>
+      </a>
+      <span class="deck-counter mono" id="deck-counter">01 / 06</span>
+      <a class="deck-back-link mono" href="../../#deliveries">캘린더 ←</a>
+    </header>
+
+    <main class="deck-scroller" id="deck-scroller">
+      <!-- Slide 1: Cover -->
+      <section class="slide" aria-label="표지">
+        <div class="slide-inner">
+          <div class="cover-card">
+            <div class="cover-top">
+              <span class="cover-id mono">DELIVERY #2026-12-03-1230 · 2026-12-03 12:30 KST</span>
+              <span class="verdict-badge is-hold mono"><i class="led is-hold"></i>보류 · HOLD</span>
+            </div>
+            <h1 class="cover-title">Wave 25~26 모션 1차 개선 + 하루 3회 납품 체제 가동</h1>
+            <p class="cover-summary">3회 납품 캘린더·18종 QA(14병렬) 구축 완료. 모션 부분 시각 검수(6케이스) 결함으로 감사관 반려(보류) — 19:30 집중 수정 착수.</p>
+            <div class="cover-meta-row mono">
+              <span class="meta-chip">COMMIT 429769d</span>
+              <span class="meta-chip">SLOT 12:30 KST</span>
+              <span class="meta-chip">BUILT 2026-12-03 11:13 KST</span>
+            </div>
+          </div>
+          <p class="slide-lead mono">아래로 스와이프하거나 → 키로 슬라이드를 넘기세요.</p>
+        </div>
+      </section>
+
+      <!-- Slide 2: Top 3 Changes (Before / After Video) -->
+      <section class="slide" aria-label="핵심 변경 3장">
+        <div class="slide-inner">
+          <span class="slide-kicker mono">02 / CORE CHANGES (BEFORE · AFTER)</span>
+          <h2 class="slide-title">핵심 변경 3장</h2>
+          <div class="changes-grid">
+            <article class="change-card"><div class="card-head"><span>평범이 C1 잽 경직 개선 (1차)</span><span class="card-tag mono">HIT-02 · MOT-04</span></div><div class="split-videos"><div class="video-pane"><span class="video-pane-label mono">BEFORE</span><video muted loop playsinline preload="metadata" poster="./media/jab_before.jpg"><source src="./media/jab_before.mp4" type="video/mp4" /></video><div class="video-placeholder mono" hidden><span>영상은 배포본에서 재생</span><span>jab_before.mp4</span></div></div><div class="video-pane"><span class="video-pane-label mono is-after">AFTER</span><video muted loop playsinline preload="metadata" poster="./media/jab_after.jpg"><source src="./media/jab_after.mp4" type="video/mp4" /></video><div class="video-placeholder mono" hidden><span>영상은 배포본에서 재생</span><span>jab_after.mp4</span></div></div></div><p class="card-caption">만세·뒤로 꺾임 경직과 60% 후딜 정지를 제거 (잔여 P1: 뒷발 들림·명치 타점 보정 예정).</p></article>
+<article class="change-card"><div class="card-head"><span>공중 피격 무릎꿇기 차단 (1차)</span><span class="card-tag mono">HIT-01</span></div><div class="split-videos"><div class="video-pane"><span class="video-pane-label mono">BEFORE</span><video muted loop playsinline preload="metadata" poster="./media/air_kneel_before.jpg"><source src="./media/air_kneel_before.mp4" type="video/mp4" /></video><div class="video-placeholder mono" hidden><span>영상은 배포본에서 재생</span><span>air_kneel_before.mp4</span></div></div><div class="video-pane"><span class="video-pane-label mono is-after">AFTER</span><video muted loop playsinline preload="metadata" poster="./media/air_kneel_after.jpg"><source src="./media/air_kneel_after.mp4" type="video/mp4" /></video><div class="video-placeholder mono" hidden><span>영상은 배포본에서 재생</span><span>air_kneel_after.mp4</span></div></div></div><p class="card-caption">공중 피격 시 kneel을 차단하고 air_hit 유지 (잔여 P1: 단상·계단 고도 하드코딩 회귀 수정 예정).</p></article>
+<article class="change-card"><div class="card-head"><span>런처 388° 헬리콥터 회전 제거 (1차)</span><span class="card-tag mono">HIT-03</span></div><div class="split-videos"><div class="video-pane"><span class="video-pane-label mono">BEFORE</span><video muted loop playsinline preload="metadata" poster="./media/launcher_before.jpg"><source src="./media/launcher_before.mp4" type="video/mp4" /></video><div class="video-placeholder mono" hidden><span>영상은 배포본에서 재생</span><span>launcher_before.mp4</span></div></div><div class="video-pane"><span class="video-pane-label mono is-after">AFTER</span><video muted loop playsinline preload="metadata" poster="./media/launcher_after.jpg"><source src="./media/launcher_after.mp4" type="video/mp4" /></video><div class="video-placeholder mono" hidden><span>영상은 배포본에서 재생</span><span>launcher_after.mp4</span></div></div></div><p class="card-caption">피격자 강제 헬리콥터 회전을 제거 (잔여 P1: 발 접촉 공백·공격자 판자 기울기·착지 캡처 보완 예정).</p></article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 3: 3-Body Motion Showcase -->
+      <section class="slide slide-dark" aria-label="모션 쇼케이스">
+        <div class="slide-inner">
+          <span class="slide-kicker mono">03 / 3-BODY MOTION SHOWCASE</span>
+          <h2 class="slide-title">3체형 공격→피격→복귀 루프</h2>
+          <div class="showcase-grid">
+            <article class="showcase-card"><div class="card-head"><span>날렵이 (AGILE)</span><span class="card-tag mono">C1→C2→C3 복부 니킥</span></div><div class="split-videos is-single"><div class="video-pane"><span class="video-pane-label mono is-after">LOOP 30FPS</span><video muted loop playsinline preload="metadata" poster="./media/showcase_agile_knee.jpg"><source src="./media/showcase_agile_knee.mp4" type="video/mp4" /></video><div class="video-placeholder mono" hidden><span>영상은 배포본에서 재생</span><span>showcase_agile_knee.mp4</span></div></div></div><p class="card-caption">무릎 굽힘 복부 타격 → body_crumple (감사관 P1: 접촉 간격 축소·피격 무릎 힘 풀림 보강 필요).</p></article>
+<article class="showcase-card"><div class="card-head"><span>평범이 (BALANCED)</span><span class="card-tag mono">C1→C2→C3 바디훅</span></div><div class="split-videos is-single"><div class="video-pane"><span class="video-pane-label mono is-after">LOOP 30FPS</span><video muted loop playsinline preload="metadata" poster="./media/showcase_balanced_bodyhook.jpg"><source src="./media/showcase_balanced_bodyhook.mp4" type="video/mp4" /></video><div class="video-placeholder mono" hidden><span>영상은 배포본에서 재생</span><span>showcase_balanced_bodyhook.mp4</span></div></div></div><p class="card-caption">왼손 바디훅 → 복부 접힘(body_crumple) (감사관 P1: 뒷발 접지·몸 관통 분리 보강 필요).</p></article>
+<article class="showcase-card"><div class="card-head"><span>뚱이 (HEAVY)</span><span class="card-tag mono">C1→C2→C3 바닥찍기→X1 땅긁</span></div><div class="split-videos is-single"><div class="video-pane"><span class="video-pane-label mono is-after">LOOP 30FPS</span><video muted loop playsinline preload="metadata" poster="./media/showcase_heavy_otg.jpg"><source src="./media/showcase_heavy_otg.mp4" type="video/mp4" /></video><div class="video-placeholder mono" hidden><span>영상은 배포본에서 재생</span><span>showcase_heavy_otg.mp4</span></div></div></div><p class="card-caption">kneel → 다운 슬램 → 대시 추격 → 땅긁(OTG) (감사관 P1: 몸 겹침·OTG 엄격 assert 보강 필요).</p></article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 4: 5 Gates + Opus Auditor -->
+      <section class="slide slide-dark" aria-label="납품 관문 현황">
+        <div class="slide-inner">
+          <span class="slide-kicker mono">04 / 5-GATE CHECK &amp; OPUS AUDITOR</span>
+          <h2 class="slide-title">납품 관문 5개 현황</h2>
+          <div class="gates-list"><div class="gate-row is-pass"><span class="gate-icon mono" aria-hidden="true">✓</span><div class="gate-body"><div class="gate-name">1. 18종 헤드리스 QA 전부 EXIT=0</div><div class="gate-note">tools/run_qa_parallel.ps1 (MaxParallel=14) 18/18 PASS (244s, FAILED=0, MISSING=0) + -Loop 17/17 PASS</div></div></div><div class="gate-row is-pass"><span class="gate-icon mono" aria-hidden="true">✓</span><div class="gate-body"><div class="gate-name">2. 실키 입력 콤보·연타·점프 통과</div><div class="gate-note">3body 12/12 (brawl 1800f) · key_mash 7/7 (1425f) · signature_combo_trials 23/23 PASS</div></div></div><div class="gate-row is-fail"><span class="gate-icon mono" aria-hidden="true">✗</span><div class="gate-body"><div class="gate-name">3. Forward+ 연속 프레임 직접 육안 검수</div><div class="gate-note">부분 시각 검수(Agile·Balanced 맨손 6케이스): 스윕·kneel·런처 공백·니킥 간격·발 들림·몸 관통 결함 적발 (나머지 미검증)</div></div></div><div class="gate-row is-fail"><span class="gate-icon mono" aria-hidden="true">✗</span><div class="gate-body"><div class="gate-name">4. Opus 5.5 감사관 승인</div><div class="gate-note">18종 QA는 통과했지만 화면에서는 로우 스윕·무릎꿇기·런처 접촉·니킥 간격이 아직 엉성하고, 테스트 일부가 느슨해져 &#x27;10건 전부 수정&#x27; 보고는 과장입니다 — 반려합니다.</div></div></div><div class="gate-row is-pass"><span class="gate-icon mono" aria-hidden="true">✓</span><div class="gate-body"><div class="gate-name">5. 증거 기반 납품 보고서·미디어 패키지</div><div class="gate-note">전/후 3쌍 + 3체형 3종 총 9편 MP4(118~498KB) 외부 인코딩 및 PII 차단 검증 통과 (P0 0건 · P1 14건 · P2 6건)</div></div></div></div>
+<div class="auditor-box is-hold"><div class="auditor-label mono">OPUS 5.5 AUDITOR VERDICT // REJECT</div><p class="auditor-line">18종 QA는 통과했지만 화면에서는 로우 스윕·무릎꿇기·런처 접촉·니킥 간격이 아직 엉성하고, 테스트 일부가 느슨해져 &#x27;10건 전부 수정&#x27; 보고는 과장입니다 — 반려합니다.</p></div>
+        </div>
+      </section>
+
+      <!-- Slide 5: 3-Minute Test Guide -->
+      <section class="slide" aria-label="3분 테스트 가이드">
+        <div class="slide-inner">
+          <span class="slide-kicker mono">05 / 3-MIN QUICK TEST</span>
+          <h2 class="slide-title">3분 테스트 가이드</h2>
+          <div class="key-grid">
+            <div class="key-card"><span class="key-cap mono">C</span><span class="key-desc">약공격 / 연타 콤보 (C→C→C)</span></div>
+<div class="key-card"><span class="key-cap mono">X</span><span class="key-desc">강공격 / 홀드 가드브레이크</span></div>
+<div class="key-card"><span class="key-cap mono">X+C</span><span class="key-desc">전방 180° 가드 · 반격</span></div>
+<div class="key-card"><span class="key-cap mono">V</span><span class="key-desc">점프 · 착지 직전 낙법</span></div>
+<div class="key-card"><span class="key-cap mono">Z+C</span><span class="key-desc">조준 약기술 · 견제</span></div>
+<div class="key-card"><span class="key-cap mono">Z+X</span><span class="key-desc">조준 강기술 · 띄우기/특수</span></div>
+<div class="key-card"><span class="key-cap mono">방향 2연타</span><span class="key-desc">대시 (D+C / D+X 연계)</span></div>
+          </div>
+          <div class="mobile-pad-note">모바일 접속 시 좌측 가상 조이스틱 + 우측 C/X/V/Z 격투 패드가 자동 표시됩니다(멀티터치·홀드 차지 지원).</div>
+          <div class="cta-row">
+            <a class="btn-primary" href="https://emped-team.github.io/emped/" target="_blank" rel="noopener">게임 바로 플레이 ↗</a>
+            <a class="btn-outline" href="../../#deliveries">납품 캘린더로</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 6: Remaining Issues & Next Delivery -->
+      <section class="slide slide-dark" aria-label="남은 문제와 다음 납품 예고">
+        <div class="slide-inner">
+          <span class="slide-kicker mono">06 / REMAINING &amp; NEXT SLOT</span>
+          <h2 class="slide-title">남은 문제 · 다음 납품 예고</h2>
+          <ul class="next-list">
+            <li class="next-item">모션·접촉(P1): X1 스윕(직립·발 불일치)·kneel(뒷발 들림)·C+X 런처(1m 공백/기울기)·C3 니킥(0.4m 간격)·잽/바디훅(뒷발 들림·몸 관통) 집중 교정.</li>
+<li class="next-item">지상 판정 회귀(P1): HIT-01의 y&lt;=0.26 고도 하드코딩으로 콜로세움 단상·계단 위 피격자가 air_hit을 받는 회귀 즉시 수정.</li>
+<li class="next-item">QA·검수 범위(P1): 느슨해진 kneel/스윕/OTG assert와 삭제된 슬램·검 베기 회귀 감시 복원 + 미검증(뚱이·무기·19용병·웹/온라인) 단계 확대.</li>
+          </ul>
+          <div class="next-slot-box mono">NEXT // 2026-12-03 19:30 KST — Opus 5.5 #7 리깅·모션 워커로 P1 모션·단상 회귀·엄격 assert 교정 후 재캡처·재감사</div>
+          <div class="cta-row">
+            <a class="btn-primary" href="https://emped-team.github.io/emped/" target="_blank" rel="noopener">게임 바로 플레이 ↗</a>
+            <a class="btn-outline" href="../../#deliveries">납품 캘린더로 돌아가기 ←</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="deck-footer-nav">
+      <button type="button" class="deck-step-btn mono" id="deck-prev">◀ 이전</button>
+      <div class="deck-dots" role="tablist" aria-label="슬라이드 이동">
+        <button type="button" class="deck-dot is-active" aria-label="1번 슬라이드"></button>
+<button type="button" class="deck-dot" aria-label="2번 슬라이드"></button>
+<button type="button" class="deck-dot" aria-label="3번 슬라이드"></button>
+<button type="button" class="deck-dot" aria-label="4번 슬라이드"></button>
+<button type="button" class="deck-dot" aria-label="5번 슬라이드"></button>
+<button type="button" class="deck-dot" aria-label="6번 슬라이드"></button>
+      </div>
+      <button type="button" class="deck-step-btn mono" id="deck-next">다음 ▶</button>
+    </footer>
+
+    <script src="../report.js"></script>
+  </body>
+</html>

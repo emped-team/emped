@@ -1,0 +1,1577 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-04 19:30 KST",
+  "title": "BioForge · HeroCraft 실전 그림 용어사전",
+  "subtitle": "비전공 대표님도 10초 만에 이해하는 게임개발 · 전투 · 그래픽 · 네트워크 · AI 하네싱 필수 사전",
+  "categories": [
+    {
+      "id": "rig",
+      "label": "뼈대·모션",
+      "svg": "./glossary/cat_rig.svg",
+      "accent": "#1D4ED8",
+      "desc": "캐릭터 3D 몸체, 53개 관절 뼈대, 움직임·무기 장착 원리"
+    },
+    {
+      "id": "combat",
+      "label": "전투·콤보",
+      "svg": "./glossary/cat_combat.svg",
+      "accent": "#E5392D",
+      "desc": "판정 상자, 선딜·후딜, 콤보 연장·탈출, 굳음 방지 안전장치"
+    },
+    {
+      "id": "gfx",
+      "label": "그래픽·VFX",
+      "svg": "./glossary/cat_gfx.svg",
+      "accent": "#7C3AED",
+      "desc": "만화풍 셀셰이딩, 외곽선, PC Forward+(Direct3D12·SSAO·4096px·LOD0) vs 웹 WebGL2"
+    },
+    {
+      "id": "net",
+      "label": "네트워크·서버",
+      "svg": "./glossary/cat_net.svg",
+      "accent": "#0F766E",
+      "desc": "핑·서울 릴레이 서버, 예측·보간·시간 되감기(롤백) 멀티 원리"
+    },
+    {
+      "id": "qa",
+      "label": "개발·QA",
+      "svg": "./glossary/cat_qa.svg",
+      "accent": "#D97706",
+      "desc": "자동 테스트 로봇, 회귀 방지, 버전 저장, 가드레일과 독립 감사"
+    },
+    {
+      "id": "ai",
+      "label": "AI·MCP·하네싱",
+      "svg": "./glossary/cat_ai.svg",
+      "accent": "#14151A",
+      "desc": "LLM, 룰·스킬·훅, MCP, 에이전트 하네싱과 멀티에이전트 분업"
+    }
+  ],
+  "terms": [
+    {
+      "id": "scene",
+      "term": "씬(Scene)",
+      "en": "Scene",
+      "category": "rig",
+      "category_label": "뼈대·모션",
+      "icon": "🧱",
+      "analogy": "레고 블록 하나하나를 조립해 완성한 '경기장 세트'나 '캐릭터 상자'예요.",
+      "meaning": "게임 속 캐릭터·무대·카메라·조명 같은 부품(노드)을 한 덩어리로 묶어 재사용하는 조립 단위예요.",
+      "herocraft_usage": "HeroCraft의 천공 콜로세움, 네온 옥상, 캐릭터 프리팹이 모두 독립된 Godot 씬으로 조립돼요.",
+      "related_deck_id": "gamedev-step1-skeleton",
+      "keywords": [
+        "씬(Scene)",
+        "씬(레고 세트)",
+        "Godot 씬"
+      ]
+    },
+    {
+      "id": "fps",
+      "term": "프레임(FPS)",
+      "en": "Frames Per Second",
+      "category": "rig",
+      "category_label": "뼈대·모션",
+      "icon": "🎞️",
+      "analogy": "손가락으로 빠르게 넘기는 만화 플립북에서 1초에 넘기는 종이 장수예요.",
+      "meaning": "1초에 화면을 몇 번 새로 그리는지 뜻해요. 60FPS면 1초에 60장(1장당 0.016초)이라 움직임이 물 흐르듯 부드러워요.",
+      "herocraft_usage": "HeroCraft는 PC와 웹 브라우저 모두 60FPS를 방어하며, 기술 선딜·판정·후딜도 이 프레임 단위로 정교하게 맞춰요.",
+      "related_deck_id": "gamedev-step1-skeleton",
+      "keywords": [
+        "프레임(FPS)",
+        "60FPS",
+        "60fps",
+        "프레임"
+      ]
+    },
+    {
+      "id": "glb-model",
+      "term": "3D 모델(GLB)",
+      "en": "3D Model (GLB)",
+      "category": "rig",
+      "category_label": "뼈대·모션",
+      "icon": "🗿",
+      "analogy": "점토로 빚은 피규어 껍데기와 색칠, 뼈대 설계도를 지퍼백 1개에 쏙 담은 파일이에요.",
+      "meaning": "3D 캐릭터나 무기의 모양·재질·뼈대·모션을 하나의 가벼운 표준 파일로 묶어 둔 국제 포맷이에요.",
+      "herocraft_usage": "기본 파이터(base_fighter.glb)와 18종 3D 무기 파일이 모두 GLB 규격으로 통일돼 있어요.",
+      "related_deck_id": "gamedev-step1-skeleton",
+      "keywords": [
+        "3D 모델(GLB)",
+        "3D 모델",
+        "GLB",
+        "base_fighter.glb"
+      ]
+    },
+    {
+      "id": "rigging",
+      "term": "리깅(Rigging)",
+      "en": "Rigging",
+      "category": "rig",
+      "category_label": "뼈대·모션",
+      "icon": "🦴",
+      "analogy": "인형 껍데기 안에 구부릴 수 있는 철사 뼈대를 심어 관절 인형으로 만드는 작업이에요.",
+      "meaning": "가만히 서 있는 3D 모델 안에 뼈대를 심고, 뼈가 움직일 때 겉옷과 피부가 자연스럽게 따라오게 묶어 주는 과정이에요.",
+      "herocraft_usage": "HeroCraft 캐릭터는 53개 철사 관절 규격으로 리깅되어 어떤 영웅이든 89개 전투 모션을 바로 입힐 수 있어요.",
+      "related_deck_id": "gamedev-step1-skeleton",
+      "keywords": [
+        "리깅(Rigging)",
+        "리깅"
+      ]
+    },
+    {
+      "id": "bone",
+      "term": "본(Bone)",
+      "en": "Skeleton Bone",
+      "category": "rig",
+      "category_label": "뼈대·모션",
+      "icon": "🦿",
+      "analogy": "사람 몸의 어깨·팔꿈치·손목·무릎처럼 꺾이고 돌아가는 관절 막대기 하나하나예요.",
+      "meaning": "리깅된 뼈대를 이루는 개별 관절 단위예요. 부모 본(어깨)이 움직이면 자식 본(손)이 자연스럽게 따라 움직여요.",
+      "herocraft_usage": "HeroCraft 표준 리그는 53개 DEF-* 본으로 구성돼 3체형(날렵이·평범이·뚱이)이 같은 모션을 공유해요.",
+      "related_deck_id": "gamedev-step1-skeleton",
+      "keywords": [
+        "본(Bone)",
+        "53본",
+        "53개 철사 관절",
+        "53개 관절"
+      ]
+    },
+    {
+      "id": "socket",
+      "term": "소켓(Socket)",
+      "en": "Attachment Socket",
+      "category": "rig",
+      "category_label": "뼈대·모션",
+      "icon": "🧲",
+      "analogy": "레고 인형 손바닥에 칼이나 방패를 딸깍 끼우는 자석 홈이에요.",
+      "meaning": "무기·망토·이펙트가 캐릭터의 오른손·등·발끝에 자동으로 붙어 따라다니도록 정해 둔 공식 부착 지점이에요.",
+      "herocraft_usage": "18종 3D 무기와 발차기 타격 이펙트가 손·발 소켓에 딱 맞춰 붙도록 정합 검수를 해요.",
+      "related_deck_id": "gamedev-step1-skeleton",
+      "keywords": [
+        "소켓(Socket)",
+        "무기 소켓",
+        "소켓"
+      ]
+    },
+    {
+      "id": "root-motion",
+      "term": "루트모션(Root Motion)",
+      "en": "Root Motion",
+      "category": "rig",
+      "category_label": "뼈대·모션",
+      "icon": "👣",
+      "analogy": "러닝머신 위에서 제자리 뛰기가 아니라, 발이 땅을 디딘 만큼 실제로 앞으로 나아가는 걸음걸이예요.",
+      "meaning": "애니메이션 자체가 캐릭터의 실제 위치 이동을 이끌어, 발이 바닥에서 미끄러지는 느낌을 없애는 방식이에요.",
+      "herocraft_usage": "HeroCraft 전투 동작에서 돌진·회전 베기의 전진 거리를 모션 속도와 맞춰 발 미끄러짐을 줄여요.",
+      "related_deck_id": "gamedev-step1-skeleton",
+      "keywords": [
+        "루트모션",
+        "루트 모션",
+        "Root Motion"
+      ]
+    },
+    {
+      "id": "mocap",
+      "term": "모캡(Mocap)",
+      "en": "Motion Capture",
+      "category": "rig",
+      "category_label": "뼈대·모션",
+      "icon": "🎥",
+      "analogy": "실제 무술 배우 몸에 센서를 달고 움직임을 그대로 컴퓨터 캐릭터에게 복사해 넣는 거예요.",
+      "meaning": "사람의 실제 움직임을 촬영·기록해 3D 캐릭터의 뼈대 회전 데이터로 변환한 자연스러운 애니메이션이에요.",
+      "herocraft_usage": "HeroCraft는 기존 89개 전투 클립을 넘어 Mixamo 274클립 실모캡(XZ 드리프트 0.00000)을 공통 표준 뼈대로 리타게팅해 평범이 C-C-C/X-X와 여성 마네킹 v3 돌려차기에 실전 탑재했어요.",
+      "related_deck_id": "paper-b4-motion-retargeting",
+      "keywords": [
+        "모캡(Mocap)",
+        "모션 캡처",
+        "모캡",
+        "Mocap"
+      ]
+    },
+    {
+      "id": "retargeting",
+      "term": "리타게팅(Retargeting)",
+      "en": "Animation Retargeting",
+      "category": "rig",
+      "category_label": "뼈대·모션",
+      "icon": "🔁",
+      "diagram_svg": "./papers/assets/analogy_b4_motion_retarget.svg",
+      "analogy": "키 180cm 프로 무술가의 펀치 동작을 키 작은 SD 캐릭터 체형에 맞게 어깨·팔꿈치 각도만 자동 번역해 옮겨 꽂는 기술이에요.",
+      "meaning": "서로 키와 뼈대 이름표가 다른 3D 캐릭터의 모션(다른 뼈대 모션)을 표준 인간 관절 지도(SkeletonProfileHumanoid)를 거쳐 내 캐릭터 뼈대에 그대로 옮겨 꽂는 자동 변환 기술이에요.",
+      "herocraft_usage": "HeroCraft는 가짜 코드 뼈 비틀기를 0%로 끄고 Mixamo 274클립 실모캡을 Blender 5.3과 Godot 4.7 표준 인간 관절 지도(SkeletonProfileHumanoid)로 평범이 3연타(66ms 2클라 109~117°)와 신규 여성 마네킹 v3 전부에 100% 공유 이식해요.",
+      "related_deck_id": "paper-b4-motion-retargeting",
+      "keywords": [
+        "리타게팅(Retargeting)",
+        "리타게팅",
+        "Retargeting",
+        "SkeletonProfileHumanoid",
+        "Mixamo 리타게팅"
+      ]
+    },
+    {
+      "id": "ik",
+      "term": "IK(역운동학)",
+      "en": "Inverse Kinematics",
+      "category": "rig",
+      "category_label": "뼈대·모션",
+      "icon": "🦾",
+      "analogy": "손잡이를 잡으려고 손을 먼저 뻗으면 팔꿈치와 어깨가 알아서 꺾여 따라오는 원리예요.",
+      "meaning": "발이나 손이 닿아야 할 최종 목표 위치를 정하면, 중간 관절(무릎·팔꿈치) 각도를 컴퓨터가 거꾸로 자동 계산하는 기술이에요.",
+      "herocraft_usage": "경사진 지형에 발을 딱 붙이거나, 타격 시 주먹·발끝이 상대 몸에 정확히 닿게 맞출 때 활용해요.",
+      "related_deck_id": "paper-b1-contact-motion",
+      "keywords": [
+        "IK(역운동학)",
+        "역운동학",
+        "IK"
+      ]
+    },
+    {
+      "id": "primal-skeleton",
+      "term": "공통 표준 뼈대(Primal Skeleton)",
+      "en": "Primal Skeleton / SkeletonProfileHumanoid",
+      "category": "rig",
+      "category_label": "뼈대·모션",
+      "icon": "🏛️",
+      "diagram_svg": "./papers/assets/analogy_b4_motion_retarget.svg",
+      "analogy": "한국어·영어·일본어 화자가 모두 국제 공통어 번역실 한 곳을 거쳐 통역하면 100개 언어도 막힘없이 통하는 원리예요.",
+      "meaning": "뼈 개수와 키가 제각각인 3D 캐릭터들을 하나의 표준 인간형 골격(SkeletonProfileHumanoid)으로 모아 동작을 통역하는 중간 뼈대 규격이에요.",
+      "herocraft_usage": "SIGGRAPH 2020 논문 원리 그대로 Mixamo 274클립 실모캡을 표준 뼈대 1개로 통일해 평범이 3연타와 신규 여성 마네킹 v3가 같은 274개 무술을 100% 공유해요.",
+      "related_deck_id": "paper-b4-motion-retargeting",
+      "keywords": [
+        "공통 표준 뼈대",
+        "원형 뼈대",
+        "Primal Skeleton",
+        "공용 인간형 뼈대 규격"
+      ]
+    },
+    {
+      "id": "modular-skeleton",
+      "term": "모듈형 스켈레톤 · 본 공유",
+      "en": "Modular Skeleton & Bone Sharing",
+      "category": "rig",
+      "category_label": "뼈대·모션",
+      "icon": "🧩",
+      "diagram_svg": "./gamedev/assets/fig_step4b_lego_avatar_analogy.svg",
+      "analogy": "레고 피규어 몸통 1개에 머리·가발·외투·신발을 딸깍 갈아 끼워도, 모든 옷이 마네킹 뼈대 1개의 관절 움직임을 실시간으로 그대로 따라오는 구조예요.",
+      "meaning": "남/여 공용 마네킹 스켈레톤 1개(53+30본)에 레고 헤드(Neck Seam Ring), 정수리 자석 가발(Head_Wig_Socket), 본 공유 의상 6슬롯(mesh.skeleton = NodePath('..'))을 조립해 어떤 조합이든 274개 실모캡을 100% 공유하는 3D 아바타 설계예요.",
+      "herocraft_usage": "HeroCraft ModularAvatarAssembler가 날렵이·평범이·뚱이 3체형과 남/여 마네킹 v3를 PC 네이티브 공용 스켈레톤 1규격(권장 15,000~45,000 tris · 하드 상한 65,000 · 기존 v3.1 호환)으로 통합 조립해요.",
+      "related_deck_id": "gamedev-step4b-modular-avatar",
+      "keywords": [
+        "모듈형 스켈레톤",
+        "모듈형 3D 아바타",
+        "본 공유",
+        "ModularAvatarAssembler",
+        "Head_Wig_Socket",
+        "Neck Seam Ring"
+      ]
+    },
+    {
+      "id": "body-region-mask",
+      "term": "BodyRegionMask 오클루전",
+      "en": "BodyRegionMask Sub-Mesh Occlusion",
+      "category": "rig",
+      "category_label": "뼈대·모션",
+      "icon": "🧥",
+      "diagram_svg": "./gamedev/assets/fig_step4b_body_region_mask.svg",
+      "analogy": "긴팔 재킷을 입을 때 옷 속에 가려진 마네킹 팔·몸통 조각을 투명 망토 스위치로 꺼 두어, 팔꿈치를 확 굽혀도 속살이 옷을 뚫고 나오지 않게 막는 장치예요.",
+      "meaning": "마네킹 몸통을 6개 피복 영역(UPPER_ARMS·FOREARMS·TORSO_INNER·THIGHS·CALVES·FEET)으로 분리하고, 착용 의상의 비트마스크 OR 합산으로 가려진 피부 메쉬의 visible을 꺼서 살 뚫림(클리핑)을 0%로 차단하는 기법이에요.",
+      "herocraft_usage": "HeroCraft 모듈형 아바타에서 팔꿈치 115°·무릎 95° 극한 굽힘 시에도 옷 뚫림 0%를 지키고 안 보이는 피부 그리기 비용까지 아껴요.",
+      "related_deck_id": "gamedev-step4b-modular-avatar",
+      "keywords": [
+        "BodyRegionMask 오클루전",
+        "BodyRegionMask",
+        "오클루전 마스킹",
+        "서브메쉬 마스크",
+        "부위 자동 은폐"
+      ]
+    },
+    {
+      "id": "hitbox",
+      "term": "히트박스(Hitbox)",
+      "en": "Hitbox",
+      "category": "combat",
+      "category_label": "전투·콤보",
+      "icon": "🎯",
+      "analogy": "화려한 칼빛 뒤에 숨어서 '진짜로 맞았는지' 심판이 재는 투명한 종이 상자예요.",
+      "meaning": "공격이 상대의 피격 범위(허트박스)와 겹쳤는지 계산하는 눈에 보이지 않는 판정 영역이에요.",
+      "herocraft_usage": "HeroCraft는 보이는 칼빛(VFX)과 투명 히트박스 크기를 1:1 공식으로 묶어 '스쳤는데 안 맞는' 억까를 없앴어요.",
+      "related_deck_id": "gamedev-step2-hitfeel",
+      "keywords": [
+        "히트박스(Hitbox)",
+        "히트박스",
+        "투명 판정",
+        "판정 상자"
+      ]
+    },
+    {
+      "id": "frame-3beat",
+      "term": "선딜·판정·후딜",
+      "en": "Startup · Active · Recovery",
+      "category": "combat",
+      "category_label": "전투·콤보",
+      "icon": "⏱️",
+      "analogy": "야구 방망이를 뒤로 빼고(선딜) → 공을 때리고(판정) → 자세를 추스르는(후딜) 3박자예요.",
+      "meaning": "모든 공격 기술은 준비 동작(선딜), 실제로 맞는 순간(판정·활성), 공격 뒤 빈틈(후딜) 3단계로 구성돼요.",
+      "herocraft_usage": "대표님이 '기술이 답답해요' 하시면 선딜을 줄이고, '반격할 틈이 없어요' 하시면 후딜을 늘려 바로 손맛을 조절해요.",
+      "related_deck_id": "gamedev-step2-hitfeel",
+      "keywords": [
+        "선딜·판정·후딜",
+        "선딜·활성·후딜",
+        "선딜",
+        "후딜",
+        "3박자"
+      ]
+    },
+    {
+      "id": "hitstop",
+      "term": "히트스톱(Hitstop)",
+      "en": "Hitstop / Hit-Freeze",
+      "category": "combat",
+      "category_label": "전투·콤보",
+      "icon": "💥",
+      "analogy": "만화에서 결정타가 꽂히는 순간 '쩍!' 하고 0.08초 멈칫하며 묵직함을 주는 연출이에요.",
+      "meaning": "타격이 적중한 바로 그 순간 공격자와 피격자 동작을 아주 짧은 시간 멈춰 묵직한 타격감을 만드는 기법이에요.",
+      "herocraft_usage": "HeroCraft는 강타·필살기에 히트스톱과 미세 진동을 주되, 영원히 멈추지 않게 최대 0.24초 상한으로 잠가 뒀어요.",
+      "related_deck_id": "paper-b3-gamefeel",
+      "keywords": [
+        "히트스톱(Hitstop)",
+        "히트스톱",
+        "Hitstop"
+      ]
+    },
+    {
+      "id": "fsm",
+      "term": "상태머신(FSM)",
+      "en": "Finite State Machine",
+      "category": "combat",
+      "category_label": "전투·콤보",
+      "icon": "🚦",
+      "analogy": "초록불과 빨간불이 절대 동시에 켜지지 않도록 교통 정리하는 교차로 신호등 표예요.",
+      "meaning": "캐릭터가 '대기·이동·공격·가드·피격·다운' 중 반드시 한 번에 딱 1가지 상태만 갖도록 통제하는 규칙표예요.",
+      "herocraft_usage": "HeroCraft fighter_base.gd는 16개 공식 상태 칸으로 동작을 관리해 연타 중 동작 꼬임을 막아요.",
+      "related_deck_id": "gamedev-step2-fsm",
+      "keywords": [
+        "상태머신(FSM)",
+        "상태머신",
+        "FSM"
+      ]
+    },
+    {
+      "id": "input-buffer",
+      "term": "입력 버퍼(Input Buffer)",
+      "en": "Input Buffer",
+      "category": "combat",
+      "category_label": "전투·콤보",
+      "icon": "📋",
+      "analogy": "요리사가 팬케이크를 뒤집는 동안 들어온 다음 주문을 버리지 않고 집게에 꽂아 두는 주문표예요.",
+      "meaning": "앞 기술이 끝나기 0.1초 전에 미리 누른 다음 버튼 입력을 잠깐 기억해 뒀다가 끝나자마자 즉시 발동하는 장치예요.",
+      "herocraft_usage": "C→C→C 연타나 점프 캔슬을 조금 일찍 눌러도 키가 씹히지 않고 찰떡같이 이어지게 해 줘요.",
+      "related_deck_id": "gamedev-step2-fsm",
+      "keywords": [
+        "입력 버퍼(Input Buffer)",
+        "입력 버퍼",
+        "콤보 버퍼",
+        "Input Buffer"
+      ]
+    },
+    {
+      "id": "watchdog",
+      "term": "워치독(Watchdog)",
+      "en": "Watchdog Timer",
+      "category": "combat",
+      "category_label": "전투·콤보",
+      "icon": "🐶",
+      "analogy": "한 자리에 너무 오래 얼어붙어 있는 로봇에게 호루라기를 불어 강제로 깨워 주는 시바견 경비원이에요.",
+      "meaning": "예상치 못한 버그로 캐릭터가 공격·경직·잡기 상태에서 일정 시간 넘게 못 빠져나오면 자동으로 기본 상태로 복구하는 안전 타이머예요.",
+      "herocraft_usage": "HeroCraft 7종 워치독 덕분에 19명 전원 1,425프레임 키난타 폭주 테스트에서도 굳음 0건을 달성했어요.",
+      "related_deck_id": "gamedev-step2-fsm",
+      "keywords": [
+        "워치독(Watchdog)",
+        "워치독",
+        "Watchdog"
+      ]
+    },
+    {
+      "id": "launcher",
+      "term": "런처(띄우기)",
+      "en": "Launcher",
+      "category": "combat",
+      "category_label": "전투·콤보",
+      "icon": "🚀",
+      "analogy": "어퍼컷이나 아래에서 위로 올려차기로 상대를 공중으로 붕 띄워 콤보 무대를 여는 기술이에요.",
+      "meaning": "상대를 위로 높게 띄워 올려 점프 추격과 공중 콤보로 이어 갈 수 있게 만드는 시동 공격이에요.",
+      "herocraft_usage": "HeroCraft는 어퍼컷·올려차기 같은 진짜 상향 공격만 런처로 지정하고, 일반 잽이나 로우킥은 제자리 경직으로 구분해요.",
+      "related_deck_id": "gamedev-step3-combo",
+      "keywords": [
+        "런처(띄우기)",
+        "런처",
+        "상향 발사",
+        "띄우기"
+      ]
+    },
+    {
+      "id": "bound",
+      "term": "바운드(Bound)",
+      "en": "Ground Bound",
+      "category": "combat",
+      "category_label": "전투·콤보",
+      "icon": "🏀",
+      "analogy": "농구공을 바닥에 쾅 내리치면 통! 하고 다시 튀어 올라 한 번 더 잡을 수 있는 원리예요.",
+      "meaning": "공중 콤보 도중 상대를 바닥에 강하게 찍어 살짝 다시 튀어 오르게 만들어, 추가 콤보를 1회 더 잇는 연장 기믹이에요.",
+      "herocraft_usage": "평범이·뚱이 정석 콤보에서 내려찍기로 상대를 바닥에 튕겨 마무리 강타를 연결할 때 사용해요.",
+      "related_deck_id": "gamedev-step3-combo",
+      "keywords": [
+        "바운드(Bound)",
+        "바운드",
+        "바닥 바운드"
+      ]
+    },
+    {
+      "id": "screw",
+      "term": "스크류(Screw)",
+      "en": "Screw / Tailspin",
+      "category": "combat",
+      "category_label": "전투·콤보",
+      "icon": "🌀",
+      "analogy": "팽이처럼 공중에서 빙그르르 돌아 뒤로 미끄러지며 누워 잠깐 추가타 기회를 주는 연출이에요.",
+      "meaning": "공중의 상대를 회전시키며 날려 착지 후 짧은 틈 동안 대시 추격을 허용하는 격투게임 콤보 연장 장치예요.",
+      "herocraft_usage": "고급 공중 콤보 루트에서 바운드와 함께 콤보 당 1회 제한으로 리듬감 있는 대시 추격을 만들어요.",
+      "related_deck_id": "gamedev-step3-combo",
+      "keywords": [
+        "스크류(Screw)",
+        "스크류",
+        "회전 날리기"
+      ]
+    },
+    {
+      "id": "jump-cancel",
+      "term": "점프 캔슬(V)",
+      "en": "Jump Cancel",
+      "category": "combat",
+      "category_label": "전투·콤보",
+      "icon": "🦘",
+      "analogy": "주먹을 뻗어 맞힌 직후, 팔을 다 거두기 전에 곧바로 뛰어올라 공중 추격으로 이어 가는 기술이에요.",
+      "meaning": "공격이 상대에게 맞았을 때 후딜을 끝까지 기다리지 않고 점프(V)로 끊어 즉시 공중 콤보로 연결하는 조작이에요.",
+      "herocraft_usage": "HeroCraft에서 띄우기 공격 적중 직후 V를 눌러 공중 3타까지 매끄럽게 이어 가는 핵심 손맛 요소예요.",
+      "related_deck_id": "gamedev-step3-combo",
+      "keywords": [
+        "점프 캔슬(V)",
+        "점프 캔슬",
+        "점프캔슬",
+        "Jump Cancel"
+      ]
+    },
+    {
+      "id": "otg",
+      "term": "OTG(땅긁)",
+      "en": "Off The Ground",
+      "category": "combat",
+      "category_label": "전투·콤보",
+      "icon": "⛏️",
+      "analogy": "바닥에 쓰러진 상대를 딱 한 번만 더 긁어 올려 마무리 타격을 넣는 추격 기술이에요.",
+      "meaning": "다운되어 누워 있는 상대에게 추가 타격을 넣는 '다운 공격'이에요. 무한 괴롭힘을 막기 위해 횟수 제한을 둬요.",
+      "herocraft_usage": "BioForge는 로스트사가 하이브리드 규칙대로 다운당 딱 1회 OTG 바운스 추격만 허용해요.",
+      "related_deck_id": "gamedev-step3-combo",
+      "keywords": [
+        "OTG(땅긁)",
+        "OTG",
+        "땅긁",
+        "다운 공격"
+      ]
+    },
+    {
+      "id": "ukemi",
+      "term": "낙법(Ukemi)",
+      "en": "Ukemi / Tech Recovery",
+      "category": "combat",
+      "category_label": "전투·콤보",
+      "icon": "🤸",
+      "analogy": "유도 선수가 바닥에 떨어지는 순간 손바닥으로 매트를 치고 잽싸게 굴러 일어나는 호신술이에요.",
+      "meaning": "땅에 닿는 정확한 타이밍에 점프(V)를 눌러 다운되지 않고 짧은 무적 상태로 즉시 자세를 회복하는 반격 기술이에요.",
+      "herocraft_usage": "HeroCraft에서 날아가는 도중 착지 직전 V를 누르면 OTG 땅긁을 피해 바로 반격 기회를 잡아요.",
+      "related_deck_id": "gamedev-step3-combo",
+      "keywords": [
+        "낙법(Ukemi)",
+        "낙법",
+        "Ukemi"
+      ]
+    },
+    {
+      "id": "iframes",
+      "term": "무적 프레임(i-frames)",
+      "en": "Invincibility Frames",
+      "category": "combat",
+      "category_label": "전투·콤보",
+      "icon": "✨",
+      "analogy": "마리오가 반짝이는 별을 먹었을 때처럼 아주 잠깐 어떤 공격도 통과해 버리는 보호막 시간이에요.",
+      "meaning": "기상·낙법·회피 직후 짧은 프레임 동안 상대 공격에 맞지 않도록 보호해 주는 공정성 장치예요.",
+      "herocraft_usage": "일어나자마자 또 맞는 '기상 겹치기 억까'를 막기 위해 HeroCraft 기상·낙법 구간에 무적 프레임을 줘요.",
+      "related_deck_id": "gamedev-step3-combo",
+      "keywords": [
+        "무적 프레임(i-frames)",
+        "무적 프레임",
+        "i-frames",
+        "기상 무적"
+      ]
+    },
+    {
+      "id": "vv-escape",
+      "term": "VV 콤보 탈출",
+      "en": "Double-Jump Combo Escape",
+      "category": "combat",
+      "category_label": "전투·콤보",
+      "icon": "🕊️",
+      "analogy": "연속으로 얻어맞다 숨통이 막힐 때 비상 탈출 버튼을 두 번 탕탕 눌러 튕겨 나오는 안전장치예요.",
+      "meaning": "긴 콤보를 맞는 도중 일정 조건에서 점프 키를 빠르게 두 번(V→V) 눌러 탈출·회피하는 역전 기믹이에요.",
+      "herocraft_usage": "HeroCraft 콤보 시스템에서 일방적인 원콤 사망을 막고 공방의 밀당 재미를 살리는 핵심 탈출기예요.",
+      "related_deck_id": "gamedev-step3-combo",
+      "keywords": [
+        "VV 콤보 탈출",
+        "VV 탈출",
+        "콤보 탈출"
+      ]
+    },
+    {
+      "id": "proration",
+      "term": "데미지·중력·넉백 보정",
+      "en": "Combo Scaling / Proration",
+      "category": "combat",
+      "category_label": "전투·콤보",
+      "icon": "⚖️",
+      "analogy": "콤보가 길어질수록 상대 몸에 모래주머니를 하나씩 달아 점점 무겁고 덜 아프게 만드는 저울이에요.",
+      "meaning": "연속 타수가 쌓일수록 데미지는 줄고(데미지 보정), 상대가 더 빨리 떨어지며(중력 보정), 더 멀리 밀려(넉백 보정) 무한 콤보를 자연스레 끝내요.",
+      "herocraft_usage": "HeroCraft는 HP 100 기준 한 콤보에 한 번에 죽지 않도록 타수별 보정 곡선을 적용해요.",
+      "related_deck_id": "gamedev-step3-combo",
+      "keywords": [
+        "데미지·중력·넉백 보정",
+        "데미지 보정",
+        "중력 보정",
+        "넉백 보정",
+        "콤보 보정"
+      ]
+    },
+    {
+      "id": "ips",
+      "term": "IPS(무한콤보 방지)",
+      "en": "Infinite Prevention System",
+      "category": "combat",
+      "category_label": "전투·콤보",
+      "icon": "🛑",
+      "analogy": "같은 반칙 기술을 계속 반복하면 심판이 호루라기를 불고 강제로 상대를 떼어 놓는 규칙이에요.",
+      "meaning": "콤보 타수나 동일 기술 반복이 한도를 넘으면 상대를 즉시 강제 다운·무적 상태로 풀어 무한 콤보를 차단하는 시스템이에요.",
+      "herocraft_usage": "HeroCraft는 단일 파이터의 연타·바운드·공중 연장 콤보 전체에 IPS 누적 카운터를 적용해 일정 타수 이상 무한콤보를 공정하게 차단해요.",
+      "related_deck_id": "gamedev-step3-combo",
+      "keywords": [
+        "IPS(무한콤보 방지)",
+        "IPS",
+        "무한콤보 방지",
+        "무한콤보 차단"
+      ]
+    },
+    {
+      "id": "clipping",
+      "term": "관통(클리핑)",
+      "en": "Mesh Clipping / Penetration",
+      "category": "combat",
+      "category_label": "전투·콤보",
+      "icon": "👻",
+      "analogy": "주먹이나 칼이 상대 몸 표면에서 멈추지 않고 유령처럼 뱃속을 뚫고 지나가는 어색한 장면이에요.",
+      "meaning": "서로 다른 3D 물체의 표면이 충돌해서 밀려나지 않고 겹쳐 뚫고 들어가는 시각·물리 결함이에요.",
+      "herocraft_usage": "AX 논문 #01 원리를 바탕으로 공격 손·발 소켓과 피격 거리를 맞춰 몸 뚫림을 줄이는 검수를 진행해요.",
+      "related_deck_id": "paper-b1-contact-motion",
+      "keywords": [
+        "관통(클리핑)",
+        "몸 뚫림",
+        "클리핑"
+      ]
+    },
+    {
+      "id": "single-fighter-pure-action",
+      "term": "단일 파이터 순수 액션 (1100_P0)",
+      "en": "Single-Fighter Pure Action Identity",
+      "category": "combat",
+      "category_label": "전투·콤보",
+      "icon": "🥊",
+      "analogy": "경기 도중에 선수를 번갈아 교체하느라 정신없이 버튼을 누르는 대신, 내가 끝까지 키운 대표 선수 1명으로 링 위 심리전에 100% 몰입하는 격투 방식이에요.",
+      "meaning": "로비·마이룸에서 내 커스텀 파이터 1명(3체형 + 모듈러 3D 아바타 + 공용 무기 + 기술서)을 조립한 뒤, 대전 중에는 오직 왼손 Z·X·C·V와 오른손 방향키 순수 액션에만 집중하는 전투 정체성이에요.",
+      "herocraft_usage": "HeroCraft는 1100_P0 영구 헌법에 따라 경기 중 캐릭터 전환 입력을 완전히 배제하고, 단일 파이터 1명의 C·X 콤보, X+C 가드, VV 공중 탈출, Z 수동 락온 손맛에 모든 깊이를 집중해요.",
+      "related_deck_id": "gamedev-step3-combo",
+      "keywords": [
+        "단일 파이터 순수 액션",
+        "단일 파이터",
+        "순수 액션",
+        "1100_P0"
+      ]
+    },
+    {
+      "id": "shader",
+      "term": "셰이더(Shader)",
+      "en": "Shader",
+      "category": "gfx",
+      "category_label": "그래픽·VFX",
+      "icon": "🎨",
+      "analogy": "그래픽카드 화가에게 '이 표면은 만화책처럼, 저 물은 반짝이게 칠해!'라고 지시하는 초고속 물감 레시피예요.",
+      "meaning": "화면의 수백만 픽셀 색깔과 빛 반사를 그래픽카드(GPU)가 동시에 계산하도록 짜 놓은 짧은 그래픽 프로그램이에요.",
+      "herocraft_usage": "HeroCraft는 캐릭터 툰 셰이더·잉크 외곽선·검기 리본 등 27종 커스텀 셰이더를 Windows PC Forward+ 주력 화질로 컴파일하며, 자동 QA에서 셰이더 오류 0건을 검증해요.",
+      "related_deck_id": "gamedev-step4-graphics",
+      "keywords": [
+        "셰이더(Shader)",
+        "셰이더"
+      ]
+    },
+    {
+      "id": "cel-shading",
+      "term": "셀셰이딩(툰 셰이더)",
+      "en": "Cel / Toon Shading",
+      "category": "gfx",
+      "category_label": "그래픽·VFX",
+      "icon": "🖍️",
+      "analogy": "부드러운 사진 명암 대신 애니메이션 셀화처럼 밝음·중간·그림자 3단으로 또렷하게 끊어 칠하는 기법이에요.",
+      "meaning": "3D 모델의 그림자를 계단식 명암 띠로 표현해 일본 애니메이션·만화 같은 생생한 느낌을 내는 렌더링 스타일이에요.",
+      "herocraft_usage": "HeroCraft의 toon_character.gdshader가 3단 셀셰이딩과 회화적 색상 이동 그림자를 그려 줘요.",
+      "related_deck_id": "gamedev-step4-graphics",
+      "keywords": [
+        "셀셰이딩(툰 셰이더)",
+        "셀셰이딩",
+        "툰 셰이더",
+        "3단 명암",
+        "3단계 명암"
+      ]
+    },
+    {
+      "id": "ink-outline",
+      "term": "잉크 외곽선",
+      "en": "Inverted-Hull Ink Outline",
+      "category": "gfx",
+      "category_label": "그래픽·VFX",
+      "icon": "🖋️",
+      "analogy": "색칠한 만화 캐릭터 테두리를 검은 잉크 펜으로 한 번 더 깔끔하게 따 주어 배경에서 돋보이게 하는 거예요.",
+      "meaning": "3D 캐릭터 겉면을 아주 살짝 부풀려 어두운 선으로 감싸, 난전 속에서도 캐릭터 윤곽이 또렷하게 보이게 하는 기법이에요.",
+      "herocraft_usage": "HeroCraft의 toon_outline.gdshader가 옷·피부 색에 맞춘 자연스러운 색상 연동 잉크 테두리를 입혀 줘요.",
+      "related_deck_id": "gamedev-step4-graphics",
+      "keywords": [
+        "잉크 외곽선",
+        "외곽선",
+        "잉크 테두리"
+      ]
+    },
+    {
+      "id": "sss",
+      "term": "SSS(피부 빛 투과)",
+      "en": "Subsurface Scattering",
+      "category": "gfx",
+      "category_label": "그래픽·VFX",
+      "icon": "☀️",
+      "analogy": "어두운 방에서 손가락에 손전등을 대면 피부가 따뜻하게 붉은빛을 머금고 은은하게 비치는 현상이에요.",
+      "meaning": "빛이 피부 표면에서 바로 튕기지 않고 살짝 스며들었다 나와 플라스틱 인형이 아닌 살아있는 피부 생기를 만드는 기법이에요.",
+      "herocraft_usage": "HeroCraft 룩뎁 팀이 캐릭터 피부 재질(1번 채널)에 코랄빛 SSS를 넣어 얼굴이 칙칙한 회색으로 죽지 않게 해요.",
+      "related_deck_id": "gamedev-step4-graphics",
+      "keywords": [
+        "SSS(피부 빛 투과)",
+        "SSS",
+        "피부 빛 투과"
+      ]
+    },
+    {
+      "id": "smear",
+      "term": "스미어(잔상)",
+      "en": "Motion Smear / Ribbon Trail",
+      "category": "gfx",
+      "category_label": "그래픽·VFX",
+      "icon": "☄️",
+      "analogy": "만화에서 주먹이나 칼을 엄청 빠르게 휘두를 때 궤적에 쫙 늘어진 속도선과 검기 리본이에요.",
+      "meaning": "빠른 공격의 궤적을 칼빛 리본이나 늘어진 잔상으로 표현해 프레임 사이를 이어 주고 타격 속도를 극대화하는 연출이에요.",
+      "herocraft_usage": "HeroCraft의 vfx_blade_trail.gd가 3D 월드 공간에서 칼날 궤적을 따라 매끈한 속성별 검기 리본을 그려요.",
+      "related_deck_id": "gamedev-step4-graphics",
+      "keywords": [
+        "스미어(잔상)",
+        "스미어",
+        "검기 리본",
+        "잔상"
+      ]
+    },
+    {
+      "id": "impact-frame",
+      "term": "임팩트 프레임",
+      "en": "Impact Frame",
+      "category": "gfx",
+      "category_label": "그래픽·VFX",
+      "icon": "⚡",
+      "analogy": "애니메이션에서 필살기가 터지는 0.03초 동안 화면이 흑백이나 강렬한 섬광으로 번쩍! 바뀌는 명장면이에요.",
+      "meaning": "결정타 적중 순간 1~2프레임 동안 극적인 대비 효과와 카메라 줌 펀치를 넣어 뇌리에 박히는 쾌감을 주는 연출이에요.",
+      "herocraft_usage": "HeroCraft의 가드 브레이크·각성 필살기 적중 시 camera_rig.gd가 짧은 임팩트 프레임과 방향성 펀치를 발동해요.",
+      "related_deck_id": "paper-b3-gamefeel",
+      "keywords": [
+        "임팩트 프레임",
+        "Impact Frame"
+      ]
+    },
+    {
+      "id": "draw-call",
+      "term": "드로우콜(Draw Call)",
+      "en": "Draw Call",
+      "category": "gfx",
+      "category_label": "그래픽·VFX",
+      "icon": "📦",
+      "analogy": "택배 기사가 물건 100개를 1개씩 100번 왕복하는 대신, 한 상자에 묶어 5번만 배달하면 훨씬 빠른 것과 같아요.",
+      "meaning": "CPU가 그래픽카드에게 '이 물체 하나 그려 줘!'라고 보내는 명령 횟수예요. 횟수가 적을수록 PC 4인 난전에서도 60fps가 안정적으로 유지돼요.",
+      "herocraft_usage": "HeroCraft 전담 최적화팀이 verify_performance.gd로 드로우콜·메쉬 예산을 감시해 PC Forward+ 65,000 폴리곤 4인 난전 60fps를 지켜요.",
+      "related_deck_id": "gamedev-step4-graphics",
+      "keywords": [
+        "드로우콜(Draw Call)",
+        "드로우콜",
+        "Draw Call"
+      ]
+    },
+    {
+      "id": "webgl2-vs-forward",
+      "term": "Forward+ vs WebGL2 (PC 주력 · 웹 간편체크)",
+      "en": "PC Native Forward+ vs Optional WebGL2",
+      "category": "gfx",
+      "category_label": "그래픽·VFX",
+      "icon": "🖥️",
+      "diagram_svg": "./gamedev/assets/fig_step4_forward_vs_webgl2.svg",
+      "analogy": "Forward+는 PC 그래픽카드에 8차선 직통 고속도로로 연결한 IMAX 상영관이고, WebGL2는 보안 검문소(통역층)를 거쳐야 하는 가벼운 브라우저 시승용 창구예요.",
+      "meaning": "Forward+는 Direct3D12로 4× MSAA·SSAO·4096px 그림자·65,000 폴리곤을 100% 뽑는 Windows PC 주력 렌더러이고, WebGL2는 PC 퀄리티를 깎지 않는 선택적 브라우저 미리보기용 경량 렌더러예요.",
+      "herocraft_usage": "1055_P0 전환 이후 HeroCraft는 Windows PC 네이티브 Forward+(HeroCraft.exe)를 유일한 주력 타깃으로 삼고, 브라우저 /preview/ WebGL2는 비차단 간편 체크로만 운영해요.",
+      "related_deck_id": "gamedev-step4-graphics",
+      "keywords": [
+        "Forward+ vs WebGL2",
+        "WebGL2 vs Forward+",
+        "Forward+",
+        "WebGL2",
+        "1055_P0"
+      ]
+    },
+    {
+      "id": "direct3d12",
+      "term": "Direct3D12 (D3D12)",
+      "en": "Direct3D 12 Graphics API",
+      "category": "gfx",
+      "category_label": "그래픽·VFX",
+      "icon": "🛣️",
+      "diagram_svg": "./gamedev/assets/fig_step4_forward_vs_webgl2.svg",
+      "analogy": "중간 통역 직원을 거쳐 1차선 골목으로 주문하던 방식을 버리고, 게임 엔진에서 그래픽카드(GPU) 코어까지 8차선 직통 고속도로를 뚫는 방식이에요.",
+      "meaning": "Windows PC에서 게임이 그래픽카드 하드웨어 자원을 중간 번역 손실 없이 직접 제어해 고화질과 고프레임을 동시에 뽑아내는 최신 그래픽 드라이버 규격이에요.",
+      "herocraft_usage": "HeroCraft의 project.godot에 driver.windows=\"d3d12\"가 설정되어 Forward+ 4× MSAA·SSAO·4096px 소프트 그림자·65,000 폴리곤을 Windows PC에서 60fps로 직결 구동해요.",
+      "related_deck_id": "gamedev-step4-graphics",
+      "keywords": [
+        "Direct3D12",
+        "D3D12",
+        "Direct3D 12"
+      ]
+    },
+    {
+      "id": "ssao",
+      "term": "SSAO (화면 공간 입체 음영)",
+      "en": "Screen-Space Ambient Occlusion",
+      "category": "gfx",
+      "category_label": "그래픽·VFX",
+      "icon": "🌒",
+      "analogy": "방에 불을 켜도 책상 모서리나 소파 틈새, 옷 주름 안쪽에는 자연스럽게 은은한 그늘이 지는 것처럼 3D 구석에 깊이감을 채워 주는 그림자예요.",
+      "meaning": "화면에서 물체들이 가까이 맞닿은 틈새(발밑·겨드랑이·옷깃·아레나 계단 모서리)에 미세한 환경 그림자를 실시간으로 깔아 입체감과 접지감을 살리는 PC Forward+ 조명 기법이에요.",
+      "herocraft_usage": "HeroCraft Windows PC 네이티브(Forward+)에서 SSAO를 활성화해 천공 콜로세움 바닥 위 캐릭터 발밑과 의상 주름이 종이처럼 붕 뜨지 않고 묵직하게 살아나요.",
+      "related_deck_id": "gamedev-step4-graphics",
+      "keywords": [
+        "SSAO",
+        "입체 음영",
+        "구석 그림자",
+        "Ambient Occlusion"
+      ]
+    },
+    {
+      "id": "lod0",
+      "term": "LOD0 (최상위 풀디테일 단계)",
+      "en": "Level of Detail 0 (Hero Full Detail)",
+      "category": "gfx",
+      "category_label": "그래픽·VFX",
+      "icon": "💎",
+      "diagram_svg": "./gamedev/assets/fig_step4b_summary_budget.svg",
+      "analogy": "무대 맨 앞줄 주연 배우는 실물 의상과 머리카락 한 올까지 정밀하게 꾸미고, 저 멀리 배경 엑스트라는 단순하게 그리는 거리별 정밀도 단계 중 가장 정밀한 0번(주연) 등급이에요.",
+      "meaning": "카메라 가까이에서 보이는 핵심 캐릭터·무기를 삼각형 생략 없이 최고 해상도 메쉬와 2K 텍스처로 렌더링하는 최상위 디테일 단계예요.",
+      "herocraft_usage": "HeroCraft PC Forward+에서는 옛 웹 14,500 삼각형 족쇄를 풀고 모듈러 아바타 LOD0 예산을 권장 15,000~45,000(하드 상한 65,000) 삼각형 · 단일 GLB 15MB · 2K PBR 텍스처로 해방했어요.",
+      "related_deck_id": "gamedev-step4b-modular-avatar",
+      "keywords": [
+        "LOD0",
+        "LOD",
+        "65,000 폴리곤",
+        "65K",
+        "풀디테일"
+      ]
+    },
+    {
+      "id": "shadow-atlas-4096",
+      "term": "4096px 소프트 그림자 (Shadow Map)",
+      "en": "4096px Directional Soft Shadow Map",
+      "category": "gfx",
+      "category_label": "그래픽·VFX",
+      "icon": "🌤️",
+      "analogy": "우표 크기 도화지(1024px)에 그림자를 그리면 확대할 때 계단처럼 뭉개지지만, 가로·세로 4배씩 넓은 A3 대형 포스터 도화지(4096px, 면적 16배!)에 그리면 발끝 그림자까지 칼같이 매끈해요.",
+      "meaning": "태양광이 만드는 실시간 그림자를 4096×4096 고해상도 텍스처와 3단계 부드러운 필터로 계산해 계단 톱니 없이 선명하고 자연스럽게 떨어뜨리는 PC Forward+ 그림자 규격이에요.",
+      "herocraft_usage": "HeroCraft project.godot에서 PC는 directional_shadow/size=4096 · soft_shadow_filter_quality=3을 쓰고, 웹(1024px · filter=0) 대비 면적 16배 정밀도로 대전 시인성을 극대화해요.",
+      "related_deck_id": "gamedev-step4-graphics",
+      "keywords": [
+        "4096px 그림자",
+        "4096px",
+        "소프트 그림자",
+        "Shadow Map",
+        "그림자 도화지"
+      ]
+    },
+    {
+      "id": "vfx",
+      "term": "VFX(시각 효과)",
+      "en": "Visual Effects",
+      "category": "gfx",
+      "category_label": "그래픽·VFX",
+      "icon": "🎆",
+      "analogy": "불꽃·번개·충격파·먼지 연기처럼 전투에 화려함과 타격 정보를 더해 주는 특수효과예요.",
+      "meaning": "공격의 속성·범위·타격 순간을 플레이어가 눈으로 즉각 알아채도록 돕는 입자·빛·리본 등의 시각 연출이에요.",
+      "herocraft_usage": "HeroCraft 6대 속성 멀티레이어 VFX는 히트박스 크기와 1:1 연동되어 멋있으면서도 판정이 정직해요.",
+      "related_deck_id": "gamedev-step4-graphics",
+      "keywords": [
+        "VFX(시각 효과)",
+        "이펙트(VFX",
+        "칼빛(VFX)",
+        "VFX"
+      ]
+    },
+    {
+      "id": "datatransfer-normal",
+      "term": "DataTransfer 노말 전사",
+      "en": "Blender DataTransfer Normal Transfer",
+      "category": "gfx",
+      "category_label": "그래픽·VFX",
+      "icon": "♨️",
+      "diagram_svg": "./gamedev/assets/fig_step4b_normal_transfer.svg",
+      "analogy": "한 장의 천을 팔·몸통 조각으로 잘라 다시 이었을 때 생기는 찌글찌글한 빛 경계선을, 자르기 전 원본 천의 각도로 스팀 다림질해 이음새 선을 감쪽같이 지우는 기술이에요.",
+      "meaning": "쪼개진 3D 서브메쉬 절단면의 법선 벡터(빛 반사 방향)가 어긋나 명암 단절 링이 생길 때, Blender DataTransfer(Custom Split Normals · POLYINTERP_NEAREST)로 원본 통바디의 빛 반사 각도를 복사해 이음새를 0건으로 만드는 룩뎁 기법이에요.",
+      "herocraft_usage": "HeroCraft 여성 마네킹 v3의 몸통·위팔·아래팔 분할 경계에 생긴 상완 단절 링(F3)을 DataTransfer 노말 전사로 매끄럽게 제거해요.",
+      "related_deck_id": "gamedev-step4b-modular-avatar",
+      "keywords": [
+        "DataTransfer 노말 전사",
+        "노말 전사",
+        "DataTransfer",
+        "Custom Split Normals",
+        "법선 벡터"
+      ]
+    },
+    {
+      "id": "ping-rtt",
+      "term": "핑(RTT · ms)",
+      "en": "Ping / Round-Trip Time",
+      "category": "net",
+      "category_label": "네트워크·서버",
+      "icon": "📡",
+      "analogy": "산에서 '야호!' 외쳤을 때 메아리가 돌아오기까지 걸리는 왕복 시간이에요.",
+      "meaning": "내 기기에서 서버까지 신호가 갔다가 돌아오는 시간(밀리초, 1000ms=1초)이에요. 낮을수록 조작이 즉각 반응해요.",
+      "herocraft_usage": "HeroCraft는 싱가포르 무료 서버(90~250ms)에서 AWS 서울 서버로 옮겨 실측 중앙값 8.9ms 쾌적 환경을 만들었어요.",
+      "related_deck_id": "gamedev-step5-network",
+      "keywords": [
+        "핑(RTT",
+        "핑(Ping",
+        "RTT",
+        "8.9ms",
+        "250ms"
+      ]
+    },
+    {
+      "id": "packet",
+      "term": "패킷(Packet)",
+      "en": "Network Packet",
+      "category": "net",
+      "category_label": "네트워크·서버",
+      "icon": "✉️",
+      "analogy": "긴 편지를 엽서 여러 장으로 쪼개 번호표를 붙여 인터넷 우체국으로 보내는 작은 우편물이에요.",
+      "meaning": "내 위치·키 입력·공격 판정 같은 게임 데이터를 네트워크로 주고받기 위해 작게 포장한 데이터 묶음이에요.",
+      "herocraft_usage": "HeroCraft 멀티플레이에서 초당 수십 번씩 플레이어 이동과 공격 입력을 작은 패킷으로 릴레이 서버에 주고받아요.",
+      "related_deck_id": "gamedev-step5-network",
+      "keywords": [
+        "패킷(Packet)",
+        "패킷"
+      ]
+    },
+    {
+      "id": "jitter",
+      "term": "지터(Jitter)",
+      "en": "Network Jitter",
+      "category": "net",
+      "category_label": "네트워크·서버",
+      "icon": "〰️",
+      "analogy": "버스가 매번 5분마다 오면 기다릴 만한데, 1분 만에 왔다 15분 만에 왔다 들쭉날쭉 흔들리는 현상이에요.",
+      "meaning": "핑이 일정하지 않고 매 순간 빨랐다 느렸다 들쭉날쭉 변하는 흔들림이에요. 지터가 크면 화면이 뚝뚝 끊겨요.",
+      "herocraft_usage": "HeroCraft 넷코드 자동 시험(verify_netcode_latency.gd)은 일부러 ±30ms 지터를 걸고 부드러움을 검증해요.",
+      "related_deck_id": "gamedev-step5-network",
+      "keywords": [
+        "지터(Jitter)",
+        "지터",
+        "±30ms 흔들림",
+        "Jitter"
+      ]
+    },
+    {
+      "id": "packet-loss",
+      "term": "패킷 손실",
+      "en": "Packet Loss",
+      "category": "net",
+      "category_label": "네트워크·서버",
+      "icon": "🕳️",
+      "analogy": "보낸 엽서 100장 중 2장이 배달 도중 비에 젖어 영영 도착하지 않는 현상이에요.",
+      "meaning": "인터넷 회선 혼잡이나 와이파이 끊김 때문에 일부 게임 데이터 패킷이 중간에 증발해 버리는 현상이에요.",
+      "herocraft_usage": "HeroCraft 넷코드 테스트는 2% 강제 패킷 손실 환경에서도 공격 누락이나 영구 정지가 없는지 자동 검사해요.",
+      "related_deck_id": "gamedev-step5-network",
+      "keywords": [
+        "패킷 손실",
+        "Packet Loss"
+      ]
+    },
+    {
+      "id": "relay-server",
+      "term": "릴레이 서버(서울 8.9ms)",
+      "en": "Relay Server",
+      "category": "net",
+      "category_label": "네트워크·서버",
+      "icon": "🗼",
+      "analogy": "각자 집 전화기를 직접 잇는 대신, 서울 한복판의 초고속 교환원이 방 참가자 신호를 중계해 주는 방식이에요.",
+      "meaning": "방 코드를 입력한 플레이어들의 패킷을 가운데서 빠르게 전달해 PC 실행파일과 간편 웹 프리뷰 모두 방화벽 걱정 없이 멀티를 열어 주는 중계 서버예요.",
+      "herocraft_usage": "HeroCraft는 AWS Lightsail 서울 리전(ap-northeast-2a)에 relay_server/server.mjs를 띄워 8.9ms 응답을 달성했어요.",
+      "related_deck_id": "gamedev-step5-network",
+      "keywords": [
+        "릴레이 서버",
+        "서울 8.9ms",
+        "서울 서버",
+        "AWS 서울"
+      ]
+    },
+    {
+      "id": "client-prediction",
+      "term": "클라이언트 예측",
+      "en": "Client-Side Prediction",
+      "category": "net",
+      "category_label": "네트워크·서버",
+      "icon": "⚡",
+      "analogy": "주문 확인 문자가 오기 전에 이미 내 손에서는 펀치가 0초 만에 나가고, 뒤이어 확인을 맞추는 기술이에요.",
+      "meaning": "서버 답장을 기다리지 않고 내 화면의 내 캐릭터부터 키를 누른 즉시 움직여 조작 지연을 0처럼 느끼게 하는 기법이에요.",
+      "herocraft_usage": "멀티 방의 참가자(게스트)도 방장처럼 방향키와 공격이 0프레임 즉각 반응하도록 적용하는 핵심 원리예요.",
+      "related_deck_id": "paper-b2-rollback-seoul",
+      "keywords": [
+        "클라이언트 예측",
+        "0프레임 반응",
+        "Client-Side Prediction"
+      ]
+    },
+    {
+      "id": "interpolation",
+      "term": "보간(Interpolation)",
+      "en": "Entity Interpolation",
+      "category": "net",
+      "category_label": "네트워크·서버",
+      "icon": "🌊",
+      "analogy": "드문드문 찍힌 점 두 개 사이를 부드러운 곡선으로 자연스럽게 이어 그려 뚝뚝 끊김을 없애는 거예요.",
+      "meaning": "네트워크로 듬성듬성 도착하는 상대 캐릭터 위치 사이를 매끄럽게 메워 60FPS처럼 자연스럽게 움직이게 하는 기법이에요.",
+      "herocraft_usage": "상대 캐릭터가 150ms 지연 환경에서도 순간이동하지 않고 부드럽게 달리도록 위치 보간을 적용해요.",
+      "related_deck_id": "gamedev-step5-network",
+      "keywords": [
+        "보간(Interpolation)",
+        "부드러운 보간",
+        "보간",
+        "Interpolation"
+      ]
+    },
+    {
+      "id": "lag-rewind",
+      "term": "지연보상 리와인드",
+      "en": "Lag Compensation Rewind",
+      "category": "net",
+      "category_label": "네트워크·서버",
+      "icon": "🕰️",
+      "analogy": "심판이 비디오 판독(VAR)으로 0.05초 전 화면을 돌려 보고 '네 화면에서 정확히 맞았네!'라고 인정해 주는 거예요.",
+      "meaning": "공격 신호가 서버에 늦게 도착했을 때, 공격자가 쐈던 시점으로 잠시 시간을 되감아 명중 여부를 공정하게 판정하는 기술이에요.",
+      "herocraft_usage": "멀티플레이에서 분명히 맞혔는데 핑 때문에 헛치는 억울한 판정 불일치를 줄이는 원리예요.",
+      "related_deck_id": "gamedev-step5-network",
+      "keywords": [
+        "지연보상 리와인드",
+        "지연보상",
+        "지연 보상",
+        "리와인드"
+      ]
+    },
+    {
+      "id": "rollback-netcode",
+      "term": "롤백 넷코드",
+      "en": "Rollback Netcode",
+      "category": "net",
+      "category_label": "네트워크·서버",
+      "icon": "⏪",
+      "analogy": "일단 예측해서 바로 싸우다가, 상대 진짜 입력이 늦게 오면 눈 깜짝할 새 과거로 되감아 다시 계산하는 마법이에요.",
+      "meaning": "격투게임의 표준 멀티 기술로, 지연 없이 바로 진행하되 뒤늦은 상대 입력이 다르면 몇 프레임 되감아 초고속 재시뮬레이션해요.",
+      "herocraft_usage": "AX 논문 #02에서 다룬 격투 멀티플레이의 정석 해법으로, HeroCraft 넷코드 고도화 청사진의 기준이에요.",
+      "related_deck_id": "paper-b2-rollback-seoul",
+      "keywords": [
+        "롤백 넷코드",
+        "롤백(시간 되감기)",
+        "롤백",
+        "시간 되감기"
+      ]
+    },
+    {
+      "id": "rubberbanding",
+      "term": "러버밴딩(Rubberbanding)",
+      "en": "Rubberbanding",
+      "category": "net",
+      "category_label": "네트워크·서버",
+      "icon": "🪃",
+      "analogy": "허리에 고무줄을 묶고 앞으로 달려갔다가 갑자기 뒤로 팅! 하고 튕겨 돌아오는 황당한 현상이에요.",
+      "meaning": "내 화면 위치와 서버의 실제 위치가 크게 어긋나 캐릭터가 갑자기 원래 자리로 순간이동하는 네트워크 랙 증상이에요.",
+      "herocraft_usage": "HeroCraft 넷코드 테스트에서 150ms 랙 환경의 러버밴딩 급점프 거리를 수치로 감시해 최소화해요.",
+      "related_deck_id": "gamedev-step5-network",
+      "keywords": [
+        "러버밴딩(Rubberbanding)",
+        "러버밴딩",
+        "Rubberbanding"
+      ]
+    },
+    {
+      "id": "websocket",
+      "term": "WebSocket(wss://)",
+      "en": "WebSocket Secure",
+      "category": "net",
+      "category_label": "네트워크·서버",
+      "icon": "🔌",
+      "analogy": "매번 편지를 새로 붙이는 대신, 서버와 실시간 전용 전화선을 한 번 연결해 계속 대화를 주고받는 통로예요.",
+      "meaning": "웹 브라우저와 서버 사이에 암호화(wss://)된 양방향 실시간 통신 파이프를 열어 두는 표준 프로토콜이에요.",
+      "herocraft_usage": "HeroCraft 웹 빌드(HTTPS GitHub Pages)가 서울 릴레이 서버와 실시간 방 동기화를 할 때 wss://를 사용해요.",
+      "related_deck_id": "gamedev-step5-network",
+      "keywords": [
+        "WebSocket(wss://)",
+        "WebSocket",
+        "wss://",
+        "웹소켓"
+      ]
+    },
+    {
+      "id": "delta-compression",
+      "term": "델타 압축",
+      "en": "Delta Compression",
+      "category": "net",
+      "category_label": "네트워크·서버",
+      "icon": "🗜️",
+      "analogy": "교과서 전체를 매초 복사해 보내지 않고, 방금 바뀐 밑줄 1줄만 쪽지로 보내 데이터를 아끼는 기술이에요.",
+      "meaning": "이전 프레임과 똑같은 정보는 생략하고 '방금 달라진 변화값(델타)'만 골라 전송해 패킷 크기와 지연을 줄이는 기법이에요.",
+      "herocraft_usage": "4인 난전이나 보스 레이드에서 여러 캐릭터의 상태 패킷을 가볍게 유지해 랙을 줄이는 데 쓰여요.",
+      "related_deck_id": "gamedev-step5-network",
+      "keywords": [
+        "델타 압축",
+        "Delta Compression"
+      ]
+    },
+    {
+      "id": "pck-cache-busting",
+      "term": "브라우저 .pck 캐시 버스팅",
+      "en": "Browser .pck Cache Busting",
+      "category": "net",
+      "category_label": "네트워크·서버",
+      "icon": "🔄",
+      "diagram_svg": "./gamedev/assets/fig_step6b_cache_busting.svg",
+      "analogy": "식당 메뉴판이 바뀌었는데 어제 찍어 둔 메뉴 사진만 보던 손님에게, 오늘 날짜표(?v=해시)를 딱 붙여 새 메뉴를 강제로 받아 오게 하는 기술이에요.",
+      "meaning": "웹 브라우저가 어제 저장한 낡은 게임 데이터(.pck·.wasm)를 재사용하지 못하도록 파일 주소 뒤에 고유 버전 꼬리표(?v=커밋해시)를 붙여 항상 최신 패치를 다운로드하게 만드는 기법이에요.",
+      "herocraft_usage": "HeroCraft 웹 배포 시 index.pck?v=<short_hash> 꼬리표를 자동 부착해, 패치 직후 Ctrl+F5 없이도 대표님·친구 브라우저에 최신 모션과 넷코드가 100% 즉시 반영되게 해요.",
+      "related_deck_id": "gamedev-step6b-overnight-ops",
+      "keywords": [
+        "브라우저 .pck 캐시 버스팅",
+        "캐시 버스팅",
+        "Cache Busting",
+        ".pck 캐시",
+        "index.pck"
+      ]
+    },
+    {
+      "id": "headless-qa",
+      "term": "헤드리스 QA",
+      "en": "Headless Automated QA",
+      "category": "qa",
+      "category_label": "개발·QA",
+      "icon": "🤖",
+      "analogy": "모니터 화면 없이도 밤새 로봇 검사원 18명이 게임을 수천 판 돌려 불량을 골라내는 자동 검수 공장예요.",
+      "meaning": "그래픽 창을 띄우지 않고 명령줄(--headless)에서 자동 테스트 스크립트를 실행해 버그를 90초 안에 잡아내는 품질 검증이에요.",
+      "herocraft_usage": "BioForge는 납품마다 18종+ 헤드리스 QA를 병렬(run_qa_parallel.ps1)로 돌려 전원 EXIT=0 통과 시에만 배포해요.",
+      "related_deck_id": "gamedev-step6-studio-qa",
+      "keywords": [
+        "헤드리스 QA",
+        "자동 품질 검사",
+        "병렬 QA",
+        "자동 테스트"
+      ]
+    },
+    {
+      "id": "regression",
+      "term": "회귀(Regression)",
+      "en": "Regression Bug",
+      "category": "qa",
+      "category_label": "개발·QA",
+      "icon": "↩️",
+      "analogy": "부엌 수도꼭지를 고쳤더니 어제까지 잘 나오던 화장실 물이 갑자기 안 나오는 '되돌아감 버그'예요.",
+      "meaning": "새 기능을 넣거나 다른 버그를 고치다가, 기존에 멀쩡하던 기능이 다시 망가지는 현상이에요.",
+      "herocraft_usage": "한 번 잡은 버그(키난타 굳음, 공중 무릎꿇기 등)는 반드시 자동 회귀 테스트로 굳혀 두 번 다시 안 터지게 막아요.",
+      "related_deck_id": "gamedev-step6-studio-qa",
+      "keywords": [
+        "회귀(Regression)",
+        "회귀 테스트",
+        "회귀 버그",
+        "회귀"
+      ]
+    },
+    {
+      "id": "commit-branch",
+      "term": "커밋·브랜치·체크포인트",
+      "en": "Git Commit & Branch",
+      "category": "qa",
+      "category_label": "개발·QA",
+      "icon": "💾",
+      "analogy": "게임 중간 세이브 파일(커밋)과, 망쳐도 원래 판이 안전한 평행우주 연습장(브랜치)이에요.",
+      "meaning": "코드 변경 이력을 날짜별 세이브 포인트로 안전하게 기록하고, 큰 실험은 따로 가지를 쳐서 작업하는 버전 관리예요.",
+      "herocraft_usage": "BioForge는 매 납품과 대규모 개편 전 체크포인트 커밋을 남겨 문제 시 1초 만에 직전 안정 버전으로 복구해요.",
+      "related_deck_id": "gamedev-step6-studio-qa",
+      "keywords": [
+        "커밋·브랜치·체크포인트",
+        "체크포인트",
+        "커밋",
+        "브랜치"
+      ]
+    },
+    {
+      "id": "cron",
+      "term": "크론(Cron)",
+      "en": "Cron Scheduler",
+      "category": "qa",
+      "category_label": "개발·QA",
+      "icon": "⏰",
+      "analogy": "매일 아침 6시 반에 커피 머신이 알아서 원두를 내리도록 맞춰 둔 자동 알람 시계예요.",
+      "meaning": "정해진 요일·시각마다 사람이 누르지 않아도 자동으로 점검·브리핑·배포 작업을 깨워 실행하는 예약 타이머예요.",
+      "herocraft_usage": "BioForge 스튜디오는 05:30 AX 논문 · 06:30 오늘의 한줌 · 07:30/12:30/19:30 납품 크론으로 자율 가동돼요.",
+      "related_deck_id": "gamedev-step6-studio-qa",
+      "keywords": [
+        "크론(Cron)",
+        "크론",
+        "Cron"
+      ]
+    },
+    {
+      "id": "guardrail",
+      "term": "가드레일(Guardrail)",
+      "en": "Engineering Guardrail",
+      "category": "qa",
+      "category_label": "개발·QA",
+      "icon": "🚧",
+      "analogy": "산길 절벽 옆에 세워 둔 철제 난간처럼, 실수로 선을 넘어도 추락하지 않게 막아 주는 안전 울타리예요.",
+      "meaning": "AI나 개발자가 위험한 삭제·파일 충돌·보안 유출·성능 붕괴를 저지르지 못하도록 규칙과 자동 검사로 막는 안전장치예요.",
+      "herocraft_usage": "배타적 파일 소유권, .gdignore 보호, 개인정보·토큰 0건 자동 검사 등이 HeroCraft 핵심 가드레일이에요.",
+      "related_deck_id": "harness-h4-agent-harnessing",
+      "keywords": [
+        "가드레일(Guardrail)",
+        "가드레일",
+        "안전장치",
+        "Guardrail"
+      ]
+    },
+    {
+      "id": "feature-flag",
+      "term": "기능 플래그(Feature Flag)",
+      "en": "Feature Flag",
+      "category": "qa",
+      "category_label": "개발·QA",
+      "icon": "🎚️",
+      "analogy": "새 조명을 설치해 두고, 손님이 올 때만 스위치 하나로 켰다 끌 수 있는 두꺼비집 차단기예요.",
+      "meaning": "코드를 다시 배포하지 않고도 설정 스위치 하나만으로 실험 기능을 켜거나 안전하게 끌 수 있게 만드는 장치예요.",
+      "herocraft_usage": "신규 콤보 규칙이나 넷코드 실험 옵션을 안전하게 테스트하고 문제 시 즉시 원래 모드로 되돌릴 때 활용해요.",
+      "related_deck_id": "gamedev-step6-studio-qa",
+      "keywords": [
+        "기능 플래그(Feature Flag)",
+        "기능 플래그",
+        "Feature Flag"
+      ]
+    },
+    {
+      "id": "independent-auditor",
+      "term": "독립 감사관",
+      "en": "Independent Auditor",
+      "category": "qa",
+      "category_label": "개발·QA",
+      "icon": "🕵️",
+      "analogy": "요리사가 직접 '맛있어요!' 하지 않고, 외부 미슐랭 심사위원이 몰래 시식해 냉정하게 점수를 매기는 역할이에요.",
+      "meaning": "코드를 짠 개발 에이전트와 완전히 분리된 별도 심사 에이전트가 실증 증거·스크린샷만 보고 PASS/FAIL을 판정하는 체계예요.",
+      "herocraft_usage": "HeroCraft는 코드·QA·보안을 보는 Carbon 감사관과 실제 3D 화면만 판정하는 [ART-AUDITOR] 듀얼 체제로 운영하며, 31/31 QA가 놓친 데드 코드(apply_body_morph)를 실GPU 사진으로 즉시 적발했어요.",
+      "related_deck_id": "harness-h6-deadcode-dual-audit",
+      "keywords": [
+        "독립 감사관",
+        "감사관",
+        "AX Baseline Audit"
+      ]
+    },
+    {
+      "id": "refactoring",
+      "term": "모듈 분할(리팩터링)",
+      "en": "Modular Refactoring",
+      "category": "qa",
+      "category_label": "개발·QA",
+      "icon": "🍳",
+      "analogy": "요리사 4명이 좁은 도마 1개에서 부딪히던 주방을 조리대 4개로 깔끔히 나누는 정리 공사예요.",
+      "meaning": "겉으로 보이는 게임 동작은 유지하면서, 너무 뚱뚱해진 거대 코드 파일을 역할별 작은 파일로 쪼개 유지보수를 쉽게 하는 작업이에요.",
+      "herocraft_usage": "거대 파일(fighter_base.gd · ui.gd)을 SkillRegistry와 역할별 모듈로 분리해 여러 AI 부서가 동시 작업할 수 있게 해요.",
+      "related_deck_id": "harness-h5-multi-agent-ops",
+      "keywords": [
+        "모듈 분할(리팩터링)",
+        "모듈 분할",
+        "리팩터링",
+        "파일 분할"
+      ]
+    },
+    {
+      "id": "dead-code",
+      "term": "데드 코드(Dead Code)",
+      "en": "Dead Code / Silent No-Op",
+      "category": "qa",
+      "category_label": "개발·QA",
+      "icon": "💀",
+      "diagram_svg": "./ai-harness/assets/h6_01_deadcode_analogy.svg",
+      "analogy": "전등 스위치 이름표를 오타로 적어 놔서, 스위치를 아무리 눌러도 전선이 안 이어져 영원히 불이 안 켜지는 죽은 배선이에요.",
+      "meaning": "코드에 분명히 적어 놓았지만, 조건문 오타(예: 없는 함수 이름을 묻는 has_method) 때문에 항상 거짓이 되어 실행 중에 단 한 번도 돌지 않는 죽은 코드예요.",
+      "herocraft_usage": "Wave 3.1(51db66d)에서 apply_body_morph 오타(실제 apply_body_morph_visuals)가 에러 없이 0% 실행된 데드 코드를 [ART-AUDITOR]가 실GPU 사진으로 적발해 Wave 3.2(4993c68)에서 즉시 교정했어요.",
+      "related_deck_id": "harness-h6-deadcode-dual-audit",
+      "keywords": [
+        "데드 코드(Dead Code)",
+        "데드 코드",
+        "데드코드",
+        "Dead Code",
+        "has_method"
+      ]
+    },
+    {
+      "id": "signature-grep-gate",
+      "term": "시그니처 grep 대조 & 사후 Assert",
+      "en": "Signature Grep & Post-State Assert",
+      "category": "qa",
+      "category_label": "개발·QA",
+      "icon": "🔎",
+      "diagram_svg": "./ai-harness/assets/h6_04_signature_grep_gate.svg",
+      "analogy": "택배를 보내기 전에 받는 사람 주소를 주소록과 글자 하나까지 대조하고, 배송 완료 사진까지 확인해야 끝내는 2중 검수예요.",
+      "meaning": "has_method() 같은 동적 호출을 쓰기 전에 실제 함수 이름·인자 개수를 grep(파일 검색 도구)으로 직접 확인하고, 실행 뒤 상태가 진짜 바뀌었는지 Assert(결과 검증문)로 확인하는 안전 규칙이에요.",
+      "herocraft_usage": "AX Pre-Flight Hook 5번째 영구 규칙(AX_PREFLIGHT_HOOK.md v1.1)으로 못 박혀 에러 없이 넘어가는 데드 코드와 헤드리스 숫자 맹점을 원천 차단해요.",
+      "related_deck_id": "harness-h6-deadcode-dual-audit",
+      "keywords": [
+        "시그니처 grep 대조",
+        "사후 Assert",
+        "사후 상태 Assert",
+        "grep"
+      ]
+    },
+    {
+      "id": "five-gate-autopublish",
+      "term": "5대 자동 발행 게이트",
+      "en": "5-Gate Official Blog Auto-Publish",
+      "category": "qa",
+      "category_label": "개발·QA",
+      "icon": "🔐",
+      "diagram_svg": "./ai-harness/assets/h6b_04_five_gate_publish.svg",
+      "analogy": "공장 출하 트럭이 나가기 전에 ①운전자 신분증 ②품질 성적표 ③금지품 X-ray ④실물 사진 ⑤배송 라벨 5개 자물쇠가 전부 초록불일 때만 차단기가 열리는 안전 관문이에요.",
+      "meaning": "공식 블로그(blog.naver.com/bioforgedev) 매일 08:30 출고 직전 ①공식 프로필 로그인 확인 ②Humanizer 2-Pass 85점+ ③퇴출 브랜드·타사 IP·PII 0건 스캔 ④실존 실플레이 이미지 2~3장+대표사진 ⑤카테고리·태그 5~10개 및 URL 검증 기록을 모두 확인하는 5중 안전 관문이에요.",
+      "herocraft_usage": "BioForge 공식 블로그 1일 1편 자동 발행에 적용되며, 단 1개 게이트라도 미달이면 즉시 중단해요(외부 타인 운영 카페는 자동 발행 전면 금지).",
+      "related_deck_id": "harness-h6b-profile-isolation-gates",
+      "keywords": [
+        "5대 자동 발행 게이트",
+        "5대 필수 게이트",
+        "5대 게이트",
+        "자동 발행 게이트"
+      ]
+    },
+    {
+      "id": "llm",
+      "term": "LLM(거대언어모델)",
+      "en": "Large Language Model",
+      "category": "ai",
+      "category_label": "AI·MCP·하네싱",
+      "icon": "🧠",
+      "analogy": "세상의 수많은 책과 코드를 읽어 패턴을 익힌 뒤, 질문에 맞춰 다음 문장과 코드를 척척 써 내려가는 초거대 두뇌예요.",
+      "meaning": "방대한 텍스트와 코드를 학습해 자연어 이해·추론·프로그래밍·문서 작성을 수행하는 인공지능 핵심 엔진이에요.",
+      "herocraft_usage": "BioForge 스튜디오의 17개 부서와 외부 자문 AX Team이 Gemini 4 계열 LLM 두뇌 위에서 협업해요.",
+      "related_deck_id": "harness-h1-llm-context",
+      "keywords": [
+        "LLM(거대언어모델)",
+        "LLM",
+        "거대언어모델"
+      ]
+    },
+    {
+      "id": "token",
+      "term": "토큰(Token)",
+      "en": "Token",
+      "category": "ai",
+      "category_label": "AI·MCP·하네싱",
+      "icon": "🪙",
+      "analogy": "AI가 글을 읽고 쓸 때 글자나 단어 조각을 쪼개서 세는 '레고 한 조각' 단위예요.",
+      "meaning": "LLM이 텍스트를 숫자로 바꿔 처리하는 최소 단위예요. 보통 한글 1~2글자 또는 영어 1단어가 약 1토큰에 해당해요.",
+      "herocraft_usage": "불필요한 중복 문서를 줄여 토큰 낭비를 막으면 AI 부서의 응답 속도와 정확도가 동시에 올라가요.",
+      "related_deck_id": "harness-h1-llm-context",
+      "keywords": [
+        "토큰(Token)",
+        "토큰",
+        "Token"
+      ]
+    },
+    {
+      "id": "context-window",
+      "term": "컨텍스트 윈도우",
+      "en": "Context Window",
+      "category": "ai",
+      "category_label": "AI·MCP·하네싱",
+      "icon": "📚",
+      "analogy": "AI가 지금 책상 위에 펼쳐 놓고 한 번에 볼 수 있는 참고서와 메모장의 최대 넓이예요.",
+      "meaning": "AI가 한 번의 대화에서 기억하고 동시에 참고할 수 있는 최대 토큰 용량이에요. 너무 지저분하면 집중력이 흐려져요.",
+      "herocraft_usage": "AX 감사 #01의 '컨텍스트 다이어트'처럼 오래된 중복 규칙을 덜어내 AI가 핵심 지시를 놓치지 않게 관리해요.",
+      "related_deck_id": "harness-h1-llm-context",
+      "keywords": [
+        "컨텍스트 윈도우",
+        "컨텍스트 다이어트",
+        "컨텍스트",
+        "Context Window"
+      ]
+    },
+    {
+      "id": "prompt-cache",
+      "term": "프롬프트 캐시",
+      "en": "Prompt Caching",
+      "category": "ai",
+      "category_label": "AI·MCP·하네싱",
+      "icon": "⚡",
+      "analogy": "매번 두꺼운 매뉴얼을 처음부터 다시 읽지 않고, 이미 외워 둔 앞부분 책갈피를 재사용해 순식간에 답하는 거예요.",
+      "meaning": "반복되는 시스템 규칙과 프로젝트 배경 지식을 서버 메모리에 임시 보관해 응답 속도를 높이고 연산을 절약하는 기술이에요.",
+      "herocraft_usage": "변하지 않는 BioForge 공통 규칙을 앞쪽에 안정적으로 배치해 긴 개발 세션에서도 빠른 속도를 유지해요.",
+      "related_deck_id": "harness-h1-llm-context",
+      "keywords": [
+        "프롬프트 캐시",
+        "Prompt Cache",
+        "Prompt Caching"
+      ]
+    },
+    {
+      "id": "rules-agents-md",
+      "term": "룰(AGENTS.md)",
+      "en": "System Rules / AGENTS.md",
+      "category": "ai",
+      "category_label": "AI·MCP·하네싱",
+      "icon": "📜",
+      "analogy": "새 직원이 출근할 때마다 책상 위에 늘 놓여 있는 '우리 회사 절대 헌법과 사규'예요.",
+      "meaning": "모든 AI 세션이 시작되자마자 자동으로 읽고 반드시 지켜야 하는 상시 행동 원칙·금지 사항·품질 기준 문서예요.",
+      "herocraft_usage": "HeroCraft의 .agents/rules/ 파일들이 조작키 규격·모션 검수 계약·개인정보 보호 원칙을 전 부서에 자동 적용해요.",
+      "related_deck_id": "harness-h2-rules-skills-hooks",
+      "keywords": [
+        "룰(AGENTS.md)",
+        "AGENTS.md",
+        "규칙 문서",
+        "규칙 다이어트"
+      ]
+    },
+    {
+      "id": "skills-md",
+      "term": "스킬(SKILL.md)",
+      "en": "Agent Skill / SKILL.md",
+      "category": "ai",
+      "category_label": "AI·MCP·하네싱",
+      "icon": "🧰",
+      "analogy": "평소엔 책장에 꽂아 뒀다가 '파스타 만들 때만 꺼내 보는 전문 레시피북'이에요.",
+      "meaning": "특정 업무(웹 배포, QA 실행, 영상 녹화 등)가 필요할 때만 AI가 꺼내 읽고 그대로 따라 하는 전문 작업 매뉴얼이에요.",
+      "herocraft_usage": "BioForge의 BioForge-fast-dev와 BioForge-agent-team 스킬 덕분에 매번 긴 설명 없이도 정석 절차를 바로 실행해요.",
+      "related_deck_id": "harness-h2-rules-skills-hooks",
+      "keywords": [
+        "스킬(SKILL.md)",
+        "SKILL.md",
+        "스킬 매뉴얼"
+      ]
+    },
+    {
+      "id": "hooks",
+      "term": "훅(Hooks)",
+      "en": "Lifecycle Hooks",
+      "category": "ai",
+      "category_label": "AI·MCP·하네싱",
+      "icon": "🪝",
+      "analogy": "문이 열리면 현관등이 자동으로 켜지듯, AI가 특정 행동을 하기 직전·직후에 알아서 작동하는 자동 센서예요.",
+      "meaning": "파일 저장·명령 실행·완료 보고 같은 특정 시점에 검사 스크립트나 알림을 자동 끼워 넣는 이벤트 트리거예요.",
+      "herocraft_usage": "코드 수정 직후 문법 검사를 돌리거나, 위험 명령을 사전 차단하는 자동 안전망 구축에 활용해요.",
+      "related_deck_id": "harness-h2-rules-skills-hooks",
+      "keywords": [
+        "훅(Hooks)",
+        "Hooks",
+        "라이프사이클 훅"
+      ]
+    },
+    {
+      "id": "preflight-hook",
+      "term": "Pre-Flight Hook (사전 안전 훅)",
+      "en": "AX Pre-Flight Hook",
+      "category": "ai",
+      "category_label": "AI·MCP·하네싱",
+      "icon": "🛫",
+      "diagram_svg": "./gamedev/assets/fig_step6b_preflight_hook.svg",
+      "analogy": "베테랑 비행기 조종사라도 이륙 전(Pre-Flight) 체크리스트를 끝내야 활주로 문이 열리듯, 개발 AI가 코드를 만지기 전에 먼저 돌아 실수 금지선을 올려 두는 자동 점검 장치예요.",
+      "meaning": "개발 사이클 시작 직전에 전담 감사 팀(AX)이 자동 실행되어 직전 버그·반려 로그를 훑고 재발 방지 가드레일과 필수 스킬을 개발팀 브리프 최상단에 강제 주입하는 선행 안전 훅이에요.",
+      "herocraft_usage": "BioForge는 매일 05:30·18:00에 AX Pre-Flight Hook을 선행 가동해 C 13연타·게스트 모션 누락·문서 파편화 같은 직전 결함이 두 번 다시 재발하지 않게 차단해요.",
+      "related_deck_id": "gamedev-step6b-overnight-ops",
+      "keywords": [
+        "Pre-Flight Hook",
+        "AX Pre-Flight Hook",
+        "사전 안전 훅",
+        "Pre-Flight",
+        "이륙 전 체크"
+      ]
+    },
+    {
+      "id": "mcp",
+      "term": "MCP(Model Context Protocol)",
+      "en": "Model Context Protocol",
+      "category": "ai",
+      "category_label": "AI·MCP·하네싱",
+      "icon": "🔌",
+      "analogy": "어떤 기기든 선 하나만 꽂으면 바로 연결되는 'AI 세상의 만능 USB-C 표준 단자'예요.",
+      "meaning": "AI 모델이 브라우저·데이터베이스·노션·유튜브·개발 도구 같은 외부 프로그램을 표준 방식으로 안전하게 연결해 쓰는 개방 규격이에요.",
+      "herocraft_usage": "BioForge 스튜디오는 Chrome DevTools MCP로 웹 화면을 직접 점검하고, NotebookLM·검색 MCP로 리서치해요.",
+      "related_deck_id": "harness-h3-mcp",
+      "keywords": [
+        "MCP(Model Context Protocol)",
+        "Model Context Protocol",
+        "MCP"
+      ]
+    },
+    {
+      "id": "agent-harnessing",
+      "term": "에이전트 하네싱(Agent Harnessing)",
+      "en": "Agent Harnessing",
+      "category": "ai",
+      "category_label": "AI·MCP·하네싱",
+      "icon": "🐎",
+      "analogy": "힘센 야생마(LLM)에게 고삐·안장·마차(도구·규칙·검증 루프)를 채워 목적지까지 안전하게 달리게 만드는 기술이에요.",
+      "meaning": "AI 모델 자체를 바꾸기보다, 주변의 룰·스킬·도구·자동 검증·피드백 루프를 정교하게 설계해 실전 성공률을 끌어올리는 공학이에요.",
+      "herocraft_usage": "BioForge 17개 부서 분업, 18종 헤드리스 QA 관문, CEO 릴레이, 배선 정리 웨이브가 바로 실전 에이전트 하네싱이에요.",
+      "related_deck_id": "harness-h4-agent-harnessing",
+      "keywords": [
+        "에이전트 하네싱(Agent Harnessing)",
+        "에이전트 하네싱",
+        "하네싱",
+        "Agent Harnessing",
+        "Agent Harness"
+      ]
+    },
+    {
+      "id": "multi-agent",
+      "term": "서브에이전트·멀티에이전트",
+      "en": "Subagent / Multi-Agent",
+      "category": "ai",
+      "category_label": "AI·MCP·하네싱",
+      "icon": "🏢",
+      "analogy": "1인 가게 사장님이 요리·배달·회계를 다 하다 지치는 대신, 총괄 지휘 아래 전문 부서들이 동시에 일하는 회사예요.",
+      "meaning": "큰 목표를 역할별 전문 AI 에이전트 여러 명에게 나누고, 파일 소유권을 겹치지 않게 배정해 병렬로 완수하는 협업 구조예요.",
+      "herocraft_usage": "HeroCraft는 #0 총괄디렉터 아래 전투·리깅·UI·QA·교육개발 4파트가 각자 전용 파일만 동시에 개발해 3배 빠르게 납품해요.",
+      "related_deck_id": "paper-a3-swe-metagpt",
+      "keywords": [
+        "서브에이전트·멀티에이전트",
+        "멀티에이전트",
+        "서브에이전트",
+        "AI 부서"
+      ]
+    },
+    {
+      "id": "model-routing",
+      "term": "모델 라우팅(Carbon vs Neon)",
+      "en": "Model Routing",
+      "category": "ai",
+      "category_label": "AI·MCP·하네싱",
+      "icon": "🧭",
+      "analogy": "어려운 뇌수술은 최고 권위 전문의에게, 빠른 병렬 시술은 민첩한 정예 팀에게 배정하는 병원 트리아지예요.",
+      "meaning": "작업 난이도와 성격에 따라 깊은 추론 특화 모델과 고속 병렬 실행 모델을 적재적소에 배정하는 운영 전략이에요.",
+      "herocraft_usage": "HeroCraft는 핵심 전투·리깅·감사관에 Carbon High, 빠른 병렬 구현·UI·교육본부에 Neon XHigh를 배정해요.",
+      "related_deck_id": "harness-h5-multi-agent-ops",
+      "keywords": [
+        "모델 라우팅(Carbon vs Neon)",
+        "모델 라우팅",
+        "Carbon",
+        "Neon"
+      ]
+    },
+    {
+      "id": "attention-transformer",
+      "term": "어텐션(Attention) & 트랜스포머",
+      "en": "Attention & Transformer",
+      "category": "ai",
+      "category_label": "AI·MCP·하네싱",
+      "icon": "🔦",
+      "analogy": "긴 문장을 읽을 때 모든 단어를 똑같이 보지 않고, 지금 뜻 풀이에 꼭 필요한 핵심 단어에만 형광펜을 비추는 능력이에요.",
+      "meaning": "2017년 구글 논문에서 탄생해 현대 모든 LLM의 뿌리가 된 구조로, 문장 속 단어들 사이의 중요도(어텐션)를 한꺼번에 계산해요.",
+      "herocraft_usage": "BioForge의 모든 AI 코딩·문서 에이전트가 긴 코드베이스에서 핵심 버그 원인을 짚어내는 원천 기술이에요.",
+      "related_deck_id": "paper-a1-attention",
+      "keywords": [
+        "어텐션(Attention)",
+        "어텐션",
+        "트랜스포머",
+        "Attention",
+        "Transformer"
+      ]
+    },
+    {
+      "id": "react-loop",
+      "term": "ReAct(생각→행동→관찰)",
+      "en": "Reasoning + Acting Loop",
+      "category": "ai",
+      "category_label": "AI·MCP·하네싱",
+      "icon": "🔄",
+      "analogy": "탐정이 '이 방을 봐야겠다(생각) → 서랍 열기(행동) → 단서 발견!(관찰)'을 반복하며 범인을 좁혀 가는 추리법이에요.",
+      "meaning": "AI가 머릿속 추측만으로 답하지 않고, 스스로 추론(Reason)한 뒤 도구로 행동(Act)하고 실제 결과를 관찰해 다음 판단을 고치는 루프예요.",
+      "herocraft_usage": "BioForge 워커들이 코드를 수정하고 → 헤드리스 QA를 실행하고 → 실제 에러 로그를 관찰해 0건이 될 때까지 고치는 핵심 작동 방식이에요.",
+      "related_deck_id": "paper-a2-cot-react",
+      "keywords": [
+        "ReAct(생각→행동→관찰)",
+        "ReAct",
+        "생각→행동→관찰",
+        "Chain-of-Thought"
+      ]
+    },
+    {
+      "id": "dual-carbon-audit",
+      "term": "듀얼 카본 감사관(Dual Carbon)",
+      "en": "Dual Carbon Auditors (Code + Art)",
+      "category": "ai",
+      "category_label": "AI·MCP·하네싱",
+      "icon": "⚖️",
+      "diagram_svg": "./ai-harness/assets/h6_03_dual_carbon_audit.svg",
+      "analogy": "음식점 위생 검사는 보건소 감시원이, 플레이팅·맛 심사는 미슐랭 비평가가 각자 따로 심사해 둘 다 도장을 찍어야 개업 허가가 나는 이중 심판제예요.",
+      "meaning": "코드·QA·보안을 심판하는 Carbon 감사관과 실제 3D 그래픽·모션 화면만 픽셀 단위로 판정하는 [ART-AUDITOR] 두 명의 독립 심판 AI가 동시에 검증하는 체계예요.",
+      "herocraft_usage": "31/31 자동 QA가 초록불이어도 [ART-AUDITOR]가 실GPU 화면에서 데드 코드 외형 미교체를 즉시 적발하고, 공식 루트(/)는 HOLD로 안전 보호하며 /preview/만 개방했어요.",
+      "related_deck_id": "harness-h6-deadcode-dual-audit",
+      "keywords": [
+        "듀얼 카본 감사관",
+        "듀얼 감사관",
+        "Dual Carbon",
+        "ART-AUDITOR",
+        "독립 아트 감사관"
+      ]
+    },
+    {
+      "id": "aside-profile-isolation",
+      "term": "Aside 다중 프로필 격리",
+      "en": "Aside Multi-Profile Browser Isolation",
+      "category": "ai",
+      "category_label": "AI·MCP·하네싱",
+      "icon": "📱",
+      "diagram_svg": "./ai-harness/assets/h6b_01_phone_profile_analogy.svg",
+      "analogy": "회사 업무폰(공식 블로그·3D 툴)과 개인 일상폰(커뮤니티 계정)을 물리적으로 따로 써서, 회사 채널에 개인 계정이 잘못 찍히는 사고를 원천 차단하는 것과 같아요.",
+      "meaning": "로그인 유지 브라우저(Aside)를 역할별 독립 프로필(공식 스튜디오 bioforge_main vs 개인 커뮤니티용)로 완전히 분리해 쿠키 충돌을 막고, Git 밖 비밀번호 0% 레지스트리와 05:30/18:00 읽기 전용 세션 헬스체크로 안전 운영하는 하네스예요.",
+      "herocraft_usage": "BioForge 스튜디오가 공식 블로그·Mixamo·클라우드 3D 툴 세션을 밤새 끊김 없이 유지하면서 개인 커뮤니티 쿠키와 100% 격리하는 표준이에요.",
+      "related_deck_id": "harness-h6b-profile-isolation-gates",
+      "keywords": [
+        "Aside 다중 프로필 격리",
+        "다중 프로필 격리",
+        "프로필 격리",
+        "세션 사전 헬스체크",
+        "세션 헬스체크"
+      ]
+    }
+  ]
+}

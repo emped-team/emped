@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="53개 철사 관절(리깅), 무기 USB-C 소켓, 89개 공용 애니메이션 클립 도식">
+  <defs>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#14151A"/>
+    </marker>
+    <marker id="arr-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#0EA5E9"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="18" y="18" width="924" height="48" rx="6" fill="#14151A"/>
+  <text x="38" y="48" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">HeroCraft 뼈대 규격 통일 — 53개 본(관절) + 손·발 소켓(USB-C 구멍) + 89개 모션 클립</text>
+
+  <!-- Left: 53-bone Skeleton -->
+  <rect x="42" y="88" width="276" height="362" rx="10" fill="#FFFFFF" stroke="#14151A" stroke-width="2.5"/>
+  <text x="180" y="118" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15.5" font-weight="800" fill="#14151A">🦴 리깅(Rigging) = 53개 철사 뼈대</text>
+  <!-- Silhouette outline -->
+  <g transform="translate(180,148)">
+    <!-- Soft body shell -->
+    <ellipse cx="0" cy="24" rx="22" ry="24" fill="#F5F3EE" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="-26" y="52" width="52" height="84" rx="14" fill="#F5F3EE" stroke="#CBD5E1" stroke-width="2"/>
+    <!-- Bones (red lines + dark joints) -->
+    <line x1="0" y1="24" x2="0" y2="128" stroke="#E5392D" stroke-width="4.5"/>
+    <line x1="-38" y1="68" x2="38" y2="68" stroke="#E5392D" stroke-width="4.5"/>
+    <line x1="-38" y1="68" x2="-58" y2="112" stroke="#E5392D" stroke-width="4"/>
+    <line x1="-58" y1="112" x2="-68" y2="152" stroke="#E5392D" stroke-width="4"/>
+    <line x1="38" y1="68" x2="62" y2="104" stroke="#E5392D" stroke-width="4"/>
+    <line x1="62" y1="104" x2="88" y2="126" stroke="#E5392D" stroke-width="4"/>
+    <line x1="-18" y1="128" x2="-28" y2="188" stroke="#E5392D" stroke-width="4.5"/>
+    <line x1="-28" y1="188" x2="-30" y2="240" stroke="#E5392D" stroke-width="4.5"/>
+    <line x1="18" y1="128" x2="28" y2="188" stroke="#E5392D" stroke-width="4.5"/>
+    <line x1="28" y1="188" x2="32" y2="240" stroke="#E5392D" stroke-width="4.5"/>
+    <!-- Joint circles -->
+    <circle cx="0" cy="24" r="6" fill="#14151A"/>
+    <circle cx="0" cy="68" r="6" fill="#14151A"/>
+    <circle cx="0" cy="128" r="7" fill="#14151A"/>
+    <circle cx="-38" cy="68" r="5.5" fill="#14151A"/>
+    <circle cx="38" cy="68" r="5.5" fill="#14151A"/>
+    <circle cx="-58" cy="112" r="5" fill="#14151A"/>
+    <circle cx="62" cy="104" r="5" fill="#14151A"/>
+    <circle cx="-28" cy="188" r="5.5" fill="#14151A"/>
+    <circle cx="28" cy="188" r="5.5" fill="#14151A"/>
+    <!-- Highlighted Hand Socket -->
+    <circle cx="88" cy="126" r="14" fill="#E0F2FE" stroke="#0EA5E9" stroke-width="3" stroke-dasharray="4 3"/>
+    <text x="88" y="131" text-anchor="middle" font-size="13" font-weight="800" fill="#0369A1">🔌</text>
+  </g>
+  <rect x="64" y="408" width="232" height="30" rx="15" fill="#14151A"/>
+  <text x="180" y="428" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="800" fill="#FDE047">DEF-* 공용 관절 53개 통일!</text>
+
+  <!-- Arrow from Hand Socket to Middle Panel -->
+  <path d="M286,274 L344,218" fill="none" stroke="#0EA5E9" stroke-width="3.2" stroke-dasharray="6 4" marker-end="url(#arr-c)"/>
+
+  <!-- Middle: Socket = USB-C Port -->
+  <rect x="350" y="88" width="276" height="362" rx="10" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="2.5"/>
+  <rect x="350" y="88" width="276" height="40" rx="8" fill="#E0F2FE"/>
+  <text x="488" y="114" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15.5" font-weight="800" fill="#0369A1">🔌 소켓(Socket) = 무기 USB-C 포트</text>
+
+  <!-- 3 Swappable Weapons -->
+  <g transform="translate(370,148)">
+    <!-- Option 1: Bare Fist -->
+    <rect x="0" y="0" width="236" height="68" rx="8" fill="#F5F3EE" stroke="#14151A" stroke-width="2"/>
+    <text x="26" y="42" font-size="26">👊</text>
+    <text x="68" y="30" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#14151A">맨손 (Bare Fist)</text>
+    <text x="68" y="52" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">소켓 비움 → 주먹·발 타격!</text>
+
+    <!-- Option 2: Boxing Gloves -->
+    <rect x="0" y="84" width="236" height="68" rx="8" fill="#FEF2F2" stroke="#E5392D" stroke-width="2"/>
+    <text x="26" y="126" font-size="26">🥊</text>
+    <text x="68" y="114" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#E5392D">복싱 글러브 (양손 소켓)</text>
+    <text x="68" y="136" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">왼손·오른손 소켓에 딱 딸깍!</text>
+
+    <!-- Option 3: Sword -->
+    <rect x="0" y="168" width="236" height="68" rx="8" fill="#EFF6FF" stroke="#0EA5E9" stroke-width="2"/>
+    <text x="26" y="210" font-size="26">⚔️</text>
+    <text x="68" y="198" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#0369A1">3D 검 · 대검 (오른손 소켓)</text>
+    <text x="68" y="220" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">손목 뼈대 회전 따라 자동 스윙!</text>
+  </g>
+  <text x="488" y="428" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#0369A1">소켓 위치만 맞으면 18종 무기 호환!</text>
+
+  <!-- Right: Animation Clip = Motion Cartridge -->
+  <rect x="650" y="88" width="268" height="362" rx="10" fill="#FFFFFF" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="650" y="88" width="268" height="40" rx="8" fill="#FFFBEB"/>
+  <text x="784" y="114" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15.5" font-weight="800" fill="#B45309">🎞️ 애니메이션 클립 = 춤 악보</text>
+
+  <!-- Stack of motion cartridges -->
+  <g transform="translate(672,152)">
+    <rect x="0" y="0" width="224" height="48" rx="8" fill="#14151A"/>
+    <text x="16" y="29" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="800" fill="#22C55E">▶ Idle_Ready.clip</text>
+    <text x="168" y="29" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" fill="#F5F3EE">숨쉬기</text>
+
+    <rect x="0" y="60" width="224" height="48" rx="8" fill="#14151A"/>
+    <text x="16" y="89" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="800" fill="#38BDF8">▶ Dash_Run.clip</text>
+    <text x="168" y="89" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" fill="#F5F3EE">달리기</text>
+
+    <rect x="0" y="120" width="224" height="48" rx="8" fill="#E5392D"/>
+    <text x="16" y="149" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="800" fill="#FFFFFF">▶ Upper_Kick.clip</text>
+    <text x="164" y="149" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" fill="#FFF1F0">올려차기</text>
+
+    <rect x="0" y="180" width="224" height="48" rx="8" fill="#14151A"/>
+    <text x="16" y="209" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="800" fill="#FDE047">▶ Guard_Hit.clip</text>
+    <text x="164" y="209" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" fill="#F5F3EE">방어·피격</text>
+  </g>
+  <rect x="674" y="402" width="220" height="34" rx="17" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+  <text x="784" y="424" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#B45309">공용 89클립 + 체형별 절차적 보정!</text>
+
+  <!-- Footer -->
+  <line x1="38" y1="472" x2="922" y2="472" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="38" y="500" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#4C505B">HeroCraft 실제 규격: base_fighter.glb (53 DEF-* 본) · weapons/*.glb (18종) · combat_ual2.glb (89 공용 모션 클립)</text>
+</svg>

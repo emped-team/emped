@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="MCP 도구 권한을 초록, 노랑, 빨강 3단계 안전 경계로 나눈 보안 도식">
+  <defs>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#14151A"/>
+    </marker>
+    <marker id="arr-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#E5392D"/>
+    </marker>
+    <marker id="arr-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#0369A1"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#16A34A"/>
+    </marker>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#D5CFC3" opacity="0.65"/>
+    </pattern>
+    
+  </defs>
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="20" y="64" width="920" height="412" fill="url(#dots)"/>
+  <!-- Header Bar -->
+  <rect x="18" y="18" width="924" height="46" rx="6" fill="#14151A"/>
+  <rect x="18" y="50" width="924" height="14" fill="#14151A"/>
+  <rect x="30" y="27" width="84" height="28" rx="4" fill="#E5392D"/>
+  <text x="72" y="46" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12.5" font-weight="800" fill="#FFFFFF">H-3 · 04</text>
+  <text x="128" y="47" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">USB-C도 아무 거나 꽂으면 위험해요 — 권한 경계 3단계</text>
+  <!-- Main Body -->
+  
+  <text x="48" y="106" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="15.5" font-weight="800" fill="#14151A">손발이 강해질수록 필수! BioForge 안전 권한 경계 3단계</text>
+
+  <!-- Lane 1: Green -->
+  <rect x="44" y="128" width="872" height="96" rx="10" fill="#F0FDF4" stroke="#16A34A" stroke-width="2.4"/>
+  <circle cx="96" cy="176" r="24" fill="#16A34A"/>
+  <text x="96" y="184" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="22" fill="#FFFFFF">🟢</text>
+  <text x="142" y="164" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#166534">1단계: 자유 조회·검사 구역 (AI 자율 실행)</text>
+  <text x="142" y="192" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" fill="#14151A">문서 검색 · 배포 화면 스크린샷 촬영 · 에러 콘솔 읽기 · 논문 Figure 확인</text>
+  <rect x="752" y="156" width="144" height="40" rx="20" fill="#16A34A"/>
+  <text x="824" y="181" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#FFFFFF">승인 없이 고속 실행</text>
+
+  <!-- Lane 2: Amber -->
+  <rect x="44" y="242" width="872" height="96" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2.4"/>
+  <circle cx="96" cy="290" r="24" fill="#D97706"/>
+  <text x="96" y="298" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="22" fill="#FFFFFF">🟡</text>
+  <text x="142" y="278" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#B45309">2단계: 외부 변경·발송 구역 (검수 후 실행)</text>
+  <text x="142" y="306" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" fill="#14151A">웹 배포 · 텔레그램/이메일 납품 발송 · 데이터베이스 삭제·변경 작업</text>
+  <rect x="752" y="270" width="144" height="40" rx="20" fill="#D97706"/>
+  <text x="824" y="295" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#FFFFFF">관문 통과 · 승인 필수</text>
+
+  <!-- Lane 3: Red -->
+  <rect x="44" y="356" width="872" height="100" rx="10" fill="#FEF2F2" stroke="#E5392D" stroke-width="2.6"/>
+  <circle cx="96" cy="406" r="24" fill="#E5392D"/>
+  <text x="96" y="414" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="22" fill="#FFFFFF">🔴</text>
+  <text x="142" y="394" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#E5392D">3단계: 사람 전용 금고 구역 (AI 절대 대리 금지!)</text>
+  <text x="142" y="422" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" fill="#14151A">신용카드 결제 · 클라우드 가입 개인정보 · 비밀번호 입력 · 로봇방지 문자(CAPTCHA)</text>
+  <rect x="752" y="386" width="144" height="40" rx="20" fill="#E5392D"/>
+  <text x="824" y="411" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#FFFFFF">대표님 직접 입력!</text>
+
+  <!-- Footer -->
+  <line x1="36" y1="476" x2="924" y2="476" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="36" y="503" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="600" fill="#4C505B">보안 원칙: 비밀 키는 저장소 밖 로컬 환경변수에만 보관하고, 결제·로그인은 늘 사람이 직접!</text>
+  <text x="924" y="503" text-anchor="end" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11.5" font-weight="700" fill="#4C505B">BIOFORGE EDU-2 · AI HARNESS</text>
+</svg>

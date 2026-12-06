@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="룰은 AI 판단에 맡기는 안내문이고 훅은 100% 자동 실행되는 도어락임을 비교하는 흐름도">
+  <defs>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#14151A"/>
+    </marker>
+    <marker id="arr-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#E5392D"/>
+    </marker>
+    <marker id="arr-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#0369A1"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#16A34A"/>
+    </marker>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#D5CFC3" opacity="0.65"/>
+    </pattern>
+    
+  </defs>
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="20" y="64" width="920" height="412" fill="url(#dots)"/>
+  <!-- Header Bar -->
+  <rect x="18" y="18" width="924" height="46" rx="6" fill="#14151A"/>
+  <rect x="18" y="50" width="924" height="14" fill="#14151A"/>
+  <rect x="30" y="27" width="84" height="28" rx="4" fill="#E5392D"/>
+  <text x="72" y="46" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12.5" font-weight="800" fill="#FFFFFF">H-2 · 03</text>
+  <text x="128" y="47" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">결정적 차이 — 룰은 '안내문', 훅(Hooks)은 '자동 도어락'</text>
+  <!-- Main Body -->
+  
+  <!-- Top Track: Soft Guardrail (Rules & Skills) -->
+  <rect x="44" y="88" width="872" height="160" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="2.2"/>
+  <rect x="64" y="106" width="218" height="30" rx="15" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8"/>
+  <text x="173" y="126" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#B45309">📘 룰 · 스킬 = 친절한 안내문</text>
+  <text x="302" y="126" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" font-weight="700" fill="#4C505B">(비결정적 — AI가 글로 읽고 스스로 판단)</text>
+
+  <rect x="64" y="156" width="190" height="68" rx="8" fill="#EBE7DE" stroke="#14151A" stroke-width="2"/>
+  <text x="159" y="186" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">AI가 코드 수정</text>
+  <text x="159" y="208" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.5" fill="#4C505B">“문 닫고 나가세요” 읽음</text>
+
+  <line x1="256" y1="190" x2="348" y2="190" stroke="#D97706" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#arr-k)"/>
+
+  <rect x="358" y="156" width="220" height="68" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+  <text x="468" y="186" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#B45309">AI의 기억에 의존</text>
+  <text x="468" y="208" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.5" fill="#14151A">98%는 잘 지키지만...</text>
+
+  <line x1="580" y1="190" x2="660" y2="190" stroke="#D97706" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#arr-k)"/>
+
+  <rect x="670" y="156" width="222" height="68" rx="8" fill="#FEF2F2" stroke="#E5392D" stroke-width="2"/>
+  <text x="781" y="185" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#E5392D">⚠ 가끔 깜빡 가능!</text>
+  <text x="781" y="207" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.5" fill="#14151A">바쁘면 검사 빼먹고 종료</text>
+
+  <!-- Bottom Track: Hard Guardrail (Hooks) -->
+  <rect x="44" y="274" width="872" height="184" rx="10" fill="#FFFFFF" stroke="#E5392D" stroke-width="2.8"/>
+  <rect x="64" y="292" width="218" height="30" rx="15" fill="#E5392D"/>
+  <text x="173" y="312" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#FFFFFF">🚨 훅(Hooks) = 자동 도어락</text>
+  <text x="302" y="312" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#E5392D">(결정적 — AI 의지와 무관하게 시스템이 100% 실행)</text>
+
+  <rect x="64" y="344" width="190" height="86" rx="8" fill="#14151A"/>
+  <text x="159" y="376" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#FFFFFF">도구 실행 · 종료 순간</text>
+  <text x="159" y="399" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11" fill="#FDE047">PreTool / PostTool / Stop</text>
+  <text x="159" y="418" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11" fill="#D1D5DB">이벤트 즉시 자동 발동</text>
+
+  <line x1="256" y1="387" x2="348" y2="387" stroke="#E5392D" stroke-width="4" marker-end="url(#arr-v)"/>
+
+  <rect x="358" y="344" width="220" height="86" rx="8" fill="#FEF2F2" stroke="#E5392D" stroke-width="2.5"/>
+  <text x="468" y="376" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#E5392D">🔒 기계식 자동 검사</text>
+  <text x="468" y="399" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.5" fill="#14151A">• 비밀키·개인정보 스캔</text>
+  <text x="468" y="418" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.5" fill="#14151A">• 문법·자동 테스트 실행</text>
+
+  <line x1="580" y1="368" x2="660" y2="368" stroke="#16A34A" stroke-width="3" marker-end="url(#arr-g)"/>
+  <line x1="580" y1="408" x2="660" y2="408" stroke="#E5392D" stroke-width="3" marker-end="url(#arr-v)"/>
+
+  <rect x="670" y="344" width="222" height="38" rx="6" fill="#F0FDF4" stroke="#16A34A" stroke-width="2"/>
+  <text x="781" y="368" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#166534">✅ 통과(0건) → 저장·완료 허가</text>
+
+  <rect x="670" y="392" width="222" height="38" rx="6" fill="#E5392D"/>
+  <text x="781" y="416" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#FFFFFF">🛑 위반 발견 → 강제 차단·재수정!</text>
+
+  <!-- Footer -->
+  <line x1="36" y1="476" x2="924" y2="476" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="36" y="503" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="600" fill="#4C505B">Claude Code · 현대 에이전트 하네스 핵심: 절대 뚫리면 안 되는 보안·검사는 훅으로 잠가요.</text>
+  <text x="924" y="503" text-anchor="end" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11.5" font-weight="700" fill="#4C505B">BIOFORGE EDU-2 · AI HARNESS</text>
+</svg>

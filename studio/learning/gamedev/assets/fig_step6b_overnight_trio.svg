@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="56분 실플레이 회의에서 도출한 3대 핵심 원리: 브라우저 pck 캐시 버스팅, 모션 리타게팅, AX Pre-Flight Hook 지도">
+  <defs>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#14151A"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#E5392D"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="4" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+
+  <!-- Top Header Bar -->
+  <rect x="18" y="18" width="924" height="50" rx="4" fill="#14151A"/>
+  <text x="40" y="49" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">HeroCraft 실전 대공사 3대 핵심 원리 — 56분 실플레이 회의가 찾아낸 3중 방패</text>
+  <rect x="780" y="30" width="144" height="26" rx="3" fill="#E5392D"/>
+  <text x="852" y="47" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#FFFFFF">STEP 6-B · #07</text>
+
+  <!-- Subtitle Strip -->
+  <rect x="40" y="84" width="880" height="40" rx="4" fill="#F5F3EE" stroke="#C5BFB2" stroke-width="1.5"/>
+  <text x="480" y="109" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="14" font-weight="700" fill="#14151A">현장 증상 3가지("옛날 빌드 남음 · 뻣뻣한 13연타 · 같은 버그 재발") → 공학 해법 3가지로 1:1 봉쇄!</text>
+
+  <!-- Card 1: Cache Busting -->
+  <rect x="40" y="144" width="276" height="314" rx="4" fill="#FFFFFF" stroke="#14151A" stroke-width="2"/>
+  <rect x="40" y="144" width="276" height="42" rx="4" fill="#EFF6FF" stroke="#14151A" stroke-width="2"/>
+  <circle cx="64" cy="165" r="13" fill="#1D4ED8"/>
+  <text x="64" y="170" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="800" fill="#FFFFFF">1</text>
+  <text x="86" y="170" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#1D4ED8">브라우저 .pck 캐시 버스팅</text>
+
+  <!-- Mini icon diagram 1 -->
+  <rect x="60" y="204" width="236" height="92" rx="4" fill="#FAF8F4" stroke="#C5BFB2" stroke-width="1.5"/>
+  <rect x="74" y="220" width="82" height="58" rx="3" fill="#FFFFFF" stroke="#14151A" stroke-width="1.5"/>
+  <text x="115" y="244" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#64748B">index.pck</text>
+  <text x="115" y="264" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="11" font-weight="700" fill="#94A3B8">어제 메뉴 사진</text>
+  <line x1="162" y1="249" x2="188" y2="249" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#arr-ink)"/>
+  <rect x="194" y="220" width="90" height="58" rx="3" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+  <text x="239" y="243" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="800" fill="#1D4ED8">?v=a9f3c1</text>
+  <text x="239" y="264" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="11" font-weight="800" fill="#14151A">새 날짜표 딱!</text>
+
+  <text x="60" y="324" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">문제: "고쳤다는데 왜 똑같지?"</text>
+  <text x="60" y="350" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="13" fill="#3F434D">브라우저가 어제 낡은 .pck를</text>
+  <text x="60" y="370" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="13" fill="#3F434D">재사용하는 착시 현상을 차단해요.</text>
+
+  <rect x="60" y="396" width="236" height="44" rx="4" fill="#14151A"/>
+  <text x="178" y="415" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#93C5FD">index.pck?v=&lt;commit_hash&gt;</text>
+  <text x="178" y="432" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="11.5" font-weight="700" fill="#F5F3EE">항상 최신 패치 100% 즉시 수신</text>
+
+  <!-- Card 2: Retargeting (Focal Vermilion) -->
+  <rect x="342" y="144" width="276" height="314" rx="4" fill="#FFFFFF" stroke="#E5392D" stroke-width="2.5"/>
+  <rect x="342" y="144" width="276" height="42" rx="4" fill="#FEF2F2" stroke="#E5392D" stroke-width="2"/>
+  <circle cx="366" cy="165" r="13" fill="#E5392D"/>
+  <text x="366" y="170" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="800" fill="#FFFFFF">2</text>
+  <text x="388" y="170" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#E5392D">모션 리타게팅 (Retargeting)</text>
+
+  <!-- Mini icon diagram 2 -->
+  <rect x="362" y="204" width="236" height="92" rx="4" fill="#FAF8F4" stroke="#E5392D" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <!-- Tall stickman (Mixamo) -->
+  <circle cx="394" cy="224" r="7" fill="none" stroke="#14151A" stroke-width="2"/>
+  <line x1="394" y1="231" x2="394" y2="257" stroke="#14151A" stroke-width="2.2"/>
+  <line x1="380" y1="241" x2="412" y2="235" stroke="#14151A" stroke-width="2"/>
+  <line x1="394" y1="257" x2="384" y2="280" stroke="#14151A" stroke-width="2"/>
+  <line x1="394" y1="257" x2="404" y2="280" stroke="#14151A" stroke-width="2"/>
+  <text x="394" y="292" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#4C505B">Mixamo</text>
+  <!-- Translator pill -->
+  <line x1="422" y1="249" x2="452" y2="249" stroke="#E5392D" stroke-width="2.5" marker-end="url(#arr-red)"/>
+  <rect x="456" y="232" width="54" height="34" rx="4" fill="#E5392D"/>
+  <text x="483" y="247" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="10.5" font-weight="800" fill="#FFFFFF">뼈대</text>
+  <text x="483" y="261" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="10.5" font-weight="800" fill="#FFFFFF">번역기</text>
+  <line x1="514" y1="249" x2="540" y2="249" stroke="#E5392D" stroke-width="2.5" marker-end="url(#arr-red)"/>
+  <!-- SD HeroCraft fighter -->
+  <circle cx="566" cy="232" r="9.5" fill="#FEF2F2" stroke="#E5392D" stroke-width="2"/>
+  <line x1="566" y1="242" x2="566" y2="262" stroke="#E5392D" stroke-width="2.5"/>
+  <line x1="552" y1="249" x2="583" y2="244" stroke="#E5392D" stroke-width="2.2"/>
+  <line x1="566" y1="262" x2="558" y2="278" stroke="#E5392D" stroke-width="2.2"/>
+  <line x1="566" y1="262" x2="574" y2="278" stroke="#E5392D" stroke-width="2.2"/>
+  <text x="566" y="292" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="800" fill="#E5392D">HeroCraft</text>
+
+  <text x="362" y="324" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">문제: 코드 뼈 비틀기 13연타 참사</text>
+  <text x="362" y="350" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="13" fill="#3F434D">프로 무술가 실모캡 230+ 동작을</text>
+  <text x="362" y="370" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="13" fill="#3F434D">내 캐릭터 뼈대에 그대로 옮겨 꽂아요.</text>
+
+  <rect x="362" y="396" width="236" height="44" rx="4" fill="#E5392D"/>
+  <text x="480" y="415" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="800" fill="#FFFFFF">Lead Jab → Cross → Hook</text>
+  <text x="480" y="432" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="11.5" font-weight="700" fill="#FEF2F2">평범이 C-C-C · X-X 진짜 사람 동작!</text>
+
+  <!-- Card 3: Pre-Flight Hook -->
+  <rect x="644" y="144" width="276" height="314" rx="4" fill="#FFFFFF" stroke="#14151A" stroke-width="2"/>
+  <rect x="644" y="144" width="276" height="42" rx="4" fill="#ECFDF5" stroke="#14151A" stroke-width="2"/>
+  <circle cx="668" cy="165" r="13" fill="#16A34A"/>
+  <text x="668" y="170" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="800" fill="#FFFFFF">3</text>
+  <text x="690" y="170" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#15803D">Pre-Flight Hook (사전 훅)</text>
+
+  <!-- Mini icon diagram 3 -->
+  <rect x="664" y="204" width="236" height="92" rx="4" fill="#FAF8F4" stroke="#C5BFB2" stroke-width="1.5"/>
+  <rect x="672" y="218" width="106" height="64" rx="4" fill="#FFFFFF" stroke="#16A34A" stroke-width="2"/>
+  <text x="725" y="236" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.2" font-weight="800" fill="#15803D">05:30 / 18:00</text>
+  <text x="725" y="254" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="10.5" font-weight="700" fill="#14151A">☑ 직전 버그 스캔</text>
+  <text x="725" y="271" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="10.5" font-weight="700" fill="#14151A">☑ 금지선 강제 주입</text>
+  <line x1="782" y1="250" x2="808" y2="250" stroke="#14151A" stroke-width="2.5" marker-end="url(#arr-ink)"/>
+  <rect x="814" y="224" width="76" height="52" rx="4" fill="#16A34A"/>
+  <text x="852" y="246" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="12" font-weight="800" fill="#FFFFFF">개발팀</text>
+  <text x="852" y="264" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="11.5" font-weight="700" fill="#ECFDF5">안전 이륙!</text>
+
+  <text x="664" y="324" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">문제: AI 자기 채점 &amp; 버그 재발</text>
+  <text x="664" y="350" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="13" fill="#3F434D">비행기 이륙 전 체크리스트처럼</text>
+  <text x="664" y="370" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="13" fill="#3F434D">AX 팀이 먼저 돌아 실수를 막아요.</text>
+
+  <rect x="664" y="396" width="236" height="44" rx="4" fill="#14151A"/>
+  <text x="782" y="415" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#86EFAC">AX Pre-Flight + 3대 실증 관문</text>
+  <text x="782" y="432" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="11.5" font-weight="700" fill="#F5F3EE">퍼징 20연타 + 2클라 15° 비교</text>
+
+  <!-- Footer -->
+  <line x1="40" y1="478" x2="920" y2="478" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="40" y="504" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="600" fill="#4C505B">BioForge 교육개발 본부 [EDU-1~4] · 2026-12-04 실전 사례 기반 3분 컷 시각 교재 (HeroCraft)</text>
+</svg>

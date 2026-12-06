@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="듀얼 카본 독립 감사관 구조 — 보건소 위생검사관(Carbon 감사관)과 미슐랭 비평가(ART-AUDITOR)가 이중 심판해 공식 루트(/)를 안전 보호하는 도식">
+  <defs>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#14151A"/>
+    </marker>
+    <marker id="arr-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#E5392D"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#16A34A"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas & Frame -->
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+
+  <!-- Header Bar -->
+  <rect x="18" y="18" width="924" height="48" rx="6" fill="#14151A"/>
+  <rect x="18" y="52" width="924" height="14" fill="#14151A"/>
+  <rect x="30" y="28" width="84" height="28" rx="4" fill="#E5392D"/>
+  <text x="72" y="47" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12.5" font-weight="800" fill="#FFFFFF">H-6 · 03</text>
+  <text x="128" y="48" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">듀얼 카본 독립 감사관 — '숫자 심판'과 '눈 심판' 2명이 따로 검사해요</text>
+
+  <!-- Everyday Analogy Strip -->
+  <rect x="38" y="82" width="884" height="38" rx="4" fill="#FFFBEB" stroke="#D97706" stroke-width="1.6"/>
+  <text x="480" y="106" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#92400E">일상 비유: 보건소 위생검사(숫자·안전) + 미슐랭 비평가(직접 보고 맛보기) 둘 다 통과해야 개업 도장을 찍어요!</text>
+
+  <!-- LEFT: Dev Workers (Generators) -->
+  <rect x="38" y="140" width="184" height="288" rx="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2.2"/>
+  <rect x="38" y="140" width="184" height="38" rx="6" fill="#1D4ED8"/>
+  <rect x="38" y="168" width="184" height="10" fill="#1D4ED8"/>
+  <text x="130" y="164" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#FFFFFF">제작 워커 (생성기)</text>
+  <text x="130" y="208" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#14151A">코드 구현 + 빌드</text>
+  <rect x="54" y="226" width="152" height="58" rx="5" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.5"/>
+  <text x="130" y="250" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12" font-weight="800" fill="#1D4ED8">31/31 QA PASS</text>
+  <text x="130" y="270" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11" fill="#4C505B">자동 시험 초록불 제출</text>
+  <rect x="54" y="300" width="152" height="54" rx="5" fill="#FAF8F4" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="130" y="323" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="700" fill="#14151A">Forward+ 실GPU</text>
+  <text x="130" y="342" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.5" fill="#4C505B">연속 캡처 PNG 제출</text>
+  <text x="130" y="392" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#E5392D">자가 합격 선언 금지!</text>
+
+  <!-- Isolation Wall -->
+  <line x1="254" y1="140" x2="254" y2="430" stroke="#14151A" stroke-width="3.5" stroke-dasharray="8 5"/>
+  <rect x="228" y="266" width="52" height="28" rx="4" fill="#14151A"/>
+  <text x="254" y="285" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11" font-weight="800" fill="#FDE047">격리벽</text>
+
+  <!-- Arrows to Dual Auditors -->
+  <path d="M222 246 L296 206" fill="none" stroke="#14151A" stroke-width="2.4" marker-end="url(#arr-k)"/>
+  <path d="M222 326 L296 356" fill="none" stroke="#E5392D" stroke-width="2.8" marker-end="url(#arr-v)"/>
+
+  <!-- MIDDLE TOP: Auditor 1 (Carbon Code/QA Auditor) -->
+  <rect x="304" y="140" width="330" height="134" rx="8" fill="#FFFFFF" stroke="#14151A" stroke-width="2.2"/>
+  <rect x="304" y="140" width="330" height="34" rx="6" fill="#14151A"/>
+  <rect x="304" y="164" width="330" height="10" fill="#14151A"/>
+  <text x="320" y="162" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#F5F3EE">① CARBON 감사관 (위생·안전 심판)</text>
+  <text x="320" y="198" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" fill="#14151A">• 31/31 병렬 QA · 66ms 2클라 · 보안/PII 검증</text>
+  <text x="320" y="222" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" fill="#14151A">• P0 치명 결함 0건 · P2 0건 확인</text>
+  <rect x="320" y="236" width="298" height="26" rx="4" fill="#ECFDF5" stroke="#16A34A" stroke-width="1.4"/>
+  <text x="469" y="253" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11.5" font-weight="800" fill="#15803D">판정: preview_safe = true (안전!)</text>
+
+  <!-- MIDDLE BOTTOM: Auditor 2 ([ART-AUDITOR] Visual Critic — FOCAL VERMILION) -->
+  <rect x="304" y="290" width="330" height="138" rx="8" fill="#FFF7F6" stroke="#E5392D" stroke-width="2.6"/>
+  <rect x="304" y="290" width="330" height="34" rx="6" fill="#E5392D"/>
+  <rect x="304" y="314" width="330" height="10" fill="#E5392D"/>
+  <text x="320" y="312" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#FFFFFF">② [ART-AUDITOR] (3D 실화면 눈 심판!)</text>
+  <text x="320" y="348" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" fill="#14151A">• Mixamo 274클립 · 상점 카메라: <tspan font-weight="800" fill="#15803D">APPROVE</tspan></text>
+  <text x="320" y="372" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#B91C1C">• 실GPU 화면에서 데드 코드 외형 누출 적발!</text>
+  <rect x="320" y="388" width="298" height="28" rx="4" fill="#14151A"/>
+  <text x="469" y="406" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#FCA5A5">"구형 부착물 그대로! 공식 루트 반려!"</text>
+
+  <!-- Arrows to Right Decision -->
+  <line x1="636" y1="206" x2="684" y2="206" stroke="#16A34A" stroke-width="2.8" marker-end="url(#arr-g)"/>
+  <line x1="636" y1="358" x2="684" y2="358" stroke="#E5392D" stroke-width="2.8" marker-end="url(#arr-v)"/>
+
+  <!-- RIGHT: Smart Split Deployment -->
+  <rect x="692" y="140" width="230" height="134" rx="8" fill="#ECFDF5" stroke="#16A34A" stroke-width="2.2"/>
+  <text x="807" y="168" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12" font-weight="800" fill="#15803D">FOUNDERS /preview/</text>
+  <text x="807" y="196" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#14151A">테스트 배포 개방 ✓</text>
+  <text x="807" y="224" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.5" fill="#4C505B">대표님이 Mixamo 274클립을</text>
+  <text x="807" y="244" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.5" fill="#4C505B">미리 체험할 수 있게 분리 오픈</text>
+
+  <rect x="692" y="290" width="230" height="138" rx="8" fill="#FEF2F2" stroke="#E5392D" stroke-width="2.4"/>
+  <text x="807" y="318" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12" font-weight="800" fill="#E5392D">OFFICIAL ROOT (/)</text>
+  <text x="807" y="346" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#B91C1C">안전 보류 (HOLD) 🛡️</text>
+  <text x="807" y="374" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.5" fill="#14151A">데드 코드 교정 + 본선 바디</text>
+  <text x="807" y="394" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.5" fill="#14151A">재검증 통과 전까지 철벽 보호!</text>
+
+  <!-- Footer -->
+  <line x1="36" y1="476" x2="924" y2="476" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="36" y="503" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="600" fill="#4C505B">코드 수정 권한 0%인 독립 심판 2명이 '숫자'와 '실제 화면'을 따로 검사해 과장 합격을 원천 차단해요!</text>
+  <text x="924" y="503" text-anchor="end" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11.5" font-weight="700" fill="#4C505B">DUAL CARBON AUDIT</text>
+</svg>

@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="매일 05:30과 18:00 AX Pre-Flight Hook 읽기 전용 Aside 세션 사전 헬스체크 워크플로우">
+  <defs>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#14151A"/>
+    </marker>
+    <marker id="arr-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#E5392D"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#16A34A"/>
+    </marker>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#D5CFC3" opacity="0.6"/>
+    </pattern>
+  </defs>
+
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="6" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="20" y="66" width="920" height="408" fill="url(#dots)"/>
+
+  <!-- Header -->
+  <rect x="18" y="18" width="924" height="48" rx="4" fill="#14151A"/>
+  <rect x="18" y="52" width="924" height="14" fill="#14151A"/>
+  <rect x="30" y="28" width="96" height="28" rx="4" fill="#E5392D"/>
+  <text x="78" y="47" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="12" font-weight="800" fill="#FFFFFF">H-6-B · 03</text>
+  <text x="140" y="48" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">05:30 · 18:00 Pre-Flight 세션 헬스체크 — 밤샘 중단 0건의 비결!</text>
+
+  <!-- STAGE 1: Cron Wakeup -->
+  <rect x="38" y="116" width="210" height="296" rx="6" fill="#FFFFFF" stroke="#14151A" stroke-width="2"/>
+  <rect x="38" y="116" width="210" height="40" rx="5" fill="#14151A"/>
+  <rect x="38" y="146" width="210" height="10" fill="#14151A"/>
+  <text x="143" y="141" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="13.5" font-weight="800" fill="#FFFFFF">① 매일 2회 선행 기상</text>
+
+  <rect x="56" y="176" width="174" height="62" rx="5" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6"/>
+  <text x="143" y="201" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="15" font-weight="800" fill="#1D4ED8">05:30 KST</text>
+  <text x="143" y="224" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="11.5" fill="#14151A">아침 납품 · 08:30 발행 전</text>
+
+  <rect x="56" y="252" width="174" height="62" rx="5" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6"/>
+  <text x="143" y="277" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="15" font-weight="800" fill="#1D4ED8">18:00 KST</text>
+  <text x="143" y="300" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="11.5" fill="#14151A">저녁 납품 · 밤샘 Wave 전</text>
+
+  <text x="143" y="354" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="12" font-weight="800" fill="#4C505B">비유: 출항 전 연료·통신</text>
+  <text x="143" y="376" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="12" font-weight="800" fill="#4C505B">사전 점검(Pre-Flight)!</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="250" y1="264" x2="294" y2="264" stroke="#14151A" stroke-width="3" marker-end="url(#arr-k)"/>
+
+  <!-- STAGE 2: READ-ONLY Session Health Check (Focal) -->
+  <rect x="302" y="100" width="276" height="328" rx="6" fill="#FFFFFF" stroke="#E5392D" stroke-width="2.5"/>
+  <rect x="302" y="100" width="276" height="40" rx="5" fill="#E5392D"/>
+  <rect x="302" y="130" width="276" height="10" fill="#E5392D"/>
+  <text x="440" y="125" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="13.5" font-weight="800" fill="#FFFFFF">② 읽기 전용(READ-ONLY) 생존 점검</text>
+
+  <text x="440" y="166" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="12" font-weight="700" fill="#4C505B">버튼 클릭 · 글쓰기 0회! 로그인만 확인</text>
+
+  <rect x="320" y="182" width="240" height="46" rx="4" fill="#FAF8F4" stroke="#14151A" stroke-width="1.5"/>
+  <text x="336" y="210" font-family="'Pretendard', sans-serif" font-size="12.5" font-weight="800" fill="#14151A">1. 공식 블로그 (bioforgedev)</text>
+
+  <rect x="320" y="238" width="240" height="46" rx="4" fill="#FAF8F4" stroke="#14151A" stroke-width="1.5"/>
+  <text x="336" y="266" font-family="'Pretendard', sans-serif" font-size="12.5" font-weight="800" fill="#14151A">2. Mixamo (실모캡 274클립)</text>
+
+  <rect x="320" y="294" width="240" height="46" rx="4" fill="#FAF8F4" stroke="#14151A" stroke-width="1.5"/>
+  <text x="336" y="322" font-family="'Pretendard', sans-serif" font-size="12.5" font-weight="800" fill="#14151A">3. 클라우드 3D (fal.ai · Tripo3D)</text>
+
+  <rect x="320" y="350" width="240" height="46" rx="4" fill="#FAF8F4" stroke="#14151A" stroke-width="1.5"/>
+  <text x="336" y="378" font-family="'Pretendard', sans-serif" font-size="12.5" font-weight="800" fill="#14151A">4. 커뮤니티 리서치 프로필</text>
+
+  <!-- Branch Arrows 2 -> 3A & 3B -->
+  <line x1="580" y1="204" x2="634" y2="178" stroke="#16A34A" stroke-width="2.8" marker-end="url(#arr-g)"/>
+  <line x1="580" y1="322" x2="634" y2="348" stroke="#E5392D" stroke-width="2.8" marker-end="url(#arr-v)"/>
+
+  <!-- STAGE 3A: Green Pass -->
+  <rect x="642" y="100" width="280" height="150" rx="6" fill="#ECFDF5" stroke="#16A34A" stroke-width="2.2"/>
+  <text x="662" y="132" font-family="'Pretendard', sans-serif" font-size="14" font-weight="800" fill="#15803D">✓ 전원 생존 (초록불)</text>
+  <text x="662" y="160" font-family="'Pretendard', sans-serif" font-size="12.2" fill="#14151A">• 08:30 블로그 발행 정상 대기</text>
+  <text x="662" y="186" font-family="'Pretendard', sans-serif" font-size="12.2" fill="#14151A">• 밤샘 3D·모캡 수집 멈춤 0건</text>
+  <text x="662" y="212" font-family="'Pretendard', sans-serif" font-size="12.2" font-weight="800" fill="#15803D">→ 개발·마케팅 Wave 쾌속 진행!</text>
+
+  <!-- STAGE 3B: Amber/Red Early Warning -->
+  <rect x="642" y="268" width="280" height="160" rx="6" fill="#FEF2F2" stroke="#E5392D" stroke-width="2.2"/>
+  <text x="662" y="298" font-family="'Pretendard', sans-serif" font-size="14" font-weight="800" fill="#E5392D">🔔 만료 선제 감지 (터지기 전!)</text>
+  <rect x="660" y="314" width="244" height="32" rx="4" fill="#14151A"/>
+  <text x="782" y="335" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="11.5" font-weight="800" fill="#FDE047">리포트 최상단: 재로그인 1회 필요!</text>
+  <text x="662" y="372" font-family="'Pretendard', sans-serif" font-size="12" fill="#14151A">• 발행·작업이 실패로 터지기 전에</text>
+  <text x="662" y="394" font-family="'Pretendard', sans-serif" font-size="12" fill="#14151A">  대표님이 10초 만에 미리 갱신!</text>
+  <text x="662" y="416" font-family="'Pretendard', sans-serif" font-size="11.5" font-weight="700" fill="#B91C1C">• 야간 작업 중단 사고 원천 예방</text>
+
+  <!-- Footer -->
+  <line x1="36" y1="476" x2="924" y2="476" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="36" y="503" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="12.5" font-weight="600" fill="#4C505B">세션 헬스체크: 자동화 작업이 한밤중 로그인 만료로 뻗지 않도록 매일 05:30·18:00에 먼저 생존을 확인해요.</text>
+  <text x="924" y="503" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="700" fill="#4C505B">BIOFORGE EDU-2 · H-6-B</text>
+</svg>

@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>토큰 · 시간 관제 — BioForge × HeroCraft Live Studio</title>
+    <meta
+      name="description"
+      content="일일 토큰 예산 15M 상한 가드레일, 부서·모델별 SVG 막대 차트, 스텝별 활성 시간·병목 프로파일러, 자율 운영 크론 현황 및 정기 납품 캘린더."
+    />
+    <meta name="theme-color" content="#F5F3EE" />
+    <link rel="icon" type="image/svg+xml" href="../../assets/brand/bioforge_mark.svg" />
+
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="../studio.css" />
+  </head>
+  <body data-studio-page="telemetry">
+    <a class="skip-link" href="#main-content">본문으로 바로가기</a>
+
+    <!-- Unified 5-Tab Top Navigation Bar -->
+    <header class="site-header" id="top">
+      <div class="container header-inner">
+        <a class="brand-lockup" href="../../" aria-label="BioForge HeroCraft 홈">
+          <img class="brand-mark-svg" src="../../assets/brand/bioforge_mark.svg" alt="" width="28" height="28" />
+          <span class="brand-text">
+            <span class="brand-name">BioForge</span>
+            <span class="brand-sep" aria-hidden="true">·</span>
+            <span class="brand-product">HeroCraft</span>
+          </span>
+        </a>
+
+        <nav class="primary-tabs" aria-label="메인 5탭 탐색">
+          <a class="tab-link" href="../../">게임 소개</a>
+          <a class="tab-link" href="../review/">시사 · 선정실</a>
+          <a class="tab-link" href="../org/">회사 · 오피스</a>
+          <a class="tab-link" href="../modules/">12모듈 맵</a>
+          <a class="tab-link" href="../telemetry/" aria-current="page">토큰 · 관제</a>
+        </nav>
+
+        <div class="header-actions">
+          <a class="wiki-pill-link" href="../../learning/wiki/" target="_blank" rel="noopener">
+            <span class="wiki-full">BioForge Intelligence</span>
+            <span class="wiki-short">Intelligence</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <a
+            class="header-cta"
+            id="header-download-cta"
+            href="https://github.com/emped-team/emped/releases/latest"
+            target="_blank"
+            rel="noopener"
+          >
+            <span class="cta-full">PC 다운로드 (.exe)</span>
+            <span class="cta-short">PC .exe</span>
+            <span aria-hidden="true">↓</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Compact Instrument Masthead -->
+    <section class="studio-masthead" aria-label="토큰 및 시간 관제 요약">
+      <div class="container masthead-row">
+        <div class="masthead-title-wrap">
+          <div class="masthead-kicker mono">BIOFORGE LIVE STUDIO // TAB 04 · TOKEN GUARDRAIL &amp; TIME PROFILER</div>
+          <h1 class="masthead-title">토큰 · 시간 관제</h1>
+        </div>
+        <div class="masthead-meta">
+          <span class="sync-chip mono" id="live-sync-chip">
+            <span class="sync-dot" aria-hidden="true"></span>
+            <span id="live-sync-text">SYNC 2026-12-06 14:31 KST · main 871e878</span>
+          </span>
+          <span class="ve-fig-meta mono" id="telemetry-date-meta">2026-12-06 실측 · 0-baseline</span>
+        </div>
+      </div>
+    </section>
+
+    <main class="studio-main" id="main-content">
+      <section class="studio-section" id="telemetry" aria-labelledby="heading-telemetry">
+        <div class="container">
+          <div class="section-head">
+            <div class="section-title-group">
+              <span class="section-num mono">01</span>
+              <h2 class="section-heading" id="heading-telemetry">토큰 예산 (15M 가드레일) &amp; 스텝별 병목 프로파일러</h2>
+            </div>
+            <span class="ve-fig-meta mono">0-TOKEN EVENT WAIT · AUTONOMOUS CRONS</span>
+          </div>
+
+          <div class="charts-grid">
+            <!-- Card A: Daily Token Budget (15M Guardrail) & Dept/Model SVG Bar Chart -->
+            <figure class="ve-figure">
+              <div class="ve-figure-bar">
+                <span class="ve-fig-id mono">CARD A // 일일 토큰 예산 (15M 가드레일) · 부서·모델 비중</span>
+                <span class="ve-fig-meta mono" id="fig3a-meta">21.2M / 58.0M (−63%)</span>
+              </div>
+              <div class="ve-svg-wrap desktop-svg">
+                <svg
+                  class="ve-svg"
+                  id="fig3a-svg"
+                  viewBox="0 0 540 376"
+                  role="img"
+                  aria-labelledby="fig3a-title fig3a-desc"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <title id="fig3a-title">일일 토큰 예산 15M 가드레일 및 부서·모델별 막대 차트</title>
+                  <desc id="fig3a-desc">
+                    구 3분 폴링 기준선 58.0M 대비 0토큰 이벤트 대기 실측, 15M 상한 가드레일, 모델별 비중과 부서별 토큰 소비 막대 차트입니다.
+                  </desc>
+                  <text x="270" y="188" text-anchor="middle" fill="#545764" font-family="JetBrains Mono, Pretendard Variable, sans-serif" font-size="13">토큰 원장 데이터 로딩 중…</text>
+                </svg>
+              </div>
+
+              <!-- Mobile Readable HTML Bar Chart (<= 720px, >= 12px text) -->
+              <div class="mobile-visual" id="fig3a-mobile" aria-label="일일 토큰 원장 모바일 차트"></div>
+
+              <figcaption id="fig3a-caption">
+                3분 폴링을 0토큰 이벤트 대기로 전환해 기준선(58.0M) 대비 일일 토큰을 63% 절감했으며, 15M 초과 시 비핵심 작업을 자동 정지합니다.
+              </figcaption>
+            </figure>
+
+            <!-- Card B: Step Active Time & Bottleneck Profiler SVG Chart -->
+            <figure class="ve-figure">
+              <div class="ve-figure-bar">
+                <span class="ve-fig-id mono">CARD B // 스텝별 활성 시간 &amp; 병목 프로파일러</span>
+                <span class="ve-fig-meta mono" id="fig3b-meta">활성 7.98h · 28세션 · 비-LLM 1위 QA</span>
+              </div>
+              <div class="ve-svg-wrap desktop-svg">
+                <svg
+                  class="ve-svg"
+                  id="fig3b-svg"
+                  viewBox="0 0 540 270"
+                  role="img"
+                  aria-labelledby="fig3b-title fig3b-desc"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <title id="fig3b-title">스텝별 활성 시간 및 병목 프로파일러 차트</title>
+                  <desc id="fig3b-desc">
+                    LLM 추론, 병렬 QA 검증, 기타 툴, 3D 렌더·캡처, 빌드·배포 소요 시간과 제외된 0토큰 이벤트 대기 시간을 비교합니다.
+                  </desc>
+                  <text x="270" y="138" text-anchor="middle" fill="#545764" font-family="JetBrains Mono, Pretendard Variable, sans-serif" font-size="13">시간 프로파일러 데이터 로딩 중…</text>
+                </svg>
+              </div>
+
+              <!-- Mobile Readable HTML Bar Chart (<= 720px, >= 12px text) -->
+              <div class="mobile-visual" id="fig3b-mobile" aria-label="스텝별 활성 시간 및 병목 모바일 차트"></div>
+
+              <figcaption id="fig3b-caption">
+                비-LLM 영역의 최우선 병목은 병렬 QA 검증이며, 0토큰 이벤트 대기는 토큰을 전혀 소모하지 않습니다.
+              </figcaption>
+            </figure>
+          </div>
+
+          <!-- Autonomous Operations Cron Status Strip -->
+          <div class="ve-figure cron-card" role="region" aria-labelledby="heading-cron-strip">
+            <div class="ve-figure-bar">
+              <span class="ve-fig-id mono" id="heading-cron-strip">AUTONOMOUS CRON // 자율 운영 크론 현황 배지</span>
+              <span class="ve-fig-meta mono">KST 기준 · 폴링 크론 0개</span>
+            </div>
+            <div class="cron-grid">
+              <div class="cron-badge is-focal">
+                <div class="cron-top">
+                  <span class="cron-time mono">01:00 · 15:00</span>
+                  <span class="status-pill is-vermilion">&lt;15M 가드</span>
+                </div>
+                <div class="cron-title">자율 개선 스프린트</div>
+                <div class="cron-sub">P1 백로그 12모듈 병렬 처리 · 15M 초과 시 즉시 정지</div>
+              </div>
+
+              <div class="cron-badge is-cobalt">
+                <div class="cron-top">
+                  <span class="cron-time mono">06:30 KST</span>
+                  <span class="status-pill is-cobalt">하루 1회</span>
+                </div>
+                <div class="cron-title">아침 EDU · AX 논문</div>
+                <div class="cron-sub">Neon XHigh · Karpathy Wiki 누적 컴파일 &amp; 동기화</div>
+              </div>
+
+              <div class="cron-badge is-pass">
+                <div class="cron-top">
+                  <span class="cron-time mono">07:30 · 19:30</span>
+                  <span class="status-pill is-pass">변경 시 출고</span>
+                </div>
+                <div class="cron-title">정기 납품 · PC 빌드</div>
+                <div class="cron-sub">HeroCraft.exe + 원장 표 첨부 · 새 커밋 없으면 스킵</div>
+              </div>
+
+              <div class="cron-badge is-neutral">
+                <div class="cron-top">
+                  <span class="cron-time mono">08:30 · 12/14/20</span>
+                  <span class="status-pill is-hold">0 LLM 토큰</span>
+                </div>
+                <div class="cron-title">Python 0토큰 마케팅</div>
+                <div class="cron-sub">네이버 블로그·댓글·DC 안전 루프 (직접 Python 실행)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Folded Raw Numeric Tables & Deliveries Calendar -->
+          <div class="fold-stack">
+            <details class="ve-fold" id="telemetry-details-drawer">
+              <summary>세부 세션·부서별 토큰 원장 &amp; 최장 소요 툴 TOP 5 수치 펼치기</summary>
+              <div class="ve-fold-body">
+                <h3 class="drawer-subhead mono">오늘 세션·그룹별 토큰 원장</h3>
+                <div class="table-scroll">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>구분</th>
+                        <th class="num">토큰</th>
+                        <th class="num">비중</th>
+                        <th class="num">호출</th>
+                        <th>주력 모델</th>
+                      </tr>
+                    </thead>
+                    <tbody id="token-dept-tbody">
+                      <tr>
+                        <td>총괄디렉터</td>
+                        <td class="num">7.71M</td>
+                        <td class="num">36.4%</td>
+                        <td class="num">319</td>
+                        <td class="mono">gemini-4-neon-xhigh</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <h3 class="drawer-subhead mono">최장 소요 툴 TOP 5 (병목 상세)</h3>
+                <div class="table-scroll">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>순위</th>
+                        <th class="num">소요 시간</th>
+                        <th>분류</th>
+                        <th>세션</th>
+                        <th>작업 내용</th>
+                      </tr>
+                    </thead>
+                    <tbody id="top-bottlenecks-tbody">
+                      <tr>
+                        <td class="mono">#1</td>
+                        <td class="num">6m 37s</td>
+                        <td><span class="status-pill is-vermilion">QA 검증</span></td>
+                        <td class="mono">ac7c0d8d</td>
+                        <td>Run post-modularization 30-suite QA and room live rules</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+
+            <details class="ve-fold" id="deliveries" open>
+              <summary>정기 납품 캘린더 &amp; 리포트 아카이브 (07:30 · 19:30 KST · 기본 펼침)</summary>
+              <div class="ve-fold-body">
+                <div class="telemetry-calendar-cta-bar">
+                  <div class="telemetry-calendar-cta-copy">
+                    <strong>📅 시각 월간 납품 캘린더 &amp; 3분할 릴스 슬롯 카드</strong>
+                    <span>일자별 07:30 · 19:30 슬롯 카드, 3줄 패치 요약, 3분할 패치노트 릴스, PC .exe 원클릭 버튼은 시사·선정실 전면 캘린더에서 바로 볼 수 있어요.</span>
+                  </div>
+                  <a class="telemetry-calendar-cta-btn" href="../review/#ws-calendar">
+                    📅 시각 납품 캘린더 · 슬롯 카드로 보기 (/studio/review/#ws-calendar) →
+                  </a>
+                </div>
+                <h3 class="drawer-subhead mono">정기 납품 리포트 원장 테이블</h3>
+                <div class="table-scroll">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>납품 일시</th>
+                        <th>판정</th>
+                        <th>납품 요약</th>
+                        <th>리포트</th>
+                      </tr>
+                    </thead>
+                    <tbody id="deliveries-tbody">
+                      <tr>
+                        <td class="mono">2026-12-04 12:30</td>
+                        <td><span class="status-pill is-pass">PASS</span></td>
+                        <td>Windows PC 네이티브 HeroCraft.exe · 31/31 QA · 듀얼 감사관 APPROVE</td>
+                        <td><a class="sha-link" href="../../reports/2026-12-04-1230/">리포트 열기 →</a></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Compact 1-Row Footer -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <strong>BioForge × HeroCraft</strong>
+          <span class="mono">Windows PC Native (Godot 4.7 Forward+)</span>
+        </div>
+        <nav class="footer-links" aria-label="푸터 링크">
+          <a href="../../">게임 소개</a>
+          <a href="../review/">시사 · 선정실</a>
+          <a href="../review/#ws-calendar">납품 캘린더</a>
+          <a href="../review/#ws-procurement">에셋 구매 · 소싱</a>
+          <a href="../org/">회사 · 오피스</a>
+          <a href="../modules/">12모듈 맵</a>
+          <a href="../../learning/wiki/" target="_blank" rel="noopener">BioForge Intelligence ↗</a>
+          <a href="../../blog/">개발 블로그</a>
+          <a href="https://github.com/emped-team/emped/releases/latest" target="_blank" rel="noopener">GitHub Releases ↗</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="../studio.js" defer></script>
+  </body>
+</html>

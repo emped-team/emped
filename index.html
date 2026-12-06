@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BioForge × HeroCraft — 3D 카툰 격투 액션</title>
+    <meta name="description" content="날렵·평범·뚱 3-체형과 v4 카툰 아바타, 공용 무기를 직접 조합해 마우스 0% 순수 키보드(Z·X·C·V) 콤보로 겨루는 단일 파이터 3D 격투 액션, HeroCraft." />
+    <meta property="og:title" content="BioForge × HeroCraft — 단일 파이터 3D 카툰 격투 액션" />
+    <meta property="og:description" content="3-체형 × v4 카툰 아바타 × 공용 무기 조합 · 마우스 0% 순수 키보드(Z·X·C·V) 액션 · Windows PC 네이티브 Vulkan / OpenGL3 호환모드." />
+    <meta property="og:image" content="./assets/v4_shot_01_cel_duel.jpg" />
+    <meta name="theme-color" content="#F5F3EE" />
+    <link rel="icon" type="image/svg+xml" href="./assets/brand/bioforge_mark.svg" />
+
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" />
+    <link rel="stylesheet" href="./styles.css" />
+    <style>
+      .brand-mark-svg {
+        display: block;
+        width: 28px;
+        height: 28px;
+        flex: none;
+      }
+      .header-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+      .wiki-pill-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        min-height: 36px;
+        padding: 0 11px;
+        background-color: var(--cobalt-tint);
+        border: 1.5px solid color-mix(in srgb, var(--cobalt) 55%, var(--border-strong));
+        border-radius: var(--radius-inner);
+        color: var(--cobalt);
+        font-family: var(--font-display);
+        font-size: 12.5px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: background-color 140ms var(--ease-ui), border-color 140ms var(--ease-ui), color 140ms var(--ease-ui), transform 140ms var(--ease-ui);
+      }
+      @media (hover: hover) {
+        .wiki-pill-link:hover {
+          background-color: var(--cobalt);
+          border-color: var(--cobalt);
+          color: var(--surface);
+        }
+      }
+      .wiki-pill-link:active { transform: scale(0.97); }
+      .wiki-short, .cta-short { display: none; }
+      .header-cta { min-height: 36px; padding: 0 13px; font-size: 13px; }
+      @media (max-width: 1120px) {
+        .header-inner { gap: 10px; }
+        .tab-link { padding: 0 8px; font-size: 13px; }
+        .wiki-pill-link { padding: 0 9px; font-size: 12px; }
+        .header-cta { padding: 0 10px; font-size: 12.5px; }
+      }
+      @media (max-width: 960px) {
+        .header-actions {
+          grid-area: cta;
+          margin-right: 16px;
+          gap: 6px;
+        }
+        .header-cta {
+          margin-right: 0;
+          min-height: 40px;
+          padding: 0 10px;
+          font-size: 12px;
+        }
+        .wiki-pill-link {
+          min-height: 40px;
+          padding: 0 9px;
+          font-size: 12px;
+        }
+        .wiki-full, .cta-full { display: none; }
+        .wiki-short, .cta-short { display: inline; }
+        .tab-link:nth-child(1) { grid-column: span 4; }
+        .tab-link:nth-child(2) { grid-column: span 4; }
+        .tab-link:nth-child(3) { grid-column: span 4; border-right: 0; }
+        .tab-link:nth-child(4) { grid-column: span 6; border-bottom-color: transparent; }
+        .tab-link:nth-child(5) { grid-column: span 6; border-right: 0; border-bottom-color: transparent; }
+      }
+      @media (max-width: 480px) {
+        .brand-sep, .brand-game { display: none; }
+        .brand-lockup { padding-left: 12px; }
+        .header-actions { margin-right: 12px; }
+        .wiki-pill-link { padding: 0 8px; font-size: 11.5px; }
+        .header-cta { padding: 0 9px; font-size: 11.5px; }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">본문으로 바로가기</a>
+
+    <!-- Unified 5-Tab Top Header + Standalone BioForge Intelligence Link -->
+    <header class="site-header" id="top">
+      <div class="container header-inner">
+        <a class="brand-lockup" href="./" aria-label="BioForge HeroCraft 홈">
+          <img class="brand-mark-svg" src="./assets/brand/bioforge_mark.svg" alt="" width="28" height="28" />
+          <span class="brand-title">
+            <strong class="brand-studio">BioForge</strong>
+            <span class="brand-sep" aria-hidden="true">·</span>
+            <span class="brand-game">HeroCraft</span>
+          </span>
+        </a>
+
+        <nav class="site-tabs" aria-label="주요 탭">
+          <a class="tab-link is-active" href="./" aria-current="page">게임 소개</a>
+          <a class="tab-link" href="./studio/review/">시사 · 선정실</a>
+          <a class="tab-link" href="./studio/org/">회사 · 오피스</a>
+          <a class="tab-link" href="./studio/modules/">12모듈 맵</a>
+          <a class="tab-link" href="./studio/telemetry/">토큰 · 관제</a>
+        </nav>
+
+        <div class="header-actions">
+          <a class="wiki-pill-link" href="./learning/wiki/" target="_blank" rel="noopener">
+            <span class="wiki-full">BioForge Intelligence</span>
+            <span class="wiki-short">Intelligence</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <a class="btn btn-primary header-cta" href="https://github.com/emped-team/emped/releases/latest" target="_blank" rel="noopener noreferrer">
+            <span class="cta-full">PC 다운로드 (.exe)</span>
+            <span class="cta-short">PC .exe</span>
+            <span aria-hidden="true">↓</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <!-- Band 1: Above-the-Fold Hero -->
+      <section class="hero-band" aria-labelledby="hero-heading">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <div class="release-strip mono" id="release-status-strip" role="status" aria-label="최신 릴리즈 정보">
+              <span class="release-seg release-seg-live">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>LATEST <span id="release-version">v1.2.1</span></span>
+              </span>
+              <span class="release-seg">Windows PC Vulkan</span>
+              <span class="release-seg"><span id="release-size">207 MB</span> ZIP</span>
+              <span class="release-seg">호환모드 런처 포함</span>
+            </div>
+
+            <h1 class="hero-heading" id="hero-heading">단일 파이터로 승부하는 3D 카툰 격투 액션, HeroCraft</h1>
+
+            <p class="hero-lead">
+              날렵·평범·뚱 3-체형과 v4 카툰 아바타, 공용 무기를 직접 조합해 마우스 0% 순수 키보드(Z·X·C·V) 콤보로 겨루세요.
+            </p>
+
+            <div class="hero-actions">
+              <a class="btn btn-primary btn-lg" href="https://github.com/emped-team/emped/releases/latest" target="_blank" rel="noopener noreferrer">
+                <span>Windows PC 무료 다운로드 (.exe)</span>
+                <svg class="icon-svg" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M8 2.5V10.5M8 10.5L4.75 7.25M8 10.5L11.25 7.25M3 13.25H13" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" />
+                </svg>
+              </a>
+              <a class="btn btn-outline btn-lg" href="#controls">조작법 한눈에 보기</a>
+            </div>
+
+            <p class="hero-spec">Windows 10/11 64-bit · Vulkan / OpenGL3 호환모드 · 태그 교체 0% 단일 파이터</p>
+          </div>
+
+          <div class="hero-showcase" aria-label="HeroCraft v4 3초 실플레이 영상 및 스크린샷 쇼케이스">
+            <figure class="stage-figure">
+              <div class="stage-viewport" id="stage-viewport">
+                <video
+                  id="showcase-video"
+                  class="stage-video"
+                  autoplay
+                  loop
+                  muted
+                  playsinline
+                  preload="metadata"
+                  poster="./assets/clips/v4_hero_gameplay_3s.jpg"
+                  aria-label="HeroCraft v4 3초 실플레이 자동재생 영상"
+                >
+                  <source src="./assets/clips/v4_hero_gameplay_3s.mp4" type="video/mp4" />
+                </video>
+                <button class="stage-trigger" id="showcase-zoom-btn" type="button" aria-label="현재 스크린샷 크게 보기" hidden>
+                  <img
+                    id="showcase-image"
+                    src="./assets/v4_shot_01_cel_duel.jpg"
+                    width="1280"
+                    height="720"
+                    alt="천공 콜로세움에서 2px 거리보정 외곽선과 바운드 스매시 공방을 펼치는 HeroCraft v4 실플레이 장면"
+                    fetchpriority="high"
+                  />
+                </button>
+              </div>
+              <figcaption class="stage-caption" id="showcase-caption">
+                <span class="stage-caption-main">
+                  <strong id="showcase-caption-title">3초 실플레이</strong>
+                  <span id="showcase-caption-detail">Vulkan Forward+ · 접촉점 타격 VFX·60fps 실전 공방 루프</span>
+                </span>
+                <span class="stage-caption-meta">
+                  <button
+                    class="stage-video-btn mono"
+                    id="stage-video-toggle"
+                    type="button"
+                    aria-pressed="false"
+                    aria-label="실플레이 영상 일시정지"
+                  >
+                    <svg class="stage-btn-icon" width="10" height="10" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+                      <rect x="2" y="1.5" width="3" height="9" />
+                      <rect x="7" y="1.5" width="3" height="9" />
+                    </svg>
+                    <span id="stage-video-toggle-label">일시정지</span>
+                  </button>
+                  <span class="stage-counter mono" id="showcase-counter">1 / 5</span>
+                  <button class="stage-expand-btn mono" id="stage-expand-btn" type="button" aria-label="원본 해상도로 확대">확대</button>
+                </span>
+              </figcaption>
+            </figure>
+
+            <div class="thumb-strip" role="group" aria-label="실플레이 영상 및 스크린샷 선택">
+              <button
+                class="thumb-btn is-video-thumb is-active"
+                type="button"
+                data-shot-index="0"
+                data-type="video"
+                data-src="./assets/clips/v4_hero_gameplay_3s.mp4"
+                data-poster="./assets/clips/v4_hero_gameplay_3s.jpg"
+                data-title="3초 실플레이"
+                data-caption="Vulkan Forward+ · 접촉점 타격 VFX·60fps 실전 공방 루프"
+                data-alt="HeroCraft v4 Vulkan Forward+ 60fps 3초 실플레이 타격 공방 영상"
+                aria-pressed="true"
+              >
+                <span class="thumb-frame thumb-frame-video">
+                  <img
+                    id="showcase-video-thumb"
+                    src="./assets/clips/v4_hero_gameplay_3s.jpg"
+                    width="320"
+                    height="180"
+                    alt=""
+                    loading="eager"
+                  />
+                  <span class="thumb-play-badge mono" aria-hidden="true">
+                    <svg width="8" height="8" viewBox="0 0 10 10" fill="currentColor"><path d="M2 1.2L8.8 5L2 8.8Z" /></svg>
+                    <span>3s</span>
+                  </span>
+                </span>
+                <span class="thumb-label thumb-label-video">
+                  <svg class="thumb-label-icon" width="9" height="9" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M2 1.2L8.8 5L2 8.8Z" /></svg>
+                  <span>3초 실플레이</span>
+                </span>
+              </button>
+
+              <button
+                class="thumb-btn"
+                type="button"
+                data-shot-index="1"
+                data-type="image"
+                data-src="./assets/v4_shot_01_cel_duel.jpg"
+                data-title="카툰 셀 공방"
+                data-caption="천공 콜로세움 · 2px 거리보정 외곽선과 바운드 스매시 공방"
+                data-alt="천공 콜로세움에서 2px 거리보정 외곽선과 바운드 스매시 공방을 펼치는 HeroCraft v4 실플레이 장면"
+                aria-pressed="false"
+              >
+                <span class="thumb-frame"><img src="./assets/v4_shot_01_cel_duel.jpg" width="320" height="180" alt="" loading="eager" /></span>
+                <span class="thumb-label">카툰 셀 공방</span>
+              </button>
+
+              <button
+                class="thumb-btn"
+                type="button"
+                data-shot-index="2"
+                data-type="image"
+                data-src="./assets/v4_shot_02_combo_ultimate.jpg"
+                data-title="필살기 컷인"
+                data-caption="네온 타워 옥상 · 체형별 Z+XC 초필살기 컷인과 슈퍼아머 격돌"
+                data-alt="네온 타워 옥상에서 체형별 Z+XC 초필살기 컷인과 슈퍼아머 격돌을 보여주는 HeroCraft v4 장면"
+                aria-pressed="false"
+              >
+                <span class="thumb-frame"><img src="./assets/v4_shot_02_combo_ultimate.jpg" width="320" height="180" alt="" loading="lazy" /></span>
+                <span class="thumb-label">필살기 컷인</span>
+              </button>
+
+              <button
+                class="thumb-btn"
+                type="button"
+                data-shot-index="3"
+                data-type="image"
+                data-src="./assets/v4_shot_03_xray_lockon.jpg"
+                data-title="Z 3D X-Ray 락온"
+                data-caption="Z 키 수동 3D 락온 레티클과 정면 75° 수동 타격 판정"
+                data-alt="Z 키 수동 3D X-Ray 락온 레티클과 정면 75도 수동 타격 판정을 보여주는 HeroCraft v4 장면"
+                aria-pressed="false"
+              >
+                <span class="thumb-frame"><img src="./assets/v4_shot_03_xray_lockon.jpg" width="320" height="180" alt="" loading="lazy" /></span>
+                <span class="thumb-label">Z 3D 락온</span>
+              </button>
+
+              <button
+                class="thumb-btn"
+                type="button"
+                data-shot-index="4"
+                data-type="image"
+                data-src="./assets/v4_shot_04_mypage_3body.jpg"
+                data-title="3체형·v4 커스텀"
+                data-caption="마이페이지 5탭 · 남/여 6체형·v4 헤드·가발·눈 1단위 조합"
+                data-alt="마이페이지 5탭에서 남녀 6체형과 v4 헤드·가발·눈을 1단위로 조합하는 HeroCraft 커스텀 화면"
+                aria-pressed="false"
+              >
+                <span class="thumb-frame"><img src="./assets/v4_shot_04_mypage_3body.jpg" width="320" height="180" alt="" loading="lazy" /></span>
+                <span class="thumb-label">3체형 커스텀</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Band 2: Visual Pure Keyboard Controls -->
+      <section class="controls-band" id="controls" aria-labelledby="controls-heading">
+        <div class="container">
+          <div class="section-head">
+            <h2 class="section-heading" id="controls-heading">마우스 0% · 순수 키보드 아케이드 조작</h2>
+            <p class="section-sub">왼손 4키(Z·X·C·V)와 오른손 방향키만으로 콤보·가드·락온·낙법까지 완결됩니다.</p>
+          </div>
+
+          <div class="controls-card">
+            <div class="schematic-pane">
+              <svg class="kbd-schematic" viewBox="0 0 560 220" role="img" aria-labelledby="kbd-svg-title kbd-svg-desc">
+                <title id="kbd-svg-title">HeroCraft Z·X·C·V 및 방향키 조작 도식</title>
+                <desc id="kbd-svg-desc">왼손은 Q 각성, Z 락온, X 강타 및 디꾹, C 약타, V 점프 및 낙법, X+C 가드를 담당하고, 오른손은 방향키 이동과 두 번 입력 대시를 담당합니다.</desc>
+
+                <text class="svg-zone-label" x="24" y="22">LEFT HAND · 전투·가드·락온</text>
+                <text class="svg-zone-label" x="378" y="22">RIGHT HAND · 이동·대시</text>
+                <line class="svg-divider" x1="352" y1="16" x2="352" y2="204" />
+
+                <!-- Q Awakening Key -->
+                <g transform="translate(24, 38)">
+                  <rect class="svg-key svg-key-neutral" x="0" y="0" width="60" height="48" rx="3" />
+                  <text class="svg-key-cap" x="30" y="22">Q</text>
+                  <text class="svg-key-verb" x="30" y="38">각성</text>
+                </g>
+                <text class="svg-hint" x="96" y="66">피격 충전 · 라운드 1회</text>
+
+                <!-- Z / X / C / V Combat Row -->
+                <g transform="translate(24, 102)">
+                  <rect class="svg-key svg-key-cobalt" x="0" y="0" width="64" height="58" rx="3" />
+                  <text class="svg-key-cap svg-cap-cobalt" x="32" y="26">Z</text>
+                  <text class="svg-key-verb" x="32" y="45">락온</text>
+                </g>
+                <g transform="translate(100, 102)">
+                  <rect class="svg-key svg-key-vermilion" x="0" y="0" width="64" height="58" rx="3" />
+                  <text class="svg-key-cap svg-cap-vermilion" x="32" y="26">X</text>
+                  <text class="svg-key-verb" x="32" y="45">강타·디꾹</text>
+                </g>
+                <g transform="translate(176, 102)">
+                  <rect class="svg-key svg-key-vermilion" x="0" y="0" width="64" height="58" rx="3" />
+                  <text class="svg-key-cap svg-cap-vermilion" x="32" y="26">C</text>
+                  <text class="svg-key-verb" x="32" y="45">약타</text>
+                </g>
+                <g transform="translate(252, 102)">
+                  <rect class="svg-key svg-key-ink" x="0" y="0" width="64" height="58" rx="3" />
+                  <text class="svg-key-cap" x="32" y="26">V</text>
+                  <text class="svg-key-verb" x="32" y="45">점프·낙법</text>
+                </g>
+
+                <!-- X + C Guard Arc -->
+                <path class="svg-guard-arc" d="M 132 166 Q 170 186 208 166" />
+                <circle class="svg-arc-node" cx="132" cy="166" r="2.75" />
+                <circle class="svg-arc-node" cx="208" cy="166" r="2.75" />
+                <text class="svg-arc-label" x="170" y="201">X+C 가드 (전방 180°)</text>
+
+                <!-- Right Hand Inverted-T Arrows -->
+                <g transform="translate(434, 52)">
+                  <rect class="svg-key svg-key-neutral" x="0" y="0" width="48" height="46" rx="3" />
+                  <path class="svg-arrow" d="M 24 16 L 18 24 M 24 16 L 30 24 M 24 16 L 24 31" />
+                </g>
+                <g transform="translate(378, 106)">
+                  <rect class="svg-key svg-key-neutral" x="0" y="0" width="48" height="46" rx="3" />
+                  <path class="svg-arrow" d="M 17 23 L 25 17 M 17 23 L 25 29 M 17 23 L 32 23" />
+                </g>
+                <g transform="translate(434, 106)">
+                  <rect class="svg-key svg-key-neutral" x="0" y="0" width="48" height="46" rx="3" />
+                  <path class="svg-arrow" d="M 24 30 L 18 22 M 24 30 L 30 22 M 24 30 L 24 15" />
+                </g>
+                <g transform="translate(490, 106)">
+                  <rect class="svg-key svg-key-neutral" x="0" y="0" width="48" height="46" rx="3" />
+                  <path class="svg-arrow" d="M 31 23 L 23 17 M 31 23 L 23 29 M 31 23 L 16 23" />
+                </g>
+
+                <!-- Double-Tap Dash Callout -->
+                <rect class="svg-dash-pill" x="394" y="168" width="128" height="24" rx="2" />
+                <text class="svg-dash-text" x="458" y="184">방향 ×2 · 대시 (D)</text>
+                <text class="svg-dash-sub" x="458" y="207">D+C · D+X · D+XC 대시 연계</text>
+              </svg>
+
+              <!-- Mobile Stacked Keycap Schematic (<= 680px, all Korean labels >= 12px) -->
+              <div class="kbd-schematic-mobile" aria-label="모바일 키보드 조작 도식">
+                <div class="mob-kbd-zone">
+                  <p class="mob-zone-label mono">LEFT HAND · 전투·가드·락온</p>
+                  <div class="mob-q-row">
+                    <span class="mob-key mob-key-neutral mob-key-q">
+                      <strong class="mob-cap mono">Q</strong>
+                      <span class="mob-verb">각성</span>
+                    </span>
+                    <span class="mob-hint">피격 충전 · 라운드 1회</span>
+                  </div>
+                  <div class="mob-key-row">
+                    <span class="mob-key mob-key-cobalt">
+                      <strong class="mob-cap mob-cap-cobalt mono">Z</strong>
+                      <span class="mob-verb">락온</span>
+                    </span>
+                    <span class="mob-key mob-key-vermilion">
+                      <strong class="mob-cap mob-cap-vermilion mono">X</strong>
+                      <span class="mob-verb">강타·디꾹</span>
+                    </span>
+                    <span class="mob-key mob-key-vermilion">
+                      <strong class="mob-cap mob-cap-vermilion mono">C</strong>
+                      <span class="mob-verb">약타</span>
+                    </span>
+                    <span class="mob-key mob-key-ink">
+                      <strong class="mob-cap mono">V</strong>
+                      <span class="mob-verb">점프·낙법</span>
+                    </span>
+                  </div>
+                  <p class="mob-guard-bar"><strong class="mono">X+C</strong> 동시 입력 · 전방 180° 가드</p>
+                </div>
+
+                <div class="mob-kbd-zone mob-kbd-zone-right">
+                  <p class="mob-zone-label mono">RIGHT HAND · 이동·대시</p>
+                  <div class="mob-right-layout">
+                    <div class="mob-arrow-grid" aria-hidden="true">
+                      <span class="mob-arrow-key mob-arrow-up">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3L4 7.5M8 3L12 7.5M8 3V13" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" /></svg>
+                      </span>
+                      <span class="mob-arrow-key mob-arrow-left">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8L7.5 4M3 8L7.5 12M3 8H13" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" /></svg>
+                      </span>
+                      <span class="mob-arrow-key mob-arrow-down">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 13L4 8.5M8 13L12 8.5M8 13V3" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" /></svg>
+                      </span>
+                      <span class="mob-arrow-key mob-arrow-right">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M13 8L8.5 4M13 8L8.5 12M13 8H3" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" /></svg>
+                      </span>
+                    </div>
+                    <div class="mob-dash-stack">
+                      <span class="mob-dash-pill">방향 ×2 · 대시 (D)</span>
+                      <span class="mob-dash-sub mono">D+C · D+X · D+XC 대시 연계</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <dl class="command-list">
+              <div class="command-row">
+                <dt class="command-keys mono">C 연타 / X 홀드</dt>
+                <dd class="command-desc">정면 75° 수동 콤보 &amp; 차지 가드브레이크</dd>
+              </div>
+              <div class="command-row">
+                <dt class="command-keys mono">X+C / 직후 C·X</dt>
+                <dd class="command-desc">전방 180° 가드 &amp; 0.28초 무적 가드 반격</dd>
+              </div>
+              <div class="command-row">
+                <dt class="command-keys mono">Z 유지 + C·X·XC</dt>
+                <dd class="command-desc">수동 3D X-Ray 락온 견제 &amp; 진 필살기</dd>
+              </div>
+              <div class="command-row">
+                <dt class="command-keys mono">착지 V / Q</dt>
+                <dd class="command-desc">무적 기상 낙법 &amp; 피격 충전 라운드 1회 각성</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Compact 1-Row Footer -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p class="footer-brand">
+          <strong>BioForge × HeroCraft</strong>
+          <span class="footer-founders">공동창업자 임정혁 · 우정원</span>
+        </p>
+        <nav class="footer-links" aria-label="푸터 링크">
+          <a href="./studio/review/">시사 · 선정실</a>
+          <a href="./studio/org/">회사 · 오피스</a>
+          <a href="./studio/modules/">12모듈 맵</a>
+          <a href="./studio/telemetry/">토큰 · 관제</a>
+          <a href="./learning/wiki/" target="_blank" rel="noopener">BioForge Intelligence ↗</a>
+          <a href="./blog/">개발 블로그</a>
+          <a href="https://github.com/emped-team/emped/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>
+        </nav>
+      </div>
+    </footer>
+
+    <!-- Native Click-to-Zoom Lightbox -->
+    <dialog class="shot-lightbox" id="shot-lightbox" aria-labelledby="lightbox-title">
+      <div class="lightbox-shell">
+        <div class="lightbox-top">
+          <p class="lightbox-heading">
+            <strong id="lightbox-title">3초 실플레이</strong>
+            <span id="lightbox-detail">Vulkan Forward+ · 접촉점 타격 VFX·60fps 실전 공방 루프</span>
+          </p>
+          <div class="lightbox-controls">
+            <span class="lightbox-counter mono" id="lightbox-counter">1 / 5</span>
+            <button class="lightbox-nav-btn" id="lightbox-prev" type="button" aria-label="이전 미디어">이전</button>
+            <button class="lightbox-nav-btn" id="lightbox-next" type="button" aria-label="다음 미디어">다음</button>
+            <button class="lightbox-close-btn" id="lightbox-close" type="button" aria-label="확대 창 닫기">닫기</button>
+          </div>
+        </div>
+        <div class="lightbox-media">
+          <video
+            id="lightbox-video"
+            class="lightbox-video"
+            loop
+            muted
+            playsinline
+            controls
+            preload="metadata"
+            poster="./assets/clips/v4_hero_gameplay_3s.jpg"
+            aria-label="HeroCraft v4 3초 실플레이 확대 영상"
+            hidden
+          >
+            <source src="./assets/clips/v4_hero_gameplay_3s.mp4" type="video/mp4" />
+          </video>
+          <img id="lightbox-image" src="./assets/v4_shot_01_cel_duel.jpg" width="1280" height="720" alt="HeroCraft v4 실플레이 확대 스크린샷" />
+        </div>
+      </div>
+    </dialog>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>

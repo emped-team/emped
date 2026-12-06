@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="프롬프트, 룰, 스킬, 훅 4단 계층을 신입사원 관리에 비유한 4컷 일러스트">
+  <defs>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#14151A"/>
+    </marker>
+    <marker id="arr-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#E5392D"/>
+    </marker>
+    <marker id="arr-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#0369A1"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#16A34A"/>
+    </marker>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#D5CFC3" opacity="0.65"/>
+    </pattern>
+    
+  </defs>
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="20" y="64" width="920" height="412" fill="url(#dots)"/>
+  <!-- Header Bar -->
+  <rect x="18" y="18" width="924" height="46" rx="6" fill="#14151A"/>
+  <rect x="18" y="50" width="924" height="14" fill="#14151A"/>
+  <rect x="30" y="27" width="84" height="28" rx="4" fill="#E5392D"/>
+  <text x="72" y="46" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12.5" font-weight="800" fill="#FFFFFF">H-2 · 01</text>
+  <text x="128" y="47" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">일상 비유 — 신입 AI 직원에게 일 시키는 4가지 방법</text>
+  <!-- Main Body -->
+  
+  <text x="48" y="106" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="15.5" font-weight="800" fill="#14151A">신입 AI 직원에게 일을 시키는 4가지 방법 (일상 비유)</text>
+
+  <!-- Panel 1: Prompt -->
+  <rect x="44" y="124" width="204" height="330" rx="10" fill="#FFFFFF" stroke="#4C505B" stroke-width="2.2"/>
+  <rect x="44" y="124" width="204" height="38" rx="8" fill="#EBE7DE"/>
+  <text x="146" y="149" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#14151A">① 프롬프트</text>
+  <!-- Megaphone illustration -->
+  <polygon points="104,218 158,192 158,244" fill="#CBD5E1" stroke="#14151A" stroke-width="2"/>
+  <rect x="92" y="210" width="16" height="16" rx="3" fill="#14151A"/>
+  <path d="M168 200 Q182 218 168 236" fill="none" stroke="#4C505B" stroke-width="2.5" stroke-dasharray="4 3"/>
+  <path d="M180 192 Q198 218 180 244" fill="none" stroke="#4C505B" stroke-width="2" stroke-dasharray="4 4"/>
+  <text x="146" y="280" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="800" fill="#14151A">매번 구두로 시키기</text>
+  <text x="146" y="308" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">“오늘도 이거 잊지 마!”</text>
+  <text x="146" y="330" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">채팅창에 매번 직접 입력</text>
+  <rect x="62" y="388" width="168" height="44" rx="6" fill="#EBE7DE"/>
+  <text x="146" y="408" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#4C505B">지속력: 오늘 1회</text>
+  <text x="146" y="424" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11" fill="#4C505B">내일 새 창이면 까먹음</text>
+
+  <!-- Panel 2: Rules -->
+  <rect x="266" y="124" width="204" height="330" rx="10" fill="#FFFFFF" stroke="#0369A1" stroke-width="2.2"/>
+  <rect x="266" y="124" width="204" height="38" rx="8" fill="#F0F9FF"/>
+  <text x="368" y="149" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#0369A1">② 룰 (AGENTS.md)</text>
+  <!-- Rulebook illustration -->
+  <rect x="330" y="182" width="76" height="68" rx="5" fill="#0369A1" stroke="#14151A" stroke-width="2.2"/>
+  <rect x="338" y="182" width="6" height="68" fill="#14151A"/>
+  <rect x="352" y="198" width="42" height="16" rx="2" fill="#FFFFFF"/>
+  <text x="373" y="210" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="9.5" font-weight="800" fill="#14151A">사내규정</text>
+  <text x="368" y="280" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="800" fill="#0369A1">출근 시 필독 규정집</text>
+  <text x="368" y="308" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">대화 열자마자 자동 로딩</text>
+  <text x="368" y="330" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">우리 회사 절대 금지선</text>
+  <rect x="284" y="388" width="168" height="44" rx="6" fill="#F0F9FF"/>
+  <text x="368" y="408" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#0369A1">지속력: 매 세션 자동</text>
+  <text x="368" y="424" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11" fill="#0369A1">전 직원 공통 적용</text>
+
+  <!-- Panel 3: Skills -->
+  <rect x="488" y="124" width="204" height="330" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="2.2"/>
+  <rect x="488" y="124" width="204" height="38" rx="8" fill="#FFFBEB"/>
+  <text x="590" y="149" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#B45309">③ 스킬 (SKILL.md)</text>
+  <!-- Manual Folder Shelf illustration -->
+  <rect x="540" y="192" width="24" height="58" rx="3" fill="#FDE68A" stroke="#14151A" stroke-width="2"/>
+  <rect x="568" y="182" width="28" height="68" rx="3" fill="#D97706" stroke="#14151A" stroke-width="2"/>
+  <rect x="600" y="192" width="24" height="58" rx="3" fill="#E5E7EB" stroke="#14151A" stroke-width="2"/>
+  <line x1="530" y1="252" x2="636" y2="252" stroke="#14151A" stroke-width="3"/>
+  <text x="590" y="280" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="800" fill="#B45309">꺼내 보는 작업 매뉴얼</text>
+  <text x="590" y="308" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">해당 업무 맡을 때만 펼쳐요</text>
+  <text x="590" y="330" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">단계별 절차 + 전용 스크립트</text>
+  <rect x="506" y="388" width="168" height="44" rx="6" fill="#FFFBEB"/>
+  <text x="590" y="408" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#B45309">지속력: 필요할 때 로딩</text>
+  <text x="590" y="424" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11" fill="#B45309">책상 공간 절약 최고!</text>
+
+  <!-- Panel 4: Hooks -->
+  <rect x="710" y="124" width="206" height="330" rx="10" fill="#FFFFFF" stroke="#E5392D" stroke-width="2.5"/>
+  <rect x="710" y="124" width="206" height="38" rx="8" fill="#E5392D"/>
+  <text x="813" y="149" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#FFFFFF">④ 훅 (Hooks)</text>
+  <!-- Alarm Gate illustration -->
+  <rect x="778" y="196" width="70" height="54" rx="5" fill="#14151A"/>
+  <circle cx="813" cy="212" r="14" fill="#E5392D" stroke="#FDE047" stroke-width="2.5"/>
+  <line x1="786" y1="184" x2="796" y2="194" stroke="#E5392D" stroke-width="3" stroke-linecap="round"/>
+  <line x1="813" y1="176" x2="813" y2="190" stroke="#E5392D" stroke-width="3" stroke-linecap="round"/>
+  <line x1="840" y1="184" x2="830" y2="194" stroke="#E5392D" stroke-width="3" stroke-linecap="round"/>
+  <text x="813" y="242" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="10.5" font-weight="800" fill="#FDE047">AUTO CHECK!</text>
+  <text x="813" y="280" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="800" fill="#E5392D">자동 안전 경보장치</text>
+  <text x="813" y="308" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">문 닫고 나갈 때 자동 검사!</text>
+  <text x="813" y="330" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">AI가 깜빡해도 100% 차단</text>
+  <rect x="728" y="388" width="170" height="44" rx="6" fill="#FEF2F2"/>
+  <text x="813" y="408" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#E5392D">지속력: 100% 강제 실행</text>
+  <text x="813" y="424" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11" fill="#E5392D">예외 없는 최후의 방어선</text>
+
+  <!-- Footer -->
+  <line x1="36" y1="476" x2="924" y2="476" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="36" y="503" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="600" fill="#4C505B">한 번 말하고 끝낼 건 프롬프트, 영원히 지킬 건 룰·스킬·훅에 심어 둬요!</text>
+  <text x="924" y="503" text-anchor="end" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11.5" font-weight="700" fill="#4C505B">BIOFORGE EDU-2 · AI HARNESS</text>
+</svg>

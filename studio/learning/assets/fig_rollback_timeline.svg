@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="클라이언트 예측과 시간 되감기 롤백 타임라인 도식">
+  <defs>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#1D4ED8"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#E5392D"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="6" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+
+  <rect x="18" y="18" width="924" height="46" rx="4" fill="#14151A"/>
+  <text x="36" y="47" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="16" font-weight="700" fill="#F5F3EE">FIG.01 재구성 — 클라이언트 예측 + 시간 되감기(롤백) 타임라인</text>
+  <rect x="782" y="29" width="144" height="24" rx="3" fill="#E5392D"/>
+  <text x="854" y="45" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">빨간 표시 2곳 주목!</text>
+
+  <!-- Timeline tracks -->
+  <text x="48" y="232" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#1D4ED8">내 화면 (참가자)</text>
+  <line x1="176" y1="226" x2="900" y2="226" stroke="#1D4ED8" stroke-width="4"/>
+
+  <text x="48" y="378" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#14151A">서버 · 상대방</text>
+  <line x1="176" y1="372" x2="900" y2="372" stroke="#14151A" stroke-width="4"/>
+
+  <!-- Time ticks -->
+  <text x="230" y="412" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#717582">0.00초</text>
+  <text x="460" y="412" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#717582">0.05초</text>
+  <text x="690" y="412" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#717582">0.10초</text>
+  <text x="858" y="412" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#717582">현재</text>
+
+  <!-- Event 1: Local Instant Prediction (Callout 1) -->
+  <circle cx="230" cy="226" r="14" fill="#22C55E" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="172" y="248" width="136" height="44" rx="4" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+  <text x="240" y="268" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#1D4ED8">C 버튼 누름!</text>
+  <text x="240" y="284" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" fill="#14151A">기다림 없이 즉시 펀치</text>
+
+  <!-- Red Callout Circle #1 -->
+  <circle cx="230" cy="226" r="32" fill="none" stroke="#E5392D" stroke-width="3.5" stroke-dasharray="8 5"/>
+  <path d="M 230 190 L 230 156" fill="none" stroke="#E5392D" stroke-width="3" marker-end="url(#arr-r)"/>
+  <rect x="52" y="84" width="356" height="66" rx="6" fill="#E5392D"/>
+  <text x="68" y="110" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#FFFFFF">👀 볼 곳 ① 클라이언트 예측 (기다리지 않기!)</text>
+  <text x="68" y="133" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#FFF1F0">서버 답장이 오기 전에 내 캐릭터부터 0초 만에 움직여요</text>
+
+  <!-- Network Packet Travel -->
+  <path d="M 244 236 L 448 362" fill="none" stroke="#1D4ED8" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arr-b)"/>
+  <rect x="296" y="294" width="142" height="24" rx="3" fill="#FFFFFF" stroke="#1D4ED8"/>
+  <text x="367" y="310" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="700" fill="#1D4ED8">네트워크 이동 중 (핑)</text>
+
+  <!-- Event 2: Delayed opponent input arrives & Rollback (Callout 2) -->
+  <circle cx="460" cy="372" r="12" fill="#14151A"/>
+  <path d="M 472 362 L 678 236" fill="none" stroke="#14151A" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arr-b)"/>
+  <circle cx="690" cy="226" r="14" fill="#E5392D" stroke="#14151A" stroke-width="2.5"/>
+
+  <!-- Rewind Arc (Time Warp!) -->
+  <path d="M 684 212 C 620 144, 520 144, 468 212" fill="none" stroke="#E5392D" stroke-width="4.5" marker-end="url(#arr-r)"/>
+  <path d="M 474 238 C 534 274, 634 274, 682 238" fill="none" stroke="#22C55E" stroke-width="3.5"/>
+  <rect x="518" y="274" width="150" height="26" rx="4" fill="#F0FDF4" stroke="#22C55E" stroke-width="1.5"/>
+  <text x="593" y="291" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#166534">초고속 재계산 → 현재 복귀</text>
+
+  <!-- Red Callout Circle #2 -->
+  <ellipse cx="578" cy="186" rx="124" ry="52" fill="none" stroke="#E5392D" stroke-width="3.5" stroke-dasharray="9 6"/>
+  <rect x="466" y="84" width="454" height="66" rx="6" fill="#14151A" stroke="#E5392D" stroke-width="2.5"/>
+  <text x="484" y="110" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#FDE047">👀 볼 곳 ② 시간 되감기 / 롤백 (Time Warp)</text>
+  <text x="484" y="133" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#F5F3EE">상대 입력이 늦게 오면 0.05초 전으로 되감아 맞았는지 다시 재고 복원해요!</text>
+
+  <!-- Final synced state -->
+  <circle cx="858" cy="226" r="14" fill="#22C55E" stroke="#14151A" stroke-width="2.5"/>
+  <circle cx="858" cy="372" r="14" fill="#22C55E" stroke="#14151A" stroke-width="2.5"/>
+  <line x1="858" y1="240" x2="858" y2="358" stroke="#22C55E" stroke-width="3" stroke-dasharray="5 4"/>
+  <rect x="780" y="286" width="144" height="32" rx="4" fill="#14151A"/>
+  <text x="852" y="307" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#22C55E">양쪽 화면 딱 일치!</text>
+
+  <line x1="36" y1="468" x2="924" y2="468" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="36" y="497" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#4C505B">출처 재구성: Liu, Xu &amp; Claypool (2022), ACM Computing Surveys (DOI:10.1145/3519023) &amp; McDonald &amp; Gonzalez (2026), arXiv:2604.15044</text>
+</svg>

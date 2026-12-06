@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="룰과 스킬을 분리해 컨텍스트를 아끼는 점진적 공개 구조 비교 도식">
+  <defs>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#14151A"/>
+    </marker>
+    <marker id="arr-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#E5392D"/>
+    </marker>
+    <marker id="arr-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#0369A1"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#16A34A"/>
+    </marker>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#D5CFC3" opacity="0.65"/>
+    </pattern>
+    
+  </defs>
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="20" y="64" width="920" height="412" fill="url(#dots)"/>
+  <!-- Header Bar -->
+  <rect x="18" y="18" width="924" height="46" rx="6" fill="#14151A"/>
+  <rect x="18" y="50" width="924" height="14" fill="#14151A"/>
+  <rect x="30" y="27" width="84" height="28" rx="4" fill="#B45309"/>
+  <text x="72" y="46" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12.5" font-weight="800" fill="#FFFFFF">H-2 · 02</text>
+  <text x="128" y="47" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">왜 전부 룰에 안 넣고 '스킬'로 따로 뺄까요?</text>
+  <!-- Main Body -->
+  
+  <!-- Left: Bad Practice (Everything stuffed into Rules) -->
+  <rect x="44" y="86" width="420" height="370" rx="10" fill="#FFFFFF" stroke="#E5392D" stroke-width="2.2"/>
+  <rect x="44" y="86" width="420" height="38" rx="8" fill="#FEF2F2"/>
+  <text x="254" y="111" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="800" fill="#E5392D">❌ 모든 매뉴얼을 룰에 다 구겨 넣으면?</text>
+
+  <!-- Giant thick encyclopedia crushing desk -->
+  <rect x="96" y="152" width="316" height="128" rx="6" fill="#FEE2E2" stroke="#E5392D" stroke-width="2.5"/>
+  <text x="254" y="182" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#E5392D">📚 500쪽 초대형 규정집</text>
+  <text x="254" y="208" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#14151A">영상 편집법 + DB 쿼리법 + 웹 배포법 +</text>
+  <text x="254" y="230" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#14151A">셰이더 규칙 + 마케팅 문구 + 테스트법 전부 포함</text>
+  <text x="254" y="260" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12" font-weight="800" fill="#E5392D">매 대화 시작부터 책상 60% 차지!</text>
+
+  <rect x="76" y="286" width="356" height="16" rx="3" fill="#D4A373" stroke="#14151A" stroke-width="2"/>
+  <text x="254" y="336" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#E5392D">“버튼 색 하나 고치는데 영상편집 규칙까지</text>
+  <text x="254" y="360" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#E5392D">읽느라 책상이 넘쳐요!” (H-1 기억 부패)</text>
+  <rect x="76" y="388" width="356" height="44" rx="6" fill="#FEF2F2"/>
+  <text x="254" y="415" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#E5392D">결과: 느려지고, 진짜 중요한 금지선을 놓침</text>
+
+  <!-- Right: Progressive Disclosure (Lean Rules + On-Demand Skills) -->
+  <rect x="496" y="86" width="420" height="370" rx="10" fill="#FFFFFF" stroke="#16A34A" stroke-width="2.5"/>
+  <rect x="496" y="86" width="420" height="38" rx="8" fill="#F0FDF4"/>
+  <text x="706" y="111" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="800" fill="#166534">✅ 얇은 룰 + 꺼내 보는 스킬 (점진적 공개)</text>
+
+  <!-- Thin Rule Card on desk -->
+  <rect x="524" y="152" width="164" height="120" rx="6" fill="#F0F9FF" stroke="#0369A1" stroke-width="2.2"/>
+  <text x="606" y="180" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#0369A1">📘 핵심 룰 (얇게!)</text>
+  <text x="606" y="206" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.5" fill="#14151A">• 개인정보 금지</text>
+  <text x="606" y="226" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.5" fill="#14151A">• 거짓 통과 금지</text>
+  <text x="606" y="248" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11" font-weight="700" fill="#166534">책상 5%만 사용!</text>
+
+  <!-- Skill Shelf with 1 Active Pulled Out -->
+  <rect x="704" y="152" width="186" height="120" rx="6" fill="#FFFBEB" stroke="#D97706" stroke-width="2.2"/>
+  <text x="797" y="178" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#B45309">🧰 스킬 서랍장</text>
+  <rect x="720" y="190" width="154" height="24" rx="4" fill="#FFFFFF" stroke="#D97706" stroke-width="1.8"/>
+  <text x="797" y="206" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11" font-weight="800" fill="#B45309">▶ 웹 배포 SKILL (꺼냄!)</text>
+  <rect x="720" y="220" width="154" height="18" rx="3" fill="#F3F4F6" stroke="#CBD5E1"/>
+  <text x="797" y="233" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="10.5" fill="#4C505B">영상 녹화 SKILL (닫힘)</text>
+  <rect x="720" y="242" width="154" height="18" rx="3" fill="#F3F4F6" stroke="#CBD5E1"/>
+  <text x="797" y="255" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="10.5" fill="#4C505B">DB 정리 SKILL (닫힘)</text>
+
+  <rect x="524" y="286" width="366" height="16" rx="3" fill="#D4A373" stroke="#14151A" stroke-width="2"/>
+  <text x="706" y="336" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#166534">평소엔 스킬 '제목표'만 책상에 올려두고,</text>
+  <text x="706" y="360" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#166534">딱 그 업무를 할 때만 본문을 꺼내 읽어요!</text>
+  <rect x="524" y="388" width="366" height="44" rx="6" fill="#F0FDF4"/>
+  <text x="706" y="415" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#166534">결과: 책상은 쾌적 + 전문성은 100% 발휘!</text>
+
+  <!-- Footer -->
+  <line x1="36" y1="476" x2="924" y2="476" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="36" y="503" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="600" fill="#4C505B">핵심 원리: 점진적 공개(Progressive Disclosure) — 상시 원칙은 룰, 특수 절차는 스킬!</text>
+  <text x="924" y="503" text-anchor="end" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11.5" font-weight="700" fill="#4C505B">BIOFORGE EDU-2 · AI HARNESS</text>
+</svg>

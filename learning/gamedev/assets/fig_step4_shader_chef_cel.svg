@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="셰이더(빛 칠하는 요리사) 4단계 변신: 회색 찰흙에서 3단 셀셰이딩, 피부 코랄 SSS, 먹선 잉크 외곽선까지">
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="18" y="18" width="924" height="48" rx="6" fill="#14151A"/>
+  <text x="38" y="48" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">STEP 4 · 셰이더(빛 칠하는 요리사)가 3D 찰흙을 일본 애니 캐릭터로 바꾸는 4단계</text>
+
+  <!-- Step 1: Gray Clay -->
+  <rect x="36" y="92" width="198" height="346" rx="10" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="2"/>
+  <text x="135" y="122" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#4C505B">① 셰이더 전 (생 찰흙)</text>
+  <defs>
+    <radialGradient id="clay-g" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#E5E7EB"/>
+      <stop offset="60%" stop-color="#9CA3AF"/>
+      <stop offset="100%" stop-color="#4B5563"/>
+    </radialGradient>
+  </defs>
+  <circle cx="135" cy="218" r="62" fill="url(#clay-g)"/>
+  <rect x="52" y="314" width="166" height="106" rx="6" fill="#F3F4F6"/>
+  <text x="135" y="340" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#4C505B">현실식 흐릿한 명암</text>
+  <text x="135" y="364" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#6B7280">그라데이션이 뿌얘서</text>
+  <text x="135" y="384" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#6B7280">플라스틱 마네킹처럼</text>
+  <text x="135" y="404" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#6B7280">심심하게 보여요</text>
+
+  <text x="249" y="232" text-anchor="middle" font-size="24" font-weight="900" fill="#14151A">→</text>
+
+  <!-- Step 2: 3-Band Cel Shading -->
+  <rect x="264" y="92" width="198" height="346" rx="10" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="2.2"/>
+  <text x="363" y="122" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#0369A1">② 3단 셀셰이딩</text>
+  <g transform="translate(363,218)">
+    <!-- 3 crisp bands using clipPath -->
+    <clipPath id="cel-ball">
+      <circle cx="0" cy="0" r="62"/>
+    </clipPath>
+    <g clip-path="url(#cel-ball)">
+      <circle cx="0" cy="0" r="62" fill="#1D4ED8"/>
+      <circle cx="-18" cy="-16" r="66" fill="#38BDF8"/>
+      <circle cx="-26" cy="-24" r="34" fill="#E0F2FE"/>
+    </g>
+  </g>
+  <rect x="280" y="314" width="166" height="106" rx="6" fill="#EFF6FF"/>
+  <text x="363" y="340" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#0369A1">밝음·중간·그림자 3칸!</text>
+  <text x="363" y="364" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#14151A">명암을 칼로 자르듯</text>
+  <text x="363" y="384" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#14151A">3단계로 딱 끊어 칠해</text>
+  <text x="363" y="404" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#14151A">만화 작화 느낌 완성!</text>
+
+  <text x="477" y="232" text-anchor="middle" font-size="24" font-weight="900" fill="#14151A">→</text>
+
+  <!-- Step 3: Skin Coral SSS -->
+  <rect x="492" y="92" width="198" height="346" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="2.2"/>
+  <text x="591" y="122" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#B45309">③ 피부 코랄 SSS</text>
+  <g transform="translate(591,218)">
+    <clipPath id="skin-ball">
+      <circle cx="0" cy="0" r="62"/>
+    </clipPath>
+    <g clip-path="url(#skin-ball)">
+      <circle cx="0" cy="0" r="62" fill="#D98B73"/>
+      <!-- Warm coral boundary band -->
+      <circle cx="-12" cy="-10" r="64" fill="#F08A73"/>
+      <circle cx="-20" cy="-18" r="56" fill="#FFD6C2"/>
+      <circle cx="-26" cy="-26" r="24" fill="#FFF0E6"/>
+    </g>
+    <text x="0" y="78" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11" font-weight="800" fill="#E5392D">경계선에 따뜻한 살구빛 혈색!</text>
+  </g>
+  <rect x="508" y="314" width="166" height="106" rx="6" fill="#FFFBEB"/>
+  <text x="591" y="340" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#B45309">생기 도는 혈색 (SSS)</text>
+  <text x="591" y="364" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#14151A">손전등에 손가락 비출 때</text>
+  <text x="591" y="384" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#14151A">붉게 투과되는 빛을 흉내!</text>
+  <text x="591" y="404" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#14151A">회색 시체 피부 탈출!</text>
+
+  <text x="705" y="232" text-anchor="middle" font-size="24" font-weight="900" fill="#E5392D">→</text>
+
+  <!-- Step 4: Ink Outline + Complete -->
+  <rect x="720" y="92" width="202" height="346" rx="10" fill="#FFFFFF" stroke="#E5392D" stroke-width="3"/>
+  <text x="821" y="122" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#E5392D">④ 먹선 잉크 외곽선!</text>
+  <g transform="translate(821,218)">
+    <clipPath id="ink-ball">
+      <circle cx="0" cy="0" r="60"/>
+    </clipPath>
+    <g clip-path="url(#ink-ball)">
+      <circle cx="0" cy="0" r="60" fill="#B91C1C"/>
+      <circle cx="-18" cy="-16" r="64" fill="#E5392D"/>
+      <circle cx="-26" cy="-24" r="32" fill="#FCA5A5"/>
+      <!-- Anime specular shine -->
+      <ellipse cx="-28" cy="-26" rx="14" ry="8" fill="#FFFFFF" transform="rotate(-35 -28 -26)"/>
+    </g>
+    <!-- Thick bold ink outline -->
+    <circle cx="0" cy="0" r="60" fill="none" stroke="#14151A" stroke-width="6.5"/>
+    <text x="0" y="78" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#14151A">또렷한 만화 펜선 마감!</text>
+  </g>
+  <rect x="736" y="314" width="170" height="106" rx="6" fill="#FEF2F2"/>
+  <text x="821" y="340" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#E5392D">색상 연동 먹선 외곽선</text>
+  <text x="821" y="364" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#14151A">배경이 복잡해도 캐릭터가</text>
+  <text x="821" y="384" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#14151A">한눈에 쏙 튀어나와요!</text>
+  <text x="821" y="404" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="800" fill="#14151A">toon_character + outline</text>
+
+  <!-- Footer -->
+  <line x1="38" y1="472" x2="922" y2="472" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="38" y="500" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#4C505B">BioForge #5·#16 룩뎁 기준: 옷(매트)·피부(코랄 SSS)·머리카락(엔젤링)·금속(2단 광택) 4대 재질 완전 분리!</text>
+</svg>

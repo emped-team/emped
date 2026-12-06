@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>지식연구소 — BioForge × HeroCraft</title>
+    <meta http-equiv="refresh" content="0; url=./wiki/" />
+    <meta name="theme-color" content="#F5F3EE" />
+    <script>
+      window.location.replace('./wiki/' + window.location.search + window.location.hash);
+    </script>
+    <style>
+      :root {
+        --paper: #F5F3EE;
+        --surface: #FAF8F4;
+        --ink: #14151A;
+        --ink-dim: #545764;
+        --vermilion: #E5392D;
+        --border: #C5BFB2;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: 'Pretendard Variable', system-ui, -apple-system, sans-serif;
+      }
+      main {
+        width: 100%;
+        max-width: 440px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-top: 3px solid var(--vermilion);
+        border-radius: 4px;
+        padding: 22px;
+      }
+      h1 { margin: 0 0 8px; font-size: 18px; }
+      p { margin: 0 0 16px; font-size: 14px; color: var(--ink-dim); line-height: 1.5; }
+      a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        width: 100%;
+        padding: 0 14px;
+        border: 1px solid var(--vermilion);
+        border-radius: 2px;
+        background: var(--vermilion);
+        color: #FFFFFF;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>BioForge 지식연구소로 이동 중…</h1>
+      <p>자동으로 이동하지 않으면 아래 링크를 눌러 지식연구소(Karpathy Wiki)로 이동하세요.</p>
+      <a href="./wiki/">지식연구소 바로 열기 →</a>
+    </main>
+  </body>
+</html>

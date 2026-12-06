@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BioForge — Lab Dispatch | HeroCraft 개발 기록</title>
+    <meta
+      name="description"
+      content="유전체 파이프라인 굴리던 바이오인포매틱스 연구자가 AI 직원 17명 뽑아 3D 격투게임 HeroCraft를 깎는 연구실 개발 기록. 네이버·티스토리 1클릭 복붙 지원."
+    />
+    <meta property="og:title" content="BioForge — Lab Dispatch | HeroCraft 개발 기록" />
+    <meta
+      property="og:description"
+      content="바이오 랩실 딴짓에서 시작된 3D 키보드 격투게임 HeroCraft 제작기 · AI 감사관 14건 반려 실화 · 서울 8.9ms 서버 · VV 탈출기와 비틱 이모션"
+    />
+    <meta property="og:image" content="./assets/vfx_anime_after.webp" />
+    <meta name="theme-color" content="#F5F3EE" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F5F3EE' stroke='%2314151A' stroke-width='2'/%3E%3Crect x='6' y='7' width='20' height='3' fill='%2314151A'/%3E%3Crect x='6' y='14' width='12' height='2' fill='%2314151A'/%3E%3Crect x='19' y='19' width='7' height='7' fill='%23E5392D'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="./blog.css" />
+  </head>
+  <body data-page="blog-index">
+    <a class="skip-link" href="#blog-main">본문으로 바로가기</a>
+
+    <header class="dispatch-header">
+      <div class="container header-row">
+        <a class="brand-lockup" href="./" aria-label="BioForge Lab Dispatch 홈">
+          <span class="brand-stamp" aria-hidden="true"></span>
+          <span class="brand-copy">
+            <span class="brand-title">BioForge <span class="brand-dash">—</span> Lab Dispatch</span>
+            <span class="brand-meta mono">HEROCRAFT FIELD NOTES &amp; DEVLOG</span>
+          </span>
+        </a>
+
+        <nav class="header-nav" aria-label="상단 탐색">
+          <a class="nav-link" href="../">← BioForge 홈</a>
+          <a class="nav-link" href="../learning/">교육 자료실</a>
+          <a class="nav-cta" href="../../">HeroCraft 플레이 ↗</a>
+        </nav>
+      </div>
+    </header>
+
+    <section class="masthead">
+      <div class="container">
+        <div class="masthead-rule-top mono">
+          <span>VOL. 01 · SEOUL BIO-DEV LAB</span>
+          <span>GAME: HEROCRAFT (WEBGL2 · KEYBOARD ONLY)</span>
+        </div>
+
+        <div class="masthead-grid">
+          <div class="masthead-lead">
+            <h1 class="masthead-title">
+              유전체 파이프라인 굴리다<br />
+              어쩌다 <span class="accent-underline">3D 격투게임</span> 깎는 연구실 기록
+            </h1>
+            <p class="masthead-intro">
+              시퀀싱 파일 돌아가는 거 기다리다 딴짓으로 AI 직원 17명 뽑아 <strong>HeroCraft</strong>를 만들고 있습니다.
+              화려한 보도자료 대신 AI 감사관한테 14건 반려당한 실화, 서울 서버 8.9ms 삽질기, 피격자 VV 탈출기와
+              'L을 가져가·크림치즈허니' 비틱 이모션 설계 노트를 있는 그대로 적어 둡니다.
+            </p>
+          </div>
+
+          <aside class="masthead-colophon mono" aria-label="연구실 발행 지표">
+            <div class="colophon-row">
+              <span class="colophon-key">PUBLISHED NOTES</span>
+              <span class="colophon-val" id="stat-post-count">-</span>
+            </div>
+            <div class="colophon-row">
+              <span class="colophon-key">SEOUL RELAY RTT</span>
+              <span class="colophon-val is-accent">8.90 ms</span>
+            </div>
+            <div class="colophon-row">
+              <span class="colophon-key">ORIGINAL ASSETS</span>
+              <span class="colophon-val">3-BODY 100%</span>
+            </div>
+            <div class="colophon-row">
+              <span class="colophon-key">CROSS-POST TOOL</span>
+              <span class="colophon-val">네이버·티스토리 1클릭 복붙</span>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="filter-strip" aria-label="주제 필터 및 검색">
+      <div class="container filter-row">
+        <div class="category-tabs" id="category-tabs" role="tablist" aria-label="기록 카테고리"></div>
+
+        <label class="search-field">
+          <span class="sr-only">기록 검색</span>
+          <input
+            type="search"
+            id="blog-search"
+            class="search-input"
+            placeholder="검색: 감사관, 8.9ms, VV 탈출, 크림치즈허니..."
+            aria-label="개발기 제목 또는 태그 검색"
+          />
+        </label>
+      </div>
+    </section>
+
+    <main class="dispatch-main" id="blog-main">
+      <div class="container">
+        <div class="ledger-bar mono">
+          <span id="feed-count-label">기록 불러오는 중...</span>
+          <span id="feed-updated-label">UPDATED —</span>
+        </div>
+
+        <!-- Broadsheet Lead Entry -->
+        <section id="featured-host" aria-label="대표 기록"></section>
+
+        <!-- Editorial Archive Grid -->
+        <section class="archive-section" aria-label="전체 기록 목록">
+          <div class="archive-grid" id="feed-grid" aria-live="polite"></div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="dispatch-footer">
+      <div class="container footer-row">
+        <div class="footer-col">
+          <span class="footer-mark mono">BioForge — Lab Dispatch · HeroCraft</span>
+          <p class="footer-copy">
+            모든 스크린샷은 오리지널 맨손 3체형 실측 캡처입니다. 각 글 상단·하단에서 네이버 블로그·티스토리 복붙용 텍스트를 한 번에 복사할 수 있습니다.
+          </p>
+        </div>
+        <nav class="footer-nav mono" aria-label="하단 이동">
+          <a href="../">← BioForge 홈</a>
+          <a href="../learning/">교육 자료실</a>
+          <a href="../../">HeroCraft 플레이 ↗</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="./blog.js"></script>
+  </body>
+</html>

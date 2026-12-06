@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="무한 콤보 0%를 보장하는 3종 보정 일상 비유: 솜방망이 데미지, 무거운 추 중력, 자석 넉백">
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="18" y="18" width="924" height="48" rx="6" fill="#14151A"/>
+  <text x="38" y="48" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">MP가 0이어도 무한 콤보는 절대 불가능! — 자동으로 켜지는 3종 물리·데미지 보정</text>
+
+  <!-- Card 1: Cotton Bat (Damage Scaling) -->
+  <rect x="40" y="88" width="276" height="362" rx="10" fill="#FFFFFF" stroke="#E5392D" stroke-width="2.5"/>
+  <rect x="40" y="88" width="276" height="40" rx="8" fill="#FEF2F2"/>
+  <text x="178" y="114" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#E5392D">① 솜방망이 효과 (데미지 보정)</text>
+
+  <!-- Bar chart shrinking from 100% to 18% -->
+  <g transform="translate(64,148)">
+    <text x="114" y="14" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#14151A">때릴수록 한 방이 부드러워져요!</text>
+    <!-- Bars -->
+    <rect x="8" y="34" width="32" height="118" rx="4" fill="#E5392D"/>
+    <text x="24" y="28" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="800" fill="#E5392D">100%</text>
+    <text x="24" y="166" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11" fill="#4C505B">1타</text>
+
+    <rect x="54" y="64" width="32" height="88" rx="4" fill="#F87171"/>
+    <text x="70" y="58" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="800" fill="#E5392D">76%</text>
+    <text x="70" y="166" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11" fill="#4C505B">3타</text>
+
+    <rect x="100" y="96" width="32" height="56" rx="4" fill="#FCA5A5"/>
+    <text x="116" y="90" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="800" fill="#B91C1C">46%</text>
+    <text x="116" y="166" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11" fill="#4C505B">6타</text>
+
+    <rect x="146" y="118" width="32" height="34" rx="4" fill="#FECACA" stroke="#E5392D" stroke-width="1.5"/>
+    <text x="162" y="112" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="800" fill="#991B1B">27%</text>
+    <text x="162" y="166" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11" fill="#4C505B">9타</text>
+
+    <rect x="192" y="130" width="32" height="22" rx="4" fill="#FEE2E2" stroke="#E5392D" stroke-width="1.5"/>
+    <text x="208" y="124" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="800" fill="#991B1B">18%</text>
+    <text x="208" y="166" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11" fill="#4C505B">12타+</text>
+  </g>
+  <rect x="56" y="344" width="244" height="90" rx="6" fill="#FEF2F2"/>
+  <text x="178" y="368" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#E5392D">1콤보 최대 데미지 천장 잠금!</text>
+  <text x="178" y="392" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#14151A">무자원 최대 28 · MP스킬 35 · 궁 42</text>
+  <text x="178" y="416" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">풀콤보를 맞아도 HP 72%+ 생존!</text>
+
+  <!-- Card 2: Heavy Weight (Gravity Scaling) -->
+  <rect x="342" y="88" width="276" height="362" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="2.5"/>
+  <rect x="342" y="88" width="276" height="40" rx="8" fill="#FFFBEB"/>
+  <text x="480" y="114" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#B45309">② 무거운 추 효과 (중력 보정)</text>
+
+  <!-- Anvil weight dragging character down -->
+  <g transform="translate(366,148)">
+    <text x="114" y="14" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#14151A">공중에서 오래 맞을수록 무거워져요!</text>
+    <!-- Feather/1.0x vs Anvil/2.5x -->
+    <circle cx="48" cy="54" r="18" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+    <text x="48" y="60" text-anchor="middle" font-size="16">🪶</text>
+    <text x="48" y="92" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="800" fill="#B45309">1.0× 중력</text>
+    <text x="48" y="110" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11" fill="#4C505B">1~3타 (잘 뜸)</text>
+
+    <text x="110" y="72" text-anchor="middle" font-size="24" font-weight="900" fill="#D97706">→</text>
+
+    <!-- Heavy Iron Weight -->
+    <polygon points="154,60 198,60 208,108 144,108" fill="#14151A" stroke="#D97706" stroke-width="2.5"/>
+    <text x="176" y="91" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" font-weight="800" fill="#FDE047">2.5×</text>
+    <!-- Downward bold arrows -->
+    <line x1="176" y1="114" x2="176" y2="146" stroke="#E5392D" stroke-width="5"/>
+    <polygon points="166,140 176,158 186,140" fill="#E5392D"/>
+    <text x="176" y="172" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#E5392D">바닥으로 뚝!</text>
+  </g>
+  <rect x="358" y="344" width="244" height="90" rx="6" fill="#FFFBEB"/>
+  <text x="480" y="368" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#B45309">발목에 쇳덩이를 매단 듯 추락!</text>
+  <text x="480" y="392" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#14151A">연장 후 3타째 중력 2.5배 급상승</text>
+  <text x="480" y="416" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">공중 무한 띄우기(저글) 영구 차단!</text>
+
+  <!-- Card 3: Magnet Repel (Pushback + Corner Recoil) -->
+  <rect x="644" y="88" width="276" height="362" rx="10" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="2.5"/>
+  <rect x="644" y="88" width="276" height="40" rx="8" fill="#E0F2FE"/>
+  <text x="782" y="114" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#0369A1">③ 자석 밀어내기 (넉백 보정)</text>
+
+  <!-- Repelling magnets + corner recoil -->
+  <g transform="translate(664,148)">
+    <text x="118" y="14" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#14151A">같은 극 자석처럼 점점 멀어져요!</text>
+    <!-- Two magnets repelling -->
+    <rect x="26" y="42" width="58" height="34" rx="6" fill="#0EA5E9" stroke="#14151A" stroke-width="2"/>
+    <text x="55" y="64" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" font-weight="800" fill="#FFFFFF">공격 N</text>
+
+    <rect x="150" y="42" width="58" height="34" rx="6" fill="#E5392D" stroke="#14151A" stroke-width="2"/>
+    <text x="179" y="64" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" font-weight="800" fill="#FFFFFF">N 피격</text>
+
+    <!-- Push arrows -->
+    <text x="117" y="65" text-anchor="middle" font-size="18" font-weight="900" fill="#0369A1">↔</text>
+
+    <!-- Corner Wall Recoil mini diagram -->
+    <rect x="12" y="96" width="212" height="72" rx="8" fill="#14151A"/>
+    <rect x="206" y="102" width="12" height="60" fill="#FDE047"/>
+    <text x="108" y="120" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#FDE047">🧱 구석 벽에서는?</text>
+    <text x="108" y="142" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#F5F3EE">반작용으로 공격자가 뒤로 밀림!</text>
+    <text x="108" y="160" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11" fill="#38BDF8">← ← 사거리 밖으로 자동 이탈</text>
+  </g>
+  <rect x="660" y="344" width="244" height="90" rx="6" fill="#E0F2FE"/>
+  <text x="782" y="368" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#0369A1">손이 안 닿아 자연스럽게 끝!</text>
+  <text x="782" y="392" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#14151A">필드엔 상대 밀림 · 구석엔 내가 밀림</text>
+  <text x="782" y="416" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">최장 4.6초 시간 상한까지 8중 안전망!</text>
+
+  <!-- Footer -->
+  <line x1="38" y1="472" x2="922" y2="472" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="38" y="500" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#4C505B">솜방망이(데미지) + 무거운 추(중력) + 자석(넉백·구석 역반동) = 프로 격투게임의 황금 밸런스!</text>
+</svg>

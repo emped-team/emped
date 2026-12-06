@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="AX Pre-Flight Hook 일상 비유: 비행기 이륙 전 체크리스트처럼 매일 05:30과 18:00에 AX 팀이 먼저 돌아 직전 버그 재발방지 가드레일을 주입하는 흐름도">
+  <defs>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#14151A"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#E5392D"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#16A34A"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="4" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+
+  <!-- Header -->
+  <rect x="18" y="18" width="924" height="48" rx="4" fill="#14151A"/>
+  <text x="38" y="48" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">AX Pre-Flight Hook — 비행기 이륙 전 체크리스트처럼, 개발 전에 먼저 도는 자동 재발방지 훅</text>
+
+  <!-- Analogy Banner -->
+  <rect x="38" y="84" width="884" height="42" rx="4" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8"/>
+  <text x="480" y="110" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="14" font-weight="800" fill="#92400E">일상 비유: 아무리 베테랑 기장이라도 '이륙 전(Pre-Flight) 체크리스트'를 통과하지 않으면 활주로 문이 열리지 않아요!</text>
+
+  <!-- 4-Step Linear Workflow -->
+  <!-- Step 1 -->
+  <rect x="38" y="148" width="194" height="222" rx="4" fill="#FFFFFF" stroke="#14151A" stroke-width="2"/>
+  <rect x="38" y="148" width="194" height="36" rx="4" fill="#14151A"/>
+  <text x="135" y="171" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="800" fill="#FDE047">① 05:30 / 18:00 크론</text>
+  <text x="135" y="214" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="15" font-weight="800" fill="#14151A">[AX Team] 선행 기상</text>
+  <text x="135" y="244" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="12.5" fill="#4C505B">개발팀(06:30 / 19:00)보다</text>
+  <text x="135" y="264" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="12.5" fill="#4C505B">1시간 먼저 자동으로 깨어나</text>
+  <text x="135" y="284" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="12.5" fill="#4C505B">어제 사고 로그를 훑어요.</text>
+  <rect x="54" y="314" width="162" height="38" rx="4" fill="#F5F3EE" stroke="#C5BFB2" stroke-width="1.5"/>
+  <text x="135" y="338" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#14151A">매일 2회 자동 선행!</text>
+
+  <line x1="234" y1="258" x2="262" y2="258" stroke="#14151A" stroke-width="2.5" marker-end="url(#arr-k)"/>
+
+  <!-- Step 2 -->
+  <rect x="268" y="148" width="194" height="222" rx="4" fill="#FFFFFF" stroke="#14151A" stroke-width="2"/>
+  <rect x="268" y="148" width="194" height="36" rx="4" fill="#EFF6FF" stroke="#14151A" stroke-width="2"/>
+  <text x="365" y="171" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="13" font-weight="800" fill="#1D4ED8">② 리젝트·스킬 스캔</text>
+  <text x="365" y="212" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="14" font-weight="800" fill="#14151A">어제 터진 버그 수집</text>
+  <rect x="284" y="226" width="162" height="126" rx="4" fill="#FAF8F4" stroke="#C5BFB2" stroke-width="1.5"/>
+  <text x="296" y="250" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="12" font-weight="700" fill="#14151A">• C 13연타 무한루프</text>
+  <text x="296" y="274" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="12" font-weight="700" fill="#14151A">• 게스트 모션 미표시</text>
+  <text x="296" y="298" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="12" font-weight="700" fill="#14151A">• .pck 낡은 캐시 오염</text>
+  <text x="296" y="324" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="12" font-weight="700" fill="#1D4ED8">+ 오픈소스 스킬 배치</text>
+
+  <line x1="464" y1="258" x2="492" y2="258" stroke="#E5392D" stroke-width="3" marker-end="url(#arr-r)"/>
+
+  <!-- Step 3 (Focal Vermilion Gate) -->
+  <rect x="498" y="148" width="194" height="222" rx="4" fill="#FFFFFF" stroke="#E5392D" stroke-width="2.5"/>
+  <rect x="498" y="148" width="194" height="36" rx="4" fill="#E5392D"/>
+  <text x="595" y="171" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="13" font-weight="800" fill="#FFFFFF">③ 가드레일 강제 주입!</text>
+  <text x="595" y="212" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="14" font-weight="800" fill="#E5392D">브리프 최상단 고정</text>
+  <text x="595" y="242" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="12.5" fill="#14151A">개발팀이 코드를 열기 전에</text>
+  <text x="595" y="262" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="12.5" fill="#14151A">'절대 금지선 + 필수 검사'를</text>
+  <text x="595" y="282" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="12.5" fill="#14151A">업무 지시서 1번에 박아 둬요.</text>
+  <rect x="514" y="308" width="162" height="44" rx="4" fill="#FEF2F2" stroke="#E5392D" stroke-width="1.8"/>
+  <text x="595" y="328" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="12" font-weight="800" fill="#E5392D">AI 자기 채점 영구 금지</text>
+  <text x="595" y="344" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="11" font-weight="700" fill="#14151A">문서 파편화 사전 차단</text>
+
+  <line x1="694" y1="258" x2="722" y2="258" stroke="#16A34A" stroke-width="3" marker-end="url(#arr-g)"/>
+
+  <!-- Step 4 (Emerald Verified Takeoff) -->
+  <rect x="728" y="148" width="194" height="222" rx="4" fill="#FFFFFF" stroke="#16A34A" stroke-width="2.5"/>
+  <rect x="728" y="148" width="194" height="36" rx="4" fill="#16A34A"/>
+  <text x="825" y="171" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="13" font-weight="800" fill="#FFFFFF">④ 개발 이륙 &amp; 3관문</text>
+  <text x="825" y="212" text-anchor="middle" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="14" font-weight="800" fill="#15803D">실증 통과 시에만 납품</text>
+  <rect x="744" y="226" width="162" height="126" rx="4" fill="#ECFDF5" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="756" y="250" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="12" font-weight="800" fill="#15803D">☑ C·X 20연타 퍼징 QA</text>
+  <text x="756" y="274" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="12" font-weight="800" fill="#15803D">☑ 2클라 15° 본 비교</text>
+  <text x="756" y="298" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="12" font-weight="800" fill="#15803D">☑ 30fps 실렌더 영상</text>
+  <text x="756" y="328" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="800" fill="#14151A">→ 같은 실수 재발 0%!</text>
+
+  <!-- Bottom Contrast Bar (Before vs After Hook) -->
+  <rect x="38" y="392" width="430" height="68" rx="4" fill="#FEF2F2" stroke="#E5392D" stroke-width="1.5"/>
+  <text x="58" y="418" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="13.5" font-weight="800" fill="#E5392D">기존 방식 (사후 수습):</text>
+  <text x="58" y="442" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="13" fill="#14151A">개발 끝나고 대표님이 직접 켜 보고 나서야 옛날 버그 발견 ㅠㅠ</text>
+
+  <rect x="492" y="392" width="430" height="68" rx="4" fill="#ECFDF5" stroke="#16A34A" stroke-width="1.8"/>
+  <text x="512" y="418" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="13.5" font-weight="800" fill="#15803D">AX Pre-Flight Hook (사전 봉쇄):</text>
+  <text x="512" y="442" font-family="Pretendard, 'Noto Sans KR', sans-serif" font-size="13" fill="#14151A">개발 시작 전 금지선·테스트를 먼저 박아 두어 재발 자체를 차단!</text>
+
+  <!-- Footer -->
+  <line x1="38" y1="482" x2="922" y2="482" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="38" y="507" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="600" fill="#4C505B">BioForge 스튜디오 영구 체계: 매일 05:30 · 18:00 AX Pre-Flight Hook 선행 가동 + [DOC-GUARDIAN] 자동 검증</text>
+</svg>

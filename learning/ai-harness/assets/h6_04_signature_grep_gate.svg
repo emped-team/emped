@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="AX Pre-Flight Hook 5번째 영구 규칙 — 시그니처 grep 대조, 사후 상태 Assert, Forward+ 실GPU 육안 대조 3단 봉쇄 워크플로우">
+  <defs>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#14151A"/>
+    </marker>
+    <marker id="arr-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#E5392D"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#16A34A"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas & Frame -->
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+
+  <!-- Header Bar -->
+  <rect x="18" y="18" width="924" height="48" rx="6" fill="#14151A"/>
+  <rect x="18" y="52" width="924" height="14" fill="#14151A"/>
+  <rect x="30" y="28" width="84" height="28" rx="4" fill="#E5392D"/>
+  <text x="72" y="47" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12.5" font-weight="800" fill="#FFFFFF">H-6 · 04</text>
+  <text x="128" y="48" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">데드 코드 영구 봉쇄 — AX Pre-Flight Hook 5번째 3단 관문</text>
+
+  <!-- Top Context Ribbon -->
+  <rect x="38" y="84" width="884" height="40" rx="4" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6"/>
+  <text x="480" y="109" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#1E3A8A">매일 05:30 · 18:00 개발팀 브리프 최상단에 자동 주입되는 '동적 호출 데드 코드 차단' 3단계</text>
+
+  <!-- Step 1 -->
+  <rect x="38" y="146" width="268" height="236" rx="8" fill="#FFFFFF" stroke="#14151A" stroke-width="2.2"/>
+  <rect x="38" y="146" width="268" height="38" rx="6" fill="#14151A"/>
+  <rect x="38" y="174" width="268" height="10" fill="#14151A"/>
+  <text x="172" y="170" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#FDE047">① 쓰기 전: 시그니처 grep 대조</text>
+
+  <text x="172" y="212" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">주소록 글자 그대로 확인!</text>
+  <rect x="56" y="228" width="232" height="72" rx="5" fill="#14151A"/>
+  <text x="70" y="252" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11" fill="#93C5FD">grep "func apply_body_"</text>
+  <text x="70" y="272" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11" font-weight="700" fill="#86EFAC">→ apply_body_morph_visuals</text>
+  <text x="70" y="290" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="10.5" fill="#FDE047">   (인자 3개 · 4470행 확인)</text>
+  <text x="172" y="328" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">기억으로 대충 적기 금지!</text>
+  <text x="172" y="348" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">원본 파일:행번호 증거 첨부</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="308" y1="264" x2="340" y2="264" stroke="#E5392D" stroke-width="3" marker-end="url(#arr-v)"/>
+
+  <!-- Step 2 (Focal Vermilion) -->
+  <rect x="346" y="146" width="268" height="236" rx="8" fill="#FFF7F6" stroke="#E5392D" stroke-width="2.6"/>
+  <rect x="346" y="146" width="268" height="38" rx="6" fill="#E5392D"/>
+  <rect x="346" y="174" width="268" height="10" fill="#E5392D"/>
+  <text x="480" y="170" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#FFFFFF">② 실행 후: 사후 상태 Assert</text>
+
+  <text x="480" y="212" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#B91C1C">진짜 바뀌었는지 숫자로 검증!</text>
+  <rect x="364" y="228" width="232" height="72" rx="5" fill="#FFFFFF" stroke="#FECACA" stroke-width="1.6"/>
+  <text x="380" y="252" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#14151A">☑ 호출 분기가 true로 실행됨</text>
+  <text x="380" y="274" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#14151A">☑ 구형 부착물 노드 == 0건</text>
+  <text x="380" y="292" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="10.5" font-weight="700" fill="#E5392D">불발 시 자동 테스트 즉시 FAIL!</text>
+  <text x="480" y="328" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#14151A">"에러 0건"만으로 합격 금지,</text>
+  <text x="480" y="348" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="700" fill="#B91C1C">결과 상태까지 자동 확인해요</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="616" y1="264" x2="648" y2="264" stroke="#16A34A" stroke-width="3" marker-end="url(#arr-g)"/>
+
+  <!-- Step 3 (Emerald) -->
+  <rect x="654" y="146" width="268" height="236" rx="8" fill="#F0FDF4" stroke="#16A34A" stroke-width="2.4"/>
+  <rect x="654" y="146" width="268" height="38" rx="6" fill="#16A34A"/>
+  <rect x="654" y="174" width="268" height="10" fill="#16A34A"/>
+  <text x="788" y="170" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#FFFFFF">③ 납품 전: 실GPU 육안 대조</text>
+
+  <text x="788" y="212" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#15803D">방에 들어가 전구 빛 눈 확인!</text>
+  <rect x="672" y="228" width="232" height="72" rx="5" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1.6"/>
+  <text x="688" y="252" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#15803D">☑ Forward+ 실GPU PNG 캡처</text>
+  <text x="688" y="274" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#15803D">☑ [ART-AUDITOR] 픽셀 대조</text>
+  <text x="688" y="292" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="10.5" font-weight="700" fill="#14151A">외형·VFX·모션 전수 확인</text>
+  <text x="788" y="328" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#14151A">코드와 화면이 100% 일치할</text>
+  <text x="788" y="348" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="700" fill="#15803D">때만 최종 승인 도장을 찍어요</text>
+
+  <!-- Bottom 5 Permanent Rules Bar -->
+  <rect x="38" y="402" width="884" height="58" rx="6" fill="#14151A"/>
+  <text x="58" y="427" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11.5" font-weight="800" fill="#FDE047">AX PRE-FLIGHT 5대 영구 규칙 완성:</text>
+  <text x="58" y="447" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#F5F3EE">① .pck 캐시 버스팅   ② 2클라 15° 실본 비교   ③ 인간 연타·X단타 퍼징   ④ 막타 종료·루프 0%   <tspan font-weight="800" fill="#FCA5A5">⑤ 동적 호출 데드 코드 차단!</tspan></text>
+
+  <!-- Footer -->
+  <line x1="36" y1="476" x2="924" y2="476" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="36" y="503" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="600" fill="#4C505B">정본 반영: docs/ax/AX_PREFLIGHT_HOOK.md v1.1 (2026-12-04 05:30 KST 자동 Hook 갱신)</text>
+  <text x="924" y="503" text-anchor="end" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11.5" font-weight="700" fill="#4C505B">5TH PERMANENT GATE</text>
+</svg>

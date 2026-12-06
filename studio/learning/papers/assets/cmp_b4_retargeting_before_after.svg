@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="전/후 비교 — 단순 각도 복사·코드 비틀기 vs 뼈대 인식 리타게팅 + HeroCraft Mixamo 274클립">
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="16" y="16" width="928" height="508" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="16" y="16" width="928" height="46" rx="6" fill="#14151A"/>
+  <rect x="16" y="50" width="928" height="12" fill="#14151A"/>
+  <text x="34" y="45" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15.5" font-weight="800" fill="#F5F3EE">전/후 비교 — 단순 복사·코드 비틀기 vs 공통 뼈대 리타게팅 + HeroCraft 274클립</text>
+  <rect x="782" y="27" width="146" height="24" rx="4" fill="#E5392D"/>
+  <text x="855" y="43" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#FFFFFF">전/후 핵심 요약</text>
+
+  <!-- BEFORE Panel -->
+  <rect x="34" y="78" width="424" height="266" rx="8" fill="#FFF4F3" stroke="#E5392D" stroke-width="2"/>
+  <rect x="34" y="78" width="424" height="40" rx="6" fill="#E5392D"/>
+  <rect x="34" y="108" width="424" height="10" fill="#E5392D"/>
+  <text x="50" y="104" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#FFFFFF">BEFORE · 단순 각도 복사 · 코드 뼈 비틀기</text>
+  <text x="50" y="139" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#B91C1C">뼈대 구조 무시 · 억지 절차적 변형으로 뻣뻣함·관통 속출</text>
+
+  <rect x="48" y="154" width="396" height="48" rx="6" fill="#FFFFFF" stroke="#FECACA" stroke-width="1.5"/>
+  <rect x="58" y="165" width="52" height="26" rx="4" fill="#FEE2E2"/>
+  <text x="84" y="183" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#B91C1C">불가</text>
+  <text x="120" y="176" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">뼈 개수가 다르면 복사 불가 · AI 붕괴</text>
+  <text x="120" y="194" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">단순 복사 N/A · 기존 NKN 이종 뼈대 오차 243 폭주</text>
+
+  <rect x="48" y="212" width="396" height="48" rx="6" fill="#FFFFFF" stroke="#FECACA" stroke-width="1.5"/>
+  <rect x="58" y="223" width="52" height="26" rx="4" fill="#FEE2E2"/>
+  <text x="84" y="241" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#B91C1C">오차</text>
+  <text x="120" y="234" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">단순 각도 복사 시 발 뜸·팔 관통 발생</text>
+  <text x="120" y="252" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">동일 구조에서도 평균 오차 8.86 (CycleGAN 7.66)</text>
+
+  <rect x="48" y="270" width="396" height="48" rx="6" fill="#FFFFFF" stroke="#FECACA" stroke-width="1.5"/>
+  <rect x="58" y="281" width="52" height="26" rx="4" fill="#FEE2E2"/>
+  <text x="84" y="299" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#B91C1C">한계</text>
+  <text x="120" y="292" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">코드로 억지 뼈 비틀기 시 로봇 같은 동작</text>
+  <text x="120" y="310" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">체형 추가마다 동작 재작업 · 멀티 게스트 멈춤 위험</text>
+
+  <!-- Center Arrow -->
+  <circle cx="480" cy="210" r="22" fill="#14151A"/>
+  <text x="480" y="216" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">→</text>
+
+  <!-- AFTER Panel -->
+  <rect x="502" y="78" width="424" height="266" rx="8" fill="#F0FDF4" stroke="#16A34A" stroke-width="2.5"/>
+  <rect x="502" y="78" width="424" height="40" rx="6" fill="#16A34A"/>
+  <rect x="502" y="108" width="424" height="10" fill="#16A34A"/>
+  <text x="518" y="104" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#FFFFFF">AFTER · 공통 표준 뼈대 + Mixamo 274클립</text>
+  <text x="518" y="139" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#15803D">SIGGRAPH 2020 원리 + Godot SkeletonProfileHumanoid 실전</text>
+
+  <rect x="516" y="154" width="396" height="48" rx="6" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1.5"/>
+  <rect x="526" y="165" width="52" height="26" rx="4" fill="#DCFCE7"/>
+  <text x="552" y="183" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#15803D">정밀</text>
+  <text x="588" y="176" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">이종 뼈대 오차 243 → 2.25 (108배 안정!)</text>
+  <text x="588" y="194" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">동일 구조 오차도 8.86 → 2.76으로 68.8% 대폭 감축</text>
+
+  <rect x="516" y="212" width="396" height="48" rx="6" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1.5"/>
+  <rect x="526" y="223" width="52" height="26" rx="4" fill="#DCFCE7"/>
+  <text x="552" y="241" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#15803D">공유</text>
+  <text x="588" y="234" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">공용 뼈대 1개로 Mixamo 274클립 공유</text>
+  <text x="588" y="252" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">평범이·날렵이·뚱이·신규 여성 v3 마네킹까지 100% 호환</text>
+
+  <rect x="516" y="270" width="396" height="48" rx="6" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1.5"/>
+  <rect x="526" y="281" width="52" height="26" rx="4" fill="#DCFCE7"/>
+  <text x="552" y="299" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#15803D">실증</text>
+  <text x="588" y="292" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">절차적 덮어쓰기 0% · 2클라 실본 동기화</text>
+  <text x="588" y="310" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">66ms 지연 2클라 본 회전 109~117° · 아트 감사 승인</text>
+
+  <!-- 3 Bottom KPI Cards -->
+  <rect x="34" y="362" width="288" height="104" rx="8" fill="#14151A"/>
+  <text x="50" y="388" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#9CA3AF">동일 뼈대 오차 (SIGGRAPH Table 2)</text>
+  <text x="50" y="422" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="700" fill="#FCA5A5">복사 8.86</text>
+  <text x="132" y="422" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#F5F3EE">→</text>
+  <text x="154" y="423" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="17" font-weight="800" fill="#4ADE80">2.76 (-68.8%)</text>
+  <rect x="50" y="436" width="256" height="20" rx="4" fill="#272933"/>
+  <text x="58" y="450" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="700" fill="#FDE68A">키·팔다리 비율이 달라도 정답 뼈대에 밀착</text>
+
+  <rect x="336" y="362" width="288" height="104" rx="8" fill="#14151A"/>
+  <text x="352" y="388" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#9CA3AF">이종 뼈대 오차 (뼈 개수가 다를 때)</text>
+  <text x="352" y="422" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="700" fill="#FCA5A5">NKN 243</text>
+  <text x="430" y="422" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#F5F3EE">→</text>
+  <text x="452" y="423" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="17" font-weight="800" fill="#4ADE80">2.25 (108배↑)</text>
+  <rect x="352" y="436" width="256" height="20" rx="4" fill="#272933"/>
+  <text x="360" y="450" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="700" fill="#FDE68A">CycleGAN(8.97) 대비 4배 · 단순 복사는 불가</text>
+
+  <rect x="638" y="362" width="288" height="104" rx="8" fill="#14151A"/>
+  <text x="654" y="388" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#9CA3AF">HeroCraft 실모캡 돌파 (2026-12-04)</text>
+  <text x="654" y="422" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="700" fill="#FCA5A5">코드 비틀기</text>
+  <text x="734" y="422" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#F5F3EE">→</text>
+  <text x="756" y="423" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="17" font-weight="800" fill="#4ADE80">Mixamo 274클립</text>
+  <rect x="654" y="436" width="256" height="20" rx="4" fill="#272933"/>
+  <text x="662" y="450" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="700" fill="#FDE68A">본 꼬임 0% · 31/31 QA 통과 · 아트 감사 승인!</text>
+
+  <!-- Footer -->
+  <line x1="34" y1="482" x2="926" y2="482" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="34" y="506" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" fill="#4C505B">출처 요약 도식: Aberman et al. (ACM TOG / SIGGRAPH 2020, Table 2, arXiv:2005.05732) · Gleicher (SIGGRAPH 1998) · HeroCraft 2026-12-04</text>
+</svg>

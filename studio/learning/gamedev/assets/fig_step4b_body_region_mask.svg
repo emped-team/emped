@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="BodyRegionMask 오클루전 마스킹 원리: 팔꿈치 115도 굽힘 시 살 뚫림 클리핑을 6영역 비트마스크 숨김으로 0퍼센트 차단">
+  <defs>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#16A34A"/>
+    </marker>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#D5CFC3" opacity="0.6"/>
+    </pattern>
+  </defs>
+
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="6" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="20" y="66" width="920" height="408" fill="url(#dots)"/>
+
+  <!-- Header -->
+  <rect x="18" y="18" width="924" height="48" rx="4" fill="#14151A"/>
+  <rect x="18" y="52" width="924" height="14" fill="#14151A"/>
+  <rect x="30" y="28" width="116" height="28" rx="4" fill="#E5392D"/>
+  <text x="88" y="47" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="800" fill="#FFFFFF">STEP 4-B · 03</text>
+  <text x="160" y="48" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="15.5" font-weight="800" fill="#F5F3EE">BodyRegionMask 오클루전 — 옷 속 피부를 투명 망토로 꺼서 살 뚫림 0%!</text>
+
+  <!-- LEFT PANEL: Mask OFF (Clipping Disaster) -->
+  <rect x="36" y="84" width="388" height="372" rx="6" fill="#FFFFFF" stroke="#E5392D" stroke-width="2.4"/>
+  <rect x="36" y="84" width="388" height="38" rx="5" fill="#FEF2F2"/>
+  <rect x="36" y="112" width="388" height="10" fill="#FEF2F2"/>
+  <text x="230" y="109" text-anchor="middle" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="14" font-weight="800" fill="#B91C1C">✕ 마스크 OFF (팔 115° 굽히면 살이 옷을 뚫음!)</text>
+
+  <!-- Bent Arm with Skin Poking Through Sleeve -->
+  <g transform="translate(150,210)">
+    <!-- Upper Sleeve -->
+    <path d="M-54,-46 L30,-46 L48,18 L-34,18 Z" fill="#1D4ED8" stroke="#14151A" stroke-width="2.2"/>
+    <!-- Forearm Sleeve bent sharply -->
+    <path d="M18,8 L112,-40 L126,-4 L26,44 Z" fill="#1D4ED8" stroke="#14151A" stroke-width="2.2"/>
+    <!-- Poking Skin Elbow (Clipping Artifact!) -->
+    <polygon points="8,16 44,50 18,54 -6,30" fill="#FFE4D6" stroke="#E5392D" stroke-width="2.6"/>
+    <circle cx="24" cy="40" r="24" fill="none" stroke="#E5392D" stroke-width="2.2" stroke-dasharray="4 3"/>
+    <text x="112" y="54" font-family="'Pretendard', sans-serif" font-size="12.5" font-weight="800" fill="#E5392D">관통(클리핑)!</text>
+    <line x1="50" y1="46" x2="104" y2="49" stroke="#E5392D" stroke-width="2"/>
+  </g>
+
+  <rect x="56" y="314" width="348" height="122" rx="6" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.5"/>
+  <text x="74" y="340" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="13" font-weight="800" fill="#B91C1C">왜 옷을 겹쳐 입으면 살이 뚫고 나올까요?</text>
+  <text x="74" y="366" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="12.2" fill="#14151A">• 옷 안쪽 피부 메쉬가 그대로 남아 같이 꺾임</text>
+  <text x="74" y="390" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="12.2" fill="#14151A">• 팔꿈치 115°·무릎 95° 킥 자세에서 겹침 폭발</text>
+  <text x="74" y="414" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="12.2" font-weight="800" fill="#E5392D">→ GPU도 안 보이는 피부까지 헛그리기 낭비!</text>
+
+  <!-- RIGHT PANEL: BodyRegionMask ON -->
+  <rect x="444" y="84" width="480" height="372" rx="6" fill="#FFFFFF" stroke="#16A34A" stroke-width="2.4"/>
+  <rect x="444" y="84" width="480" height="38" rx="5" fill="#ECFDF5"/>
+  <rect x="444" y="112" width="480" height="10" fill="#ECFDF5"/>
+  <text x="684" y="109" text-anchor="middle" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="14" font-weight="800" fill="#15803D">✓ BodyRegionMask ON (6영역 스위치 자동 숨김)</text>
+
+  <!-- 6 Bitmask Region Cards (2x3 Grid) -->
+  <rect x="464" y="140" width="212" height="54" rx="5" fill="#ECFDF5" stroke="#16A34A" stroke-width="1.8"/>
+  <text x="478" y="162" font-family="'JetBrains Mono', monospace" font-size="11.2" font-weight="800" fill="#15803D">[1] UPPER_ARMS</text>
+  <text x="478" y="182" font-family="'Pretendard', sans-serif" font-size="11.5" fill="#14151A">위팔 — 반팔·긴팔 시 숨김</text>
+
+  <rect x="692" y="140" width="212" height="54" rx="5" fill="#ECFDF5" stroke="#16A34A" stroke-width="1.8"/>
+  <text x="706" y="162" font-family="'JetBrains Mono', monospace" font-size="11.2" font-weight="800" fill="#15803D">[2] FOREARMS</text>
+  <text x="706" y="182" font-family="'Pretendard', sans-serif" font-size="11.5" fill="#14151A">아래팔 — 긴팔·글러브 숨김</text>
+
+  <rect x="464" y="206" width="212" height="54" rx="5" fill="#ECFDF5" stroke="#16A34A" stroke-width="1.8"/>
+  <text x="478" y="228" font-family="'JetBrains Mono', monospace" font-size="11.2" font-weight="800" fill="#15803D">[4] TORSO_INNER</text>
+  <text x="478" y="248" font-family="'Pretendard', sans-serif" font-size="11.5" fill="#14151A">몸통 안쪽 — 상의 착용 시 숨김</text>
+
+  <rect x="692" y="206" width="212" height="54" rx="5" fill="#ECFDF5" stroke="#16A34A" stroke-width="1.8"/>
+  <text x="706" y="228" font-family="'JetBrains Mono', monospace" font-size="11.2" font-weight="800" fill="#15803D">[8] THIGHS</text>
+  <text x="706" y="248" font-family="'Pretendard', sans-serif" font-size="11.5" fill="#14151A">허벅지 — 바지·반바지 숨김</text>
+
+  <rect x="464" y="272" width="212" height="54" rx="5" fill="#FAF8F4" stroke="#C5BFB2" stroke-width="1.6"/>
+  <text x="478" y="294" font-family="'JetBrains Mono', monospace" font-size="11.2" font-weight="800" fill="#4C505B">[16] CALVES</text>
+  <text x="478" y="314" font-family="'Pretendard', sans-serif" font-size="11.5" fill="#4C505B">종아리 — 긴바지·롱부츠 숨김</text>
+
+  <rect x="692" y="272" width="212" height="54" rx="5" fill="#ECFDF5" stroke="#16A34A" stroke-width="1.8"/>
+  <text x="706" y="294" font-family="'JetBrains Mono', monospace" font-size="11.2" font-weight="800" fill="#15803D">[32] FEET</text>
+  <text x="706" y="314" font-family="'Pretendard', sans-serif" font-size="11.5" fill="#14151A">발 — 운동화·부츠 착용 숨김</text>
+
+  <!-- Always Visible Note + OR Formula -->
+  <rect x="464" y="342" width="440" height="94" rx="6" fill="#14151A"/>
+  <text x="484" y="368" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="13" font-weight="800" fill="#86EFAC">입은 옷들의 숨김 번호를 비트 합산(OR) → 즉시 visible = false!</text>
+  <text x="484" y="394" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="12" fill="#F5F3EE">• 목(Neck)과 5손가락 손(Hands)은 상시 노출 유지</text>
+  <text x="484" y="418" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="12" font-weight="700" fill="#FDE047">• 결과: 팔 115°·무릎 95° 굽혀도 살 뚫림 0% + 그리기 부하 절감!</text>
+
+  <!-- Footer -->
+  <line x1="36" y1="476" x2="924" y2="476" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="36" y="503" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="12.5" font-weight="600" fill="#4C505B">오클루전 마스킹(BodyRegionMask): 옷 아래 안 보이는 마네킹 부위만 자동으로 꺼 두는 투명 망토 스위치예요.</text>
+  <text x="924" y="503" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="700" fill="#4C505B">BIOFORGE EDU-1 · STEP 4-B</text>
+</svg>

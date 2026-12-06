@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="프롬프트, 룰, 스킬, 훅 중 언제 무엇을 써야 하는지 정리한 10초 의사결정표">
+  <defs>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#14151A"/>
+    </marker>
+    <marker id="arr-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#E5392D"/>
+    </marker>
+    <marker id="arr-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#0369A1"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#16A34A"/>
+    </marker>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#D5CFC3" opacity="0.65"/>
+    </pattern>
+    
+  </defs>
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="20" y="64" width="920" height="412" fill="url(#dots)"/>
+  <!-- Header Bar -->
+  <rect x="18" y="18" width="924" height="46" rx="6" fill="#14151A"/>
+  <rect x="18" y="50" width="924" height="14" fill="#14151A"/>
+  <rect x="30" y="27" width="84" height="28" rx="4" fill="#0369A1"/>
+  <text x="72" y="46" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12.5" font-weight="800" fill="#FFFFFF">H-2 · 04</text>
+  <text x="128" y="47" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">대표님용 10초 의사결정 지도 — 언제 무엇을 쓸까요?</text>
+  <!-- Main Body -->
+  
+  <rect x="44" y="84" width="872" height="46" rx="8" fill="#14151A"/>
+  <text x="138" y="113" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#FDE047">도구 계층</text>
+  <text x="242" y="113" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#FFFFFF">이럴 때 쓰세요 (대표님 10초 판단 기준)</text>
+  <text x="836" y="113" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#FDE047">비유 한마디</text>
+  <rect x="44" y="148" width="872" height="68" rx="8" fill="#FFFFFF" stroke="#14151A" stroke-width="2"/><rect x="56" y="160" width="164" height="44" rx="6" fill="#EBE7DE" stroke="#14151A" stroke-width="1.8"/><text x="138" y="187" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#14151A">💬 프롬프트</text><text x="242" y="179" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#14151A">오늘 딱 1번만 바꿀 일</text><text x="242" y="201" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" fill="#4C505B">예시: “이 버튼 글자만 조금 더 크게 해 줘”</text><rect x="774" y="164" width="124" height="36" rx="18" fill="#EBE7DE"/><text x="836" y="187" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#14151A">구두 지시</text><rect x="44" y="226" width="872" height="68" rx="8" fill="#FFFFFF" stroke="#0369A1" stroke-width="2"/><rect x="56" y="238" width="164" height="44" rx="6" fill="#F0F9FF" stroke="#0369A1" stroke-width="1.8"/><text x="138" y="265" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#0369A1">📘 룰 (Rules)</text><text x="242" y="257" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#14151A">전 직원이 평생 지킬 금지선</text><text x="242" y="279" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" fill="#4C505B">예시: “거짓 통과 금지 · 개인정보 절대 기재 금지”</text><rect x="774" y="242" width="124" height="36" rx="18" fill="#F0F9FF"/><text x="836" y="265" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#0369A1">사내 규정집</text><rect x="44" y="304" width="872" height="68" rx="8" fill="#FFFFFF" stroke="#B45309" stroke-width="2"/><rect x="56" y="316" width="164" height="44" rx="6" fill="#FFFBEB" stroke="#B45309" stroke-width="1.8"/><text x="138" y="343" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#B45309">🧰 스킬 (Skills)</text><text x="242" y="335" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#14151A">특정 업무의 전문 절차서</text><text x="242" y="357" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" fill="#4C505B">예시: “웹 배포 5단계 절차 · 3D 룩뎁 가이드”</text><rect x="774" y="320" width="124" height="36" rx="18" fill="#FFFBEB"/><text x="836" y="343" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#B45309">작업 매뉴얼</text><rect x="44" y="382" width="872" height="68" rx="8" fill="#FFFFFF" stroke="#E5392D" stroke-width="2"/><rect x="56" y="394" width="164" height="44" rx="6" fill="#FEF2F2" stroke="#E5392D" stroke-width="1.8"/><text x="138" y="421" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#E5392D">🚨 훅 (Hooks)</text><text x="242" y="413" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#14151A">1% 예외도 안 되는 자동 검사</text><text x="242" y="435" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" fill="#4C505B">예시: “저장 시 문법·개인정보 자동 스캔 · 테스트 통과 확인”</text><rect x="774" y="398" width="124" height="36" rx="18" fill="#FEF2F2"/><text x="836" y="421" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#E5392D">자동 도어락</text>
+
+  <!-- Footer -->
+  <line x1="36" y1="476" x2="924" y2="476" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="36" y="503" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="600" fill="#4C505B">판단 공식: 한 번=프롬프트 / 평생=룰 / 특수 업무=스킬 / 절대 차단=훅</text>
+  <text x="924" y="503" text-anchor="end" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11.5" font-weight="700" fill="#4C505B">BIOFORGE EDU-2 · AI HARNESS</text>
+</svg>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>BioForge 교육 슬라이드 — HeroCraft 3대 트랙 교과서 &amp; AX 논문</title>
+    <meta name="theme-color" content="#F5F3EE" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23FAF8F4' stroke='%2314151A' stroke-width='3'/%3E%3Crect x='6' y='6' width='20' height='5' fill='%2314151A'/%3E%3Crect x='17' y='17' width='9' height='9' fill='%23E5392D'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="./learning.css" />
+  </head>
+  <body class="is-deck-page" data-page="deck">
+    <header class="deck-topbar">
+      <div class="deck-topbar-left">
+        <a class="deck-back-btn mono" id="deck-back-btn" href="./">← 자료실</a>
+        <span class="deck-top-badge mono" id="deck-top-badge">LOADING</span>
+        <span class="deck-top-title" id="deck-top-title">슬라이드 불러오는 중...</span>
+      </div>
+      <div class="deck-topbar-right">
+        <a class="deck-top-next mono" id="deck-top-next" href="./" hidden>다음 단계 →</a>
+        <button type="button" class="deck-read-pill mono" id="deck-read-toggle" aria-pressed="false">읽음 체크</button>
+        <span class="deck-counter mono" id="deck-counter">01 / 01</span>
+      </div>
+    </header>
+
+    <main class="deck-scroller" id="deck-scroller" aria-live="polite"></main>
+
+    <footer class="deck-footer-nav">
+      <button type="button" class="deck-step-btn mono" id="deck-prev">◀ 이전</button>
+      <div class="deck-dots" id="deck-dots" role="tablist" aria-label="슬라이드 이동"></div>
+      <button type="button" class="deck-step-btn mono" id="deck-next">다음 ▶</button>
+    </footer>
+
+    <!-- Tap-to-Zoom Lightbox for Figures & Screenshots -->
+    <div class="img-lightbox" id="img-lightbox" hidden role="dialog" aria-modal="true" aria-label="그림 크게 보기">
+      <button type="button" class="img-lightbox-close mono" id="img-lightbox-close">닫기 [ESC]</button>
+      <img id="img-lightbox-img" alt="" />
+      <p class="img-lightbox-cap" id="img-lightbox-cap"></p>
+    </div>
+
+    <!-- Inline Glossary Term Popup / Mobile Bottom Sheet -->
+    <div class="term-popup-backdrop" id="term-popup" hidden role="dialog" aria-modal="true" aria-labelledby="term-popup-title">
+      <div class="term-popup-sheet">
+        <div class="term-popup-head">
+          <div class="term-popup-id-row">
+            <img class="term-popup-svg" id="term-popup-svg" src="./glossary/cat_combat.svg" alt="" width="40" height="40" />
+            <div>
+              <span class="term-popup-cat mono" id="term-popup-cat">카테고리</span>
+              <h2 class="term-popup-title" id="term-popup-title">용어명</h2>
+              <span class="term-popup-en mono" id="term-popup-en">English</span>
+            </div>
+          </div>
+          <button type="button" class="term-popup-close mono" id="term-popup-close" aria-label="용어 팝업 닫기">닫기 ✕</button>
+        </div>
+
+        <div class="term-popup-body">
+          <div class="term-popup-block is-analogy">
+            <span class="term-block-label mono">01 / 일상 비유</span>
+            <p id="term-popup-analogy"></p>
+          </div>
+          <div class="term-popup-block is-meaning">
+            <span class="term-block-label mono">02 / 쉬운 뜻 1줄</span>
+            <p id="term-popup-meaning"></p>
+          </div>
+          <div class="term-popup-block is-herocraft">
+            <span class="term-block-label mono">03 / HeroCraft 실제 사용처</span>
+            <p id="term-popup-usage"></p>
+          </div>
+        </div>
+
+        <div class="term-popup-actions">
+          <a class="term-action-primary" id="term-popup-glossary-link" href="./?tab=glossary">용어사전에서 자세히 보기 →</a>
+          <a class="term-action-secondary mono" id="term-popup-deck-link" href="./" hidden>관련 슬라이드 →</a>
+        </div>
+      </div>
+    </div>
+
+    <script src="./learning.js"></script>
+  </body>
+</html>

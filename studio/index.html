@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>시사 · 선정실 — BioForge × HeroCraft Live Studio</title>
+    <meta http-equiv="refresh" content="0; url=./review/" />
+    <meta name="theme-color" content="#F5F3EE" />
+    <script>
+      (function () {
+        var h = window.location.hash;
+        if (h === '#deliveries' || h === '#ws-calendar' || h === '#calendar') {
+          window.location.replace('./review/' + window.location.search + '#ws-calendar');
+          return;
+        }
+        if (h === '#ws-procurement' || h === '#procurement' || h === '#sourcing') {
+          window.location.replace('./review/' + window.location.search + '#ws-procurement');
+          return;
+        }
+        window.location.replace('./review/' + window.location.search + h);
+      })();
+    </script>
+    <style>
+      :root {
+        --paper: #F5F3EE;
+        --surface: #FAF8F4;
+        --ink: #14151A;
+        --ink-dim: #545764;
+        --vermilion: #E5392D;
+        --border: #C5BFB2;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: 'Pretendard Variable', system-ui, -apple-system, sans-serif;
+      }
+      main {
+        width: 100%;
+        max-width: 460px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-top: 3px solid var(--vermilion);
+        border-radius: 4px;
+        padding: 22px;
+      }
+      h1 { margin: 0 0 8px; font-size: 18px; }
+      p { margin: 0 0 16px; font-size: 14px; color: var(--ink-dim); line-height: 1.5; }
+      nav { display: flex; flex-direction: column; gap: 8px; }
+      a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 44px;
+        padding: 0 14px;
+        border: 1px solid var(--border);
+        border-radius: 2px;
+        background: var(--paper);
+        color: var(--ink);
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      a.primary {
+        background: var(--vermilion);
+        border-color: var(--vermilion);
+        color: #FFFFFF;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>BioForge 시사 · 선정실로 이동 중…</h1>
+      <p>자동으로 이동하지 않으면 아래 Live Studio 탭 중 하나를 선택하세요.</p>
+      <nav aria-label="Live Studio 관제판 바로가기">
+        <a class="primary" href="./review/">시사 · 선정실 (39종 오디오 · 모션 · VFX · HUD · 릴스) →</a>
+        <a href="./org/">회사 · 오피스 →</a>
+        <a href="./modules/">12모듈 맵 →</a>
+        <a href="./telemetry/">토큰 · 관제 →</a>
+        <a href="./review/#ws-calendar">📅 납품 캘린더 바로가기 →</a>
+        <a href="./review/#ws-procurement">🛒 에셋 구매 · 소싱 보드 →</a>
+        <a href="../learning/wiki/">🧠 BioForge Intelligence (세컨드 브레인 · 보유 스킬 쇼케이스) →</a>
+        <a href="../">← 게임 소개</a>
+      </nav>
+    </main>
+  </body>
+</html>

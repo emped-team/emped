@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="BioForge 스튜디오의 5단계 납품 관문과 실패 시 1번 재검증 및 안전 체크포인트 도식">
+  <defs>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#14151A"/>
+    </marker>
+    <marker id="arr-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#E5392D"/>
+    </marker>
+    <marker id="arr-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#0369A1"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#16A34A"/>
+    </marker>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#D5CFC3" opacity="0.65"/>
+    </pattern>
+    
+  </defs>
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="20" y="64" width="920" height="412" fill="url(#dots)"/>
+  <!-- Header Bar -->
+  <rect x="18" y="18" width="924" height="46" rx="6" fill="#14151A"/>
+  <rect x="18" y="50" width="924" height="14" fill="#14151A"/>
+  <rect x="30" y="27" width="84" height="28" rx="4" fill="#14151A"/>
+  <text x="72" y="46" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12.5" font-weight="800" fill="#FFFFFF">H-4 · 05</text>
+  <text x="128" y="47" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">우리 BioForge에서는 이거예요 — 5단계 납품 관문 하네스</text>
+  <!-- Main Body -->
+  
+  <text x="48" y="108" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="15.5" font-weight="800" fill="#14151A">BioForge 5단계 납품 관문 — 하나라도 실패하면 고치고 1번부터 다시!</text>
+  <rect x="46" y="138" width="160" height="206" rx="10" fill="#FFFFFF" stroke="#0369A1" stroke-width="2.5"/><rect x="46" y="138" width="160" height="36" rx="8" fill="#0369A1"/><text x="126" y="161" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="13" font-weight="800" fill="#FFFFFF">GATE 1</text><rect x="58" y="190" width="136" height="44" rx="6" fill="#F0F9FF"/><text x="126" y="217" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#0369A1">전 QA 18종+</text><text x="126" y="266" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="700" fill="#14151A">병렬 자동 테스트</text><text x="126" y="288" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">전부 EXIT=0</text><text x="126" y="328" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11.5" font-weight="800" fill="#166534">PASS →</text><line x1="208" y1="240" x2="220" y2="240" stroke="#14151A" stroke-width="3" marker-end="url(#arr-k)"/><rect x="223" y="138" width="160" height="206" rx="10" fill="#FFFFFF" stroke="#B45309" stroke-width="2.5"/><rect x="223" y="138" width="160" height="36" rx="8" fill="#B45309"/><text x="303" y="161" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="13" font-weight="800" fill="#FFFFFF">GATE 2</text><rect x="235" y="190" width="136" height="44" rx="6" fill="#FFFBEB"/><text x="303" y="217" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#B45309">실키 입력 검수</text><text x="303" y="266" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="700" fill="#14151A">3체형 콤보·연타</text><text x="303" y="288" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">캐릭터 굳음 0건</text><text x="303" y="328" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11.5" font-weight="800" fill="#166534">PASS →</text><line x1="385" y1="240" x2="397" y2="240" stroke="#14151A" stroke-width="3" marker-end="url(#arr-k)"/><rect x="400" y="138" width="160" height="206" rx="10" fill="#FFFFFF" stroke="#14151A" stroke-width="2.5"/><rect x="400" y="138" width="160" height="36" rx="8" fill="#14151A"/><text x="480" y="161" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="13" font-weight="800" fill="#FFFFFF">GATE 3</text><rect x="412" y="190" width="136" height="44" rx="6" fill="#EBE7DE"/><text x="480" y="217" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#14151A">GPU 육안 검수</text><text x="480" y="266" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="700" fill="#14151A">공격→접촉→피격</text><text x="480" y="288" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">연속 프레임 확인</text><text x="480" y="328" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11.5" font-weight="800" fill="#166534">PASS →</text><line x1="562" y1="240" x2="574" y2="240" stroke="#14151A" stroke-width="3" marker-end="url(#arr-k)"/><rect x="577" y="138" width="160" height="206" rx="10" fill="#FFFFFF" stroke="#E5392D" stroke-width="2.5"/><rect x="577" y="138" width="160" height="36" rx="8" fill="#E5392D"/><text x="657" y="161" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="13" font-weight="800" fill="#FFFFFF">GATE 4</text><rect x="589" y="190" width="136" height="44" rx="6" fill="#FEF2F2"/><text x="657" y="217" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#E5392D">Carbon 감사관</text><text x="657" y="266" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="700" fill="#14151A">독립 심판 적발 &amp;</text><text x="657" y="288" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">명시 승인 JSON</text><text x="657" y="328" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11.5" font-weight="800" fill="#166534">PASS →</text><line x1="739" y1="240" x2="751" y2="240" stroke="#14151A" stroke-width="3" marker-end="url(#arr-k)"/><rect x="754" y="138" width="160" height="206" rx="10" fill="#FFFFFF" stroke="#166534" stroke-width="2.5"/><rect x="754" y="138" width="160" height="36" rx="8" fill="#166534"/><text x="834" y="161" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="13" font-weight="800" fill="#FFFFFF">GATE 5</text><rect x="766" y="190" width="136" height="44" rx="6" fill="#F0FDF4"/><text x="834" y="217" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#166534">증거 보고·배포</text><text x="834" y="266" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="700" fill="#14151A">체크포인트 보호 후</text><text x="834" y="288" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">3곳 동시 배포!</text><text x="834" y="328" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#166534">🚀 출하 완료!</text>
+
+  <!-- Fail return path -->
+  <path d="M656 348 L656 382 L126 382 L126 350" fill="none" stroke="#E5392D" stroke-width="3.5" stroke-dasharray="8 5" marker-end="url(#arr-v)"/>
+  <rect x="276" y="366" width="268" height="30" rx="15" fill="#E5392D"/>
+  <text x="410" y="386" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#FFFFFF">❌ 1곳이라도 실패? 고치고 GATE 1부터 재검사!</text>
+
+  <!-- Safe Checkpoint Footer Box -->
+  <rect x="46" y="410" width="868" height="48" rx="8" fill="#14151A"/>
+  <text x="480" y="440" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#FDE047">🛡️ 안전 체크포인트: 통과본은 main에 먼저 잠그고, 끝내 실패하면 '보류(Hold)' + 솔직한 사유 보고!</text>
+
+  <!-- Footer -->
+  <line x1="36" y1="476" x2="924" y2="476" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="36" y="503" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="600" fill="#4C505B">BioForge 실제 규격: 18종 병렬 QA → 실키 입력 → GPU 육안 → Carbon 감사관 → 증거 슬라이드 납품</text>
+  <text x="924" y="503" text-anchor="end" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11.5" font-weight="700" fill="#4C505B">BIOFORGE EDU-2 · AI HARNESS</text>
+</svg>

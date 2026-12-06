@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="점진적 전문가 네트워크와 자동 난이도 배분 핵심 도식">
+  <defs>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#14151A"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#E5392D"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#1D4ED8"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="6" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+
+  <!-- Top Header Strip -->
+  <rect x="18" y="18" width="924" height="46" rx="4" fill="#14151A"/>
+  <text x="36" y="47" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="16" font-weight="700" fill="#F5F3EE">FIG.01 재구성 — 점진적 전문가 네트워크(PNN)가 충돌 동작을 안 망가뜨리는 원리</text>
+  <rect x="782" y="29" width="144" height="24" rx="3" fill="#E5392D"/>
+  <text x="854" y="45" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">빨간 표시 2곳 주목!</text>
+
+  <!-- Step 1: Input Motion -->
+  <rect x="44" y="196" width="166" height="122" rx="6" fill="#EBE7DE" stroke="#14151A" stroke-width="2"/>
+  <text x="127" y="226" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#14151A">입력 동작 데이터</text>
+  <text x="127" y="252" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#4C505B">• 가벼운 걷기·자세</text>
+  <text x="127" y="274" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#4C505B">• 주먹·발 접촉 타격</text>
+  <text x="127" y="296" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#4C505B">• 밀고 당기는 격투</text>
+
+  <!-- Arrow to Router -->
+  <line x1="210" y1="257" x2="258" y2="257" stroke="#14151A" stroke-width="3" marker-end="url(#arr-ink)"/>
+
+  <!-- Step 2: Automatic Router (Callout 1) -->
+  <rect x="268" y="196" width="152" height="122" rx="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="3"/>
+  <text x="344" y="228" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#1D4ED8">자동 난이도</text>
+  <text x="344" y="249" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#1D4ED8">배분기</text>
+  <text x="344" y="278" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#4C505B">쉬움 → 기본 전문가</text>
+  <text x="344" y="298" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#E5392D" font-weight="700">충돌 → 접촉 전문가</text>
+
+  <!-- Red Callout Circle #1 around Router -->
+  <ellipse cx="344" cy="257" rx="86" ry="72" fill="none" stroke="#E5392D" stroke-width="3.5" stroke-dasharray="9 6"/>
+  <path d="M 310 178 Q 270 128 228 124" fill="none" stroke="#E5392D" stroke-width="3" marker-end="url(#arr-red)"/>
+  <rect x="44" y="88" width="248" height="66" rx="6" fill="#E5392D"/>
+  <text x="58" y="114" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#FFFFFF">👀 볼 곳 ① 자동 난이도 배분</text>
+  <text x="58" y="137" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#FFF1F0">충돌 동작만 접촉 전문가에게 딱 넘겨요!</text>
+
+  <!-- Routing Arrows to Experts -->
+  <path d="M 420 228 C 458 228, 458 176, 496 176" fill="none" stroke="#1D4ED8" stroke-width="3" marker-end="url(#arr-blue)"/>
+  <path d="M 420 286 C 458 286, 458 344, 496 344" fill="none" stroke="#E5392D" stroke-width="3" marker-end="url(#arr-red)"/>
+
+  <!-- Expert 1 (Foundation) -->
+  <rect x="506" y="120" width="204" height="106" rx="6" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.5"/>
+  <rect x="518" y="132" width="84" height="22" rx="3" fill="#1D4ED8"/>
+  <text x="560" y="147" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF">전문가 1층</text>
+  <text x="518" y="178" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#14151A">기본 균형·이동 담당</text>
+  <text x="518" y="202" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#4C505B">발 딛기 · 무게중심 · 자세 유지</text>
+
+  <!-- Lateral Connection Arrow (Callout 2) -->
+  <line x1="608" y1="226" x2="608" y2="282" stroke="#E5392D" stroke-width="4.5" marker-end="url(#arr-red)"/>
+  <circle cx="608" cy="256" r="24" fill="none" stroke="#E5392D" stroke-width="3.5" stroke-dasharray="7 5"/>
+
+  <!-- Callout #2 Box (Routed cleanly in the gap between Expert 1 and Output Box) -->
+  <path d="M 634 256 C 672 256, 704 236, 728 216" fill="none" stroke="#E5392D" stroke-width="3" marker-end="url(#arr-red)"/>
+  <rect x="728" y="138" width="198" height="86" rx="6" fill="#E5392D"/>
+  <text x="742" y="164" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#FFFFFF">👀 볼 곳 ② 지식 물려주기</text>
+  <text x="742" y="187" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#FFF1F0">1층이 배운 균형 잡기를</text>
+  <text x="742" y="206" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#FFF1F0">잊지 않고 2층이 이어받아요!</text>
+
+  <!-- Expert 2 (Contact-Rich) -->
+  <rect x="506" y="290" width="204" height="114" rx="6" fill="#FEF2F2" stroke="#E5392D" stroke-width="2.5"/>
+  <rect x="518" y="302" width="84" height="22" rx="3" fill="#E5392D"/>
+  <text x="560" y="317" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF">전문가 2층</text>
+  <text x="518" y="348" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#14151A">강한 접촉·피격 담당</text>
+  <text x="518" y="372" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#4C505B">주먹 반동 · 밀림 · 안 뚫림</text>
+  <text x="518" y="392" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#4C505B">상황별 자연스러운 복구</text>
+
+  <!-- Output Box -->
+  <line x1="710" y1="347" x2="746" y2="347" stroke="#14151A" stroke-width="3" marker-end="url(#arr-ink)"/>
+  <rect x="756" y="280" width="168" height="134" rx="6" fill="#14151A"/>
+  <text x="840" y="314" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#22C55E">안정된 물리 동작</text>
+  <text x="840" y="342" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#F5F3EE">✓ 몸 관통(뚫림) 감소</text>
+  <text x="840" y="366" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#F5F3EE">✓ 발 미끄러짐 억제</text>
+  <text x="840" y="390" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#F5F3EE">✓ 맞고 나서 자연 복귀</text>
+
+  <!-- Bottom Citation Bar -->
+  <line x1="36" y1="468" x2="924" y2="468" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="36" y="497" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#4C505B">출처 재구성: Zhang, Chang, Men &amp; Shum (2026), "Physics-Based Motion Tracking of Contact-Rich Interacting Characters", Fig. 2 개념 도식 · arXiv:2604.07984</text>
+</svg>

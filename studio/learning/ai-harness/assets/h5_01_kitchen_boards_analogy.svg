@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="주방 도마 1개 공유 충돌과 도마 분리 병렬 가속을 비교한 멀티에이전트 비유 일러스트">
+  <defs>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#14151A"/>
+    </marker>
+    <marker id="arr-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#E5392D"/>
+    </marker>
+    <marker id="arr-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#0369A1"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#16A34A"/>
+    </marker>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#D5CFC3" opacity="0.65"/>
+    </pattern>
+    
+  </defs>
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="20" y="64" width="920" height="412" fill="url(#dots)"/>
+  <!-- Header Bar -->
+  <rect x="18" y="18" width="924" height="46" rx="6" fill="#14151A"/>
+  <rect x="18" y="50" width="924" height="14" fill="#14151A"/>
+  <rect x="30" y="27" width="84" height="28" rx="4" fill="#E5392D"/>
+  <text x="72" y="46" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12.5" font-weight="800" fill="#FFFFFF">H-5 · 01</text>
+  <text x="128" y="47" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">일상 비유 — 주방 셰프 6명, 도마를 쪼개야 6배 빨라져요!</text>
+  <!-- Main Body -->
+  
+  <!-- Left Panel: 1 Shared Cutting Board (Disaster!) -->
+  <rect x="44" y="84" width="424" height="374" rx="10" fill="#FFFFFF" stroke="#E5392D" stroke-width="2.5"/>
+  <rect x="44" y="84" width="424" height="38" rx="8" fill="#FEF2F2"/>
+  <text x="256" y="109" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="800" fill="#E5392D">💥 셰프 6명이 도마 1개를 같이 쓰면?</text>
+
+  <!-- Single Cutting Board -->
+  <rect x="140" y="204" width="232" height="92" rx="12" fill="#E6C29F" stroke="#14151A" stroke-width="2.5"/>
+  <circle cx="164" cy="250" r="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2"/>
+  <text x="264" y="246" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="14" font-weight="800" fill="#14151A">ui.gd / main.gd</text>
+  <text x="264" y="270" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#E5392D">도마 1개에 칼 4개 충돌!</text>
+
+  <!-- 4 colliding chef badges pointing inward -->
+  <rect x="64" y="144" width="114" height="34" rx="17" fill="#FEF2F2" stroke="#E5392D" stroke-width="2"/>
+  <text x="121" y="166" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#E5392D">👨‍🍳 AI 셰프 A</text>
+  <line x1="154" y1="180" x2="210" y2="214" stroke="#E5392D" stroke-width="2.5" marker-end="url(#arr-v)"/>
+
+  <rect x="334" y="144" width="114" height="34" rx="17" fill="#FEF2F2" stroke="#E5392D" stroke-width="2"/>
+  <text x="391" y="166" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#E5392D">👨‍🍳 AI 셰프 B</text>
+  <line x1="358" y1="180" x2="302" y2="214" stroke="#E5392D" stroke-width="2.5" marker-end="url(#arr-v)"/>
+
+  <rect x="64" y="316" width="114" height="34" rx="17" fill="#FEF2F2" stroke="#E5392D" stroke-width="2"/>
+  <text x="121" y="338" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#E5392D">👨‍🍳 AI 셰프 C</text>
+  <line x1="154" y1="316" x2="210" y2="288" stroke="#E5392D" stroke-width="2.5" marker-end="url(#arr-v)"/>
+
+  <rect x="334" y="316" width="114" height="34" rx="17" fill="#FEF2F2" stroke="#E5392D" stroke-width="2"/>
+  <text x="391" y="338" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#E5392D">👨‍🍳 AI 셰프 D</text>
+  <line x1="358" y1="316" x2="302" y2="288" stroke="#E5392D" stroke-width="2.5" marker-end="url(#arr-v)"/>
+
+  <rect x="68" y="370" width="376" height="68" rx="8" fill="#FEF2F2"/>
+  <text x="256" y="398" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#E5392D">손가락 베이고 요리 망침 = 코드 덮어쓰기 충돌!</text>
+  <text x="256" y="422" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#14151A">A가 고친 걸 B가 지워 버려서 오히려 혼자보다 느려져요</text>
+
+  <!-- Right Panel: Separate Disjoint Cutting Boards -->
+  <rect x="492" y="84" width="424" height="374" rx="10" fill="#FFFFFF" stroke="#16A34A" stroke-width="2.5"/>
+  <rect x="492" y="84" width="424" height="38" rx="8" fill="#F0FDF4"/>
+  <text x="704" y="109" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="800" fill="#166534">⚡ 도마(파일 소유권)를 100% 쪼개면 6배 속도!</text>
+
+  <!-- 4 Separate Boards feeding Head Chef -->
+  <rect x="514" y="142" width="218" height="46" rx="8" fill="#F0F9FF" stroke="#0369A1" stroke-width="2"/>
+  <text x="623" y="164" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#0369A1">🔪 도마 1: 전투팀 (fighter_*.gd)</text>
+  <text x="623" y="180" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="10.5" fill="#4C505B">다른 도마 접근 금지!</text>
+
+  <rect x="514" y="198" width="218" height="46" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+  <text x="623" y="220" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#B45309">🔪 도마 2: VFX팀 (vfx_*.gd)</text>
+  <text x="623" y="236" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="10.5" fill="#4C505B">다른 도마 접근 금지!</text>
+
+  <rect x="514" y="254" width="218" height="46" rx="8" fill="#FEF2F2" stroke="#E5392D" stroke-width="2"/>
+  <text x="623" y="276" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#E5392D">🔪 도마 3: 교육팀 (site/learning/)</text>
+  <text x="623" y="292" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="10.5" fill="#4C505B">다른 도마 접근 금지!</text>
+
+  <rect x="514" y="310" width="218" height="46" rx="8" fill="#F0FDF4" stroke="#16A34A" stroke-width="2"/>
+  <text x="623" y="332" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#166534">🔪 도마 4: 리깅팀 (scripts/rig/)</text>
+  <text x="623" y="348" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="10.5" fill="#4C505B">다른 도마 접근 금지!</text>
+
+  <!-- Arrows to Head Chef -->
+  <line x1="734" y1="165" x2="778" y2="232" stroke="#14151A" stroke-width="2.2" marker-end="url(#arr-k)"/>
+  <line x1="734" y1="221" x2="778" y2="244" stroke="#14151A" stroke-width="2.2" marker-end="url(#arr-k)"/>
+  <line x1="734" y1="277" x2="778" y2="256" stroke="#14151A" stroke-width="2.2" marker-end="url(#arr-k)"/>
+  <line x1="734" y1="333" x2="778" y2="268" stroke="#14151A" stroke-width="2.2" marker-end="url(#arr-k)"/>
+
+  <!-- Head Chef Box -->
+  <rect x="786" y="198" width="110" height="106" rx="10" fill="#14151A" stroke="#E5392D" stroke-width="2.5"/>
+  <text x="841" y="232" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="22">👨‍🍳</text>
+  <text x="841" y="260" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#FDE047">0. 총괄</text>
+  <text x="841" y="280" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11" fill="#FFFFFF">완성접시 합체</text>
+  <text x="841" y="295" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11" fill="#4ADE80">충돌 0건!</text>
+
+  <rect x="516" y="370" width="376" height="68" rx="8" fill="#F0FDF4"/>
+  <text x="704" y="398" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#166534">배타적 파일 소유권 (Disjoint Ownership)</text>
+  <text x="704" y="422" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#14151A">동시 작업자는 파일 1개도 겹치지 않게 구역을 나눠요!</text>
+
+  <!-- Footer -->
+  <line x1="36" y1="476" x2="924" y2="476" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="36" y="503" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="600" fill="#4C505B">멀티에이전트 제1원칙: 작업자가 돌 동안 총괄도 같은 파일을 건드리지 않아요 (충돌 0%).</text>
+  <text x="924" y="503" text-anchor="end" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11.5" font-weight="700" fill="#4C505B">BIOFORGE EDU-2 · AI HARNESS</text>
+</svg>

@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="BioForge 스튜디오의 컴팩트 압축, 새 워커 세션, 파일 외재화 3대 습관 도식">
+  <defs>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#14151A"/>
+    </marker>
+    <marker id="arr-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#E5392D"/>
+    </marker>
+    <marker id="arr-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#0369A1"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#16A34A"/>
+    </marker>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#D5CFC3" opacity="0.65"/>
+    </pattern>
+    
+  </defs>
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="20" y="64" width="920" height="412" fill="url(#dots)"/>
+  <!-- Header Bar -->
+  <rect x="18" y="18" width="924" height="46" rx="6" fill="#14151A"/>
+  <rect x="18" y="50" width="924" height="14" fill="#14151A"/>
+  <rect x="30" y="27" width="84" height="28" rx="4" fill="#14151A"/>
+  <text x="72" y="46" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12.5" font-weight="800" fill="#FFFFFF">H-1 · 05</text>
+  <text x="128" y="47" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">우리 BioForge에서는 이거예요 — 책상을 깨끗이 지키는 3습관</text>
+  <!-- Main Body -->
+  
+  <text x="48" y="106" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="15.5" font-weight="800" fill="#14151A">BioForge 스튜디오가 매일 쓰는 '작업 책상 관리 3대 습관'</text>
+
+  <!-- Column 1: /compact -->
+  <rect x="44" y="124" width="276" height="330" rx="10" fill="#FFFFFF" stroke="#E5392D" stroke-width="2.5"/>
+  <rect x="44" y="124" width="276" height="40" rx="8" fill="#E5392D"/>
+  <text x="182" y="150" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="800" fill="#FFFFFF">① /compact 압축 청소</text>
+
+  <!-- Visual: Big stack squeezed to 1 crisp card -->
+  <rect x="74" y="182" width="216" height="54" rx="6" fill="#FEF2F2" stroke="#E5392D" stroke-width="1.8" stroke-dasharray="4 3"/>
+  <text x="182" y="205" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#E5392D">2시간 치 대화 + 로그 산더미</text>
+  <text x="182" y="225" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11.5" fill="#4C505B">135,000+ 토큰 포화</text>
+
+  <line x1="182" y1="238" x2="182" y2="282" stroke="#14151A" stroke-width="3" marker-end="url(#arr-k)"/>
+  <rect x="130" y="248" width="104" height="22" rx="11" fill="#14151A"/>
+  <text x="182" y="263" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11.5" font-weight="800" fill="#FDE047">/compact</text>
+
+  <rect x="74" y="286" width="216" height="62" rx="6" fill="#F0FDF4" stroke="#16A34A" stroke-width="2"/>
+  <text x="182" y="312" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#166534">✨ 핵심 결정 1장 요약본</text>
+  <text x="182" y="334" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.5" fill="#14151A">군더더기 90% 제거 → 책상 쾌적!</text>
+
+  <text x="64" y="382" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" fill="#14151A">• 총괄 대화창이 길어질 때 실행</text>
+  <text x="64" y="406" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" fill="#14151A">• 중요한 합의만 남기고 비워요</text>
+  <text x="64" y="432" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#E5392D">효과: 같은 창에서 계속 똑똑하게!</text>
+
+  <!-- Column 2: Fresh Worker Session -->
+  <rect x="342" y="124" width="276" height="330" rx="10" fill="#FFFFFF" stroke="#0369A1" stroke-width="2.5"/>
+  <rect x="342" y="124" width="276" height="40" rx="8" fill="#0369A1"/>
+  <text x="480" y="150" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="800" fill="#FFFFFF">② 새 일은 새 책상(워커)</text>
+
+  <rect x="368" y="186" width="102" height="66" rx="6" fill="#F0F9FF" stroke="#0369A1" stroke-width="2"/>
+  <text x="419" y="213" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#0369A1">전투 워커</text>
+  <text x="419" y="236" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11" fill="#166534">책상 0% 시작</text>
+
+  <rect x="490" y="186" width="102" height="66" rx="6" fill="#F0F9FF" stroke="#0369A1" stroke-width="2"/>
+  <text x="541" y="213" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#0369A1">교육 워커</text>
+  <text x="541" y="236" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11" fill="#166534">책상 0% 시작</text>
+
+  <rect x="368" y="272" width="224" height="76" rx="6" fill="#EBE7DE" stroke="#14151A" stroke-width="1.8"/>
+  <text x="480" y="299" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#14151A">전혀 다른 일 섞지 않기!</text>
+  <text x="480" y="322" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.5" fill="#4C505B">VFX 얘기하다가 갑자기</text>
+  <text x="480" y="339" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.5" fill="#4C505B">서버 설정 섞으면 기억 오염!</text>
+
+  <text x="362" y="382" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" fill="#14151A">• 부서마다 독립 세션 배정</text>
+  <text x="362" y="406" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" fill="#14151A">• 방해 정보 0%의 최상 집중력</text>
+  <text x="362" y="432" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#0369A1">효과: 컨텍스트 롯 원천 차단!</text>
+
+  <!-- Column 3: File Externalization -->
+  <rect x="640" y="124" width="276" height="330" rx="10" fill="#FFFFFF" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="640" y="124" width="276" height="40" rx="8" fill="#14151A"/>
+  <text x="778" y="150" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="800" fill="#FDE047">③ 대화 말고 파일에 기록</text>
+
+  <!-- File Cabinet Graphic -->
+  <rect x="676" y="186" width="204" height="162" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.2"/>
+  <rect x="692" y="202" width="172" height="38" rx="4" fill="#FFFFFF" stroke="#14151A" stroke-width="1.8"/>
+  <text x="778" y="226" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12" font-weight="700" fill="#14151A">docs/spec.md</text>
+  <rect x="692" y="248" width="172" height="38" rx="4" fill="#FFFFFF" stroke="#14151A" stroke-width="1.8"/>
+  <text x="778" y="272" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12" font-weight="700" fill="#14151A">decks.json</text>
+  <rect x="692" y="294" width="172" height="38" rx="4" fill="#FFFFFF" stroke="#14151A" stroke-width="1.8"/>
+  <text x="778" y="318" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12" font-weight="700" fill="#166534">audit/pass.json</text>
+
+  <text x="660" y="382" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" fill="#14151A">• 대화창은 닫으면 사라져요</text>
+  <text x="660" y="406" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" fill="#14151A">• 파일에 적어 두면 영구 기억!</text>
+  <text x="660" y="432" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#14151A">효과: 내일 새 AI도 1초 만에 인수인계</text>
+
+  <!-- Footer -->
+  <line x1="36" y1="476" x2="924" y2="476" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="36" y="503" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="600" fill="#4C505B">BioForge 실전 적용: 총괄 대화 /compact + 부서별 독립 워커 세션 + docs/·JSON 파일 영구 저장</text>
+  <text x="924" y="503" text-anchor="end" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11.5" font-weight="700" fill="#4C505B">BIOFORGE EDU-2 · AI HARNESS</text>
+</svg>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="단일 모델과 점진적 전문가 네트워크 전후 비교 도식">
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="6" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+
+  <rect x="18" y="18" width="924" height="46" rx="4" fill="#14151A"/>
+  <text x="36" y="47" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="16" font-weight="700" fill="#F5F3EE">전/후 비교 — 한 명이 전부 떠맡을 때 vs 기본·접촉 전문가를 나눴을 때</text>
+
+  <!-- LEFT: BEFORE -->
+  <rect x="40" y="88" width="424" height="364" rx="6" fill="#EBE7DE" stroke="#14151A" stroke-width="2"/>
+  <rect x="40" y="88" width="424" height="44" rx="4" fill="#4C505B"/>
+  <text x="252" y="116" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#FFFFFF">BEFORE · 기존 단일 제어 (한 명이 다 함)</text>
+
+  <rect x="64" y="152" width="376" height="80" rx="5" fill="#FFFFFF" stroke="#C5BFB2" stroke-width="1.5"/>
+  <circle cx="96" cy="192" r="18" fill="#FEE2E2" stroke="#E5392D" stroke-width="2"/>
+  <text x="96" y="198" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="18" font-weight="800" fill="#E5392D">✗</text>
+  <text x="128" y="184" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15.5" font-weight="800" fill="#14151A">팔·다리가 상대 몸을 뚫고 지나감</text>
+  <text x="128" y="209" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#4C505B">충돌 순간 힘이 갑자기 튀어 제어가 무너져요</text>
+
+  <rect x="64" y="248" width="376" height="80" rx="5" fill="#FFFFFF" stroke="#C5BFB2" stroke-width="1.5"/>
+  <circle cx="96" cy="288" r="18" fill="#FEE2E2" stroke="#E5392D" stroke-width="2"/>
+  <text x="96" y="294" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="18" font-weight="800" fill="#E5392D">✗</text>
+  <text x="128" y="280" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15.5" font-weight="800" fill="#14151A">얼음판처럼 발이 미끄러지며 붕괴</text>
+  <text x="128" y="305" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#4C505B">새 동작을 외우려다 기존 균형 잡기를 까먹어요</text>
+
+  <rect x="64" y="344" width="376" height="80" rx="5" fill="#FFFFFF" stroke="#C5BFB2" stroke-width="1.5"/>
+  <circle cx="96" cy="384" r="18" fill="#FEE2E2" stroke="#E5392D" stroke-width="2"/>
+  <text x="96" y="390" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="18" font-weight="800" fill="#E5392D">✗</text>
+  <text x="128" y="376" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15.5" font-weight="800" fill="#14151A">어려운 접촉을 사람이 일일이 순서 지정</text>
+  <text x="128" y="401" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#4C505B">상황이 늘어날수록 규칙이 꼬여 버려요</text>
+
+  <!-- RIGHT: AFTER -->
+  <rect x="496" y="88" width="424" height="364" rx="6" fill="#FFFFFF" stroke="#E5392D" stroke-width="3"/>
+  <rect x="496" y="88" width="424" height="44" rx="4" fill="#E5392D"/>
+  <text x="708" y="116" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#FFFFFF">AFTER · 전문가 계층 분리 (PNN + 자동 배분)</text>
+
+  <rect x="520" y="152" width="376" height="80" rx="5" fill="#F0FDF4" stroke="#22C55E" stroke-width="2"/>
+  <circle cx="552" cy="192" r="18" fill="#22C55E"/>
+  <text x="552" y="198" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="18" font-weight="800" fill="#FFFFFF">✓</text>
+  <text x="584" y="184" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15.5" font-weight="800" fill="#14151A">접촉 지점에서 딱 멈추고 반동!</text>
+  <text x="584" y="209" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#166534">접촉 전문가가 충격 힘을 받아 자연스럽게 반응해요</text>
+
+  <rect x="520" y="248" width="376" height="80" rx="5" fill="#F0FDF4" stroke="#22C55E" stroke-width="2"/>
+  <circle cx="552" cy="288" r="18" fill="#22C55E"/>
+  <text x="552" y="294" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="18" font-weight="800" fill="#FFFFFF">✓</text>
+  <text x="584" y="280" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15.5" font-weight="800" fill="#14151A">바닥을 단단히 딛고 자세 복구</text>
+  <text x="584" y="305" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#166534">1층 기본 균형을 유지한 채 2층 충격을 덧씌워요</text>
+
+  <rect x="520" y="344" width="376" height="80" rx="5" fill="#F0FDF4" stroke="#22C55E" stroke-width="2"/>
+  <circle cx="552" cy="384" r="18" fill="#22C55E"/>
+  <text x="552" y="390" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="18" font-weight="800" fill="#FFFFFF">✓</text>
+  <text x="584" y="376" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15.5" font-weight="800" fill="#14151A">난이도별 자동 라우팅으로 깔끔 분리</text>
+  <text x="584" y="401" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#166534">지상·공중·강타 조건을 안 섞고 정확히 골라 써요</text>
+
+  <line x1="36" y1="472" x2="924" y2="472" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="36" y="500" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#4C505B">출처 기반 요약 도식: Zhang et al. (2026), Eurographics / Computer Graphics Forum · arXiv:2604.07984 (어려운 오차 그래프를 핵심 비교로 재구성)</text>
+</svg>

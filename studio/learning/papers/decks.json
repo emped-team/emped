@@ -1,0 +1,1043 @@
+{
+  "track": "papers",
+  "version": 2,
+  "updated_at": "2026-12-04 12:30 KST",
+  "items": [
+    {
+      "id": "paper-a1-attention",
+      "track": "papers",
+      "subtrack": "track_a_ai",
+      "step_num": 1,
+      "order": 1,
+      "category": "paper",
+      "category_label": "AX 논문 · AI 명작 계보",
+      "badge": "트랙 A · A-1 출발점",
+      "episode_num": 1,
+      "date": "2026-12-03",
+      "read_minutes": 3,
+      "title": "오늘날 모든 AI의 탄생 비밀: 형광펜 스포트라이트(어텐션)",
+      "subtitle": "Attention Is All You Need (Vaswani et al., Google Brain, NeurIPS 2017)",
+      "why_know": "지금 우리 HeroCraft를 만드는 Gemini·GPT·Claude 전부가 이 논문 설계도 1장에서 태어났기 때문이에요!",
+      "cover_image": "./papers/assets/analogy_a1_spotlight.webp",
+      "cover_alt": "긴 두루마리를 돋보기로 한 글자씩 읽다 앞을 까먹는 로봇 vs 형광펜 스포트라이트 3개로 핵심을 한눈에 연결하는 로봇 비유 일러스트",
+      "tags": [
+        "트랜스포머",
+        "어텐션",
+        "NeurIPS 2017",
+        "AI 출발점"
+      ],
+      "department": "[EDU-3] AX Paper Lab · [AX Team]",
+      "next_id": "paper-a2-cot-react",
+      "director_prompt": "규칙 문서와 지시 파일은 핵심 키워드가 AI의 어텐션(집중 범위)에 바로 잡히도록 중복을 덜어내고, 앞부분에 제일 중요한 원칙부터 배치해 줘.",
+      "source_paper": {
+        "title": "Attention Is All You Need",
+        "authors": "Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N. Gomez, Lukasz Kaiser, Illia Polosukhin",
+        "affiliation": "Google Brain & Google Research",
+        "venue": "NeurIPS 2017 (정식 동료심사 채택)",
+        "year": 2017,
+        "arxiv_id": "arXiv:1706.03762",
+        "url": "https://arxiv.org/abs/1706.03762"
+      },
+      "paper_meta": {
+        "original_title": "Attention Is All You Need",
+        "authors": "Vaswani et al. (Google Brain & Research)",
+        "year": 2017,
+        "venue": "NeurIPS 2017",
+        "arxiv_id": "arXiv:1706.03762",
+        "url": "https://arxiv.org/abs/1706.03762"
+      },
+      "glossary": [
+        {
+          "term": "트랜스포머(Transformer)",
+          "icon": "🏛️",
+          "desc": "문장을 한 글자씩 읽지 않고 전체를 한눈에 펼쳐 어텐션으로 이해하는 현대 AI의 공통 뼈대"
+        },
+        {
+          "term": "어텐션(Attention)",
+          "icon": "🔦",
+          "desc": "문장 속에서 지금 질문과 가장 관련 깊은 핵심 단어에만 형광펜 스포트라이트를 비추는 계산법"
+        },
+        {
+          "term": "멀티헤드(Multi-Head)",
+          "icon": "👀",
+          "desc": "스포트라이트를 1개가 아니라 8~16개 동시에 켜서 문법·주어·감정을 한꺼번에 읽는 방식"
+        }
+      ],
+      "slides": [
+        {
+          "kicker": "01 / 왜 알아야 하나 · 이 논문이 푼 문제",
+          "title": "옛날 AI는 앞 단어부터 읽다가 금방 까먹었어요!",
+          "why_banner": "왜 우리가 이걸 알아야 하나요? 지금 BioForge 17개 부서를 움직이는 Gemini·GPT가 전부 이 논문 1장에서 시작됐어요!",
+          "visual": {
+            "type": "image",
+            "src": "./papers/assets/analogy_a1_spotlight.webp",
+            "alt": "왼쪽: 긴 두루마리를 돋보기로 한 글자씩 읽으며 앞을 까먹는 로봇 vs 오른쪽: 빨강·파랑·노랑 스포트라이트 3개로 핵심을 동시에 연결하는 로봇",
+            "caption": "일상 비유 — 돋보기로 한 글자씩 읽기(기존 순차 방식) vs 무대 스포트라이트 동시 비추기(어텐션)"
+          },
+          "body": "2017년 전 AI는 두루마리 글을 왼쪽부터 한 단어씩 차례로 읽는 순환 신경망(앞 단어를 기억하며 다음 단어로 넘기는 옛 방식)을 썼어요. 문장이 길어지면 앞 내용을 까먹고, 그래픽카드(GPU)가 아무리 많아도 줄 서서 기다려야 했죠.",
+          "speech": "한 줄씩 읽느라 느리고 까먹던 AI에게 '무대 스포트라이트'를 달아 준 역사적인 논문이에요!"
+        },
+        {
+          "kicker": "02 / 논문 원문 Figure 1 · 4곳 주목!",
+          "title": "원문 그대로 보기: 트랜스포머(Transformer) 2단 공장",
+          "visual": {
+            "type": "image",
+            "src": "./papers/assets/fig_a1_transformer_real.webp",
+            "alt": "Attention Is All You Need 원문 Figure 1 트랜스포머 전체 구조에 번호 1~4와 한글 말풍선 주석을 붙인 도식",
+            "caption": "실제 원문 Figure 1 주석 해설: Vaswani et al. (NeurIPS 2017) · https://arxiv.org/abs/1706.03762",
+            "source_url": "https://arxiv.org/abs/1706.03762",
+            "source_label": "arXiv 원문 보기 ↗"
+          },
+          "body": "구글 연구진이 내놓은 트랜스포머(문장 전체를 동시에 펼쳐 이해하는 현대 AI 설계도) 원본 그림이에요. ②위치 번호표를 달아 문장을 통째로 넣고, ①어텐션(핵심 단어에 스포트라이트를 켜는 장치)으로 문맥을 잡은 뒤, ③확률 출구(Softmax)에서 다음 단어를 뽑아요.",
+          "speech": "왼쪽 탑은 질문을 통째로 이해하고, 오른쪽 탑은 가장 어울리는 다음 단어를 하나씩 뽑아내요!"
+        },
+        {
+          "kicker": "03 / 논문 원문 Figure 2 · 3곳 주목!",
+          "title": "도서관 검색 원리: 질문(Q)·열쇠(K)·내용(V)과 8개 눈",
+          "visual": {
+            "type": "image",
+            "src": "./papers/assets/fig_a1_attention_real.webp",
+            "alt": "Attention Is All You Need 원문 Figure 2 Scaled Dot-Product Attention과 Multi-Head Attention 주석 해설",
+            "caption": "실제 원문 Figure 2 주석 해설: Vaswani et al. (NeurIPS 2017) · https://arxiv.org/abs/1706.03762",
+            "source_url": "https://arxiv.org/abs/1706.03762",
+            "source_label": "arXiv 원문 보기 ↗"
+          },
+          "body": "어텐션 계산은 도서관 검색과 똑같아요. ①검색어(Q)로 책 제목(K)을 비교해 본문(V)을 꺼내고, ②점수판(SoftMax — 관련도를 0~100% 비중으로 바꾸는 계산)으로 핵심 단어에 85% 집중해요. ③멀티헤드(여러 갈래 집중 장치)가 이 작업을 8명처럼 동시에 처리해요!",
+          "speech": "어려운 수식 같지만 사실 '도서관 검색 + 형광펜 8자루 동시 긋기'가 전부예요!"
+        },
+        {
+          "kicker": "04 / 그래서 뭐가 좋아졌나 (전/후 비교)",
+          "title": "번역 세계 1위 + 학습 비용 1/4 + 거대 AI 시대 개막",
+          "visual": {
+            "type": "image",
+            "src": "./papers/assets/cmp_a1_attention_before_after.svg",
+            "alt": "기존 순차 모델(RNN/LSTM)과 트랜스포머의 병렬 속도, 기억 거리, 번역 품질 전후 비교 도식",
+            "caption": "출처 요약 도식: Vaswani et al. (2017) Table 2 성능 비교 · https://arxiv.org/abs/1706.03762",
+            "source_url": "https://arxiv.org/abs/1706.03762",
+            "source_label": "arXiv 원문 보기 ↗"
+          },
+          "body": "단어를 한꺼번에 병렬 계산하니 GPU 8대로 단 3.5일 만에 기존보다 4배 적은 비용으로 세계 최고 번역 점수를 깼어요. 문장 맨 앞과 맨 뒤도 단 1단계 만에 직접 연결돼서, 긴 코드와 규칙 문서도 끝까지 이해할 수 있게 됐답니다.",
+          "speech": "줄 서서 읽던 시대를 끝내고 '동시 읽기'를 열었기에 오늘날 Gemini와 ChatGPT가 가능해졌어요!"
+        },
+        {
+          "kicker": "05 / BioForge 스튜디오에 쓰면? (우리 실전 연결)",
+          "title": "규칙 문서가 너무 길어지면 스포트라이트가 흐려져요!",
+          "visual": {
+            "type": "compare",
+            "left_src": "../assets/v4_shot_04_mypage_3body.jpg",
+            "left_label": "BioForge 7만 줄 코드 · 17개 부서",
+            "left_alt": "HeroCraft 3D 캐릭터 대전 화면",
+            "right_src": "./papers/assets/fig_a1_attention_real.webp",
+            "right_label": "어텐션 스포트라이트 원리",
+            "right_alt": "트랜스포머 어텐션 원문 Figure 2 주석 도식",
+            "caption": "HeroCraft 실전 적용: 컨텍스트 다이어트(규칙 중복 제거)를 하면 AI 어텐션 집중도가 확 올라가요!"
+          },
+          "body": "어텐션은 문맥 창(AI가 한 번에 펼쳐 보는 책상 크기) 안의 모든 단어에 스포트라이트 점수를 나눠 줘요. 그래서 옛날 규칙이나 중복 설명이 책상에 잔뜩 쌓이면 진짜 중요한 대표님 지시에 비칠 빛이 흩어져 버려요!",
+          "speech": "AI에게 지시할 때 핵심을 맨 앞에 짧고 또렷하게 쓰면 스포트라이트가 100% 꽂혀요!"
+        },
+        {
+          "kicker": "06 / 총괄 지시어 1줄 & 미니 사전",
+          "title": "바로 지시하고, 다음 편 '생각하는 AI'로 이어가요!",
+          "visual": {
+            "type": "image",
+            "src": "./papers/assets/fig_a1_transformer_real.webp",
+            "alt": "트랜스포머 전체 구조 원문 Figure 1 요약",
+            "caption": "아래 지시어를 복사해 쓰시고, [A-2] 생각하는 AI(CoT + ReAct)로 이어서 읽어 보세요!"
+          },
+          "body": "트랜스포머로 '글을 잘 읽고 쓰는 뇌'가 완성됐어요. 그런데 이 AI에게 어려운 수학이나 실제 코딩을 시키려면 어떻게 해야 할까요? 바로 다음 편 [A-2] '생각하고 도구를 쓰는 AI'로 이어져요!",
+          "speech": "트랜스포머 = 형광펜 스포트라이트로 문장 전체를 한눈에 이해하는 현대 AI의 심장!",
+          "is_summary": true
+        }
+      ],
+      "prev_id": "harness-h6b-profile-isolation-gates"
+    },
+    {
+      "id": "paper-a2-cot-react",
+      "track": "papers",
+      "subtrack": "track_a_ai",
+      "step_num": 2,
+      "order": 2,
+      "category": "paper",
+      "category_label": "AX 논문 · AI 명작 계보",
+      "badge": "트랙 A · A-2 생각하는 AI",
+      "episode_num": 2,
+      "date": "2026-12-03",
+      "read_minutes": 3,
+      "title": "AI가 혼자 생각하고 도구까지 쓰는 심장: CoT + ReAct",
+      "subtitle": "Chain-of-Thought (Wei et al., NeurIPS 2022) & ReAct (Yao et al., ICLR 2023)",
+      "why_know": "지금 Antigravity가 코드를 읽고 → 테스트를 돌리고 → 에러를 보고 스스로 고치는 심장 박동이 바로 이 두 논문이에요!",
+      "cover_image": "./papers/assets/analogy_a2_chef_loop.webp",
+      "cover_alt": "눈 가리고 아무 양념이나 붓는 요리사 vs 생각하고 넣고 맛보고 확인하는 4단계 순환 요리사 비유 일러스트",
+      "tags": [
+        "Chain-of-Thought",
+        "ReAct",
+        "에이전트 루프",
+        "환각 차단"
+      ],
+      "department": "[EDU-3] AX Paper Lab · [AX Team]",
+      "next_id": "paper-a3-swe-metagpt",
+      "director_prompt": "작업할 때 감으로 추측해서 답하지 말고, 반드시 '원인 분석(생각) → 명령·테스트 실행(행동) → 로그·스크린샷 확인(관찰)' ReAct 순서로 증거를 남긴 뒤 보고해 줘.",
+      "source_paper": {
+        "title": "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models & ReAct: Synergizing Reasoning and Acting",
+        "authors": "Jason Wei et al. (Google Brain) & Shunyu Yao, Karthik Narasimhan, Yuan Cao et al. (Princeton & Google Brain)",
+        "affiliation": "Google Research Brain Team & Princeton University",
+        "venue": "NeurIPS 2022 & ICLR 2023 (정식 동료심사 채택)",
+        "year": 2022,
+        "arxiv_id": "arXiv:2201.11903 / arXiv:2210.03629",
+        "url": "https://arxiv.org/abs/2210.03629"
+      },
+      "paper_meta": {
+        "original_title": "Chain-of-Thought (NeurIPS 2022) & ReAct (ICLR 2023)",
+        "authors": "Wei et al. & Yao et al. (Google Brain · Princeton)",
+        "year": 2022,
+        "venue": "NeurIPS 2022 · ICLR 2023",
+        "arxiv_id": "arXiv:2201.11903 / 2210.03629",
+        "url": "https://arxiv.org/abs/2210.03629"
+      },
+      "glossary": [
+        {
+          "term": "사고의 사슬(CoT)",
+          "icon": "📝",
+          "desc": "AI에게 정답만 바로 찍지 말고 연습장에 중간 풀이 과정을 단계별로 적게 해 추론력을 높이는 기법"
+        },
+        {
+          "term": "ReAct(생각+행동)",
+          "icon": "🔄",
+          "desc": "생각(Thought) → 도구 실행(Act) → 결과 관찰(Obs)을 번갈아 돌며 팩트를 확인하는 에이전트 원리"
+        },
+        {
+          "term": "환각(Hallucination)",
+          "icon": "🌫️",
+          "desc": "AI가 실제로 확인하지 않은 내용을 머릿속 기억만 믿고 그럴듯하게 지어내는 거짓 답변 오류"
+        }
+      ],
+      "slides": [
+        {
+          "kicker": "01 / 왜 알아야 하나 · 이 논문이 푼 문제",
+          "title": "눈 감고 양념 붓는 요리사 vs 맛보며 요리하는 셰프!",
+          "why_banner": "왜 우리가 이걸 알아야 하나요? 우리 HeroCraft AI 에이전트가 파일을 읽고 테스트를 돌려 스스로 버그를 잡는 심장 원리예요!",
+          "visual": {
+            "type": "image",
+            "src": "./papers/assets/analogy_a2_chef_loop.webp",
+            "alt": "왼쪽: 안대를 쓰고 연기가 나는 냄비에 아무 양념이나 붓는 요리사 vs 오른쪽: 생각하고 한 숟갈 넣고 온도계로 맛을 보며 완성하는 셰프",
+            "caption": "일상 비유 — 안대 쓰고 한 번에 감으로 찍기(기존 AI) vs 생각→요리→맛보기 반복(ReAct)"
+          },
+          "body": "아무리 똑똑한 트랜스포머라도 한 번에 정답만 툭 내뱉으라고 하면 수학 문제를 틀리거나 없는 사실을 지어내는 환각(확인 없이 그럴듯한 거짓을 말하는 오류)에 빠져요. 사람도 암산 대신 연습장에 풀고, 요리하다 맛을 봐야 실패가 없죠!",
+          "speech": "똑똑한 뇌에 '연습장(CoT)'과 '맛보기 숟가락(ReAct 도구)'을 쥐여 준 두 편의 명작이에요!"
+        },
+        {
+          "kicker": "02 / CoT 원문 Figure 1 · 3곳 주목!",
+          "title": "연습장에 중간 풀이를 적게 했더니 정답이 쏟아졌어요!",
+          "visual": {
+            "type": "image",
+            "src": "./papers/assets/fig_a2_cot_real.webp",
+            "alt": "Chain-of-Thought 원문 Figure 1: 기존 Standard 오답 27 vs CoT 단계별 풀이 정답 9 주석 해설",
+            "caption": "실제 원문 Figure 1 주석 해설: Wei et al. (Google Brain, NeurIPS 2022) · https://arxiv.org/abs/2201.11903",
+            "source_url": "https://arxiv.org/abs/2201.11903",
+            "source_label": "CoT arXiv 원문 보기 ↗"
+          },
+          "body": "구글 연구진이 발견한 사고의 사슬(Chain-of-Thought — 중간 풀이 과정을 말로 이어 적는 프롬프트 기법) 원본 그림이에요. ①답만 찍으면 '27(오답)'이라고 틀리던 AI가, ②풀이 예시를 몇 줄 보여 주자 ③'23-20=3, 3+6=9(정답!)' 하고 스스로 풀어냈어요!",
+          "speech": "AI를 새로 공부시키지 않고 '단계별로 풀어 봐' 예시 몇 줄만 줬는데 수학 실력이 3배 뛰었어요!"
+        },
+        {
+          "kicker": "03 / ReAct 원문 Figure 1 · 3곳 주목!",
+          "title": "생각만 하면 헛소리! 도구(Act)로 확인하고 관찰(Obs)해요",
+          "visual": {
+            "type": "image",
+            "src": "./papers/assets/fig_a2_react_real.webp",
+            "alt": "ReAct 원문 Figure 1: Standard, CoT 환각 실패, Act-only 실패 vs ReAct 생각-행동-관찰 성공 주석 해설",
+            "caption": "실제 원문 Figure 1(1) 주석 해설: Yao et al. (Princeton & Google Brain, ICLR 2023) · https://arxiv.org/abs/2210.03629",
+            "source_url": "https://arxiv.org/abs/2210.03629",
+            "source_label": "ReAct arXiv 원문 보기 ↗"
+          },
+          "body": "하지만 생각만 길게 하는 ①CoT도 모르는 사실 앞에선 빨간 줄처럼 헛소리(환각)를 해요. 반대로 ②행동만 무작정 누르면 길을 잃죠. ③ReAct(생각과 행동을 번갈아 실행하는 순환 구조)는 '생각 → 검색(Act) → 결과 읽기(Obs)'를 반복해 100% 팩트로 정답을 찾아요!",
+          "speech": "생각(Thought) → 도구 실행(Act) → 결과 확인(Obs)! 지금 Antigravity가 일하는 방식 그대로예요!"
+        },
+        {
+          "kicker": "04 / 그래서 뭐가 좋아졌나 (전/후 비교)",
+          "title": "수학 추론 3.2배 폭증 + 환각 차단 + 실전 행동 +26%p!",
+          "visual": {
+            "type": "image",
+            "src": "./papers/assets/cmp_a2_cot_react_before_after.svg",
+            "alt": "답만 찍기, CoT 단독, Act 단독 vs CoT + ReAct 결합 시 수학 정답률과 행동 성공률 전후 비교 도식",
+            "caption": "출처 요약 도식: Wei et al. (2022) & Yao et al. (2023) 벤치마크 비교 · https://arxiv.org/abs/2210.03629",
+            "source_url": "https://arxiv.org/abs/2210.03629",
+            "source_label": "ReAct arXiv 원문 보기 ↗"
+          },
+          "body": "초등 수학 문장제(GSM8K)에서 기본 방식은 17.9%였지만 CoT만으로 56.9%(3.2배)로 치솟았어요. 여기에 외부 도구 관찰을 합친 ReAct는 가상 환경 행동 성공률을 45%에서 71%까지 끌어올렸답니다.",
+          "speech": "단순한 '챗봇'이 스스로 도구를 쓰며 문제를 해결하는 'AI 에이전트'로 진화한 결정적 순간이에요!"
+        },
+        {
+          "kicker": "05 / BioForge 스튜디오에 쓰면? (우리 실전 연결)",
+          "title": "Antigravity가 Godot 테스트와 스크린샷을 직접 보는 이유!",
+          "visual": {
+            "type": "compare",
+            "left_src": "../assets/v4_shot_02_combo_ultimate.jpg",
+            "left_label": "HeroCraft 실제 GPU 렌더 검수",
+            "left_alt": "HeroCraft 네온 타워 옥상 실전 스크린샷",
+            "right_src": "./papers/assets/fig_a2_react_real.webp",
+            "right_label": "ReAct 생각→실행→관찰 원리",
+            "right_alt": "ReAct 원문 Figure 1 주석 해설",
+            "caption": "HeroCraft 실전 적용: '코드만 고치고 끝' 금지 → 반드시 Godot QA 실행(Act) + PNG 육안 확인(Obs)!"
+          },
+          "body": "만약 우리 AI 부서가 코드만 고치고 '고쳤어요!' 하면 그게 바로 ①CoT 환각이에요. 우리 BioForge 스튜디오는 반드시 Godot 자동 테스트를 실행(Act)하고 실제 GPU 스크린샷을 눈으로 확인(Obs)한 뒤 다시 생각하도록 ReAct 루프를 강제해요!",
+          "speech": "테스트와 스크린샷을 직접 보고 고치는 BioForge 검수 규칙이 바로 ReAct 논문의 실전판이에요!"
+        },
+        {
+          "kicker": "06 / 총괄 지시어 1줄 & 미니 사전",
+          "title": "바로 지시하고, 다음 편 'AI 팀 분업(SWE·MetaGPT)'으로!",
+          "visual": {
+            "type": "image",
+            "src": "./papers/assets/fig_a2_react_real.webp",
+            "alt": "ReAct 생각-행동-관찰 루프 요약",
+            "caption": "아래 지시어를 복사해 쓰시고, [A-3·4] SWE-agent + MetaGPT로 이어서 읽어 보세요!"
+          },
+          "body": "이제 AI 1명이 생각하고 도구까지 쓸 줄 알게 됐어요. 그렇다면 실제 수만 줄짜리 게임 코드를 고치고 여러 부서로 나눠 일하려면 어떤 장치가 필요할까요? 다음 편 [A-3·4]에서 바로 답을 알려 드릴게요!",
+          "speech": "연습장(CoT) + 도구 실행·확인(ReAct) = 환각을 막고 실전 문제를 푸는 AI 에이전트의 심장!",
+          "is_summary": true
+        }
+      ],
+      "prev_id": "paper-a1-attention"
+    },
+    {
+      "id": "paper-a3-swe-metagpt",
+      "track": "papers",
+      "subtrack": "track_a_ai",
+      "step_num": 3,
+      "order": 3,
+      "category": "paper",
+      "category_label": "AX 논문 · AI 명작 계보",
+      "badge": "트랙 A · A-3·4 멀티에이전트",
+      "episode_num": 3,
+      "date": "2026-12-03",
+      "read_minutes": 3,
+      "title": "왜 AI를 17개 부서로 쪼개고 전용 도구를 줘야 할까?",
+      "subtitle": "SWE-agent (Princeton, NeurIPS 2024) & MetaGPT (ICLR 2024 Oral)",
+      "why_know": "우리 HeroCraft가 '총괄·전투·리깅·QA·감사관'으로 역할을 쪼개고 전용 규칙과 테스트 도구를 쓰는 과학적 이유를 3분 만에 증명해요!",
+      "cover_image": "./papers/assets/analogy_a3_sop_studio.webp",
+      "cover_alt": "혼자 망치와 설계도와 붓을 들고 허둥대는 로봇 vs 기획·설계·제작·QA가 조립 라인으로 게임 트로피를 완성하는 스튜디오 비유 일러스트",
+      "tags": [
+        "SWE-agent",
+        "ACI",
+        "MetaGPT",
+        "SOP 역할분업"
+      ],
+      "department": "[EDU-3] AX Paper Lab · [AX Team]",
+      "next_id": "paper-b1-contact-motion",
+      "director_prompt": "큰 작업은 1개 세션에 몰아넣지 말고, 부서별 배타적 파일 소유권과 설계→구현→QA 표준 절차(SOP)를 지켜서 병렬 분업으로 진행해 줘.",
+      "source_paper": {
+        "title": "SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering & MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework",
+        "authors": "John Yang, Carlos E. Jimenez, Ofir Press et al. (Princeton) & Sirui Hong et al. (DeepWisdom / KAUST / HKUST)",
+        "affiliation": "Princeton University & DeepWisdom / KAUST",
+        "venue": "NeurIPS 2024 & ICLR 2024 Oral (정식 동료심사 채택)",
+        "year": 2024,
+        "arxiv_id": "arXiv:2405.15793 / arXiv:2308.00352",
+        "url": "https://arxiv.org/abs/2405.15793"
+      },
+      "paper_meta": {
+        "original_title": "SWE-agent (NeurIPS 2024) & MetaGPT (ICLR 2024 Oral)",
+        "authors": "Yang et al. (Princeton) & Hong et al.",
+        "year": 2024,
+        "venue": "NeurIPS 2024 · ICLR 2024 Oral",
+        "arxiv_id": "arXiv:2405.15793 / 2308.00352",
+        "url": "https://arxiv.org/abs/2405.15793"
+      },
+      "glossary": [
+        {
+          "term": "에이전트 작업대(ACI)",
+          "icon": "🛠️",
+          "desc": "사람이 VSCode를 쓰듯 AI가 실수 없이 코드를 읽고 고치도록 맞춤 설계한 전용 명령·피드백 도구"
+        },
+        {
+          "term": "표준 작업 절차(SOP)",
+          "icon": "📋",
+          "desc": "기획→설계→코딩→QA 순서와 산출물 양식을 딱 정해 여러 AI 부서가 잡담 없이 바통 터치하는 규칙"
+        },
+        {
+          "term": "하네스(Harness)",
+          "icon": "🎛️",
+          "desc": "AI 모델 바깥에서 도구·규칙·자동 검사·역할 분업을 감싸 실력을 3배 이상 끌어올리는 운영 틀"
+        }
+      ],
+      "slides": [
+        {
+          "kicker": "01 / 왜 알아야 하나 · 이 논문이 푼 문제",
+          "title": "혼자 만능으로 뛰는 로봇 vs 분업 조립 라인 스튜디오!",
+          "why_banner": "왜 우리가 이걸 알아야 하나요? '똑같은 AI를 쓰는데 왜 BioForge 17개 부서 체계가 압도적으로 빠른가'의 학술 정답이에요!",
+          "visual": {
+            "type": "image",
+            "src": "./papers/assets/analogy_a3_sop_studio.webp",
+            "alt": "왼쪽: 팔 6개로 망치·도면·돋보기·붓을 들다 엉킨 로봇 vs 오른쪽: 기획자·설계자·개발자·QA가 차례대로 게임기를 완성해 대표에게 건네는 모습",
+            "caption": "일상 비유 — 혼자서 전부 떠안기(충돌·실수 폭증) vs 전용 작업대 + 역할 분업 조립 라인"
+          },
+          "body": "AI 1명에게 '게임 기획하고, 코딩하고, 디자인하고, 버그까지 다 고쳐!'라고 시키면 금방 앞 규칙을 까먹고 파일을 망쳐요. 게다가 사람용 날것 터미널 화면은 AI가 줄 번호를 헷갈리기 딱 좋았죠.",
+          "speech": "AI 실력의 절반은 모델 머리이고, 나머지 절반은 '전용 도구(ACI)'와 '역할 분업(SOP)'이에요!"
+        },
+        {
+          "kicker": "02 / SWE-agent 원문 Figure 1 & 2 · 3곳 주목!",
+          "title": "사람에겐 VSCode, AI에겐 전용 작업대(ACI)가 필요해요!",
+          "visual": {
+            "type": "image",
+            "src": "./papers/assets/fig_a3_swe_aci_real.webp",
+            "alt": "SWE-agent 원문 Figure 1과 Figure 2: LM Agent와 Agent-Computer Interface(ACI) 및 사람 IDE 비교 주석 해설",
+            "caption": "실제 원문 Figures 1 & 2 주석 해설: Yang et al. (Princeton Univ., NeurIPS 2024) · https://arxiv.org/abs/2405.15793",
+            "source_url": "https://arxiv.org/abs/2405.15793",
+            "source_label": "SWE-agent arXiv 원문 보기 ↗"
+          },
+          "body": "프린스턴대 연구진은 ③사람에게 편집기(IDE)가 있듯 AI에게도 에이전트-컴퓨터 인터페이스(ACI — AI가 실수 없이 코드를 다루도록 만든 전용 도구)가 필요하다고 증명했어요. ①100줄씩 보기·안전 줄 편집 도구와 ②즉시 문법 검사 피드백만 달아 줘도 버그 해결률이 3.3배 뛰었어요!",
+          "speech": "똑같은 AI 모델이라도 전용 작업대(ACI)와 자동 문법 검사만 쥐여 주면 3배 넘게 똑똑해져요!"
+        },
+        {
+          "kicker": "03 / MetaGPT 원문 Figure 1 · 3곳 주목!",
+          "title": "기획→설계→코딩→QA! 잡담 없는 SOP 조립 라인",
+          "visual": {
+            "type": "image",
+            "src": "./papers/assets/fig_a3_metagpt_sop_real.webp",
+            "alt": "MetaGPT 원문 Figure 1: 대표 한 줄 요구사항부터 PM, 설계자, 개발자, QA 엔지니어 SOP 협업 및 보스 검수 주석 해설",
+            "caption": "실제 원문 Figure 1 주석 해설: Hong et al. (ICLR 2024 Oral) · https://arxiv.org/abs/2308.00352",
+            "source_url": "https://arxiv.org/abs/2308.00352",
+            "source_label": "MetaGPT arXiv 원문 보기 ↗"
+          },
+          "body": "MetaGPT(소프트웨어 회사의 표준 절차를 AI 팀에 그대로 심은 멀티에이전트 프레임워크) 원본 그림이에요. ③대표님이 한 줄 목표를 주면 ①기획자→설계자→개발자→QA가 문서와 설계도로 바통 터치를 하고, ②마지막에 보스(대표)가 완성 게임을 검수해요!",
+          "speech": "잡담 대신 표준 문서(SOP)로 바통 터치하는 구조 — 우리 BioForge 스튜디오와 판박이죠!"
+        },
+        {
+          "kicker": "04 / 그래서 뭐가 좋아졌나 (전/후 비교)",
+          "title": "실제 GitHub 버그 해결 3.3배↑ · 복합 프로젝트 100% 완주!",
+          "visual": {
+            "type": "image",
+            "src": "./papers/assets/cmp_a3_swe_metagpt_before_after.svg",
+            "alt": "맨손 터미널 단독 AI vs SWE-agent ACI와 MetaGPT SOP 분업의 해결률 및 완주율 전후 비교 도식",
+            "caption": "출처 요약 도식: Yang et al. (2024) & Hong et al. (2024) 핵심 성과 · https://arxiv.org/abs/2405.15793",
+            "source_url": "https://arxiv.org/abs/2308.00352",
+            "source_label": "MetaGPT arXiv 원문 보기 ↗"
+          },
+          "body": "실제 오픈소스 버그 2,294개를 푸는 시험(SWE-bench)에서 기존 3.8%였던 성공률이 SWE-agent의 ACI 덕분에 12.5%(3.3배)로 뛰었어요. MetaGPT 역시 역할 분업 SOP로 단독 AI 대비 압도적인 85.9% 정확도와 100% 완주율을 기록했어요!",
+          "speech": "좋은 모델 + 전용 작업대(ACI) + 역할 분업(SOP) 3박자가 모이면 AI 팀 성공률이 폭발해요!"
+        },
+        {
+          "kicker": "05 / BioForge 스튜디오에 쓰면? (우리 실전 연결)",
+          "title": "17개 부서 배타적 파일 소유권 + 20종 자동 QA 관문!",
+          "visual": {
+            "type": "compare",
+            "left_src": "../assets/v4_shot_01_cel_duel.jpg",
+            "left_label": "BioForge 17개 부서 협업 결과물",
+            "left_alt": "HeroCraft 보스 레이드 실전 화면",
+            "right_src": "./papers/assets/fig_a3_metagpt_sop_real.webp",
+            "right_label": "MetaGPT SOP 조립 라인",
+            "right_alt": "MetaGPT 원문 Figure 1 주석 해설",
+            "caption": "BioForge 적용: #0 총괄 → 부서별 배타 소유권 → 20종 병렬 QA(run_qa_parallel.ps1) → 감사관 → 대표님 승인!"
+          },
+          "body": "우리 HeroCraft는 두 논문의 정수를 그대로 합쳐 운영해요. `run_qa_parallel.ps1` 병렬 러너와 GPU 캡처가 우리만의 ACI(전용 작업대)이고, `docs/*/HANDOFF.md` 인계서와 배타적 파일 소유권이 MetaGPT식 SOP(표준 작업 절차)랍니다!",
+          "speech": "이제 트랙 A(AI 원리) 정복 완료! 다음 [B-1]부터는 우리 HeroCraft 게임공학 핵심 논문으로 넘어가요!"
+        },
+        {
+          "kicker": "06 / 총괄 지시어 1줄 & 미니 사전",
+          "title": "AI 계보 완주! 이제 게임공학 [B-1 모션/피격]으로 출발해요",
+          "visual": {
+            "type": "image",
+            "src": "./papers/assets/fig_a3_swe_aci_real.webp",
+            "alt": "SWE-agent ACI 전용 작업대 요약",
+            "caption": "아래 지시어를 복사해 쓰시고, 트랙 B [B-1] 접촉 물리 피격 반응 논문으로 이어가세요!"
+          },
+          "body": "트랜스포머(스포트라이트) → CoT·ReAct(생각+도구) → SWE-agent·MetaGPT(작업대+분업)까지 AI 계보가 한 줄로 이어졌어요. 이제 이 AI 팀이 만드는 우리 게임의 핵심 기술 3대 논문(모션·네트워크·타격감)을 만나 봐요!",
+          "speech": "전용 도구(ACI) + 역할 분업(SOP) = BioForge 17개 AI 부서가 20/20 QA를 통과하는 비밀!",
+          "is_summary": true
+        }
+      ],
+      "prev_id": "paper-a2-cot-react"
+    },
+    {
+      "id": "paper-b1-contact-motion",
+      "track": "papers",
+      "subtrack": "track_b_game",
+      "step_num": 4,
+      "order": 4,
+      "category": "paper",
+      "category_label": "AX 논문 · 게임공학 계보",
+      "badge": "트랙 B · B-1 모션/피격",
+      "episode_num": 4,
+      "date": "2026-12-03",
+      "read_minutes": 3,
+      "title": "몸이 부딪히는 격투 모션, 왜 안 뚫리고 자연스럽게 맞을까?",
+      "subtitle": "접촉 물리 모션 추적 (Zhang et al., Eurographics 2026) · 계보: Learned Motion Matching (SIGGRAPH 2020)",
+      "why_know": "HeroCraft 최우선 과제였던 '허공 무릎꿇기·니킥 밀착 어긋남·몸 뚫림'을 구조적으로 뿌리 뽑는 최신 그래픽스 원리예요!",
+      "cover_image": "./assets/analogy_contact_physics.webp",
+      "cover_alt": "주먹이 몸을 뚫는 엉킨 꼭두각시 인형 vs 정확히 접촉하고 발을 딛고 반동하는 스파링 격투가 비유 일러스트",
+      "tags": [
+        "접촉 물리",
+        "모션 매칭",
+        "Eurographics 2026",
+        "BioForge #7"
+      ],
+      "department": "[EDU-3] AX Paper Lab · #7 리깅 · #17 실전검수",
+      "next_id": "paper-b2-rollback-seoul",
+      "director_prompt": "공격·피격 모션을 한 덩어리로 섞지 말고, 기본 자세와 부위별·지상/공중 피격 계층을 분리해 한쪽 무릎 접지와 니킥 밀착 접촉을 연속 프레임으로 검수해 줘.",
+      "source_paper": {
+        "title": "Physics-Based Motion Tracking of Contact-Rich Interacting Characters (계보: Learned Motion Matching, Holden et al., SIGGRAPH 2020)",
+        "authors": "Xiaotang Zhang, Ziyi Chang, Qianhui Men, Hubert P. H. Shum",
+        "affiliation": "Durham University Visual Computing Lab (영국)",
+        "venue": "Computer Graphics Forum / Eurographics 2026 (정식 동료심사 채택)",
+        "year": 2026,
+        "arxiv_id": "arXiv:2604.07984",
+        "url": "https://arxiv.org/abs/2604.07984"
+      },
+      "paper_meta": {
+        "original_title": "Physics-Based Motion Tracking of Contact-Rich Interacting Characters",
+        "authors": "Zhang, Chang, Men & Shum (Durham Univ.)",
+        "year": 2026,
+        "venue": "Eurographics 2026 (CGF)",
+        "arxiv_id": "arXiv:2604.07984",
+        "url": "https://arxiv.org/abs/2604.07984"
+      },
+      "glossary": [
+        {
+          "term": "모션 매칭(Motion Matching)",
+          "icon": "🎞️",
+          "desc": "수천 개 모션 조각 중 현재 방향·속도에 가장 자연스럽게 이어지는 다음 자세를 실시간으로 고르는 기법"
+        },
+        {
+          "term": "점진적 전문가(PNN)",
+          "icon": "🧱",
+          "desc": "1층 기본 균형 전문가 위에 2층 격투 충돌 전문가를 어댑터로 쌓아 배운 균형을 안 까먹게 하는 구조"
+        },
+        {
+          "term": "관통(클리핑)",
+          "icon": "👻",
+          "desc": "주먹·무릎이 상대 몸 표면에서 멈추지 않고 유령처럼 몸 안쪽을 뚫고 지나가는 어색한 현상"
+        }
+      ],
+      "slides": [
+        {
+          "kicker": "01 / 왜 알아야 하나 · 이 논문이 푼 문제",
+          "title": "혼자 춤출 땐 멀쩡한데, 부딪히면 유령처럼 뚫려요!",
+          "why_banner": "왜 우리가 이걸 알아야 하나요? HeroCraft의 '공중 무릎꿇기·니킥 밀착 접촉·발 접지' 개선을 이끄는 핵심 원리예요!",
+          "visual": {
+            "type": "image",
+            "src": "./assets/analogy_contact_physics.webp",
+            "alt": "왼쪽: 줄 엉킨 꼭두각시 인형이 주먹으로 상대 가슴을 뚫는 모습 vs 오른쪽: 발을 단단히 딛고 정확히 맞고 반동하는 격투가",
+            "caption": "일상 비유 — 줄 엉킨 꼭두각시(몸 뚫림·허공 무릎) vs 진짜 스파링(단단한 발 접지·접촉 반동)"
+          },
+          "body": "유비소프트의 모션 매칭(수천 개 동작 중 가장 자연스러운 다음 프레임을 실시간으로 골라 잇는 기술, SIGGRAPH 2020)으로 혼자 걷는 동작은 매끄러워졌어요. 하지만 두 캐릭터가 주먹을 맞대고 부딪히는 격투 접촉 순간엔 힘이 튀어서 몸이 뚫리거나 자세가 무너졌죠!",
+          "speech": "혼자 움직이는 모션과 '몸이 강하게 부딪히는 격투 접촉'은 차원이 다른 난제예요!"
+        },
+        {
+          "kicker": "02 / 논문 원문 Figure 2 · 3곳 주목!",
+          "title": "원문 그대로 보기: 자동 배분기 + 1→2→3층 접촉 전문가",
+          "visual": {
+            "type": "image",
+            "src": "./papers/assets/fig_b1_pnn_overview_real.webp",
+            "alt": "Eurographics 2026 원문 Figure 2: Gating Network, Expert Networks + Adapters, Timestep t+dt 주석 해설",
+            "caption": "실제 원문 Figure 2 주석 해설: Zhang et al. (Durham Univ., Eurographics 2026) · https://arxiv.org/abs/2604.07984",
+            "source_url": "https://arxiv.org/abs/2604.07984",
+            "source_label": "arXiv 원문 보기 ↗"
+          },
+          "body": "영국 더럼대 연구진의 해법 원문 그림이에요. ①게이팅 배분기(쉬운 걷기와 격렬한 격투 충돌을 자동으로 나눠 주는 분류기)가 난이도를 나누고, ②점진적 전문가들이 어댑터(앞 전문가가 배운 균형 감각을 물려받는 연결 다리)로 이어져 ③충돌에도 안 무너지는 반동을 만들어요!",
+          "speech": "1명에게 모든 동작을 우겨넣지 않고 '기본 균형층' 위에 '격투 접촉층'을 어댑터로 쌓았어요!"
+        },
+        {
+          "kicker": "03 / 논문 원문 Figure 3 · 3곳 주목!",
+          "title": "실제 3D 복싱 비교: 기존 모델은 붕괴, 제안 방식은 딱 붙어요!",
+          "visual": {
+            "type": "image",
+            "src": "./papers/assets/fig_b1_boxing_compare_real.webp",
+            "alt": "Eurographics 2026 원문 Figure 3: Frame 10~30 복싱 밀착 접촉 비교(Ours vs MLP, MoE, PNN) 주석 해설",
+            "caption": "실제 원문 Figure 3 주석 해설: Zhang et al. (Eurographics 2026) · https://arxiv.org/abs/2604.07984",
+            "source_url": "https://arxiv.org/abs/2604.07984",
+            "source_label": "arXiv 원문 보기 ↗"
+          },
+          "body": "실제 3D 물리 시뮬레이션 복싱 장면이에요! ②기존 단일 모델(MLP·MoE)은 Frame 20~30에 몸이 부딪히자 다리가 꼬이고 자세가 무너졌어요. 반면 ①맨 윗줄 제안 방식(Ours)은 강하게 밀쳐도 발이 바닥을 딱 딛고 끝까지 자세를 지켜 냈답니다.",
+          "speech": "맨 윗줄과 가운데 줄의 차이 — 바로 이게 우리가 HeroCraft에서 잡은 접촉·접지 품질의 차이예요!"
+        },
+        {
+          "kicker": "04 / 그래서 뭐가 좋아졌나 (전/후 비교)",
+          "title": "모션 매칭(2020) → 접촉 물리(2026) → HeroCraft 10건 결함 해결!",
+          "visual": {
+            "type": "image",
+            "src": "./papers/assets/cmp_b1_contact_before_after.svg",
+            "alt": "기존 단일 모션 제어 vs 접촉 전문가 분리 및 BioForge #7 한쪽 무릎 접지·니킥 밀착 개선 전후 비교 도식",
+            "caption": "출처 요약 도식: Zhang et al. (2026) · Holden et al. (SIGGRAPH 2020, DOI:10.1145/3386569.3392440) · HeroCraft Wave 26-27",
+            "source_url": "https://arxiv.org/abs/2604.07984",
+            "source_label": "arXiv 원문 보기 ↗"
+          },
+          "body": "실시간 응답성을 열어 준 모션 매칭 계보 위에 물리 접촉 전문가를 분리하니 관통(몸 뚫림)과 발 미끄러짐이 확 줄었어요. HeroCraft에서도 이 원리로 Wave 26~27 감사 결함 10건 전부를 고치고 20/20 자동 QA를 통과했어요!",
+          "speech": "이론으로 끝난 게 아니라 HeroCraft 실제 전투 코드에 그대로 녹여 10건 결함을 잡았어요!"
+        },
+        {
+          "kicker": "05 / HeroCraft에 쓰면? (우리 게임 실전 개선!)",
+          "title": "#7 Carbon 팀 실전 적용: 한쪽 무릎 접지 & 니킥 밀착 접촉!",
+          "visual": {
+            "type": "compare",
+            "left_src": "../assets/v4_shot_04_mypage_3body.jpg",
+            "left_label": "HeroCraft 실제 근접 대치",
+            "left_alt": "HeroCraft 파이터 대치 실전 화면",
+            "right_src": "./papers/assets/fig_b1_boxing_compare_real.webp",
+            "right_label": "Eurographics 밀착 접촉 원리",
+            "right_alt": "Eurographics 2026 원문 Figure 3 복싱 비교",
+            "caption": "HeroCraft combat_motion_choreographer.gd: 잽(짧은 경직)·복부(배 접기)·어퍼(상향 발사) 분리 + 공중 무릎꿇기 0건!"
+          },
+          "body": "HeroCraft `#7 리깅·모션팀`은 기본 자세와 부위별 피격 계층을 완전히 갈랐어요. 공중에 뜬 상대에게 지상 무릎꿇기가 나가는 버그를 원천 차단하고, 지상 그로기 땐 한쪽 무릎이 바닥에 딱 닿는 접지(발·무릎을 바닥에 고정하는 계산)와 니킥 밀착 접촉까지 정교하게 맞췄어요!",
+          "speech": "이제 잽은 제자리 짧은 경직, 복부 니킥은 밀착 배 접힘, 공중 상대는 공중 피격만 재생해요!"
+        },
+        {
+          "kicker": "06 / 총괄 지시어 1줄 & 미니 사전",
+          "title": "모션 원리 끝! 다음은 서울 8.9ms 실서버 [B-2 네트워크]예요",
+          "visual": {
+            "type": "image",
+            "src": "./papers/assets/fig_b1_pnn_overview_real.webp",
+            "alt": "접촉 물리 전문가 네트워크 구조 요약",
+            "caption": "아래 지시어를 복사해 쓰시고, [B-2] 롤백 넷코드 & 서울 8.9ms 실서버 편으로 넘어가세요!"
+          },
+          "body": "캐릭터 모션이 아무리 완벽해도 온라인 대전에서 랙이 걸려 순간이동을 하면 손맛이 사라지죠. 바로 다음 편 [B-2]에서는 방금 개통한 **AWS 서울 8.90ms 실서버**와 **시간 되감기(롤백) 넷코드** 비밀을 풀어 드릴게요!",
+          "speech": "기본 균형 1층 + 부위별·지상/공중 피격 2층 = 뚫림 없고 정직한 격투 모션의 공식!",
+          "is_summary": true
+        }
+      ],
+      "prev_id": "paper-a3-swe-metagpt"
+    },
+    {
+      "id": "paper-b2-rollback-seoul",
+      "track": "papers",
+      "subtrack": "track_b_game",
+      "step_num": 5,
+      "order": 5,
+      "category": "paper",
+      "category_label": "AX 논문 · 게임공학 계보",
+      "badge": "트랙 B · B-2 네트워크",
+      "episode_num": 5,
+      "date": "2026-12-03",
+      "read_minutes": 3,
+      "title": "싱가포르 91ms → 서울 8.9ms! 롤백 넷코드와 예측의 과학",
+      "subtitle": "지연 보상 총정리 (Liu et al., ACM CSUR 2022) & GGPO 롤백 (CMU 2026) × AWS 서울 실측",
+      "why_know": "방금 개통한 AWS 서울 실서버(10.3배 빨라짐!)와 1프레임 로컬 예측이 어떻게 멀티플레이 랙을 사라지게 했는지 한눈에 보여 드려요!",
+      "cover_image": "./assets/analogy_rollback_catch.webp",
+      "cover_alt": "바다 건너 네트워크 케이블로 캐치볼하는 친구들과 시간 되감기 시계 비유 일러스트",
+      "tags": [
+        "서울 8.9ms",
+        "롤백 넷코드",
+        "클라이언트 예측",
+        "ACM CSUR"
+      ],
+      "department": "[EDU-3] AX Paper Lab · #11 넷코드·안정성",
+      "next_id": "paper-b3-gamefeel",
+      "director_prompt": "서울 8.9ms 실서버 환경과 150ms 가짜 랙 자동 관문(verify_netcode_latency.gd) 모두에서 참가자 1프레임 반응, 러버밴딩 0회, 타격 불일치 0/20을 계속 지켜 줘.",
+      "source_paper": {
+        "title": "A Survey and Taxonomy of Latency Compensation Techniques for Network Computer Games (+ CoGrid/MUG GGPO Rollback, CMU 2026)",
+        "authors": "Shengmei Liu, Xiaokun Xu, Mark Claypool (WPI) & Chase McDonald, Cleotilde Gonzalez (CMU)",
+        "affiliation": "Worcester Polytechnic Institute (WPI) & Carnegie Mellon University (CMU)",
+        "venue": "ACM Computing Surveys 2022 (정식 등재) · 보조: [미심사 프리프린트 · CMU 2026]",
+        "year": 2022,
+        "arxiv_id": "DOI:10.1145/3519023 / arXiv:2604.15044",
+        "url": "https://doi.org/10.1145/3519023"
+      },
+      "paper_meta": {
+        "original_title": "A Survey and Taxonomy of Latency Compensation Techniques (+ GGPO Rollback)",
+        "authors": "Liu, Xu & Claypool (WPI) · McDonald & Gonzalez (CMU)",
+        "year": 2022,
+        "venue": "ACM CSUR 2022 · arXiv:2604.15044",
+        "arxiv_id": "DOI:10.1145/3519023",
+        "url": "https://doi.org/10.1145/3519023"
+      },
+      "glossary": [
+        {
+          "term": "핑(RTT · 왕복 지연)",
+          "icon": "📡",
+          "desc": "내 PC에서 서버까지 신호가 갔다 오는 시간. 서울 서버는 8.90ms(0.0089초)로 눈 깜빡임보다 30배 빨라요!"
+        },
+        {
+          "term": "클라이언트 예측",
+          "icon": "⚡",
+          "desc": "서버 답장을 기다리지 않고 내가 버튼을 누른 즉시(1프레임, ~17ms) 내 캐릭터를 먼저 움직여 주는 기술"
+        },
+        {
+          "term": "롤백 · 시간 되감기",
+          "icon": "⏪",
+          "desc": "신호가 늦게 도착하면 0.05초 과거 시점으로 살짝 되감아 정확한 타격 판정을 다시 계산하는 기술"
+        }
+      ],
+      "slides": [
+        {
+          "kicker": "01 / 왜 알아야 하나 · 이 논문이 푼 문제",
+          "title": "바다 건너 캐치볼은 늦어요 — 거리와 기다림을 둘 다 깨야 해요!",
+          "why_banner": "왜 우리가 이걸 알아야 하나요? HeroCraft 멀티플레이가 왜 싱가포르 때 끈적였고, 서울 서버 + 넷코드 패치로 얼마나 쾌적해졌는지 완벽히 이해해요!",
+          "visual": {
+            "type": "image",
+            "src": "./assets/analogy_rollback_catch.webp",
+            "alt": "바다 건너 케이블로 공을 주고받는 친구들과 시간을 되감는 회중시계 비유 일러스트",
+            "caption": "일상 비유 — 4,600km 싱가포르 왕복 91ms 지연 vs 서울 8.9ms + 시간 되감기 넷코드"
+          },
+          "body": "예전 무료 서버는 싱가포르에 있어서 빛의 속도로 신호가 달려가도 왕복 91.30ms(약 0.1초)가 걸렸어요. 거기다 '방장 답장이 올 때까지 내 캐릭터를 안 움직이는 방식'을 쓰면 참가자가 점프 버튼을 눌러도 0.4초나 굳어 있었답니다!",
+          "speech": "멀티 랙 해법은 딱 2가지: ①서버를 서울로 옮겨 거리를 줄이고, ②넷코드로 기다림을 없애는 거예요!"
+        },
+        {
+          "kicker": "02 / ACM CSUR 원문 Fig. 3 & Fig. 11 · 3곳 주목!",
+          "title": "지연 보상 4대 지도 & 서버 시간 되감기(Time Warp) 판정!",
+          "visual": {
+            "type": "image",
+            "src": "./papers/assets/fig_b2_taxonomy_timewarp_real.webp",
+            "alt": "Liu et al. ACM CSUR 2022 원문 Fig. 3 지연 보상 분류 체계와 Fig. 11 Time Warp 시간 되감기 판정 주석 해설",
+            "caption": "실제 원문 Figs. 3 & 11 주석 해설: Liu, Xu & Claypool (WPI, ACM Computing Surveys 2022) · https://doi.org/10.1145/3519023",
+            "source_url": "https://doi.org/10.1145/3519023",
+            "source_label": "ACM CSUR 원문 DOI 보기 ↗"
+          },
+          "body": "미국 WPI 연구진이 네트워크 게임 지연 보상을 총정리한 원본 그림이에요. ①격투 게임 핵심은 '예측(Prediction)'과 '시간 되감기(Time Warp)'예요. ②내 화면 t1에선 정확히 맞혔는데 신호가 늦어 상대가 도망갔다면, ③서버가 t1 과거로 되감아 정당하게 명중 판정을 내려 줘요!",
+          "speech": "내 화면에선 분명 맞았는데 왜 헛스윙이야?! 억울함을 없애 주는 게 바로 시간 되감기(Time Warp)예요!"
+        },
+        {
+          "kicker": "03 / CMU 원문 Figure 3 · 3곳 주목!",
+          "title": "GGPO 롤백 넷코드: 먼저 달리고, 틀리면 0.05초만 되감아요!",
+          "visual": {
+            "type": "image",
+            "src": "./papers/assets/fig_b2_ggpo_rollback_real.webp",
+            "alt": "CMU 2026 원문 Figure 3 GGPO 롤백 넷코드 타임라인(Confirmed, Predicted, Re-simulated) 주석 해설",
+            "caption": "실제 원문 Figure 3 주석 해설: McDonald & Gonzalez ([미심사 프리프린트 · CMU], 2026) · https://arxiv.org/abs/2604.15044",
+            "source_url": "https://arxiv.org/abs/2604.15044",
+            "source_label": "arXiv 원문 보기 ↗"
+          },
+          "body": "격투 게임의 전설 GGPO(상대 입력을 기다리지 않고 일단 예측해 달린 뒤 늦게 온 신호만 과거로 되감아 맞추는 롤백 넷코드) 동작도예요. ③주황 점처럼 먼저 움직여 0초 반응감을 지키고, 늦은 입력이 오면 ①빨간 점선으로 되감아 ②초록 줄로 눈 깜짝할 새 재계산해요!",
+          "speech": "화면이 멈추지 않고 뒤에서 0.001초 만에 과거만 살짝 고쳐 합류하니 조작감이 찰떡같아요!"
+        },
+        {
+          "kicker": "04 / 그래서 뭐가 좋아졌나 (HeroCraft 실측 전/후 비교!)",
+          "title": "서울 실서버 10.3배 단축(8.90ms) + 150ms 랙도 17ms 반응!",
+          "visual": {
+            "type": "image",
+            "src": "./papers/assets/cmp_b2_seoul_netcode_before_after.svg",
+            "alt": "Render 싱가포르 91.30ms vs AWS Lightsail 서울 8.90ms 및 참가자 1프레임 예측과 리와인드 실측 비교 도식",
+            "caption": "HeroCraft 실측 보고서 요약: docs/netcode/LATENCY_REPORT.md & seoul_relay_rtt_benchmark.json",
+            "source_url": "https://doi.org/10.1145/3519023",
+            "source_label": "ACM CSUR 원문 보기 ↗"
+          },
+          "body": "2026년 12월 3일 개통한 **AWS Lightsail 서울 실서버** 실측 결과, 왕복 핑 중앙값이 `91.30ms → 8.90ms`로 **10.3배** 줄었고 2인 방 왕복도 딱 1프레임(`16.99ms`)이에요! 게다가 `#11 넷코드팀`의 1프레임 예측으로 150ms 악조건에서도 참가자 점프 반응이 `427.7ms → 17.3ms(-96%)`로 줄었답니다!",
+          "speech": "서울 8.90ms 실서버 + 1프레임 예측 + 20/20 리와인드 정합 — 숫자로 증명한 완벽 승리예요!"
+        },
+        {
+          "kicker": "05 / HeroCraft에 쓰면? (우리 실전 적용 완료!)",
+          "title": "가짜 150ms 랙·2% 손실 자동 시험관문이 매 납품을 지켜요",
+          "visual": {
+            "type": "compare",
+            "left_src": "../assets/v4_shot_03_xray_lockon.jpg",
+            "left_label": "HeroCraft 온라인 1:1 실전",
+            "left_alt": "HeroCraft 1:1 락온 대전 화면",
+            "right_src": "./papers/assets/fig_b2_ggpo_rollback_real.webp",
+            "right_label": "예측 · 리와인드 넷코드",
+            "right_alt": "GGPO 롤백 넷코드 원문 Figure 3 주석 해설",
+            "caption": "HeroCraft 신규 관문 tests/verify_netcode_latency.gd: 러버밴딩 14회→0회 · 후퇴 타깃 불일치 20/20→0/20 · 패킷 -79.8%!"
+          },
+          "body": "우리 `#11 넷코드팀`은 52프레임 히트박스 이력 되감기(최대 460ms 상한), 패킷 손실 복원 액션 로그(최근 6개 중복 전송), 4인 스냅샷 80% 경량화까지 전부 넣었어요. 이제 일부러 150ms 가짜 랙을 건 자동 시험(`verify_netcode_latency.gd`)을 통과해야만 납품돼요!",
+          "speech": "서울 서버로 기본 체급을 10배 키우고, 와이파이 흔들림까지 자동 테스트로 봉쇄했어요!"
+        },
+        {
+          "kicker": "06 / 총괄 지시어 1줄 & 미니 사전",
+          "title": "네트워크 완주! 마지막 [B-3 타격감 · 애니 VFX]로 가요!",
+          "visual": {
+            "type": "image",
+            "src": "./papers/assets/fig_b2_taxonomy_timewarp_real.webp",
+            "alt": "지연 보상 분류 체계와 시간 되감기 요약",
+            "caption": "아래 지시어를 복사해 쓰시고, 대망의 마지막 편 [B-3] 타격감 · 히트스톱 · 애니 VFX로 이어가세요!"
+          },
+          "body": "이제 캐릭터 모션도 탄탄하고, 멀티플레이 핑도 서울 8.90ms로 쾌적해졌어요. 마지막 화룡점정 — '때렸을 때 왜 어떤 게임은 찰지고 어떤 게임은 솜방망이 같을까?' [B-3] 타격감 인지 논문에서 정답을 확인해 봐요!",
+          "speech": "서울 8.90ms(10.3배↑) + 1프레임 예측(17ms) + 리와인드(0/20 미스) = 쾌적한 온라인 격투!",
+          "is_summary": true
+        }
+      ],
+      "prev_id": "paper-b1-contact-motion"
+    },
+    {
+      "id": "paper-b3-gamefeel",
+      "track": "papers",
+      "subtrack": "track_b_game",
+      "step_num": 6,
+      "order": 6,
+      "category": "paper",
+      "category_label": "AX 논문 · 게임공학 계보",
+      "badge": "트랙 B · B-3 타격감/VFX",
+      "episode_num": 6,
+      "date": "2026-12-03",
+      "read_minutes": 3,
+      "title": "어색한 이펙트는 빼라! 타격감·히트스톱·애니 VFX의 과학",
+      "subtitle": "Designing Game Feel (IEEE ToG 2022) & Impact Feel (IEEE GEM 2022) × HeroCraft C등급 21종 OFF",
+      "why_know": "대표님이 강조하신 '이펙트는 진짜 애니처럼, 어색하면 아예 빼라'가 왜 국제 게임학회 논문 결론과 100% 일치하는지 보여 드려요!",
+      "cover_image": "./papers/assets/analogy_b3_hitstop_ink.webp",
+      "cover_alt": "왼쪽: 뿌연 비눗방울과 네모 큐브 반짝이에 가려진 주먹 vs 오른쪽: 진한 먹선 타격 별과 집중선, 멈춘 초시계로 선명한 애니 타격 일러스트",
+      "tags": [
+        "게임필",
+        "히트스톱",
+        "애니 VFX 등급제",
+        "IEEE ToG"
+      ],
+      "department": "[EDU-3] AX Paper Lab · #6 VFX·카메라",
+      "next_id": "paper-b4-motion-retargeting",
+      "director_prompt": "새 VFX와 타격 연출을 넣을 때도 C등급(뿌연 글로우·원시도형)은 절대 쓰지 말고, 히트스톱·방향성 카메라·먹선 3단 셀·1~2프레임 임팩트 프레임 3박자로만 승부해 줘.",
+      "source_paper": {
+        "title": "Designing Game Feel: A Survey (IEEE ToG 2022) & What Features Influence Impact Feel? A Study of Impact Feedback in Action Games (IEEE GEM 2022)",
+        "authors": "Martin Pichlmair, Mads Johansen (ITU Copenhagen) & Zhonghao Lin, Haihan Duan, Zikai Alex Wen, Wei Cai (CUHK-SZ & HKUST-GZ)",
+        "affiliation": "IT University of Copenhagen & CUHK-Shenzhen / HKUST(GZ)",
+        "venue": "IEEE Transactions on Games 2022 & IEEE GEM 2022 (정식 동료심사 채택)",
+        "year": 2022,
+        "arxiv_id": "arXiv:2011.09201 / arXiv:2208.06155",
+        "url": "https://arxiv.org/abs/2011.09201"
+      },
+      "paper_meta": {
+        "original_title": "Designing Game Feel (IEEE ToG 2022) & Impact Feel (IEEE GEM 2022)",
+        "authors": "Pichlmair & Johansen (ITU) · Lin, Duan, Wen & Cai",
+        "year": 2022,
+        "venue": "IEEE ToG 2022 · IEEE GEM 2022",
+        "arxiv_id": "arXiv:2011.09201 / 2208.06155",
+        "url": "https://arxiv.org/abs/2011.09201"
+      },
+      "glossary": [
+        {
+          "term": "게임필(Game Feel)",
+          "icon": "🎮",
+          "desc": "물리(튜닝)·감각 증폭(주싱)·조작 지원(스트림라이닝) 3가지가 맞물려 손에 착 감기는 쾌적한 조작 감각"
+        },
+        {
+          "term": "히트스톱(Hit Stop)",
+          "icon": "⏱️",
+          "desc": "주먹이나 칼이 닿는 순간 동작을 0.05~0.15초 살짝 멈춰 뇌가 타격의 무게감을 느끼게 하는 연출"
+        },
+        {
+          "term": "임팩트 프레임",
+          "icon": "⚡",
+          "desc": "강타 적중 순간 1~2프레임(0.02~0.05초)만 화면을 흑백 먹선으로 반전해 애니 명장면처럼 각인하는 기법"
+        }
+      ],
+      "slides": [
+        {
+          "kicker": "01 / 왜 알아야 하나 · 이 논문이 푼 문제",
+          "title": "뿌연 비눗방울 100개보다 진한 먹선 1줄 + 찰나의 멈춤!",
+          "why_banner": "왜 우리가 이걸 알아야 하나요? HeroCraft `#6 VFX팀`이 뿌연 C등급 이펙트 21종을 과감히 끄고 애니 작화 기준을 세운 과학적 근거예요!",
+          "visual": {
+            "type": "image",
+            "src": "./papers/assets/analogy_b3_hitstop_ink.webp",
+            "alt": "왼쪽: 뿌연 비눗방울과 사각 큐브 반짝이에 파묻혀 주먹이 안 보이는 격투가 vs 오른쪽: 진한 검은 먹선 검기와 집중선, 초시계 정지로 타격감이 살아난 격투가",
+            "caption": "일상 비유 — 캐릭터를 가리는 뿌연 글로우(C등급 OFF) vs 선명한 먹선 + 히트스톱(A등급)"
+          },
+          "body": "초보 개발팀은 타격감을 키우려다 화면에 반투명 공과 반짝이를 덕지덕지 뿌려요. 하지만 사람 눈은 노이즈가 캐릭터 실루엣을 가리는 순간 오히려 타격 방향을 못 읽어 '가볍고 어수선하다'고 느낀답니다!",
+          "speech": "타격감은 이펙트를 많이 쌓는 게 아니라, 뇌가 '딱 맞았다!'고 0.1초 만에 읽게 해 주는 기술이에요!"
+        },
+        {
+          "kicker": "02 / IEEE ToG 원문 Table II & Fig. 3 · 3곳 주목!",
+          "title": "게임필 3대 영역 & 단색 검기 궤적(Trails)의 가독성!",
+          "visual": {
+            "type": "image",
+            "src": "./papers/assets/fig_b3_gamefeel_domains_real.webp",
+            "alt": "Pichlmair & Johansen IEEE ToG 2022 원문 Table II 게임필 3대 도메인과 Fig. 3 단색 흰 검기 궤적 주석 해설",
+            "caption": "실제 원문 Table II & Fig. 3 주석 해설: Pichlmair & Johansen (ITU Copenhagen, IEEE ToG 2022) · https://arxiv.org/abs/2011.09201",
+            "source_url": "https://arxiv.org/abs/2011.09201",
+            "source_label": "Game Feel arXiv 원문 보기 ↗"
+          },
+          "body": "코펜하겐 IT대 연구진이 200편 넘는 문헌을 정리한 게임필(순간순간 조작에서 느끼는 촉각적 쾌감) 원본 표와 그림이에요. ①물리·조작이 뼈대이고 ②증폭(Juicing — 이펙트·흔들림)은 양념이에요. ③단색 흰 검기 궤적 하나만 또렷해도 속도와 방향이 단번에 읽혀요!",
+          "speech": "화려한 광원 노이즈보다 굵고 또렷한 단색 검기 궤적(Trails)이 눈의 인지 속도를 2배 높여요!"
+        },
+        {
+          "kicker": "03 / IEEE GEM 원문 Fig. 1·2 & Table I · 3곳 주목!",
+          "title": "스팀 유저 리뷰 28만 건 분석: 타격감 TOP 3 기둥!",
+          "visual": {
+            "type": "image",
+            "src": "./papers/assets/fig_b3_impact_feel_real.webp",
+            "alt": "Lin et al. IEEE GEM 2022 원문 Fig. 1 히트스톱, Fig. 2 점 vs 방향 타격 이펙트, Table I 19개 요소 주석 해설",
+            "caption": "실제 원문 Figs. 1-2 & Table I 주석 해설: Lin, Duan, Wen & Cai (IEEE GEM 2022) · https://arxiv.org/abs/2208.06155",
+            "source_url": "https://arxiv.org/abs/2208.06155",
+            "source_label": "Impact Feel arXiv 원문 보기 ↗"
+          },
+          "body": "액션 게임 96종·유저 리뷰 28만 건을 자연어 AI로 분석한 연구예요. ①히트스톱(때리는 순간 동작을 몇 프레임 멈춰 무게감을 주는 기법)으로 약공격·강공격을 구분하고, ②주먹은 점(Spot) 별, 검은 방향(Direction) 궤적으로 나누며, ③히트스톱·사운드 일치·카메라 제어가 빠지면 타격감이 무너져요!",
+          "speech": "히트스톱 · 사운드 일치 · 카메라 제어 — 이 3개 중 하나만 빠져도 유저는 '솜방망이'라고 평가해요!"
+        },
+        {
+          "kicker": "04 / 그래서 뭐가 좋아졌나 (BioForge #6 실전 전/후 비교!)",
+          "title": "HeroCraft 애니 작화 등급제: C등급 21종 과감히 OFF!",
+          "visual": {
+            "type": "image",
+            "src": "./papers/assets/cmp_b3_gamefeel_vfx_before_after.svg",
+            "alt": "뿌연 C등급 3D 글로우 21종 vs BioForge #6 애니 작화 A등급 먹선·임팩트 프레임·히트스톱 전후 비교 도식",
+            "caption": "HeroCraft 실전 적용 요약: docs/vfx/VFX_ANIME_GRADE.md · arXiv:2011.09201 & arXiv:2208.06155",
+            "source_url": "https://arxiv.org/abs/2208.06155",
+            "source_label": "Impact Feel arXiv 원문 보기 ↗"
+          },
+          "body": "대표님 지시('어색하면 아예 빼라')에 따라 HeroCraft `#6 VFX팀`이 화면 이펙트 44종을 전수 조사했어요. 비눗방울 구체·유리 원통 빔·사각 큐브 반짝이 같은 **C등급 21종을 즉시 OFF**하고, 남은 A·B등급을 진한 먹선 외곽선과 2~3단 하드 셀 톤으로 정제했답니다!",
+          "speech": "어색한 21종을 덜어 냈더니 화면이 맑아지고 캐릭터 포즈와 검기가 진짜 애니처럼 살아났어요!"
+        },
+        {
+          "kicker": "05 / HeroCraft에 쓰면? (우리 게임 실전 장면!)",
+          "title": "1~2프레임 흑백 임팩트 프레임 + 3D 먹선 검기 리본!",
+          "visual": {
+            "type": "compare",
+            "left_src": "../assets/v4_shot_02_combo_ultimate.jpg",
+            "left_label": "HeroCraft 애니 셀 전투 화면",
+            "left_alt": "HeroCraft 네온 타워 옥상 애니 셀 전투 화면",
+            "right_src": "./papers/assets/analogy_b3_hitstop_ink.webp",
+            "right_label": "히트스톱 + 먹선 임팩트 원리",
+            "right_alt": "뿌연 비눗방울 제거 vs 선명한 먹선 임팩트 비유",
+            "caption": "BioForge #6 실전 적용: vfx_quality_flags.gd C등급 21종 OFF · 1~2f 흑백 반전 임팩트 프레임 · 24fps 집중선"
+          },
+          "body": "HeroCraft의 강타·가드브레이크에는 딱 1~2프레임(`0.017~0.055초`) 흑백 먹선 임팩트 프레임과 24fps 만화 집중선, 그리고 방향성 카메라 펀치가 함께 터져요. IEEE 논문 두 편이 꼽은 '가독성 높은 궤적 + 히트스톱 + 카메라'를 정확히 구현한 셈이죠!",
+          "speech": "덜어 내는 용기(C등급 21종 OFF) + 찰나의 멈춤(히트스톱) + 먹선 = 진짜 애니 타격감의 공식!"
+        },
+        {
+          "kicker": "06 / 총괄 지시어 1줄 & 미니 사전",
+          "title": "타격감 정복 완료! 다음은 [B-4 모션 리타게팅 · 274클립]으로!",
+          "visual": {
+            "type": "image",
+            "src": "./papers/assets/fig_b3_gamefeel_domains_real.webp",
+            "alt": "게임필 3대 설계 영역과 검기 궤적 요약",
+            "caption": "아래 지시어를 복사해 쓰시고, [B-4] 모션 리타게팅 · Mixamo 274클립 편으로 이어가세요!"
+          },
+          "body": "이제 타격감과 애니 작화 등급제의 원리까지 꿰뚫으셨어요! 다음 [B-4]에서는 오늘 밤 HeroCraft에 들어간 Mixamo 274클립 실모캡을 키 다른 모든 캐릭터에 1초 만에 입히는 '모션 리타게팅' 비밀을 풀어 드릴게요!",
+          "speech": "AI 3편 + 게임공학 3편 = 비전공 CEO도 17개 AI 부서를 프로처럼 지휘하는 6대 명작 지도 완성!",
+          "is_summary": true
+        }
+      ],
+      "prev_id": "paper-b2-rollback-seoul"
+    },
+    {
+      "id": "paper-b4-motion-retargeting",
+      "track": "papers",
+      "subtrack": "track_b_game",
+      "step_num": 7,
+      "order": 7,
+      "category": "paper",
+      "category_label": "AX 논문 · 게임공학 계보",
+      "badge": "트랙 B · B-4 모션 리타게팅",
+      "episode_num": 7,
+      "date": "2026-12-04",
+      "read_minutes": 3,
+      "title": "키 다른 캐릭터에 274개 실모캡을 1초 만에 입히는 비밀: 모션 리타게팅",
+      "subtitle": "Skeleton-Aware Networks for Deep Motion Retargeting (Aberman et al., ACM TOG / SIGGRAPH 2020) × HeroCraft Mixamo 274클립",
+      "why_know": "오늘 밤 HeroCraft에 탑재된 Mixamo 274클립 실모캡을 날렵이·평범이·뚱이·신규 여성 마네킹 v3 전부에 돌려 쓰는 핵심 원리예요!",
+      "cover_image": "./papers/assets/analogy_b4_motion_retarget.svg",
+      "cover_alt": "185cm 선수 동작을 각도만 복붙했을 때 발 뜸·배 관통이 생기는 모습 vs 공통 표준 뼈대 번역기로 날렵이·평범이·뚱이가 모두 완벽히 소화하는 일상 비유 도식",
+      "tags": [
+        "모션 리타게팅",
+        "공통 표준 뼈대",
+        "SIGGRAPH 2020",
+        "Mixamo 274클립"
+      ],
+      "department": "[EDU-3] AX Paper Lab · #4 3D · #7 리깅·모션",
+      "next_id": null,
+      "director_prompt": "새 모듈형 남/여 마네킹으로 본선 바디를 교체할 때도 공용 인간형 뼈대 규격(SkeletonProfileHumanoid)과 Mixamo 274클립 실모캡을 100% 공유하고, 절차적 뼈 덮어쓰기 없이 실제 본 회전과 발 접지를 GPU 필름스트립으로 검수해 줘.",
+      "source_paper": {
+        "title": "Skeleton-Aware Networks for Deep Motion Retargeting (기초 계보: Retargetting Motion to New Characters, Gleicher, SIGGRAPH 1998)",
+        "authors": "Kfir Aberman, Peizhuo Li, Dani Lischinski, Olga Sorkine-Hornung, Daniel Cohen-Or, Baoquan Chen",
+        "affiliation": "ETH Zurich · Tel-Aviv University · Hebrew University of Jerusalem · Peking University (CFCS)",
+        "venue": "ACM Transactions on Graphics / SIGGRAPH 2020 (정식 동료심사 채택)",
+        "year": 2020,
+        "arxiv_id": "arXiv:2005.05732",
+        "url": "https://arxiv.org/abs/2005.05732"
+      },
+      "paper_meta": {
+        "original_title": "Skeleton-Aware Networks for Deep Motion Retargeting",
+        "authors": "Aberman, Li, Lischinski, Sorkine-Hornung, Cohen-Or & Chen",
+        "year": 2020,
+        "venue": "ACM TOG / SIGGRAPH 2020",
+        "arxiv_id": "arXiv:2005.05732",
+        "url": "https://arxiv.org/abs/2005.05732"
+      },
+      "glossary": [
+        {
+          "term": "모션 리타게팅(Motion Retargeting)",
+          "icon": "🦴",
+          "desc": "키와 팔다리 비율이 다른 캐릭터 뼈대 사이로 실제 무술 동작을 체형에 맞게 번역해 옮겨 꽂는 기술이에요"
+        },
+        {
+          "term": "공통 표준 뼈대(Primal Skeleton)",
+          "icon": "🏛️",
+          "desc": "뼈 개수가 다른 캐릭터들을 하나의 표준 골격(Godot 공용 인간형 뼈대 규격)으로 통일해 주는 중간 번역기예요"
+        },
+        {
+          "term": "절차적 덮어쓰기 0%",
+          "icon": "🎬",
+          "desc": "실제 모션캡처(Mixamo) 동작 위에 코드로 관절을 억지 비틀지 않고 원형 움직임과 발 접지를 그대로 살리는 원칙이에요"
+        }
+      ],
+      "slides": [
+        {
+          "kicker": "01 / 왜 알아야 하나 · 이 논문이 푼 문제",
+          "title": "185cm 선수 동작을 155cm·통통 캐릭터에 그대로 복붙하면?",
+          "why_banner": "왜 우리가 이걸 알아야 하나요? 오늘 밤 HeroCraft에 들어간 Mixamo 274클립 실모캡을 3체형과 새 여성 마네킹 v3 전부에 1초 만에 입히는 비결이에요!",
+          "visual": {
+            "type": "image",
+            "src": "./papers/assets/analogy_b4_motion_retarget.svg",
+            "alt": "왼쪽: 관절 각도만 단순 복사해 발이 허공에 뜨고 주먹이 배를 뚫는 모습 vs 오른쪽: 공통 표준 뼈대 번역기로 날렵이·평범이·뚱이가 땅을 딱 딛고 펀치하는 비유 도식",
+            "caption": "일상 비유 — 정장 옷 수선사가 어깨·소매를 줄이듯, 리타게팅은 체형에 맞게 무술 동작을 자동 수선해요!"
+          },
+          "body": "리타게팅(다른 체형·뼈대의 움직임을 우리 캐릭터 뼈대 비율에 맞게 옮겨 꽂는 기술) 없이 관절 각도만 그대로 복붙하면 대참사가 나요! 185cm 실모캡(실제 무술 배우의 움직임을 기록한 데이터)을 155cm 단신에 넣으면 발이 허공에 뜨고, 통통한 체형에 넣으면 주먹이 자기 배를 뚫어 버리죠.",
+          "speech": "체형과 뼈 개수가 다른 캐릭터에 관절 각도만 복붙하면 발이 뜨고 배를 뚫어요 — 뼈대 번역기가 필수예요!"
+        },
+        {
+          "kicker": "02 / SIGGRAPH 2020 원문 Fig. 2 & 3 · 3곳 주목!",
+          "title": "비결은 만국 공통 번역실: 원형 뼈대(Primal Skeleton)!",
+          "visual": {
+            "type": "image",
+            "src": "./papers/assets/fig_b4_primal_skeleton_real.webp",
+            "alt": "Aberman et al. SIGGRAPH 2020 원문 Figure 2 스켈레탈 풀링과 Figure 3 공통 원형 뼈대 인코더-디코더 주석 해설",
+            "caption": "실제 원문 Figs. 2–3 주석 해설: Aberman et al. (ETH Zurich·Tel-Aviv·PKU, SIGGRAPH 2020) · https://arxiv.org/abs/2005.05732",
+            "source_url": "https://arxiv.org/abs/2005.05732",
+            "source_label": "arXiv 원문 보기 ↗"
+          },
+          "body": "스위스 ETH 취리히·텔아비브대·베이징대 공동 연구진의 SIGGRAPH 2020(세계 최고 3D 그래픽스 학회) 설계도예요. ①스켈레탈 풀링(팔·척추의 중간 마디를 접어 핵심 뼈대만 남기는 압축)으로 서로 다른 뼈대를 ②공통 표준 뼈대(Primal Skeleton — 모든 인간형 뼈대가 만나는 번역실)에 모은 뒤, ③디코더(목표 체형에 맞게 다시 펼쳐 주는 복원기)가 각 캐릭터로 출력해요!",
+          "speech": "뼈 개수가 달라도 '공통 표준 뼈대'라는 번역실을 거치면 어떤 캐릭터든 똑같은 무술을 소화해요!"
+        },
+        {
+          "kicker": "03 / SIGGRAPH 2020 원문 Fig. 1 & 10 · 3곳 주목!",
+          "title": "어깨→팔꿈치→손목 연결 순서를 알아야 안 꼬여요!",
+          "visual": {
+            "type": "image",
+            "src": "./papers/assets/fig_b4_retargeting_compare_real.webp",
+            "alt": "Aberman et al. SIGGRAPH 2020 원문 Figure 1 체형·뼈 수 초월 변환과 Figure 10 CycleGAN·NKN 대비 Ours 정확도 비교 주석 해설",
+            "caption": "실제 원문 Figs. 1 & 10 주석 해설: Aberman et al. (ACM TOG / SIGGRAPH 2020) · https://arxiv.org/abs/2005.05732",
+            "source_url": "https://arxiv.org/abs/2005.05732",
+            "source_label": "arXiv 원문 보기 ↗"
+          },
+          "body": "실제 3D 비교 실험을 보세요! ②기존 AI(CycleGAN·NKN)는 빨간 화살표처럼 발이 바닥에서 뜨거나 다리가 초록 정답선에서 크게 벗어났어요. 반면 ③뼈대 인식 신경망(관절을 낱개 점이 아니라 '어깨→팔꿈치→손목' 연결 줄기로 계산하는 AI)은 ①체형과 뼈 개수가 다른 캐릭터에도 정답과 딱 맞게 꽂아 냈답니다!",
+          "speech": "관절을 낱개로 보지 않고 '어깨→팔꿈치→손목' 연결 줄기로 계산해야 팔다리가 사탕봉지처럼 안 꼬여요!"
+        },
+        {
+          "kicker": "04 / 그래서 뭐가 좋아졌나 (전/후 비교)",
+          "title": "오차 68.8% 감축 · 이종 뼈대 108배 안정 · HeroCraft 274클립!",
+          "visual": {
+            "type": "image",
+            "src": "./papers/assets/cmp_b4_retargeting_before_after.svg",
+            "alt": "단순 각도 복사·코드 뼈 비틀기 vs 공통 표준 뼈대 리타게팅 및 HeroCraft Mixamo 274클립 실측 전후 비교 도식",
+            "caption": "출처 요약 도식: Aberman et al. (SIGGRAPH 2020, Table 2) · Gleicher (SIGGRAPH 1998) · HeroCraft 2026-12-04",
+            "source_url": "https://arxiv.org/abs/2005.05732",
+            "source_label": "arXiv 원문 보기 ↗"
+          },
+          "body": "SIGGRAPH 2020 정량 실험(Table 2)에서 단순 각도 복사 오차는 8.86이었지만 공통 뼈대 방식은 2.76으로 68.8% 줄었어요. 특히 뼈 개수가 다른 캐릭터에선 기존 방식이 243으로 붕괴했지만 2.25(108배 안정!)로 완벽히 버텨 냈어요. HeroCraft도 가짜 코드 비틀기를 버리고 Mixamo(상업 무료 실모캡 라이브러리) 274클립을 단번에 이식했답니다!",
+          "speech": "단순 복사는 오차 8.86에 이종 뼈대 불가였지만, 공통 뼈대 리타게팅으로 오차 2.25까지 낮췄어요!"
+        },
+        {
+          "kicker": "05 / HeroCraft에 쓰면? (오늘 밤 실전 성과 1:1 연결!)",
+          "title": "공용 뼈대 1개로 인게임 평범이 & 여성 마네킹 v3 동시 구동!",
+          "visual": {
+            "type": "compare",
+            "left_src": "./papers/assets/herocraft_b4_mixamo_real.webp",
+            "left_label": "HeroCraft 실전 Mixamo 274클립",
+            "left_alt": "HeroCraft 평범이 Mixamo 3연타 필름스트립과 신규 여성 마네킹 v3 돌려차기 실GPU 캡처",
+            "right_src": "./papers/assets/fig_b4_primal_skeleton_real.webp",
+            "right_label": "SIGGRAPH 2020 공통 표준 뼈대",
+            "right_alt": "SIGGRAPH 2020 원문 Figure 2와 Figure 3 공통 표준 뼈대 원리",
+            "caption": "HeroCraft 실전 돌파(2026-12-04): Blender 5.3 정규화 → Godot 공용 인간형 뼈대 규격 → 274클립 전 캐릭터 공유!"
+          },
+          "body": "HeroCraft는 모든 Mixamo 274클립을 Godot 공용 인간형 뼈대 규격(SkeletonProfileHumanoid — 논문의 공통 표준 뼈대와 똑같은 엔진 번역기)에 통일하고, 절차적 덮어쓰기(코드가 모션 위에 관절을 억지 비트는 기능)를 0%로 껐어요! 덕분에 인게임 평범이 3연타는 물론 새 여성 마네킹 v3까지 같은 274클립으로 돌려차기를 완벽히 차고, 66ms 통신 지연 2인 멀티에서도 본 회전 109~117°로 독립 아트 감사 승인을 받았답니다!",
+          "speech": "공통 표준 뼈대에 274클립을 꽂아 둔 덕분에, Phase 3 새 모듈형 마네킹으로 바꿔도 274개 무술이 바로 살아나요!"
+        },
+        {
+          "kicker": "06 / 총괄 지시어 1줄 & 미니 사전",
+          "title": "트랙 B 4대 게임공학 계보 완성! 이제 Phase 3 바디 교체로!",
+          "visual": {
+            "type": "image",
+            "src": "./papers/assets/fig_b4_primal_skeleton_real.webp",
+            "alt": "공통 표준 뼈대 모션 리타게팅 요약 도식",
+            "caption": "트랙 B 완주: B-1 접촉 물리 → B-2 서울 8.9ms 롤백 → B-3 타격감 애니 VFX → B-4 모션 리타게팅(274클립)!"
+          },
+          "body": "1998년 글라이셔(Gleicher)가 연 모션 리타게팅의 역사가 2020년 SIGGRAPH 공통 표준 뼈대를 거쳐, 오늘 HeroCraft의 Mixamo 274클립 실전 탑재로 이어졌어요. 아래 지시어 1줄이면 Phase 3 신규 남/여 모듈형 아바타 본선 교체에서도 274클립을 100% 그대로 누릴 수 있어요!",
+          "speech": "공통 표준 뼈대 + Mixamo 274클립 + 절차적 덮어쓰기 0% = 새 캐릭터를 뽑아도 무술이 즉시 살아나는 확장성!",
+          "is_summary": true
+        }
+      ],
+      "prev_id": "paper-b3-gamefeel"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="피격자 주도권: 맞을수록 차오르는 비상 탈출 스프링 게이지(+3.5 MP)와 VV 능동 탈출 2종">
+  <defs>
+    <marker id="arr-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#0EA5E9"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#16A34A"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="18" y="18" width="924" height="48" rx="6" fill="#14151A"/>
+  <text x="38" y="48" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">피격자는 샌드백이 아니다! — 맞으면 MP(+3.5) 충전 → 결정적 순간 VV 능동 탈출</text>
+
+  <!-- Left: Spring Gauge Analogy -->
+  <rect x="40" y="88" width="278" height="360" rx="10" fill="#FFFFFF" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="40" y="88" width="278" height="38" rx="8" fill="#EFF6FF"/>
+  <text x="179" y="113" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="800" fill="#0369A1">① 맞을수록 차는 비상 스프링</text>
+
+  <!-- Compressed spring + MP bar illustration -->
+  <g transform="translate(64,148)">
+    <!-- Spring zigzag -->
+    <rect x="26" y="10" width="60" height="16" rx="4" fill="#14151A"/>
+    <polyline points="56,26 30,44 82,62 30,80 82,98 30,116 82,134 56,152" fill="none" stroke="#0EA5E9" stroke-width="5" stroke-linejoin="round"/>
+    <rect x="20" y="152" width="72" height="14" rx="4" fill="#14151A"/>
+    <text x="56" y="186" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#0369A1">압축 에너지 충전!</text>
+
+    <!-- Vertical MP Gauge -->
+    <rect x="134" y="10" width="44" height="156" rx="8" fill="#E5E7EB" stroke="#14151A" stroke-width="2.2"/>
+    <rect x="138" y="66" width="36" height="96" rx="5" fill="#0EA5E9"/>
+    <line x1="126" y1="66" x2="186" y2="66" stroke="#E5392D" stroke-width="2.5" stroke-dasharray="4 3"/>
+    <text x="192" y="70" font-family="JetBrains Mono, monospace" font-size="12" font-weight="800" fill="#E5392D">28 MP!</text>
+    <text x="156" y="186" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="800" fill="#14151A">1타 = +3.5</text>
+  </g>
+  <rect x="56" y="352" width="246" height="82" rx="6" fill="#EFF6FF"/>
+  <text x="179" y="376" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="800" fill="#0369A1">1~1.5콤보 맞으면 28 MP 확보!</text>
+  <text x="179" y="398" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">※ 가드·도망 중엔 +0 MP (니가와 차단)</text>
+  <text x="179" y="418" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">공격 스킬과 같은 MP라 심리전 UP!</text>
+
+  <!-- Arrows -->
+  <path d="M318,210 L368,170" fill="none" stroke="#0EA5E9" stroke-width="3.5" marker-end="url(#arr-c)"/>
+  <path d="M318,310 L368,350" fill="none" stroke="#16A34A" stroke-width="3.5" marker-end="url(#arr-g)"/>
+
+  <!-- Right Top: Air VV Backflip -->
+  <rect x="376" y="88" width="542" height="170" rx="10" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="2.5"/>
+  <rect x="376" y="88" width="542" height="36" rx="8" fill="#E0F2FE"/>
+  <text x="396" y="112" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="800" fill="#0369A1">② 공중 피격 중 [V][V] 두 번 딸깍 → 백 덤블링 탈출! (-28 MP)</text>
+
+  <g transform="translate(400,136)">
+    <!-- Backflip circular arc -->
+    <path d="M126,90 C104,20 34,20 26,86" fill="none" stroke="#0EA5E9" stroke-width="4" stroke-dasharray="6 4"/>
+    <polygon points="20,76 26,92 36,80" fill="#0EA5E9"/>
+    <circle cx="78" cy="40" r="18" fill="#E0F2FE" stroke="#0EA5E9" stroke-width="2.5"/>
+    <text x="78" y="46" text-anchor="middle" font-size="18">🤸</text>
+    <text x="78" y="106" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="800" fill="#0369A1">360° 공중제비 · 2.5m 이탈</text>
+
+    <!-- Details -->
+    <text x="180" y="28" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">• 무적 0.46초 + 낭떠러지 앞이면 안쪽으로 자동 안전 회전!</text>
+    <text x="180" y="54" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#4C505B">• 공격자 보호: 최소 3타 이상 맞았을 때만 가능 (1~2타 시동 보호!)</text>
+    <text x="180" y="80" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#4C505B">• 쿨다운 8초로 남발 금지 · 모바일 가상 패드 V 2연타도 100% 동일!</text>
+    <rect x="180" y="92" width="164" height="22" rx="4" fill="#14151A"/>
+    <text x="262" y="107" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11" font-weight="800" fill="#38BDF8">공중 탈출! -28 MP</text>
+  </g>
+
+  <!-- Right Bottom: Ground Bound VV Instant Stand -->
+  <rect x="376" y="274" width="542" height="174" rx="10" fill="#FFFFFF" stroke="#16A34A" stroke-width="2.5"/>
+  <rect x="376" y="274" width="542" height="36" rx="8" fill="#F0FDF4"/>
+  <text x="396" y="298" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="800" fill="#15803D">③ 바닥 바운드 순간 [V][V] 두 번 딸깍 → 즉시 기상 반격! (-28 MP)</text>
+
+  <g transform="translate(400,322)">
+    <!-- Instant stand-up icon -->
+    <line x1="10" y1="92" x2="144" y2="92" stroke="#16A34A" stroke-width="3"/>
+    <path d="M36,88 Q68,26 108,34" fill="none" stroke="#16A34A" stroke-width="4"/>
+    <polygon points="102,26 116,36 100,42" fill="#16A34A"/>
+    <circle cx="116" cy="54" r="16" fill="#F0FDF4" stroke="#16A34A" stroke-width="2.5"/>
+    <text x="116" y="60" text-anchor="middle" font-size="16">⚡</text>
+    <text x="76" y="112" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="800" fill="#15803D">바닥 튕김 즉시 벌떡!</text>
+
+    <!-- Details -->
+    <text x="180" y="26" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">• 바운드 접지 0.48초 창에 VV → 무적 0.42초 + 바로 가드·역습!</text>
+    <text x="180" y="52" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#4C505B">• 착지 다운(DOWNED) 후 단타 V 무료 낙법(+5 MP)과는 완전 별개!</text>
+    <text x="180" y="78" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#4C505B">• 히트스톱 0.05초 정지 한복판에서도 0ms 관통 탈출 보장!</text>
+    <rect x="180" y="92" width="164" height="22" rx="4" fill="#14151A"/>
+    <text x="262" y="107" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11" font-weight="800" fill="#4ADE80">즉시 기상! -28 MP</text>
+  </g>
+
+  <!-- Footer -->
+  <line x1="38" y1="472" x2="922" y2="472" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="38" y="500" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#4C505B">공격자는 첫 콤보 완주 쾌감 100%, 피격자는 두 번째 위기를 직접 끊고 역습하는 양면 심리전 완성!</text>
+</svg>

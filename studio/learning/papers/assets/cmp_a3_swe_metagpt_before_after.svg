@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="전/후 비교 — 혼자 맨손 코딩 AI vs 전용 작업대(ACI) + 역할 분업(SOP) 팀">
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="16" y="16" width="928" height="508" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="16" y="16" width="928" height="46" rx="6" fill="#14151A"/>
+  <rect x="16" y="50" width="928" height="12" fill="#14151A"/>
+  <text x="34" y="45" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">전/후 비교 — 혼자 맨손 코딩 AI vs 전용 작업대(ACI) + 역할 분업(SOP) 팀</text>
+  <rect x="782" y="27" width="146" height="24" rx="4" fill="#E5392D"/>
+  <text x="855" y="43" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#FFFFFF">전/후 핵심 요약</text>
+  <rect x="34" y="78" width="424" height="266" rx="8" fill="#FFF4F3" stroke="#E5392D" stroke-width="2"/>
+  <rect x="34" y="78" width="424" height="40" rx="6" fill="#E5392D"/>
+  <rect x="34" y="108" width="424" height="10" fill="#E5392D"/>
+  <text x="50" y="104" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#FFFFFF">BEFORE · 맨손 터미널 · 역할 없는 혼자 AI</text>
+  <text x="50" y="139" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#B91C1C">사람용 날것 화면과 끝없는 자유 대화로 길 잃음</text>
+  <rect x="48" y="154" width="396" height="48" rx="6" fill="#FFFFFF" stroke="#FECACA" stroke-width="1.5"/>
+  <rect x="58" y="165" width="52" height="26" rx="4" fill="#FEE2E2"/>
+  <text x="84" y="183" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#B91C1C">도구</text>
+  <text x="120" y="176" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">날것 리눅스 셸에서 직접 편집</text>
+  <text x="120" y="194" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">줄 번호 실수·문법 깨짐이 연쇄 폭발</text>
+  <rect x="48" y="212" width="396" height="48" rx="6" fill="#FFFFFF" stroke="#FECACA" stroke-width="1.5"/>
+  <rect x="58" y="223" width="52" height="26" rx="4" fill="#FEE2E2"/>
+  <text x="84" y="241" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#B91C1C">혼잡</text>
+  <text x="120" y="234" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">기획·코딩·검수를 AI 1명이 짬뽕</text>
+  <text x="120" y="252" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">파일이 커질수록 앞선 규칙을 까먹고 충돌</text>
+  <rect x="48" y="270" width="396" height="48" rx="6" fill="#FFFFFF" stroke="#FECACA" stroke-width="1.5"/>
+  <rect x="58" y="281" width="52" height="26" rx="4" fill="#FEE2E2"/>
+  <text x="84" y="299" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#B91C1C">잡담</text>
+  <text x="120" y="292" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">역할 대화 시 '좋아요!' 빈말 낭비</text>
+  <text x="120" y="310" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">구조화된 설계 문서 없이 코드만 덮어씀</text>
+  <circle cx="480" cy="210" r="22" fill="#14151A"/>
+  <text x="480" y="216" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">→</text>
+  <rect x="502" y="78" width="424" height="266" rx="8" fill="#F0FDF4" stroke="#16A34A" stroke-width="2.5"/>
+  <rect x="502" y="78" width="424" height="40" rx="6" fill="#16A34A"/>
+  <rect x="502" y="108" width="424" height="10" fill="#16A34A"/>
+  <text x="518" y="104" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#FFFFFF">AFTER · SWE-agent(ACI) + MetaGPT(SOP)</text>
+  <text x="518" y="139" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#15803D">AI 전용 안전 도구 + 기획→설계→코딩→QA 조립 라인</text>
+  <rect x="516" y="154" width="396" height="48" rx="6" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1.5"/>
+  <rect x="526" y="165" width="52" height="26" rx="4" fill="#DCFCE7"/>
+  <text x="552" y="183" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#15803D">전용</text>
+  <text x="588" y="176" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">ACI: 100줄 보기 · 안전 편집 · 린터</text>
+  <text x="588" y="194" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">수정 즉시 문법 검사해 오타를 그 자리서 차단</text>
+  <rect x="516" y="212" width="396" height="48" rx="6" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1.5"/>
+  <rect x="526" y="223" width="52" height="26" rx="4" fill="#DCFCE7"/>
+  <text x="552" y="241" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#15803D">분업</text>
+  <text x="588" y="234" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">SOP: 부서별 배타적 역할·문서 전달</text>
+  <text x="588" y="252" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">설계도→코드→자동 QA 바통 터치로 품질 고정</text>
+  <rect x="516" y="270" width="396" height="48" rx="6" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1.5"/>
+  <rect x="526" y="281" width="52" height="26" rx="4" fill="#DCFCE7"/>
+  <text x="552" y="299" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#15803D">검수</text>
+  <text x="588" y="292" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">QA 통과 결과물만 대표님 최종 승인</text>
+  <text x="588" y="310" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">BioForge 17개 부서 + 감사관 체계의 학술 근거</text>
+  <rect x="34" y="362" width="288" height="104" rx="8" fill="#14151A"/>
+  <text x="50" y="388" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#9CA3AF">실제 GitHub 버그 해결 (SWE-bench)</text>
+  <text x="50" y="422" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="700" fill="#FCA5A5">기존 3.8%</text>
+  <text x="146" y="422" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#F5F3EE">→</text>
+  <text x="168" y="423" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="17" font-weight="800" fill="#4ADE80">12.5% (3.3배)</text>
+  <rect x="50" y="436" width="256" height="20" rx="4" fill="#272933"/>
+  <text x="58" y="450" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="700" fill="#FDE68A">같은 GPT-4에 전용 작업대(ACI)만 얹어 3배↑</text>
+  <rect x="336" y="362" width="288" height="104" rx="8" fill="#14151A"/>
+  <text x="352" y="388" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#9CA3AF">SWE-bench Lite (셸 vs ACI)</text>
+  <text x="352" y="422" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="700" fill="#FCA5A5">기본 셸</text>
+  <text x="448" y="422" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#F5F3EE">→</text>
+  <text x="470" y="423" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="17" font-weight="800" fill="#4ADE80">+10.7%p ↑</text>
+  <rect x="352" y="436" width="256" height="20" rx="4" fill="#272933"/>
+  <text x="360" y="450" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="700" fill="#FDE68A">모델 교체 없이 도구·피드백 설계만의 효과</text>
+  <rect x="638" y="362" width="288" height="104" rx="8" fill="#14151A"/>
+  <text x="654" y="388" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#9CA3AF">코드 생성 완주율 (MetaGPT)</text>
+  <text x="654" y="422" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="700" fill="#FCA5A5">단독 AI</text>
+  <text x="750" y="422" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#F5F3EE">→</text>
+  <text x="772" y="423" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="17" font-weight="800" fill="#4ADE80">85.9% Pass@1</text>
+  <rect x="654" y="436" width="256" height="20" rx="4" fill="#272933"/>
+  <text x="662" y="450" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="700" fill="#FDE68A">HumanEval 최고 기록 + 복합 프로젝트 100% 완주</text>
+  <line x1="34" y1="482" x2="926" y2="482" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="34" y="506" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" fill="#4C505B">출처 요약 도식: Yang et al. (NeurIPS 2024, arXiv:2405.15793) &amp; Hong et al. (ICLR 2024 Oral, arXiv:2308.00352)</text>
+</svg>

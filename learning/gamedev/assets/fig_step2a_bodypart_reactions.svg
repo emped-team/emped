@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="부위별·방향별 4대 인과관계 피격 반응: 잽, 복부 니킥, 로우 스윕 무릎꿇기, 어퍼컷 런처">
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="18" y="18" width="924" height="48" rx="6" fill="#14151A"/>
+  <text x="38" y="48" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">HeroCraft 피격 인과관계 계약 — 맞은 부위·힘의 방향 그대로 반응해야 진짜 격투!</text>
+
+  <!-- Card 1: Jab -->
+  <rect x="36" y="88" width="212" height="358" rx="10" fill="#FFFFFF" stroke="#14151A" stroke-width="2.2"/>
+  <rect x="36" y="88" width="212" height="36" rx="8" fill="#EFF6FF"/>
+  <text x="142" y="112" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#0369A1">① 잽 (얼굴·상단)</text>
+  <g transform="translate(142,162)">
+    <line x1="-70" y1="150" x2="70" y2="150" stroke="#CBD5E1" stroke-width="3"/>
+    <!-- Slight head snap back -->
+    <circle cx="14" cy="24" r="16" fill="#EFF6FF" stroke="#14151A" stroke-width="2.5"/>
+    <line x1="6" y1="40" x2="0" y2="96" stroke="#14151A" stroke-width="4.5" stroke-linecap="round"/>
+    <line x1="0" y1="96" x2="-18" y2="150" stroke="#14151A" stroke-width="4.5" stroke-linecap="round"/>
+    <line x1="0" y1="96" x2="18" y2="150" stroke="#14151A" stroke-width="4.5" stroke-linecap="round"/>
+    <!-- Hit arrow -->
+    <path d="M-56,24 L-12,24" stroke="#0EA5E9" stroke-width="4" stroke-linecap="round"/>
+    <polygon points="-12,18 0,24 -12,30" fill="#0EA5E9"/>
+  </g>
+  <rect x="50" y="346" width="184" height="84" rx="6" fill="#EFF6FF"/>
+  <text x="142" y="370" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#0369A1">제자리 짧은 경직</text>
+  <text x="142" y="392" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">고개만 살짝 젖혀지고</text>
+  <text x="142" y="412" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">발은 땅에 그대로!</text>
+
+  <!-- Card 2: Knee / Body -->
+  <rect x="260" y="88" width="212" height="358" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="2.2"/>
+  <rect x="260" y="88" width="212" height="36" rx="8" fill="#FFFBEB"/>
+  <text x="366" y="112" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#B45309">② 복부타 · 니킥 (중단)</text>
+  <g transform="translate(366,162)">
+    <line x1="-70" y1="150" x2="70" y2="150" stroke="#CBD5E1" stroke-width="3"/>
+    <!-- Bent forward clutching gut -->
+    <circle cx="-12" cy="48" r="16" fill="#FFFBEB" stroke="#14151A" stroke-width="2.5"/>
+    <path d="M-4,62 Q22,82 4,104" fill="none" stroke="#14151A" stroke-width="4.5" stroke-linecap="round"/>
+    <line x1="2" y1="74" x2="-18" y2="92" stroke="#14151A" stroke-width="4" stroke-linecap="round"/>
+    <line x1="4" y1="104" x2="-16" y2="150" stroke="#14151A" stroke-width="4.5" stroke-linecap="round"/>
+    <line x1="4" y1="104" x2="24" y2="150" stroke="#14151A" stroke-width="4.5" stroke-linecap="round"/>
+    <!-- Hit arrow to stomach -->
+    <path d="M-58,86 L-14,86" stroke="#D97706" stroke-width="4" stroke-linecap="round"/>
+    <polygon points="-14,80 -2,86 -14,92" fill="#D97706"/>
+  </g>
+  <rect x="274" y="346" width="184" height="84" rx="6" fill="#FFFBEB"/>
+  <text x="366" y="370" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#B45309">배를 접고 감싸기</text>
+  <text x="366" y="392" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">"윽!" 상체가 앞으로</text>
+  <text x="366" y="412" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">ㄱ자로 접히며 움켜쥠</text>
+
+  <!-- Card 3: Low Sweep Kneel -->
+  <rect x="484" y="88" width="212" height="358" rx="10" fill="#FFFFFF" stroke="#16A34A" stroke-width="2.2"/>
+  <rect x="484" y="88" width="212" height="36" rx="8" fill="#F0FDF4"/>
+  <text x="590" y="112" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#15803D">③ 로우 스윕 (하단)</text>
+  <g transform="translate(590,162)">
+    <line x1="-70" y1="150" x2="70" y2="150" stroke="#16A34A" stroke-width="3.5"/>
+    <!-- One knee planted on ground! -->
+    <circle cx="-4" cy="64" r="15" fill="#F0FDF4" stroke="#14151A" stroke-width="2.5"/>
+    <line x1="-2" y1="79" x2="6" y2="118" stroke="#14151A" stroke-width="4.5" stroke-linecap="round"/>
+    <!-- Front leg bent -->
+    <polyline points="6,118 -20,122 -24,150" fill="none" stroke="#14151A" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Back knee touching floor -->
+    <polyline points="6,118 22,148 52,148" fill="none" stroke="#14151A" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="22" cy="148" r="6" fill="#16A34A"/>
+    <!-- Low sweep arrow -->
+    <path d="M-58,142 L-30,142" stroke="#16A34A" stroke-width="4" stroke-linecap="round"/>
+    <polygon points="-30,136 -18,142 -30,148" fill="#16A34A"/>
+  </g>
+  <rect x="498" y="346" width="184" height="84" rx="6" fill="#F0FDF4"/>
+  <text x="590" y="370" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#15803D">1무릎 바닥 접지(kneel)</text>
+  <text x="590" y="392" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">발목 걷히면 지상 무릎꿇기!</text>
+  <text x="590" y="412" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#E5392D">※ 공중 무릎꿇기 절대 금지!</text>
+
+  <!-- Card 4: Uppercut Launcher -->
+  <rect x="708" y="88" width="216" height="358" rx="10" fill="#FFFFFF" stroke="#E5392D" stroke-width="2.5"/>
+  <rect x="708" y="88" width="216" height="36" rx="8" fill="#FEF2F2"/>
+  <text x="816" y="112" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#E5392D">④ 어퍼컷 · 올려차기 (상향)</text>
+  <g transform="translate(816,162)">
+    <line x1="-70" y1="150" x2="70" y2="150" stroke="#CBD5E1" stroke-width="3"/>
+    <!-- Launched upward in air -->
+    <circle cx="24" cy="30" r="15" fill="#FEF2F2" stroke="#14151A" stroke-width="2.5"/>
+    <line x1="16" y1="44" x2="-12" y2="82" stroke="#14151A" stroke-width="4.5" stroke-linecap="round"/>
+    <line x1="-12" y1="82" x2="-36" y2="108" stroke="#14151A" stroke-width="4.5" stroke-linecap="round"/>
+    <line x1="-12" y1="82" x2="-2" y2="116" stroke="#14151A" stroke-width="4.5" stroke-linecap="round"/>
+    <!-- Upward launch arrow -->
+    <path d="M-34,136 Q-8,92 14,56" fill="none" stroke="#E5392D" stroke-width="4.5" stroke-linecap="round"/>
+    <polygon points="8,54 20,48 18,62" fill="#E5392D"/>
+    <text x="36" y="124" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#E5392D">위로 붕!</text>
+  </g>
+  <rect x="722" y="346" width="188" height="84" rx="6" fill="#FEF2F2"/>
+  <text x="816" y="370" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#E5392D">상향 발사 (런처)</text>
+  <text x="816" y="392" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">아래→위 타격만 하늘로!</text>
+  <text x="816" y="412" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">수평 킥은 띄우지 않아요</text>
+
+  <!-- Footer -->
+  <line x1="38" y1="472" x2="922" y2="472" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="38" y="500" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#4C505B">HeroCraft Wave 26 전수 수정 완료: 공격 손/발·접촉 위치·피격 자세·회수를 1:1 인과관계로 일치!</text>
+</svg>

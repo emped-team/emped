@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="유휴 대기 방식과 BioForge 안전 체크포인트 기반 무유휴 당겨 넣기 원칙 비교 간트 도식">
+  <defs>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#14151A"/>
+    </marker>
+    <marker id="arr-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#E5392D"/>
+    </marker>
+    <marker id="arr-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#0369A1"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#16A34A"/>
+    </marker>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#D5CFC3" opacity="0.65"/>
+    </pattern>
+    
+  </defs>
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="20" y="64" width="920" height="412" fill="url(#dots)"/>
+  <!-- Header Bar -->
+  <rect x="18" y="18" width="924" height="46" rx="6" fill="#14151A"/>
+  <rect x="18" y="50" width="924" height="14" fill="#14151A"/>
+  <rect x="30" y="27" width="84" height="28" rx="4" fill="#E5392D"/>
+  <text x="72" y="46" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12.5" font-weight="800" fill="#FFFFFF">H-5 · 04</text>
+  <text x="128" y="47" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">무유휴 당겨 넣기 — 금고에 잠그고 다음 일 바로 돌진!</text>
+  <!-- Main Body -->
+  
+  <text x="48" y="106" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="15.5" font-weight="800" fill="#14151A">무유휴 당겨 넣기 원칙 — 시간이 남으면 금고에 잠그고 다음 일로!</text>
+
+  <!-- Old Way Lane -->
+  <rect x="44" y="126" width="872" height="114" rx="10" fill="#FFFFFF" stroke="#4C505B" stroke-width="2"/>
+  <text x="68" y="156" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#4C505B">😴 옛날 방식: 일찍 끝나면 납품까지 손가락 빨고 대기</text>
+  <rect x="68" y="172" width="260" height="46" rx="6" fill="#F0F9FF" stroke="#0369A1" stroke-width="2"/>
+  <text x="198" y="200" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#0369A1">1차 작업 완료 (15:00)</text>
+  <rect x="336" y="172" width="406" height="46" rx="6" fill="#EBE7DE" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="539" y="200" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" font-weight="700" fill="#4C505B">💤 4시간 30분 동안 아무것도 안 하고 멍때림...</text>
+  <rect x="750" y="172" width="142" height="46" rx="6" fill="#14151A"/>
+  <text x="821" y="200" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#FFFFFF">19:30 납품</text>
+
+  <!-- BioForge Pull-Forward Way -->
+  <rect x="44" y="260" width="872" height="196" rx="10" fill="#FFFFFF" stroke="#E5392D" stroke-width="2.6"/>
+  <text x="68" y="292" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14.5" font-weight="800" fill="#E5392D">🚀 BioForge 무유휴 당겨 넣기 (안전 체크포인트 + 즉시 병렬 착수)</text>
+
+  <rect x="68" y="312" width="188" height="58" rx="6" fill="#F0FDF4" stroke="#16A34A" stroke-width="2"/>
+  <text x="162" y="338" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#166534">① 1차 검증 완료</text>
+  <text x="162" y="358" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.5" fill="#14151A">QA 전부 통과!</text>
+
+  <line x1="258" y1="341" x2="282" y2="341" stroke="#14151A" stroke-width="2.5" marker-end="url(#arr-k)"/>
+
+  <rect x="290" y="312" width="176" height="58" rx="6" fill="#14151A" stroke="#D97706" stroke-width="2.5"/>
+  <text x="378" y="338" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#FDE047">🔒 ② main 금고 저장</text>
+  <text x="378" y="358" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.5" fill="#FFFFFF">안전 체크포인트!</text>
+
+  <line x1="468" y1="341" x2="492" y2="341" stroke="#E5392D" stroke-width="2.5" marker-end="url(#arr-v)"/>
+
+  <rect x="500" y="312" width="224" height="58" rx="6" fill="#FEF2F2" stroke="#E5392D" stroke-width="2"/>
+  <text x="612" y="338" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#E5392D">⚡ ③ 다음 작업 당겨 착수!</text>
+  <text x="612" y="358" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.5" fill="#14151A">여유 2시간+ 유휴 0분!</text>
+
+  <line x1="726" y1="341" x2="750" y2="341" stroke="#16A34A" stroke-width="2.5" marker-end="url(#arr-g)"/>
+
+  <rect x="758" y="312" width="134" height="58" rx="6" fill="#16A34A"/>
+  <text x="825" y="338" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#FFFFFF">🏁 19:30 출하</text>
+  <text x="825" y="358" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11" fill="#DCFCE7">1차 + 통과 2차!</text>
+
+  <rect x="68" y="388" width="824" height="48" rx="6" fill="#FFFBEB"/>
+  <text x="480" y="417" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.2" font-weight="800" fill="#B45309">💡 2차 작업이 납품 전까지 못 끝나면? 금고(②)에 잠가 둔 1차 완성본만 깔끔하게 출하하고, 2차는 다음 회차에 이어서 완성!</text>
+
+  <!-- Footer -->
+  <line x1="36" y1="476" x2="924" y2="476" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="36" y="503" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="600" fill="#4C505B">BioForge 운영 혁신: 속도는 극대화하면서, 이미 검증된 완성본은 100% 보호하는 안전 구조</text>
+  <text x="924" y="503" text-anchor="end" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11.5" font-weight="700" fill="#4C505B">BIOFORGE EDU-2 · AI HARNESS</text>
+</svg>

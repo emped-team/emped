@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="HeroCraft 모듈형 3D 아바타 Windows PC 네이티브 Forward+ 65,000 삼각형 예산과 독립 아트 감사관 4대 룩뎁 마감 요약">
+  <defs>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#D5CFC3" opacity="0.6"/>
+    </pattern>
+  </defs>
+
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="6" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="20" y="66" width="920" height="408" fill="url(#dots)"/>
+
+  <!-- Header -->
+  <rect x="18" y="18" width="924" height="48" rx="4" fill="#14151A"/>
+  <rect x="18" y="52" width="924" height="14" fill="#14151A"/>
+  <rect x="30" y="28" width="116" height="28" rx="4" fill="#E5392D"/>
+  <text x="88" y="47" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="800" fill="#FFFFFF">STEP 4-B · 06</text>
+  <text x="160" y="48" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="15.5" font-weight="800" fill="#F5F3EE">모듈형 3D 아바타 최종 요약 — PC Forward+ 65K 예산 &amp; 4대 룩뎁 마감</text>
+
+  <!-- TOP CARD: PC Native Forward+ Triangle Budget Bar -->
+  <rect x="38" y="86" width="884" height="146" rx="6" fill="#FFFFFF" stroke="#14151A" stroke-width="2.2"/>
+  <text x="60" y="116" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="14.2" font-weight="800" fill="#14151A">① Windows PC 네이티브 Forward+ LOD0 예산 — 권장 15,000 ~ 45,000 · 하드 상한 65,000 삼각형 (GLB 15MB · 2K PBR)</text>
+
+  <!-- Segmented Budget Bar -->
+  <rect x="60" y="134" width="218" height="44" rx="4" fill="#1D4ED8"/>
+  <text x="169" y="161" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="12.2" font-weight="800" fill="#FFFFFF">공용 마네킹 (4K~12K)</text>
+
+  <rect x="284" y="134" width="218" height="44" rx="4" fill="#E5392D"/>
+  <text x="393" y="161" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="12.2" font-weight="800" fill="#FFFFFF">레고 헤드 + 자석 가발</text>
+
+  <rect x="508" y="134" width="234" height="44" rx="4" fill="#16A34A"/>
+  <text x="625" y="161" text-anchor="middle" font-family="'Pretendard', sans-serif" font-size="12.2" font-weight="800" fill="#FFFFFF">본 공유 의상 6슬롯 (2K)</text>
+
+  <rect x="748" y="134" width="154" height="44" rx="4" fill="#14151A" stroke="#E5392D" stroke-width="2"/>
+  <text x="825" y="160" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="800" fill="#FDE047">하드 상한 65K</text>
+
+  <text x="60" y="208" font-family="'Pretendard', sans-serif" font-size="12.2" fill="#4C505B">• 1055_P0 웹 족쇄 해방! 기존 v3.1(~10.5K) 모델 100% 호환 + 저폴리(&lt;1,500) 자동 반려 + PC 4인 난전 60fps 수호!</text>
+
+  <!-- BOTTOM 4 CARDS: Art Auditor Polish Checklist -->
+  <text x="42" y="264" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="14.5" font-weight="800" fill="#14151A">② 독립 아트 감사관([ART-AUDITOR]) 6앵글 통과용 4대 룩뎁 마감 체크포인트</text>
+
+  <rect x="38" y="280" width="212" height="168" rx="6" fill="#FFFFFF" stroke="#14151A" stroke-width="1.8"/>
+  <rect x="38" y="280" width="212" height="32" rx="5" fill="#14151A"/>
+  <text x="144" y="301" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="12" font-weight="800" fill="#FFFFFF">마감 ① 가발 외곽선</text>
+  <text x="54" y="338" font-family="'Pretendard', sans-serif" font-size="12.5" font-weight="800" fill="#14151A">뒷머리 톱니 파편 0건</text>
+  <text x="54" y="362" font-family="'Pretendard', sans-serif" font-size="11.8" fill="#4C505B">얇은 헤어 카드의 백페이스</text>
+  <text x="54" y="382" font-family="'Pretendard', sans-serif" font-size="11.8" fill="#4C505B">외곽선 겹침 제거 + 귀 위</text>
+  <text x="54" y="402" font-family="'Pretendard', sans-serif" font-size="11.8" fill="#4C505B">두피 빈틈 밀착 보강!</text>
+
+  <rect x="262" y="280" width="212" height="168" rx="6" fill="#FFFFFF" stroke="#14151A" stroke-width="1.8"/>
+  <rect x="262" y="280" width="212" height="32" rx="5" fill="#14151A"/>
+  <text x="368" y="301" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="12" font-weight="800" fill="#FFFFFF">마감 ② 암홀 · 목선</text>
+  <text x="278" y="338" font-family="'Pretendard', sans-serif" font-size="12.5" font-weight="800" fill="#14151A">겨드랑이 내피 돌출 0건</text>
+  <text x="278" y="362" font-family="'Pretendard', sans-serif" font-size="11.8" fill="#4C505B">민소매 암홀 아래 내피 정리</text>
+  <text x="278" y="382" font-family="'Pretendard', sans-serif" font-size="11.8" fill="#4C505B">+ 앞목 계단 톱니와</text>
+  <text x="278" y="402" font-family="'Pretendard', sans-serif" font-size="11.8" fill="#4C505B">쇄골 색 얼룩 매끈 정리!</text>
+
+  <rect x="486" y="280" width="212" height="168" rx="6" fill="#FFFFFF" stroke="#E5392D" stroke-width="2.2"/>
+  <rect x="486" y="280" width="212" height="32" rx="5" fill="#E5392D"/>
+  <text x="592" y="301" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="12" font-weight="800" fill="#FFFFFF">마감 ③ 노말 전사</text>
+  <text x="502" y="338" font-family="'Pretendard', sans-serif" font-size="12.5" font-weight="800" fill="#E5392D">상완 경계 단절 링 0건</text>
+  <text x="502" y="362" font-family="'Pretendard', sans-serif" font-size="11.8" fill="#14151A">몸통·위팔·아래팔 절단면에</text>
+  <text x="502" y="382" font-family="'Pretendard', sans-serif" font-size="11.8" fill="#14151A">DataTransfer로 원본 각도를</text>
+  <text x="502" y="402" font-family="'Pretendard', sans-serif" font-size="11.8" fill="#14151A">전사해 맨살 이음새 제거!</text>
+
+  <rect x="710" y="280" width="212" height="168" rx="6" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.8"/>
+  <rect x="710" y="280" width="212" height="32" rx="5" fill="#16A34A"/>
+  <text x="816" y="301" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="12" font-weight="800" fill="#FFFFFF">마감 ④ 발목 클리핑</text>
+  <text x="726" y="338" font-family="'Pretendard', sans-serif" font-size="12.5" font-weight="800" fill="#15803D">돌려차기 발목 뚫림 0%</text>
+  <text x="726" y="362" font-family="'Pretendard', sans-serif" font-size="11.8" fill="#4C505B">Mixamo 돌려차기 지지발</text>
+  <text x="726" y="382" font-family="'Pretendard', sans-serif" font-size="11.8" fill="#4C505B">운동화 발목 흰 톱니 제거</text>
+  <text x="726" y="402" font-family="'Pretendard', sans-serif" font-size="11.8" fill="#4C505B">+ 6앵글 Forward+ 눈 검수!</text>
+
+  <!-- Footer -->
+  <line x1="36" y1="476" x2="924" y2="476" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="36" y="503" font-family="'Pretendard', 'Noto Sans KR', sans-serif" font-size="12.5" font-weight="600" fill="#4C505B">Step 4-B 완주! 이제 Step 5(서울 8.9ms 온라인 멀티) 또는 오늘의 한줌 #09 2부(H-6-B 프로필 격리)로 이어가요.</text>
+  <text x="924" y="503" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="700" fill="#4C505B">BIOFORGE EDU-1 · STEP 4-B</text>
+</svg>

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="문장이 토큰이라는 레고 블록으로 쪼개지는 원리와 분량 비교 도식">
+  <defs>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#14151A"/>
+    </marker>
+    <marker id="arr-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#E5392D"/>
+    </marker>
+    <marker id="arr-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#0369A1"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#16A34A"/>
+    </marker>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#D5CFC3" opacity="0.65"/>
+    </pattern>
+    
+  </defs>
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="20" y="64" width="920" height="412" fill="url(#dots)"/>
+  <!-- Header Bar -->
+  <rect x="18" y="18" width="924" height="46" rx="6" fill="#14151A"/>
+  <rect x="18" y="50" width="924" height="14" fill="#14151A"/>
+  <rect x="30" y="27" width="84" height="28" rx="4" fill="#0369A1"/>
+  <text x="72" y="46" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12.5" font-weight="800" fill="#FFFFFF">H-1 · 02</text>
+  <text x="128" y="47" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">토큰(Token) — AI가 글자를 쪼개 세는 레고 블록</text>
+  <!-- Main Body -->
+  
+  <!-- Top Tokenization Arena -->
+  <rect x="44" y="84" width="872" height="156" rx="10" fill="#FFFFFF" stroke="#14151A" stroke-width="2.2"/>
+  <text x="76" y="114" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#14151A">한국어 문장 → 레고 블록(토큰) 7개</text>
+  <text x="588" y="114" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#0369A1">같은 뜻 영어 → 레고 블록 4개</text>
+  <line x1="560" y1="100" x2="560" y2="226" stroke="#DDD8CE" stroke-width="2" stroke-dasharray="5 5"/>
+  <rect x="91.3" y="142" width="16" height="8" rx="2" fill="#DBEAFE" stroke="#14151A" stroke-width="1.8"/><rect x="114.7" y="142" width="16" height="8" rx="2" fill="#DBEAFE" stroke="#14151A" stroke-width="1.8"/><rect x="76" y="150" width="70" height="44" rx="5" fill="#DBEAFE" stroke="#14151A" stroke-width="2"/><text x="111.0" y="178" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#0369A1">날렵</text><rect x="171.0" y="142" width="16" height="8" rx="2" fill="#FEE2E2" stroke="#14151A" stroke-width="1.8"/><rect x="154" y="150" width="50" height="44" rx="5" fill="#FEE2E2" stroke="#14151A" stroke-width="2"/><text x="179.0" y="178" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#E5392D">이</text><rect x="229.3" y="142" width="16" height="8" rx="2" fill="#FEF3C7" stroke="#14151A" stroke-width="1.8"/><rect x="254.7" y="142" width="16" height="8" rx="2" fill="#FEF3C7" stroke="#14151A" stroke-width="1.8"/><rect x="212" y="150" width="76" height="44" rx="5" fill="#FEF3C7" stroke="#14151A" stroke-width="2"/><text x="250.0" y="178" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#B45309"> 공중</text><rect x="313.3" y="142" width="16" height="8" rx="2" fill="#DCFCE7" stroke="#14151A" stroke-width="1.8"/><rect x="338.7" y="142" width="16" height="8" rx="2" fill="#DCFCE7" stroke="#14151A" stroke-width="1.8"/><rect x="296" y="150" width="76" height="44" rx="5" fill="#DCFCE7" stroke="#14151A" stroke-width="2"/><text x="334.0" y="178" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#166534"> 콤보</text><rect x="397.3" y="142" width="16" height="8" rx="2" fill="#DBEAFE" stroke="#14151A" stroke-width="1.8"/><rect x="422.7" y="142" width="16" height="8" rx="2" fill="#DBEAFE" stroke="#14151A" stroke-width="1.8"/><rect x="380" y="150" width="76" height="44" rx="5" fill="#DBEAFE" stroke="#14151A" stroke-width="2"/><text x="418.0" y="178" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#0369A1"> 고쳐</text><rect x="482.0" y="142" width="16" height="8" rx="2" fill="#FEE2E2" stroke="#14151A" stroke-width="1.8"/><rect x="464" y="150" width="52" height="44" rx="5" fill="#FEE2E2" stroke="#14151A" stroke-width="2"/><text x="490.0" y="178" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#E5392D">줘</text><rect x="537.0" y="142" width="16" height="8" rx="2" fill="#EBE7DE" stroke="#14151A" stroke-width="1.8"/><rect x="524" y="150" width="42" height="44" rx="5" fill="#EBE7DE" stroke="#14151A" stroke-width="2"/><text x="545.0" y="178" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#14151A">!</text>
+  <rect x="603.3" y="142" width="16" height="8" rx="2" fill="#DBEAFE" stroke="#14151A" stroke-width="1.8"/><rect x="626.7" y="142" width="16" height="8" rx="2" fill="#DBEAFE" stroke="#14151A" stroke-width="1.8"/><rect x="588" y="150" width="70" height="44" rx="5" fill="#DBEAFE" stroke="#14151A" stroke-width="2"/><text x="623.0" y="178" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="15" font-weight="800" fill="#0369A1">Fix</text><rect x="682.7" y="142" width="16" height="8" rx="2" fill="#FEF3C7" stroke="#14151A" stroke-width="1.8"/><rect x="707.3" y="142" width="16" height="8" rx="2" fill="#FEF3C7" stroke="#14151A" stroke-width="1.8"/><rect x="666" y="150" width="74" height="44" rx="5" fill="#FEF3C7" stroke="#14151A" stroke-width="2"/><text x="703.0" y="178" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="15" font-weight="800" fill="#B45309"> air</text><rect x="772.0" y="142" width="16" height="8" rx="2" fill="#DCFCE7" stroke="#14151A" stroke-width="1.8"/><rect x="804.0" y="142" width="16" height="8" rx="2" fill="#DCFCE7" stroke="#14151A" stroke-width="1.8"/><rect x="748" y="150" width="96" height="44" rx="5" fill="#DCFCE7" stroke="#14151A" stroke-width="2"/><text x="796.0" y="178" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="15" font-weight="800" fill="#166534"> combo</text><rect x="867.0" y="142" width="16" height="8" rx="2" fill="#EBE7DE" stroke="#14151A" stroke-width="1.8"/><rect x="852" y="150" width="46" height="44" rx="5" fill="#EBE7DE" stroke="#14151A" stroke-width="2"/><text x="875.0" y="178" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="15" font-weight="800" fill="#14151A">!</text>
+  <text x="76" y="220" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" fill="#4C505B">“날렵이 공중 콤보 고쳐줘!” → 한글은 보통 1글자당 1~2블록</text>
+  <text x="588" y="220" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" fill="#4C505B">영어는 단어 1개가 통째로 1블록인 경우가 많아요</text>
+
+  <!-- Bottom 3 Comparison Buckets -->
+  <text x="48" y="276" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="15.5" font-weight="800" fill="#14151A">책상 공간을 실제로 얼마나 차지할까요? (블록 수 감각 잡기)</text>
+
+  <!-- Card 1 -->
+  <rect x="44" y="292" width="276" height="164" rx="8" fill="#F0FDF4" stroke="#16A34A" stroke-width="2.2"/>
+  <text x="64" y="324" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#166534">💬 짧은 질문 1줄</text>
+  <text x="64" y="358" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="24" font-weight="800" fill="#14151A">약 15~30 토큰</text>
+  <rect x="64" y="376" width="236" height="14" rx="7" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.5"/>
+  <rect x="66" y="378" width="18" height="10" rx="5" fill="#16A34A"/>
+  <text x="64" y="416" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" fill="#4C505B">책상 구석에 포스트잇 한 장 올린 수준!</text>
+  <text x="64" y="438" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#166534">부담 0% · 초고속 응답</text>
+
+  <!-- Card 2 -->
+  <rect x="342" y="292" width="276" height="164" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="2.2"/>
+  <text x="362" y="324" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#B45309">📄 코드 파일 1개 (500줄)</text>
+  <text x="362" y="358" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="24" font-weight="800" fill="#14151A">약 3,500 토큰</text>
+  <rect x="362" y="376" width="236" height="14" rx="7" fill="#FFFFFF" stroke="#D97706" stroke-width="1.5"/>
+  <rect x="364" y="378" width="94" height="10" rx="5" fill="#D97706"/>
+  <text x="362" y="416" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" fill="#4C505B">소설책 10쪽 분량을 책상에 펼친 셈이에요.</text>
+  <text x="362" y="438" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#B45309">꼭 필요한 파일만 골라 읽기 중요!</text>
+
+  <!-- Card 3 -->
+  <rect x="640" y="292" width="276" height="164" rx="8" fill="#FEF2F2" stroke="#E5392D" stroke-width="2.2"/>
+  <text x="660" y="324" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#E5392D">🌋 긴 에러 로그 통복붙</text>
+  <text x="660" y="358" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="24" font-weight="800" fill="#E5392D">30,000+ 토큰</text>
+  <rect x="660" y="376" width="236" height="14" rx="7" fill="#FFFFFF" stroke="#E5392D" stroke-width="1.5"/>
+  <rect x="662" y="378" width="224" height="10" rx="5" fill="#E5392D"/>
+  <text x="660" y="416" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.5" fill="#4C505B">쓸모없는 줄 수천 개가 책상을 순식간에 점령!</text>
+  <text x="660" y="438" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#E5392D">핵심 에러 20줄만 추려야 똑똑해요</text>
+
+  <!-- Footer -->
+  <line x1="36" y1="476" x2="924" y2="476" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="36" y="503" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="600" fill="#4C505B">핵심 감각: AI는 글자 수가 아니라 '토큰 블록 수'로 책상 공간과 속도를 계산해요.</text>
+  <text x="924" y="503" text-anchor="end" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11.5" font-weight="700" fill="#4C505B">BIOFORGE EDU-2 · AI HARNESS</text>
+</svg>

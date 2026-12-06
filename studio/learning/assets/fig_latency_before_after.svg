@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="서버 거리 단축과 지연 보상 적용 전후 비교 도식">
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="6" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+
+  <rect x="18" y="18" width="924" height="46" rx="4" fill="#14151A"/>
+  <text x="36" y="47" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="16" font-weight="700" fill="#F5F3EE">전/후 비교 — 싱가포르 무료 서버 vs 근거리 서버 + 지연 보상 넷코드</text>
+
+  <!-- Metric 1: Ping -->
+  <text x="46" y="108" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#14151A">① 서버 왕복 시간 (핑 · 짧을수록 쾌적!)</text>
+
+  <text x="46" y="142" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="700" fill="#4C505B">현재 싱가포르 무료 서버</text>
+  <rect x="246" y="124" width="600" height="28" rx="4" fill="#FEE2E2" stroke="#E5392D" stroke-width="2"/>
+  <rect x="246" y="124" width="540" height="28" rx="4" fill="#E5392D"/>
+  <text x="516" y="143" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#FFFFFF">90 ~ 250ms (3~4인 난투 시 확 튐!)</text>
+
+  <text x="46" y="182" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="700" fill="#1D4ED8">1순위: 오라클 오사카 (무료)</text>
+  <rect x="246" y="164" width="600" height="28" rx="4" fill="#EBE7DE"/>
+  <rect x="246" y="164" width="110" height="28" rx="4" fill="#1D4ED8"/>
+  <text x="372" y="183" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#1D4ED8">25 ~ 35ms (약 5배 빠름!)</text>
+
+  <text x="46" y="222" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="700" fill="#166534">2순위: AWS 서울 (월 ~$5)</text>
+  <rect x="246" y="204" width="600" height="28" rx="4" fill="#EBE7DE"/>
+  <rect x="246" y="204" width="54" height="28" rx="4" fill="#22C55E"/>
+  <text x="316" y="223" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" font-weight="800" fill="#166534">5 ~ 15ms (PC방 옆자리 수준!)</text>
+
+  <!-- Divider -->
+  <line x1="46" y1="256" x2="914" y2="256" stroke="#DDD8CE" stroke-width="2"/>
+
+  <!-- Metric 2: Gameplay Feel Cards -->
+  <text x="46" y="290" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#14151A">② 지연 150ms 상황에서도 손맛이 달라지는 3가지 지표</text>
+
+  <!-- Card 1 -->
+  <rect x="46" y="310" width="278" height="140" rx="6" fill="#FFFFFF" stroke="#14151A" stroke-width="2"/>
+  <rect x="46" y="310" width="278" height="32" rx="4" fill="#14151A"/>
+  <text x="185" y="331" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#FFFFFF">내 키 입력 → 화면 반응</text>
+  <text x="64" y="370" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#E5392D" font-weight="700">전: 0.15초 뒤에 꿈틀 (끈적거림)</text>
+  <text x="64" y="400" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" fill="#166534" font-weight="800">후: 0프레임 즉시 반응!</text>
+  <text x="64" y="426" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">(클라이언트 예측 적용)</text>
+
+  <!-- Card 2 -->
+  <rect x="341" y="310" width="278" height="140" rx="6" fill="#FFFFFF" stroke="#14151A" stroke-width="2"/>
+  <rect x="341" y="310" width="278" height="32" rx="4" fill="#1D4ED8"/>
+  <text x="480" y="331" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#FFFFFF">상대 캐릭터 끊김(러버밴딩)</text>
+  <text x="359" y="370" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#E5392D" font-weight="700">전: 뚝뚝 끊기며 순간이동</text>
+  <text x="359" y="400" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" fill="#166534" font-weight="800">후: 부드러운 보간으로 연결!</text>
+  <text x="359" y="426" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">(지터 ±30ms 흡수 버퍼)</text>
+
+  <!-- Card 3 -->
+  <rect x="636" y="310" width="278" height="140" rx="6" fill="#FFFFFF" stroke="#E5392D" stroke-width="2.5"/>
+  <rect x="636" y="310" width="278" height="32" rx="4" fill="#E5392D"/>
+  <text x="775" y="331" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#FFFFFF">타격 판정 불일치 (억까)</text>
+  <text x="654" y="370" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13" fill="#E5392D" font-weight="700">전: "분명 때렸는데 왜 안 맞아?!"</text>
+  <text x="654" y="400" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" fill="#166534" font-weight="800">후: 0에 가깝게 자동 검증!</text>
+  <text x="654" y="426" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">(verify_netcode_latency.gd)</text>
+
+  <line x1="36" y1="472" x2="924" y2="472" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="36" y="500" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" fill="#4C505B">출처 기반 비교 도식: Liu, Xu &amp; Claypool (2022) Latency Compensation Taxonomy (DOI:10.1145/3519023) &amp; HeroCraft 100~150ms 실측 기준</text>
+</svg>

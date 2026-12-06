@@ -1,0 +1,102 @@
+{
+  "id": "2026-12-04-1230",
+  "date": "2026-12-04",
+  "slot": "12:30",
+  "status": "pass",
+  "title": "듀얼 Carbon 감사관 전원 APPROVE · Windows PC 네이티브(HeroCraft.exe) 전환 · F1~F4 영구 삭제 · 모듈러 v3.1/v3 본선 탑재 · 581 모캡 · 31/31 QA PASS",
+  "summary": "HeroCraft 최초 독립 듀얼 Carbon 감사관([CARBON-AUDITOR] P0=0/P1=0/P2=0 APPROVE + [ART-AUDITOR] 5/5 부문 9/10 APPROVE) 전원 최종 승인을 달성했습니다! (1) 1055_P0: Windows PC 네이티브(Godot 4.7.2 Forward+ / D3D12 · 4× MSAA · 4096px 그림자) 단일 메인 전환 및 HeroCraft.exe(140.37MB · zip 69.45MB) GitHub Releases 1클릭 출고 파이프라인 가동(웹 /preview/는 비차단 보조), (2) 1100_P0: 단일 파이터 순수 액션 확립(레거시 F1~F4 잔재 0건 완전 삭제) + PC 모듈러 아바타 예산 15K~45K(하드 상한 65,000 tris) 해금, (3) 본선 3체형 모듈러 아바타(여성 v3.1 F1~F4 마감 + 신규 남성 v3) 전면 교체 및 PVE 외부 IP 0%, (4) Mixamo 292클립 포함 총 581 실모캡·VFX 다이어트·비종이인형 피격 플래시·타격 Apex 정합 완료. [세션 알림] 12:03 라이브 Aside 헬스체크: 블로그·겟콤카·Mixamo·fal.ai·Tripo3D 정상(SESSION_OK), DC 승인 2갤(getampedfight/lostsaga)은 DC_LOGIN_PENDING 상태로 유동/우회 0% 안전 대기 중(cafe_marketing 프로필 1회 수동 고닉 로그인 필요).",
+  "commit": "c13f37e",
+  "generated_at": "2026-12-04 12:22 KST",
+  "windows_download_url": "https://github.com/emped-team/emped/releases/download/preview-win64/HeroCraft-win64.zip",
+  "play_url": "https://emped-team.github.io/emped/preview/",
+  "changes": [
+    {
+      "title": "Windows PC 네이티브(HeroCraft.exe) 전환 · 581 모캡 · VFX 다이어트 & 비종이인형 피격",
+      "tag": "PC FORWARD+ · 581 MOCAP",
+      "before_media": "",
+      "after_media": "herocraft_1230_balanced_ccc_xx_30fps_web",
+      "before_note": "WebGL2 족쇄 · 와인드업 별스파크 · #FFFFFF 백색 종이인형 피격 · F1~F4 잔재",
+      "caption": "Godot 4.7.2 Forward+ (D3D12 · 4× MSAA · 4096px 그림자) 단일 실행파일 HeroCraft.exe(140.37MB / zip 69.45MB) 출고! 와인드업 별스파크 0건, 실제 주먹/발등 접촉 정점(Apex) 절제 스파크, 비종이인형 셀 피격 플래시, Mixamo 292클립 포함 총 581 실모캡 및 F1~F4 완전 영구 삭제를 달성했습니다."
+    },
+    {
+      "title": "모듈러 아바타 v3.1(여성 F1~F4 마감) + 남성 v3 본선 3체형 전면 탑재 (65K 예산 해금)",
+      "tag": "MODULAR V3 · 9/10 ART",
+      "before_media": "",
+      "after_media": "modular_v3_male_female_showcase",
+      "before_note": "본선 구형 base_fighter.glb · 여성 v3 F1~F4 잔여 룩뎁 · WebGL2 14.5K 하드캡",
+      "caption": "여성 v3.1(단발 외곽선·암홀 내피·상완 노말·발목 클리핑 F1~F4 전수 해소) 및 신규 남성 무투가 v3를 본선 3체형(날렵이/평범이/뚱이)·로비·상점에 전면 적용하고, PC 네이티브 15,000~45,000 tris(하드 상한 65,000)로 예산을 해금했습니다. [ART-AUDITOR] 6대 항목 전원 9/10 APPROVE."
+    },
+    {
+      "title": "PVE 4챕터 · 2.4× 거대 보스 모듈러 v3 실렌더 & 외부 IP 0% 정화",
+      "tag": "PVE · 0% EXTERNAL IP",
+      "before_media": "",
+      "after_media": "pve_forward_plus_0ip_showcase",
+      "before_note": "구형 타이어튜브 복부/벨트 보스 및 외부 IP 텍스트·소품 잔존",
+      "caption": "c13f37e Forward+ 실GPU 캡처 기준 1P(여성 v3.1)·웨이브 적군·2.4× 거대 보스('[BOSS] 환영 대사제' Phase 1 & Phase 2 광폭화 · 남성 v3) 전원 신규 모듈러 아바타 장착 및 외부 IP 텍스트/소품/오라 0% 달성. [ART-AUDITOR] 5/5 부문 최종 APPROVE."
+    }
+  ],
+  "showcase": [
+    {
+      "body": "평범이 (BALANCED · Male v3)",
+      "move": "C1 Lead_Jab → C2 Cross → C3 Hook (비종이인형 피격)",
+      "media": "filmstrip_balanced_ccc",
+      "caption": "와인드업(F1/F3/F5) 별스파크 0건, 접촉 정점(F2/F4/F6) 손등 스파크·초승달 리본, 피격 시 짙은 머리·쇼츠·근육 셀 음영 유지."
+    },
+    {
+      "body": "평범이 (BALANCED · Male v3)",
+      "move": "X1 Roundhouse_Kick → X2 Chapa_Giratoria_2 (BOUNCE!)",
+      "media": "filmstrip_balanced_xx",
+      "caption": "1타 하이 라운드하우스 킥(무릎꿇기 경직) → 2타 회전 내려찍기 바닥 바운드, 단일 BOUNCE! 표기 및 1:1 프레임 정합."
+    },
+    {
+      "body": "호스트 vs 게스트 (66ms RTT)",
+      "move": "2-월드 실 릴레이 동기화 · HP 변화 즉시 스냅샷 플러시",
+      "media": "host_vs_guest_motion_compare",
+      "caption": "66ms RTT 2클라 동일 Mixamo 실모캡·3D 본 이동량(>1.59m) 동기화 및 데미지 발생 프레임 즉시 스냅샷 플러시 반영."
+    }
+  ],
+  "gates": [
+    {
+      "name": "31종 병렬 헤드리스 QA + 7종 Python 게이트 (1100_P0 F1~F4 0건 가드 포함) 전원 EXIT=0",
+      "status": "pass",
+      "note": "tools/run_qa_parallel.ps1 31/31 PASS (FAILED=0 · verify_modular_avatar 107/107 · verify_combat 69/69 · verify_performance 6.903ms obj_delta=0 · UI 66화면 0위반) + DOC_GUARDIAN_PASS + 6개 Python self-test EXIT=0"
+    },
+    {
+      "name": "Windows PC 네이티브 HeroCraft.exe 단일 실행파일 빌드 · D3D12 실부팅 & 1클릭 ZIP 패키징",
+      "status": "pass",
+      "note": "HeroCraft.exe (140.37MB, c13f37e 내장, --headless & Forward+ D3D12 GUI 실부팅 EXIT=0) + HeroCraft-win64.zip (69.45MB) GitHub Releases preview-win64 자동 발행"
+    },
+    {
+      "name": "1100_P0 단일 파이터 순수 액션 확립(F1~F4 0건) & 65K 폴리곤 해금 + 마케팅/교육(한줌 #09) 운영",
+      "status": "pass",
+      "note": "project.godot/scripts/site/README/docs grep 0건 + doc_guardian 자동 차단 · 65,000 tris 해금 · 12시 댓글 루프(겟콤카 1930014 'ㅋㅋ' 0% 자연 답글 1건 등록) · 오늘의 한줌 #09 2덱 + 10 SVG 완비"
+    },
+    {
+      "name": "독립 [ART-AUDITOR] 3D 비주얼 최종 승인 (5/5 부문 APPROVE · 6대 항목 전원 9/10)",
+      "status": "pass",
+      "note": "여성 v3.1 F1~F4 마감 · 남성 v3 · 본선 3체형 모듈러 컷오버 · VFX 다이어트/비종이인형 · c13f37e PVE Forward+ 재캡처(구형 바디 0% · 외부 IP 0%) 전수 육안 검수 후 5/5 APPROVE (auto_reject_hits=0)"
+    },
+    {
+      "name": "독립 [CARBON-AUDITOR] 최종 승인 (verdict=APPROVE · P0=0 · P1=0 · P2=0)",
+      "status": "pass",
+      "note": "HeroCraft.exe 실부팅 · F1~F4 0건 · 65K 예산 · 581 모캡 · 독립 Godot 8종 & Python 9종 재실행 전원 EXIT=0 · PII/외부IP 0건 확인 → 공식 PC 랜딩(/) + GitHub Release 최종 승격 승인"
+    }
+  ],
+  "auditor": {
+    "model_label": "DUAL CARBON AUDITORS (CARBON + ART · gemini-4-carbon-high)",
+    "verdict": "APPROVE",
+    "one_line": "양쪽 독립 Carbon 감사관 전원 APPROVE (CARBON P0=0/P1=0/P2=0 + ART 5/5 부문 9/10)! Windows PC 네이티브 HeroCraft.exe(140.37MB · Forward+ D3D12 실부팅), F1~F4 영구 추방(0건), PC 65K 폴리곤 예산 해금, 본선 남/여 모듈러 아바타 v3.1/v3 전면 교체, PVE 0% 외부 IP, 581 모캡·VFX 다이어트·비종이인형 피격, 31/31 QA 전 항목을 실증 확인했습니다."
+  },
+  "mobile_pad_note": "[Windows PC 실행] 상단 버튼으로 HeroCraft-win64.zip(69.45MB)을 내려받아 압축 해제 후 HeroCraft.exe를 실행하세요(로컬 경로: build/windows/HeroCraft.exe). [세션 알림 12:03 KST] 네이버 블로그·겟콤카·Mixamo·fal.ai·Tripo3D 정상(SESSION_OK), DC 승인 2갤(getampedfight/lostsaga)은 DC_LOGIN_PENDING 상태(cafe_marketing 프로필 1회 수동 고닉 로그인 필요 · 유동/우회 0%).",
+  "remaining": [
+    "[세션 조치 1건] Aside getcomca_personal(cafe_marketing) 프로필에서 DC Inside 1회 수동 고닉/반고닉 로그인 시 14:30 DC 승인 2갤 Stage 0 루핑 자동 재개(현재 DC_LOGIN_PENDING 안전 대기).",
+    "P2(경미): PVE Wave 2 '공간 전술가' 공간 교체 시 3D 플로팅 콜아웃('ROOM · 교체!') 오리지널 문구 치환 및 15K~45K 하이퀄리티 신규 모듈러 파츠 제작 착수.",
+    "Phase 2 로드맵: Windows PC 네이티브 전환 완료에 따라 향후 ENet UDP 전용 권한 서버 / Steam Networking Sockets 전환 및 신규 아레나·무기 확장."
+  ],
+  "next_preview": "2026-12-04 19:30 KST — PC 15K~45K 하이퀄리티 모듈러 아바타 파츠 파일럿 · PVE Wave 2 콜아웃 정화 · 14:30 DC/마케팅 트래킹 및 전투 손맛 심화",
+  "learning_links": {
+    "hanjum_latest": "https://emped-team.github.io/emped/studio/learning/deck.html?id=gamedev-step4b-modular-avatar-v3",
+    "paper_latest": "https://emped-team.github.io/emped/studio/learning/deck.html?id=harness-h6b-aside-five-gate-publish",
+    "hub": "https://emped-team.github.io/emped/studio/learning/"
+  }
+}

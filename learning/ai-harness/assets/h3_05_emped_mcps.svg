@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="BioForge 스튜디오에서 실제 가동 중인 Chrome DevTools, Aside, NotebookLM 등 4종 MCP 허브 도식">
+  <defs>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#14151A"/>
+    </marker>
+    <marker id="arr-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#E5392D"/>
+    </marker>
+    <marker id="arr-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#0369A1"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9 z" fill="#16A34A"/>
+    </marker>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#D5CFC3" opacity="0.65"/>
+    </pattern>
+    
+  </defs>
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="18" y="18" width="924" height="504" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="20" y="64" width="920" height="412" fill="url(#dots)"/>
+  <!-- Header Bar -->
+  <rect x="18" y="18" width="924" height="46" rx="6" fill="#14151A"/>
+  <rect x="18" y="50" width="924" height="14" fill="#14151A"/>
+  <rect x="30" y="27" width="84" height="28" rx="4" fill="#14151A"/>
+  <text x="72" y="46" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12.5" font-weight="800" fill="#FFFFFF">H-3 · 05</text>
+  <text x="128" y="47" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">우리 BioForge에서는 이거예요 — 실전 MCP 4종 허브</text>
+  <!-- Main Body -->
+  
+  <!-- Center Hub -->
+  <rect x="376" y="206" width="208" height="126" rx="16" fill="#14151A" stroke="#E5392D" stroke-width="3.5"/>
+  <rect x="446" y="222" width="68" height="16" rx="8" fill="#38BDF8"/>
+  <text x="480" y="264" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#FFFFFF">BioForge AI 허브</text>
+  <text x="480" y="288" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12" font-weight="700" fill="#FDE047">MCP USB-C CORE</text>
+  <text x="480" y="314" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.5" fill="#CBD5E1">말뿐 아니라 손발로 확인!</text>
+
+  <!-- Connectors -->
+  <line x1="376" y1="246" x2="334" y2="206" stroke="#0369A1" stroke-width="3" marker-end="url(#arr-c)"/>
+  <line x1="584" y1="246" x2="626" y2="206" stroke="#E5392D" stroke-width="3" marker-end="url(#arr-v)"/>
+  <line x1="376" y1="292" x2="334" y2="332" stroke="#D97706" stroke-width="3" marker-end="url(#arr-k)"/>
+  <line x1="584" y1="292" x2="626" y2="332" stroke="#16A34A" stroke-width="3" marker-end="url(#arr-g)"/>
+
+  <!-- Top Left: Chrome DevTools MCP -->
+  <rect x="44" y="88" width="286" height="148" rx="10" fill="#FFFFFF" stroke="#0369A1" stroke-width="2.4"/>
+  <rect x="44" y="88" width="286" height="36" rx="8" fill="#F0F9FF"/>
+  <text x="187" y="112" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#0369A1">🌐 Chrome DevTools MCP</text>
+  <text x="64" y="150" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#14151A">배포된 웹게임 직접 접속 &amp; 촬영</text>
+  <text x="64" y="176" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">• 화면 깨짐·한글 폰트 눈으로 검사</text>
+  <text x="64" y="198" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">• 브라우저 콘솔 에러 0건 실시간 확인</text>
+  <text x="64" y="220" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11" font-weight="700" fill="#0369A1">→ 눈 달린 QA 엔지니어!</text>
+
+  <!-- Top Right: Aside Browser + AWS Lightsail -->
+  <rect x="630" y="88" width="286" height="148" rx="10" fill="#FFFFFF" stroke="#E5392D" stroke-width="2.4"/>
+  <rect x="630" y="88" width="286" height="36" rx="8" fill="#FEF2F2"/>
+  <text x="773" y="112" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#E5392D">🧭 Aside 브라우저 연동</text>
+  <text x="650" y="150" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#14151A">AWS Lightsail 서울 서버 구축 지원</text>
+  <text x="650" y="176" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">• 한국 실측 응답 8.90ms 쾌적 릴레이!</text>
+  <text x="650" y="198" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">• 겟앰프드·로사 커뮤니티 말투 조사</text>
+  <text x="650" y="220" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11" font-weight="700" fill="#E5392D">→ 결제는 대표님, 세팅은 AI가 쓱!</text>
+
+  <!-- Bottom Left: NotebookLM MCP -->
+  <rect x="44" y="304" width="286" height="148" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="2.4"/>
+  <rect x="44" y="304" width="286" height="36" rx="8" fill="#FFFBEB"/>
+  <text x="187" y="328" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#B45309">🎙️ NotebookLM MCP</text>
+  <text x="64" y="366" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#14151A">개발일지 → 오디오·영상 브리핑</text>
+  <text x="64" y="392" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">• 기획서·노트 자동 업로드 및 질의</text>
+  <text x="64" y="414" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">• 홍보 영상·팟캐스트 초안 즉시 제작</text>
+  <text x="64" y="436" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11" font-weight="700" fill="#B45309">→ 콘텐츠 제작 가속기!</text>
+
+  <!-- Bottom Right: Knowledge & Media MCP -->
+  <rect x="630" y="304" width="286" height="148" rx="10" fill="#FFFFFF" stroke="#16A34A" stroke-width="2.4"/>
+  <rect x="630" y="304" width="286" height="36" rx="8" fill="#F0FDF4"/>
+  <text x="773" y="328" text-anchor="middle" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#166534">📚 노션 · 옵시디언 · 유튜브</text>
+  <text x="650" y="366" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#14151A">레퍼런스 탐색 &amp; 지식 창고 직결</text>
+  <text x="650" y="392" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">• 유튜브 격투 레퍼런스 정보 추출</text>
+  <text x="650" y="414" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">• 대표님 아이디어 노트 즉시 검색</text>
+  <text x="650" y="436" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11" font-weight="700" fill="#166534">→ 스튜디오 두뇌 확장!</text>
+
+  <!-- Footer -->
+  <line x1="36" y1="476" x2="924" y2="476" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="36" y="503" font-family="'Pretendard', 'Malgun Gothic', sans-serif" font-size="11.8" font-weight="600" fill="#4C505B">BioForge 실사례: Chrome DevTools MCP 화면 검수 + Aside 브라우저 서울 서버(8.90ms) + NotebookLM</text>
+  <text x="924" y="503" text-anchor="end" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="11.5" font-weight="700" fill="#4C505B">BIOFORGE EDU-2 · AI HARNESS</text>
+</svg>

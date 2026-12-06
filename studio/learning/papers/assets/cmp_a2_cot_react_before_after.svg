@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="전/후 비교 — 답만 찍던 AI vs 생각(CoT) + 도구 실행·관찰(ReAct) 루프">
+  <rect width="960" height="540" fill="#F5F3EE"/>
+  <rect x="16" y="16" width="928" height="508" rx="8" fill="#FAF8F4" stroke="#14151A" stroke-width="2.5"/>
+  <rect x="16" y="16" width="928" height="46" rx="6" fill="#14151A"/>
+  <rect x="16" y="50" width="928" height="12" fill="#14151A"/>
+  <text x="34" y="45" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">전/후 비교 — 답만 찍던 AI vs 생각(CoT) + 도구 실행·관찰(ReAct) 루프</text>
+  <rect x="782" y="27" width="146" height="24" rx="4" fill="#E5392D"/>
+  <text x="855" y="43" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" font-weight="800" fill="#FFFFFF">전/후 핵심 요약</text>
+  <rect x="34" y="78" width="424" height="266" rx="8" fill="#FFF4F3" stroke="#E5392D" stroke-width="2"/>
+  <rect x="34" y="78" width="424" height="40" rx="6" fill="#E5392D"/>
+  <rect x="34" y="108" width="424" height="10" fill="#E5392D"/>
+  <text x="50" y="104" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#FFFFFF">BEFORE · 기존 방식 (답만 찍기 · 생각만 하기)</text>
+  <text x="50" y="139" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#B91C1C">연습장도 없고 외부 도구 확인도 없이 암산 추측</text>
+  <rect x="48" y="154" width="396" height="48" rx="6" fill="#FFFFFF" stroke="#FECACA" stroke-width="1.5"/>
+  <rect x="58" y="165" width="52" height="26" rx="4" fill="#FEE2E2"/>
+  <text x="84" y="183" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#B91C1C">찍기</text>
+  <text x="120" y="176" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">Standard: 풀이 없이 답만 출력</text>
+  <text x="120" y="194" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">다단계 수학·규칙 문제에서 정답률 급락</text>
+  <rect x="48" y="212" width="396" height="48" rx="6" fill="#FFFFFF" stroke="#FECACA" stroke-width="1.5"/>
+  <rect x="58" y="223" width="52" height="26" rx="4" fill="#FEE2E2"/>
+  <text x="84" y="241" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#B91C1C">환각</text>
+  <text x="120" y="234" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">CoT 단독: 기억에 의존해 추론</text>
+  <text x="120" y="252" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">모르는 사실도 그럴듯하게 지어내는 환각 발생</text>
+  <rect x="48" y="270" width="396" height="48" rx="6" fill="#FFFFFF" stroke="#FECACA" stroke-width="1.5"/>
+  <rect x="58" y="281" width="52" height="26" rx="4" fill="#FEE2E2"/>
+  <text x="84" y="299" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#B91C1C">맹목</text>
+  <text x="120" y="292" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">Act 단독: 생각 없이 버튼만 클릭</text>
+  <text x="120" y="310" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">왜 찾았는지 정리 못 해 중간에 엉뚱한 종료</text>
+  <circle cx="480" cy="210" r="22" fill="#14151A"/>
+  <text x="480" y="216" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="16" font-weight="800" fill="#F5F3EE">→</text>
+  <rect x="502" y="78" width="424" height="266" rx="8" fill="#F0FDF4" stroke="#16A34A" stroke-width="2.5"/>
+  <rect x="502" y="78" width="424" height="40" rx="6" fill="#16A34A"/>
+  <rect x="502" y="108" width="424" height="10" fill="#16A34A"/>
+  <text x="518" y="104" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#FFFFFF">AFTER · CoT + ReAct (생각→행동→관찰)</text>
+  <text x="518" y="139" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#15803D">단계별 풀이를 적고, 도구를 돌려 실제 결과를 눈으로 확인</text>
+  <rect x="516" y="154" width="396" height="48" rx="6" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1.5"/>
+  <rect x="526" y="165" width="52" height="26" rx="4" fill="#DCFCE7"/>
+  <text x="552" y="183" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#15803D">풀이</text>
+  <text x="588" y="176" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">CoT: 중간 계산을 말로 차근차근</text>
+  <text x="588" y="194" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">모델 재학습 없이 프롬프트만으로 추론력 폭증</text>
+  <rect x="516" y="212" width="396" height="48" rx="6" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1.5"/>
+  <rect x="526" y="223" width="52" height="26" rx="4" fill="#DCFCE7"/>
+  <text x="552" y="241" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#15803D">검증</text>
+  <text x="588" y="234" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">ReAct: 도구 실행 후 결과(Obs) 확인</text>
+  <text x="588" y="252" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">추측 대신 실제 파일·테스트 로그로 팩트 체크</text>
+  <rect x="516" y="270" width="396" height="48" rx="6" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1.5"/>
+  <rect x="526" y="281" width="52" height="26" rx="4" fill="#DCFCE7"/>
+  <text x="552" y="299" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="800" fill="#15803D">복구</text>
+  <text x="588" y="292" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="13.5" font-weight="800" fill="#14151A">실패해도 원인을 읽고 즉시 수정</text>
+  <text x="588" y="310" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12" fill="#4C505B">에러 로그 보고 스스로 다음 행동을 교정</text>
+  <rect x="34" y="362" width="288" height="104" rx="8" fill="#14151A"/>
+  <text x="50" y="388" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#9CA3AF">초등 수학 추론 (GSM8K · PaLM)</text>
+  <text x="50" y="422" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="700" fill="#FCA5A5">기본 17.9%</text>
+  <text x="146" y="422" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#F5F3EE">→</text>
+  <text x="168" y="423" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="17" font-weight="800" fill="#4ADE80">56.9% (+3.2배)</text>
+  <rect x="50" y="436" width="256" height="20" rx="4" fill="#272933"/>
+  <text x="58" y="450" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="700" fill="#FDE68A">CoT 풀이 예시 8개만으로 3배 넘게 상승</text>
+  <rect x="336" y="362" width="288" height="104" rx="8" fill="#14151A"/>
+  <text x="352" y="388" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#9CA3AF">지식 검증 환각 오류 (HotpotQA)</text>
+  <text x="352" y="422" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="700" fill="#FCA5A5">CoT 56%</text>
+  <text x="448" y="422" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#F5F3EE">→</text>
+  <text x="470" y="423" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="17" font-weight="800" fill="#4ADE80">ReAct 대폭↓</text>
+  <rect x="352" y="436" width="256" height="20" rx="4" fill="#272933"/>
+  <text x="360" y="450" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="700" fill="#FDE68A">외부 검색·관찰 결합으로 거짓 추론 차단</text>
+  <rect x="638" y="362" width="288" height="104" rx="8" fill="#14151A"/>
+  <text x="654" y="388" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="12.5" font-weight="700" fill="#9CA3AF">상호작용 환경 성공률 (ALFWorld)</text>
+  <text x="654" y="422" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="700" fill="#FCA5A5">Act 45%</text>
+  <text x="750" y="422" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="800" fill="#F5F3EE">→</text>
+  <text x="772" y="423" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="17" font-weight="800" fill="#4ADE80">ReAct 71%</text>
+  <rect x="654" y="436" width="256" height="20" rx="4" fill="#272933"/>
+  <text x="662" y="450" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" font-weight="700" fill="#FDE68A">생각+행동 결합 시 +26%p 압도적 격차</text>
+  <line x1="34" y1="482" x2="926" y2="482" stroke="#DDD8CE" stroke-width="1.5"/>
+  <text x="34" y="506" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="11.5" fill="#4C505B">출처 요약 도식: Wei et al. (NeurIPS 2022, arXiv:2201.11903) &amp; Yao et al. (ICLR 2023, arXiv:2210.03629)</text>
+</svg>
