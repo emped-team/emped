@@ -2,12 +2,18 @@
   'use strict';
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
+  const PAGE =
+    (document.body && document.body.dataset && document.body.dataset.studioPage) || 'org';
+  const ROOT_PREFIX = '../../';
+
   const DATA_URLS = {
-    studioLive: '../data/studio_live.json',
-    gitSnapshot: '../data/git_snapshot.json',
-    moduleMap: '../data/module_map.json',
-    roadmap: '../data/roadmap.json',
-    deliveries: '../data/deliveries.json'
+    studioLive: `${ROOT_PREFIX}data/studio_live.json`,
+    gitSnapshot: `${ROOT_PREFIX}data/git_snapshot.json`,
+    moduleMap: `${ROOT_PREFIX}data/module_map.json`,
+    roadmap: `${ROOT_PREFIX}data/roadmap.json`,
+    deliveries: `${ROOT_PREFIX}data/deliveries.json`,
+    sfxAudition: `${ROOT_PREFIX}data/sfx_audition.json`,
+    reelsShowcase: `${ROOT_PREFIX}data/reels_showcase.json`
   };
 
   const IDEA_API_DEFAULT = 'https://emped-relay.onrender.com';
@@ -103,11 +109,17 @@
 
   function normalizeReportHref(reportPath) {
     const raw = String(reportPath || '').trim();
-    if (!raw) return '../reports/';
+    if (!raw) return `${ROOT_PREFIX}reports/`;
     if (raw.startsWith('http://') || raw.startsWith('https://')) return raw;
-    if (raw.startsWith('./')) return `../${raw.slice(2)}`;
-    if (raw.startsWith('../')) return raw;
-    return `../${raw.replace(/^\/+/, '')}`;
+    if (raw.startsWith('../../')) return raw;
+    if (raw.startsWith('../')) return `${ROOT_PREFIX}${raw.slice(3)}`;
+    if (raw.startsWith('./')) return `${ROOT_PREFIX}${raw.slice(2)}`;
+    return `${ROOT_PREFIX}${raw.replace(/^\/+/, '')}`;
+  }
+
+  function isBacklogClosedOrReview(item) {
+    const st = String((item && item.status) || '').toLowerCase();
+    return st === 'done' || st === 'implemented' || st === 'in_review' || st === 'completed';
   }
 
   async function fetchJsonSafe(url) {
@@ -116,7 +128,7 @@
     return res.json();
   }
 
-  /* ---------- Section 1: KPIs & Fig. 1 Pipeline ---------- */
+  /* ---------- Shared Masthead & KPIs ---------- */
 
   function hydrateMastheadAndKpis(studioLive, gitSnapshot, moduleMap) {
     const syncTextEl = document.getElementById('live-sync-text');
@@ -181,13 +193,20 @@
     }
   }
 
+  /* ---------- Tab 2 (Org): Live GitHub Branch / Release / Deploy Flow ---------- */
+
   function renderFig1Pipeline(gitSnapshot, studioLive) {
+    const svg = document.getElementById('fig1-svg');
+    const mobileWrap = document.getElementById('fig1-mobile');
+    if (!svg && !mobileWrap) return;
+
     const branches = gitSnapshot && Array.isArray(gitSnapshot.branches) ? gitSnapshot.branches : [];
     const commits = gitSnapshot && Array.isArray(gitSnapshot.recent_commits) ? gitSnapshot.recent_commits : [];
     const releases = gitSnapshot && Array.isArray(gitSnapshot.releases) ? gitSnapshot.releases : [];
 
     const mainBr = branches.find((b) => b.name === 'main');
     const v4Br = branches.find((b) => String(b.name).includes('cartoon-cel-specials-motion-v4'));
+    const workBr = branches.find((b) => String(b.name).includes('antigravity/'));
     const isoBr = branches.find((b) => String(b.name).includes('test-unified-strinova-rebuild'));
     const optCommit =
       commits.find((c) => String(c.subject || '').toLowerCase().includes('vulkan')) || commits[0];
@@ -195,32 +214,31 @@
 
     const mainSha = (mainBr && mainBr.sha) || (gitSnapshot && gitSnapshot.head_sha) || '871e878';
     const v4Sha = (v4Br && v4Br.sha) || '13cc38a';
-    const optSha = (optCommit && optCommit.sha) || '1de2b9a';
+    const workSha = (workBr && workBr.sha) || (optCommit && optCommit.sha) || '1de2b9a';
+    const workLabel = workBr && workBr.name ? workBr.name.replace(/^origin\//, '') : 'antigravity/*';
+    const shortWorkLabel = workLabel.length > 26 ? `${workLabel.slice(0, 24)}…` : workLabel;
     const isoSha = (isoBr && isoBr.sha) || 'cf96143';
     const relVer = latestRel ? shortVersionFromTag(latestRel.tag_name) : 'v1.2.1';
     const relSize = latestRel && latestRel.asset_size_mb ? `${Number(latestRel.asset_size_mb).toFixed(1)} MB` : '207.2 MB';
     const qaPassed = (studioLive && studioLive.qa_summary && studioLive.qa_summary.parallel_passed) || 30;
     const qaTotal = (studioLive && studioLive.qa_summary && studioLive.qa_summary.parallel_total) || 30;
-    const roomStr =
-      (studioLive && studioLive.qa_summary && studioLive.qa_summary.room_live_rules) || '117/0 PASS';
 
     const metaEl = document.getElementById('fig1-meta');
     if (metaEl) {
       metaEl.textContent = `HEAD main @ ${mainSha} · ${latestRel ? latestRel.tag_name : 'v1.2.1'}`;
     }
 
-    const svg = document.getElementById('fig1-svg');
     if (svg) {
       clearNode(svg);
 
-      const title = svgEl('title', { id: 'fig1-title' }, '브랜치·릴리즈 파이프라인 흐름도');
-      const desc = svgEl(
-        'desc',
-        { id: 'fig1-desc' },
-        `공동창업자 v4(${v4Sha})와 최적화(${optSha})가 main(${mainSha}) ${qaPassed}/${qaTotal} QA 게이트를 거쳐 HeroCraft.exe ${relVer}와 gh-pages로 자동 배포됩니다.`
+      svg.appendChild(svgEl('title', { id: 'fig1-title' }, '실시간 GitHub 브랜치·릴리즈·배포 흐름도'));
+      svg.appendChild(
+        svgEl(
+          'desc',
+          { id: 'fig1-desc' },
+          `정원 브랜치(${v4Sha})와 작업 브랜치(${workSha})가 main(${mainSha}) QA ${qaPassed}/${qaTotal} + 감사관 PASS 게이트를 거쳐 GitHub Release ${relVer}와 gh-pages 5탭 포털로 배포됩니다.`
+        )
       );
-      svg.appendChild(title);
-      svg.appendChild(desc);
 
       const defs = svgEl('defs');
       [
@@ -254,7 +272,7 @@
         })
       );
 
-      // Lane 1: Co-Founder v4
+      // Lane 1: Jungwon Branch
       svg.appendChild(
         svgEl('rect', {
           x: 20,
@@ -275,11 +293,11 @@
             x: 36,
             y: 37,
             fill: '#14151A',
-            'font-family': 'Pretendard Variable, Pretendard, sans-serif',
+            'font-family': 'Pretendard Variable, sans-serif',
             'font-size': 13.5,
             'font-weight': 700
           },
-          '공동창업자 정원 · v4 셀·모션'
+          '정원 브랜치 · 충돌 제로 보호'
         )
       );
       svg.appendChild(svgEl('rect', { x: 242, y: 21, width: 96, height: 20, rx: 2, fill: '#1D4ED8' }));
@@ -306,13 +324,13 @@
             y: 59,
             fill: '#1D4ED8',
             'font-family': 'JetBrains Mono, monospace',
-            'font-size': 11.5
+            'font-size': 11
           },
-          `jungwon/cartoon-cel-...-v4 · ${v4Sha}`
+          `origin/jungwon/cartoon-cel-...-v4 · ${v4Sha}`
         )
       );
 
-      // Lane 2: Optimization Swarm
+      // Lane 2: Antigravity Parallel Work Branch
       svg.appendChild(
         svgEl('rect', {
           x: 20,
@@ -333,11 +351,11 @@
             x: 36,
             y: 107,
             fill: '#14151A',
-            'font-family': 'Pretendard Variable, Pretendard, sans-serif',
+            'font-family': 'Pretendard Variable, sans-serif',
             'font-size': 13.5,
             'font-weight': 700
           },
-          'Vulkan · BC7 VRAM 최적화'
+          '작업 브랜치 · 12모듈 병렬'
         )
       );
       svg.appendChild(svgEl('rect', { x: 266, y: 91, width: 72, height: 20, rx: 2, fill: '#14151A' }));
@@ -366,7 +384,7 @@
             'font-family': 'JetBrains Mono, monospace',
             'font-size': 11.5
           },
-          `p0-vulkan-vram-opt · ${optSha}`
+          `${shortWorkLabel} · ${workSha}`
         )
       );
 
@@ -418,7 +436,7 @@
             y: 181.5,
             'text-anchor': 'middle',
             fill: '#545764',
-            'font-family': 'Pretendard Variable, Pretendard, sans-serif',
+            'font-family': 'Pretendard Variable, sans-serif',
             'font-size': 10.5,
             'font-weight': 700
           },
@@ -469,7 +487,7 @@
             y: 46,
             'text-anchor': 'middle',
             fill: '#1D4ED8',
-            'font-family': 'Pretendard Variable, Pretendard, sans-serif',
+            'font-family': 'Pretendard Variable, sans-serif',
             'font-size': 11,
             'font-weight': 700
           },
@@ -506,7 +524,7 @@
             y: 116,
             'text-anchor': 'middle',
             fill: '#14151A',
-            'font-family': 'Pretendard Variable, Pretendard, sans-serif',
+            'font-family': 'Pretendard Variable, sans-serif',
             'font-size': 11,
             'font-weight': 700
           },
@@ -514,7 +532,6 @@
         )
       );
 
-      // Isolated stop bar
       svg.appendChild(
         svgEl('line', {
           x1: 350,
@@ -534,7 +551,7 @@
             x: 394,
             y: 192,
             fill: '#545764',
-            'font-family': 'Pretendard Variable, Pretendard, sans-serif',
+            'font-family': 'Pretendard Variable, sans-serif',
             'font-size': 11.5,
             'font-weight': 600
           },
@@ -632,11 +649,11 @@
             y: 128,
             'text-anchor': 'middle',
             fill: '#15803D',
-            'font-family': 'JetBrains Mono, monospace',
+            'font-family': 'JetBrains Mono, Pretendard Variable, sans-serif',
             'font-size': 11.5,
             'font-weight': 700
           },
-          `QA ${qaPassed}/${qaTotal} · 룸룰 ${roomStr}`
+          `QA ${qaPassed}/${qaTotal} + 감사관 PASS`
         )
       );
 
@@ -670,7 +687,7 @@
             y: 58.5,
             'text-anchor': 'middle',
             fill: '#E5392D',
-            'font-family': 'Pretendard Variable, Pretendard, sans-serif',
+            'font-family': 'Pretendard Variable, sans-serif',
             'font-size': 11,
             'font-weight': 700
           },
@@ -707,7 +724,7 @@
             y: 162.5,
             'text-anchor': 'middle',
             fill: '#14151A',
-            'font-family': 'Pretendard Variable, Pretendard, sans-serif',
+            'font-family': 'Pretendard Variable, sans-serif',
             'font-size': 11,
             'font-weight': 700
           },
@@ -715,7 +732,7 @@
         )
       );
 
-      // Output 1: HeroCraft.exe
+      // Output 1: GitHub Release
       svg.appendChild(
         svgEl('rect', {
           x: 816,
@@ -740,7 +757,7 @@
             'font-size': 10.5,
             'font-weight': 700
           },
-          'LATEST RELEASE · WINDOWS PC'
+          'GITHUB RELEASE · VULKAN FORWARD+'
         )
       );
       svg.appendChild(
@@ -751,10 +768,10 @@
             y: 64,
             fill: '#14151A',
             'font-family': 'Space Grotesk, Pretendard Variable, sans-serif',
-            'font-size': 17,
+            'font-size': 16.5,
             'font-weight': 700
           },
-          `HeroCraft.exe ${relVer}`
+          `${relVer} · HeroCraft-win64.zip`
         )
       );
       svg.appendChild(
@@ -796,7 +813,7 @@
             'font-size': 10.5,
             'font-weight': 700
           },
-          'STATIC DEPLOY · HTTP 200'
+          'GH-PAGES · 5탭 포털 + 지식연구소'
         )
       );
       svg.appendChild(
@@ -810,7 +827,7 @@
             'font-size': 15.5,
             'font-weight': 700
           },
-          'gh-pages Live Web'
+          'emped-team.github.io/emped'
         )
       );
       svg.appendChild(
@@ -823,13 +840,11 @@
             'font-family': 'JetBrains Mono, monospace',
             'font-size': 11.5
           },
-          'emped-team.github.io/emped'
+          '게임 · 조직 · 모듈 · 관제 · Wiki'
         )
       );
     }
 
-    // Update mobile Fig 1 flow
-    const mobileWrap = document.getElementById('fig1-mobile');
     if (mobileWrap) {
       clearNode(mobileWrap);
       const stack = el('div', { className: 'mflow-stack' });
@@ -837,13 +852,13 @@
 
       const n1 = el('div', { className: 'mflow-node is-cobalt' });
       n1.appendChild(el('div', { className: 'mflow-kicker mono' }, 'CO-FOUNDER'));
-      n1.appendChild(el('div', { className: 'mflow-title' }, '정원 v4 셀·모션'));
+      n1.appendChild(el('div', { className: 'mflow-title' }, '정원 브랜치 (충돌 보호)'));
       n1.appendChild(el('div', { className: 'mflow-sub mono' }, v4Sha));
 
       const n2 = el('div', { className: 'mflow-node is-ink' });
       n2.appendChild(el('div', { className: 'mflow-kicker mono' }, 'SWARM'));
-      n2.appendChild(el('div', { className: 'mflow-title' }, 'Vulkan·BC7 최적화'));
-      n2.appendChild(el('div', { className: 'mflow-sub mono' }, optSha));
+      n2.appendChild(el('div', { className: 'mflow-title' }, 'antigravity/* (12모듈)'));
+      n2.appendChild(el('div', { className: 'mflow-sub mono' }, workSha));
 
       topRow.append(n1, n2);
       stack.appendChild(topRow);
@@ -852,21 +867,21 @@
       const gate = el('div', { className: 'mflow-node is-emerald' });
       gate.appendChild(el('div', { className: 'mflow-kicker mono' }, 'STABLE MAIN · QA GATE'));
       gate.appendChild(
-        el('div', { className: 'mflow-title' }, `main @ ${mainSha} · QA ${qaPassed}/${qaTotal} · 룸룰 ${roomStr}`)
+        el('div', { className: 'mflow-title' }, `main @ ${mainSha} · QA ${qaPassed}/${qaTotal} + 감사관 PASS`)
       );
       stack.appendChild(gate);
       stack.appendChild(el('div', { className: 'mflow-arrow mono' }, '↓ 자동 빌드 & 웹 배포'));
 
       const outRow = el('div', { className: 'mflow-row-split' });
       const o1 = el('div', { className: 'mflow-node is-vermilion' });
-      o1.appendChild(el('div', { className: 'mflow-kicker mono' }, 'WINDOWS PC'));
-      o1.appendChild(el('div', { className: 'mflow-title' }, `HeroCraft.exe ${relVer}`));
-      o1.appendChild(el('div', { className: 'mflow-sub mono' }, `${relSize} ZIP`));
+      o1.appendChild(el('div', { className: 'mflow-kicker mono' }, 'GITHUB RELEASE'));
+      o1.appendChild(el('div', { className: 'mflow-title' }, `${relVer} · HeroCraft-win64.zip`));
+      o1.appendChild(el('div', { className: 'mflow-sub mono' }, `Vulkan Forward+ · ${relSize}`));
 
       const o2 = el('div', { className: 'mflow-node is-ink' });
-      o2.appendChild(el('div', { className: 'mflow-kicker mono' }, 'LIVE WEB'));
-      o2.appendChild(el('div', { className: 'mflow-title' }, 'gh-pages'));
-      o2.appendChild(el('div', { className: 'mflow-sub mono' }, 'HTTP 200'));
+      o2.appendChild(el('div', { className: 'mflow-kicker mono' }, 'GH-PAGES'));
+      o2.appendChild(el('div', { className: 'mflow-title' }, '5탭 포털 + 지식연구소'));
+      o2.appendChild(el('div', { className: 'mflow-sub mono' }, 'emped-team.github.io/emped'));
       outRow.append(o1, o2);
       stack.appendChild(outRow);
 
@@ -960,9 +975,494 @@
         deliveriesTbody.appendChild(tr);
       });
     }
+
+    if (window.location.hash === '#deliveries') {
+      const delDrawer = document.getElementById('deliveries');
+      if (delDrawer && delDrawer.tagName === 'DETAILS') {
+        delDrawer.open = true;
+      }
+    }
   }
 
-  /* ---------- Section 2: 12-Module Architecture SVG & Drawers ---------- */
+  function setupLivingOffice() {
+    const zones = Array.from(document.querySelectorAll('.office-zone'));
+    const cards = Array.from(document.querySelectorAll('#plain-activity-cards .activity-card'));
+    if (!zones.length || !cards.length) return;
+
+    const zoneToCardRef = {
+      cofounders: 'director',
+      director: 'director',
+      workers: 'workers',
+      auditors: 'workers',
+      wiki: 'reels',
+      reels: 'reels'
+    };
+
+    const focusCardForZone = (zoneId) => {
+      const ref = zoneToCardRef[zoneId] || '';
+      cards.forEach((card) => {
+        card.classList.toggle('is-highlighted', Boolean(ref) && card.dataset.zoneRef === ref);
+      });
+    };
+
+    zones.forEach((zone) => {
+      const zoneId = zone.getAttribute('data-zone-id') || '';
+      zone.addEventListener('click', () => focusCardForZone(zoneId));
+      zone.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          focusCardForZone(zoneId);
+        }
+      });
+    });
+  }
+
+  function normalizeAssetHref(assetPath) {
+    const raw = String(assetPath || '').trim();
+    if (!raw) return '';
+    if (raw.startsWith('http://') || raw.startsWith('https://')) return raw;
+    if (raw.startsWith('../../')) return raw;
+    if (raw.startsWith('../')) return `${ROOT_PREFIX}${raw.slice(3)}`;
+    if (raw.startsWith('./')) return `${ROOT_PREFIX}${raw.slice(2)}`;
+    return `${ROOT_PREFIX}${raw.replace(/^\/+/, '')}`;
+  }
+
+  function setupReelsScreening(reelsData) {
+    const videoEl = document.getElementById('reel-preview-video');
+    const titleEl = document.getElementById('reel-title');
+    const specEl = document.getElementById('reel-spec');
+    const summaryEl = document.getElementById('reel-summary');
+    const captionEl = document.getElementById('reel-caption-text');
+    const playBtn = document.getElementById('reel-unmute-play-btn');
+    const playLabel = document.getElementById('reel-play-label');
+    const copyBtn = document.getElementById('reel-copy-caption-btn');
+    const copyFeedback = document.getElementById('reel-copy-feedback');
+    const statusNote = document.getElementById('reel-status-note');
+    if (!videoEl && !copyBtn) return;
+
+    const item =
+      reelsData && Array.isArray(reelsData.reels) && reelsData.reels[0]
+        ? reelsData.reels[0]
+        : reelsData && Array.isArray(reelsData.items) && reelsData.items[0]
+          ? reelsData.items[0]
+          : reelsData && Array.isArray(reelsData.pilots) && reelsData.pilots[0]
+            ? reelsData.pilots[0]
+            : reelsData && typeof reelsData === 'object' && !Array.isArray(reelsData)
+              ? reelsData
+              : null;
+
+    if (item) {
+      if (titleEl && item.title) {
+        const prefix = item.id === 'pilot_01_combat_xray' && !String(item.title).includes('파일럿')
+          ? '파일럿 #01 · '
+          : '';
+        titleEl.textContent = `${prefix}${String(item.title)}`;
+      }
+      if (specEl) {
+        const resText =
+          item.resolution || (item.width && item.height ? `${item.width}×${item.height}` : '');
+        const voiceText = item.voice
+          ? `edge-tts 한국어 나레이션 (${item.voice})`
+          : item.tts || '';
+        const specText =
+          item.spec ||
+          [
+            item.duration_sec ? `${Math.round(Number(item.duration_sec))}초` : item.duration || '',
+            resText,
+            item.file_mb ? `${Number(item.file_mb).toFixed(1)} MB` : '',
+            voiceText
+          ]
+            .filter(Boolean)
+            .join(' · ');
+        if (specText) specEl.textContent = specText;
+      }
+      if (summaryEl && (item.subtitle || item.summary || item.hook || item.description)) {
+        summaryEl.textContent = String(item.subtitle || item.summary || item.hook || item.description);
+      }
+      const rawCap = item.copyable_caption || item.caption || '';
+      const hashStr = item.hashtags_line
+        ? String(item.hashtags_line)
+        : Array.isArray(item.hashtags)
+          ? item.hashtags.join(' ')
+          : String(item.hashtags || '');
+      if (captionEl && (rawCap || hashStr)) {
+        const fullCap = [rawCap, hashStr].filter(Boolean).join('\n\n').trim();
+        if (fullCap) captionEl.textContent = fullCap;
+      }
+      if (videoEl) {
+        const videoHref = normalizeAssetHref(item.video || item.video_path || item.src || '');
+        const posterHref = normalizeAssetHref(item.poster || item.poster_path || item.thumbnail || '');
+        if (posterHref) videoEl.setAttribute('poster', posterHref);
+        if (videoHref) {
+          const sourceEl = videoEl.querySelector('source');
+          if (sourceEl) {
+            sourceEl.setAttribute('src', videoHref);
+            videoEl.load();
+          } else {
+            videoEl.setAttribute('src', videoHref);
+          }
+        }
+      }
+    }
+
+    const setNote = (isErr, msg) => {
+      if (!statusNote) return;
+      statusNote.classList.toggle('is-err', Boolean(isErr));
+      statusNote.textContent = msg;
+    };
+
+    if (videoEl && playBtn) {
+      const syncBtnLabel = () => {
+        if (!playLabel) return;
+        playLabel.textContent = videoEl.paused ? '음성 켜고 미리보기' : '일시정지';
+      };
+
+      videoEl.addEventListener('play', () => {
+        syncBtnLabel();
+        setNote(false, videoEl.muted ? '음소거 상태로 재생 중' : '음성 켜짐 · 9:16 시사 재생 중');
+      });
+      videoEl.addEventListener('pause', syncBtnLabel);
+      videoEl.addEventListener('ended', () => {
+        syncBtnLabel();
+        setNote(false, '시사 완료 — 버튼을 눌러 다시 재생할 수 있어요.');
+      });
+      videoEl.addEventListener('error', () => {
+        syncBtnLabel();
+        setNote(true, '파일럿 #01 영상 파일 대기 중 (릴스 공장에서 합성 완료 시 자동 재생됩니다).');
+      });
+
+      playBtn.addEventListener('click', () => {
+        if (videoEl.paused) {
+          videoEl.muted = false;
+          const p = videoEl.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch((err) => {
+              if (err && err.name === 'AbortError') return;
+              setNote(true, '영상 파일이 아직 준비 중이거나 재생할 수 없습니다.');
+            });
+          }
+        } else {
+          videoEl.pause();
+        }
+      });
+    }
+
+    if (copyBtn && captionEl) {
+      let copyTimer = null;
+      const showCopied = (ok) => {
+        if (copyFeedback) copyFeedback.textContent = ok ? '복사 완료!' : '수동 복사 필요';
+        if (copyTimer) window.clearTimeout(copyTimer);
+        copyTimer = window.setTimeout(() => {
+          if (copyFeedback) copyFeedback.textContent = '';
+        }, 2200);
+      };
+
+      copyBtn.addEventListener('click', async () => {
+        const text = (captionEl.textContent || '').trim();
+        if (!text) return;
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            await navigator.clipboard.writeText(text);
+            showCopied(true);
+            return;
+          }
+        } catch (_err) {
+          // fallback below
+        }
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          showCopied(Boolean(ok));
+        } catch (_err2) {
+          showCopied(false);
+        }
+      });
+    }
+  }
+
+  function renderHandoffLogs(studioLive) {
+    const listEl = document.getElementById('handoff-list');
+    if (!listEl || !studioLive || !Array.isArray(studioLive.handoff_logs)) return;
+    clearNode(listEl);
+    studioLive.handoff_logs.slice(0, 8).forEach((entry) => {
+      const li = el('li', { className: 'handoff-item' });
+      const head = [entry.time, entry.context].filter(Boolean).join(' · ');
+      li.appendChild(el('div', { className: 'handoff-time mono' }, head));
+      const cleanSummary = String(entry.summary || '');
+      li.appendChild(
+        el('p', { className: 'handoff-text' }, cleanSummary.length > 260 ? `${cleanSummary.slice(0, 257)}...` : cleanSummary)
+      );
+      listEl.appendChild(li);
+    });
+  }
+
+  /* ---------- Tab 3 (Modules): Before/After 3s Videos & 1-Click CC0 SFX Audition ---------- */
+
+  function setupCompareVideos() {
+    const videos = Array.from(document.querySelectorAll('.compare-video'));
+    const toggleBtn = document.getElementById('compare-video-toggle');
+    if (!videos.length) return;
+
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let isPaused = reducedMotionQuery.matches;
+
+    const syncToggleUi = () => {
+      if (!toggleBtn) return;
+      toggleBtn.classList.toggle('is-paused', isPaused);
+      toggleBtn.setAttribute('aria-pressed', isPaused ? 'true' : 'false');
+      toggleBtn.setAttribute('aria-label', isPaused ? '비교 영상 재생' : '비교 영상 일시정지');
+      toggleBtn.textContent = isPaused ? '▶ 재생' : '일시정지';
+    };
+
+    const applyPlaybackState = () => {
+      videos.forEach((vid) => {
+        if (isPaused) {
+          vid.pause();
+        } else {
+          const p = vid.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        }
+      });
+      syncToggleUi();
+    };
+
+    videos.forEach((vid) => {
+      if (reducedMotionQuery.matches) {
+        vid.removeAttribute('autoplay');
+        vid.pause();
+      }
+      vid.addEventListener('click', () => {
+        isPaused = !isPaused;
+        applyPlaybackState();
+      });
+    });
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', () => {
+        isPaused = !isPaused;
+        applyPlaybackState();
+      });
+    }
+
+    if (typeof reducedMotionQuery.addEventListener === 'function') {
+      reducedMotionQuery.addEventListener('change', (ev) => {
+        if (ev.matches) {
+          isPaused = true;
+          applyPlaybackState();
+        }
+      });
+    }
+
+    applyPlaybackState();
+  }
+
+  function extractSfxMetadataMap(auditionData) {
+    const map = new Map();
+    if (!auditionData || typeof auditionData !== 'object') return map;
+
+    const register = (key, entry) => {
+      if (!key || !entry || typeof entry !== 'object') return;
+      map.set(String(key).toLowerCase(), entry);
+    };
+
+    const list =
+      Array.isArray(auditionData)
+        ? auditionData
+        : Array.isArray(auditionData.samples)
+          ? auditionData.samples
+          : Array.isArray(auditionData.clips)
+            ? auditionData.clips
+            : Array.isArray(auditionData.items)
+              ? auditionData.items
+              : null;
+
+    if (list) {
+      list.forEach((item) => {
+        if (!item || typeof item !== 'object') return;
+        register(item.key, item);
+        register(item.id, item);
+        register(item.slug, item);
+        register(item.sublabel, item);
+        register(item.category, item);
+        if (item.file || item.src || item.path) {
+          const fname = String(item.file || item.src || item.path).split('/').pop();
+          register(fname, item);
+        }
+      });
+    } else if (auditionData.samples && typeof auditionData.samples === 'object') {
+      Object.entries(auditionData.samples).forEach(([k, v]) => register(k, v));
+    } else {
+      Object.entries(auditionData).forEach(([k, v]) => {
+        if (v && typeof v === 'object' && !Array.isArray(v)) register(k, v);
+      });
+    }
+
+    return map;
+  }
+
+  function setupSfxAudition(auditionData) {
+    const buttons = Array.from(document.querySelectorAll('.sfx-btn'));
+    const statusBar = document.getElementById('sfx-status-bar');
+    const statusText = document.getElementById('sfx-status-text');
+    const sourceMeta = document.getElementById('sfx-source-meta');
+    const packPill = document.getElementById('sfx-pack-pill');
+    if (!buttons.length) return;
+
+    const metaMap = extractSfxMetadataMap(auditionData);
+    const globalLicense =
+      (auditionData && (auditionData.license || auditionData.pack_license)) || 'CC0 1.0';
+    const globalPack =
+      (auditionData && (auditionData.source_pack || auditionData.pack || auditionData.source)) ||
+      (auditionData && auditionData.total_combat_cc0_samples
+        ? `실녹음 ${auditionData.total_combat_cc0_samples}종`
+        : '실녹음 타격 팩');
+
+    if (packPill && auditionData) {
+      const shortLic = String(globalLicense).replace(/\s+Universal$/i, '');
+      packPill.textContent = `${shortLic} · ${globalPack}`;
+    }
+
+    let currentAudio = null;
+    let activeBtn = null;
+    let playToken = 0;
+
+    const getMetaForButton = (btn) => {
+      const key = (btn.dataset.sfxKey || '').toLowerCase();
+      const sub = (btn.dataset.sfxSublabel || '').toLowerCase();
+      const fname = (btn.dataset.sfxSrc || '').split('/').pop().toLowerCase();
+      return metaMap.get(key) || metaMap.get(sub) || metaMap.get(fname) || null;
+    };
+
+    const formatSourceBadge = (meta) => {
+      const lic = (meta && meta.license) || globalLicense || 'CC0 1.0';
+      const pack =
+        (meta && (meta.source_pack || meta.pack || meta.source || meta.author || meta.attribution)) ||
+        globalPack ||
+        '실녹음 타격 팩';
+      return `${lic} · ${pack}`;
+    };
+
+    const resetButtonUi = (btn) => {
+      if (!btn) return;
+      btn.classList.remove('is-playing', 'is-error');
+      btn.setAttribute('aria-pressed', 'false');
+      const glyph = btn.querySelector('.sfx-btn-glyph');
+      const nameEl = btn.querySelector('.sfx-btn-name');
+      if (glyph) glyph.textContent = '▶';
+      if (nameEl) nameEl.textContent = btn.dataset.sfxLabel || '';
+    };
+
+    const setStatus = (tone, message, badgeText) => {
+      if (statusBar) {
+        statusBar.classList.remove('is-playing', 'is-ready', 'is-err');
+        if (tone) statusBar.classList.add(`is-${tone}`);
+      }
+      if (statusText) statusText.textContent = message;
+      if (sourceMeta && badgeText) sourceMeta.textContent = badgeText;
+    };
+
+    const stopCurrent = () => {
+      if (currentAudio) {
+        try {
+          currentAudio.pause();
+          currentAudio.currentTime = 0;
+        } catch (_err) {
+          // ignore
+        }
+        currentAudio = null;
+      }
+      if (activeBtn) {
+        resetButtonUi(activeBtn);
+        activeBtn = null;
+      }
+    };
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const token = ++playToken;
+        stopCurrent();
+
+        const label = btn.dataset.sfxLabel || 'SFX';
+        const sublabel = btn.dataset.sfxSublabel || '';
+        const meta = getMetaForButton(btn);
+        const src = btn.dataset.sfxSrc || '';
+        const badgeText = formatSourceBadge(meta);
+
+        if (!src) {
+          btn.classList.add('is-error');
+          setStatus('err', `오디오 경로가 비어 있습니다 (${label}).`, badgeText);
+          return;
+        }
+
+        const audio = new Audio(src);
+        audio.preload = 'auto';
+        currentAudio = audio;
+        activeBtn = btn;
+
+        btn.classList.add('is-playing');
+        btn.setAttribute('aria-pressed', 'true');
+        const glyph = btn.querySelector('.sfx-btn-glyph');
+        const nameEl = btn.querySelector('.sfx-btn-name');
+        if (glyph) glyph.textContent = '■';
+        if (nameEl) nameEl.textContent = `재생 중 · ${label}`;
+
+        const durNote =
+          meta && typeof meta.duration_sec === 'number' && meta.duration_sec > 0
+            ? ` · ${meta.duration_sec.toFixed(2)}s`
+            : '';
+        setStatus('playing', `■ 재생 중 · ${label} (${sublabel}${durNote})`, badgeText);
+
+        audio.addEventListener('ended', () => {
+          if (token !== playToken) return;
+          resetButtonUi(btn);
+          if (activeBtn === btn) activeBtn = null;
+          if (currentAudio === audio) currentAudio = null;
+          setStatus('ready', `청음 완료 · ${label} (${sublabel}) — 다시 클릭해 반복 청음`, badgeText);
+        });
+
+        audio.addEventListener('error', () => {
+          if (token !== playToken) return;
+          resetButtonUi(btn);
+          btn.classList.add('is-error');
+          if (activeBtn === btn) activeBtn = null;
+          if (currentAudio === audio) currentAudio = null;
+          const fileName = src.split('/').pop();
+          setStatus('err', `오디오 파일 대기 중 또는 로드 실패 (${fileName})`, badgeText);
+        });
+
+        try {
+          audio.currentTime = 0;
+          const playPromise = audio.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch((err) => {
+              if (token !== playToken) return;
+              if (err && err.name === 'AbortError') return;
+              resetButtonUi(btn);
+              btn.classList.add('is-error');
+              if (activeBtn === btn) activeBtn = null;
+              if (currentAudio === audio) currentAudio = null;
+              const fileName = src.split('/').pop();
+              setStatus('err', `오디오 재생 실패 (${fileName})`, badgeText);
+            });
+          }
+        } catch (_err) {
+          if (token !== playToken) return;
+          resetButtonUi(btn);
+          btn.classList.add('is-error');
+          setStatus('err', `브라우저 오디오 재생을 시작할 수 없습니다 (${label}).`, badgeText);
+        }
+      });
+    });
+  }
+
+  /* ---------- Tab 3 (Modules): 12-Module Architecture SVG & P1 Backlog ---------- */
 
   function detectP1Domains(roadmap) {
     const map = new Map();
@@ -973,8 +1473,8 @@
     };
 
     backlog.forEach((item) => {
-      if (String(item.status || '').toLowerCase() === 'done') return;
-      const text = `${item.module || ''} ${(item.paths || []).join(' ')}`.toLowerCase();
+      if (isBacklogClosedOrReview(item)) return;
+      const text = `${item.module || ''} ${item.title || ''} ${(item.paths || []).join(' ')}`.toLowerCase();
       if (text.includes('전투코어') || text.includes('fighter_base')) register('combat_core', item.id);
       if (text.includes('기술/콤보') || text.includes('moves/') || text.includes('combo_profile')) {
         register('moves_combos', item.id);
@@ -982,10 +1482,11 @@
       if (text.includes('아바타') || text.includes('리깅') || text.includes('combat_motion_choreographer')) {
         register('avatar_rig', item.id);
       }
+      if (text.includes('vfx')) register('vfx', item.id);
       if (text.includes('넷코드') || text.includes('main.gd')) register('netcode', item.id);
     });
 
-    if (map.size === 0) {
+    if (map.size === 0 && backlog.length === 0) {
       register('combat_core', 'P1-02');
       register('moves_combos', 'P1-03');
       register('avatar_rig', 'P1-02');
@@ -996,20 +1497,69 @@
 
   function renderFig2ModuleMap(moduleMap, roadmap, studioLive) {
     const domains = moduleMap && Array.isArray(moduleMap.domains) ? moduleMap.domains : [];
+    const backlog = roadmap && Array.isArray(roadmap.p1_backlog) ? roadmap.p1_backlog : [];
+    const openItems = backlog.filter((item) => !isBacklogClosedOrReview(item));
+    const reviewItems = backlog.filter((item) => isBacklogClosedOrReview(item));
+    const p1Map = detectP1Domains(roadmap);
+
+    // P1 Backlog Board (Tab 3)
+    const p1MetaEl = document.getElementById('p1-backlog-meta');
+    if (p1MetaEl && backlog.length > 0) {
+      p1MetaEl.textContent =
+        reviewItems.length > 0
+          ? `오픈 ${openItems.length}건 · 구현/검수 ${reviewItems.length}건`
+          : `오픈 ${openItems.length}건`;
+    }
+
+    const p1ListEl = document.getElementById('p1-backlog-list');
+    if (p1ListEl && backlog.length > 0) {
+      clearNode(p1ListEl);
+      backlog.forEach((item) => {
+        const isReview = isBacklogClosedOrReview(item);
+        const art = el('article', { className: `p1-item${isReview ? ' is-review' : ''}` });
+        const meta = el('div', { className: 'p1-meta' });
+        meta.append(
+          el('span', { className: 'p1-id mono' }, item.id || 'P1'),
+          el('span', { className: 'p1-mod' }, item.module || ''),
+          el(
+            'span',
+            { className: `status-pill ${isReview ? 'is-pass' : 'is-p1'}` },
+            item.status_label || (isReview ? '검수 중' : 'OPEN')
+          )
+        );
+        const paths = el('div', { className: 'p1-paths' });
+        (item.paths || []).forEach((p) => paths.appendChild(el('code', {}, p)));
+        art.append(
+          meta,
+          el('h3', { className: 'p1-title' }, item.title || ''),
+          el('p', { className: 'p1-detail' }, item.detail || ''),
+          paths
+        );
+        p1ListEl.appendChild(art);
+      });
+    }
+
     if (domains.length === 0) return;
 
     const byId = new Map(domains.map((d) => [d.id, d]));
-    const p1Map = detectP1Domains(roadmap);
-    const p1Count = (roadmap && Array.isArray(roadmap.p1_backlog) ? roadmap.p1_backlog.length : 4);
     const summary = moduleMap.summary || {};
 
     const metaEl = document.getElementById('fig2-meta');
     if (metaEl) {
       const totalLoc = Number(summary.total_lines || 95081).toLocaleString('ko-KR');
-      metaEl.textContent = `모놀리스 ${summary.monolith_count ?? 0}개 · 리프 모듈 ${summary.extracted_file_count ?? 9}개 · P1 대기 ${p1Count}건 · ${totalLoc} LOC`;
+      metaEl.textContent = `모놀리스 ${summary.monolith_count ?? 0}개 · 리프 모듈 ${summary.extracted_file_count ?? 9}개 · P1 대기 ${openItems.length}건 · ${totalLoc} LOC`;
     }
 
-    const getDomain = (id) => byId.get(id) || { id, index: '00', name_kr: id, owner_group: 'track_a', status: 'CLEAN MODULE', total_lines: 0, extracted_count: 0 };
+    const getDomain = (id) =>
+      byId.get(id) || {
+        id,
+        index: '00',
+        name_kr: id,
+        owner_group: 'track_a',
+        status: 'CLEAN MODULE',
+        total_lines: 0,
+        extracted_count: 0
+      };
 
     const svg = document.getElementById('fig2-svg');
     if (svg) {
@@ -1636,6 +2186,8 @@
       const z4 = el('div', { className: 'mzone-group' });
       z4.appendChild(el('div', { className: 'mzone-title mono' }, 'ZONE 4 · 전수 QA & 3종 실물 감사 게이트'));
       const qaD = getDomain('qa_harness');
+      const qaPassed = (studioLive && studioLive.qa_summary && studioLive.qa_summary.parallel_passed) || 30;
+      const qaTotal = (studioLive && studioLive.qa_summary && studioLive.qa_summary.parallel_total) || 30;
       const qaCard = el('div', { className: 'mmod-card' });
       const qaHead = el('div', { className: 'mmod-head' });
       qaHead.append(el('span', { className: 'mmod-idx mono' }, qaD.index), el('span', { className: 'mmod-owner is-ink' }, '감사관'));
@@ -1645,7 +2197,7 @@
       qaTrack.appendChild(qaFill);
       const qaFoot = el('div', { className: 'mmod-foot' });
       qaFoot.append(el('span', {}, '117/0 룸룰'), el('span', { className: 'mono' }, formatLocShort(qaD.total_lines)));
-      qaCard.append(qaHead, el('div', { className: 'mmod-name' }, `${qaD.name_kr} · 30/30 PASS`), qaTrack, qaFoot);
+      qaCard.append(qaHead, el('div', { className: 'mmod-name' }, `${qaD.name_kr} · ${qaPassed}/${qaTotal} PASS`), qaTrack, qaFoot);
       z4.appendChild(qaCard);
 
       const auditRow = el('div', { className: 'maudit-row mono' });
@@ -1657,30 +2209,6 @@
       z4.appendChild(auditRow);
       zoneList.appendChild(z4);
       mobileWrap.appendChild(zoneList);
-    }
-
-    // Drawer 1: P1 Backlog + Module File Paths
-    const p1ListEl = document.getElementById('p1-backlog-list');
-    if (p1ListEl && roadmap && Array.isArray(roadmap.p1_backlog)) {
-      clearNode(p1ListEl);
-      roadmap.p1_backlog.forEach((item) => {
-        const art = el('article', { className: 'p1-item' });
-        const meta = el('div', { className: 'p1-meta' });
-        meta.append(
-          el('span', { className: 'p1-id mono' }, item.id || 'P1'),
-          el('span', { className: 'p1-mod' }, item.module || ''),
-          el('span', { className: 'status-pill is-p1' }, item.status_label || 'OPEN')
-        );
-        const paths = el('div', { className: 'p1-paths' });
-        (item.paths || []).forEach((p) => paths.appendChild(el('code', {}, p)));
-        art.append(
-          meta,
-          el('h4', { className: 'p1-title' }, item.title || ''),
-          el('p', { className: 'p1-detail' }, item.detail || ''),
-          paths
-        );
-        p1ListEl.appendChild(art);
-      });
     }
 
     const modTbody = document.getElementById('modules-tbody');
@@ -1711,23 +2239,7 @@
     }
   }
 
-  function renderHandoffLogs(studioLive) {
-    const listEl = document.getElementById('handoff-list');
-    if (!listEl || !studioLive || !Array.isArray(studioLive.handoff_logs)) return;
-    clearNode(listEl);
-    studioLive.handoff_logs.slice(0, 8).forEach((entry) => {
-      const li = el('li', { className: 'handoff-item' });
-      const head = [entry.time, entry.context].filter(Boolean).join(' · ');
-      li.appendChild(el('div', { className: 'handoff-time mono' }, head));
-      const cleanSummary = String(entry.summary || '');
-      li.appendChild(
-        el('p', { className: 'handoff-text' }, cleanSummary.length > 260 ? `${cleanSummary.slice(0, 257)}...` : cleanSummary)
-      );
-      listEl.appendChild(li);
-    });
-  }
-
-  /* ---------- Section 3: Fig. 3A Token Ledger & Fig. 3B Bottleneck Profiler ---------- */
+  /* ---------- Tab 4 (Telemetry): Token Budget 15M Guardrail + Dept/Model SVG & Bottleneck Profiler ---------- */
 
   function renderFig3ATokenLedger(studioLive) {
     const today = studioLive && studioLive.token_ledger_today;
@@ -1750,7 +2262,7 @@
 
     const capEl = document.getElementById('fig3a-caption');
     if (capEl) {
-      capEl.textContent = `3분 폴링을 0토큰 이벤트 대기로 전환해 기준선(${baseM.toFixed(1)}M) 대비 일일 토큰을 ${savedPct}% 절감했습니다.`;
+      capEl.textContent = `3분 폴링을 0토큰 이벤트 대기로 전환해 기준선(${baseM.toFixed(1)}M) 대비 일일 토큰을 ${savedPct}% 절감했으며, ${softCapM.toFixed(0)}M 상한 초과 시 비핵심 작업을 정지합니다.`;
     }
 
     const models = Array.isArray(today.models) ? today.models : [];
@@ -1770,254 +2282,323 @@
       otherPct = 5.7;
     }
 
+    const depts = Array.isArray(today.departments) ? today.departments.slice(0, 4) : [];
+
     const svg = document.getElementById('fig3a-svg');
-    if (!svg) return;
-    clearNode(svg);
+    if (svg) {
+      clearNode(svg);
 
-    svg.appendChild(svgEl('title', { id: 'fig3a-title' }, '일일 토큰 원장 및 폴링 폐지 비교 차트'));
-    svg.appendChild(
-      svgEl(
-        'desc',
-        { id: 'fig3a-desc' },
-        `12-04 기준선 ${baseM.toFixed(1)}M 대비 오늘 실측 ${todayM.toFixed(1)}M으로 ${savedPct}% 절감되었습니다.`
-      )
-    );
-
-    const maxAxisM = Math.max(60, Math.ceil(Math.max(baseM, todayM) / 10) * 10);
-    const barLeft = 20;
-    const barMaxW = 420;
-    const scale = barMaxW / maxAxisM;
-    const capX = Math.round(barLeft + softCapM * scale);
-    const baseW = Math.round(baseM * scale);
-    const todayW = Math.round(todayM * scale);
-    const underCapW = Math.min(todayW, Math.round(softCapM * scale));
-    const overCapW = Math.max(0, todayW - underCapW);
-
-    // Soft-cap non-overlapping segments (skip label rows y=33..50 & y=91..109)
-    svg.appendChild(
-      svgEl(
-        'text',
-        {
-          x: capX,
-          y: 18,
-          'text-anchor': 'middle',
-          fill: '#D97706',
-          'font-family': 'Pretendard Variable, JetBrains Mono, sans-serif',
-          'font-size': 11.5,
-          'font-weight': 700
-        },
-        `일일 소프트캡 ${softCapM.toFixed(0)}M`
-      )
-    );
-    svg.appendChild(svgEl('line', { x1: capX, y1: 23, x2: capX, y2: 30, stroke: '#D97706', 'stroke-width': 1.5 }));
-    svg.appendChild(
-      svgEl('line', {
-        x1: capX,
-        y1: 52,
-        x2: capX,
-        y2: 85,
-        stroke: '#D97706',
-        'stroke-width': 1.5,
-        'stroke-dasharray': '4 3'
-      })
-    );
-    svg.appendChild(
-      svgEl('line', {
-        x1: capX,
-        y1: 111,
-        x2: capX,
-        y2: 148,
-        stroke: '#D97706',
-        'stroke-width': 1.5,
-        'stroke-dasharray': '4 3'
-      })
-    );
-
-    // Zero vertical axis
-    svg.appendChild(svgEl('line', { x1: barLeft, y1: 30, x2: barLeft, y2: 148, stroke: '#14151A', 'stroke-width': 1.25 }));
-
-    // Bar 1: Baseline 12-04
-    svg.appendChild(
-      svgEl(
-        'text',
-        {
-          x: barLeft + 4,
-          y: 45,
-          fill: '#545764',
-          'paint-order': 'stroke',
-          stroke: '#FAF8F4',
-          'stroke-width': 5,
-          'stroke-linejoin': 'round',
-          'font-family': 'Pretendard Variable, sans-serif',
-          'font-size': 13.5,
-          'font-weight': 600
-        },
-        '12-04 기준선 (구 3분 폴링)'
-      )
-    );
-    svg.appendChild(svgEl('rect', { x: barLeft, y: 53, width: baseW, height: 26, rx: 2, fill: '#D5CFC4' }));
-    svg.appendChild(
-      svgEl(
-        'text',
-        {
-          x: barLeft + baseW + 8,
-          y: 71,
-          fill: '#545764',
-          'font-family': 'JetBrains Mono, monospace',
-          'font-size': 14,
-          'font-weight': 700
-        },
-        `${baseM.toFixed(1)}M`
-      )
-    );
-
-    // Bar 2: Today Live
-    svg.appendChild(
-      svgEl(
-        'text',
-        {
-          x: barLeft + 4,
-          y: 104,
-          fill: '#14151A',
-          'paint-order': 'stroke',
-          stroke: '#FAF8F4',
-          'stroke-width': 5,
-          'stroke-linejoin': 'round',
-          'font-family': 'Pretendard Variable, sans-serif',
-          'font-size': 13.5,
-          'font-weight': 700
-        },
-        '오늘 실측 (0토큰 이벤트 대기)'
-      )
-    );
-    svg.appendChild(svgEl('rect', { x: barLeft, y: 112, width: underCapW, height: 26, rx: 2, fill: '#14151A' }));
-    if (overCapW > 0) {
-      svg.appendChild(svgEl('rect', { x: barLeft + underCapW, y: 112, width: overCapW, height: 26, rx: 2, fill: '#E5392D' }));
-    }
-    const valX = barLeft + todayW + 10;
-    svg.appendChild(
-      svgEl(
-        'text',
-        {
-          x: valX,
-          y: 130,
-          fill: '#14151A',
-          'font-family': 'JetBrains Mono, monospace',
-          'font-size': 15,
-          'font-weight': 700
-        },
-        `${todayM.toFixed(1)}M`
-      )
-    );
-    const badgeX = Math.min(436, valX + 64);
-    svg.appendChild(
-      svgEl('rect', {
-        x: badgeX,
-        y: 114,
-        width: 84,
-        height: 22,
-        rx: 2,
-        fill: '#EDF9F0',
-        stroke: '#16A34A',
-        'stroke-width': 1
-      })
-    );
-    svg.appendChild(
-      svgEl(
-        'text',
-        {
-          x: badgeX + 42,
-          y: 129,
-          'text-anchor': 'middle',
-          fill: '#15803D',
-          'font-family': 'JetBrains Mono, Pretendard Variable, sans-serif',
-          'font-size': 11.5,
-          'font-weight': 700
-        },
-        `−${savedPct}% 절감`
-      )
-    );
-
-    // Axis ticks
-    svg.appendChild(svgEl('line', { x1: barLeft, y1: 148, x2: barLeft + barMaxW, y2: 148, stroke: '#C5BFB2', 'stroke-width': 1 }));
-    [0, 15, 30, 45, 60].forEach((tickM) => {
-      if (tickM > maxAxisM) return;
-      const tx = barLeft + tickM * scale;
-      const anchor = tickM === 0 ? 'start' : tickM === maxAxisM ? 'end' : 'middle';
+      svg.appendChild(svgEl('title', { id: 'fig3a-title' }, '일일 토큰 예산 15M 가드레일 및 부서·모델별 막대 차트'));
       svg.appendChild(
         svgEl(
-          'text',
-          {
-            x: tx,
-            y: 162,
-            'text-anchor': anchor,
-            fill: tickM === Math.round(softCapM) ? '#D97706' : '#545764',
-            'font-family': 'JetBrains Mono, monospace',
-            'font-size': 11,
-            'font-weight': tickM === Math.round(softCapM) ? 700 : 400
-          },
-          `${tickM}M`
+          'desc',
+          { id: 'fig3a-desc' },
+          `12-04 기준선 ${baseM.toFixed(1)}M 대비 오늘 실측 ${todayM.toFixed(1)}M으로 ${savedPct}% 절감되었습니다.`
         )
       );
-    });
 
-    // Divider
-    svg.appendChild(svgEl('line', { x1: 20, y1: 178, x2: 520, y2: 178, stroke: '#DDD8CE', 'stroke-width': 1 }));
+      const maxAxisM = Math.max(60, Math.ceil(Math.max(baseM, todayM) / 10) * 10);
+      const barLeft = 20;
+      const barMaxW = 420;
+      const scale = barMaxW / maxAxisM;
+      const capX = Math.round(barLeft + softCapM * scale);
+      const baseW = Math.round(baseM * scale);
+      const todayW = Math.round(todayM * scale);
+      const underCapW = Math.min(todayW, Math.round(softCapM * scale));
+      const overCapW = Math.max(0, todayW - underCapW);
 
-    // Model Stacked Bar
-    svg.appendChild(
-      svgEl(
-        'text',
-        {
-          x: 20,
-          y: 198,
-          fill: '#14151A',
-          'font-family': 'Pretendard Variable, sans-serif',
-          'font-size': 13,
-          'font-weight': 700
-        },
-        '오늘 모델별 토큰 비중'
-      )
-    );
-
-    const stackTotalW = 500;
-    const totalP = Math.max(1, neonPct + carbonPct + otherPct);
-    const wNeon = (neonPct / totalP) * stackTotalW;
-    const wCarbon = (carbonPct / totalP) * stackTotalW;
-    const wOther = Math.max(0, stackTotalW - wNeon - wCarbon);
-
-    svg.appendChild(svgEl('rect', { x: 20, y: 208, width: wNeon, height: 22, rx: 2, fill: '#14151A' }));
-    svg.appendChild(svgEl('rect', { x: 20 + wNeon, y: 208, width: wCarbon, height: 22, fill: '#1D4ED8' }));
-    svg.appendChild(svgEl('rect', { x: 20 + wNeon + wCarbon, y: 208, width: wOther, height: 22, rx: 2, fill: '#B8B1A4' }));
-
-    const legends = [
-      { x: 20, color: '#14151A', label: `Neon XHigh ${neonPct.toFixed(1)}%` },
-      { x: 198, color: '#1D4ED8', label: `Carbon High ${carbonPct.toFixed(1)}%` },
-      { x: 382, color: '#B8B1A4', label: `기타 ${otherPct.toFixed(1)}%` }
-    ];
-    legends.forEach((leg) => {
-      svg.appendChild(svgEl('rect', { x: leg.x, y: 242, width: 10, height: 10, rx: 1, fill: leg.color }));
+      // 15M Guardrail
       svg.appendChild(
         svgEl(
           'text',
           {
-            x: leg.x + 16,
-            y: 251,
-            fill: '#14151A',
-            'font-family': 'JetBrains Mono, Pretendard Variable, sans-serif',
-            'font-size': 12,
+            x: capX,
+            y: 18,
+            'text-anchor': 'middle',
+            fill: '#D97706',
+            'font-family': 'Pretendard Variable, JetBrains Mono, sans-serif',
+            'font-size': 11.5,
+            'font-weight': 700
+          },
+          `상한 가드레일 ${softCapM.toFixed(0)}M`
+        )
+      );
+      svg.appendChild(svgEl('line', { x1: capX, y1: 23, x2: capX, y2: 30, stroke: '#D97706', 'stroke-width': 1.5 }));
+      svg.appendChild(
+        svgEl('line', {
+          x1: capX,
+          y1: 52,
+          x2: capX,
+          y2: 85,
+          stroke: '#D97706',
+          'stroke-width': 1.5,
+          'stroke-dasharray': '4 3'
+        })
+      );
+      svg.appendChild(
+        svgEl('line', {
+          x1: capX,
+          y1: 111,
+          x2: capX,
+          y2: 148,
+          stroke: '#D97706',
+          'stroke-width': 1.5,
+          'stroke-dasharray': '4 3'
+        })
+      );
+
+      svg.appendChild(svgEl('line', { x1: barLeft, y1: 30, x2: barLeft, y2: 148, stroke: '#14151A', 'stroke-width': 1.25 }));
+
+      // Bar 1: Baseline 12-04
+      svg.appendChild(
+        svgEl(
+          'text',
+          {
+            x: barLeft + 4,
+            y: 45,
+            fill: '#545764',
+            'paint-order': 'stroke',
+            stroke: '#FAF8F4',
+            'stroke-width': 5,
+            'stroke-linejoin': 'round',
+            'font-family': 'Pretendard Variable, sans-serif',
+            'font-size': 13.5,
             'font-weight': 600
           },
-          leg.label
+          '12-04 기준선 (구 3분 폴링)'
         )
       );
-    });
+      svg.appendChild(svgEl('rect', { x: barLeft, y: 53, width: baseW, height: 26, rx: 2, fill: '#D5CFC4' }));
+      svg.appendChild(
+        svgEl(
+          'text',
+          {
+            x: barLeft + baseW + 8,
+            y: 71,
+            fill: '#545764',
+            'font-family': 'JetBrains Mono, monospace',
+            'font-size': 14,
+            'font-weight': 700
+          },
+          `${baseM.toFixed(1)}M`
+        )
+      );
 
-    // Hydrate Mobile Fig 3A HTML Bar Chart (<= 680px)
+      // Bar 2: Today Live
+      svg.appendChild(
+        svgEl(
+          'text',
+          {
+            x: barLeft + 4,
+            y: 104,
+            fill: '#14151A',
+            'paint-order': 'stroke',
+            stroke: '#FAF8F4',
+            'stroke-width': 5,
+            'stroke-linejoin': 'round',
+            'font-family': 'Pretendard Variable, sans-serif',
+            'font-size': 13.5,
+            'font-weight': 700
+          },
+          '오늘 실측 (0토큰 이벤트 대기)'
+        )
+      );
+      svg.appendChild(svgEl('rect', { x: barLeft, y: 112, width: underCapW, height: 26, rx: 2, fill: '#14151A' }));
+      if (overCapW > 0) {
+        svg.appendChild(svgEl('rect', { x: barLeft + underCapW, y: 112, width: overCapW, height: 26, rx: 2, fill: '#E5392D' }));
+      }
+      const valX = barLeft + todayW + 10;
+      svg.appendChild(
+        svgEl(
+          'text',
+          {
+            x: valX,
+            y: 130,
+            fill: '#14151A',
+            'font-family': 'JetBrains Mono, monospace',
+            'font-size': 15,
+            'font-weight': 700
+          },
+          `${todayM.toFixed(1)}M`
+        )
+      );
+      const badgeX = Math.min(436, valX + 64);
+      svg.appendChild(
+        svgEl('rect', {
+          x: badgeX,
+          y: 114,
+          width: 84,
+          height: 22,
+          rx: 2,
+          fill: '#EDF9F0',
+          stroke: '#16A34A',
+          'stroke-width': 1
+        })
+      );
+      svg.appendChild(
+        svgEl(
+          'text',
+          {
+            x: badgeX + 42,
+            y: 129,
+            'text-anchor': 'middle',
+            fill: '#15803D',
+            'font-family': 'JetBrains Mono, Pretendard Variable, sans-serif',
+            'font-size': 11.5,
+            'font-weight': 700
+          },
+          `−${savedPct}% 절감`
+        )
+      );
+
+      // Axis ticks
+      svg.appendChild(svgEl('line', { x1: barLeft, y1: 148, x2: barLeft + barMaxW, y2: 148, stroke: '#C5BFB2', 'stroke-width': 1 }));
+      [0, 15, 30, 45, 60].forEach((tickM) => {
+        if (tickM > maxAxisM) return;
+        const tx = barLeft + tickM * scale;
+        const anchor = tickM === 0 ? 'start' : tickM === maxAxisM ? 'end' : 'middle';
+        svg.appendChild(
+          svgEl(
+            'text',
+            {
+              x: tx,
+              y: 162,
+              'text-anchor': anchor,
+              fill: tickM === Math.round(softCapM) ? '#D97706' : '#545764',
+              'font-family': 'JetBrains Mono, monospace',
+              'font-size': 11,
+              'font-weight': tickM === Math.round(softCapM) ? 700 : 400
+            },
+            `${tickM}M`
+          )
+        );
+      });
+
+      // Divider 1
+      svg.appendChild(svgEl('line', { x1: 20, y1: 176, x2: 520, y2: 176, stroke: '#DDD8CE', 'stroke-width': 1 }));
+
+      // Model Stacked Bar
+      svg.appendChild(
+        svgEl(
+          'text',
+          {
+            x: 20,
+            y: 194,
+            fill: '#14151A',
+            'font-family': 'Pretendard Variable, sans-serif',
+            'font-size': 12.5,
+            'font-weight': 700
+          },
+          '오늘 모델별 토큰 비중'
+        )
+      );
+
+      const stackTotalW = 500;
+      const totalP = Math.max(1, neonPct + carbonPct + otherPct);
+      const wNeon = (neonPct / totalP) * stackTotalW;
+      const wCarbon = (carbonPct / totalP) * stackTotalW;
+      const wOther = Math.max(0, stackTotalW - wNeon - wCarbon);
+
+      svg.appendChild(svgEl('rect', { x: 20, y: 202, width: wNeon, height: 18, rx: 2, fill: '#14151A' }));
+      svg.appendChild(svgEl('rect', { x: 20 + wNeon, y: 202, width: wCarbon, height: 18, fill: '#1D4ED8' }));
+      svg.appendChild(svgEl('rect', { x: 20 + wNeon + wCarbon, y: 202, width: wOther, height: 18, rx: 2, fill: '#B8B1A4' }));
+
+      const legends = [
+        { x: 20, color: '#14151A', label: `Neon XHigh ${neonPct.toFixed(1)}%` },
+        { x: 198, color: '#1D4ED8', label: `Carbon High ${carbonPct.toFixed(1)}%` },
+        { x: 382, color: '#B8B1A4', label: `기타 ${otherPct.toFixed(1)}%` }
+      ];
+      legends.forEach((leg) => {
+        svg.appendChild(svgEl('rect', { x: leg.x, y: 230, width: 9, height: 9, rx: 1, fill: leg.color }));
+        svg.appendChild(
+          svgEl(
+            'text',
+            {
+              x: leg.x + 15,
+              y: 239,
+              fill: '#14151A',
+              'font-family': 'JetBrains Mono, Pretendard Variable, sans-serif',
+              'font-size': 11.5,
+              'font-weight': 600
+            },
+            leg.label
+          )
+        );
+      });
+
+      // Divider 2: Department / Group Breakdown Bar Chart
+      svg.appendChild(svgEl('line', { x1: 20, y1: 252, x2: 520, y2: 252, stroke: '#DDD8CE', 'stroke-width': 1 }));
+      svg.appendChild(
+        svgEl(
+          'text',
+          {
+            x: 20,
+            y: 270,
+            fill: '#14151A',
+            'font-family': 'Pretendard Variable, sans-serif',
+            'font-size': 12.5,
+            'font-weight': 700
+          },
+          '부서·세션 그룹별 토큰 소비 TOP 4'
+        )
+      );
+
+      if (depts.length > 0) {
+        const deptLeft = 128;
+        const deptMaxW = 264;
+        const maxDeptM = Math.max(
+          1,
+          ...depts.map((d) => parseTokenMillions(d.total))
+        );
+        svg.appendChild(svgEl('line', { x1: deptLeft, y1: 278, x2: deptLeft, y2: 368, stroke: '#14151A', 'stroke-width': 1.25 }));
+
+        depts.forEach((d, idx) => {
+          const y = 282 + idx * 22;
+          const dm = parseTokenMillions(d.total);
+          const bw = Math.max(6, Math.round((dm / maxDeptM) * deptMaxW));
+          const rawName = String(d.name || '');
+          const shortName = rawName.length > 10 ? `${rawName.slice(0, 9)}…` : rawName;
+          const barColor = idx === 0 ? '#E5392D' : idx === 1 ? '#14151A' : idx === 2 ? '#1D4ED8' : '#8A8478';
+
+          svg.appendChild(
+            svgEl(
+              'text',
+              {
+                x: 20,
+                y: y + 12,
+                fill: idx === 0 ? '#14151A' : '#545764',
+                'font-family': 'Pretendard Variable, sans-serif',
+                'font-size': 12,
+                'font-weight': idx === 0 ? 700 : 600
+              },
+              shortName
+            )
+          );
+          svg.appendChild(svgEl('rect', { x: deptLeft, y: y + 1, width: bw, height: 14, rx: 2, fill: barColor }));
+          svg.appendChild(
+            svgEl(
+              'text',
+              {
+                x: deptLeft + bw + 8,
+                y: y + 12,
+                fill: idx === 0 ? '#E5392D' : '#14151A',
+                'font-family': 'JetBrains Mono, monospace',
+                'font-size': 11.5,
+                'font-weight': 700
+              },
+              `${d.total || ''} · ${d.share || ''}`
+            )
+          );
+        });
+      }
+    }
+
+    // Hydrate Mobile Fig 3A HTML Bar Chart (<= 720px)
     const mobile3a = document.getElementById('fig3a-mobile');
     if (mobile3a) {
       clearNode(mobile3a);
       const stack = el('div', { className: 'mchart-stack' });
+      const maxAxisM = Math.max(60, Math.ceil(Math.max(baseM, todayM) / 10) * 10);
       const capPct = Math.min(95, (softCapM / maxAxisM) * 100);
       const basePct = Math.min(100, (baseM / maxAxisM) * 100);
       const underPct = Math.min(100, (Math.min(todayM, softCapM) / maxAxisM) * 100);
@@ -2026,7 +2607,7 @@
       const banner = el('div', { className: 'mchart-cap-banner' });
       banner.append(
         el('span', { className: 'mono' }, `0-baseline (최대 ${maxAxisM}M)`),
-        el('span', { className: 'mchart-cap-tag mono' }, `${softCapM.toFixed(0)}M 소프트캡`)
+        el('span', { className: 'mchart-cap-tag mono' }, `${softCapM.toFixed(0)}M 상한 가드레일`)
       );
       stack.appendChild(banner);
 
@@ -2081,6 +2662,7 @@
       stack.appendChild(el('hr', { className: 'mchart-divider' }));
 
       // Model stacked bar
+      const totalP = Math.max(1, neonPct + carbonPct + otherPct);
       const mRow = el('div', { className: 'mchart-row' });
       mRow.appendChild(el('span', { className: 'mchart-label' }, '오늘 모델별 토큰 비중'));
       const stacked = el('div', { className: 'mchart-stacked' });
@@ -2104,6 +2686,32 @@
       });
       mRow.append(stacked, legWrap);
       stack.appendChild(mRow);
+
+      // Dept Breakdown on Mobile
+      if (depts.length > 0) {
+        stack.appendChild(el('hr', { className: 'mchart-divider' }));
+        stack.appendChild(el('span', { className: 'mchart-label' }, '부서·세션 그룹별 토큰 소비 TOP 4'));
+        const maxDeptM = Math.max(1, ...depts.map((d) => parseTokenMillions(d.total)));
+        depts.forEach((d, idx) => {
+          const dm = parseTokenMillions(d.total);
+          const pctW = Math.max(4, Math.min(100, (dm / maxDeptM) * 100));
+          const dRow = el('div', { className: 'mchart-row' });
+          const dHead = el('div', { className: 'mchart-row-head' });
+          dHead.append(
+            el('span', { className: `mchart-label${idx === 0 ? ' is-focal' : ''}` }, d.name || ''),
+            el('span', { className: `mchart-val mono${idx === 0 ? ' is-focal' : ''}` }, `${d.total || ''} · ${d.share || ''}`)
+          );
+          const dTrack = el('div', { className: 'mchart-track' });
+          const dBar = el('div', {
+            className: `mchart-bar ${idx === 0 ? 'is-vermilion' : idx === 1 ? 'is-ink' : idx === 2 ? 'is-cobalt' : 'is-muted'}`
+          });
+          dBar.style.width = `${pctW.toFixed(1)}%`;
+          dTrack.appendChild(dBar);
+          dRow.append(dHead, dTrack);
+          stack.appendChild(dRow);
+        });
+      }
+
       mobile3a.appendChild(stack);
     }
   }
@@ -2134,199 +2742,199 @@
       capEl.textContent = `비-LLM 영역의 최우선 병목은 ${topTool}(${formatDurationCompact(topToolMin * 60)} · ${topToolPct}%)이며, 이벤트 대기 ${idleHours}h는 토큰을 소모하지 않습니다.`;
     }
 
+    const activeSec = Math.max(1, Number(tp.total_active_sec) || 28735);
+    const idleSec = Math.max(0, Number(tp.excluded_idle_sec) || 20471);
+
     const svg = document.getElementById('fig3b-svg');
-    if (!svg) return;
-    clearNode(svg);
+    if (svg) {
+      clearNode(svg);
 
-    svg.appendChild(svgEl('title', { id: 'fig3b-title' }, '스텝별 활성 시간 및 병목 프로파일러 차트'));
-    svg.appendChild(
-      svgEl(
-        'desc',
-        { id: 'fig3b-desc' },
-        `총 활성 시간 ${activeHours}시간 중 비-LLM 1위 병목은 ${topTool}(${topToolPct}%)이며 제외된 0토큰 이벤트 대기는 ${idleHours}시간입니다.`
-      )
-    );
+      svg.appendChild(svgEl('title', { id: 'fig3b-title' }, '스텝별 활성 시간 및 병목 프로파일러 차트'));
+      svg.appendChild(
+        svgEl(
+          'desc',
+          { id: 'fig3b-desc' },
+          `총 활성 시간 ${activeHours}시간 중 비-LLM 1위 병목은 ${topTool}(${topToolPct}%)이며 제외된 0토큰 이벤트 대기는 ${idleHours}시간입니다.`
+        )
+      );
 
-    const defs = svgEl('defs');
-    const pat = svgEl('pattern', {
-      id: 'hatch-idle',
-      width: 6,
-      height: 6,
-      patternTransform: 'rotate(45 0 0)',
-      patternUnits: 'userSpaceOnUse'
-    });
-    pat.appendChild(svgEl('line', { x1: 0, y1: 0, x2: 0, y2: 6, stroke: '#B5AFA2', 'stroke-width': 1.5 }));
-    defs.appendChild(pat);
-    svg.appendChild(defs);
-
-    svg.appendChild(
-      svgEl(
-        'text',
-        {
-          x: 16,
-          y: 18,
-          fill: '#545764',
-          'font-family': 'JetBrains Mono, Pretendard Variable, sans-serif',
-          'font-size': 11.5
-        },
-        '카테고리별 활성 비중 (0-baseline)'
-      )
-    );
-
-    const barLeft = 116;
-    const scale = 3.0; // 80% -> 240px
-    svg.appendChild(svgEl('line', { x1: barLeft, y1: 26, x2: barLeft, y2: 196, stroke: '#14151A', 'stroke-width': 1.25 }));
-
-    const colorForCategory = (name) => {
-      if (name === topTool) return { bar: '#E5392D', text: '#E5392D', bold: true };
-      if (name.includes('LLM')) return { bar: '#14151A', text: '#14151A', bold: true };
-      if (name.includes('3D')) return { bar: '#1D4ED8', text: '#1D4ED8', bold: true };
-      if (name.includes('빌드')) return { bar: '#16A34A', text: '#15803D', bold: true };
-      return { bar: '#A8A295', text: '#545764', bold: false };
-    };
-
-    sorted.slice(0, 5).forEach((cat, idx) => {
-      const y = 32 + idx * 34;
-      const pct = Number(cat.share_pct) || 0;
-      const barW = Math.max(6, Math.round(pct * scale * 10) / 10);
-      const style = colorForCategory(cat.name || '');
-      const isFocal = cat.name === topTool;
+      const defs = svgEl('defs');
+      const pat = svgEl('pattern', {
+        id: 'hatch-idle',
+        width: 6,
+        height: 6,
+        patternTransform: 'rotate(45 0 0)',
+        patternUnits: 'userSpaceOnUse'
+      });
+      pat.appendChild(svgEl('line', { x1: 0, y1: 0, x2: 0, y2: 6, stroke: '#B5AFA2', 'stroke-width': 1.5 }));
+      defs.appendChild(pat);
+      svg.appendChild(defs);
 
       svg.appendChild(
         svgEl(
           'text',
           {
             x: 16,
-            y: y + 15,
-            fill: isFocal ? '#E5392D' : '#14151A',
-            'font-family': 'Pretendard Variable, sans-serif',
-            'font-size': 13.5,
-            'font-weight': isFocal ? 700 : 600
+            y: 18,
+            fill: '#545764',
+            'font-family': 'JetBrains Mono, Pretendard Variable, sans-serif',
+            'font-size': 11.5
           },
-          cat.name || ''
-        )
-      );
-      svg.appendChild(svgEl('rect', { x: barLeft, y, width: barW, height: 21, rx: 2, fill: style.bar }));
-
-      const valText = `${formatDurationCompact(cat.seconds)} · ${pct.toFixed(1)}%`;
-      const valX = barLeft + barW + 9;
-      svg.appendChild(
-        svgEl(
-          'text',
-          {
-            x: valX,
-            y: y + 15,
-            fill: style.text,
-            'font-family': 'JetBrains Mono, monospace',
-            'font-size': 13,
-            'font-weight': style.bold ? 700 : 600
-          },
-          valText
+          '카테고리별 활성 비중 (0-baseline)'
         )
       );
 
-      if (isFocal) {
-        const calloutX = Math.min(380, valX + 114);
-        svg.appendChild(
-          svgEl('rect', {
-            x: calloutX,
-            y: y - 1,
-            width: 144,
-            height: 22,
-            rx: 2,
-            fill: '#FFF1F0',
-            stroke: '#E5392D',
-            'stroke-width': 1
-          })
-        );
+      const barLeft = 116;
+      const scale = 3.0;
+      svg.appendChild(svgEl('line', { x1: barLeft, y1: 26, x2: barLeft, y2: 196, stroke: '#14151A', 'stroke-width': 1.25 }));
+
+      const colorForCategory = (name) => {
+        if (name === topTool) return { bar: '#E5392D', text: '#E5392D', bold: true };
+        if (name.includes('LLM')) return { bar: '#14151A', text: '#14151A', bold: true };
+        if (name.includes('3D')) return { bar: '#1D4ED8', text: '#1D4ED8', bold: true };
+        if (name.includes('빌드')) return { bar: '#16A34A', text: '#15803D', bold: true };
+        return { bar: '#A8A295', text: '#545764', bold: false };
+      };
+
+      sorted.slice(0, 5).forEach((cat, idx) => {
+        const y = 32 + idx * 34;
+        const pct = Number(cat.share_pct) || 0;
+        const barW = Math.max(6, Math.round(pct * scale * 10) / 10);
+        const style = colorForCategory(cat.name || '');
+        const isFocal = cat.name === topTool;
+
         svg.appendChild(
           svgEl(
             'text',
             {
-              x: calloutX + 72,
-              y: y + 14,
-              'text-anchor': 'middle',
-              fill: '#E5392D',
+              x: 16,
+              y: y + 15,
+              fill: isFocal ? '#E5392D' : '#14151A',
               'font-family': 'Pretendard Variable, sans-serif',
-              'font-size': 11.5,
-              'font-weight': 700
+              'font-size': 13.5,
+              'font-weight': isFocal ? 700 : 600
             },
-            '← 비-LLM 1위 병목'
+            cat.name || ''
           )
         );
-      }
-    });
+        svg.appendChild(svgEl('rect', { x: barLeft, y, width: barW, height: 21, rx: 2, fill: style.bar }));
 
-    // Separated Hairline Row: Excluded 0-Token Event Wait
-    svg.appendChild(
-      svgEl('line', {
-        x1: 16,
-        y1: 206,
-        x2: 524,
-        y2: 206,
-        stroke: '#DDD8CE',
-        'stroke-width': 1,
-        'stroke-dasharray': '4 3'
-      })
-    );
-    svg.appendChild(
-      svgEl(
-        'text',
-        {
-          x: 16,
-          y: 230,
-          fill: '#545764',
-          'font-family': 'Pretendard Variable, sans-serif',
-          'font-size': 12.5,
-          'font-weight': 700
-        },
-        '제외된 대기'
-      )
-    );
-    svg.appendChild(
-      svgEl(
-        'text',
-        {
-          x: 16,
-          y: 246,
-          fill: '#545764',
-          'font-family': 'JetBrains Mono, Pretendard Variable, sans-serif',
-          'font-size': 10.5
-        },
-        '0토큰 이벤트'
-      )
-    );
-    const activeSec = Math.max(1, Number(tp.total_active_sec) || 28735);
-    const idleSec = Math.max(0, Number(tp.excluded_idle_sec) || 20471);
-    const idleBarW = Math.min(210, Math.max(36, Math.round((idleSec / activeSec) * 240)));
-    svg.appendChild(
-      svgEl('rect', {
-        x: barLeft,
-        y: 218,
-        width: idleBarW,
-        height: 24,
-        rx: 2,
-        fill: 'url(#hatch-idle)',
-        stroke: '#C5BFB2',
-        'stroke-width': 1
-      })
-    );
-    svg.appendChild(
-      svgEl(
-        'text',
-        {
-          x: barLeft + idleBarW + 10,
-          y: 235,
-          fill: '#545764',
-          'font-family': 'JetBrains Mono, Pretendard Variable, sans-serif',
-          'font-size': 12.5,
-          'font-weight': 700
-        },
-        `${idleHours}h · 토큰 0 소모`
-      )
-    );
+        const valText = `${formatDurationCompact(cat.seconds)} · ${pct.toFixed(1)}%`;
+        const valX = barLeft + barW + 9;
+        svg.appendChild(
+          svgEl(
+            'text',
+            {
+              x: valX,
+              y: y + 15,
+              fill: style.text,
+              'font-family': 'JetBrains Mono, monospace',
+              'font-size': 13,
+              'font-weight': style.bold ? 700 : 600
+            },
+            valText
+          )
+        );
 
-    // Hydrate Mobile Fig 3B HTML Bar Chart (<= 680px)
+        if (isFocal) {
+          const calloutX = Math.min(380, valX + 114);
+          svg.appendChild(
+            svgEl('rect', {
+              x: calloutX,
+              y: y - 1,
+              width: 144,
+              height: 22,
+              rx: 2,
+              fill: '#FFF1F0',
+              stroke: '#E5392D',
+              'stroke-width': 1
+            })
+          );
+          svg.appendChild(
+            svgEl(
+              'text',
+              {
+                x: calloutX + 72,
+                y: y + 14,
+                'text-anchor': 'middle',
+                fill: '#E5392D',
+                'font-family': 'Pretendard Variable, sans-serif',
+                'font-size': 11.5,
+                'font-weight': 700
+              },
+              '← 비-LLM 1위 병목'
+            )
+          );
+        }
+      });
+
+      svg.appendChild(
+        svgEl('line', {
+          x1: 16,
+          y1: 206,
+          x2: 524,
+          y2: 206,
+          stroke: '#DDD8CE',
+          'stroke-width': 1,
+          'stroke-dasharray': '4 3'
+        })
+      );
+      svg.appendChild(
+        svgEl(
+          'text',
+          {
+            x: 16,
+            y: 230,
+            fill: '#545764',
+            'font-family': 'Pretendard Variable, sans-serif',
+            'font-size': 12.5,
+            'font-weight': 700
+          },
+          '제외된 대기'
+        )
+      );
+      svg.appendChild(
+        svgEl(
+          'text',
+          {
+            x: 16,
+            y: 246,
+            fill: '#545764',
+            'font-family': 'JetBrains Mono, Pretendard Variable, sans-serif',
+            'font-size': 10.5
+          },
+          '0토큰 이벤트'
+        )
+      );
+      const idleBarW = Math.min(210, Math.max(36, Math.round((idleSec / activeSec) * 240)));
+      svg.appendChild(
+        svgEl('rect', {
+          x: barLeft,
+          y: 218,
+          width: idleBarW,
+          height: 24,
+          rx: 2,
+          fill: 'url(#hatch-idle)',
+          stroke: '#C5BFB2',
+          'stroke-width': 1
+        })
+      );
+      svg.appendChild(
+        svgEl(
+          'text',
+          {
+            x: barLeft + idleBarW + 10,
+            y: 235,
+            fill: '#545764',
+            'font-family': 'JetBrains Mono, Pretendard Variable, sans-serif',
+            'font-size': 12.5,
+            'font-weight': 700
+          },
+          `${idleHours}h · 토큰 0 소모`
+        )
+      );
+    }
+
     const mobile3b = document.getElementById('fig3b-mobile');
     if (mobile3b) {
       clearNode(mobile3b);
@@ -2650,7 +3258,8 @@
         );
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const payload = await res.json();
-        const saved = payload && payload.idea ? { ...payload.idea, pendingSync: false } : { ...localEntry, pendingSync: false };
+        const saved =
+          payload && payload.idea ? { ...payload.idea, pendingSync: false } : { ...localEntry, pendingSync: false };
         ideas = [saved].concat(ideas.filter((i) => i.id !== saved.id));
         saveLocal(ideas);
         renderList();
@@ -2667,42 +3276,93 @@
     });
   }
 
-  /* ---------- Bootstrap ---------- */
+  /* ---------- Page-Aware Bootstrap ---------- */
 
   async function init() {
-    setupIdeaInbox();
+    if (PAGE === 'org') {
+      setupLivingOffice();
+      setupIdeaInbox();
+      const results = await Promise.allSettled([
+        fetchJsonSafe(DATA_URLS.studioLive),
+        fetchJsonSafe(DATA_URLS.gitSnapshot),
+        fetchJsonSafe(DATA_URLS.deliveries),
+        fetchJsonSafe(DATA_URLS.moduleMap)
+      ]);
+      const studioLive = results[0].status === 'fulfilled' ? results[0].value : null;
+      const gitSnapshot = results[1].status === 'fulfilled' ? results[1].value : null;
+      const deliveries = results[2].status === 'fulfilled' ? results[2].value : null;
+      const moduleMap = results[3].status === 'fulfilled' ? results[3].value : null;
 
-    const results = await Promise.allSettled([
-      fetchJsonSafe(DATA_URLS.studioLive),
-      fetchJsonSafe(DATA_URLS.gitSnapshot),
-      fetchJsonSafe(DATA_URLS.moduleMap),
-      fetchJsonSafe(DATA_URLS.roadmap),
-      fetchJsonSafe(DATA_URLS.deliveries)
-    ]);
+      if (studioLive || gitSnapshot || moduleMap) {
+        hydrateMastheadAndKpis(studioLive, gitSnapshot, moduleMap);
+      }
+      if (gitSnapshot || studioLive) {
+        renderFig1Pipeline(gitSnapshot, studioLive);
+      }
+      if (gitSnapshot || deliveries) {
+        renderGitAndDeliveriesDrawers(gitSnapshot, deliveries);
+      }
+      if (studioLive) {
+        renderHandoffLogs(studioLive);
+      }
+      return;
+    }
 
-    const studioLive = results[0].status === 'fulfilled' ? results[0].value : null;
-    const gitSnapshot = results[1].status === 'fulfilled' ? results[1].value : null;
-    const moduleMap = results[2].status === 'fulfilled' ? results[2].value : null;
-    const roadmap = results[3].status === 'fulfilled' ? results[3].value : null;
-    const deliveries = results[4].status === 'fulfilled' ? results[4].value : null;
+    if (PAGE === 'modules') {
+      setupCompareVideos();
+      const results = await Promise.allSettled([
+        fetchJsonSafe(DATA_URLS.moduleMap),
+        fetchJsonSafe(DATA_URLS.roadmap),
+        fetchJsonSafe(DATA_URLS.sfxAudition),
+        fetchJsonSafe(DATA_URLS.reelsShowcase),
+        fetchJsonSafe(DATA_URLS.studioLive),
+        fetchJsonSafe(DATA_URLS.gitSnapshot)
+      ]);
+      const moduleMap = results[0].status === 'fulfilled' ? results[0].value : null;
+      const roadmap = results[1].status === 'fulfilled' ? results[1].value : null;
+      const sfxAudition = results[2].status === 'fulfilled' ? results[2].value : null;
+      const reelsShowcase = results[3].status === 'fulfilled' ? results[3].value : null;
+      const studioLive = results[4].status === 'fulfilled' ? results[4].value : null;
+      const gitSnapshot = results[5].status === 'fulfilled' ? results[5].value : null;
 
-    if (studioLive || gitSnapshot || moduleMap) {
-      hydrateMastheadAndKpis(studioLive, gitSnapshot, moduleMap);
+      setupSfxAudition(sfxAudition);
+      setupReelsScreening(reelsShowcase);
+      if (studioLive || gitSnapshot || moduleMap) {
+        hydrateMastheadAndKpis(studioLive, gitSnapshot, moduleMap);
+      }
+      if (moduleMap || roadmap) {
+        renderFig2ModuleMap(moduleMap, roadmap, studioLive);
+      }
+      return;
     }
-    if (gitSnapshot || studioLive) {
-      renderFig1Pipeline(gitSnapshot, studioLive);
-    }
-    if (gitSnapshot || deliveries) {
-      renderGitAndDeliveriesDrawers(gitSnapshot, deliveries);
-    }
-    if (moduleMap) {
-      renderFig2ModuleMap(moduleMap, roadmap, studioLive);
-    }
-    if (studioLive) {
-      renderHandoffLogs(studioLive);
-      renderFig3ATokenLedger(studioLive);
-      renderFig3BTimeProfiler(studioLive);
-      renderTelemetryDrawer(studioLive);
+
+    if (PAGE === 'telemetry') {
+      const results = await Promise.allSettled([
+        fetchJsonSafe(DATA_URLS.studioLive),
+        fetchJsonSafe(DATA_URLS.gitSnapshot),
+        fetchJsonSafe(DATA_URLS.deliveries)
+      ]);
+      const studioLive = results[0].status === 'fulfilled' ? results[0].value : null;
+      const gitSnapshot = results[1].status === 'fulfilled' ? results[1].value : null;
+      const deliveries = results[2].status === 'fulfilled' ? results[2].value : null;
+
+      if (studioLive || gitSnapshot) {
+        hydrateMastheadAndKpis(studioLive, gitSnapshot, null);
+      }
+      if (studioLive) {
+        renderFig3ATokenLedger(studioLive);
+        renderFig3BTimeProfiler(studioLive);
+        renderTelemetryDrawer(studioLive);
+      }
+      if (deliveries) {
+        renderGitAndDeliveriesDrawers(null, deliveries);
+      }
+      window.addEventListener('hashchange', () => {
+        if (window.location.hash === '#deliveries') {
+          const delDrawer = document.getElementById('deliveries');
+          if (delDrawer && delDrawer.tagName === 'DETAILS') delDrawer.open = true;
+        }
+      });
     }
   }
 

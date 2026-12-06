@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-06T14:54:55+09:00",
+  "generated_at": "2026-12-06T16:04:17+09:00",
   "architecture_model": "모듈형 병렬 스튜디오 (12 Modules · Dynamic Parallel Swarm + 전문 감사관 2종)",
   "qa_summary": {
     "parallel_passed": 30,
@@ -12,61 +12,61 @@
   },
   "token_ledger_today": {
     "date": "2026-12-06",
-    "total_tokens": 21183822,
-    "total_display": "21.18M",
+    "total_tokens": 27129908,
+    "total_display": "27.13M",
     "budget_cap_tokens": 15000000,
     "budget_cap_display": "15.0M",
     "budget_status": "OVER_SOFT_CAP_15M",
     "departments": [
       {
         "name": "기타/미분류",
-        "total": "10.99M",
-        "total_tokens": 10990093,
-        "share": "51.9%",
-        "share_pct": 51.9,
-        "calls": 627,
+        "total": "15.53M",
+        "total_tokens": 15532934,
+        "share": "57.3%",
+        "share_pct": 57.3,
+        "calls": 911,
         "primary_model": "gemini-4-neon-xhigh"
       },
       {
         "name": "총괄디렉터",
-        "total": "7.71M",
-        "total_tokens": 7707573,
-        "share": "36.4%",
-        "share_pct": 36.4,
-        "calls": 319,
+        "total": "8.98M",
+        "total_tokens": 8978025,
+        "share": "33.1%",
+        "share_pct": 33.1,
+        "calls": 396,
         "primary_model": "gemini-4-neon-xhigh"
       },
       {
         "name": "CEO 비서",
-        "total": "2.49M",
-        "total_tokens": 2486156,
-        "share": "11.7%",
-        "share_pct": 11.7,
-        "calls": 168,
+        "total": "2.62M",
+        "total_tokens": 2618949,
+        "share": "9.7%",
+        "share_pct": 9.7,
+        "calls": 187,
         "primary_model": "gemini-4-neon-xhigh"
       }
     ],
     "models": [
       {
         "model": "gemini-4-neon-xhigh",
-        "total": "17.00M",
-        "total_tokens": 17000406,
-        "share": "80.3%",
-        "share_pct": 80.3
+        "total": "21.40M",
+        "total_tokens": 21401367,
+        "share": "78.9%",
+        "share_pct": 78.9
       },
       {
         "model": "gemini-4-carbon-high",
-        "total": "2.97M",
-        "total_tokens": 2972441,
-        "share": "14.0%",
-        "share_pct": 14.0
+        "total": "4.48M",
+        "total_tokens": 4479333,
+        "share": "16.5%",
+        "share_pct": 16.5
       },
       {
         "model": "unknown",
-        "total": "1.16M",
-        "total_tokens": 1161849,
-        "share": "5.5%",
-        "share_pct": 5.5
+        "total": "1.20M",
+        "total_tokens": 1200082,
+        "share": "4.4%",
+        "share_pct": 4.4
       },
       {
         "model": "gemini-4-hydrogen-tiered-high",
@@ -197,81 +197,81 @@
   },
   "time_profiler": {
     "label": "2026-12-06",
-    "active_conversations": 28,
-    "total_active_sec": 28735.0,
-    "total_active_min": 478.9,
-    "excluded_idle_sec": 20471.0,
-    "excluded_idle_min": 341.2,
-    "excluded_idle_events": 27,
+    "active_conversations": 31,
+    "total_active_sec": 38801.0,
+    "total_active_min": 646.7,
+    "excluded_idle_sec": 40253.0,
+    "excluded_idle_min": 670.9,
+    "excluded_idle_events": 36,
     "idle_exclusion_rule": "wait_for_event.ps1 · schedule · IsDaemon · >180s LLM gap · >1800s runaway excluded",
     "primary_bottleneck": {
       "overall_category": "LLM 추론",
-      "overall_share_pct": 71.5,
-      "overall_minutes": 342.3,
+      "overall_share_pct": 74.5,
+      "overall_minutes": 481.9,
       "tool_category": "QA 검증",
-      "tool_share_pct": 14.4,
-      "tool_minutes": 69.0
+      "tool_share_pct": 10.8,
+      "tool_minutes": 69.6
     },
     "categories": [
       {
         "name": "LLM 추론",
-        "seconds": 20536.0,
-        "minutes": 342.3,
-        "share_pct": 71.5,
-        "calls": 896,
-        "avg_sec": 22.9
+        "seconds": 28915.0,
+        "minutes": 481.9,
+        "share_pct": 74.5,
+        "calls": 1200,
+        "avg_sec": 24.1
       },
       {
         "name": "QA 검증",
-        "seconds": 4143.0,
-        "minutes": 69.0,
-        "share_pct": 14.4,
-        "calls": 192,
-        "avg_sec": 21.6
+        "seconds": 4178.0,
+        "minutes": 69.6,
+        "share_pct": 10.8,
+        "calls": 199,
+        "avg_sec": 21.0
       },
       {
         "name": "3D 렌더·캡처",
-        "seconds": 709.0,
-        "minutes": 11.8,
-        "share_pct": 2.5,
-        "calls": 27,
-        "avg_sec": 26.3
+        "seconds": 1300.0,
+        "minutes": 21.7,
+        "share_pct": 3.4,
+        "calls": 53,
+        "avg_sec": 24.5
       },
       {
         "name": "빌드·배포",
-        "seconds": 656.0,
-        "minutes": 10.9,
-        "share_pct": 2.3,
-        "calls": 21,
-        "avg_sec": 31.2
+        "seconds": 851.0,
+        "minutes": 14.2,
+        "share_pct": 2.2,
+        "calls": 27,
+        "avg_sec": 31.5
       },
       {
         "name": "기타 툴",
-        "seconds": 2691.0,
-        "minutes": 44.9,
-        "share_pct": 9.4,
-        "calls": 2096,
-        "avg_sec": 1.3
+        "seconds": 3557.0,
+        "minutes": 59.3,
+        "share_pct": 9.2,
+        "calls": 2868,
+        "avg_sec": 1.2
       }
     ],
     "by_department": [
       {
         "department": "기타/미분류",
-        "seconds": 17137.0,
-        "minutes": 285.6,
-        "share_pct": 59.6
+        "seconds": 25410.0,
+        "minutes": 423.5,
+        "share_pct": 65.5
       },
       {
         "department": "총괄디렉터",
-        "seconds": 9908.0,
-        "minutes": 165.1,
-        "share_pct": 34.5
+        "seconds": 11564.0,
+        "minutes": 192.7,
+        "share_pct": 29.8
       },
       {
         "department": "CEO 비서",
-        "seconds": 1690.0,
-        "minutes": 28.2,
-        "share_pct": 5.9
+        "seconds": 1827.0,
+        "minutes": 30.4,
+        "share_pct": 4.7
       }
     ],
     "top_bottlenecks": [
@@ -339,15 +339,15 @@
       "code": "COORD",
       "name": "0. 총괄디렉터 · Dynamic Swarm 오케스트레이션",
       "model": "Gemini 4 Neon (XHigh)",
-      "branch": "antigravity/2026-12-06-web-visual-3tab",
+      "branch": "antigravity/2026-12-06-xray-sfx-clips-autonomy",
       "status": "active",
       "last_commit": {
-        "sha": "871e878",
-        "date": "2026-12-06T13:47:59+09:00",
+        "sha": "af602f1",
+        "date": "2026-12-06T15:02:35+09:00",
         "author": "임정혁",
-        "subject": "chore(studio): sanitize retired mirror name in live snapshot JSON"
+        "subject": "feat(web): 3-tab visual portal redesign, legacy media purge, 4 fresh v4 captures & WEB-UX-AUDITOR gate (9.4/10)"
       },
-      "token_today": "오늘 총합 21.18M (실측 원장)",
+      "token_today": "오늘 총합 27.13M (실측 원장)",
       "token_baseline_1204": "12.52M (구 3분 폴링)",
       "verified_gate": "Token-Diet v2 · wait_for_event.ps1 0토큰 대기 · 12-모듈 탄력 병렬 스웜",
       "actual_work": "고정 4트랙 폐기 → 12개 독립 모듈 탄력 병렬 스웜(W1~W4 동시 투입), 레거시 개인 미러 완전 정리, 0토큰 시간·병목 프로파일러 탑재",
@@ -362,7 +362,7 @@
       "code": "SWARM · COMBAT",
       "name": "전투코어 · 기술/콤보 · 피격물리 모듈군 (Modules 01~03)",
       "model": "Gemini 4 Carbon (High)",
-      "branch": "antigravity/2026-12-06-web-visual-3tab",
+      "branch": "antigravity/2026-12-06-xray-sfx-clips-autonomy",
       "status": "verified",
       "last_commit": {
         "sha": "1de2b9a",
@@ -385,7 +385,7 @@
       "code": "SWARM · 3D/VFX",
       "name": "VFX · 셰이더 · 3D아바타/리그 · 아레나 모듈군 (Modules 04~06·08)",
       "model": "Carbon High (3D) / Neon (VFX)",
-      "branch": "antigravity/2026-12-06-web-visual-3tab",
+      "branch": "antigravity/2026-12-06-xray-sfx-clips-autonomy",
       "status": "verified",
       "last_commit": {
         "sha": "1de2b9a",
@@ -408,7 +408,7 @@
       "code": "SWARM · SYS/PC",
       "name": "UI패널 · 넷코드 · PVE/AI · 사운드 · PC 빌드 모듈군 (Modules 07·09~11)",
       "model": "Gemini 4 Neon (XHigh)",
-      "branch": "antigravity/2026-12-06-web-visual-3tab",
+      "branch": "antigravity/2026-12-06-xray-sfx-clips-autonomy",
       "status": "verified",
       "last_commit": {
         "sha": "1de2b9a",
@@ -432,13 +432,13 @@
       "code": "SWARM · PORTAL",
       "name": "웹 `/studio/` · Karpathy LLM Wiki · 마케팅 모듈군",
       "model": "Neon XHigh (EDU) / Python 0토큰 (마케팅·집계)",
-      "branch": "antigravity/2026-12-06-web-visual-3tab",
+      "branch": "antigravity/2026-12-06-xray-sfx-clips-autonomy",
       "status": "active",
       "last_commit": {
-        "sha": "871e878",
-        "date": "2026-12-06T13:47:59+09:00",
+        "sha": "af602f1",
+        "date": "2026-12-06T15:02:35+09:00",
         "author": "임정혁",
-        "subject": "chore(studio): sanitize retired mirror name in live snapshot JSON"
+        "subject": "feat(web): 3-tab visual portal redesign, legacy media purge, 4 fresh v4 captures & WEB-UX-AUDITOR gate (9.4/10)"
       },
       "token_today": "0토큰 프로파일러 + /studio/ 라이브 보드",
       "token_baseline_1204": "3.89M (구 3× EDU)",
@@ -455,7 +455,7 @@
       "code": "2 AUDITORS",
       "name": "전문 실물 감사관 2종 ([3D-ART-AUDITOR] · [COMBAT-PHYSICS-AUDITOR])",
       "model": "Gemini 4 Carbon (High) · 코드 수정 권한 0%",
-      "branch": "antigravity/2026-12-06-web-visual-3tab",
+      "branch": "antigravity/2026-12-06-xray-sfx-clips-autonomy",
       "status": "verified",
       "last_commit": {
         "sha": "3e025d3",
@@ -497,6 +497,11 @@
     }
   ],
   "handoff_logs": [
+    {
+      "time": "2026-12-06 15:05",
+      "context": "main `d13ec68`",
+      "summary": "총괄 v2: 웹사이트(`site/`) 구형 미로·전 게임 이미지 전량 철거 · 3탭 시각화 전면 개편 & `[WEB-UX-AUDITOR]` 신설·통과 완료 — ① 구형 이미지 6종(`hero_boss_raid`·`rooftop_phase2`·`hero_duel_compare`·`pve_reward_rank`·`combat_lockon`·`emped_trailer_poster`)·트레일러 MP4(`9.1MB`)·구형 `Sprint 40→41` 일지·`live_boards.*` 전량 삭제(`SITE_LEGACY_HITS=0`), Vulkan `Forward+` 최신 `main`(`v4`) 실플레이 스샷 4장(`v4_shot_01~04`, `Z` 3D X-Ray 락온·마이페이지 v4 포함) 신규 촬영·교체, ② 상단 3탭 단일화 — 탭 1 `HeroCraft 게임 소개`(`site/index.html` 1,222→371줄, v4 4장 스위처 + `Z·X·C·V` 인라인 SVG 키캡), 탭 2 `Live Studio 관제판`(`site/studio/index.html`, KPI 3카드 + `FIG. 01` 브랜치/릴리즈 SVG + `FIG. 02` 12모듈 아키텍처 SVG/진행 게이지 + `FIG. 3A/3B` 토큰·시간 병목 SVG 바차트 + `<details>` 4종 접기), 탭 3 `지식연구소`(`[local-path]` 41페이지·25도판 자동 동기화 + 통합 3탭 상단바 주입), ③ 독립 `[WEB-UX-AUDITOR]` 3종 감사관 체제 편입(`.agents/rules/emped_studio_director.md` 54줄) 및 Chrome `1280px`·`390px` 7장 1차(`REJECT` 4건: `FIG. 3A` 점선 겹침·모바일 `FIG. 3A/3B`·모바일 키캡·위키 3탭바/404) → 1회 교정 → 2차 **`APPROVE` (`9.4/10`, 3/3 게이트 PASS, 차단 결함 0건)**, ④ `doc_guardian`/`bridge --self-test` PASS, `deploy_web.ps1` `emped-team/emped:gh-pages` 단독 배포(`DEPLOY_SHA=5a94bef`, `DEPLOY_EXIT=0`), 라이브 3탭(`/`, `/studio/`, `/learning/wiki/`) HTTP 200·`tabs=3`·`broken=0`·`pageErr=0` 실검증 완료. 일일 토큰 `27.13M` (`OVER_SOFT_CAP_15M`, `14:30` DC 크론 비핵심 일시정지·0토큰 대기 진입)."
+    },
     {
       "time": "2026-12-06 13:45",
       "context": "main `5961fec`",
@@ -551,11 +556,6 @@
       "time": "12-05 22:10",
       "context": "",
       "summary": "Claude: 리치 이펙트 컨셉 3종 심사 → 링 정거장(A) 우승, 다듬기 완료(`worktree-wf_ba62a02f-ae8-1` `0a7ef70`, 렌더 `reach_vfx\\cW5_full_crop.png`·`cW5_full_game_crop.png`). 기술 전수 조사(11계열 규칙표) 기반 다양화 진행 중. 합친 tip 전체 QA·렌더 재검증 진행 중."
-    },
-    {
-      "time": "12-05 22:10",
-      "context": "",
-      "summary": "Claude: 버그 헌트 53건(반박 검증 완료, 실제 버그 18) → 11묶음 병렬 수정·반박 리뷰 후 전부 `takeover`에 병합(tip `83b8da1`, push 안 함). 고친 것: 대시·공중 X+C 뒤돌기, 밸런스 빠른 C,C,X에서 X 누락, 투사체가 직전 근접기 속성 물려받음, IP 차단 토큰 62→135 복구, AI 조준 잔류, 온라인 참가자 Z+V 비대칭, 경기 중 대기방이 진행 중 규칙 변경(대기방 초안 분리), 보스전/챌린지가 지난 캠페인 재실행, 캠페인 재도전 1스테이지, BGM 꺼짐인데 '재생 중' 표시, 마이페이지 카드 free() 크래시·포커스 소실, 튜토리얼 날렵이 누수·튜토리얼 중 온라인 MP 무한, 커스텀 랩 출전 덮어쓰기(잠복), 뚱이 던지기 위상, 뚱이 설명 현행화. 낡은 테스트 갱신(삭제 기능·IP 케이스 제거, 뮤테이션으로 실검증). 결정 필요: 걷기 관성(pillar1), 로비 기본 체형, 잽 판정 높이, 튜토리얼 이탈 처리, 커스텀 랩 존치, 대기방 챌린지 스테이지 고정."
     }
   ]
 }

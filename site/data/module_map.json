@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-06T14:54:55+09:00",
+  "generated_at": "2026-12-06T16:04:17+09:00",
   "repo": "emped-team/emped",
   "split_threshold_lines": 3500,
   "summary": {
     "domain_count": 12,
-    "total_lines": 95081,
+    "total_lines": 95925,
     "monolith_count": 0,
     "hybrid_count": 5,
     "modularized_count": 1,
     "clean_module_count": 6,
-    "extracted_file_count": 9,
+    "extracted_file_count": 10,
     "jungwon_owned_count": 5,
     "parallel_track_count": 7,
     "split_threshold_lines": 3500
@@ -24,15 +24,15 @@
       "owner_group": "track_a",
       "qa": "verify_combat · verify_wave10_combat_depth",
       "status": "HYBRID",
-      "total_lines": 13499,
-      "max_file_lines": 11505,
-      "extracted_count": 2,
+      "total_lines": 13974,
+      "max_file_lines": 11533,
+      "extracted_count": 3,
       "module_dir": "scripts/modules/combat/",
       "files": [
         {
           "path": "scripts/fighter_base.gd",
           "kind": "file",
-          "lines": 11505,
+          "lines": 11533,
           "over_threshold": true
         },
         {
@@ -46,6 +46,11 @@
         {
           "path": "scripts/modules/combat/combat_aim_targeting.gd",
           "lines": 435,
+          "over_threshold": false
+        },
+        {
+          "path": "scripts/modules/combat/combat_hitbox_xray.gd",
+          "lines": 447,
           "over_threshold": false
         },
         {
@@ -158,7 +163,7 @@
       "owner_group": "jungwon",
       "qa": "verify_projectiles · verify_combat",
       "status": "HYBRID",
-      "total_lines": 9347,
+      "total_lines": 9349,
       "max_file_lines": 7615,
       "extracted_count": 1,
       "module_dir": "scripts/modules/vfx/",
@@ -185,7 +190,7 @@
       "extracted_files": [
         {
           "path": "scripts/modules/vfx/combat_reach_vfx.gd",
-          "lines": 1083,
+          "lines": 1085,
           "over_threshold": false
         }
       ],
@@ -473,7 +478,7 @@
       "owner_group": "track_c",
       "qa": "verify_emote_and_bgm",
       "status": "CLEAN MODULE",
-      "total_lines": 2227,
+      "total_lines": 2594,
       "max_file_lines": 1538,
       "extracted_count": 0,
       "module_dir": null,
@@ -487,7 +492,7 @@
         {
           "path": "scripts/sfx_helper.gd",
           "kind": "file",
-          "lines": 689,
+          "lines": 1056,
           "over_threshold": false
         }
       ],

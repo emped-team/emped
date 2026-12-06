@@ -1,21 +1,21 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-06T14:54:55+09:00",
+  "generated_at": "2026-12-06T16:04:17+09:00",
   "repo": "emped-team/emped",
   "repo_url": "https://github.com/emped-team/emped",
-  "current_local_branch": "antigravity/2026-12-06-web-visual-3tab",
-  "head_sha": "871e878",
+  "current_local_branch": "antigravity/2026-12-06-xray-sfx-clips-autonomy",
+  "head_sha": "d13ec68",
   "branches": [
     {
       "name": "main",
       "ref": "origin/main",
       "role": "배포 기준 (Stable Main)",
       "owner_group": "main",
-      "sha": "871e878",
-      "full_sha": "871e878b5a91a8fe041772bac032a156671c7dd8",
-      "date": "2026-12-06T13:47:59+09:00",
+      "sha": "d13ec68",
+      "full_sha": "d13ec680dce0afb8834ff7affd7c314d9598080f",
+      "date": "2026-12-06T15:02:35+09:00",
       "author": "임정혁",
-      "subject": "chore(studio): sanitize retired mirror name in live snapshot JSON",
+      "subject": "Merge branch 'antigravity/2026-12-06-web-visual-3tab' into main",
       "ahead_of_main": 0,
       "behind_main": 0,
       "url": "https://github.com/emped-team/emped/tree/main"
@@ -31,7 +31,7 @@
       "author": "임정혁",
       "subject": "merge(v4): integrate origin/jungwon/cartoon-cel-specials-motion-v4 (13cc38a) with resume (aim 75, IP clean, QA 30/30)",
       "ahead_of_main": 0,
-      "behind_main": 11,
+      "behind_main": 13,
       "url": "https://github.com/emped-team/emped/tree/antigravity/2026-12-06-resume"
     },
     {
@@ -45,7 +45,7 @@
       "author": "임정혁",
       "subject": "Merge branch 'refs/heads/worktree-wf_c20192a1-08c-4' into claude/2026-12-04-takeover",
       "ahead_of_main": 0,
-      "behind_main": 29,
+      "behind_main": 31,
       "url": "https://github.com/emped-team/emped/tree/claude/2026-12-04-takeover"
     },
     {
@@ -59,7 +59,7 @@
       "author": "JVNGW0N",
       "subject": "feat(test): [TEST] 완전 백지 초기화 일체형 스트리노바 8캐릭터·멀티뷰 헤어 6종·의상 탭 테스트·매트 셰이더 + 날렵이/콤보/ZXC통합/8대 피격 개편",
       "ahead_of_main": 1,
-      "behind_main": 66,
+      "behind_main": 68,
       "url": "https://github.com/emped-team/emped/tree/jungwon/test-unified-strinova-rebuild"
     },
     {
@@ -73,7 +73,7 @@
       "author": "JVNGW0N",
       "subject": "feat(v7): 스트리노바/원신/ZZZ 여성 헤드 5종·가발 8종 재생성, 거리보정 아웃라인, 모션·콤보·필살기·본 추적 VFX 전면 개편",
       "ahead_of_main": 0,
-      "behind_main": 66,
+      "behind_main": 68,
       "url": "https://github.com/emped-team/emped/tree/jungwon/cartoon-cel-specials-motion-v4"
     },
     {
@@ -87,11 +87,25 @@
       "author": "JVNGW0N",
       "subject": "feat(tripo): 고폴리곤(14.7K~19.4K) 카툰 가발 10종 추가 (Tripo3D H3.5 8K, 안면 캐비티 정리·UV 심 웰딩 완료, 50/100 페어 캘리브레이션 동기화)",
       "ahead_of_main": 2,
-      "behind_main": 101,
+      "behind_main": 103,
       "url": "https://github.com/emped-team/emped/tree/jungwon/female-cartoon-v3"
     }
   ],
   "recent_commits": [
+    {
+      "sha": "d13ec68",
+      "date": "2026-12-06T15:02:35+09:00",
+      "author": "임정혁",
+      "subject": "Merge branch 'antigravity/2026-12-06-web-visual-3tab' into main",
+      "url": "https://github.com/emped-team/emped/commit/d13ec68"
+    },
+    {
+      "sha": "af602f1",
+      "date": "2026-12-06T15:02:35+09:00",
+      "author": "임정혁",
+      "subject": "feat(web): 3-tab visual portal redesign, legacy media purge, 4 fresh v4 captures & WEB-UX-AUDITOR gate (9.4/10)",
+      "url": "https://github.com/emped-team/emped/commit/af602f1"
+    },
     {
       "sha": "871e878",
       "date": "2026-12-06T13:47:59+09:00",
@@ -161,20 +175,6 @@
       "author": "임정혁",
       "subject": "refactor(modules): extract 9 leaf modules (-3566 LOC across fighter_base, sd_character_rig, ui) + Jungwon module ownership guide (QA 30/30 PASS)",
       "url": "https://github.com/emped-team/emped/commit/298bc82"
-    },
-    {
-      "sha": "8410264",
-      "date": "2026-12-06T11:54:25+09:00",
-      "author": "임정혁",
-      "subject": "Merge branch 'antigravity/2026-12-06-resume' (Jungwon v4 + RFC-001/002/003 + Aim 75 + /studio/ + Godot skills) into main",
-      "url": "https://github.com/emped-team/emped/commit/8410264"
-    },
-    {
-      "sha": "127a455",
-      "date": "2026-12-06T11:54:20+09:00",
-      "author": "임정혁",
-      "subject": "merge(v4): integrate origin/jungwon/cartoon-cel-specials-motion-v4 (13cc38a) with resume (aim 75, IP clean, QA 30/30)",
-      "url": "https://github.com/emped-team/emped/commit/127a455"
     }
   ],
   "releases": [

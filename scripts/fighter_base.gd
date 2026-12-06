@@ -194,6 +194,7 @@ const MYPAGE_SKILL_EXEC := preload("res://scripts/modules/moves/mypage_skill_exe
 const COMBAT_AIM_TARGETING := preload("res://scripts/modules/combat/combat_aim_targeting.gd")
 const COMBAT_PROJ_SPAWNER := preload("res://scripts/modules/hit_reaction/combat_projectile_spawner.gd")
 const FIGHTER_EMOTE_CTRL := preload("res://scripts/modules/combat/fighter_emote_controller.gd")
+const COMBAT_HITBOX_XRAY := preload("res://scripts/modules/combat/combat_hitbox_xray.gd")
 const ENABLE_WAKEUP_CAPSULE_SHELL := false
 const CLIFF_MELEE_MAX_DY := 0.65
 const GLOBAL_KB_HORIZ_SCALE := 0.78
@@ -356,6 +357,7 @@ var _freeze_mash_cooldown: float = 0.0
 var _freeze_immune_popup_cd: float = 0.0
 var _last_freeze_mash_vec: Vector3 = Vector3.ZERO
 var _attack_cast_seq: int = 0
+var _last_executed_hitbox_spec: Dictionary = {}
 var _last_ips_attacker_id: int = -1
 var _last_ips_cast_seq: int = -1
 
@@ -6548,6 +6550,7 @@ func _begin_attack_state() -> void:
 		return
 	_apply_micro_soft_lock_on()
 	_attack_cast_seq += 1
+	_last_executed_hitbox_spec = {}
 	_started_attack_on_floor = not _is_airborne_now()
 	state = State.ATTACK
 	_state_stuck_timer = 0.0
@@ -8992,6 +8995,24 @@ func _resolve_move_vfx_element(move: Dictionary, mode_override: String = "") -> 
 func _get_move_hitbox_metrics(move: Dictionary, mode_override: String = "") -> Dictionary:
 	return COMBAT_REACH_VFX.get_move_hitbox_metrics(self, move, mode_override)
 
+func get_hitbox_xray_spec(mv: Dictionary = {}, sp_mode: String = "") -> Dictionary:
+	var eff_mv := _active_move if mv.is_empty() else mv
+	var eff_sm := _special_mode if (mv.is_empty() and sp_mode == "") else sp_mode
+	return COMBAT_HITBOX_XRAY.compute_move_hitbox_spec(self, eff_mv, eff_sm)
+
+func get_last_executed_hitbox_spec() -> Dictionary:
+	return _last_executed_hitbox_spec.duplicate(true)
+
+func resolve_sfx_material(move_override: Dictionary = {}) -> String:
+	var explicit_mat := str(move_override.get("sfx_material", _active_move.get("sfx_material", "")))
+	if explicit_mat != "":
+		return explicit_mat
+	if body_weapon_id == BODY_MORPH.WEAPON_SWORD:
+		return "blade_slash"
+	if body_morph_id == BODY_MORPH.BODY_HEAVY and body_weapon_id in ["", BODY_MORPH.WEAPON_BARE]:
+		return "heavy_blunt"
+	return "flesh_punch"
+
 func _is_martial_diet_basic_move(mv: Dictionary, sp_mode: String) -> bool:
 	return COMBAT_REACH_VFX.is_martial_diet_basic_move(self, mv, sp_mode)
 
@@ -9196,6 +9217,7 @@ func _perform_melee_check_origin(
 ) -> bool:
 	var dir_use := Vector3(fwd_dir.x, 0.0, fwd_dir.z)
 	dir_use = dir_use.normalized() if dir_use.length_squared() > 0.0001 else facing_dir
+	COMBAT_HITBOX_XRAY.record_melee_check(self, origin_pos, dir_use, center_off, eff_radius, allow_360, capsule_half_width, capsule_reach_len)
 	var hit_origin := origin_pos + Vector3(0.0, 0.9, 0.0) + dir_use * center_off
 	var hit_any := false
 	var use_swept_capsule := (capsule_reach_len > 0.0 and capsule_half_width > 0.0 and not allow_360)
@@ -9284,6 +9306,7 @@ func _perform_line_pierce(
 	bounce_vy: float = 8.0
 ) -> void:
 	var line_mp := bool(_active_move.get("is_strong_mp", false))
+	COMBAT_HITBOX_XRAY.record_line_pierce(self, length, width)
 	_line_pierce_hit_any = false
 	for node in get_tree().get_nodes_in_group("fighters").duplicate():
 		if node == self or not is_instance_valid(node) or is_allied_with(node):
@@ -9326,6 +9349,7 @@ func _perform_aoe_at(
 	bounce_vy: float = 8.0,
 	opens_chase: bool = false
 ) -> void:
+	COMBAT_HITBOX_XRAY.record_aoe_at(self, center, radius)
 	for node in get_tree().get_nodes_in_group("fighters").duplicate():
 		if node == self or not is_instance_valid(node) or is_allied_with(node):
 			continue
@@ -9891,7 +9915,8 @@ func receive_hit(
 		if camera_rig:
 			camera_rig.add_shake(0.16)
 		VfxHelper.spawn_damage_popup(vfx_parent, global_position, "GUARD!", Color(0.35, 0.88, 1.0))
-		SfxHelper.play(vfx_parent, "guard", -6.0, randf_range(0.95, 1.08))
+		var guard_mat: String = attacker.resolve_sfx_material(atk_mv) if is_instance_valid(attacker) else "flesh_punch"
+		SfxHelper.play_material_guard(vfx_parent, guard_mat, false)
 	else:
 		state = State.STUNNED
 		var was_bounce_juggle_victim := (not victim_grounded_now) or _bound_compress_timer > 0.0 or _bound_rebound_pending or _bounce_rebound_active
@@ -10273,15 +10298,17 @@ func receive_hit(
 		VfxHelper.spawn_damage_popup(vfx_parent, global_position, pop_txt, pop_col)
 
 		var combo_n := attacker._hit_combo_count if is_instance_valid(attacker) else 0
+		var hit_mat: String = attacker.resolve_sfx_material(atk_mv) if is_instance_valid(attacker) else "flesh_punch"
 		if is_guard_broken:
-			SfxHelper.play(vfx_parent, "guard_break", -3.5)
-		elif is_critical or is_ultimate_move or is_finisher_move:
-			SfxHelper.play(vfx_parent, "hit_critical", -4.5, randf_range(0.95, 1.06))
+			SfxHelper.play_material_guard(vfx_parent, hit_mat, true)
+		elif is_ultimate_move:
+			SfxHelper.play_material_special(vfx_parent, hit_mat, true, combo_n)
+		elif is_critical or is_finisher_move:
+			SfxHelper.play_material_hit(vfx_parent, hit_mat, "finisher", combo_n)
 		elif is_heavy:
-			SfxHelper.play(vfx_parent, "hit_heavy", -5.0, randf_range(0.93, 1.06))
+			SfxHelper.play_material_hit(vfx_parent, hit_mat, "heavy", combo_n)
 		else:
-			var light_pitch := 0.96 + minf(float(combo_n), 6.0) * 0.03 + randf_range(-0.02, 0.02)
-			SfxHelper.play(vfx_parent, "hit_light", -7.5, light_pitch)
+			SfxHelper.play_material_hit(vfx_parent, hit_mat, "light", combo_n)
 
 		if is_instance_valid(attacker):
 			var to_atk := attacker.global_position - global_position
@@ -10848,6 +10875,7 @@ func _handle_body_morph_active_frames(windup: float, active: float, active_progr
 
 		"jw_heavy_charge_homerun":
 			var hr_c := global_position + facing_dir * 1.15
+			COMBAT_HITBOX_XRAY.record_disk_at(self, hr_c, rad * 0.90)
 			VfxHelper.spawn_floating_text(vfx_parent, global_position + Vector3(0.0, 2.55, 0.0), "홈런 스윙!!" if kbh >= 25.0 else "풀차지 넉백!", Color(1.0, 0.82, 0.18), 1.15)
 			SfxHelper.play(vfx_parent, "ko" if kbh >= 25.0 else "guard_break", -3.0, 0.82)
 			if camera_rig:

@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-06T15:31:14+09:00",
+  "license": "CC0 1.0 Universal",
+  "policy": "100% genuine recorded CC0 1.0 audio packs (0% procedural synth, 0% legacy pitch-copy)",
+  "total_combat_cc0_samples": 30,
+  "items": [
+    {
+      "id": "fist",
+      "label": "주먹 강타 (Flesh Punch)",
+      "material": "flesh_punch",
+      "file": "../assets/audio/audition_fist.ogg",
+      "duration_sec": 0.814,
+      "source_pack": "OpenGameArt — 37 hits/punches",
+      "license": "CC0 1.0",
+      "original_file": "hits/hit22.mp3.flac",
+      "source_url": "https://opengameart.org/content/37-hitspunches",
+      "sha256": "f64a6795df873bff868a423c4290db0eadd603d3b0250a2cad80939e4ee04751"
+    },
+    {
+      "id": "blade",
+      "label": "도검 베기 (Blade Slash)",
+      "material": "blade_slash",
+      "file": "../assets/audio/audition_blade.ogg",
+      "duration_sec": 0.534,
+      "source_pack": "OpenGameArt — 20 Sword Sound Effects (Attacks and Clashes)",
+      "license": "CC0 1.0",
+      "original_file": "sword - StarNinjas/sword.6.ogg",
+      "source_url": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+      "sha256": "da9ddca5f8bf678e32997703961e01f00166864e2601c1831b4839183af66410"
+    },
+    {
+      "id": "blunt",
+      "label": "둔기 강타 (Heavy Blunt)",
+      "material": "heavy_blunt",
+      "file": "../assets/audio/audition_blunt.ogg",
+      "duration_sec": 0.83,
+      "source_pack": "Kenney Impact Sounds (v1.0)",
+      "license": "CC0 1.0",
+      "original_file": "Audio/impactMining_004.ogg",
+      "source_url": "https://kenney.nl/assets/impact-sounds",
+      "sha256": "b429d87980f5f286768ad2241444910289578bd2a9474d666487deb9e17c66fe"
+    },
+    {
+      "id": "guard",
+      "label": "금속 가드 (Guard Block)",
+      "material": "guard",
+      "file": "../assets/audio/audition_guard.ogg",
+      "duration_sec": 0.801,
+      "source_pack": "OpenGameArt — 20 Sword Sound Effects (Attacks and Clashes)",
+      "license": "CC0 1.0",
+      "original_file": "sword_clash.2.ogg",
+      "source_url": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+      "sha256": "6eb25d2694070cf57688ac6f7422b4f600d4c7aff7f674d67c9ae75e6a5152fe"
+    },
+    {
+      "id": "special",
+      "label": "필살 폭발 (Special Burst)",
+      "material": "special",
+      "file": "../assets/audio/audition_special.ogg",
+      "duration_sec": 1.027,
+      "source_pack": "OpenGameArt — 25 CC0 bang / firework SFX",
+      "license": "CC0 1.0",
+      "original_file": "bang_01.ogg",
+      "source_url": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+      "sha256": "4d010f1080be27d1223e5e06f914b5416c936ee09fd69e779d09c6d3f4bae273"
+    }
+  ]
+}

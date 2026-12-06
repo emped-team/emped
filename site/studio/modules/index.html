@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>모듈 · 쇼케이스 — BioForge × HeroCraft Live Studio</title>
+    <meta
+      name="description"
+      content="HeroCraft 모션·VFX 3초 Before/After 자동재생 비교, 무기·재질별 실녹음 CC0 타격 SFX 1클릭 청음실, 9:16 릴스/쇼츠 시사실, 12모듈 아키텍처 SVG 및 P1 백로그."
+    />
+    <meta name="theme-color" content="#F5F3EE" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23FAF8F4' stroke='%2314151A' stroke-width='3'/%3E%3Crect x='6' y='6' width='20' height='5' fill='%2314151A'/%3E%3Crect x='17' y='17' width='9' height='9' fill='%23E5392D'/%3E%3C/svg%3E"
+    />
+
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="../studio.css" />
+  </head>
+  <body data-studio-page="modules">
+    <a class="skip-link" href="#main-content">본문으로 바로가기</a>
+
+    <!-- Unified 5-Tab Top Navigation Bar -->
+    <header class="site-header" id="top">
+      <div class="container header-inner">
+        <a class="brand-lockup" href="../../" aria-label="BioForge HeroCraft 홈">
+          <span class="brand-mark" aria-hidden="true">
+            <span class="brand-mark-bar"></span>
+            <span class="brand-mark-dot"></span>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">BioForge</span>
+            <span class="brand-sep" aria-hidden="true">·</span>
+            <span class="brand-product">HeroCraft</span>
+          </span>
+        </a>
+
+        <nav class="primary-tabs" aria-label="메인 5탭 탐색">
+          <a class="tab-link" href="../../">게임 소개</a>
+          <a class="tab-link" href="../org/">회사 · 오피스 &amp; GitHub</a>
+          <a class="tab-link" href="../modules/" aria-current="page">모듈 · 쇼케이스</a>
+          <a class="tab-link" href="../telemetry/">토큰 · 시간 관제</a>
+          <a class="tab-link" href="../../learning/wiki/">지식연구소</a>
+        </nav>
+
+        <a
+          class="header-cta"
+          id="header-download-cta"
+          href="https://github.com/emped-team/emped/releases/latest"
+          target="_blank"
+          rel="noopener"
+        >
+          <span class="cta-full">PC 다운로드 (.exe)</span>
+          <span class="cta-short">PC .exe</span>
+          <span aria-hidden="true">↓</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Compact Instrument Masthead -->
+    <section class="studio-masthead" aria-label="모듈 및 쇼케이스 요약">
+      <div class="container masthead-row">
+        <div class="masthead-title-wrap">
+          <div class="masthead-kicker mono">BIOFORGE LIVE STUDIO // TAB 03 · 12 MODULES &amp; AUDIO/VFX SHOWCASE</div>
+          <h1 class="masthead-title">모듈 · 쇼케이스</h1>
+        </div>
+        <div class="masthead-meta">
+          <span class="sync-chip mono" id="live-sync-chip">
+            <span class="sync-dot" aria-hidden="true"></span>
+            <span id="live-sync-text">SYNC 2026-12-06 14:31 KST · main 871e878</span>
+          </span>
+          <div class="section-jumps" aria-label="섹션 바로가기">
+            <a class="jump-pill mono" href="#compare-showcase">Before/After</a>
+            <a class="jump-pill mono" href="#sfx-audition">SFX 청음실</a>
+            <a class="jump-pill mono" href="#reels-screening">릴스 시사실</a>
+            <a class="jump-pill mono" href="#module-map">12모듈 맵</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main class="studio-main" id="main-content">
+      <!-- Card A & Card B: Live Before/After Motion-VFX Comparison & 1-Click CC0 SFX Audition -->
+      <section class="studio-section" id="compare-showcase" aria-labelledby="heading-showcase">
+        <div class="container">
+          <div class="section-head">
+            <div class="section-title-group">
+              <span class="section-num mono">01</span>
+              <h2 class="section-heading" id="heading-showcase">모션·VFX 3초 비교 &amp; 실녹음 SFX 청음실</h2>
+            </div>
+            <span class="ve-fig-meta mono">3s AUTOPLAY · CC0 REAL FOLEY</span>
+          </div>
+
+          <!-- Card A: Motion & VFX 3s Autoplay Comparison (Before / After) -->
+          <figure class="ve-figure compare-card" aria-label="모션 및 VFX 3초 자동재생 Before After 비교">
+            <div class="ve-figure-bar">
+              <span class="ve-fig-id mono">CARD A // 모션·VFX 3초 자동재생 비교 (Before / After)</span>
+              <div class="compare-bar-controls">
+                <span class="ve-fig-meta mono">3s LOOP · 60FPS</span>
+                <button
+                  type="button"
+                  class="compare-toggle-btn mono"
+                  id="compare-video-toggle"
+                  aria-pressed="false"
+                  aria-label="비교 영상 일시정지"
+                >
+                  일시정지
+                </button>
+              </div>
+            </div>
+
+            <div class="compare-grid">
+              <div class="compare-pane is-before">
+                <div class="compare-media">
+                  <video
+                    class="compare-video"
+                    data-compare-role="before"
+                    autoplay
+                    loop
+                    muted
+                    playsinline
+                    preload="metadata"
+                    poster="../../assets/clips/studio_before_3s.jpg"
+                    aria-label="Before 구형 판정 및 과대 VFX 3초 비교 영상"
+                  >
+                    <source src="../../assets/clips/studio_before_3s.mp4" type="video/mp4" />
+                  </video>
+                </div>
+                <div class="compare-pane-bar">
+                  <span class="compare-badge is-before mono">BEFORE</span>
+                  <span class="compare-caption">구형 판정 · 과대 VFX</span>
+                </div>
+              </div>
+
+              <div class="compare-pane is-after">
+                <div class="compare-media">
+                  <video
+                    class="compare-video"
+                    data-compare-role="after"
+                    autoplay
+                    loop
+                    muted
+                    playsinline
+                    preload="metadata"
+                    poster="../../assets/clips/studio_after_3s.jpg"
+                    aria-label="After v4 접촉점 타격 VFX 및 Vulkan BC7 60fps 3초 비교 영상"
+                  >
+                    <source src="../../assets/clips/studio_after_3s.mp4" type="video/mp4" />
+                  </video>
+                </div>
+                <div class="compare-pane-bar">
+                  <span class="compare-badge is-after mono">AFTER · v4</span>
+                  <span class="compare-caption">접촉점 타격 VFX · Vulkan BC7 60fps</span>
+                </div>
+              </div>
+            </div>
+          </figure>
+
+          <!-- Card B: Weapon / Material Real CC0 Hit SFX 1-Click Audition Booth -->
+          <div class="ve-figure sfx-card" id="sfx-audition" role="region" aria-labelledby="heading-sfx-audition">
+            <div class="ve-figure-bar">
+              <span class="ve-fig-id mono" id="heading-sfx-audition">CARD B // 무기·재질별 실녹음 CC0 타격 SFX 1클릭 청음실</span>
+              <span class="sfx-license-pill mono" id="sfx-pack-pill">CC0 1.0 · 실녹음 음원</span>
+            </div>
+
+            <div class="sfx-body">
+              <p class="sfx-subtitle">프로시저럴 합성·돌려막기 0% · 실녹음 CC0 음원 직접 청음</p>
+
+              <div class="sfx-grid" role="group" aria-label="무기 및 재질별 타격음 1클릭 청음 버튼">
+                <button
+                  type="button"
+                  class="sfx-btn"
+                  data-sfx-key="fist"
+                  data-sfx-src="../../assets/audio/audition_fist.ogg"
+                  data-sfx-label="주먹"
+                  data-sfx-sublabel="flesh_punch"
+                  aria-pressed="false"
+                >
+                  <span class="sfx-btn-top">
+                    <span class="sfx-btn-glyph mono" aria-hidden="true">▶</span>
+                    <span class="sfx-btn-name">주먹</span>
+                  </span>
+                  <span class="sfx-btn-sub mono">flesh_punch</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="sfx-btn"
+                  data-sfx-key="blade"
+                  data-sfx-src="../../assets/audio/audition_blade.ogg"
+                  data-sfx-label="칼"
+                  data-sfx-sublabel="blade_slash"
+                  aria-pressed="false"
+                >
+                  <span class="sfx-btn-top">
+                    <span class="sfx-btn-glyph mono" aria-hidden="true">▶</span>
+                    <span class="sfx-btn-name">칼</span>
+                  </span>
+                  <span class="sfx-btn-sub mono">blade_slash</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="sfx-btn"
+                  data-sfx-key="blunt"
+                  data-sfx-src="../../assets/audio/audition_blunt.ogg"
+                  data-sfx-label="둔기"
+                  data-sfx-sublabel="heavy_blunt"
+                  aria-pressed="false"
+                >
+                  <span class="sfx-btn-top">
+                    <span class="sfx-btn-glyph mono" aria-hidden="true">▶</span>
+                    <span class="sfx-btn-name">둔기</span>
+                  </span>
+                  <span class="sfx-btn-sub mono">heavy_blunt</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="sfx-btn"
+                  data-sfx-key="guard"
+                  data-sfx-src="../../assets/audio/audition_guard.ogg"
+                  data-sfx-label="가드"
+                  data-sfx-sublabel="guard_clash"
+                  aria-pressed="false"
+                >
+                  <span class="sfx-btn-top">
+                    <span class="sfx-btn-glyph mono" aria-hidden="true">▶</span>
+                    <span class="sfx-btn-name">가드</span>
+                  </span>
+                  <span class="sfx-btn-sub mono">guard_clash</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="sfx-btn"
+                  data-sfx-key="special"
+                  data-sfx-src="../../assets/audio/audition_special.ogg"
+                  data-sfx-label="필살기"
+                  data-sfx-sublabel="special_burst"
+                  aria-pressed="false"
+                >
+                  <span class="sfx-btn-top">
+                    <span class="sfx-btn-glyph mono" aria-hidden="true">▶</span>
+                    <span class="sfx-btn-name">필살기</span>
+                  </span>
+                  <span class="sfx-btn-sub mono">special_burst</span>
+                </button>
+              </div>
+
+              <div class="sfx-status-bar" id="sfx-status-bar" role="status" aria-live="polite">
+                <span class="sfx-status-text" id="sfx-status-text">버튼을 눌러 5종 실녹음 타격음을 바로 청음하세요.</span>
+                <span class="sfx-source-meta mono" id="sfx-source-meta">CC0 1.0 · 실녹음 타격 팩</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Reels / Shorts Screening Room (9:16 Vertical Phone Preview) -->
+          <div class="ve-figure reels-card" id="reels-screening" role="region" aria-labelledby="heading-reels-screening">
+            <div class="ve-figure-bar">
+              <span class="ve-fig-id mono" id="heading-reels-screening">CARD C // 릴스 / 쇼츠 시사실 (9:16 폰 미리보기)</span>
+              <span class="reel-safety-pill mono">자동 업로드 OFF · 대표님 폰 텔레그램 미리보기 전용</span>
+            </div>
+
+            <div class="reels-layout">
+              <div class="reel-phone-col">
+                <div class="reel-phone-frame">
+                  <div class="reel-phone-bar mono" aria-hidden="true">
+                    <span>9:16 PREVIEW</span>
+                    <span>PILOT #01</span>
+                  </div>
+                  <div class="reel-video-wrap">
+                    <video
+                      id="reel-preview-video"
+                      class="reel-video"
+                      controls
+                      playsinline
+                      preload="metadata"
+                      poster="../../assets/reels/pilot_01_combat_xray_30s.jpg"
+                      aria-label="파일럿 #01 Combat X-Ray 30초 세로 릴스 미리보기 영상"
+                    >
+                      <source src="../../assets/reels/pilot_01_combat_xray_30s.mp4" type="video/mp4" />
+                    </video>
+                  </div>
+                </div>
+              </div>
+
+              <div class="reel-info-col">
+                <div class="reel-safety-banner">
+                  <span class="status-pill is-vermilion">자동 업로드 OFF</span>
+                  <span class="reel-safety-text">대표님 폰 텔레그램 미리보기 전용 · 외부 SNS 자동 게시 차단됨</span>
+                </div>
+
+                <h3 class="reel-title" id="reel-title">파일럿 #01 · Combat X-Ray &ldquo;허공인데 왜 맞아?&rdquo;</h3>
+                <p class="reel-spec mono" id="reel-spec">30초 · 1080×1920 · edge-tts 한국어 나레이션</p>
+                <p class="reel-summary" id="reel-summary">
+                  99개 공격 판정을 AI 비용 0원으로 전수 스캔하고, 유령 타격이 터지는 찰나만 직각 X-Ray로 투시해 고치는 BioForge 개발 현장을 30초 세로 클립으로 압축했어요.
+                </p>
+
+                <div class="reel-caption-card">
+                  <div class="reel-caption-head mono">
+                    <span>시사용 캡션 · 해시태그</span>
+                    <span id="reel-copy-feedback" class="reel-copy-feedback" aria-live="polite"></span>
+                  </div>
+                  <p class="reel-caption-text" id="reel-caption-text">허공을 때렸는데 왜 맞았을까? HeroCraft 자체 AI 스킬 Combat X-Ray가 99개 공격 판정을 직각 투시해 유령 타격을 0.01초 단위로 잡아내는 과정! #HeroCraft #BioForge #인디게임개발 #Godot4 #격투게임</p>
+                </div>
+
+                <div class="reel-actions">
+                  <button type="button" class="reel-action-btn is-primary" id="reel-unmute-play-btn">
+                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M2.5 6H5.5L9.5 2.75V13.25L5.5 10H2.5V6Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                      <path d="M11.75 5.25C12.75 6.1 13.25 7 13.25 8C13.25 9 12.75 9.9 11.75 10.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                    </svg>
+                    <span id="reel-play-label">음성 켜고 미리보기</span>
+                  </button>
+
+                  <button type="button" class="reel-action-btn is-outline" id="reel-copy-caption-btn">
+                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <rect x="5" y="2.5" width="8" height="10" rx="1" stroke="currentColor" stroke-width="1.5" />
+                      <path d="M3 5.5V13C3 13.55 3.45 14 4 14H10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+                    </svg>
+                    <span>캡션·해시태그 복사</span>
+                  </button>
+                </div>
+                <p class="reel-status-note mono" id="reel-status-note" aria-live="polite"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card C: 12-Module Architecture Block Diagram SVG + Color Gauges & P1 Backlog -->
+      <section class="studio-section" id="module-map" aria-labelledby="heading-module-map">
+        <div class="container">
+          <div class="section-head">
+            <div class="section-title-group">
+              <span class="section-num mono">02</span>
+              <h2 class="section-heading" id="heading-module-map">12모듈 아키텍처 블록 다이어그램 &amp; P1 백로그</h2>
+            </div>
+            <div class="legend-strip" aria-label="범례">
+              <span class="legend-item"><span class="legend-swatch is-emerald" aria-hidden="true"></span>분리완료 · PASS</span>
+              <span class="legend-item"><span class="legend-swatch is-amber" aria-hidden="true"></span>P1 대기</span>
+              <span class="legend-item"><span class="legend-swatch is-cobalt" aria-hidden="true"></span>정원 v4 우선</span>
+              <span class="legend-item"><span class="legend-swatch is-ink" aria-hidden="true"></span>동적 병렬 스웜</span>
+            </div>
+          </div>
+
+          <figure class="ve-figure">
+            <div class="ve-figure-bar">
+              <span class="ve-fig-id mono">CARD D // 12-MODULE ARCHITECTURE &amp; LIVE HEALTH GAUGES</span>
+              <span class="ve-fig-meta mono" id="fig2-meta">모놀리스 0개 · 리프 모듈 9개 · P1 대기 5건 · 95,081 LOC</span>
+            </div>
+
+            <div class="ve-svg-wrap desktop-svg" id="fig2-svg-wrap">
+              <svg
+                class="ve-svg"
+                id="fig2-svg"
+                viewBox="0 0 1120 470"
+                role="img"
+                aria-labelledby="fig2-title fig2-desc"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <title id="fig2-title">12모듈 게임 아키텍처 블록 다이어그램 및 진행 게이지</title>
+                <desc id="fig2-desc">
+                  전투·물리 코어, 3D 카툰·VFX·아레나, UI·넷코드·PVE·사운드, 전수 QA 및 3종 독립 감사관 게이트로 구성된 HeroCraft 12모듈 구조와 진행 게이지입니다.
+                </desc>
+                <defs>
+                  <marker id="m2-arrow-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M0 1 L8 5 L0 9 Z" fill="#14151A" />
+                  </marker>
+                  <marker id="m2-arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M0 1 L8 5 L0 9 Z" fill="#16A34A" />
+                  </marker>
+                </defs>
+                <!-- Static SSR Fallback (Hydrated live from ../../data/module_map.json & roadmap.json) -->
+                <rect x="14" y="12" width="1092" height="446" rx="4" fill="#F5F3EE" stroke="#C5BFB2" stroke-width="1.25" />
+                <text x="560" y="242" text-anchor="middle" fill="#545764" font-family="JetBrains Mono, Pretendard Variable, sans-serif" font-size="14" font-weight="600">12모듈 아키텍처 데이터 로딩 중…</text>
+              </svg>
+            </div>
+
+            <!-- Mobile-Readable 2-Column Visual Gauge Grid (<= 720px) -->
+            <div class="mobile-visual" id="fig2-mobile" aria-label="12모듈 진행 게이지 모바일 요약"></div>
+
+            <figcaption>
+              3대 모놀리스를 0개로 분리하고 12개 독립 모듈에 탄력 병렬 스웜과 수정 권한 0% 실물 감사관 3종을 배치했습니다.
+            </figcaption>
+          </figure>
+
+          <!-- Scannable P1 Backlog Cards (Hydrated from ../../data/roadmap.json) -->
+          <div class="ve-figure p1-board" id="roadmap" role="region" aria-labelledby="p1-backlog-subhead">
+            <div class="ve-figure-bar">
+              <span class="ve-fig-id mono" id="p1-backlog-subhead">P1 BACKLOG // 공식 P1 백로그 현황</span>
+              <span class="ve-fig-meta mono" id="p1-backlog-meta">roadmap.json 실시간 동기화</span>
+            </div>
+            <div class="p1-board-body">
+              <div class="p1-list" id="p1-backlog-list">
+                <article class="p1-item">
+                  <div class="p1-meta">
+                    <span class="p1-id mono">P1-01</span>
+                    <span class="p1-mod">넷코드 · 마이페이지</span>
+                    <span class="status-pill is-p1">OPEN</span>
+                  </div>
+                  <h3 class="p1-title">온라인 상대 화면 마이페이지 외형 미동기화</h3>
+                  <p class="p1-detail">멀티플레이 상대 클라이언트 화면에서 마이페이지 커스텀 외형이 실시간 동기화되지 않는 현상.</p>
+                  <div class="p1-paths"><code>scripts/main.gd</code><code>scripts/ui/my_page_panel.gd</code></div>
+                </article>
+              </div>
+            </div>
+          </div>
+
+          <!-- Raw 12-Module File Table Folded in <details> -->
+          <details class="ve-fold" id="module-files-drawer">
+            <summary>12모듈 파일 경로 · 리프 분리 테이블 펼치기</summary>
+            <div class="ve-fold-body">
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>모듈</th>
+                      <th>오너</th>
+                      <th>상태</th>
+                      <th>핵심 / 분리 파일</th>
+                      <th class="num">LOC</th>
+                    </tr>
+                  </thead>
+                  <tbody id="modules-tbody">
+                    <tr>
+                      <td class="mono">01 전투코어</td>
+                      <td>동적 스웜</td>
+                      <td><span class="status-pill is-p1">P1 대기</span></td>
+                      <td><code>scripts/fighter_base.gd</code> · <code>scripts/modules/combat/</code></td>
+                      <td class="num">13,499</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <!-- Compact 1-Row Footer -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <strong>BioForge × HeroCraft</strong>
+          <span class="mono">Windows PC Native (Godot 4.7 Forward+)</span>
+        </div>
+        <nav class="footer-links" aria-label="푸터 링크">
+          <a href="../../">게임 소개</a>
+          <a href="../org/">회사 · 오피스 &amp; GitHub</a>
+          <a href="../telemetry/">토큰 · 시간 관제</a>
+          <a href="../telemetry/#deliveries">납품 캘린더</a>
+          <a href="../../learning/wiki/">지식연구소</a>
+          <a href="../../blog/">개발 블로그</a>
+          <a href="https://github.com/emped-team/emped/releases/latest" target="_blank" rel="noopener">GitHub Releases ↗</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="../studio.js" defer></script>
+  </body>
+</html>

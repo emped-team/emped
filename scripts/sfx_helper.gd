@@ -2,8 +2,9 @@ class_name SfxHelper
 extends RefCounted
 
 const SAMPLE_RATE := 22050
-const POOL_SIZE := 12
+const POOL_SIZE := 20
 const DEBOUNCE_MS := 30
+const MATERIAL_DEBOUNCE_MS := 24
 
 # 22종 신규/업그레이드 .ogg SFX + 기존 전투 .ogg SFX 우선 매핑 (없으면 아래 프로시저럴 신스 폴백)
 const EXTERNAL_SFX_PATHS: Dictionary = {
@@ -53,11 +54,133 @@ const REQUIRED_SFX_KEYS: Array[String] = [
 	"emote_take_the_l", "emote_cream_cheese_honey",
 ]
 
+# Genuine recorded CC0 1.0 material-based combat SFX pools (0% procedural synth, 0% legacy pitch-copy).
+# Provenance & SHA256 ledger: res://assets/audio/sfx/ATTRIBUTION_CC0.md
+const SFX_MATERIAL_ORDER: Array[String] = [
+	"flesh_punch",
+	"blade_slash",
+	"heavy_blunt",
+	"brush_ink",
+]
+
+const SFX_MATERIAL_PROFILES: Dictionary = {
+	"flesh_punch": {
+		"whoosh": [
+			"res://assets/audio/sfx/combat_cc0/mat_fist_whoosh_01.ogg",
+			"res://assets/audio/sfx/combat_cc0/mat_fist_whoosh_02.ogg",
+		],
+		"hit_light": [
+			"res://assets/audio/sfx/combat_cc0/mat_fist_hit_01.ogg",
+			"res://assets/audio/sfx/combat_cc0/mat_fist_hit_02.ogg",
+			"res://assets/audio/sfx/combat_cc0/mat_fist_hit_03.ogg",
+		],
+		"hit_heavy": [
+			"res://assets/audio/sfx/combat_cc0/mat_fist_heavy_01.ogg",
+			"res://assets/audio/sfx/combat_cc0/mat_fist_heavy_02.ogg",
+		],
+		"guard": [
+			"res://assets/audio/sfx/combat_cc0/mat_guard_block_01.ogg",
+			"res://assets/audio/sfx/combat_cc0/mat_guard_block_02.ogg",
+		],
+		"guard_break": [
+			"res://assets/audio/sfx/combat_cc0/mat_guard_break_01.ogg",
+		],
+		"special": [
+			"res://assets/audio/sfx/combat_cc0/mat_special_burst_01.ogg",
+			"res://assets/audio/sfx/combat_cc0/mat_special_burst_02.ogg",
+		],
+	},
+	"blade_slash": {
+		"whoosh": [
+			"res://assets/audio/sfx/combat_cc0/mat_blade_whoosh_01.ogg",
+			"res://assets/audio/sfx/combat_cc0/mat_blade_whoosh_02.ogg",
+		],
+		"hit_light": [
+			"res://assets/audio/sfx/combat_cc0/mat_blade_hit_01.ogg",
+			"res://assets/audio/sfx/combat_cc0/mat_blade_hit_02.ogg",
+			"res://assets/audio/sfx/combat_cc0/mat_blade_hit_03.ogg",
+		],
+		"hit_heavy": [
+			"res://assets/audio/sfx/combat_cc0/mat_blade_heavy_01.ogg",
+			"res://assets/audio/sfx/combat_cc0/mat_blade_heavy_02.ogg",
+		],
+		"guard": [
+			"res://assets/audio/sfx/combat_cc0/mat_guard_block_01.ogg",
+			"res://assets/audio/sfx/combat_cc0/mat_guard_block_02.ogg",
+		],
+		"guard_break": [
+			"res://assets/audio/sfx/combat_cc0/mat_guard_break_01.ogg",
+		],
+		"special": [
+			"res://assets/audio/sfx/combat_cc0/mat_special_burst_01.ogg",
+			"res://assets/audio/sfx/combat_cc0/mat_special_burst_02.ogg",
+		],
+	},
+	"heavy_blunt": {
+		"whoosh": [
+			"res://assets/audio/sfx/combat_cc0/mat_blunt_whoosh_01.ogg",
+			"res://assets/audio/sfx/combat_cc0/mat_blunt_whoosh_02.ogg",
+		],
+		"hit_light": [
+			"res://assets/audio/sfx/combat_cc0/mat_blunt_hit_01.ogg",
+			"res://assets/audio/sfx/combat_cc0/mat_blunt_hit_02.ogg",
+			"res://assets/audio/sfx/combat_cc0/mat_blunt_hit_03.ogg",
+		],
+		"hit_heavy": [
+			"res://assets/audio/sfx/combat_cc0/mat_blunt_heavy_01.ogg",
+			"res://assets/audio/sfx/combat_cc0/mat_blunt_heavy_02.ogg",
+		],
+		"guard": [
+			"res://assets/audio/sfx/combat_cc0/mat_guard_block_01.ogg",
+			"res://assets/audio/sfx/combat_cc0/mat_guard_block_02.ogg",
+		],
+		"guard_break": [
+			"res://assets/audio/sfx/combat_cc0/mat_guard_break_01.ogg",
+		],
+		"special": [
+			"res://assets/audio/sfx/combat_cc0/mat_special_burst_01.ogg",
+			"res://assets/audio/sfx/combat_cc0/mat_special_burst_02.ogg",
+		],
+	},
+	"brush_ink": {
+		"whoosh": [
+			"res://assets/audio/sfx/combat_cc0/mat_ink_whoosh_01.ogg",
+			"res://assets/audio/sfx/combat_cc0/mat_ink_whoosh_02.ogg",
+		],
+		"hit_light": [
+			"res://assets/audio/sfx/combat_cc0/mat_ink_hit_01.ogg",
+			"res://assets/audio/sfx/combat_cc0/mat_ink_hit_02.ogg",
+		],
+		"hit_heavy": [
+			"res://assets/audio/sfx/combat_cc0/mat_ink_hit_02.ogg",
+			"res://assets/audio/sfx/combat_cc0/mat_ink_hit_01.ogg",
+		],
+		"guard": [
+			"res://assets/audio/sfx/combat_cc0/mat_guard_block_01.ogg",
+			"res://assets/audio/sfx/combat_cc0/mat_guard_block_02.ogg",
+		],
+		"guard_break": [
+			"res://assets/audio/sfx/combat_cc0/mat_guard_break_01.ogg",
+		],
+		"special": [
+			"res://assets/audio/sfx/combat_cc0/mat_special_burst_01.ogg",
+			"res://assets/audio/sfx/combat_cc0/mat_special_burst_02.ogg",
+		],
+	},
+}
+
+const _MATERIAL_SLOTS: Array[String] = [
+	"whoosh", "hit_light", "hit_heavy", "guard", "guard_break", "special",
+]
+
 static var master_volume_db_offset: float = 0.0
 static var muted: bool = false
 
 static var _cache: Dictionary = {}
 static var _ext_cache: Dictionary = {}
+static var _path_ext_cache: Dictionary = {}
+static var _last_pool_idx: Dictionary = {}
+static var _rng: RandomNumberGenerator = null
 static var _pool: Array[AudioStreamPlayer] = []
 static var _pool_idx: int = 0
 static var _last_play_ms: Dictionary = {}
@@ -90,6 +213,8 @@ static func get_sfx_stream(sfx_name: String) -> AudioStream:
 static func clear_cache() -> void:
 	_cache.clear()
 	_ext_cache.clear()
+	_path_ext_cache.clear()
+	_last_pool_idx.clear()
 
 static func prewarm() -> void:
 	if DisplayServer.get_name() == "headless":
@@ -104,9 +229,265 @@ static func prewarm() -> void:
 		"slash", "dash", "jump", "special", "grab", "ukemi", "tag", "charge", "ko", "ko_gong"
 	]:
 		_resolve_play_stream(sfx_key)
+	for mat in SFX_MATERIAL_ORDER:
+		var profile: Dictionary = SFX_MATERIAL_PROFILES.get(mat, {})
+		for slot in _MATERIAL_SLOTS:
+			var paths: Array = profile.get(slot, [])
+			for res_path in paths:
+				_load_external_ogg_path(str(res_path))
 
 static func is_using_external_sfx(sfx_name: String) -> bool:
 	return _get_external_stream(sfx_name) != null
+
+static func get_supported_materials() -> PackedStringArray:
+	return PackedStringArray(SFX_MATERIAL_ORDER)
+
+static func is_material_pool_external(material: String) -> bool:
+	var key := material.strip_edges().to_lower()
+	if not SFX_MATERIAL_PROFILES.has(key):
+		return false
+	var profile: Dictionary = SFX_MATERIAL_PROFILES[key]
+	for slot in _MATERIAL_SLOTS:
+		if not profile.has(slot):
+			return false
+		var paths: Array = profile[slot]
+		if paths.is_empty():
+			return false
+		for res_path in paths:
+			var stream := _load_external_ogg_path(str(res_path))
+			if stream == null or stream.get_length() <= 0.0:
+				return false
+	return true
+
+static func _get_rng() -> RandomNumberGenerator:
+	if _rng == null:
+		_rng = RandomNumberGenerator.new()
+		_rng.randomize()
+	return _rng
+
+static func _resolve_material_key(material: String) -> String:
+	var key := material.strip_edges().to_lower()
+	if SFX_MATERIAL_PROFILES.has(key):
+		return key
+	match key:
+		"fist", "punch", "bare_fist", "unarmed", "flesh", "glove":
+			return "flesh_punch"
+		"blade", "sword", "katana", "slash", "dagger", "edge":
+			return "blade_slash"
+		"blunt", "hammer", "club", "bat", "mace", "heavy", "greathammer":
+			return "heavy_blunt"
+		"ink", "brush", "calligraphy":
+			return "brush_ink"
+		_:
+			return "flesh_punch"
+
+static func _pick_non_repeating_path(pool_key: String, paths: Array) -> String:
+	if paths.is_empty():
+		return ""
+	if paths.size() == 1:
+		_last_pool_idx[pool_key] = 0
+		return str(paths[0])
+	var rng := _get_rng()
+	var prev_idx: int = int(_last_pool_idx.get(pool_key, -1))
+	var idx: int = rng.randi_range(0, paths.size() - 1)
+	if prev_idx >= 0 and prev_idx < paths.size() and idx == prev_idx:
+		idx = (idx + rng.randi_range(1, paths.size() - 1)) % paths.size()
+	_last_pool_idx[pool_key] = idx
+	return str(paths[idx])
+
+static func _load_external_ogg_path(res_path: String) -> AudioStream:
+	if res_path.is_empty():
+		return null
+	if _path_ext_cache.has(res_path):
+		var cached = _path_ext_cache[res_path]
+		return cached as AudioStream if cached is AudioStream else null
+	var stream: AudioStream = null
+	if ResourceLoader.exists(res_path):
+		var res := ResourceLoader.load(res_path)
+		if res is AudioStream:
+			stream = res as AudioStream
+	if stream == null and not OS.has_feature("web") and res_path.ends_with(".ogg"):
+		var abs_path := ProjectSettings.globalize_path(res_path)
+		if FileAccess.file_exists(abs_path):
+			stream = AudioStreamOggVorbis.load_from_file(abs_path)
+	if stream != null:
+		if stream is AudioStreamOggVorbis:
+			(stream as AudioStreamOggVorbis).loop = false
+		elif stream is AudioStreamWAV:
+			(stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_DISABLED
+		elif "loop" in stream:
+			stream.set("loop", false)
+	_path_ext_cache[res_path] = stream
+	return stream
+
+static func _play_stream_direct(parent: Node, stream: AudioStream, volume_db: float, pitch_scale: float) -> void:
+	if stream == null:
+		return
+	if muted or master_volume_db_offset <= -59.5:
+		return
+	if parent == null or not is_instance_valid(parent):
+		return
+	if DisplayServer.get_name() == "headless":
+		return
+	var tree := parent.get_tree()
+	var host_root: Node = tree.root if (tree != null and tree.root != null) else parent
+	var idx := _pool_idx % POOL_SIZE
+	_pool_idx = (_pool_idx + 1) % POOL_SIZE
+	while _pool.size() <= idx:
+		_pool.append(null)
+	var player: AudioStreamPlayer = _pool[idx]
+	if player == null or not is_instance_valid(player) or not player.is_inside_tree():
+		player = AudioStreamPlayer.new()
+		host_root.add_child(player)
+		_pool[idx] = player
+	player.stream = stream
+	player.volume_db = clampf(volume_db + master_volume_db_offset, -80.0, 6.0)
+	player.pitch_scale = clampf(pitch_scale, 0.5, 2.0)
+	player.play()
+
+static func play_whoosh(parent: Node, material: String = "flesh_punch", is_heavy: bool = false, combo_step: int = 0) -> void:
+	if muted or master_volume_db_offset <= -59.5:
+		return
+	if parent == null or not is_instance_valid(parent) or DisplayServer.get_name() == "headless":
+		return
+	var mat := _resolve_material_key(material)
+	var debounce_key := "mat_whoosh:%s" % mat
+	var now_ms := Time.get_ticks_msec()
+	if _last_play_ms.has(debounce_key) and (now_ms - int(_last_play_ms[debounce_key])) < MATERIAL_DEBOUNCE_MS:
+		return
+	_last_play_ms[debounce_key] = now_ms
+
+	var profile: Dictionary = SFX_MATERIAL_PROFILES[mat]
+	var paths: Array = profile.get("whoosh", [])
+	var picked := _pick_non_repeating_path("whoosh:%s" % mat, paths)
+	var stream := _load_external_ogg_path(picked)
+	if stream == null:
+		return
+	var rng := _get_rng()
+	var step_clamped := minf(float(maxi(combo_step, 0)), 5.0)
+	var base_pitch := (0.94 if is_heavy else 1.00) + step_clamped * 0.018
+	var pitch := base_pitch + rng.randf_range(-0.035, 0.035)
+	var vol_db := -8.5 if is_heavy else -11.0
+	_play_stream_direct(parent, stream, vol_db, pitch)
+
+static func play_material_hit(parent: Node, material: String = "flesh_punch", tier: String = "light", combo_step: int = 0) -> void:
+	if muted or master_volume_db_offset <= -59.5:
+		return
+	if parent == null or not is_instance_valid(parent) or DisplayServer.get_name() == "headless":
+		return
+	var mat := _resolve_material_key(material)
+	var tier_norm := tier.strip_edges().to_lower()
+	var is_heavy_tier := (tier_norm == "heavy" or tier_norm == "finisher" or tier_norm == "critical" or tier_norm == "launch" or tier_norm == "slam")
+	var is_finisher := (tier_norm == "finisher" or tier_norm == "critical")
+	var slot := "hit_heavy" if is_heavy_tier else "hit_light"
+
+	var debounce_key := "mat_hit:%s:%s" % [mat, slot]
+	var now_ms := Time.get_ticks_msec()
+	if _last_play_ms.has(debounce_key) and (now_ms - int(_last_play_ms[debounce_key])) < MATERIAL_DEBOUNCE_MS:
+		return
+	_last_play_ms[debounce_key] = now_ms
+
+	var profile: Dictionary = SFX_MATERIAL_PROFILES[mat]
+	var paths: Array = profile.get(slot, [])
+	var picked := _pick_non_repeating_path("%s:%s" % [slot, mat], paths)
+	var stream := _load_external_ogg_path(picked)
+	if stream == null:
+		return
+
+	var rng := _get_rng()
+	var step_clamped := minf(float(maxi(combo_step, 0)), 5.0)
+	var combo_pitch := 0.97 + step_clamped * 0.022
+	var pitch := combo_pitch + rng.randf_range(-0.025, 0.025)
+	var vol_db := -7.0
+	if is_finisher:
+		vol_db = -3.2
+	elif is_heavy_tier:
+		vol_db = -4.2
+	elif tier_norm == "medium":
+		vol_db = -5.5
+	_play_stream_direct(parent, stream, vol_db, pitch)
+
+	# Subtle low-end recorded CC0 blunt sub-layer on heavy/finisher hits for arcade weight (0% synth)
+	if is_heavy_tier:
+		var blunt_profile: Dictionary = SFX_MATERIAL_PROFILES["heavy_blunt"]
+		var sub_slot := "hit_light" if mat == "heavy_blunt" else "hit_heavy"
+		var sub_paths: Array = blunt_profile.get(sub_slot, [])
+		var sub_picked := _pick_non_repeating_path("sub_layer:%s" % sub_slot, sub_paths)
+		var sub_stream := _load_external_ogg_path(sub_picked)
+		if sub_stream != null:
+			var sub_vol := -9.0 if is_finisher else -11.5
+			var sub_pitch := 0.92 + rng.randf_range(-0.02, 0.02)
+			_play_stream_direct(parent, sub_stream, sub_vol, sub_pitch)
+
+static func play_material_guard(parent: Node, material: String = "flesh_punch", is_break: bool = false) -> void:
+	if muted or master_volume_db_offset <= -59.5:
+		return
+	if parent == null or not is_instance_valid(parent) or DisplayServer.get_name() == "headless":
+		return
+	var mat := _resolve_material_key(material)
+	var slot := "guard_break" if is_break else "guard"
+	var debounce_key := "mat_guard:%s" % slot
+	var now_ms := Time.get_ticks_msec()
+	if _last_play_ms.has(debounce_key) and (now_ms - int(_last_play_ms[debounce_key])) < MATERIAL_DEBOUNCE_MS:
+		return
+	_last_play_ms[debounce_key] = now_ms
+
+	var profile: Dictionary = SFX_MATERIAL_PROFILES[mat]
+	var paths: Array = profile.get(slot, [])
+	var picked := _pick_non_repeating_path("%s:%s" % [slot, mat], paths)
+	var stream := _load_external_ogg_path(picked)
+	if stream == null:
+		return
+
+	var rng := _get_rng()
+	var mat_pitch_bias := 0.05 if mat == "blade_slash" else (-0.05 if mat == "heavy_blunt" else 0.0)
+	var pitch := 1.0 + mat_pitch_bias + rng.randf_range(-0.04, 0.04)
+	var vol_db := -3.5 if is_break else -6.5
+	_play_stream_direct(parent, stream, vol_db, pitch)
+
+	if is_break:
+		var blunt_paths: Array = SFX_MATERIAL_PROFILES["heavy_blunt"].get("hit_heavy", [])
+		var sub_picked := _pick_non_repeating_path("guard_break_sub", blunt_paths)
+		var sub_stream := _load_external_ogg_path(sub_picked)
+		if sub_stream != null:
+			_play_stream_direct(parent, sub_stream, -9.5, 0.90 + rng.randf_range(-0.02, 0.02))
+
+static func play_material_special(parent: Node, material: String = "flesh_punch", is_ultimate: bool = false, combo_step: int = 0) -> void:
+	if muted or master_volume_db_offset <= -59.5:
+		return
+	if parent == null or not is_instance_valid(parent) or DisplayServer.get_name() == "headless":
+		return
+	var mat := _resolve_material_key(material)
+	var debounce_key := "mat_special:%s" % ("ult" if is_ultimate else "sp")
+	var now_ms := Time.get_ticks_msec()
+	if _last_play_ms.has(debounce_key) and (now_ms - int(_last_play_ms[debounce_key])) < DEBOUNCE_MS:
+		return
+	_last_play_ms[debounce_key] = now_ms
+
+	var profile: Dictionary = SFX_MATERIAL_PROFILES[mat]
+	var paths: Array = profile.get("special", [])
+	var picked := ""
+	if is_ultimate and paths.size() >= 2:
+		picked = str(paths[1])
+	else:
+		picked = _pick_non_repeating_path("special:%s" % mat, paths)
+	var stream := _load_external_ogg_path(picked)
+	if stream == null:
+		return
+
+	var rng := _get_rng()
+	var step_clamped := minf(float(maxi(combo_step, 0)), 5.0)
+	var pitch := (0.94 if is_ultimate else 0.97 + step_clamped * 0.022) + rng.randf_range(-0.02, 0.02)
+	var vol_db := -2.8 if is_ultimate else -4.5
+	_play_stream_direct(parent, stream, vol_db, pitch)
+
+	# Layer material-signature heavy hit underneath ultimate special burst so weapons retain distinct identity
+	if is_ultimate:
+		var sig_paths: Array = profile.get("hit_heavy", [])
+		var sig_picked := _pick_non_repeating_path("special_sig:%s" % mat, sig_paths)
+		var sig_stream := _load_external_ogg_path(sig_picked)
+		if sig_stream != null:
+			_play_stream_direct(parent, sig_stream, -8.0, 0.95 + rng.randf_range(-0.02, 0.02))
 
 static func play(parent: Node, sfx_name: String, volume_db: float = -8.0, pitch_scale: float = 1.0) -> void:
 	if muted or master_volume_db_offset <= -59.5:
@@ -129,21 +510,7 @@ static func play(parent: Node, sfx_name: String, volume_db: float = -8.0, pitch_
 	var stream: AudioStream = _resolve_play_stream(resolved_key)
 	if stream == null:
 		return
-	var tree := parent.get_tree()
-	var host_root: Node = tree.root if (tree != null and tree.root != null) else parent
-	var idx := _pool_idx % POOL_SIZE
-	_pool_idx = (_pool_idx + 1) % POOL_SIZE
-	while _pool.size() <= idx:
-		_pool.append(null)
-	var player: AudioStreamPlayer = _pool[idx]
-	if player == null or not is_instance_valid(player) or not player.is_inside_tree():
-		player = AudioStreamPlayer.new()
-		host_root.add_child(player)
-		_pool[idx] = player
-	player.stream = stream
-	player.volume_db = clampf(volume_db + master_volume_db_offset, -80.0, 6.0)
-	player.pitch_scale = pitch_scale
-	player.play()
+	_play_stream_direct(parent, stream, volume_db, pitch_scale)
 
 static func _get_external_stream(sfx_name: String) -> AudioStream:
 	if _ext_cache.has(sfx_name):
