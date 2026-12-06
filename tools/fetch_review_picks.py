@@ -41,6 +41,12 @@ CHOICE_KO = {
     "polish": "다듬기",
     "replace": "교체",
 }
+PROC_KO = {
+    "approve_buy": "💳 구매 승인",
+    "free_enough": "⏸ 무료로 충분",
+    "pass": "❌ 패스",
+    "purchased": "✅ 구매 완료",
+}
 
 
 def configure_utf8_stdio() -> None:
@@ -61,6 +67,13 @@ def normalize_choice(raw: Any) -> Optional[str]:
         return "polish"
     if val in ("replace", "drop"):
         return "replace"
+    return None
+
+
+def normalize_proc_choice(raw: Any) -> Optional[str]:
+    val = str(raw or "").strip().lower()
+    if val in ("approve_buy", "free_enough", "pass", "purchased"):
+        return val
     return None
 
 
@@ -146,7 +159,38 @@ def load_catalog_lookups(repo_root: Path) -> Tuple[Dict[str, str], Dict[str, str
         except (OSError, json.JSONDecodeError):
             pass
 
+    proc_path = data_dir / "procurement.json"
+    if proc_path.is_file():
+        try:
+            pdata = json.loads(proc_path.read_text(encoding="utf-8"))
+            for it in pdata.get("items") or []:
+                if isinstance(it, dict) and it.get("id"):
+                    pid = str(it["id"])
+                    price_disp = str(it.get("price_display") or "").strip()
+                    base_title = str(it.get("title") or pid)
+                    titles[pid] = f"{base_title} ({price_disp})" if price_disp else base_title
+        except (OSError, json.JSONDecodeError):
+            pass
+
     return titles, sfx_labels
+
+
+def load_procurement_prices(repo_root: Path) -> Dict[str, float]:
+    """Return item_id -> price_usd lookup from site/data/procurement.json."""
+    prices: Dict[str, float] = {}
+    proc_path = repo_root / "site" / "data" / "procurement.json"
+    if proc_path.is_file():
+        try:
+            pdata = json.loads(proc_path.read_text(encoding="utf-8"))
+            for it in pdata.get("items") or []:
+                if isinstance(it, dict) and it.get("id"):
+                    try:
+                        prices[str(it["id"])] = float(it.get("price_usd") or 0.0)
+                    except (TypeError, ValueError):
+                        prices[str(it["id"])] = 0.0
+        except (OSError, json.JSONDecodeError):
+            pass
+    return prices
 
 
 def http_get_json(url: str, timeout: float = 8.0) -> Tuple[int, Optional[Dict[str, Any]]]:
@@ -171,6 +215,7 @@ def normalize_pick_record(raw: Dict[str, Any], fallback_ts: str = "") -> Optiona
     vfx = normalize_choice(raw.get("vfx"))
     s = normalize_choice(raw.get("s") if "s" in raw else raw.get("sfx"))
     verdict = normalize_choice(raw.get("verdict"))
+    proc = normalize_proc_choice(raw.get("proc"))
     sfx_pick = str(raw.get("sfx_pick") or raw.get("chosen_sfx") or "").strip()
     note = str(raw.get("note") or "").strip()
     ts = str(raw.get("ts") or fallback_ts or "").strip()
@@ -184,6 +229,8 @@ def normalize_pick_record(raw: Dict[str, Any], fallback_ts: str = "") -> Optiona
         out["s"] = s
     if verdict:
         out["verdict"] = verdict
+    if proc:
+        out["proc"] = proc
     if sfx_pick:
         out["sfx_pick"] = sfx_pick
     if note:
@@ -277,21 +324,38 @@ def format_markdown_report(
     snapshot: Dict[str, Any],
     titles: Dict[str, str],
     sfx_labels: Dict[str, str],
+    proc_prices: Optional[Dict[str, float]] = None,
 ) -> str:
     picks: List[Dict[str, Any]] = snapshot.get("picks") or []
     comments: List[Dict[str, Any]] = snapshot.get("comments") or []
+    price_map = proc_prices or {}
 
     replace_lines: List[str] = []
     polish_lines: List[str] = []
     sfx_lines: List[str] = []
+    proc_lines: List[str] = []
+    proc_approved_items: Dict[str, float] = {}
+    proc_purchased_items: Dict[str, float] = {}
     ok_count = 0
 
     for rec in picks:
         f_name = FOUNDER_NAMES.get(rec["founder"], rec["founder"])
         item_id = rec["item"]
         title = titles.get(item_id, item_id)
+        is_proc = bool(rec.get("proc")) or item_id.startswith("proc_")
         is_mtx = item_id.startswith("mtx_") or any(k in rec for k in ("m", "vfx", "s"))
         note_str = f" — 메모: {rec['note']}" if rec.get("note") else ""
+
+        if is_proc:
+            p_code = rec.get("proc") or ""
+            p_lbl = PROC_KO.get(p_code, "검토 중")
+            proc_lines.append(f"- [ ] [{title}] ({f_name}) {p_lbl}{note_str}")
+            price_val = price_map.get(item_id, 0.0)
+            if p_code == "approve_buy" and price_val > 0:
+                proc_approved_items[item_id] = price_val
+            elif p_code == "purchased" and price_val > 0:
+                proc_purchased_items[item_id] = price_val
+            continue
 
         if rec.get("sfx_pick"):
             sid = rec["sfx_pick"]
@@ -321,11 +385,11 @@ def format_markdown_report(
 
     lines = [
         f"# HeroCraft 시사·선정실 액션 리스트 ({snapshot.get('fetched_at', '')})",
-        f"- 소스: `{snapshot.get('source_url', '')}` (`{snapshot.get('transport', '')}`) · 총 {len(picks)}건 · OK {ok_count}건",
+        f"- 소스: `{snapshot.get('source_url', '')}` (`{snapshot.get('transport', '')}`) · 총 {len(picks)}건 · OK {ok_count}건 · 구매결재 {len(proc_lines)}건",
         "",
     ]
-    if not replace_lines and not polish_lines and not sfx_lines:
-        lines.append("- 현재 `교체 / 다듬기 / 확정 타격음` 조치 항목이 없습니다.")
+    if not replace_lines and not polish_lines and not sfx_lines and not proc_lines:
+        lines.append("- 현재 `교체 / 다듬기 / 확정 타격음 / 에셋 구매 결재` 조치 항목이 없습니다.")
     else:
         if replace_lines:
             lines.extend(["## [❌ 교체]", *replace_lines, ""])
@@ -333,6 +397,14 @@ def format_markdown_report(
             lines.extend(["## [🔧 다듬기]", *polish_lines, ""])
         if sfx_lines:
             lines.extend(["## [🔊 확정 교체음]", *sfx_lines, ""])
+        if proc_lines:
+            app_total = sum(proc_approved_items.values())
+            pur_total = sum(proc_purchased_items.values())
+            lines.append("## 🛒 에셋 구매 결재 현황")
+            lines.append(
+                f"- 구매 승인 합계: `${app_total:.2f}` ({len(proc_approved_items)}건) · 구매 완료 합계: `${pur_total:.2f}` ({len(proc_purchased_items)}건)"
+            )
+            lines.extend([*proc_lines, ""])
 
     if comments:
         lines.append("## [💬 공동창업자 코멘트]")
@@ -348,6 +420,7 @@ def format_markdown_report(
 def run_self_test(repo_root: Path) -> int:
     print("=== [fetch_review_picks.py --self-test] ===")
     titles, sfx_labels = load_catalog_lookups(repo_root)
+    proc_prices = load_procurement_prices(repo_root)
 
     # Mock server supporting Mode A (/api/review-picks 200) & Mode B (/api/review-picks 404 -> /api/ideas fallback)
     mode_holder = {"mode": "native"}
@@ -392,6 +465,22 @@ def run_self_test(repo_root: Path) -> int:
                                     "vfx": "ok",
                                     "s": "ok",
                                     "ts": "2026-12-06T11:05:00Z",
+                                },
+                                {
+                                    "v": 2,
+                                    "founder": "junghyuk",
+                                    "item": "proc_burnt_fish_kit",
+                                    "proc": "approve_buy",
+                                    "note": "Lite 화풍 통과, 풀키트 결제 승인",
+                                    "ts": "2026-12-06T11:10:00Z",
+                                },
+                                {
+                                    "v": 2,
+                                    "founder": "jungwon",
+                                    "item": "proc_kevin_melee_paid",
+                                    "proc": "purchased",
+                                    "note": "세일 $11.50 구매 완료",
+                                    "ts": "2026-12-06T11:12:00Z",
                                 },
                             ],
                         },
@@ -443,6 +532,37 @@ def run_self_test(repo_root: Path) -> int:
                                 ),
                             },
                             {
+                                "id": "idea_proc_old",
+                                "author": "junghyuk",
+                                "category": "review_pick_v2",
+                                "text": json.dumps(
+                                    {
+                                        "v": 2,
+                                        "founder": "junghyuk",
+                                        "item": "proc_burnt_fish_kit",
+                                        "proc": "approve_buy",
+                                        "ts": "2026-12-06T11:00:00Z",
+                                    },
+                                    ensure_ascii=False,
+                                ),
+                            },
+                            {
+                                "id": "idea_proc_new",
+                                "author": "junghyuk",
+                                "category": "review_pick_v2",
+                                "text": json.dumps(
+                                    {
+                                        "v": 2,
+                                        "founder": "junghyuk",
+                                        "item": "proc_burnt_fish_kit",
+                                        "proc": "purchased",
+                                        "note": "결제 완료 영수증 저장",
+                                        "ts": "2026-12-06T11:45:00Z",
+                                    },
+                                    ensure_ascii=False,
+                                ),
+                            },
+                            {
                                 "id": "idea_comment",
                                 "author": "우정원 · 공동창업자",
                                 "category": "review_comment",
@@ -466,32 +586,39 @@ def run_self_test(repo_root: Path) -> int:
     base = f"http://127.0.0.1:{port}"
 
     try:
-        # 1) Native /api/review-picks test
+        # 1) Native /api/review-picks test (including procurement approval & purchased)
         mode_holder["mode"] = "native"
         snap_native = fetch_review_picks(base)
         assert snap_native["transport"] == "native"
-        assert snap_native["total"] == 2
-        md_native = format_markdown_report(snap_native, titles, sfx_labels)
+        assert snap_native["total"] == 4
+        md_native = format_markdown_report(snap_native, titles, sfx_labels, proc_prices)
         assert "[❌ 교체]" in md_native and "mat_blade_heavy_02" in md_native
-        print("[PASS] 1. Native /api/review-picks pull & Markdown checklist")
+        assert "## 🛒 에셋 구매 결재 현황" in md_native
+        assert "💳 구매 승인" in md_native and "✅ 구매 완료" in md_native
+        assert "$9.99" in md_native and "$11.50" in md_native
+        print("[PASS] 1. Native /api/review-picks pull, procurement summary & Markdown checklist")
 
-        # 2) /api/ideas fallback + latest timestamp deduplication + --out JSON write
+        # 2) /api/ideas fallback + latest timestamp deduplication + procurement round-trip + --out JSON write
         mode_holder["mode"] = "ideas"
         snap_ideas = fetch_review_picks(base)
         assert snap_ideas["transport"] == "ideas_fallback"
-        assert snap_ideas["total"] == 1
-        assert snap_ideas["picks"][0]["s"] == "replace"
-        assert snap_ideas["picks"][0]["note"] == "최신 판정 우선 병합 확인"
+        assert snap_ideas["total"] == 2
+        by_item = {p["item"]: p for p in snap_ideas["picks"]}
+        assert by_item["mtx_agile_sword_xc"]["s"] == "replace"
+        assert by_item["mtx_agile_sword_xc"]["note"] == "최신 판정 우선 병합 확인"
+        assert by_item["proc_burnt_fish_kit"]["proc"] == "purchased"
+        assert by_item["proc_burnt_fish_kit"]["note"] == "결제 완료 영수증 저장"
         assert len(snap_ideas["comments"]) == 1
-        md_ideas = format_markdown_report(snap_ideas, titles, sfx_labels)
+        md_ideas = format_markdown_report(snap_ideas, titles, sfx_labels, proc_prices)
         assert "[🔊 확정 교체음]" in md_ideas and "[💬 공동창업자 코멘트]" in md_ideas
+        assert "## 🛒 에셋 구매 결재 현황" in md_ideas and "결제 완료 영수증 저장" in md_ideas
 
         with tempfile.TemporaryDirectory(prefix="fetch_review_picks_test_") as tmp_dir:
             out_path = Path(tmp_dir) / "review_picks_latest.json"
             out_path.write_text(json.dumps(snap_ideas, ensure_ascii=False, indent=2), encoding="utf-8")
             reloaded = json.loads(out_path.read_text(encoding="utf-8"))
-            assert reloaded["total"] == 1
-        print("[PASS] 2. /api/ideas review_pick_v2 fallback, ts-dedup, and --out JSON write")
+            assert reloaded["total"] == 2
+        print("[PASS] 2. /api/ideas review_pick_v2 fallback, procurement ts-dedup, and --out JSON write")
     finally:
         srv.shutdown()
         srv.server_close()
@@ -554,7 +681,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         args.out.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     titles, sfx_labels = load_catalog_lookups(repo_root)
-    print(format_markdown_report(snapshot, titles, sfx_labels), end="")
+    proc_prices = load_procurement_prices(repo_root)
+    print(format_markdown_report(snapshot, titles, sfx_labels, proc_prices), end="")
     return 0
 
 

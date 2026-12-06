@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import {
   AbsoluteFill,
+  CalculateMetadataFunction,
   Img,
   Loop,
   OffthreadVideo,
@@ -30,29 +31,179 @@ export type WordBoundaryCaption = {
   highlight: boolean;
 };
 
+export type SegmentFrames = {
+  title: number;
+  patch1: number;
+  patch2: number;
+  patch3: number;
+  split: number;
+  total?: number;
+};
+
+export type SegmentStartsFrames = {
+  title: number;
+  patch1: number;
+  patch2: number;
+  patch3: number;
+  split: number;
+};
+
 export type PatchNoteReelProps = {
   release_label?: string;
   title_main?: string;
   title_sub?: string;
+  voice?: string;
+  voice_rate?: string;
+  breathing_gap_sec?: number;
+  segment_frames?: SegmentFrames;
+  segment_starts_frames?: SegmentStartsFrames;
+  total_frames?: number;
   patches?: PatchItem[];
   captions?: WordBoundaryCaption[];
 };
 
-const FPS = 30;
+export type ResolvedPatchNoteTimeline = {
+  segmentFrames: Required<SegmentFrames>;
+  segmentStartsFrames: SegmentStartsFrames;
+  total: number;
+  sceneCutsSec: number[];
+};
+
+export const PATCHNOTE_FPS = 30;
+const FPS = PATCHNOTE_FPS;
 const WIDTH = 1080;
 const HEIGHT = 1920;
 
-const TITLE_START = 0;
-const TITLE_DUR = 75; // 0.0 - 2.5s
-const P1_START = 75;
-const P1_DUR = 210; // 2.5 - 9.5s
-const P2_START = 285;
-const P2_DUR = 210; // 9.5 - 16.5s
-const P3_START = 495;
-const P3_DUR = 210; // 16.5 - 23.5s
-const SPLIT_START = 705;
-const SPLIT_DUR = 120; // 23.5 - 27.5s
-export const PATCHNOTE_TOTAL_FRAMES = 825;
+export const PATCHNOTE_MIN_FRAMES = 1350; // 45.0s @ 30fps
+export const PATCHNOTE_MAX_FRAMES = 2700; // 90.0s @ 30fps
+
+// Natural calm-pace defaults (~62.0s = 1860f @ 30fps):
+// Title: ~3.5s + 0.50s breathing = 4.0s (120f)
+// Patch #1..#3: ~15.45s narration + 0.55s breathing = 16.0s each (480f)
+// Final 3-Split stack + closing CTA + 0.50s breathing end = 10.0s (300f)
+export const DEFAULT_SEGMENT_FRAMES: Required<SegmentFrames> = {
+  title: 120,
+  patch1: 480,
+  patch2: 480,
+  patch3: 480,
+  split: 300,
+  total: 1860,
+};
+
+export const PATCHNOTE_TOTAL_FRAMES = DEFAULT_SEGMENT_FRAMES.total;
+
+function sanitizePositiveFrames(val: unknown, fallback: number, minFrames: number): number {
+  const num = typeof val === "number" && Number.isFinite(val) ? Math.round(val) : fallback;
+  return Math.max(minFrames, num);
+}
+
+export function resolvePatchNoteTimeline(props?: PatchNoteReelProps): ResolvedPatchNoteTimeline {
+  const fallbackSeg =
+    (defaultPatchNoteProps as PatchNoteReelProps).segment_frames ?? DEFAULT_SEGMENT_FRAMES;
+  const incomingSeg = props?.segment_frames;
+  const baseSeg = incomingSeg ?? fallbackSeg;
+
+  let title = sanitizePositiveFrames(baseSeg.title, DEFAULT_SEGMENT_FRAMES.title, 90);
+  let patch1 = sanitizePositiveFrames(baseSeg.patch1, DEFAULT_SEGMENT_FRAMES.patch1, 300);
+  let patch2 = sanitizePositiveFrames(baseSeg.patch2, DEFAULT_SEGMENT_FRAMES.patch2, 300);
+  let patch3 = sanitizePositiveFrames(baseSeg.patch3, DEFAULT_SEGMENT_FRAMES.patch3, 300);
+  let split = sanitizePositiveFrames(baseSeg.split, DEFAULT_SEGMENT_FRAMES.split, 180);
+
+  let rawSum = title + patch1 + patch2 + patch3 + split;
+  const explicitTotal =
+    !incomingSeg && typeof props?.total_frames === "number" && Number.isFinite(props.total_frames)
+      ? Math.round(props.total_frames)
+      : rawSum;
+  const clampedTotal = Math.max(
+    PATCHNOTE_MIN_FRAMES,
+    Math.min(PATCHNOTE_MAX_FRAMES, explicitTotal)
+  );
+
+  if (rawSum < clampedTotal) {
+    const deficit = clampedTotal - rawSum;
+    const perSlot = Math.floor(deficit / 4);
+    const rem = deficit - perSlot * 4;
+    patch1 += perSlot;
+    patch2 += perSlot;
+    patch3 += perSlot;
+    split += perSlot + rem;
+  } else if (rawSum > clampedTotal) {
+    let excess = rawSum - clampedTotal;
+    const floors = { title: 90, patch1: 300, patch2: 300, patch3: 300, split: 180 };
+    const vals = { title, patch1, patch2, patch3, split };
+    const keys: Array<keyof typeof vals> = ["patch1", "patch2", "patch3", "split", "title"];
+    const slackTotal = keys.reduce((acc, k) => acc + Math.max(0, vals[k] - floors[k]), 0);
+    if (slackTotal > 0) {
+      for (const k of keys) {
+        if (excess <= 0) break;
+        const slack = Math.max(0, vals[k] - floors[k]);
+        const cut = Math.min(slack, Math.ceil((excess * slack) / slackTotal));
+        vals[k] -= cut;
+        excess -= cut;
+      }
+      for (const k of keys) {
+        if (excess <= 0) break;
+        const slack = Math.max(0, vals[k] - floors[k]);
+        const cut = Math.min(slack, excess);
+        vals[k] -= cut;
+        excess -= cut;
+      }
+    }
+    title = vals.title;
+    patch1 = vals.patch1;
+    patch2 = vals.patch2;
+    patch3 = vals.patch3;
+    split = vals.split;
+  }
+
+  const total = title + patch1 + patch2 + patch3 + split;
+  const segmentFrames: Required<SegmentFrames> = {
+    title,
+    patch1,
+    patch2,
+    patch3,
+    split,
+    total,
+  };
+  const segmentStartsFrames: SegmentStartsFrames = {
+    title: 0,
+    patch1: title,
+    patch2: title + patch1,
+    patch3: title + patch1 + patch2,
+    split: title + patch1 + patch2 + patch3,
+  };
+  const sceneCutsSec = [
+    segmentStartsFrames.patch1 / FPS,
+    segmentStartsFrames.patch2 / FPS,
+    segmentStartsFrames.patch3 / FPS,
+    segmentStartsFrames.split / FPS,
+  ];
+
+  return {
+    segmentFrames,
+    segmentStartsFrames,
+    total,
+    sceneCutsSec,
+  };
+}
+
+export const calculatePatchNoteMetadata: CalculateMetadataFunction<PatchNoteReelProps> = ({
+  props,
+}) => {
+  const timeline = resolvePatchNoteTimeline(props);
+  return {
+    durationInFrames: timeline.total,
+    fps: PATCHNOTE_FPS,
+    width: WIDTH,
+    height: HEIGHT,
+    props: {
+      ...props,
+      segment_frames: timeline.segmentFrames,
+      segment_starts_frames: timeline.segmentStartsFrames,
+      total_frames: timeline.total,
+    },
+  };
+};
 
 // Editorial Palette: Obsidian + Paper Ivory + Vermilion + Warm Gold (ZERO neon cyan/magenta/purple)
 const OBSIDIAN = "#0E1016";
@@ -69,8 +220,6 @@ const FONT_STACK =
   "'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif";
 const MONO_STACK = "'JetBrains Mono', 'Consolas', monospace";
 
-const SCENE_CUTS_SEC = [2.5, 9.5, 16.5, 23.5];
-
 const FontStyle: React.FC = () => (
   <style>{`
     @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
@@ -85,11 +234,14 @@ type DisplayChunk = {
   endSec: number;
 };
 
-function crossesSceneCut(aEnd: number, bStart: number): boolean {
-  return SCENE_CUTS_SEC.some((cut) => aEnd <= cut + 0.05 && bStart >= cut - 0.05);
+function crossesSceneCut(aEnd: number, bStart: number, sceneCutsSec: number[]): boolean {
+  return sceneCutsSec.some((cut) => aEnd <= cut + 0.05 && bStart >= cut - 0.05);
 }
 
-function groupCaptions(captions: WordBoundaryCaption[]): DisplayChunk[] {
+function groupCaptions(
+  captions: WordBoundaryCaption[],
+  sceneCutsSec: number[]
+): DisplayChunk[] {
   if (!captions || captions.length === 0) return [];
   const sorted = [...captions].sort((a, b) => a.start_sec - b.start_sec);
   const chunks: DisplayChunk[] = [];
@@ -113,7 +265,7 @@ function groupCaptions(captions: WordBoundaryCaption[]): DisplayChunk[] {
       if (
         !second.text.trim().includes(" ") &&
         gap1 < 0.35 &&
-        !crossesSceneCut(first.end_sec, second.start_sec)
+        !crossesSceneCut(first.end_sec, second.start_sec, sceneCutsSec)
       ) {
         grp.push(second);
         if (i + 2 < sorted.length) {
@@ -124,7 +276,7 @@ function groupCaptions(captions: WordBoundaryCaption[]): DisplayChunk[] {
             twoLen <= 5 &&
             !third.text.trim().includes(" ") &&
             gap2 < 0.32 &&
-            !crossesSceneCut(second.end_sec, third.start_sec)
+            !crossesSceneCut(second.end_sec, third.start_sec, sceneCutsSec)
           ) {
             grp.push(third);
           }
@@ -162,13 +314,13 @@ const KineticCaptions: React.FC<{
 
   if (sceneChunks.length === 0) return null;
 
-  let activeIdx = sceneChunks.findIndex(
-    (c, idx) =>
-      nowSec >= c.startSec - 0.04 &&
-      (nowSec <= c.endSec + 0.16 ||
-        (idx === sceneChunks.length - 1 && nowSec >= c.startSec && nowSec <= globalEndSec))
-  );
-  if (activeIdx === -1 && nowSec < sceneChunks[0].startSec && sceneChunks[0].startSec - nowSec < 0.35) {
+  let activeIdx = sceneChunks.findIndex((c, idx) => {
+    const nextStart =
+      idx + 1 < sceneChunks.length ? sceneChunks[idx + 1].startSec : globalEndSec;
+    const holdEnd = Math.min(nextStart - 0.02, c.endSec + 0.32);
+    return nowSec >= c.startSec - 0.04 && nowSec <= holdEnd;
+  });
+  if (activeIdx === -1 && nowSec < sceneChunks[0].startSec && sceneChunks[0].startSec - nowSec < 0.25) {
     activeIdx = 0;
   }
   if (activeIdx === -1) return null;
@@ -303,15 +455,25 @@ const LoopingClip: React.FC<{
 };
 
 /* ============================================================================
- * SCENE 0 (0-75f, 0.0-2.5s): EDITORIAL TITLE CARD
+ * SCENE 0 (dynamic ~3.5s + 0.50s breathing): EDITORIAL TITLE CARD
  * ========================================================================== */
 const SceneTitleCard: React.FC<{
   releaseLabel: string;
   titleMain: string;
   titleSub: string;
   patches: PatchItem[];
+  sceneStartFrame: number;
+  sceneDurationFrames: number;
   chunks: DisplayChunk[];
-}> = ({ releaseLabel, titleMain, titleSub, patches, chunks }) => {
+}> = ({
+  releaseLabel,
+  titleMain,
+  titleSub,
+  patches,
+  sceneStartFrame,
+  sceneDurationFrames,
+  chunks,
+}) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
@@ -592,8 +754,8 @@ const SceneTitleCard: React.FC<{
 
       <KineticCaptions
         chunks={chunks}
-        globalStartSec={TITLE_START / FPS}
-        globalEndSec={(TITLE_START + TITLE_DUR) / FPS}
+        globalStartSec={sceneStartFrame / FPS}
+        globalEndSec={(sceneStartFrame + sceneDurationFrames) / FPS}
         bottom={185}
       />
     </AbsoluteFill>
@@ -601,7 +763,7 @@ const SceneTitleCard: React.FC<{
 };
 
 /* ============================================================================
- * SCENES 1-3 (75-285f, 285-495f, 495-705f): FULL-BLEED PATCH SHOWCASE
+ * SCENES 1-3 (dynamic ~13-18s each + 0.55s breathing): FULL-BLEED PATCH SHOWCASE
  * ========================================================================== */
 const ScenePatchShowcase: React.FC<{
   patchIndex: number;
@@ -835,13 +997,15 @@ const ScenePatchShowcase: React.FC<{
 };
 
 /* ============================================================================
- * SCENE 4 (705-825f, 23.5-27.5s): 3-SPLIT VERTICAL STACK (120 + 560*3 + 120)
+ * SCENE 4 (dynamic ~8-10s + 0.50s breathing end): 3-SPLIT VERTICAL STACK
  * ========================================================================== */
 const SceneThreeSplitStack: React.FC<{
   releaseLabel: string;
   patches: PatchItem[];
+  sceneStartFrame: number;
+  sceneDurationFrames: number;
   chunks: DisplayChunk[];
-}> = ({ releaseLabel, patches, chunks }) => {
+}> = ({ releaseLabel, patches, sceneStartFrame, sceneDurationFrames, chunks }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
@@ -1078,8 +1242,8 @@ const SceneThreeSplitStack: React.FC<{
 
       <KineticCaptions
         chunks={chunks}
-        globalStartSec={SPLIT_START / FPS}
-        globalEndSec={(SPLIT_START + SPLIT_DUR) / FPS}
+        globalStartSec={sceneStartFrame / FPS}
+        globalEndSec={(sceneStartFrame + sceneDurationFrames) / FPS}
         bottom={138}
       />
     </AbsoluteFill>
@@ -1087,7 +1251,7 @@ const SceneThreeSplitStack: React.FC<{
 };
 
 /* ============================================================================
- * MASTER COMPOSITION: PatchNoteReel3Split (1080x1920, 30fps, 825f = 27.5s)
+ * MASTER COMPOSITION: PatchNoteReel3Split (1080x1920, 30fps, dynamic 45-90s)
  * ========================================================================== */
 export const PatchNoteReel3Split: React.FC<PatchNoteReelProps> = (incomingProps) => {
   const releaseLabel = incomingProps.release_label ?? defaultPatchNoteProps.release_label;
@@ -1097,7 +1261,13 @@ export const PatchNoteReel3Split: React.FC<PatchNoteReelProps> = (incomingProps)
   const rawCaptions = (incomingProps.captions ??
     defaultPatchNoteProps.captions) as WordBoundaryCaption[];
 
-  const chunks = useMemo(() => groupCaptions(rawCaptions), [rawCaptions]);
+  const timeline = useMemo(() => resolvePatchNoteTimeline(incomingProps), [incomingProps]);
+  const { segmentFrames, segmentStartsFrames, total, sceneCutsSec } = timeline;
+
+  const chunks = useMemo(
+    () => groupCaptions(rawCaptions, sceneCutsSec),
+    [rawCaptions, sceneCutsSec]
+  );
 
   const p1 = patches[0];
   const p2 = patches[1] ?? patches[0];
@@ -1107,54 +1277,62 @@ export const PatchNoteReel3Split: React.FC<PatchNoteReelProps> = (incomingProps)
     <AbsoluteFill style={{ backgroundColor: OBSIDIAN, width: WIDTH, height: HEIGHT }}>
       <FontStyle />
 
-      <Sequence from={TITLE_START} durationInFrames={TITLE_DUR}>
+      <Sequence from={segmentStartsFrames.title} durationInFrames={segmentFrames.title}>
         <SceneTitleCard
           releaseLabel={releaseLabel}
           titleMain={titleMain}
           titleSub={titleSub}
           patches={patches}
+          sceneStartFrame={segmentStartsFrames.title}
+          sceneDurationFrames={segmentFrames.title}
           chunks={chunks}
         />
       </Sequence>
 
-      <Sequence from={P1_START} durationInFrames={P1_DUR}>
+      <Sequence from={segmentStartsFrames.patch1} durationInFrames={segmentFrames.patch1}>
         <ScenePatchShowcase
           patchIndex={0}
           patch={p1}
           releaseLabel={releaseLabel}
-          sceneStartFrame={P1_START}
-          sceneDurationFrames={P1_DUR}
+          sceneStartFrame={segmentStartsFrames.patch1}
+          sceneDurationFrames={segmentFrames.patch1}
           chunks={chunks}
         />
       </Sequence>
 
-      <Sequence from={P2_START} durationInFrames={P2_DUR}>
+      <Sequence from={segmentStartsFrames.patch2} durationInFrames={segmentFrames.patch2}>
         <ScenePatchShowcase
           patchIndex={1}
           patch={p2}
           releaseLabel={releaseLabel}
-          sceneStartFrame={P2_START}
-          sceneDurationFrames={P2_DUR}
+          sceneStartFrame={segmentStartsFrames.patch2}
+          sceneDurationFrames={segmentFrames.patch2}
           chunks={chunks}
         />
       </Sequence>
 
-      <Sequence from={P3_START} durationInFrames={P3_DUR}>
+      <Sequence from={segmentStartsFrames.patch3} durationInFrames={segmentFrames.patch3}>
         <ScenePatchShowcase
           patchIndex={2}
           patch={p3}
           releaseLabel={releaseLabel}
-          sceneStartFrame={P3_START}
-          sceneDurationFrames={P3_DUR}
+          sceneStartFrame={segmentStartsFrames.patch3}
+          sceneDurationFrames={segmentFrames.patch3}
           chunks={chunks}
         />
       </Sequence>
 
-      <Sequence from={SPLIT_START} durationInFrames={SPLIT_DUR}>
-        <SceneThreeSplitStack releaseLabel={releaseLabel} patches={patches} chunks={chunks} />
+      <Sequence from={segmentStartsFrames.split} durationInFrames={segmentFrames.split}>
+        <SceneThreeSplitStack
+          releaseLabel={releaseLabel}
+          patches={patches}
+          sceneStartFrame={segmentStartsFrames.split}
+          sceneDurationFrames={segmentFrames.split}
+          chunks={chunks}
+        />
       </Sequence>
 
-      <TopProgressBar totalFrames={PATCHNOTE_TOTAL_FRAMES} />
+      <TopProgressBar totalFrames={total} />
     </AbsoluteFill>
   );
 };

@@ -8,8 +8,16 @@
     <meta name="theme-color" content="#F5F3EE" />
     <script>
       (function () {
-        var target = window.location.hash === '#deliveries' ? './telemetry/' : './review/';
-        window.location.replace(target + window.location.search + window.location.hash);
+        var h = window.location.hash;
+        if (h === '#deliveries' || h === '#ws-calendar' || h === '#calendar') {
+          window.location.replace('./review/' + window.location.search + '#ws-calendar');
+          return;
+        }
+        if (h === '#ws-procurement' || h === '#procurement' || h === '#sourcing') {
+          window.location.replace('./review/' + window.location.search + '#ws-procurement');
+          return;
+        }
+        window.location.replace('./review/' + window.location.search + h);
       })();
     </script>
     <style>
@@ -74,7 +82,8 @@
         <a href="./org/">회사 · 오피스 →</a>
         <a href="./modules/">12모듈 맵 →</a>
         <a href="./telemetry/">토큰 · 관제 →</a>
-        <a href="./telemetry/#deliveries">납품 캘린더 바로가기 →</a>
+        <a href="./review/#ws-calendar">📅 납품 캘린더 바로가기 →</a>
+        <a href="./review/#ws-procurement">🛒 에셋 구매 · 소싱 보드 →</a>
         <a href="../learning/wiki/">🧠 BioForge Intelligence (세컨드 브레인 · 보유 스킬 쇼케이스) →</a>
         <a href="../">← 게임 소개</a>
       </nav>

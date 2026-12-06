@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <!-- BioForge Official Mark (Light BG): Chamfered Forged B + Inner DNA Double Helix + Vermilion Slash -->
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M36 16 H80 L88 24 L76 36 H46 V92 H76 L88 80 L76 68 L88 56 V44 L96 36 L102 42 V60 L92 68 L104 78 V96 L88 112 H36 L26 102 V26 L36 16 Z" fill="#14151A"/>
+  <!-- Inner DNA Double Helix Strands -->
+  <path d="M51 37 C51 54 78 58 78 88" stroke="#14151A" stroke-width="10" stroke-linecap="butt"/>
+  <path d="M78 44 C78 62 51 64 51 88" stroke="#FAF8F4" stroke-width="16" stroke-linecap="butt"/>
+  <path d="M78 44 C78 62 51 64 51 88" stroke="#14151A" stroke-width="10" stroke-linecap="butt"/>
+  <!-- Vermilion Red Forge Slash -->
+  <polygon points="94,16 104,16 104,24 64,54" fill="#E5392D"/>
+</svg>

@@ -33,6 +33,7 @@ const ENABLE_BOSS_ENRAGE_GLASS_CYLINDER: bool = false # spawn_boss_enrage_windup
 const ENABLE_CLUTTER_SUBLAYERS: bool = false         # C-grade sub-meshes inside A/B effects (hula-hoop rings, 2D sprite cards, BoxMesh rocks, glints)
 const ENABLE_PROJECTILE_SPARKLE_TRAIL: bool = false  # CombatProjectile._emit_flight_trail 0.085s sparkle spam
 const ENABLE_UNAUDITED_PROTOTYPE_BOSS_RIG: bool = false # Legacy prototype boss meshes permanently disabled
+const ENABLE_RFC006_TRIAL_VFX: bool = false             # RFC-006 isolated pilot flag (Burnt Fish Lite + Obssidian Free opt-in trial; default OFF)
 
 # ==============================================================================
 # A / B->A POLISHED ANIME-GRADE FLAGS (DEFAULT = true)
@@ -91,6 +92,7 @@ static func get_all_flags() -> Dictionary:
 		"ENABLE_CLUTTER_SUBLAYERS": is_enabled("ENABLE_CLUTTER_SUBLAYERS", ENABLE_CLUTTER_SUBLAYERS),
 		"ENABLE_PROJECTILE_SPARKLE_TRAIL": is_enabled("ENABLE_PROJECTILE_SPARKLE_TRAIL", ENABLE_PROJECTILE_SPARKLE_TRAIL),
 		"ENABLE_UNAUDITED_PROTOTYPE_BOSS_RIG": is_enabled("ENABLE_UNAUDITED_PROTOTYPE_BOSS_RIG", ENABLE_UNAUDITED_PROTOTYPE_BOSS_RIG),
+		"ENABLE_RFC006_TRIAL_VFX": is_enabled("ENABLE_RFC006_TRIAL_VFX", ENABLE_RFC006_TRIAL_VFX),
 		# A / B->A (ON by default)
 		"ENABLE_IMPACT_FRAME_AND_SPEEDLINES": is_enabled("ENABLE_IMPACT_FRAME_AND_SPEEDLINES", ENABLE_IMPACT_FRAME_AND_SPEEDLINES),
 		"ENABLE_ANIME_SLASH_ARCS": is_enabled("ENABLE_ANIME_SLASH_ARCS", ENABLE_ANIME_SLASH_ARCS),

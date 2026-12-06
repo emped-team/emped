@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-06T21:28:00+09:00",
+  "generated_at": "2026-12-07T00:53:55+09:00",
   "architecture_model": "모듈형 병렬 스튜디오 (12 Modules · Dynamic Parallel Swarm + 전문 감사관 2종)",
   "qa_summary": {
     "parallel_passed": 30,
@@ -12,61 +12,61 @@
   },
   "token_ledger_today": {
     "date": "2026-12-06",
-    "total_tokens": 49559680,
-    "total_display": "49.56M",
+    "total_tokens": 51158692,
+    "total_display": "51.16M",
     "budget_cap_tokens": 15000000,
     "budget_cap_display": "15.0M",
     "budget_status": "OVER_SOFT_CAP_15M",
     "departments": [
       {
         "name": "기타/미분류",
-        "total": "29.48M",
-        "total_tokens": 29479063,
-        "share": "59.5%",
-        "share_pct": 59.5,
-        "calls": 1883,
+        "total": "30.07M",
+        "total_tokens": 30069646,
+        "share": "58.8%",
+        "share_pct": 58.8,
+        "calls": 1945,
         "primary_model": "gemini-4-neon-xhigh"
       },
       {
         "name": "총괄디렉터",
-        "total": "16.23M",
-        "total_tokens": 16233545,
-        "share": "32.8%",
-        "share_pct": 32.8,
-        "calls": 789,
+        "total": "16.94M",
+        "total_tokens": 16935920,
+        "share": "33.1%",
+        "share_pct": 33.1,
+        "calls": 818,
         "primary_model": "gemini-4-neon-xhigh"
       },
       {
         "name": "스튜디오 비서",
-        "total": "3.85M",
-        "total_tokens": 3847072,
-        "share": "7.8%",
-        "share_pct": 7.8,
-        "calls": 330,
+        "total": "4.15M",
+        "total_tokens": 4153126,
+        "share": "8.1%",
+        "share_pct": 8.1,
+        "calls": 338,
         "primary_model": "gemini-4-neon-xhigh"
       }
     ],
     "models": [
       {
         "model": "gemini-4-neon-xhigh",
-        "total": "37.04M",
-        "total_tokens": 37035610,
-        "share": "74.7%",
-        "share_pct": 74.7
+        "total": "38.26M",
+        "total_tokens": 38260427,
+        "share": "74.8%",
+        "share_pct": 74.8
       },
       {
         "model": "gemini-4-carbon-high",
-        "total": "8.07M",
-        "total_tokens": 8069343,
-        "share": "16.3%",
-        "share_pct": 16.3
+        "total": "8.44M",
+        "total_tokens": 8443538,
+        "share": "16.5%",
+        "share_pct": 16.5
       },
       {
         "model": "gemini-4-hydrogen-tiered-xhigh",
         "total": "2.97M",
         "total_tokens": 2971316,
-        "share": "6.0%",
-        "share_pct": 6.0
+        "share": "5.8%",
+        "share_pct": 5.8
       },
       {
         "model": "unknown",
@@ -205,79 +205,79 @@
   "time_profiler": {
     "label": "2026-12-06",
     "active_conversations": 52,
-    "total_active_sec": 73389.0,
-    "total_active_min": 1223.2,
-    "excluded_idle_sec": 142237.0,
-    "excluded_idle_min": 2370.6,
-    "excluded_idle_events": 71,
+    "total_active_sec": 75973.0,
+    "total_active_min": 1266.2,
+    "excluded_idle_sec": 151673.0,
+    "excluded_idle_min": 2527.9,
+    "excluded_idle_events": 74,
     "idle_exclusion_rule": "wait_for_event.ps1 · schedule · IsDaemon · >180s LLM gap · >1800s runaway excluded",
     "primary_bottleneck": {
       "overall_category": "LLM 추론",
-      "overall_share_pct": 72.1,
-      "overall_minutes": 882.2,
+      "overall_share_pct": 72.3,
+      "overall_minutes": 915.3,
       "tool_category": "기타 툴",
-      "tool_share_pct": 11.4,
-      "tool_minutes": 139.4
+      "tool_share_pct": 11.2,
+      "tool_minutes": 141.9
     },
     "categories": [
       {
         "name": "LLM 추론",
-        "seconds": 52933.0,
-        "minutes": 882.2,
-        "share_pct": 72.1,
-        "calls": 2458,
-        "avg_sec": 21.5
+        "seconds": 54917.0,
+        "minutes": 915.3,
+        "share_pct": 72.3,
+        "calls": 2541,
+        "avg_sec": 21.6
       },
       {
         "name": "QA 검증",
-        "seconds": 6463.0,
-        "minutes": 107.7,
-        "share_pct": 8.8,
-        "calls": 284,
-        "avg_sec": 22.8
+        "seconds": 6472.0,
+        "minutes": 107.9,
+        "share_pct": 8.5,
+        "calls": 285,
+        "avg_sec": 22.7
       },
       {
         "name": "3D 렌더·캡처",
-        "seconds": 4227.0,
-        "minutes": 70.5,
+        "seconds": 4403.0,
+        "minutes": 73.4,
         "share_pct": 5.8,
-        "calls": 149,
-        "avg_sec": 28.4
+        "calls": 158,
+        "avg_sec": 27.9
       },
       {
         "name": "빌드·배포",
-        "seconds": 1399.0,
-        "minutes": 23.3,
-        "share_pct": 1.9,
-        "calls": 53,
-        "avg_sec": 26.4
+        "seconds": 1667.0,
+        "minutes": 27.8,
+        "share_pct": 2.2,
+        "calls": 55,
+        "avg_sec": 30.3
       },
       {
         "name": "기타 툴",
-        "seconds": 8367.0,
-        "minutes": 139.4,
-        "share_pct": 11.4,
-        "calls": 5723,
-        "avg_sec": 1.5
+        "seconds": 8514.0,
+        "minutes": 141.9,
+        "share_pct": 11.2,
+        "calls": 5899,
+        "avg_sec": 1.4
       }
     ],
     "by_department": [
       {
         "department": "기타/미분류",
-        "seconds": 47064.0,
-        "minutes": 784.4,
+        "seconds": 48663.0,
+        "minutes": 811.0,
         "share_pct": 64.1
       },
       {
         "department": "총괄디렉터",
-        "seconds": 22077.0,
-        "minutes": 367.9,
-        "share_pct": 30.1
+        "seconds": 22906.0,
+        "minutes": 381.8,
+        "share_pct": 30.2
       },
       {
         "department": "스튜디오 비서",
-        "seconds": 4248.0,
-        "minutes": 70.8,
+        "seconds": 4404.0,
+        "minutes": 73.4,
         "share_pct": 5.8
       }
     ],
@@ -347,15 +347,15 @@
       "code": "COORD",
       "name": "0. 총괄디렉터 · Dynamic Swarm 오케스트레이션",
       "model": "Gemini 4 Neon (XHigh)",
-      "branch": "main",
+      "branch": "antigravity/2026-12-07-rfc006-free-vfx-motion-pilot",
       "status": "active",
       "last_commit": {
-        "sha": "2d2a6b1",
-        "date": "2026-12-06T21:16:34+09:00",
+        "sha": "ac5ec75",
+        "date": "2026-12-06T21:29:02+09:00",
         "author": "임정혁",
-        "subject": "feat(studio,wiki): add Skill #2 Move Showcase CI card, deep-link BioForge Intelligence & sync Quartz 4 overhaul"
+        "subject": "feat(wiki): sync BioForge Intelligence v3 cafe board UI and knowledge map"
       },
-      "token_today": "오늘 총합 49.56M (실측 원장)",
+      "token_today": "오늘 총합 51.16M (실측 원장)",
       "token_baseline_1204": "12.52M (구 3분 폴링)",
       "verified_gate": "Token-Diet v2 · wait_for_event.ps1 0토큰 대기 · 12-모듈 탄력 병렬 스웜",
       "actual_work": "고정 4트랙 폐기 → 12개 독립 모듈 탄력 병렬 스웜(W1~W4 동시 투입), 레거시 개인 미러 완전 정리, 0토큰 시간·병목 프로파일러 탑재",
@@ -370,7 +370,7 @@
       "code": "SWARM · COMBAT",
       "name": "전투코어 · 기술/콤보 · 피격물리 모듈군 (Modules 01~03)",
       "model": "Gemini 4 Carbon (High)",
-      "branch": "main",
+      "branch": "antigravity/2026-12-07-rfc006-free-vfx-motion-pilot",
       "status": "verified",
       "last_commit": {
         "sha": "6234624",
@@ -393,7 +393,7 @@
       "code": "SWARM · 3D/VFX",
       "name": "VFX · 셰이더 · 3D아바타/리그 · 아레나 모듈군 (Modules 04~06·08)",
       "model": "Carbon High (3D) / Neon (VFX)",
-      "branch": "main",
+      "branch": "antigravity/2026-12-07-rfc006-free-vfx-motion-pilot",
       "status": "verified",
       "last_commit": {
         "sha": "6234624",
@@ -416,7 +416,7 @@
       "code": "SWARM · SYS/PC",
       "name": "UI패널 · 넷코드 · PVE/AI · 사운드 · PC 빌드 모듈군 (Modules 07·09~11)",
       "model": "Gemini 4 Neon (XHigh)",
-      "branch": "main",
+      "branch": "antigravity/2026-12-07-rfc006-free-vfx-motion-pilot",
       "status": "verified",
       "last_commit": {
         "sha": "42c66bd",
@@ -440,13 +440,13 @@
       "code": "SWARM · PORTAL",
       "name": "웹 `/studio/` · Karpathy LLM Wiki · 마케팅 모듈군",
       "model": "Neon XHigh (EDU) / Python 0토큰 (마케팅·집계)",
-      "branch": "main",
+      "branch": "antigravity/2026-12-07-rfc006-free-vfx-motion-pilot",
       "status": "active",
       "last_commit": {
-        "sha": "2d2a6b1",
-        "date": "2026-12-06T21:16:34+09:00",
+        "sha": "ac5ec75",
+        "date": "2026-12-06T21:29:02+09:00",
         "author": "임정혁",
-        "subject": "feat(studio,wiki): add Skill #2 Move Showcase CI card, deep-link BioForge Intelligence & sync Quartz 4 overhaul"
+        "subject": "feat(wiki): sync BioForge Intelligence v3 cafe board UI and knowledge map"
       },
       "token_today": "0토큰 프로파일러 + /studio/ 라이브 보드",
       "token_baseline_1204": "3.89M (구 3× EDU)",
@@ -463,7 +463,7 @@
       "code": "2 AUDITORS",
       "name": "전문 실물 감사관 2종 ([3D-ART-AUDITOR] · [COMBAT-PHYSICS-AUDITOR])",
       "model": "Gemini 4 Carbon (High) · 코드 수정 권한 0%",
-      "branch": "main",
+      "branch": "antigravity/2026-12-07-rfc006-free-vfx-motion-pilot",
       "status": "verified",
       "last_commit": {
         "sha": "885585f",
@@ -505,6 +505,11 @@
     }
   ],
   "handoff_logs": [
+    {
+      "time": "",
+      "context": "",
+      "summary": "**2026-12-06 21:30 KST (`main ac5ec75` · `gh-pages a2b0e51`):** `2126_P1` 완료 — `BioForge Intelligence` v3 카페·커뮤니티 게시판(`index.html 98.0KB` · 말머리 탭 필터 · `📌` 필독 공지 · 풀폭/전체화면 지식맵 · `121`파일) 미러 동기화, Chrome `1280/390px` 육안 PASS(`404=0`), `doc_guardian` PASS 및 `gh-pages` 라이브 `HTTP 200` 확인 완료 (`wait_for_event.ps1` 0토큰 대기 진입)."
+    },
     {
       "time": "",
       "context": "",
@@ -559,11 +564,6 @@
       "time": "2026-12-06 10:58",
       "context": "antigravity/2026-12-06-resume",
       "summary": "총괄 v2: `1050_P1` (`RFC-002` & `RFC-003` 공동창업자 승인안) 완료 — ① 상충 `always_on` Rule 2건 정화(`emped_ceo_relay.md` `*/30` 제거, `emped_design_context.md` WebGL2/14-div 제거, `emped_studio_director.md` 51줄 유지 + 감사관 단일 턴 정렬 권고), ② 0토큰 Godot ACI `tools/gd_aci_inspector.py` 신설(`outline`/`view`/`check` `--self-test` PASS), ③ 검증된 Godot 4 스킬 7종(`.agents/skills/godot-*`) 온디맨드 설치 및 3대 헌법 가드 패치(단일 파이터·비네온 `Forward+`·Godot `4.7.2`), ④ 적용 전 기준선 `[local-path]` 적재(48h 후 `2026-12-08_rfc002_003_after_ledger.md` 환류 예정). `doc_guardian`/`bridge`/`aci`/`live_data` 전원 PASS, `origin/jungwon/*` 무수정, `main` 미푸시."
-    },
-    {
-      "time": "2026-12-06 10:18",
-      "context": "antigravity/2026-12-06-resume",
-      "summary": "총괄 v2: `0942_P1` 완료 — ① `Ch.0` 총론 시각 리뷰 논문(`site/learning/review-ch0.html`, 16편 1급 문헌·arXiv 원문 Figure 4종·Archify SVG 3종·인터랙티브 차트 3종·BioForge 실GPU Before/After·§7 적합성 진단표) + `/studio/learning/` 3대 트랙 개편 + Karpathy LLM Wiki(`site/learning/wiki/index.html`, `WIKI_LINT_PASS`) 동기화, ② `/studio/` 실시간 개발 지휘판 3대 보드(`#git-live` GitHub API+스냅샷, `#roadmap` 마스터 아키텍처·4대 마일스톤·결정 타임라인, `#office` 장식 18책상 폐기→`4+1` 실측 커밋/토큰/HANDOFF 보드) + `tools/generate_studio_live_data.py`. `doc_guardian` PASS, `bridge --self-test` PASS, `live_data --self-test` PASS, Chrome 실렌더 육안 검수 완료. `main` 미푸시, 0토큰 대기 진입."
     }
   ]
 }

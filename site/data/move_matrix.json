@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-06T20:15:33+09:00",
+  "generated_at": "2026-12-07T01:00:08+09:00",
   "audio_codec": "aac 48000Hz stereo",
   "total_clips": 72,
   "bodies": [
@@ -81,7 +81,7 @@
         1050,
         1317
       ],
-      "default_hit_sfx_id": "mat_fist_hit_02",
+      "default_hit_sfx_id": "mat_fist_hit_01",
       "sword_mesh_verified": false,
       "has_audio_aac": true
     },
@@ -115,7 +115,7 @@
         833,
         1650
       ],
-      "default_hit_sfx_id": "mat_fist_hit_02",
+      "default_hit_sfx_id": "mat_fist_hit_03",
       "sword_mesh_verified": false,
       "has_audio_aac": true
     },
@@ -159,7 +159,7 @@
         1417,
         1667
       ],
-      "default_hit_sfx_id": "mat_fist_hit_01",
+      "default_hit_sfx_id": "mat_fist_hit_02",
       "sword_mesh_verified": false,
       "has_audio_aac": true
     },
@@ -199,7 +199,7 @@
         1317,
         2133
       ],
-      "default_hit_sfx_id": "mat_fist_hit_03",
+      "default_hit_sfx_id": "mat_fist_hit_01",
       "sword_mesh_verified": false,
       "has_audio_aac": true
     },
@@ -230,7 +230,7 @@
       "hit_timestamps_ms": [
         317
       ],
-      "default_hit_sfx_id": "mat_fist_hit_02",
+      "default_hit_sfx_id": "mat_fist_hit_03",
       "sword_mesh_verified": false,
       "has_audio_aac": true
     },
@@ -368,7 +368,7 @@
         1017,
         1283
       ],
-      "default_hit_sfx_id": "mat_fist_hit_03",
+      "default_hit_sfx_id": "mat_fist_hit_01",
       "sword_mesh_verified": true,
       "has_audio_aac": true
     },
@@ -402,7 +402,7 @@
         817,
         1633
       ],
-      "default_hit_sfx_id": "mat_fist_hit_02",
+      "default_hit_sfx_id": "mat_fist_hit_01",
       "sword_mesh_verified": true,
       "has_audio_aac": true
     },
@@ -446,7 +446,7 @@
         1417,
         1700
       ],
-      "default_hit_sfx_id": "mat_fist_hit_03",
+      "default_hit_sfx_id": "mat_fist_hit_02",
       "sword_mesh_verified": true,
       "has_audio_aac": true
     },
@@ -486,7 +486,7 @@
         1317,
         2133
       ],
-      "default_hit_sfx_id": "mat_fist_hit_02",
+      "default_hit_sfx_id": "mat_fist_hit_03",
       "sword_mesh_verified": true,
       "has_audio_aac": true
     },
@@ -655,7 +655,7 @@
         983,
         1283
       ],
-      "default_hit_sfx_id": "mat_blade_hit_03",
+      "default_hit_sfx_id": "mat_blade_hit_02",
       "sword_mesh_verified": true,
       "has_audio_aac": true
     },
@@ -733,7 +733,7 @@
         1450,
         1767
       ],
-      "default_hit_sfx_id": "mat_blade_hit_01",
+      "default_hit_sfx_id": "mat_blade_hit_02",
       "sword_mesh_verified": true,
       "has_audio_aac": true
     },
@@ -773,7 +773,7 @@
         1317,
         2167
       ],
-      "default_hit_sfx_id": "mat_blade_hit_02",
+      "default_hit_sfx_id": "mat_blade_hit_03",
       "sword_mesh_verified": true,
       "has_audio_aac": true
     },
@@ -804,7 +804,7 @@
       "hit_timestamps_ms": [
         317
       ],
-      "default_hit_sfx_id": "mat_blade_hit_03",
+      "default_hit_sfx_id": "mat_blade_hit_01",
       "sword_mesh_verified": true,
       "has_audio_aac": true
     },
@@ -834,7 +834,7 @@
         400,
         1233
       ],
-      "default_hit_sfx_id": "mat_blade_heavy_02",
+      "default_hit_sfx_id": "mat_blade_heavy_01",
       "sword_mesh_verified": true,
       "has_audio_aac": true
     },
@@ -942,7 +942,7 @@
         1183,
         1483
       ],
-      "default_hit_sfx_id": "mat_fist_hit_02",
+      "default_hit_sfx_id": "mat_fist_hit_03",
       "sword_mesh_verified": false,
       "has_audio_aac": true
     },
@@ -980,7 +980,7 @@
         1183,
         2033
       ],
-      "default_hit_sfx_id": "mat_fist_hit_02",
+      "default_hit_sfx_id": "mat_fist_hit_01",
       "sword_mesh_verified": false,
       "has_audio_aac": true
     },
@@ -1028,7 +1028,7 @@
         1983,
         2383
       ],
-      "default_hit_sfx_id": "mat_fist_hit_02",
+      "default_hit_sfx_id": "mat_fist_hit_01",
       "sword_mesh_verified": false,
       "has_audio_aac": true
     },
@@ -1236,7 +1236,7 @@
         1167,
         1467
       ],
-      "default_hit_sfx_id": "mat_fist_hit_02",
+      "default_hit_sfx_id": "mat_fist_hit_01",
       "sword_mesh_verified": true,
       "has_audio_aac": true
     },
@@ -1274,7 +1274,7 @@
         1183,
         2033
       ],
-      "default_hit_sfx_id": "mat_fist_hit_01",
+      "default_hit_sfx_id": "mat_fist_hit_03",
       "sword_mesh_verified": true,
       "has_audio_aac": true
     },
@@ -1393,7 +1393,7 @@
       "hit_timestamps_ms": [
         350
       ],
-      "default_hit_sfx_id": "mat_fist_hit_02",
+      "default_hit_sfx_id": "mat_fist_hit_01",
       "sword_mesh_verified": true,
       "has_audio_aac": true
     },
@@ -1530,7 +1530,7 @@
         1117,
         1450
       ],
-      "default_hit_sfx_id": "mat_blade_hit_01",
+      "default_hit_sfx_id": "mat_blade_hit_03",
       "sword_mesh_verified": true,
       "has_audio_aac": true
     },
@@ -1568,7 +1568,7 @@
         1183,
         2067
       ],
-      "default_hit_sfx_id": "mat_blade_hit_01",
+      "default_hit_sfx_id": "mat_blade_hit_02",
       "sword_mesh_verified": true,
       "has_audio_aac": true
     },
@@ -1616,7 +1616,7 @@
         2000,
         2433
       ],
-      "default_hit_sfx_id": "mat_blade_hit_03",
+      "default_hit_sfx_id": "mat_blade_hit_02",
       "sword_mesh_verified": true,
       "has_audio_aac": true
     },
@@ -1656,7 +1656,7 @@
         1017,
         1850
       ],
-      "default_hit_sfx_id": "mat_blade_heavy_01",
+      "default_hit_sfx_id": "mat_blade_heavy_02",
       "sword_mesh_verified": true,
       "has_audio_aac": true
     },
@@ -1824,7 +1824,7 @@
         1533,
         1817
       ],
-      "default_hit_sfx_id": "mat_blunt_heavy_02",
+      "default_hit_sfx_id": "mat_blunt_heavy_01",
       "sword_mesh_verified": false,
       "has_audio_aac": true
     },
@@ -1898,7 +1898,7 @@
         2100,
         2433
       ],
-      "default_hit_sfx_id": "mat_blunt_heavy_01",
+      "default_hit_sfx_id": "mat_blunt_heavy_02",
       "sword_mesh_verified": false,
       "has_audio_aac": true
     },
@@ -1938,7 +1938,7 @@
         1783,
         2083
       ],
-      "default_hit_sfx_id": "mat_blunt_heavy_02",
+      "default_hit_sfx_id": "mat_blunt_heavy_01",
       "sword_mesh_verified": false,
       "has_audio_aac": true
     },
@@ -1967,7 +1967,7 @@
       "hit_timestamps_ms": [
         433
       ],
-      "default_hit_sfx_id": "mat_blunt_hit_01",
+      "default_hit_sfx_id": "mat_blunt_hit_02",
       "sword_mesh_verified": false,
       "has_audio_aac": true
     },
@@ -2246,7 +2246,7 @@
       "hit_timestamps_ms": [
         433
       ],
-      "default_hit_sfx_id": "mat_fist_hit_03",
+      "default_hit_sfx_id": "mat_fist_hit_02",
       "sword_mesh_verified": true,
       "has_audio_aac": true
     },
@@ -2382,7 +2382,7 @@
         1483,
         1833
       ],
-      "default_hit_sfx_id": "mat_blade_heavy_01",
+      "default_hit_sfx_id": "mat_blade_heavy_02",
       "sword_mesh_verified": true,
       "has_audio_aac": true
     },
@@ -2457,7 +2457,7 @@
         2100,
         2483
       ],
-      "default_hit_sfx_id": "mat_blade_heavy_02",
+      "default_hit_sfx_id": "mat_blade_heavy_01",
       "sword_mesh_verified": true,
       "has_audio_aac": true
     },
@@ -2497,7 +2497,7 @@
         1800,
         2133
       ],
-      "default_hit_sfx_id": "mat_blade_heavy_01",
+      "default_hit_sfx_id": "mat_blade_heavy_02",
       "sword_mesh_verified": true,
       "has_audio_aac": true
     },
@@ -2526,7 +2526,7 @@
       "hit_timestamps_ms": [
         433
       ],
-      "default_hit_sfx_id": "mat_blade_hit_03",
+      "default_hit_sfx_id": "mat_blade_hit_01",
       "sword_mesh_verified": true,
       "has_audio_aac": true
     },
