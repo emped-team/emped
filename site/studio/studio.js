@@ -966,6 +966,22 @@
         tdLink.appendChild(
           el('a', { className: 'sha-link', href: normalizeReportHref(d.report) }, '리포트 열기 →')
         );
+        if (d.reels_url) {
+          tdLink.appendChild(document.createTextNode(' · '));
+          tdLink.appendChild(
+            el(
+              'a',
+              {
+                className: 'sha-link',
+                href: normalizeAssetHref(d.reels_url),
+                target: '_blank',
+                rel: 'noopener',
+                title: d.reels_title || 'Remotion v2 9:16 릴스 시사본'
+              },
+              '릴스 시사 ▶'
+            )
+          );
+        }
         tr.append(
           el('td', { className: 'mono' }, `${d.date || ''} ${d.slot || ''}`.trim()),
           tdStatus,

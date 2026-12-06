@@ -114,7 +114,15 @@ DATE_IMAGE_OVERRIDES: dict[str, dict[str, Path]] = {
         "showcase_balanced_bodyhook.webp": Path(
             r"C:\dev\emped_videos\deliveries\2026-12-04-0730\media\filmstrip_balanced_ccc.png"
         ),
-    }
+    },
+    "2026-12-06": {
+        "vfx_anime_after.webp": Path(
+            r"C:\dev\emped\site\assets\v4_shot_01_cel_duel.jpg"
+        ),
+        "showcase_balanced_bodyhook.webp": Path(
+            r"C:\dev\emped\site\assets\v4_shot_03_xray_lockon.jpg"
+        ),
+    },
 }
 
 

@@ -1,0 +1,388 @@
+{
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "totalFrames": 777,
+  "totalSec": 25.9,
+  "scenes": [
+    {
+      "id": "hook",
+      "audioFile": "media/voice_1_hook.mp3",
+      "speechSec": 4.104,
+      "durationSec": 3.484,
+      "durationInFrames": 105,
+      "captions": [
+        {
+          "words": [
+            {
+              "text": "잠깐",
+              "highlight": false
+            },
+            {
+              "text": "방금",
+              "highlight": false
+            },
+            {
+              "text": "허공에",
+              "highlight": true
+            }
+          ],
+          "startMs": 96.2,
+          "endMs": 1664.0
+        },
+        {
+          "words": [
+            {
+              "text": "발",
+              "highlight": false
+            },
+            {
+              "text": "찼는데",
+              "highlight": false
+            },
+            {
+              "text": "왜",
+              "highlight": true
+            }
+          ],
+          "startMs": 1674.6,
+          "endMs": 2543.2
+        },
+        {
+          "words": [
+            {
+              "text": "맞냐고",
+              "highlight": true
+            }
+          ],
+          "startMs": 2553.8,
+          "endMs": 3263.6
+        }
+      ],
+      "startFrame": 0,
+      "endFrame": 105
+    },
+    {
+      "id": "xray",
+      "audioFile": "media/voice_2_xray.mp3",
+      "speechSec": 5.736,
+      "durationSec": 5.094,
+      "durationInFrames": 153,
+      "captions": [
+        {
+          "words": [
+            {
+              "text": "60프레임이라",
+              "highlight": false
+            },
+            {
+              "text": "눈으론",
+              "highlight": false
+            }
+          ],
+          "startMs": 96.2,
+          "endMs": 1367.4
+        },
+        {
+          "words": [
+            {
+              "text": "절대",
+              "highlight": true
+            },
+            {
+              "text": "안",
+              "highlight": false
+            },
+            {
+              "text": "보여서",
+              "highlight": false
+            }
+          ],
+          "startMs": 1378.0,
+          "endMs": 2363.1
+        },
+        {
+          "words": [
+            {
+              "text": "AI한테",
+              "highlight": true
+            },
+            {
+              "text": "아예",
+              "highlight": false
+            }
+          ],
+          "startMs": 2490.2,
+          "endMs": 3475.4
+        },
+        {
+          "words": [
+            {
+              "text": "투시경을",
+              "highlight": true
+            },
+            {
+              "text": "달아줬습니다",
+              "highlight": false
+            }
+          ],
+          "startMs": 3486.0,
+          "endMs": 4873.7
+        }
+      ],
+      "startFrame": 105,
+      "endFrame": 258
+    },
+    {
+      "id": "terminal",
+      "audioFile": "media/voice_3_terminal.mp3",
+      "speechSec": 6.6,
+      "durationSec": 6.033,
+      "durationInFrames": 181,
+      "captions": [
+        {
+          "words": [
+            {
+              "text": "기술",
+              "highlight": false
+            },
+            {
+              "text": "99개를",
+              "highlight": true
+            }
+          ],
+          "startMs": 92.4,
+          "endMs": 1310.6
+        },
+        {
+          "words": [
+            {
+              "text": "토큰",
+              "highlight": true
+            },
+            {
+              "text": "0원으로",
+              "highlight": true
+            }
+          ],
+          "startMs": 1321.2,
+          "endMs": 2052.1
+        },
+        {
+          "words": [
+            {
+              "text": "쫙",
+              "highlight": false
+            },
+            {
+              "text": "돌려서",
+              "highlight": false
+            },
+            {
+              "text": "판정",
+              "highlight": false
+            }
+          ],
+          "startMs": 2062.7,
+          "endMs": 3492.8
+        },
+        {
+          "words": [
+            {
+              "text": "꼬인",
+              "highlight": false
+            },
+            {
+              "text": "것만",
+              "highlight": false
+            },
+            {
+              "text": "자동으로",
+              "highlight": false
+            }
+          ],
+          "startMs": 3503.4,
+          "endMs": 4562.7
+        },
+        {
+          "words": [
+            {
+              "text": "엑스레이를",
+              "highlight": true
+            },
+            {
+              "text": "찍어요",
+              "highlight": false
+            }
+          ],
+          "startMs": 4573.3,
+          "endMs": 5812.7
+        }
+      ],
+      "startFrame": 258,
+      "endFrame": 439
+    },
+    {
+      "id": "compare",
+      "audioFile": "media/voice_4_compare.mp3",
+      "speechSec": 5.472,
+      "durationSec": 4.949,
+      "durationInFrames": 148,
+      "captions": [
+        {
+          "words": [
+            {
+              "text": "2미터",
+              "highlight": false
+            },
+            {
+              "text": "밖",
+              "highlight": false
+            },
+            {
+              "text": "유령",
+              "highlight": true
+            }
+          ],
+          "startMs": 100.0,
+          "endMs": 1085.2
+        },
+        {
+          "words": [
+            {
+              "text": "판정은",
+              "highlight": true
+            },
+            {
+              "text": "싹",
+              "highlight": false
+            },
+            {
+              "text": "날리고",
+              "highlight": false
+            }
+          ],
+          "startMs": 1095.8,
+          "endMs": 2377.5
+        },
+        {
+          "words": [
+            {
+              "text": "진짜",
+              "highlight": true
+            },
+            {
+              "text": "닿아야",
+              "highlight": false
+            },
+            {
+              "text": "맞는",
+              "highlight": false
+            }
+          ],
+          "startMs": 2483.5,
+          "endMs": 3595.7
+        },
+        {
+          "words": [
+            {
+              "text": "손맛만",
+              "highlight": true
+            },
+            {
+              "text": "남겼죠",
+              "highlight": false
+            }
+          ],
+          "startMs": 3606.4,
+          "endMs": 4729.2
+        }
+      ],
+      "startFrame": 439,
+      "endFrame": 587
+    },
+    {
+      "id": "outro",
+      "audioFile": "media/voice_5_outro.mp3",
+      "speechSec": 6.528,
+      "durationSec": 6.339,
+      "durationInFrames": 190,
+      "captions": [
+        {
+          "words": [
+            {
+              "text": "비전공",
+              "highlight": false
+            },
+            {
+              "text": "둘이",
+              "highlight": false
+            },
+            {
+              "text": "AI랑",
+              "highlight": false
+            }
+          ],
+          "startMs": 96.2,
+          "endMs": 1409.7
+        },
+        {
+          "words": [
+            {
+              "text": "만드는",
+              "highlight": false
+            },
+            {
+              "text": "3D",
+              "highlight": true
+            },
+            {
+              "text": "격투게임",
+              "highlight": true
+            }
+          ],
+          "startMs": 1420.3,
+          "endMs": 3062.3
+        },
+        {
+          "words": [
+            {
+              "text": "이",
+              "highlight": false
+            },
+            {
+              "text": "엑스레이",
+              "highlight": false
+            },
+            {
+              "text": "스킬도",
+              "highlight": false
+            }
+          ],
+          "startMs": 3157.6,
+          "endMs": 4354.7
+        },
+        {
+          "words": [
+            {
+              "text": "곧",
+              "highlight": false
+            },
+            {
+              "text": "무료로",
+              "highlight": true
+            },
+            {
+              "text": "풀게요",
+              "highlight": true
+            }
+          ],
+          "startMs": 4365.2,
+          "endMs": 5689.4
+        }
+      ],
+      "startFrame": 587,
+      "endFrame": 777
+    }
+  ]
+}

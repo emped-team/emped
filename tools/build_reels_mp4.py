@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
-"""BioForge × HeroCraft — Reusable 9:16 30s Reels/Shorts Factory (q_deep_runner dark card style).
+"""[DEPRECATED — v1 Pillow Slideshow Retired 2026-12-06]
 
-SAFETY CONSTITUTION:
+Per CEO P0 Directive (2026-12-06 16:38 KST), this v1 static-PNG slideshow builder is
+officially DEPRECATED and replaced by the Remotion 4 v2 kinetic Reels factory in:
+  - Tracked source : tools/reels_studio/
+  - Render studio  : C:\\dev\\bioforge_reels\\
+  - Delivery hook  : tools/send_delivery_report.py (Gmail button + Telegram sendVideo)
+
+SAFETY CONSTITUTION (unchanged):
 - NO AUTO-UPLOAD EVER: Never uploads to Instagram, YouTube, TikTok, or any public SNS.
 - Local render -> site/assets/reels/ (Live Studio Screening Room) + optional CEO Telegram preview (sendVideo).
-- ZERO PII / SECRETS in stdout, JSON, or repo files. Reuses load_credentials() from tools/send_telegram_hanjum.py.
-- Temporary frames/audio stay strictly outside the repo under C:\\dev\\emped_videos\\reels_tmp\\.
-
-CLI:
-  py tools/build_reels_mp4.py --storyboard tools/reels_storyboards/pilot_01_combat_xray.json --out site/assets/reels/pilot_01_combat_xray_30s.mp4
-  py tools/build_reels_mp4.py --send-telegram --dry-run
-  py tools/build_reels_mp4.py --send-telegram
 """
 
 from __future__ import annotations
@@ -1560,6 +1559,11 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
 def main(argv: Optional[List[str]] = None) -> int:
     configure_utf8_console()
     args = parse_args(argv)
+    print(
+        "[DEPRECATED] tools/build_reels_mp4.py (v1 Pillow slideshow) is retired per CEO P0 (2026-12-06 16:38). "
+        "Use tools/reels_studio/ (Remotion v2) + tools/send_delivery_report.py instead.",
+        file=sys.stderr,
+    )
 
     sb_path: Path = args.storyboard if args.storyboard.is_absolute() else (REPO_ROOT / args.storyboard)
     out_mp4: Path = args.out if args.out.is_absolute() else (REPO_ROOT / args.out)

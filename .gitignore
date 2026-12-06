@@ -20,3 +20,8 @@ site/reports/*/media/
 __pycache__/
 *.pyc
 
+# Remotion v2 Reels Studio build/runtime outputs (live workspace: C:\dev\bioforge_reels\)
+/tools/reels_studio/node_modules/
+/tools/reels_studio/out/
+/tools/reels_studio/public/
+

@@ -39,7 +39,7 @@ trigger: always_on
 5. **배타적 파일 소유권:** 동시 실행 워커끼리 수정 파일이 겹치면 안 되며, 워커가 `RUN_STATE_RUNNING`인 동안 총괄은 `C:\dev\emped\` 파일을 직접 편집하지 않는다. 워커 프롬프트는 필요한 파일 경로와 완료 조건만 간결하게 전달한다(장문 규칙/배경 복붙 금지).
 
 ## 4. 자동 크론 & 납품 경량화
-- **정기 납품 하루 2회 (`07:30` / `19:30` KST):** `exe` 빌드 + 3초 실플레이 클립 + 리포트 + 텔레그램/메일 알림 + `token_ledger.py` **트랙/부서별·업무별 토큰 사용량 표** 필수 첨부 (`07:30` 납품에는 아침 한줌·AX 논문 링크 동봉). 단, **직전 납품 이후 새 커밋이 없으면 납품 스킵**, 무유휴 24시간 무한 워커 스폰은 계속 금지.
+- **정기 납품 하루 2회 (`07:30` / `19:30` KST):** `exe` 빌드 + 3초 실플레이 클립 + **Remotion v2 9:16 릴스 시사본 (`deliveries.json` `reels_url` + `send_delivery_report.py` 이메일 `릴스 시사본 ▶` 버튼 + Telegram `sendVideo` 폰 시사 동봉 · `auto_upload=false`)** + 리포트 + `token_ledger.py` **트랙/부서별·업무별 토큰 사용량 표** 필수 첨부 (`07:30` 납품에는 아침 한줌·AX 논문 링크 동봉). 단, **직전 납품 이후 새 커밋이 없으면 납품 스킵**, 무유휴 24시간 무한 워커 스폰은 계속 금지.
 - **자율 개선 스프린트 하루 2회 (`01:00` / `15:00` KST, `IsDaemon=true`):** 시작 즉시 `token_ledger.py`로 당일 누적 토큰을 확인해 **`15M` 이상이면 즉시 스킵**(폭주 방지). `15M` 미만이면 P1 백로그·비충돌 `origin/jungwon/*` 1~2건을 배타적 병렬 워커로 개선 → `30/30` QA + `tools/combat_xray/run_combat_xray.ps1` + 감사관 통과 시에만 `main` 푸시(정원님 파일 충돌 시 덮어쓰지 말고 리포트만 남김).
 - **아침 EDU/논문 하루 1회 유지 (`06:30` KST → `07:30` 납품 동봉):** `오늘의 한줌` 1편 + `AX 논문 브리핑` 1편만 **`gemini-4-neon-xhigh`**로 고품질 생성한다. Phase 2부터는 `C:\dev\bioforge_wiki\`에서 Karpathy `Ingest → Synthesis → Lint(lint_wiki.py)`로 논문·개념을 누적 컴파일하고 `py tools/build_html.py` 결과(`dist/index.html`)를 `site/learning/wiki/index.html`로 동기화한다. 하루 3회 병렬 EDU 및 매일 전체 목차·용어사전 재편집은 금지(전체 목차 재편집은 일요일 주 1회만). 오라클 감시(`09:00`/`21:00`) 크론은 계속 OFF.
 - **유지하는 경량 마케팅 크론:** `08:30` 네이버 블로그 자동발행(`tools/publish_naver_blog_daily.py`), `12:00`/`20:00` 댓글·답글 체크(`tools/comment_reply_loop.py`), `14:30` DC 2갤 루프(`tools/dc_stage0_daily_loop.py`, 미로그인 시 유동 금지·안전 스킵) — 모두 Python 직접 실행. 캡차·로그인 우회 절대 금지.
@@ -49,7 +49,7 @@ trigger: always_on
 - **경로 보호:** `build/.gdignore`, `site/.gdignore`, `tools/.gdignore` 유지. 대용량 렌더/영상은 리포 외부 `C:\dev\emped_videos\` 저장. `override.cfg` 절대 커밋 금지. 비밀키/쿠키/개인정보 커밋 절대 금지.
 - **Godot 전용 0토큰 ACI (`tools/gd_aci_inspector.py`) & Combat X-Ray (`.agents/skills/herocraft-combat-xray/SKILL.md`):** 대형 `.gd` 파일은 `outline`/`view --window 100`으로 조회 후 `check`로 즉시 검증하고, 공격 판정/리치 검증은 `tools/combat_xray/run_combat_xray.ps1` 2단계 게이트(`combat_hitbox_xray.gd` 단일 진실 원천)를 사용한다.
 - **오디오 헌법 (돌려막기 영구 금지):** 신규 무기·재질 SFX에 Python/GDScript 프로시저럴 사인파·노이즈 합성 및 기존 `hit_light.ogg` 복사·피치 변조를 영구 금지한다. 반드시 실녹음 `CC0 1.0` 음원만 출처·SHA256 기록(`assets/audio/sfx/ATTRIBUTION_CC0.md`) 후 `sfx_material` 라우팅과 Live Studio 1클릭 청음실로 검증한다.
-- **릴스·쇼츠 안전 경계:** `tools/build_reels_mp4.py`는 인스타·유튜브 자동 업로드 영구 금지 — Live Studio 시사실 배치 및 대표님 텔레그램 폰 미리보기 전송만 허용한다.
+- **릴스·쇼츠 v2 공장 & 안전 경계 (CEO P0 `2026-12-06 16:38`):** 기존 v1 Pillow 슬라이드쇼(`tools/build_reels_mp4.py`)는 영구 폐기하고, **Remotion 4 v2 키네틱 공장 (`tools/reels_studio/` · 렌더 워크스페이스 `C:\dev\bioforge_reels\`)**만 공식 사용한다(실제 3D `<OffthreadVideo>` 풀폭 루프 + `edge-tts WordBoundary` 노랑 키네틱 자막 + BGM 덕킹·CC0 SFX 3트랙 믹싱 + 핵심 6프레임 육안 검수 필수). 인스타·유튜브 자동 업로드 영구 금지(`auto_upload=false`) — Live Studio 시사실 배치 및 대표님 텔레그램 폰 시사 전용.
 - **QA:** 수정 중에는 관련 테스트 1~2개만 실행하고, 마일스톤 완료 시 전체 QA `powershell -ExecutionPolicy Bypass -File tools/run_qa_parallel.ps1` + `py tools/doc_guardian.py` + `py tools/studio_command_bridge.py --self-test` 실행.
 - **PC 네이티브 빌드:** `powershell -ExecutionPolicy Bypass -File tools/build_windows.ps1 [-PublishRelease]` → `build/windows/HeroCraft.exe` + `HeroCraft-win64.zip`.
 - **3D 아바타 기준:** PC `Forward+` 권장 `15,000~45,000 tris`(상한 `65,000`), 단일 GLB `15 MB`, `2K` 텍스처 허용. 원시 도형 인체·MS-Paint 얼굴 금지.
