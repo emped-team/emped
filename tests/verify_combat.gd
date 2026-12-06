@@ -2158,11 +2158,11 @@ func _run_all() -> void:
 	var sword_hvy_arch: String = str(BODY_MORPH.get_body_weapon_config(BODY_MORPH.BODY_HEAVY, BODY_MORPH.WEAPON_SWORD)["weapon_archetype"])
 	var morph_3x3_distinct: bool = (
 		gloves_agile_cfg["c_combo"].size() == 3
-		and str(gloves_agile_c3["motion_style"]) == "roundhouse_kick"
+		and str(gloves_agile_c3["motion_style"]) == "mixamo_spinning_back_kick"
 		and bool(gloves_agile_c3.get("causes_knockdown", false))
-		and gloves_agile_launch_style == "sky_kick_launch"
-		and gloves_bal_style == "bounce_axe_slam"
-		and gloves_hvy_style == "heavy_ground_pound" # d7be20d renamed heavy C3 savage_ground_slam -> heavy_ground_pound
+		and gloves_agile_launch_style == "mixamo_armada_kick"
+		and gloves_bal_style == "mixamo_hook_punch"
+		and gloves_hvy_style == "heavy_two_hand_swing" # v4 Jungwon motion upgrade
 		and sword_hvy_arch == "heavy"
 	)
 	player.start_charge_strong()

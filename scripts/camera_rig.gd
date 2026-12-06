@@ -268,45 +268,38 @@ func trigger_boss_dramatic_beat(
 	if slow_dur > 0.0 and slow_scale < 0.99:
 		trigger_slowmo(slow_scale, slow_dur)
 
-func trigger_impact_frame(frames: int = 2, accent: Color = Color.WHITE, speedline_dur: float = 0.22) -> void:
+## Triggers a clean fighting-game Ultimate startup super-flash beat (brief zoom-in + focus pull + 0.16s dramatic freeze, ZERO muddy full-screen B&W speedlines).
+func trigger_ultimate_startup(focus_pos: Vector3, _accent: Color = Color(1.0, 0.78, 0.20)) -> void:
+	add_shake(0.32)
+	kick_fov(-6.2, 0.28)
+	set_dramatic_focus(focus_pos, 0.55, 0.34)
+	trigger_slowmo(0.22, 0.16)
+
+func trigger_impact_frame(frames: int = 1, accent: Color = Color.WHITE, _speedline_dur: float = 0.0) -> void:
 	if not VfxQualityFlags.is_enabled("ENABLE_IMPACT_FRAME_AND_SPEEDLINES", VfxQualityFlags.ENABLE_IMPACT_FRAME_AND_SPEEDLINES):
 		return
-	if DisplayServer.get_name() == "headless" or _impact_mat == null or _impact_rect == null:
+	if DisplayServer.get_name() == "headless":
 		return
-	var clamped_frames := clampi(frames, 0, 2)
+	# Clean camera punch-in & subtle trauma shake ONLY — ZERO monochrome radial speedline overlay!
+	var intensity := clampf(float(maxi(frames, 1)), 1.0, 2.0)
 	_impact_accent = accent
-	if clamped_frames > 0:
-		_impact_frames_left = maxi(_impact_frames_left, clamped_frames)
-		var target_dur := float(clamped_frames) * 0.017
-		_impact_timer = maxf(_impact_timer, target_dur)
-		_impact_total_dur = maxf(_impact_total_dur, target_dur)
-	if speedline_dur > 0.0:
-		_speedline_timer = maxf(_speedline_timer, speedline_dur)
-		_speedline_total_dur = maxf(_speedline_total_dur, speedline_dur)
-	_impact_mat.set_shader_parameter("accent_color", _impact_accent)
+	add_shake(0.18 * intensity)
+	kick_fov(-2.4 * intensity, 0.14)
+	_impact_frames_left = 0
+	_impact_timer = 0.0
+	_impact_total_dur = 0.0
+	_speedline_timer = 0.0
+	_speedline_total_dur = 0.0
 	_apply_impact_uniforms()
 
 func _apply_impact_uniforms() -> void:
 	if _impact_mat == null or _impact_rect == null:
 		return
-	var flash_a := 0.0
-	var mode := 0
-	if _impact_timer > 0.0 or _impact_frames_left > 0:
-		var frac := _impact_timer / maxf(_impact_total_dur, 0.001)
-		if frac > 0.48:
-			mode = 1
-			flash_a = 0.92
-		else:
-			mode = 0
-			flash_a = 0.80
-	var speed_a := 0.0
-	if _speedline_timer > 0.0:
-		var sl_frac := clampf(_speedline_timer / maxf(_speedline_total_dur, 0.001), 0.0, 1.0)
-		speed_a = pow(sl_frac, 0.65) * 0.88
-	_impact_mat.set_shader_parameter("flash_alpha", flash_a)
-	_impact_mat.set_shader_parameter("impact_mode", mode)
-	_impact_mat.set_shader_parameter("speedline_alpha", speed_a)
-	_impact_rect.visible = (flash_a > 0.001 or speed_a > 0.001)
+	# Strictly zero monochrome radial speedlines & B&W ink overlay so characters stay 100% readable!
+	_impact_mat.set_shader_parameter("flash_alpha", 0.0)
+	_impact_mat.set_shader_parameter("impact_mode", 0)
+	_impact_mat.set_shader_parameter("speedline_alpha", 0.0)
+	_impact_rect.visible = false
 
 func _process(delta: float) -> void:
 	var real_dt := delta / maxf(Engine.time_scale, 0.05)

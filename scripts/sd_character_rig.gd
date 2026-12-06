@@ -84,6 +84,24 @@ const RIGHT_FOOT_BONE_CANDIDATES: PackedStringArray = [
 const LEFT_FOOT_BONE_CANDIDATES: PackedStringArray = [
 	"DEF-foot.L", "LeftFoot", "J_Bip_L_Foot", "mixamorig_LeftFoot", "mixamorig:LeftFoot", "foot.L",
 ]
+const RIGHT_FOREARM_BONE_CANDIDATES: PackedStringArray = [
+	"DEF-forearm.R", "RightLowerArm", "J_Bip_R_LowerArm", "mixamorig_RightForeArm", "mixamorig:RightForeArm", "forearm.R",
+]
+const LEFT_FOREARM_BONE_CANDIDATES: PackedStringArray = [
+	"DEF-forearm.L", "LeftLowerArm", "J_Bip_L_LowerArm", "mixamorig_LeftForeArm", "mixamorig:LeftForeArm", "forearm.L",
+]
+const RIGHT_SHIN_BONE_CANDIDATES: PackedStringArray = [
+	"DEF-shin.R", "RightLowerLeg", "J_Bip_R_LowerLeg", "mixamorig_RightLeg", "mixamorig:RightLeg", "shin.R",
+]
+const LEFT_SHIN_BONE_CANDIDATES: PackedStringArray = [
+	"DEF-shin.L", "LeftLowerLeg", "J_Bip_L_LowerLeg", "mixamorig_LeftLeg", "mixamorig:LeftLeg", "shin.L",
+]
+const RIGHT_TOE_BONE_CANDIDATES: PackedStringArray = [
+	"DEF-toe.R", "RightToes", "J_Bip_R_ToeBase", "mixamorig_RightToeBase", "mixamorig:RightToeBase", "toe.R",
+]
+const LEFT_TOE_BONE_CANDIDATES: PackedStringArray = [
+	"DEF-toe.L", "LeftToes", "J_Bip_L_ToeBase", "mixamorig_LeftToeBase", "mixamorig:LeftToeBase", "toe.L",
+]
 const LOOPING_CLIP_NAMES: PackedStringArray = [
 	"Idle", "Sword_Idle", "Jog_Fwd", "Walk", "Sprint", "Jump", "Crouch_Idle", "Spell_Simple_Idle", "Pistol_Idle",
 ]
@@ -145,6 +163,8 @@ static var _external_glb_scene_cache: Dictionary = {}
 var _external_model_path: String = ""
 var _is_vroid_or_external_mesh: bool = false
 var _skeleton: Skeleton3D = null
+var _limb_pair_cache_skel: Skeleton3D = null
+var _limb_pair_bone_idx: Dictionary = {}
 var _anim_player: AnimationPlayer = null
 var _head_bone_attach: BoneAttachment3D = null
 var _chest_bone_attach: BoneAttachment3D = null
@@ -175,6 +195,7 @@ var _hit_reaction_restart: bool = false
 var _bound_compress_ratio: float = 0.0
 var _hit_state_id: int = 0
 var _active_move_id: String = ""
+var _prev_move_id: String = ""
 var _prev_attack_phase: String = ""
 var _prev_state: int = 0
 var _awakening_form: String = ""
@@ -344,17 +365,19 @@ func build() -> void:
 	if _shared_outline_mat == null:
 		_shared_outline_mat = ShaderMaterial.new()
 		_shared_outline_mat.shader = OUTLINE_SHADER
-		_shared_outline_mat.set_shader_parameter("outline_color", HERO_COLOR_SCRIPT.CLOTH_INDIGO_INK)
-		_shared_outline_mat.set_shader_parameter("skin_outline_color", HERO_COLOR_SCRIPT.SKIN_SEPIA_INK)
-		_shared_outline_mat.set_shader_parameter("outline_width", 0.017)
+		_shared_outline_mat.set_shader_parameter("outline_color", Color(0.05, 0.04, 0.09, 1.0))
+		_shared_outline_mat.set_shader_parameter("skin_outline_color", Color(0.14, 0.07, 0.08, 1.0))
+		_shared_outline_mat.set_shader_parameter("outline_width", 0.015)
+		_shared_outline_mat.set_shader_parameter("distance_scale_strength", 1.0)
 	_outline_mat = _shared_outline_mat
 
 	_primary_outline_mat = ShaderMaterial.new()
 	_primary_outline_mat.shader = OUTLINE_SHADER
-	_primary_outline_mat.set_shader_parameter("outline_color", HERO_COLOR_SCRIPT.CLOTH_INDIGO_INK)
-	_primary_outline_mat.set_shader_parameter("skin_outline_color", HERO_COLOR_SCRIPT.SKIN_SEPIA_INK)
-	_primary_outline_mat.set_shader_parameter("outline_width", 0.017)
-	_primary_outline_mat.set_shader_parameter("albedo_blend", 0.16)
+	_primary_outline_mat.set_shader_parameter("outline_color", Color(0.05, 0.04, 0.09, 1.0))
+	_primary_outline_mat.set_shader_parameter("skin_outline_color", Color(0.14, 0.07, 0.08, 1.0))
+	_primary_outline_mat.set_shader_parameter("outline_width", 0.015)
+	_primary_outline_mat.set_shader_parameter("distance_scale_strength", 1.0)
+	_primary_outline_mat.set_shader_parameter("albedo_blend", 0.14)
 
 	_primary_mat = _make_toon_mat(Color(0.22, 0.44, 0.82), Color(0.62, 0.84, 0.96))
 	_primary_mat.next_pass = _primary_outline_mat
@@ -364,13 +387,13 @@ func build() -> void:
 	_skin_mat.set_shader_parameter("specular_strength", 0.0)
 	_skin_mat.set_shader_parameter("rim_strength", 0.07)
 	_skin_mat.set_shader_parameter("sss_strength", 0.22)
-	_skin_mat.next_pass = _get_cached_outline_mat(HERO_COLOR_SCRIPT.SKIN_SEPIA_INK, 0.013)
+	_skin_mat.next_pass = _get_cached_outline_mat(Color(0.14, 0.07, 0.08, 1.0), 0.0115)
 	_hair_mat = _make_toon_mat(Color(0.12, 0.13, 0.20), Color(0.48, 0.60, 0.84))
 	_hair_mat.set_shader_parameter("material_surface_type", HERO_COLOR_SCRIPT.SURFACE_HAIR)
 	_hair_mat.set_shader_parameter("specular_strength", 0.0)
 	_hair_mat.set_shader_parameter("hair_angel_ring_strength", 1.15)
 	_hair_mat.set_shader_parameter("rim_strength", 0.14)
-	_hair_mat.next_pass = _get_cached_outline_mat(HERO_COLOR_SCRIPT.CLOTH_INDIGO_INK, 0.015)
+	_hair_mat.next_pass = _get_cached_outline_mat(Color(0.05, 0.04, 0.09, 1.0), 0.013)
 	_inner_mat = _make_toon_mat(Color(0.90, 0.89, 0.85), Color(0.84, 0.88, 0.94))
 	_inner_mat.set_shader_parameter("rim_strength", 0.12)
 	_pants_mat = _make_toon_mat(Color(0.16, 0.19, 0.28), Color(0.46, 0.54, 0.72))
@@ -1778,11 +1801,12 @@ static func _get_cached_outline_mat(col: Color, width: float = 0.016, albedo_hin
 	var m := ShaderMaterial.new()
 	m.shader = OUTLINE_SHADER
 	m.set_shader_parameter("outline_color", col)
-	m.set_shader_parameter("skin_outline_color", HERO_COLOR_SCRIPT.SKIN_SEPIA_INK)
+	m.set_shader_parameter("skin_outline_color", Color(0.14, 0.07, 0.08, 1.0))
 	m.set_shader_parameter("outline_width", width)
+	m.set_shader_parameter("distance_scale_strength", 1.0)
 	if albedo_hint.r >= 0.0:
 		m.set_shader_parameter("surface_albedo_hint", albedo_hint)
-		m.set_shader_parameter("albedo_blend", 0.16)
+		m.set_shader_parameter("albedo_blend", 0.14)
 	_rig_static_mat_cache[key] = m
 	return m
 
@@ -2032,6 +2056,117 @@ func get_attack_emit_transform(socket_name: String = "right_hand") -> Transform3
 				_right_hand_bone_attach.on_skeleton_update()
 			var rh_node: Node3D = right_hand_attach if right_hand_attach != null else right_elbow_pivot
 			return _safe_node_global_transform(rh_node)
+
+func _resolve_cached_limb_bone_idx(key: String, candidates: PackedStringArray) -> int:
+	if _skeleton == null:
+		return -1
+	if _limb_pair_cache_skel != _skeleton:
+		_limb_pair_cache_skel = _skeleton
+		_limb_pair_bone_idx.clear()
+	if _limb_pair_bone_idx.has(key):
+		return int(_limb_pair_bone_idx[key])
+	var bn := _find_bone_name(_skeleton, candidates)
+	var bi := _skeleton.find_bone(bn) if bn != "" else -1
+	_limb_pair_bone_idx[key] = bi
+	return bi
+
+func _get_skeleton_bone_world_pos(bone_idx: int) -> Vector3:
+	if _skeleton == null or bone_idx < 0 or bone_idx >= _skeleton.get_bone_count():
+		return Vector3(INF, INF, INF)
+	var sk_xf := _skeleton.global_transform if _skeleton.is_inside_tree() else _skeleton.transform
+	return (sk_xf * _skeleton.get_bone_global_pose(bone_idx)).origin
+
+## Returns real 3D [proximal_joint_world, distal_tip_world] directly from Skeleton3D.get_bone_global_pose()
+## for 1:1 bone-tracked cel ribbon trails & exact 3D contact-point hit impacts.
+func get_limb_bone_pair_world(socket_name: String = "right_hand") -> Array[Vector3]:
+	if body_pivot == null:
+		var o := global_position if is_inside_tree() else position
+		return [o, o + Vector3(0.0, 0.24, 0.0)]
+
+	# Awakening animal/giant rigs use dedicated transform sockets
+	if (_awakening_hide_human or _awakening_replace_human) and not _awakening_anim_parts.is_empty():
+		var axf := get_attack_emit_transform(socket_name)
+		var adir := (-axf.basis.z).normalized() if axf.basis.z.length_squared() > 0.0001 else Vector3.FORWARD
+		return [axf.origin - adir * 0.24, axf.origin + adir * 0.32]
+
+	# Weapon tip pairs: [Hand world pos, WeaponTip world pos]
+	if socket_name == "weapon_tip" or socket_name == "left_weapon_tip":
+		var is_left_w := (socket_name == "left_weapon_tip")
+		var hand_xf := get_attack_emit_transform("left_hand" if is_left_w else "right_hand")
+		var tip_xf := get_attack_emit_transform(socket_name)
+		var b_p := hand_xf.origin
+		var t_p := tip_xf.origin
+		if b_p.is_finite() and t_p.is_finite():
+			if b_p.distance_squared_to(t_p) < 0.04:
+				var w_fwd := (-hand_xf.basis.z).normalized() if hand_xf.basis.z.length_squared() > 0.0001 else Vector3.FORWARD
+				t_p = b_p + w_fwd * 0.95
+			return [b_p, t_p]
+
+	# Direct Skeleton3D bone-pair sampling (handles DEF-*, J_Bip_*, mixamorig_*, mixamorig:*, Humanoid)
+	if _skeleton != null and _skeleton.is_inside_tree():
+		match socket_name:
+			"right_hand":
+				var fa_i := _resolve_cached_limb_bone_idx("fa_r", RIGHT_FOREARM_BONE_CANDIDATES)
+				var h_i := _resolve_cached_limb_bone_idx("h_r", RIGHT_HAND_BONE_CANDIDATES)
+				if fa_i >= 0 and h_i >= 0:
+					var prox := _get_skeleton_bone_world_pos(fa_i)
+					var hand_p := _get_skeleton_bone_world_pos(h_i)
+					if prox.is_finite() and hand_p.is_finite():
+						var h_dir := (hand_p - prox)
+						var h_n := h_dir.normalized() if h_dir.length_squared() > 0.0004 else Vector3.FORWARD
+						return [prox, hand_p + h_n * 0.14]
+			"left_hand":
+				var fa_i := _resolve_cached_limb_bone_idx("fa_l", LEFT_FOREARM_BONE_CANDIDATES)
+				var h_i := _resolve_cached_limb_bone_idx("h_l", LEFT_HAND_BONE_CANDIDATES)
+				if fa_i >= 0 and h_i >= 0:
+					var prox := _get_skeleton_bone_world_pos(fa_i)
+					var hand_p := _get_skeleton_bone_world_pos(h_i)
+					if prox.is_finite() and hand_p.is_finite():
+						var h_dir := (hand_p - prox)
+						var h_n := h_dir.normalized() if h_dir.length_squared() > 0.0004 else Vector3.FORWARD
+						return [prox, hand_p + h_n * 0.14]
+			"right_foot":
+				var sh_i := _resolve_cached_limb_bone_idx("sh_r", RIGHT_SHIN_BONE_CANDIDATES)
+				var f_i := _resolve_cached_limb_bone_idx("f_r", RIGHT_FOOT_BONE_CANDIDATES)
+				var t_i := _resolve_cached_limb_bone_idx("t_r", RIGHT_TOE_BONE_CANDIDATES)
+				if sh_i >= 0 and (f_i >= 0 or t_i >= 0):
+					var prox := _get_skeleton_bone_world_pos(sh_i)
+					var foot_p := _get_skeleton_bone_world_pos(f_i if f_i >= 0 else t_i)
+					var toe_p := _get_skeleton_bone_world_pos(t_i) if t_i >= 0 else foot_p
+					if prox.is_finite() and foot_p.is_finite():
+						var toe_dir := (toe_p - foot_p) if (t_i >= 0 and toe_p.is_finite() and toe_p.distance_squared_to(foot_p) > 0.0004) else (foot_p - prox)
+						var t_n := toe_dir.normalized() if toe_dir.length_squared() > 0.0004 else Vector3.FORWARD
+						var base_tip := toe_p if (t_i >= 0 and toe_p.is_finite()) else foot_p
+						return [prox, base_tip + t_n * 0.16]
+			"left_foot":
+				var sh_i := _resolve_cached_limb_bone_idx("sh_l", LEFT_SHIN_BONE_CANDIDATES)
+				var f_i := _resolve_cached_limb_bone_idx("f_l", LEFT_FOOT_BONE_CANDIDATES)
+				var t_i := _resolve_cached_limb_bone_idx("t_l", LEFT_TOE_BONE_CANDIDATES)
+				if sh_i >= 0 and (f_i >= 0 or t_i >= 0):
+					var prox := _get_skeleton_bone_world_pos(sh_i)
+					var foot_p := _get_skeleton_bone_world_pos(f_i if f_i >= 0 else t_i)
+					var toe_p := _get_skeleton_bone_world_pos(t_i) if t_i >= 0 else foot_p
+					if prox.is_finite() and foot_p.is_finite():
+						var toe_dir := (toe_p - foot_p) if (t_i >= 0 and toe_p.is_finite() and toe_p.distance_squared_to(foot_p) > 0.0004) else (foot_p - prox)
+						var t_n := toe_dir.normalized() if toe_dir.length_squared() > 0.0004 else Vector3.FORWARD
+						var base_tip := toe_p if (t_i >= 0 and toe_p.is_finite()) else foot_p
+						return [prox, base_tip + t_n * 0.16]
+			_:
+				var fa_d := _resolve_cached_limb_bone_idx("fa_r", RIGHT_FOREARM_BONE_CANDIDATES)
+				var h_d := _resolve_cached_limb_bone_idx("h_r", RIGHT_HAND_BONE_CANDIDATES)
+				if fa_d >= 0 and h_d >= 0:
+					var prox := _get_skeleton_bone_world_pos(fa_d)
+					var hand_p := _get_skeleton_bone_world_pos(h_d)
+					if prox.is_finite() and hand_p.is_finite():
+						var h_dir := (hand_p - prox)
+						var h_n := h_dir.normalized() if h_dir.length_squared() > 0.0004 else Vector3.FORWARD
+						return [prox, hand_p + h_n * 0.14]
+
+	# Fallback when primitive rig is active (no Skeleton3D)
+	var fxf := get_attack_emit_transform(socket_name)
+	var f_prox := fxf.origin - fxf.basis.y * 0.24
+	var f_dist := fxf.origin + fxf.basis.z * 0.22
+	return [f_prox, f_dist]
 
 func _get_awakening_emit_transform(socket_name: String) -> Variant:
 	var p := _awakening_anim_parts
@@ -2653,6 +2788,7 @@ func update_pose(
 	_hit_reaction_restart = false
 	_prev_attack_phase = eff_attack_phase
 	_prev_attack_id = attack_id
+	_prev_move_id = _active_move_id
 	_prev_state = state
 	_was_airborne = not is_on_floor
 
@@ -3011,7 +3147,7 @@ func _update_glb_pose(
 					clip_name = _pick_anim(ANIM_ATK_CROSS, "atk_cross")
 				blend = 0.10
 				speed = 1.08 if (resolved_style == "jab_left" or resolved_style == "cross_right") else 1.00
-				restart = (_prev_state != 4 or _prev_attack_id != attack_id)
+				restart = (_prev_state != 4 or _prev_attack_id != attack_id or _prev_move_id != _active_move_id or (_prev_attack_phase != "" and _prev_attack_phase != "windup" and attack_phase == "windup"))
 			_:
 				clip_name = _pick_anim(ANIM_IDLE_DEFAULT, "idle")
 				blend = 0.16

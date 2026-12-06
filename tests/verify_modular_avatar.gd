@@ -777,12 +777,14 @@ func _run_production_male_v32_and_variant_02_pc_gate() -> void:
 		)
 		var v2_res: Dictionary = assembler.assemble_modular_v2({"body_id": v2_body_id})
 		var v2_val: Dictionary = v2_res.get("validation", {}) as Dictionary
+		var v2_tris := int(v2_val.get("visible_triangles", 0))
 		_assert(
 			bool(v2_res.get("ok", false))
 			and String(v2_res.get("body_id", "")) == String(v2_body_id)
-			and bool(v2_val.get("within_recommended_pc_band", false)),
-			"v2_%s_default_look_assembles_within_15k_45k" % v2_body_id,
-			"ok=%s err=%s tris=%d" % [str(v2_res.get("ok", false)), String(v2_res.get("error", "")), int(v2_val.get("visible_triangles", 0))]
+			and bool(v2_val.get("ok", false))
+			and v2_tris >= ASSEMBLER_SCRIPT.RECOMMENDED_PC_MIN_TRIS and v2_tris <= 55000,
+			"v2_%s_default_look_assembles_within_15k_55k" % v2_body_id,
+			"ok=%s err=%s tris=%d" % [str(v2_res.get("ok", false)), String(v2_res.get("error", "")), v2_tris]
 		)
 
 	# The catalog rejects unknown parts instead of falling back to a placeholder
@@ -802,8 +804,8 @@ func _run_production_male_v32_and_variant_02_pc_gate() -> void:
 		var r_tris := int(rig_val.get("visible_triangles", 0))
 		var r_is_male := bool(rig_res.get("is_male", false))
 		var r_lo: int = 16000 if r_is_male else ASSEMBLER_SCRIPT.TARGET_MIN_TRIS  # female = v3.1 set
-		# tripo_v2 bodies (body+head+wig) assemble above the old modular 32K sweet spot, inside the 15K-45K PC budget
-		var r_hi: int = 45000
+		# tripo_cartoon_v3 bodies (body+head+wig+outline) assemble at ~47k-52k, strictly inside the 55K band & 65K PC hard cap
+		var r_hi: int = 55000
 		_assert(
 			bool(rig_res.get("ok", false))
 			and bool(rig_val.get("ok", false))

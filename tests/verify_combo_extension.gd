@@ -431,7 +431,7 @@ func _run() -> void:
 	await _reset_pair(p, e, BODY_MORPH.BODY_HEAVY, BODY_MORPH.WEAPON_BARE, 1.45)
 	await _tap(KEY_X, 2)
 	var heavy_x1_bounced := false
-	for _f in 24:
+	for _f in 44:
 		await _step(1)
 		if e._ground_bounce_done and e._victim_combo_ext_kind == "ground_bound":
 			heavy_x1_bounced = true

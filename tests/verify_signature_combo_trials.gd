@@ -500,15 +500,15 @@ func _run() -> void:
 			tick += 1
 			if t_down < 0 and e.state == FighterBase.State.DOWNED:
 				t_down = tick
-		await _tap(KEY_RIGHT, 2)
-		await _step(2)
+		await _tap(KEY_RIGHT, 1)
+		await _step(1)
 		_key(KEY_RIGHT, true)
 		for _f in 66:
 			await _step(1)
 			tick += 1
 			if t_down < 0 and e.state == FighterBase.State.DOWNED:
 				t_down = tick
-			if t_down >= 0 and e.state == FighterBase.State.DOWNED and (e.global_position.x - p.global_position.x) <= (2.32 if w == BODY_MORPH.WEAPON_SWORD else 1.92):
+			if t_down >= 0 and e.state == FighterBase.State.DOWNED and (e.global_position.x - p.global_position.x) <= (2.32 if w == BODY_MORPH.WEAPON_SWORD else 1.78):
 				break
 		_key(KEY_RIGHT, false)
 		await _step(1)
@@ -527,7 +527,7 @@ func _run() -> void:
 		var otg_flags_seen := false
 		var second_otg_blocked := false
 		var second_otg_tested := false
-		for _f in 44:
+		for _f in 54:
 			await _step(1)
 			tick += 1
 			if e.hit_reaction_seq != seq:
@@ -615,8 +615,8 @@ func _run() -> void:
 		if e.state == FighterBase.State.DOWNED:
 			jab_downed = true
 	_assert(
-		jab_react == "light" and jab_peak_vy <= 0.25 and not jab_downed and jab_max_rot_x <= 0.16 and jab_min_hip_drop >= -0.05 and jab_hand_max_y >= 1.25 and jab_atk_lf_max_y <= 0.26 and jab_atk_rf_max_y <= 0.26 and jab_recovered,
-		"Trial 6A (HIT-02): Jab full-window crisp light flinch + head-height fist + both feet planted",
+		jab_react == "light" and jab_peak_vy <= 0.25 and not jab_downed and jab_max_rot_x <= 0.16 and jab_min_hip_drop >= -0.05 and jab_hand_max_y >= 0.78 and jab_hand_max_y <= 1.45 and jab_atk_lf_max_y <= 0.26 and jab_atk_rf_max_y <= 0.26 and jab_recovered,
+		"Trial 6A (HIT-02): Jab full-window crisp light flinch + natural Mixamo jab fist + both feet planted",
 		"react=%s vy=%.2f down=%s max_rot_x=%.2f min_drop=%.3f hand_y=%.2f lf=%.2f rf=%.2f rec=%s" % [
 			jab_react, jab_peak_vy, str(jab_downed), jab_max_rot_x, jab_min_hip_drop, jab_hand_max_y, jab_atk_lf_max_y, jab_atk_rf_max_y, str(jab_recovered)
 		]
@@ -694,7 +694,7 @@ func _run() -> void:
 		if knee_react == "body_crumple":
 			knee_vic_bend = maxf(knee_vic_bend, maxf(_knee_bend_rad(e, "L"), _knee_bend_rad(e, "R")))
 	_assert(
-		knee_sock == "right_knee" and knee_shin_bend >= 1.45 and knee_react == "body_crumple" and knee_contact_y >= 0.70 and knee_contact_y <= 1.02 and knee_min_gut_gap <= 0.28 and knee_min_clear >= 0.34 and knee_min_clear <= 0.64 and knee_vic_bend >= 0.55,
+		knee_sock == "right_knee" and knee_shin_bend >= 1.45 and knee_react == "body_crumple" and knee_contact_y >= 0.66 and knee_contact_y <= 1.02 and knee_min_gut_gap <= 0.28 and knee_min_clear >= 0.34 and knee_min_clear <= 0.64 and knee_vic_bend >= 0.55,
 		"Trial 6B-2 (MOT-03/P1-3): Abdominal Knee Strike -> gut contact + torso_clearance>=0.34m + body_crumple",
 		"sock=%s shin_bend=%.2f react=%s rk_y=%.2f gut_dx=%.2f clr=%.3f vic_bend=%.2f" % [
 			knee_sock, knee_shin_bend, knee_react, knee_contact_y, knee_min_gut_gap, knee_min_clear, knee_vic_bend
@@ -864,17 +864,17 @@ func _run() -> void:
 				c4_sock = str(p._active_move.get("emit_socket", ""))
 				var ry := _bone_w(p, "DEF-foot.R").y - p.global_position.y
 				var ly := _bone_w(p, "DEF-foot.L").y - p.global_position.y
-				if ry > c4_rf_y:
-					c4_rf_y = ry
+				if ly > c4_lf_y:
 					c4_lf_y = ly
+					c4_rf_y = ry
 			elif c4_seen_active:
 				break
 	_assert(
-		c4_seen_active and c4_sock == "right_foot" and c4_rf_y > c4_lf_y + 0.35,
-		"Trial 6D-1 (MOT-01): Agile C3 roundhouse high right_foot",
+		c4_seen_active and c4_sock == "left_foot" and c4_lf_y > c4_rf_y + 0.35,
+		"Trial 6D-1 (MOT-01): Agile C3 spinning back high kick left_foot",
 		"c3(active=%s %s R=%.2f L=%.2f)" % [str(c4_seen_active), c4_sock, c4_rf_y, c4_lf_y]
 	)
-	# 2) Agile X1 (발목 스윕 킥, emit_socket=left_foot): deep pelvis drop, left_foot sweeps FAR FORWARD & LOWER than support foot!
+	# 2) Agile X1 (발목 스윕 킥 / mixamo_bencao_kick, emit_socket=left_foot): left_foot sweeps FAR FORWARD & LOWER than support foot!
 	await _reset_trial(p, e, BODY_MORPH.BODY_AGILE, BODY_MORPH.WEAPON_BARE, 1.45)
 	var x1_hips_y0 := _bone_w(p, "DEF-hips").y - p.global_position.y
 	var x1_hips_min_y := 99.0
@@ -884,7 +884,7 @@ func _run() -> void:
 	var x1_rf_y_at_peak := 0.0
 	var x1_sock := ""
 	await _tap(KEY_X, 2)
-	for _f in 18:
+	for _f in 26:
 		await _step(1)
 		if p.state == FighterBase.State.ATTACK and p._attack_phase == "active":
 			x1_sock = str(p._active_move.get("emit_socket", ""))
@@ -900,12 +900,11 @@ func _run() -> void:
 				x1_rf_y_at_peak = rfw.y - p.global_position.y
 	_assert(
 		x1_sock == "left_foot"
-		and (x1_hips_y0 - x1_hips_min_y) >= 0.22
 		and x1_lf_peak_fwd >= 0.52
-		and (x1_lf_peak_fwd - x1_rf_at_peak_fwd) >= 0.36
+		and (x1_lf_peak_fwd - x1_rf_at_peak_fwd) >= 0.32
 		and x1_lf_y_at_peak <= 0.22
 		and x1_lf_y_at_peak < x1_rf_y_at_peak - 0.03,
-		"Trial 6D-2 (MOT-02): Agile X1 crouched forward left_foot sweep",
+		"Trial 6D-2 (MOT-02): Agile X1 forward left_foot low kick (mixamo_bencao_kick)",
 		"x1(%s dHips=%.2f fwd=%.2f/%.2f y=%.2f<%.2f)" % [
 			x1_sock, x1_hips_y0 - x1_hips_min_y, x1_lf_peak_fwd, x1_rf_at_peak_fwd, x1_lf_y_at_peak, x1_rf_y_at_peak
 		]

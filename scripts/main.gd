@@ -30,6 +30,7 @@ const ELITE_SIX_ORDER: Array[CharacterStyleData.AccessoryId] = [
 const RIG_DISPATCHER := preload("res://scripts/rig/rig_dispatcher.gd")
 const BODY_MORPH := preload("res://scripts/body_morph_data.gd")
 const JUNGWON_PROFILE := preload("res://scripts/jungwon_combo_profile.gd")
+const MY_PAGE_STORE := preload("res://scripts/ui/mypage_loadout_store.gd")
 const TUTORIAL_DIR_SCRIPT := preload("res://scripts/tutorial_director.gd")
 const CHALLENGE_LAB_GATE := preload("res://scripts/challenge/challenge_lab_gate.gd")
 const CHALLENGE_DATA := preload("res://scripts/challenge/challenge_campaign_data.gd")
@@ -98,6 +99,29 @@ func _init_default_player_loadout() -> void:
 	if not is_instance_valid(player):
 		return
 	player.equip_body_morph(BODY_MORPH.BODY_AGILE, true)
+	sync_player_mypage_skills()
+
+func sync_player_mypage_skills(force_in_headless: bool = false) -> void:
+	if not is_instance_valid(player):
+		return
+	if not force_in_headless and DisplayServer.get_name() == "headless":
+		return
+	if not FileAccess.file_exists(MY_PAGE_STORE.get_save_path()):
+		return
+	var loaded := MY_PAGE_STORE.load_mypage_loadout()
+	if not loaded.is_empty():
+		player.set_mypage_skill_loadout(loaded)
+
+func _on_fighter_ultimate_triggered(fighter: FighterBase, title: String, accent_col: Color, _special_mode: String) -> void:
+	if not is_instance_valid(hud) or not is_instance_valid(fighter):
+		return
+	var clean_title := title.strip_edges()
+	if clean_title == "":
+		clean_title = "필살기 발동!!"
+	if hud.has_method("show_ultimate_cutin"):
+		hud.call("show_ultimate_cutin", clean_title, accent_col, fighter.fighter_name)
+	elif hud.has_method("show_awakening_cutin"):
+		hud.show_awakening_cutin(clean_title, accent_col, fighter.fighter_name)
 
 func _pick_elite_opponents(count: int, exclude_acc: int = -1) -> Array[CharacterStyleData.AccessoryId]:
 	var pool: Array[CharacterStyleData.AccessoryId] = []
@@ -206,12 +230,14 @@ func _ready() -> void:
 	player.combo_updated.connect(_on_player_combo_metrics)
 	player.emote_started.connect(_on_local_player_emote_started)
 	player.emote_cancelled.connect(_on_local_player_emote_cancelled)
+	player.ultimate_triggered.connect(_on_fighter_ultimate_triggered)
 
 	enemy_ai.projectiles_parent = projectiles_node
 	enemy_ai.vfx_parent = effects_node
 	enemy_ai.camera_rig = camera_rig
 	enemy_ai.ko_or_ringout.connect(_on_fighter_ko_or_ringout)
 	enemy_ai.stats_changed.connect(_on_any_fighter_stats_changed)
+	enemy_ai.ultimate_triggered.connect(_on_fighter_ultimate_triggered)
 	player.guard_crushed.connect(_on_guard_crushed)
 	enemy_ai.guard_crushed.connect(_on_guard_crushed)
 
@@ -331,6 +357,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func set_menu_open(is_open: bool) -> void:
 	_menu_open = is_open
 	player.input_blocked = is_open
+	if not is_open:
+		sync_player_mypage_skills()
 	_sync_bgm()
 
 func is_menu_open() -> bool:
@@ -768,6 +796,7 @@ func start_mode(mode: GameMode) -> void:
 		_all_fighters.append(ally)
 		_all_fighters.append(red2)
 
+	sync_player_mypage_skills()
 	_sync_fighters_combat_profile()
 	_place_and_bind_fighters(is_hq)
 
@@ -911,6 +940,7 @@ func _apply_online_start(pkt: Dictionary, host_authority: bool) -> void:
 			rf.vfx_parent = effects_node
 			rf.camera_rig = camera_rig
 			rf.stats_changed.connect(_on_any_fighter_stats_changed)
+			rf.ultimate_triggered.connect(_on_fighter_ultimate_triggered)
 			if host_authority:
 				rf.ko_or_ringout.connect(_on_fighter_ko_or_ringout)
 				rf.guard_crushed.connect(_on_guard_crushed)
@@ -1164,6 +1194,7 @@ func _spawn_bot(bot_name: String, st_id: CharacterStyleData.StyleId, acc_id: Cha
 	bot.ko_or_ringout.connect(_on_fighter_ko_or_ringout)
 	bot.guard_crushed.connect(_on_guard_crushed)
 	bot.stats_changed.connect(_on_any_fighter_stats_changed)
+	bot.ultimate_triggered.connect(_on_fighter_ultimate_triggered)
 	add_child(bot)
 	bot.fighter_name = bot_name
 	bot.set_difficulty(selected_ai_difficulty)

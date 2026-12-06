@@ -49,9 +49,9 @@ const MODULAR_V2_BODIES := {
 	"body_male_agile": "res://assets/models/tripo_v2/01_bodies/body_male_agile.glb",
 	"body_male_balanced": "res://assets/models/tripo_v2/01_bodies/body_male_balanced.glb",
 	"body_male_heavy": "res://assets/models/tripo_v2/01_bodies/body_male_heavy.glb",
-	"body_female_agile": "res://assets/models/tripo_v2/01_bodies/body_female_agile.glb",
-	"body_female_balanced": "res://assets/models/tripo_v2/01_bodies/body_female_balanced.glb",
-	"body_female_heavy": "res://assets/models/tripo_v2/01_bodies/body_female_heavy.glb",
+	"body_female_agile": "res://assets/models/tripo_cartoon_v3/01_bodies/body_female_agile_v3.glb",
+	"body_female_balanced": "res://assets/models/tripo_cartoon_v3/01_bodies/body_female_balanced_v3.glb",
+	"body_female_heavy": "res://assets/models/tripo_cartoon_v3/01_bodies/body_female_heavy_v3.glb",
 }
 
 const MODULAR_V2_HEADS := {
@@ -60,35 +60,35 @@ const MODULAR_V2_HEADS := {
 	"head_male_03_broad": "res://assets/models/tripo_v2/02_heads/head_male_03_broad.glb",
 	"head_male_04_mature": "res://assets/models/tripo_v2/02_heads/head_male_04_mature.glb",
 	"head_male_05_youth": "res://assets/models/tripo_v2/02_heads/head_male_05_youth.glb",
-	"head_female_01_standard": "res://assets/models/tripo_v2/02_heads/head_female_01_standard.glb",
-	"head_female_02_soft": "res://assets/models/tripo_v2/02_heads/head_female_02_soft.glb",
-	"head_female_03_sharp": "res://assets/models/tripo_v2/02_heads/head_female_03_sharp.glb",
-	"head_female_04_mature": "res://assets/models/tripo_v2/02_heads/head_female_04_mature.glb",
-	"head_female_05_cute": "res://assets/models/tripo_v2/02_heads/head_female_05_cute.glb",
+	"head_female_01_standard": "res://assets/models/tripo_cartoon_v3/02_heads/head_female_02_balanced_oval_v3.glb",
+	"head_female_02_soft": "res://assets/models/tripo_cartoon_v3/02_heads/head_female_03_heavy_chubby_v3.glb",
+	"head_female_03_sharp": "res://assets/models/tripo_cartoon_v3/02_heads/head_female_01_agile_sharp_v3.glb",
+	"head_female_04_mature": "res://assets/models/tripo_cartoon_v3/02_heads/head_female_04_chic_cool_v3.glb",
+	"head_female_05_cute": "res://assets/models/tripo_cartoon_v3/02_heads/head_female_05_cute_baby_v3.glb",
 }
 
 const MODULAR_V2_WIGS := {
-	"wig_01_spiky_short": "res://assets/models/tripo_v2/03_wigs/wig_01_spiky_short.glb",
-	"wig_02_bob_cut": "res://assets/models/tripo_v2/03_wigs/wig_02_bob_cut.glb",
-	"wig_03_high_ponytail": "res://assets/models/tripo_v2/03_wigs/wig_03_high_ponytail.glb",
-	"wig_04_long_straight": "res://assets/models/tripo_v2/03_wigs/wig_04_long_straight.glb",
-	"wig_05_wavy_medium": "res://assets/models/tripo_v2/03_wigs/wig_05_wavy_medium.glb",
-	"wig_06_wolf_cut": "res://assets/models/tripo_v2/03_wigs/wig_06_wolf_cut.glb",
-	"wig_07_undercut_slick": "res://assets/models/tripo_v2/03_wigs/wig_07_undercut_slick.glb",
-	"wig_08_curly_afro": "res://assets/models/tripo_v2/03_wigs/wig_08_curly_afro.glb",
-	"wig_09_twin_tails": "res://assets/models/tripo_v2/03_wigs/wig_09_twin_tails.glb",
-	"wig_10_messy_bun": "res://assets/models/tripo_v2/03_wigs/wig_10_messy_bun.glb",
+	"wig_01_spiky_short": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_01_spiky_short.glb",
+	"wig_02_bob_cut": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_02_bob_cut.glb",
+	"wig_03_high_ponytail": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_03_high_ponytail.glb",
+	"wig_04_long_straight": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_04_long_straight.glb",
+	"wig_05_wavy_medium": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_05_wavy_medium.glb",
+	"wig_06_wolf_cut": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_06_wolf_cut.glb",
+	"wig_07_undercut_slick": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_07_undercut_slick.glb",
+	"wig_08_curly_afro": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_08_curly_afro.glb",
+	"wig_09_twin_tails": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_09_twin_tails.glb",
+	"wig_10_messy_bun": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_10_messy_bun.glb",
 }
 
-# Backwards-compatible default aliases pointing cleanly to Modular v2 GLBs (zero legacy placeholder paths)
-const MODULAR_FEMALE_MANNEQUIN_GLB := "res://assets/models/tripo_v2/01_bodies/body_female_balanced.glb"
-const MODULAR_FEMALE_HEAD_01_GLB := "res://assets/models/tripo_v2/02_heads/head_female_01_standard.glb"
-const MODULAR_WIG_02_BOB_GLB := "res://assets/models/tripo_v2/03_wigs/wig_02_bob_cut.glb"
+# Backwards-compatible default aliases pointing cleanly to Modular v2/v3 GLBs (zero legacy placeholder paths)
+const MODULAR_FEMALE_MANNEQUIN_GLB := "res://assets/models/tripo_cartoon_v3/01_bodies/body_female_balanced_v3.glb"
+const MODULAR_FEMALE_HEAD_01_GLB := "res://assets/models/tripo_cartoon_v3/02_heads/head_female_02_balanced_oval_v3.glb"
+const MODULAR_WIG_02_BOB_GLB := "res://assets/models/tripo_cartoon_v3/03_wigs/wig_02_bob_cut.glb"
 const MODULAR_FEMALE_OUTFIT_01_GLB := ""
 
 const MODULAR_MALE_MANNEQUIN_GLB := "res://assets/models/tripo_v2/01_bodies/body_male_balanced.glb"
 const MODULAR_MALE_HEAD_01_GLB := "res://assets/models/tripo_v2/02_heads/head_male_01_standard.glb"
-const MODULAR_MALE_WIG_01_GLB := "res://assets/models/tripo_v2/03_wigs/wig_01_spiky_short.glb"
+const MODULAR_MALE_WIG_01_GLB := "res://assets/models/tripo_cartoon_v3/03_wigs/wig_01_spiky_short.glb"
 const MODULAR_MALE_OUTFIT_01_GLB := ""
 
 const BASE_FIGHTER_GLB_PATH := "res://assets/models/base_fighter.glb"
@@ -482,6 +482,9 @@ func get_active_modular_v2_config() -> Dictionary:
 static func _infer_v2_id_from_path(path_str: String, catalog: Dictionary) -> String:
 	if catalog.has(path_str):
 		return path_str
+	for k in catalog.keys():
+		if String(catalog[k]) == path_str:
+			return String(k)
 	var fname := path_str.get_file().get_basename()
 	if catalog.has(fname):
 		return fname
@@ -1627,7 +1630,7 @@ func apply_body_palette_lookdev(body_id: String, pal: Dictionary = {}, is_male: 
 	if ResourceLoader.exists(CLOTH_PAINTERLY_AO_PATH):
 		cloth_ao_tex = ResourceLoader.load(CLOTH_PAINTERLY_AO_PATH) as Texture2D
 
-	var skin_mult := Color(0.99, 0.95, 0.92) if is_male else Color(0.92, 0.86, 0.83)
+	var skin_mult := Color(1.04, 1.02, 1.00) if is_male else Color(1.03, 1.01, 1.00)
 	var hair_mult := Color(0.96, 0.97, 1.0)
 	var hair_ring_col := Color(0.76, 0.92, 1.0)
 	var cloth_top_mult := Color(0.96, 0.98, 1.0)
@@ -1636,21 +1639,21 @@ func apply_body_palette_lookdev(body_id: String, pal: Dictionary = {}, is_male: 
 
 	match body_id:
 		"body_agile":
-			skin_mult = Color(0.98, 0.94, 0.91) if is_male else Color(0.92, 0.86, 0.83)
+			skin_mult = Color(1.04, 1.02, 1.00) if is_male else Color(1.03, 1.01, 1.00)
 			hair_mult = Color(0.94, 0.97, 1.0)
 			hair_ring_col = Color(0.46, 0.94, 1.0)
 			cloth_top_mult = Color(0.94, 0.96, 1.0)
 			cloth_shoe_mult = Color(0.92, 0.97, 1.0)
 			rim_col_override = Color(0.32, 0.94, 1.0)
 		"body_balanced":
-			skin_mult = Color(0.99, 0.95, 0.92)
+			skin_mult = Color(1.04, 1.02, 1.00) if is_male else Color(1.03, 1.01, 1.00)
 			hair_mult = Color(0.96, 0.95, 0.95) if is_male else Color(0.34, 0.25, 0.29)
 			hair_ring_col = Color(0.96, 0.56, 0.44)
 			cloth_top_mult = Color(0.98, 0.96, 0.96) if is_male else Color(1.0, 0.54, 0.52)
 			cloth_shoe_mult = Color(0.96, 0.94, 0.94)
 			rim_col_override = Color(1.0, 0.62, 0.30)
 		"body_heavy":
-			skin_mult = Color(0.98, 0.92, 0.87)
+			skin_mult = Color(1.03, 1.00, 0.98) if is_male else Color(1.03, 1.01, 1.00)
 			hair_mult = Color(0.96, 0.90, 0.82) if is_male else Color(0.58, 0.36, 0.22)
 			hair_ring_col = Color(1.0, 0.78, 0.36)
 			cloth_top_mult = Color(0.98, 0.88, 0.72) if is_male else Color(1.0, 0.74, 0.40)
@@ -1728,48 +1731,82 @@ func apply_body_palette_lookdev(body_id: String, pal: Dictionary = {}, is_male: 
 						final_alb = Color(base_alb.r * cloth_top_mult.r, base_alb.g * cloth_top_mult.g, base_alb.b * cloth_top_mult.b, 1.0)
 				if is_v2_head_mi:
 					final_alb = Color(
-						clampf(final_alb.r * _head_skin_tint.r, 0.0, 1.25),
-						clampf(final_alb.g * _head_skin_tint.g, 0.0, 1.25),
-						clampf(final_alb.b * _head_skin_tint.b, 0.0, 1.25),
+						clampf(final_alb.r * _head_skin_tint.r, 0.0, 1.38),
+						clampf(final_alb.g * _head_skin_tint.g, 0.0, 1.38),
+						clampf(final_alb.b * _head_skin_tint.b, 0.0, 1.38),
 						1.0
 					)
 
 				toon.set_shader_parameter("albedo_color", final_alb)
+				toon.set_shader_parameter("cel_sharpness", 0.86)
 				var eff_rim: Color = rim_col_override if rim_col_override.r >= 0.0 else final_alb.lightened(0.28)
+				var is_head_mesh: bool = is_v2_head_mi or key_l.contains("face")
 				if is_skin:
 					toon.set_shader_parameter("material_surface_type", HERO_COLOR_SCRIPT.SURFACE_SKIN)
 					toon.set_shader_parameter("specular_strength", 0.0)
-					toon.set_shader_parameter("rim_strength", 0.08)
-					toon.set_shader_parameter("rim_color", final_alb.lightened(0.22))
-					toon.set_shader_parameter("sss_strength", 0.22)
+					toon.set_shader_parameter("rim_strength", 0.16 if is_head_mesh else 0.11)
+					toon.set_shader_parameter("rim_color", final_alb.lightened(0.24))
+					toon.set_shader_parameter("sss_strength", 0.24)
+					if is_head_mesh:
+						var is_male_hd: bool = _loaded_gender == "male" or _loaded_v2_head_id.begins_with("head_male_")
+						toon.set_shader_parameter("face_normal_smooth", 0.45 if is_male_hd else 0.64)
+						toon.set_shader_parameter("face_center_local", Vector3(0.0, 0.148, 0.006) if is_male_hd else Vector3(0.0, 0.098, -0.008))
+					else:
+						toon.set_shader_parameter("face_normal_smooth", 0.0)
 				elif is_hair:
 					toon.set_shader_parameter("material_surface_type", HERO_COLOR_SCRIPT.SURFACE_HAIR)
 					toon.set_shader_parameter("specular_strength", 0.0)
-					toon.set_shader_parameter("hair_angel_ring_strength", 0.50)
+					toon.set_shader_parameter("hair_angel_ring_strength", 0.92)
 					toon.set_shader_parameter("hair_highlight_tint", hair_ring_col)
 					toon.set_shader_parameter("rim_color", hair_ring_col)
-					toon.set_shader_parameter("rim_strength", 0.14)
+					toon.set_shader_parameter("rim_strength", 0.24)
 				else:
 					toon.set_shader_parameter("material_surface_type", HERO_COLOR_SCRIPT.SURFACE_CLOTH)
 					toon.set_shader_parameter("specular_strength", 0.04)
 					toon.set_shader_parameter("rim_color", eff_rim)
-					toon.set_shader_parameter("rim_strength", 0.13)
+					toon.set_shader_parameter("rim_strength", 0.18)
 					if cloth_ao_tex != null:
 						toon.set_shader_parameter("cloth_ao_tex", cloth_ao_tex)
 						toon.set_shader_parameter("use_cloth_ao", 1.0)
 				if bm.albedo_texture != null:
 					toon.set_shader_parameter("albedo_tex", bm.albedo_texture)
 					toon.set_shader_parameter("use_albedo_tex", 1.0)
-				# F1 Guard: Omit backface-extruded outline on face/head & thin hair cards so zero jagged dark shards appear
-				if not is_v2_head_mi and not key_l.contains("face") and not is_hair:
+				# Full-Body + Head + Hair Crack-Free Anime Ink Outlines (v4: UV2 smooth normals + per-part thickness + z-bias)
+				var has_uv2: bool = false
+				if mi.mesh != null and s_idx < mi.mesh.get_surface_count():
+					var surf_arr := mi.mesh.surface_get_arrays(s_idx)
+					if surf_arr.size() > Mesh.ARRAY_TEX_UV2 and surf_arr[Mesh.ARRAY_TEX_UV2] != null:
+						has_uv2 = true
+				var out_mat := ShaderMaterial.new()
+				out_mat.shader = OUTLINE_SHADER
+				out_mat.set_shader_parameter("use_region_palette", 0.0)
+				if is_head_mesh:
+					out_mat.set_shader_parameter("outline_color", Color(0.24, 0.12, 0.11, 1.0))
+					out_mat.set_shader_parameter("outline_width", 0.0085)
+					out_mat.set_shader_parameter("use_smooth_normal_uv2", 1.0 if has_uv2 else 0.0)
+					out_mat.set_shader_parameter("z_bias", 0.0018)
+					out_mat.set_shader_parameter("face_feature_thin", 1.0)
+				elif is_hair:
+					var hair_ink := Color(
+						clampf(final_alb.r * 0.22, 0.04, 0.16),
+						clampf(final_alb.g * 0.18, 0.03, 0.13),
+						clampf(final_alb.b * 0.24, 0.05, 0.18),
+						1.0
+					)
+					out_mat.set_shader_parameter("outline_color", hair_ink)
+					out_mat.set_shader_parameter("outline_width", 0.010)
+					out_mat.set_shader_parameter("use_smooth_normal_uv2", 1.0 if has_uv2 else 0.0)
+					out_mat.set_shader_parameter("z_bias", 0.0032)
+					out_mat.set_shader_parameter("face_feature_thin", 0.0)
+				else:
 					var stype := HERO_COLOR_SCRIPT.SURFACE_SKIN if is_skin else HERO_COLOR_SCRIPT.SURFACE_CLOTH
 					var ink := HERO_COLOR_SCRIPT.pick_outline_ink_for_color(final_alb, stype, pal)
-					var out_mat := ShaderMaterial.new()
-					out_mat.shader = OUTLINE_SHADER
 					out_mat.set_shader_parameter("outline_color", ink)
-					out_mat.set_shader_parameter("outline_width", 0.011)
-					out_mat.set_shader_parameter("use_region_palette", 0.0)
-					toon.next_pass = out_mat
+					out_mat.set_shader_parameter("outline_width", 0.013)
+					out_mat.set_shader_parameter("use_smooth_normal_uv2", 0.0)
+					out_mat.set_shader_parameter("z_bias", 0.0012)
+					out_mat.set_shader_parameter("face_feature_thin", 0.0)
+				toon.next_pass = out_mat
 				mi.set_surface_override_material(s_idx, toon)
 				_active_toon_mats.append(toon)
 	return _active_toon_mats

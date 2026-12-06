@@ -199,8 +199,9 @@ var _reach_last_flip := false
 var _flash_states: Dictionary = {}            # int(rig_instance_id) -> Dictionary
 var _invuln_rim_states: Dictionary = {}       # int(rig_instance_id) -> Dictionary
 
-# 1-frame GPU PSO warmup tracker
+# 1-frame GPU PSO warmup tracker & special activation dedupe guard
 var _pso_warmup_frames_left: int = 0
+var _special_dedupe_msec: Dictionary = {}
 
 
 func _ready() -> void:
@@ -318,6 +319,7 @@ func reset_all() -> void:
 	for rid in _invuln_rim_states.keys():
 		_restore_saved_mats(_invuln_rim_states[rid] as Dictionary, false)
 	_invuln_rim_states.clear()
+	_special_dedupe_msec.clear()
 
 
 ## Returns pool telemetry for QA & 60fps performance verification.
@@ -533,8 +535,7 @@ func on_hit_state_entered(
 				1.22,
 				0.045
 			)
-			# Subtle flanking vertical air streak offset cleanly outside fighter torso/face!
-			_spawn_air_streak(floor_pos + Vector3(0.52, 0.48, -0.14), launch_col, 0.38, 0.22)
+			# #10 Polish: Removed stray vertical cyan air streak behind victim heels (dual hollow rising rings own AIRBORNE_LAUNCH!)
 
 		HitState.GROUND_BOUNCE:
 			# 3) GROUND_BOUNCE: Amber-Gold thin shockwave + crater decal + low outer ring dust (Y <= 0.24m)
@@ -750,6 +751,17 @@ func play_archetype_special_vfx(
 	if not world_pos.is_finite():
 		return
 
+	# Guard against repeated per-frame calls during windup/active-frame overlap (e.g. Heavy ZXC impact_progress wait)
+	var now_ms := Time.get_ticks_msec()
+	var dedupe_key := "%s|%d|%d" % [special_mode, int(round(world_pos.x * 0.5)), int(round(world_pos.z * 0.5))]
+	var prev_ms := int(_special_dedupe_msec.get(dedupe_key, -10000))
+	if now_ms - prev_ms < 160:
+		return
+	_special_dedupe_msec[dedupe_key] = now_ms
+	if _special_dedupe_msec.size() > 32:
+		_special_dedupe_msec.clear()
+		_special_dedupe_msec[dedupe_key] = now_ms
+
 	var fwd := Vector3(facing_dir.x, 0.0, facing_dir.z)
 	fwd = fwd.normalized() if (fwd.is_finite() and fwd.length_squared() > 0.0001) else Vector3.FORWARD
 	var right := fwd.cross(Vector3.UP).normalized()
@@ -875,17 +887,20 @@ func play_archetype_special_vfx(
 					_spawn_air_streak(focus_p + Vector3(0.0, 0.65, 0.0) - right * 0.52, sig_col, 0.38, 0.24)
 					spawn_victim_hit_particles(focus_p + Vector3(0.0, 0.95, 0.0), (fwd + Vector3.UP * 0.6).normalized(), sig_col, 14)
 				elif is_heavy:
+					var h_sonic_norm := (fwd + Vector3(0.0, 0.34, 0.0)).normalized()
 					_spawn_ring_anim(focus_p + Vector3(0.0, 0.06, 0.0), Vector3.UP, sig_col, core_col, 0.52, 0.42, 2.15, 0.30, 0.0, 0.0)
 					_spawn_ring_anim(focus_p + Vector3(0.0, 0.12, 0.0), Vector3.UP, COL_BOUNCE_AMBER, core_col, 0.42, 0.28, 1.55, 0.26, 0.0, 0.05)
-					_spawn_ring_anim(floor_p + Vector3(0.0, 1.05, 0.0) + fwd * 0.55, fwd, sig_col, core_col, 0.40, 0.24, 1.05, 0.24, 0.0, 0.08, fwd * 1.45)
+					_spawn_ring_anim(floor_p + Vector3(0.0, 1.05, 0.0) + fwd * 0.55, h_sonic_norm, sig_col, core_col, 0.44, 0.26, 1.08, 0.24, 0.0, 0.07, fwd * 1.45)
 					_spawn_crater_decal(focus_p + Vector3(0.0, 0.035, 0.0), sig_col, 1.48, 0.52, 1.15)
 					_spawn_dust_ring_flipbook(focus_p + Vector3(0.0, 0.08, 0.0), COL_DUST_BOUNCE, 0.74, 1.80, 0.40, 0.36, 0.12)
 					spawn_victim_hit_particles(focus_p + Vector3(0.0, 0.50, 0.0), Vector3.UP, sig_col, 14)
 				else:
+					var b_sonic_norm := (fwd + Vector3(0.0, 0.34, 0.0)).normalized()
 					_spawn_ring_anim(focus_p + Vector3(0.0, 0.06, 0.0), Vector3.UP, sig_col, core_col, 0.50, 0.38, 1.85, 0.28, 0.0, 0.0)
-					_spawn_ring_anim(floor_p + Vector3(0.0, 0.98, 0.0) + fwd * 0.50, fwd, sig_col, core_col, 0.44, 0.22, 0.92, 0.24, 0.0, 0.04, fwd * 1.40)
-					_spawn_ring_anim(floor_p + Vector3(0.0, 0.98, 0.0) + fwd * 0.62, fwd, sig_col.lightened(0.20), core_col, 0.34, 0.18, 0.74, 0.22, 0.0, 0.085, fwd * 1.25)
-					_spawn_directed_streak(floor_p + Vector3(0.0, 0.92, 0.0) + right * 0.42, fwd, sig_col, 0.40, 0.22, 1.05, 0.20, fwd * 1.50, false)
+					_spawn_ring_anim(focus_p + Vector3(0.0, 0.10, 0.0), Vector3.UP, sig_col.lightened(0.20), core_col, 0.38, 0.26, 1.38, 0.24, 0.0, 0.05)
+					_spawn_ring_anim(floor_p + Vector3(0.0, 0.98, 0.0) + fwd * 0.52, b_sonic_norm, sig_col, core_col, 0.46, 0.24, 0.98, 0.24, 0.0, 0.03, fwd * 1.42)
+					_spawn_directed_streak(floor_p + Vector3(0.0, 0.92, 0.0) + right * 0.42, fwd, sig_col, 0.42, 0.22, 1.05, 0.20, fwd * 1.50, false)
+					_spawn_directed_streak(floor_p + Vector3(0.0, 0.72, 0.0) - right * 0.38, fwd, sig_col.lightened(0.18), 0.36, 0.20, 0.92, 0.18, fwd * 1.32, false)
 					spawn_victim_hit_particles(focus_p + Vector3(0.0, 0.95, 0.0), fwd, sig_col, 14)
 			else:
 				# Clean fallback for any newly added archetype special ID

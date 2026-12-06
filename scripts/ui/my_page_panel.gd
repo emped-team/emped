@@ -55,6 +55,8 @@ var _summary_rows: Dictionary = {}
 var _eye_spacing_val_lbl: Label = null
 var _eye_offset_y_val_lbl: Label = null
 var _eye_scale_val_lbl: Label = null
+var _eye_tune_sliders: Dictionary = {}
+var _eye_tune_syncing: bool = false
 var _feedback_lbl: Label = null
 var _save_btn: Button = null
 var _reset_btn: Button = null
@@ -157,17 +159,21 @@ func apply_part_selection(field_key: String, value: String) -> void:
 		_feedback_lbl.add_theme_color_override("font_color", UIShonenTheme.COL_GOLD_PALE)
 
 
-func adjust_eye_transform(field_key: String, delta: float) -> void:
-	var cur := float(_draft_loadout.get(field_key, 1.0 if field_key == "eye_scale" else 0.0))
-	_draft_loadout[field_key] = snappedf(cur + delta, 0.01)
+func set_eye_transform_value(field_key: String, new_value: float) -> void:
+	_draft_loadout[field_key] = snappedf(new_value, 0.01)
 	_draft_loadout = LOADOUT_STORE.sanitize_loadout(_draft_loadout)
 	if _preview_viewport != null:
 		_preview_viewport.update_eye_transform_live(LOADOUT_STORE.get_eye_transform(_draft_loadout))
 	_refresh_eye_tune_labels()
 	_refresh_summary_only()
 	if _feedback_lbl != null:
-		_feedback_lbl.text = "눈 위치 실시간 반영 완료 · [S]로 저장 및 장착하세요."
+		_feedback_lbl.text = "눈 위치 1단위 실시간 반영 완료 · [S]로 저장 및 장착하세요."
 		_feedback_lbl.add_theme_color_override("font_color", UIShonenTheme.COL_SKY_ACCENT)
+
+
+func adjust_eye_transform(field_key: String, delta: float) -> void:
+	var cur := float(_draft_loadout.get(field_key, 1.0 if field_key == "eye_scale" else 0.0))
+	set_eye_transform_value(field_key, cur + delta)
 
 
 func reset_eye_transform() -> void:
@@ -752,13 +758,22 @@ func _refresh_eye_tune_labels() -> void:
 	var oy := float(_draft_loadout.get("eye_offset_y", 0.0))
 	var sc := float(_draft_loadout.get("eye_scale", 1.0))
 	if is_instance_valid(_eye_spacing_val_lbl):
-		var sp_pct := int(round(sp * 100.0))
-		_eye_spacing_val_lbl.text = "%+d%%" % sp_pct if sp_pct != 0 else "0%"
+		var sp_int := int(round(sp * 100.0))
+		_eye_spacing_val_lbl.text = "%+d" % sp_int if sp_int != 0 else "0"
 	if is_instance_valid(_eye_offset_y_val_lbl):
-		var oy_pct := int(round(oy * 100.0))
-		_eye_offset_y_val_lbl.text = "%+d%%" % oy_pct if oy_pct != 0 else "0%"
+		var oy_int := int(round(oy * 100.0))
+		_eye_offset_y_val_lbl.text = "%+d" % oy_int if oy_int != 0 else "0"
 	if is_instance_valid(_eye_scale_val_lbl):
 		_eye_scale_val_lbl.text = "%d%%" % int(round(sc * 100.0))
+	_eye_tune_syncing = true
+	for k in _eye_tune_sliders.keys():
+		var raw_sl: Variant = _eye_tune_sliders[k]
+		if is_instance_valid(raw_sl) and raw_sl is HSlider:
+			var sl := raw_sl as HSlider
+			var v := float(_draft_loadout.get(k, 1.0 if k == "eye_scale" else 0.0))
+			if not is_equal_approx(sl.value, v):
+				sl.set_value_no_signal(v)
+	_eye_tune_syncing = false
 
 
 func _refresh_summary_only() -> void:
@@ -819,6 +834,10 @@ func _sync_zoom_button_text() -> void:
 func _rebuild_left_category_content() -> void:
 	if _left_content_vbox == null:
 		return
+	_eye_spacing_val_lbl = null
+	_eye_offset_y_val_lbl = null
+	_eye_scale_val_lbl = null
+	_eye_tune_sliders.clear()
 	# 카드 pressed 핸들러(apply_part_selection)가 이 함수를 동기 호출하므로, 지금 신호를 내보내는
 	# 버튼이 이 자식들 안에 있다. free()로 즉시 지우면 신호 발신 중 삭제가 된다(디버그: 무기 카드는
 	# "locked object"로 재구성이 중단, 나머지는 경고 / 릴리스: 해제된 메모리 접근으로 크래시 위험).
@@ -924,11 +943,12 @@ func _build_body_tab_items() -> void:
 
 
 func _build_head_eye_tab_items() -> void:
-	_left_title_lbl.text = "헤드 (10종) · 눈 프린팅 스티커 (10종) · 위치 조절"
-	_left_hint_lbl.text = "남 5종 / 여 5종 투명 PNG 얼굴 곡면 밀착 프린팅 + 간격·높이·크기 실시간 조정"
+	_left_title_lbl.text = "헤드 (10종) · 눈 프린팅 스티커 (10종) · 1단위 미세조정"
+	_left_hint_lbl.text = "남 5종 / 여 5종 투명 PNG 얼굴 곡면 밀착 프린팅 + 간격·높이·크기 1단위 정밀 조정"
 	_eye_spacing_val_lbl = null
 	_eye_offset_y_val_lbl = null
 	_eye_scale_val_lbl = null
+	_eye_tune_sliders.clear()
 
 	# 1) Compact 5x2 Bald Head Selector (10 heads visible at once)
 	_add_section_header("대머리 두상 (10종)", "남 01~05 · 여 01~05")
@@ -1012,7 +1032,7 @@ func _build_head_eye_tab_items() -> void:
 	tune_v.add_child(tune_hdr)
 
 	var tune_title := Label.new()
-	tune_title.text = "눈 위치 · 간격 · 크기 미세 조정"
+	tune_title.text = "눈 위치 · 간격 · 크기 1단위 정밀 조정"
 	tune_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	UIShonenTheme.style_bold_label(tune_title, 12, UIShonenTheme.COL_GOLD_PALE, 0)
 	tune_hdr.add_child(tune_title)
@@ -1023,9 +1043,9 @@ func _build_head_eye_tab_items() -> void:
 	tune_hdr.add_child(reset_eye_btn)
 	_left_focus_buttons.append(reset_eye_btn)
 
-	_eye_spacing_val_lbl = _add_eye_tune_row(tune_v, "눈 사이 거리", "◀ 좁게", "넓게 ▶", "eye_spacing", 0.05)
-	_eye_offset_y_val_lbl = _add_eye_tune_row(tune_v, "눈 높이 (상/하)", "◀ 아래", "위 ▶", "eye_offset_y", 0.02)
-	_eye_scale_val_lbl = _add_eye_tune_row(tune_v, "눈 크기", "◀ 작게", "크게 ▶", "eye_scale", 0.05)
+	_eye_spacing_val_lbl = _add_eye_tune_row(tune_v, "눈 간격", "eye_spacing", -0.35, 0.35, 0.01, 0.05)
+	_eye_offset_y_val_lbl = _add_eye_tune_row(tune_v, "눈 높이", "eye_offset_y", -0.20, 0.20, 0.01, 0.05)
+	_eye_scale_val_lbl = _add_eye_tune_row(tune_v, "눈 크기", "eye_scale", 0.75, 1.30, 0.01, 0.05)
 	_refresh_eye_tune_labels()
 
 
@@ -1103,46 +1123,101 @@ func _create_eye_sticker_card(e: Dictionary, cur_eye: String) -> Button:
 	return card
 
 
+func _make_eye_step_btn(txt: String, base_col: Color, min_w: int) -> Button:
+	var btn := Button.new()
+	btn.text = txt
+	btn.focus_mode = Control.FOCUS_ALL
+	btn.custom_minimum_size = Vector2(min_w, 24)
+	UIShonenTheme.style_button_font(btn, 10, false, 1)
+	btn.add_theme_color_override("font_color", UIShonenTheme.COL_IVORY)
+	btn.add_theme_color_override("font_hover_color", Color.WHITE)
+	btn.add_theme_color_override("font_focus_color", UIShonenTheme.COL_GOLD_PALE)
+	btn.add_theme_stylebox_override("normal", UIShonenTheme.make_arcade_btn_box(base_col, "normal", 4, 3, 2, 2))
+	btn.add_theme_stylebox_override("hover", UIShonenTheme.make_arcade_btn_box(base_col, "hover", 4, 3, 2, 2))
+	btn.add_theme_stylebox_override("pressed", UIShonenTheme.make_arcade_btn_box(base_col, "pressed", 4, 3, 2, 2))
+	btn.add_theme_stylebox_override("focus", _make_focus_ring_box(base_col))
+	return btn
+
+
 func _add_eye_tune_row(
 	parent_v: VBoxContainer,
 	row_title: String,
-	dec_label: String,
-	inc_label: String,
 	field_key: String,
-	step: float
+	min_val: float,
+	max_val: float,
+	fine_step: float,
+	coarse_step: float
 ) -> Label:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 6)
+	row.add_theme_constant_override("separation", 4)
 	parent_v.add_child(row)
 
 	var lbl := Label.new()
 	lbl.text = row_title
-	lbl.custom_minimum_size = Vector2(96, 0)
+	lbl.custom_minimum_size = Vector2(52, 0)
 	UIShonenTheme.style_bold_label(lbl, 11, UIShonenTheme.COL_IVORY, 0)
 	row.add_child(lbl)
 
-	var dec_btn := _make_arcade_btn(dec_label, Color(0.20, 0.24, 0.34), 10)
-	dec_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	dec_btn.custom_minimum_size = Vector2(72, 24)
 	var cap_key := field_key
-	var cap_step := step
-	dec_btn.pressed.connect(func() -> void: adjust_eye_transform(cap_key, -cap_step))
-	row.add_child(dec_btn)
-	_left_focus_buttons.append(dec_btn)
+	var btn_m5 := _make_eye_step_btn("-5", Color(0.18, 0.20, 0.28), 28)
+	btn_m5.pressed.connect(func() -> void: adjust_eye_transform(cap_key, -coarse_step))
+	row.add_child(btn_m5)
+	_left_focus_buttons.append(btn_m5)
+
+	var btn_m1 := _make_eye_step_btn("-1", Color(0.22, 0.27, 0.38), 26)
+	btn_m1.pressed.connect(func() -> void: adjust_eye_transform(cap_key, -fine_step))
+	row.add_child(btn_m1)
+	_left_focus_buttons.append(btn_m1)
+
+	var slider := HSlider.new()
+	slider.name = "Slider_%s" % field_key
+	slider.min_value = min_val
+	slider.max_value = max_val
+	slider.step = fine_step
+	slider.value = float(_draft_loadout.get(field_key, 1.0 if field_key == "eye_scale" else 0.0))
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	slider.custom_minimum_size = Vector2(72, 22)
+	slider.focus_mode = Control.FOCUS_ALL
+	var sl_bg := StyleBoxFlat.new()
+	sl_bg.bg_color = UIShonenTheme.COL_BG_WELL
+	sl_bg.border_color = UIShonenTheme.COL_IRON_BORDER
+	sl_bg.set_border_width_all(1)
+	sl_bg.set_corner_radius_all(2)
+	sl_bg.content_margin_top = 4
+	sl_bg.content_margin_bottom = 4
+	var sl_fill := StyleBoxFlat.new()
+	sl_fill.bg_color = UIShonenTheme.COL_SKY_ACCENT
+	sl_fill.set_corner_radius_all(2)
+	var sl_fill_hi := sl_fill.duplicate() as StyleBoxFlat
+	sl_fill_hi.bg_color = UIShonenTheme.COL_GOLD
+	slider.add_theme_stylebox_override("slider", sl_bg)
+	slider.add_theme_stylebox_override("grabber_area", sl_fill)
+	slider.add_theme_stylebox_override("grabber_area_highlight", sl_fill_hi)
+	slider.value_changed.connect(func(new_v: float) -> void:
+		if _eye_tune_syncing:
+			return
+		set_eye_transform_value(cap_key, new_v)
+	)
+	row.add_child(slider)
+	_eye_tune_sliders[field_key] = slider
 
 	var val_lbl := Label.new()
-	val_lbl.text = "0%"
-	val_lbl.custom_minimum_size = Vector2(46, 0)
+	val_lbl.text = "100%" if field_key == "eye_scale" else "0"
+	val_lbl.custom_minimum_size = Vector2(38, 0)
 	val_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	UIShonenTheme.style_bold_label(val_lbl, 11, UIShonenTheme.COL_SKY_ACCENT, 0)
 	row.add_child(val_lbl)
 
-	var inc_btn := _make_arcade_btn(inc_label, Color(0.20, 0.24, 0.34), 10)
-	inc_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	inc_btn.custom_minimum_size = Vector2(72, 24)
-	inc_btn.pressed.connect(func() -> void: adjust_eye_transform(cap_key, cap_step))
-	row.add_child(inc_btn)
-	_left_focus_buttons.append(inc_btn)
+	var btn_p1 := _make_eye_step_btn("+1", Color(0.22, 0.27, 0.38), 26)
+	btn_p1.pressed.connect(func() -> void: adjust_eye_transform(cap_key, fine_step))
+	row.add_child(btn_p1)
+	_left_focus_buttons.append(btn_p1)
+
+	var btn_p5 := _make_eye_step_btn("+5", Color(0.18, 0.20, 0.28), 28)
+	btn_p5.pressed.connect(func() -> void: adjust_eye_transform(cap_key, coarse_step))
+	row.add_child(btn_p5)
+	_left_focus_buttons.append(btn_p5)
 
 	return val_lbl
 

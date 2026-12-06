@@ -906,7 +906,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			start_dash()
 
-	# Z Aiming press / release (holding Z enters stationary aiming cursor mode; Z in Counter window performs Guard Counter)
+	# Z Aiming press / release (holding Z enters stationary aiming cursor mode; late-Z <= 0.055s promotes c1/x1 -> ZC/ZX!)
 	if event.is_action_pressed("skill_special", false):
 		if _is_xc_chord_held() or _xc_pending_key != "":
 			if _is_xc_chord_held():
@@ -914,6 +914,19 @@ func _unhandled_input(event: InputEvent) -> void:
 				_trigger_xc_chord()
 			else:
 				_xc_pending_aim = true
+		elif not net_client_puppet and state == State.ATTACK and _attack_elapsed <= 0.055 and _special_mode == "" and _has_ground_below(0.38):
+			var late_id := str(_active_move.get("id", ""))
+			if late_id in ["c1", "x1"]:
+				_active_move = {}
+				_special_mode = ""
+				_buffered_input = ""
+				_combo_step = 0
+				_combo_kind = ""
+				state = State.AIMING
+				if late_id == "c1":
+					try_aim_weak()
+				else:
+					try_aim_strong()
 		elif not net_client_puppet and state == State.GUARD and _guard_counter_timer > 0.0:
 			try_guard_counter()
 		return
@@ -1024,31 +1037,26 @@ func _unhandled_input(event: InputEvent) -> void:
 				state = State.IDLE
 				_start_client_predicted_attack("x_charge")
 				_queue_net_act("x_rel")
-		elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_Q:
-			_queue_net_act("awaken")
+		elif (InputMap.has_action("ultimate_skill") and event.is_action_pressed("ultimate_skill", false)) or (event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_E or event.physical_keycode == KEY_E)):
+			_start_client_predicted_attack("special")
+			_queue_net_act("special")
+		elif event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_Q or event.physical_keycode == KEY_Q):
+			if body_morph_id != "":
+				_start_client_predicted_attack("special")
+				_queue_net_act("special")
+			else:
+				_queue_net_act("awaken")
 		return
 
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_Q:
-		try_activate_awakening()
+	if (InputMap.has_action("ultimate_skill") and event.is_action_pressed("ultimate_skill", false)) or (event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_E or event.physical_keycode == KEY_E)):
+		try_ultimate_special()
+		return
+	if event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_Q or event.physical_keycode == KEY_Q):
+		if not try_activate_awakening() and body_morph_id != "":
+			try_ultimate_special()
 		return
 	if event.is_action_pressed("jump", false):
 		try_jump()
-	elif InputMap.has_action("aim") and event.is_action_pressed("aim", false):  # no "aim" action in project.godot yet
-		if _xc_pending_key != "":
-			_xc_pending_aim = true
-		elif state == State.ATTACK and _attack_elapsed <= 0.042 and _special_mode == "" and _has_ground_below(0.38):
-			var late_id := str(_active_move.get("id", ""))
-			if late_id in ["c1", "x1"]:
-				_active_move = {}
-				_special_mode = ""
-				_buffered_input = ""
-				_combo_step = 0
-				_combo_kind = ""
-				state = State.AIMING
-				if late_id == "c1":
-					try_aim_weak()
-				else:
-					try_aim_strong()
 	elif event.is_action_pressed("grab"):
 		try_grab()
 	elif event.is_action_pressed("attack_weak"):
