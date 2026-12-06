@@ -56,7 +56,7 @@ const BASE_JUMP := 12.6
 const GRAVITY := 35.0
 const SOFT_LOCK_RADIUS := 5.0
 const MICRO_LOCK_RADIUS := 3.2
-const MICRO_LOCK_COS_LIMIT := 0.642788
+const MICRO_LOCK_COS_LIMIT := 0.793353 # cos(37.5 deg) -> front 75-deg cone (±37.5 deg)
 const PASSTHROUGH_LOCK_WINDOW := 0.45
 const PASSTHROUGH_LOCK_RADIUS := 2.8
 const THROW_LOCK_RADIUS := 12.0
@@ -5087,6 +5087,8 @@ func try_aqua_rising_launch() -> bool:
 func _find_nearby_bounced_enemy(max_dist: float = 3.8) -> FighterBase:
 	var best: FighterBase = null
 	var best_d := max_dist
+	var flat_face := Vector3(facing_dir.x, 0.0, facing_dir.z)
+	flat_face = flat_face.normalized() if flat_face.length_squared() > 0.001 else Vector3.FORWARD
 	for node in get_tree().get_nodes_in_group("fighters"):
 		if node == self or not is_instance_valid(node) or is_allied_with(node):
 			continue
@@ -5096,6 +5098,10 @@ func _find_nearby_bounced_enemy(max_dist: float = 3.8) -> FighterBase:
 		if tf.hit_state == HitState.GROUND_BOUNCE or (tf._victim_jw_bounce_count >= 1 and (not tf.is_on_floor() or tf.global_position.y > 0.12)):
 			var d := global_position.distance_to(tf.global_position)
 			if d <= best_d:
+				var flat_to := Vector3(tf.global_position.x - global_position.x, 0.0, tf.global_position.z - global_position.z)
+				var flat_d := flat_to.length()
+				if flat_d >= 0.35 and flat_face.dot(flat_to / flat_d) < MICRO_LOCK_COS_LIMIT:
+					continue
 				best_d = d
 				best = tf
 	return best
@@ -6587,8 +6593,14 @@ func _find_magnet_target(cursor: Vector3, max_dist: float, snap_radius: float = 
 			best = f
 	return best
 
-func _find_enemy_in_direction(dir_n: Vector3, max_dist: float, exclude: FighterBase = null, range_3d: bool = false) -> FighterBase:
+func _find_enemy_in_direction(dir_n: Vector3, max_dist: float, exclude: FighterBase = null, range_3d: bool = false, min_dot: float = MICRO_LOCK_COS_LIMIT) -> FighterBase:
 	# range_3d: gate max_dist on true 3D distance (same reach as _find_nearest_enemy) instead of flat distance.
+	# Default min_dot = MICRO_LOCK_COS_LIMIT (cos(37.5 deg) ≈ 0.793353 -> front 75-deg cone).
+	var flat_dir := Vector3(dir_n.x, 0.0, dir_n.z)
+	if flat_dir.length_squared() < 0.001:
+		flat_dir = Vector3.FORWARD
+	else:
+		flat_dir = flat_dir.normalized()
 	var best: FighterBase = null
 	var best_score := -1.0
 	for node in get_tree().get_nodes_in_group("fighters"):
@@ -6604,8 +6616,8 @@ func _find_enemy_in_direction(dir_n: Vector3, max_dist: float, exclude: FighterB
 		var d := to_f.length()
 		if d < 0.05 or d > max_dist:
 			continue
-		var dot := dir_n.dot(to_f / d)
-		if dot >= 0.42:
+		var dot := flat_dir.dot(to_f / d)
+		if dot >= min_dot:
 			var score := dot * 2.0 - (d / maxf(max_dist, 1.0)) * 0.5
 			if score > best_score:
 				best_score = score
@@ -6636,7 +6648,7 @@ func update_aim_lock_on(delta: float = 0.016) -> void:
 			var dir_n := aim_in.normalized()
 			var switched := false
 			if _aim_switch_cd <= 0.0:
-				var other := _find_enemy_in_direction(dir_n, max_r, _aim_locked_target)
+				var other := _find_enemy_in_direction(dir_n, max_r, _aim_locked_target, false, 0.45)
 				if is_instance_valid(other):
 					_aim_locked_target = other
 					_aim_manual_mode = false
@@ -11807,7 +11819,7 @@ func _trigger_death(reason: String) -> void:
 	ko_or_ringout.emit(self, reason)
 
 func _soft_lock_on(radius: float = SOFT_LOCK_RADIUS) -> void:
-	var target := _find_nearest_enemy(radius)
+	var target := _find_enemy_in_direction(facing_dir, radius)
 	if is_instance_valid(target):
 		var to_t := target.global_position - global_position
 		to_t.y = 0.0

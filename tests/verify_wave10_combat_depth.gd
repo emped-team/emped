@@ -294,35 +294,68 @@ func _run_all() -> void:
 	)
 
 	# ==================================================================
-	# 4. Front 100-deg (+-50 deg, 3.2m) Micro Lock-On vs 55/65 deg Sidestep
+	# 4. Front 75-deg (+-37.5 deg, 3.2m) Aim-Assist Micro Lock-On vs 42/55/150/180 deg Sidestep/Rear
 	# ==================================================================
-	# Inside 100-deg (40 deg @ 2.5m) -> snaps cleanly
+	# Inside 75-deg (30 deg @ 2.5m) -> snaps cleanly
 	player.reset_for_match(Vector3(0.0, 0.05, 0.0), Vector3.RIGHT)
-	enemy.reset_for_match(Vector3(1.92, 0.05, 1.60), Vector3.LEFT) # ~2.5m, ~39.8 deg
+	enemy.reset_for_match(Vector3(2.165, 0.05, 1.25), Vector3.LEFT) # ~2.5m, ~30 deg (inside +-37.5 deg)
 	await _step(4)
 	player.try_weak_attack()
-	var to_40 := (enemy.global_position - player.global_position)
-	to_40.y = 0.0
-	var inside_100_ok := player.facing_dir.dot(to_40.normalized()) >= 0.96
+	var to_30 := (enemy.global_position - player.global_position)
+	to_30.y = 0.0
+	var inside_30_dot := player.facing_dir.dot(to_30.normalized())
+	var inside_75_ok := inside_30_dot >= 0.96
 
-	# Strictly outside 100-deg: 55 deg @ 2.2m -> MUST NOT snap!
+	# Just inside 75-deg (35 deg @ 2.4m) -> snaps cleanly
+	player.reset_for_match(Vector3(0.0, 0.05, 0.0), Vector3.RIGHT)
+	enemy.reset_for_match(Vector3(1.966, 0.05, 1.377), Vector3.LEFT) # ~2.4m, ~35 deg (inside +-37.5 deg)
+	await _step(4)
+	player.try_weak_attack()
+	var to_35 := (enemy.global_position - player.global_position)
+	to_35.y = 0.0
+	var inside_35_ok := player.facing_dir.dot(to_35.normalized()) >= 0.96
+
+	# Strictly outside 75-deg: 42 deg @ 2.4m -> MUST NOT snap!
+	player.reset_for_match(Vector3(0.0, 0.05, 0.0), Vector3.RIGHT)
+	enemy.reset_for_match(Vector3(1.784, 0.05, 1.606), Vector3.LEFT) # ~2.4m, ~42 deg (> 37.5 deg)
+	await _step(4)
+	player.try_weak_attack()
+	var outside_42_ok := player.facing_dir.x > 0.98 and absf(player.facing_dir.z) < 0.02
+
+	# 55 deg @ 2.2m -> MUST NOT snap!
 	player.reset_for_match(Vector3(0.0, 0.05, 0.0), Vector3.RIGHT)
 	enemy.reset_for_match(Vector3(1.26, 0.05, 1.80), Vector3.LEFT) # ~2.2m, ~55 deg
 	await _step(4)
 	player.try_weak_attack()
 	var outside_55_ok := player.facing_dir.x > 0.98 and absf(player.facing_dir.z) < 0.02
 
-	# 65 deg @ 2.26m -> MUST NOT snap!
+	# 150 deg rear-flank & 180 deg behind -> MUST NOT snap (no awkward 180 turn!)
 	player.reset_for_match(Vector3(0.0, 0.05, 0.0), Vector3.RIGHT)
-	enemy.reset_for_match(Vector3(0.95, 0.05, 2.05), Vector3.LEFT)
+	enemy.reset_for_match(Vector3(-1.90, 0.05, 1.10), Vector3.RIGHT) # ~2.2m, 150 deg
 	await _step(4)
 	player.try_weak_attack()
-	var outside_65_ok := player.facing_dir.x > 0.98 and absf(player.facing_dir.z) < 0.02
+	var outside_150_ok := player.facing_dir.x > 0.98 and absf(player.facing_dir.z) < 0.02
+
+	player.reset_for_match(Vector3(0.0, 0.05, 0.0), Vector3.RIGHT)
+	enemy.reset_for_match(Vector3(-1.80, 0.05, 0.0), Vector3.RIGHT) # 1.8m, 180 deg behind
+	await _step(4)
+	player.try_weak_attack()
+	var outside_180_ok := player.facing_dir.x > 0.98 and absf(player.facing_dir.z) < 0.02
+
+	# _find_enemy_in_direction (Z lock-on / body special lock) also enforces front 75-deg (+-37.5 deg)
+	player.reset_for_match(Vector3(0.0, 0.05, 0.0), Vector3.RIGHT)
+	enemy.reset_for_match(Vector3(2.165, 0.05, 1.25), Vector3.LEFT) # 30 deg
+	var dir_in30_ok := player._find_enemy_in_direction(Vector3.RIGHT, 5.0) == enemy
+	enemy.reset_for_match(Vector3(1.54, 0.05, 1.84), Vector3.LEFT) # ~50 deg (> 37.5 deg)
+	var dir_out50_ok := player._find_enemy_in_direction(Vector3.RIGHT, 5.0) == null
 
 	_assert(
-		inside_100_ok and outside_55_ok and outside_65_ok,
-		"front_100deg_micro_lock_strict_50deg_boundary",
-		"in40=%.3f out55=%s out65x=%.3f" % [player.facing_dir.dot(to_40.normalized()), str(outside_55_ok), player.facing_dir.x]
+		inside_75_ok and inside_35_ok and outside_42_ok and outside_55_ok and outside_150_ok and outside_180_ok and dir_in30_ok and dir_out50_ok,
+		"front_75deg_micro_lock_strict_37p5deg_boundary",
+		"in30=%.3f in35=%s out42=%s out55=%s out150=%s out180=%s dirIn30=%s dirOut50=%s" % [
+			inside_30_dot, str(inside_35_ok), str(outside_42_ok), str(outside_55_ok),
+			str(outside_150_ok), str(outside_180_ok), str(dir_in30_ok), str(dir_out50_ok)
+		]
 	)
 
 	# ==================================================================
