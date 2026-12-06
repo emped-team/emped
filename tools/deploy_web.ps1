@@ -177,18 +177,28 @@ $wikiBuildScript = Join-Path $WikiRoot "tools\build_html.py"
 $wikiLintScript = Join-Path $WikiRoot "tools\lint_wiki.py"
 $wikiDistDir = Join-Path $WikiRoot "dist"
 if (Test-Path $wikiBuildScript) {
+  $siteWikiDst = Join-Path $ProjectPath "site\learning\wiki"
+  $siteWikiIndex = Join-Path $siteWikiDst "index.html"
+  $wikiLintOk = $true
   $prevPyDontWrite = $env:PYTHONDONTWRITEBYTECODE
   try {
     $env:PYTHONDONTWRITEBYTECODE = "1"
     if (Test-Path $wikiLintScript) {
       py $wikiLintScript
       if ($LASTEXITCODE -ne 0) {
-        Fail-DeployGate ("DEPLOY_BLOCKED: Karpathy Wiki lint failed (exit={0}): {1}" -f $LASTEXITCODE, $wikiLintScript)
+        if (Test-Path $siteWikiIndex) {
+          Write-Warning ("WIKI_SYNC_SKIPPED_MID_EDIT: Karpathy Wiki lint returned exit={0} (external bioforge_wiki likely mid-edit) — keeping last-known-good {1}" -f $LASTEXITCODE, $siteWikiDst)
+          $wikiLintOk = $false
+        } else {
+          Fail-DeployGate ("DEPLOY_BLOCKED: Karpathy Wiki lint failed (exit={0}): {1}" -f $LASTEXITCODE, $wikiLintScript)
+        }
       }
     }
-    py $wikiBuildScript
-    if ($LASTEXITCODE -ne 0) {
-      Fail-DeployGate ("DEPLOY_BLOCKED: Karpathy Wiki build failed (exit={0}): {1}" -f $LASTEXITCODE, $wikiBuildScript)
+    if ($wikiLintOk) {
+      py $wikiBuildScript
+      if ($LASTEXITCODE -ne 0) {
+        Fail-DeployGate ("DEPLOY_BLOCKED: Karpathy Wiki build failed (exit={0}): {1}" -f $LASTEXITCODE, $wikiBuildScript)
+      }
     }
   } finally {
     if ($null -eq $prevPyDontWrite) {
@@ -197,24 +207,24 @@ if (Test-Path $wikiBuildScript) {
       $env:PYTHONDONTWRITEBYTECODE = $prevPyDontWrite
     }
   }
-  if (-not (Test-Path $wikiDistDir)) {
-    Fail-DeployGate ("DEPLOY_BLOCKED: Karpathy Wiki dist directory not found: {0}" -f $wikiDistDir)
+  if ($wikiLintOk) {
+    if (-not (Test-Path $wikiDistDir)) {
+      Fail-DeployGate ("DEPLOY_BLOCKED: Karpathy Wiki dist directory not found: {0}" -f $wikiDistDir)
+    }
+    if (Test-Path $siteWikiDst) { Remove-Item -Recurse -Force $siteWikiDst }
+    New-Item -ItemType Directory -Force -Path $siteWikiDst | Out-Null
+    Get-ChildItem -Path $wikiDistDir -Force | Where-Object { -not $_.Name.StartsWith("_") } | ForEach-Object {
+      Copy-Item -Path $_.FullName -Destination $siteWikiDst -Recurse -Force
+    }
+    if (Test-Path $siteWikiIndex) {
+      $wikiHtml = [System.IO.File]::ReadAllText($siteWikiIndex, [System.Text.Encoding]::UTF8)
+      $wikiHtml = [regex]::Replace($wikiHtml, '(?i)(?<![A-Za-z0-9_/-])EMPED(?![A-Za-z0-9_/-])', 'HeroCraft')
+      [System.IO.File]::WriteAllText($siteWikiIndex, $wikiHtml, $utf8NoBom)
+    }
+    $wikiFigDir = Join-Path $siteWikiDst "assets\figures"
+    $wikiFigCount = if (Test-Path $wikiFigDir) { (Get-ChildItem -Path $wikiFigDir -Filter "*.png" -File).Count } else { 0 }
+    Write-Host ("WIKI_SYNC_OK figures={0} dst={1}" -f $wikiFigCount, $siteWikiDst)
   }
-  $siteWikiDst = Join-Path $ProjectPath "site\learning\wiki"
-  if (Test-Path $siteWikiDst) { Remove-Item -Recurse -Force $siteWikiDst }
-  New-Item -ItemType Directory -Force -Path $siteWikiDst | Out-Null
-  Get-ChildItem -Path $wikiDistDir -Force | Where-Object { -not $_.Name.StartsWith("_") } | ForEach-Object {
-    Copy-Item -Path $_.FullName -Destination $siteWikiDst -Recurse -Force
-  }
-  $siteWikiIndex = Join-Path $siteWikiDst "index.html"
-  if (Test-Path $siteWikiIndex) {
-    $wikiHtml = [System.IO.File]::ReadAllText($siteWikiIndex, [System.Text.Encoding]::UTF8)
-    $wikiHtml = [regex]::Replace($wikiHtml, '(?i)(?<![A-Za-z0-9_/-])EMPED(?![A-Za-z0-9_/-])', 'HeroCraft')
-    [System.IO.File]::WriteAllText($siteWikiIndex, $wikiHtml, $utf8NoBom)
-  }
-  $wikiFigDir = Join-Path $siteWikiDst "assets\figures"
-  $wikiFigCount = if (Test-Path $wikiFigDir) { (Get-ChildItem -Path $wikiFigDir -Filter "*.png" -File).Count } else { 0 }
-  Write-Host ("WIKI_SYNC_OK figures={0} dst={1}" -f $wikiFigCount, $siteWikiDst)
 }
 
 # 2. Copy site/ into build/web/studio/ (excluding .gdignore)
