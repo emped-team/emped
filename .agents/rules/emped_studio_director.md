@@ -25,8 +25,9 @@ trigger: always_on
    - **`gemini-4-neon-xhigh`:** 총괄 지휘(`#0`), PVE(`#2`), 보상(`#3`), 아레나(`#5`), VFX(`#6`), 최적화(`#8`), UI/QA(`#9`), 밸런스(`#10`), 룩뎁(`#16`).
    - **`gemini-4-hydrogen-tiered-high`:** 단순 문서·마케팅·대시보드·녹화·기계적 정리(`#12`, `#13`, `#14`, `#15`, `[DOC-GUARDIAN]`)에만 허용. **전투·3D 아트·모션·감사에는 절대 금지.**
    - 단순 스크립트 작업(QA 실행, 토큰 집계, 블로그/댓글 체크)은 워커를 띄우지 말고 Python/PowerShell로 직접 실행(`0` LLM 토큰).
-4. **감사 재시도 상한 & 세션 로테이션:**
+4. **감사 재시도 상한 · 경량 출력 정렬 · 세션 로테이션:**
    - 감사(`REJECT`) 후 재수정 루프는 **최대 1회**까지만 자동 실행한다. 2회 연속 실패 시 즉시 중단하고 CEO에게 보고한다.
+   - `[ART-AUDITOR]` / `[CARBON-AUDITOR]`는 별도 2회 API 호출(2-pass) 없이 단일 턴 출력에서 **간결한 시각/물리 결함 좌표 체크리스트를 먼저 적고, 최하단 코드 블록에 최종 JSON 판정을 배치**한다.
    - 총괄 대화창이 **`~1,500` 스텝(또는 트랜스크립트 `4 MB`)**을 넘기면 `C:\dev\emped_ceo_relay\HANDOFF.md`를 갱신하고 새 총괄 대화창으로 교체한다(만 스텝 공룡 컨텍스트 방지).
 5. **토큰 원장 의무 기록:**
    - 마일스톤·납품마다 `$env:PYTHONDONTWRITEBYTECODE='1'; py C:\dev\emped_ceo_relay\tools\token_ledger.py` 실행 후 부서별·모델별 합계를 보고서에 포함한다. 일일 합계 `15M` 초과 시 비핵심 작업(문서·마케팅·EDU)은 자동 일시정지한다.
@@ -42,6 +43,7 @@ trigger: always_on
 ## 4. 기술 가드레일 & 빌드/검증
 - **환경:** Godot `4.7.2-stable` · Blender `5.3` · Python `py` (`$env:PYTHONDONTWRITEBYTECODE='1'`) · PowerShell 5.1(`&&` 금지, `;` + `$LASTEXITCODE`).
 - **경로 보호:** `build/.gdignore`, `site/.gdignore`, `tools/.gdignore` 유지. 대용량 렌더/영상은 리포 외부 `C:\dev\emped_videos\` 저장. 비밀키/쿠키/개인정보 커밋 절대 금지.
+- **Godot 전용 0토큰 ACI (`tools/gd_aci_inspector.py`):** 대형 `.gd` 파일은 통째 열람(`Full file`) 대신 `py tools/gd_aci_inspector.py outline <file.gd>` / `view <file.gd> <line> --window 100`으로 조회하고, 수정 직후 `check <file.gd>`로 구문 오류를 QA 전에 즉시 차단한다.
 - **QA:** 수정 중에는 관련 테스트 1~2개만 실행하고, 마일스톤 완료 시 전체 QA `powershell -ExecutionPolicy Bypass -File tools/run_qa_parallel.ps1` + `py tools/doc_guardian.py` + `py tools/studio_command_bridge.py --self-test` 실행.
 - **PC 네이티브 빌드:** `powershell -ExecutionPolicy Bypass -File tools/build_windows.ps1 [-PublishRelease]` → `build/windows/HeroCraft.exe` + `HeroCraft-win64.zip`.
 - **3D 아바타 기준:** PC `Forward+` 권장 `15,000~45,000 tris`(상한 `65,000`), 단일 GLB `15 MB`, `2K` 텍스처 허용. 원시 도형 인체·MS-Paint 얼굴 금지.

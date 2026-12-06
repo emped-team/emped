@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-06T10:18:34+09:00",
+  "generated_at": "2026-12-06T10:57:33+09:00",
   "architecture_model": "4+1 Practical Tracks + Independent Critic + Co-Founder Parallel Axis (RFC-001)",
   "qa_summary": {
     "parallel_passed": 29,
@@ -15,29 +15,41 @@
     "departments": [
       {
         "name": "총괄디렉터",
-        "total": "2.09M",
-        "share": "65.8%",
-        "calls": 77,
-        "primary_model": "gemini-4-neon-xhigh 1.96M, gemini-4-carbon-high 134.1K"
+        "total": "3.12M",
+        "share": "60.1%",
+        "calls": 124,
+        "primary_model": "gemini-4-neon-xhigh 2.97M, gemini-4-carbon-high 134.1K"
       },
       {
         "name": "CEO 비서",
-        "total": "1.09M",
-        "share": "34.2%",
-        "calls": 48,
-        "primary_model": "gemini-4-neon-xhigh 1.09M"
+        "total": "1.67M",
+        "share": "32.2%",
+        "calls": 57,
+        "primary_model": "gemini-4-neon-xhigh 1.66M, unknown 9.2K"
+      },
+      {
+        "name": "QA·안정성 (#11)",
+        "total": "397.3K",
+        "share": "7.7%",
+        "calls": 29,
+        "primary_model": "gemini-4-neon-xhigh 274.8K, gemini-4-carbon-high 122.5K"
       }
     ],
     "models": [
       {
         "model": "gemini-4-neon-xhigh",
-        "total": "3.04M",
-        "share": "95.8%"
+        "total": "4.91M",
+        "share": "94.5%"
       },
       {
         "model": "gemini-4-carbon-high",
-        "total": "134.1K",
-        "share": "4.2%"
+        "total": "256.6K",
+        "share": "4.9%"
+      },
+      {
+        "model": "unknown",
+        "total": "27.9K",
+        "share": "0.5%"
       }
     ]
   },
@@ -168,10 +180,10 @@
       "branch": "antigravity/2026-12-06-resume",
       "status": "active",
       "last_commit": {
-        "sha": "169e2c5",
-        "date": "2026-12-06T09:46:26+09:00",
+        "sha": "2cda8a5",
+        "date": "2026-12-06T10:18:37+09:00",
         "author": "임정혁",
-        "subject": "refactor(ip,cleanup): remove CustomFighterLab, purge op_whitebeard/IP boss residue, register PATCH_INTEGRATION_GUIDE"
+        "subject": "feat(edu,studio): add Ch.0 visual review textbook, 3-track + LLM Wiki hub, and live GitHub/Roadmap/4+1 studio command board"
       },
       "token_today": "2.09M (총괄) + 1.09M (비서)",
       "token_baseline_1204": "12.52M (구 3분 폴링)",
@@ -261,10 +273,10 @@
       "branch": "antigravity/2026-12-06-resume",
       "status": "active",
       "last_commit": {
-        "sha": "169e2c5",
-        "date": "2026-12-06T09:46:26+09:00",
+        "sha": "2cda8a5",
+        "date": "2026-12-06T10:18:37+09:00",
         "author": "임정혁",
-        "subject": "refactor(ip,cleanup): remove CustomFighterLab, purge op_whitebeard/IP boss residue, register PATCH_INTEGRATION_GUIDE"
+        "subject": "feat(edu,studio): add Ch.0 visual review textbook, 3-track + LLM Wiki hub, and live GitHub/Roadmap/4+1 studio command board"
       },
       "token_today": "0942 P1 집필·개편 진행",
       "token_baseline_1204": "3.89M (구 3× EDU)",
@@ -324,6 +336,11 @@
   ],
   "handoff_logs": [
     {
+      "time": "2026-12-06 10:58",
+      "context": "antigravity/2026-12-06-resume",
+      "summary": "총괄 v2: `1050_P1` (`RFC-002` & `RFC-003` CEO 승인안) 완료 — ① 상충 `always_on` Rule 2건 정화(`emped_ceo_relay.md` `*/30` 제거, `emped_design_context.md` WebGL2/14-div 제거, `emped_studio_director.md` 51줄 유지 + 감사관 단일 턴 정렬 권고), ② 0토큰 Godot ACI `tools/gd_aci_inspector.py` 신설(`outline`/`view`/`check` `--self-test` PASS), ③ 검증된 Godot 4 스킬 7종(`.agents/skills/godot-*`) 온디맨드 설치 및 3대 헌법 가드 패치(단일 파이터·비네온 `Forward+`·Godot `4.7.2`), ④ 적용 전 기준선 `[local-path]` 적재(48h 후 `2026-12-08_rfc002_003_after_ledger.md` 환류 예정). `doc_guardian`/`bridge`/`aci`/`live_data` 전원 PASS, `origin/jungwon/*` 무수정, `main` 미푸시."
+    },
+    {
       "time": "2026-12-06 10:18",
       "context": "antigravity/2026-12-06-resume",
       "summary": "총괄 v2: `0942_P1` 완료 — ① `Ch.0` 총론 시각 리뷰 논문(`site/learning/review-ch0.html`, 16편 1급 문헌·arXiv 원문 Figure 4종·Archify SVG 3종·인터랙티브 차트 3종·BioForge 실GPU Before/After·§7 적합성 진단표) + `/studio/learning/` 3대 트랙 개편 + Karpathy LLM Wiki(`site/learning/wiki/index.html`, `WIKI_LINT_PASS`) 동기화, ② `/studio/` 실시간 개발 지휘판 3대 보드(`#git-live` GitHub API+스냅샷, `#roadmap` 마스터 아키텍처·4대 마일스톤·결정 타임라인, `#office` 장식 18책상 폐기→`4+1` 실측 커밋/토큰/HANDOFF 보드) + `tools/generate_studio_live_data.py`. `doc_guardian` PASS, `bridge --self-test` PASS, `live_data --self-test` PASS, Chrome 실렌더 육안 검수 완료. `main` 미푸시, 0토큰 대기 진입."
@@ -377,11 +394,6 @@
       "time": "12-05 15:40",
       "context": "",
       "summary": "Claude: 판정-모션 감사 완료(`range_audit\\`): 구 판정 기술이 팔다리보다 1~3m 멀리 맞음, 뚱이는 0.2~0.6m 짧음, 뚱이 땅찍기 316~350ms 이른 판정. 수정은 대표 승인 대기. GPT 추천 스킬·모션 소스 확인: open-game-skills(MIT) 외엔 기존 `AX_SKILL_SCOUT_CATALOG.md`에 있거나 실재 불명·비상업."
-    },
-    {
-      "time": "12-05 15:40",
-      "context": "",
-      "summary": "Claude: 체형별 외형 분리 커밋 `7dbce76`(`takeover` push, `main`은 `8644464` 그대로). 마이페이지 몸마다 얼굴·머리·눈·색 따로 저장, 로비·방·마이룸 체형/무기 버튼 9곳을 저장값 경유로 통일. 같이 찾은 버그: 마이페이지 저장값이 있으면 로비 체형·무기 선택이 대전 시작 때 되돌아감(재현 후 수정). 검증 체크 11개 통과, 렌더 `per_body_look\\lobby_heavy_agile_balanced_match.png`, 전체 QA 31개 중 15 실패로 묶음별 실패 개수까지 직전과 동일."
     }
   ]
 }
