@@ -193,7 +193,7 @@ if ($netRes.Exit -ne 0) { Write-Output "=== FAIL OUTPUT: verify_netcode_latency 
 
 $totalSw.Stop()
 $expectedCount = $parallelSuites.Count + 3
-$failed = ($results | Where-Object { $_.Exit -ne 0 }).Count
+$failed = @($results | Where-Object { $_.Exit -ne 0 }).Count
 $missing = [Math]::Max(0, $expectedCount - $results.Count)
 $modeTag = if ($Loop) { " (LOOP MODE: awakening excluded)" } else { "" }
 Write-Output ("=== PARALLEL QA SUMMARY ({0}/{1} SUITES) in {2}s | FAILED={3} MISSING={4}{5} ===" -f $results.Count, $expectedCount, [int]$totalSw.Elapsed.TotalSeconds, $failed, $missing, $modeTag)
