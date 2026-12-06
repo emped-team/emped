@@ -1,21 +1,21 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-06T12:23:11+09:00",
+  "generated_at": "2026-12-06T12:25:58+09:00",
   "repo": "emped-team/emped",
   "repo_url": "https://github.com/emped-team/emped",
-  "current_local_branch": "antigravity/2026-12-06-modularize",
-  "head_sha": "298bc82",
+  "current_local_branch": "main",
+  "head_sha": "b518c29",
   "branches": [
     {
       "name": "main",
       "ref": "origin/main",
       "role": "배포 기준 (Stable Main)",
       "owner_group": "main",
-      "sha": "8410264",
-      "full_sha": "84102644312b9c30af1daae39e4802738503016e",
-      "date": "2026-12-06T11:54:25+09:00",
+      "sha": "b518c29",
+      "full_sha": "b518c29b4600b82ac22fb9989dee1c3132ebf132",
+      "date": "2026-12-06T12:23:17+09:00",
       "author": "임정혁",
-      "subject": "Merge branch 'antigravity/2026-12-06-resume' (Jungwon v4 + RFC-001/002/003 + Aim 75 + /studio/ + Godot skills) into main",
+      "subject": "Merge branch 'antigravity/2026-12-06-modularize' (Phase C 9 leaf modules + Jungwon guide + QA 30/30)",
       "ahead_of_main": 0,
       "behind_main": 0,
       "url": "https://github.com/emped-team/emped/tree/main"
@@ -31,7 +31,7 @@
       "author": "임정혁",
       "subject": "merge(v4): integrate origin/jungwon/cartoon-cel-specials-motion-v4 (13cc38a) with resume (aim 75, IP clean, QA 30/30)",
       "ahead_of_main": 0,
-      "behind_main": 1,
+      "behind_main": 4,
       "url": "https://github.com/emped-team/emped/tree/antigravity/2026-12-06-resume"
     },
     {
@@ -45,7 +45,7 @@
       "author": "임정혁",
       "subject": "Merge branch 'refs/heads/worktree-wf_c20192a1-08c-4' into claude/2026-12-04-takeover",
       "ahead_of_main": 0,
-      "behind_main": 19,
+      "behind_main": 22,
       "url": "https://github.com/emped-team/emped/tree/claude/2026-12-04-takeover"
     },
     {
@@ -59,7 +59,7 @@
       "author": "JVNGW0N",
       "subject": "feat(test): [TEST] 완전 백지 초기화 일체형 스트리노바 8캐릭터·멀티뷰 헤어 6종·의상 탭 테스트·매트 셰이더 + 날렵이/콤보/ZXC통합/8대 피격 개편",
       "ahead_of_main": 1,
-      "behind_main": 56,
+      "behind_main": 59,
       "url": "https://github.com/emped-team/emped/tree/jungwon/test-unified-strinova-rebuild"
     },
     {
@@ -73,7 +73,7 @@
       "author": "JVNGW0N",
       "subject": "feat(v7): 스트리노바/원신/ZZZ 여성 헤드 5종·가발 8종 재생성, 거리보정 아웃라인, 모션·콤보·필살기·본 추적 VFX 전면 개편",
       "ahead_of_main": 0,
-      "behind_main": 56,
+      "behind_main": 59,
       "url": "https://github.com/emped-team/emped/tree/jungwon/cartoon-cel-specials-motion-v4"
     },
     {
@@ -87,11 +87,25 @@
       "author": "JVNGW0N",
       "subject": "feat(tripo): 고폴리곤(14.7K~19.4K) 카툰 가발 10종 추가 (Tripo3D H3.5 8K, 안면 캐비티 정리·UV 심 웰딩 완료, 50/100 페어 캘리브레이션 동기화)",
       "ahead_of_main": 2,
-      "behind_main": 91,
+      "behind_main": 94,
       "url": "https://github.com/emped-team/emped/tree/jungwon/female-cartoon-v3"
     }
   ],
   "recent_commits": [
+    {
+      "sha": "b518c29",
+      "date": "2026-12-06T12:23:17+09:00",
+      "author": "임정혁",
+      "subject": "Merge branch 'antigravity/2026-12-06-modularize' (Phase C 9 leaf modules + Jungwon guide + QA 30/30)",
+      "url": "https://github.com/emped-team/emped/commit/b518c29"
+    },
+    {
+      "sha": "2c512c1",
+      "date": "2026-12-06T12:23:17+09:00",
+      "author": "임정혁",
+      "subject": "chore(studio): refresh live Module Map after Phase C modularization",
+      "url": "https://github.com/emped-team/emped/commit/2c512c1"
+    },
     {
       "sha": "298bc82",
       "date": "2026-12-06T12:23:11+09:00",
@@ -161,23 +175,19 @@
       "author": "임정혁",
       "subject": "test(qa): align lobby default balanced body and Jungwon walk inertia thresholds",
       "url": "https://github.com/emped-team/emped/commit/19a2fbf"
-    },
-    {
-      "sha": "8ae072e",
-      "date": "2026-12-06T09:28:00+09:00",
-      "author": "임정혁",
-      "subject": "fix(combat): tighten melee and aim-assist lock-on cone to front 75 deg (+-37.5 deg)",
-      "url": "https://github.com/emped-team/emped/commit/8ae072e"
-    },
-    {
-      "sha": "d1d2476",
-      "date": "2026-12-06T09:14:35+09:00",
-      "author": "임정혁",
-      "subject": "chore(director): Token-Diet v2 rules (event-driven 0-token wait, kill polling/zero-idle/3x-EDU, 3-tier Gemini routing)",
-      "url": "https://github.com/emped-team/emped/commit/d1d2476"
     }
   ],
   "releases": [
+    {
+      "tag_name": "v1.2-preview-20261206",
+      "name": "HeroCraft v1.2 Preview (2026-12-06 — Jungwon v4 + Modular Core)",
+      "published_at": "2026-12-06T03:25:59Z",
+      "html_url": "https://github.com/emped-team/emped/releases/tag/v1.2-preview-20261206",
+      "asset_name": "HeroCraft-win64.zip",
+      "asset_size_mb": 358.0,
+      "download_url": "https://github.com/emped-team/emped/releases/download/v1.2-preview-20261206/HeroCraft-win64.zip",
+      "is_latest": true
+    },
     {
       "tag_name": "v1.1-preview-20261206",
       "name": "HeroCraft 테스트판 (2026-12-06)",
@@ -186,7 +196,7 @@
       "asset_name": "HeroCraft-win64.zip",
       "asset_size_mb": 308.3,
       "download_url": "https://github.com/emped-team/emped/releases/download/v1.1-preview-20261206/HeroCraft-win64.zip",
-      "is_latest": true
+      "is_latest": false
     },
     {
       "tag_name": "v1.0-preview-20261205",
@@ -200,11 +210,11 @@
     },
     {
       "tag_name": "preview-win64",
-      "name": "HeroCraft Windows PC Native (2026-12-04 12:23 +09:00ST · d02f1aa)",
+      "name": "HeroCraft Windows PC Native (2026-12-06 12:23 +09:00ST · b518c29)",
       "published_at": "2026-12-04T03:24:39Z",
       "html_url": "https://github.com/emped-team/emped/releases/tag/preview-win64",
       "asset_name": "HeroCraft-win64.zip",
-      "asset_size_mb": 69.5,
+      "asset_size_mb": 358.0,
       "download_url": "https://github.com/emped-team/emped/releases/download/preview-win64/HeroCraft-win64.zip",
       "is_latest": false
     }

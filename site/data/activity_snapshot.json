@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-06T12:23:11+09:00",
+  "generated_at": "2026-12-06T12:25:58+09:00",
   "architecture_model": "4+1 Practical Tracks + Independent Critic + Co-Founder Parallel Axis (RFC-001)",
   "qa_summary": {
     "parallel_passed": 29,
@@ -177,13 +177,13 @@
       "code": "COORD",
       "name": "0. 총괄디렉터 v2 (비서+총괄 통합)",
       "model": "Gemini 4 Neon (XHigh)",
-      "branch": "antigravity/2026-12-06-modularize",
+      "branch": "main",
       "status": "active",
       "last_commit": {
-        "sha": "298bc82",
-        "date": "2026-12-06T12:23:11+09:00",
+        "sha": "2c512c1",
+        "date": "2026-12-06T12:23:17+09:00",
         "author": "임정혁",
-        "subject": "refactor(modules): extract 9 leaf modules (-3566 LOC across fighter_base, sd_character_rig, ui) + Jungwon module ownership guide (QA 30/30 PASS)"
+        "subject": "chore(studio): refresh live Module Map after Phase C modularization"
       },
       "token_today": "2.09M (총괄) + 1.09M (비서)",
       "token_baseline_1204": "12.52M (구 3분 폴링)",
@@ -200,7 +200,7 @@
       "code": "TRACK A",
       "name": "전투 · 물리 · 모션 (#1 · #7 · #10 · #11 · #17)",
       "model": "Gemini 4 Carbon (High)",
-      "branch": "antigravity/2026-12-06-modularize",
+      "branch": "main",
       "status": "verified",
       "last_commit": {
         "sha": "298bc82",
@@ -246,7 +246,7 @@
       "code": "TRACK C",
       "name": "UI · 로비 · PVE · 네트 · PC 빌드 (#2 · #3 · #8 · #9)",
       "model": "Gemini 4 Neon (XHigh)",
-      "branch": "antigravity/2026-12-06-modularize",
+      "branch": "main",
       "status": "verified",
       "last_commit": {
         "sha": "298bc82",
@@ -270,13 +270,13 @@
       "code": "TRACK D",
       "name": "지식 · Karpathy Wiki · 포털 · 마케팅 (#12 · #13 · #14 · EDU)",
       "model": "Neon XHigh (EDU) / Python 0토큰 (마케팅)",
-      "branch": "antigravity/2026-12-06-modularize",
+      "branch": "main",
       "status": "active",
       "last_commit": {
-        "sha": "298bc82",
-        "date": "2026-12-06T12:23:11+09:00",
+        "sha": "2c512c1",
+        "date": "2026-12-06T12:23:17+09:00",
         "author": "임정혁",
-        "subject": "refactor(modules): extract 9 leaf modules (-3566 LOC across fighter_base, sd_character_rig, ui) + Jungwon module ownership guide (QA 30/30 PASS)"
+        "subject": "chore(studio): refresh live Module Map after Phase C modularization"
       },
       "token_today": "0942 P1 집필·개편 진행",
       "token_baseline_1204": "3.89M (구 3× EDU)",
@@ -293,7 +293,7 @@
       "code": "+1 CRITIC",
       "name": "독립 감사관 · QA 게이트 (ART/CARBON-AUDITOR)",
       "model": "Gemini 4 Carbon (High) · 수정권한 0%",
-      "branch": "antigravity/2026-12-06-modularize",
+      "branch": "main",
       "status": "verified",
       "last_commit": {
         "sha": "3e025d3",
