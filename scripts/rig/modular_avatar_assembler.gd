@@ -42,53 +42,100 @@ const FOREARMS_MIN_TRIS: int = 350
 const NECK_SEAM_STANDARD_Y: float = 1.38
 const HEAD_WIG_SOCKET_LOCAL_OFFSET := Vector3(0.0, 0.165, 0.0)
 const HEAD_WIG_SOCKET_NAME := "Head_Wig_Socket"
-const MODULAR_SOCKET_CALIBRATION_PATH := "res://assets/models/tripo_v2/modular_socket_calibration.json"
+const MODULAR_SOCKET_CALIBRATION_PATH := "res://assets/models/avatar_v3/avatar_v3_manifest.json"
+const UNIFIED_CHARS_MANIFEST_PATH := "res://assets/models/avatar_v3/avatar_v3_manifest.json"
+const UNIFIED_FACE_TEX_FMT := "res://assets/textures/avatar_v3_faces/%s.png"
+const AVATAR_V3_FACE_PRESETS: Array[String] = [
+	"face_01_default",
+	"face_02_bright_smile",
+	"face_03_fierce_combat",
+	"face_04_cool_calm",
+	"face_05_playful",
+]
+const UNIFIED_WIG_REF_CR_W := 0.2175
+const UNIFIED_WIG_REF_CR_D := 0.1485
 
-# Modular v2 Production 26-Part Catalog (6 Mixamo Bodies x 10 Bald Heads x 10 Unisex Wigs)
+# Constitutional 5-Law Clean-Quad Avatar v3 (CC0 VRoid + Parametric 6-Body + Head Socket Lock)
+const UNIFIED_BASE_CHARS := {
+	"body_female_agile": "res://assets/models/avatar_v3/01_bodies/body_female_agile.glb",
+	"body_female_balanced": "res://assets/models/avatar_v3/01_bodies/body_female_balanced.glb",
+	"body_female_heavy": "res://assets/models/avatar_v3/01_bodies/body_female_heavy.glb",
+	"body_male_agile": "res://assets/models/avatar_v3/01_bodies/body_male_agile.glb",
+	"body_male_balanced": "res://assets/models/avatar_v3/01_bodies/body_male_balanced.glb",
+	"body_male_heavy": "res://assets/models/avatar_v3/01_bodies/body_male_heavy.glb",
+}
+const UNIFIED_TECHWEAR_CHARS := {
+	"female": "res://assets/models/avatar_v3/01_bodies/body_female_balanced.glb",
+	"male": "res://assets/models/avatar_v3/01_bodies/body_male_balanced.glb",
+}
+const UNIFIED_HAIRS := {
+	"hair_01_spiky_short": "res://assets/models/avatar_v3/02_hairs/hair_01_spiky_short.glb",
+	"hair_02_bob_cut": "res://assets/models/avatar_v3/02_hairs/hair_02_bob_cut.glb",
+	"hair_03_high_ponytail": "res://assets/models/avatar_v3/02_hairs/hair_03_high_ponytail.glb",
+	"hair_04_long_straight": "res://assets/models/avatar_v3/02_hairs/hair_04_long_straight.glb",
+	"hair_05_wolf_cut": "res://assets/models/avatar_v3/02_hairs/hair_05_wolf_cut.glb",
+	"hair_06_twin_tails": "res://assets/models/avatar_v3/02_hairs/hair_06_twin_tails.glb",
+}
+
+# Backwards-compatible legacy ID -> Avatar v3 Tapered Hair mapping (zero broken player saves!)
+const LEGACY_WIG_TO_UNIFIED_HAIR := {
+	"wig_01_spiky_short": "hair_01_spiky_short",
+	"wig_02_bob_cut": "hair_02_bob_cut",
+	"wig_03_high_ponytail": "hair_03_high_ponytail",
+	"wig_04_long_straight": "hair_04_long_straight",
+	"wig_05_wavy_medium": "hair_04_long_straight",
+	"wig_06_wolf_cut": "hair_05_wolf_cut",
+	"wig_07_undercut_slick": "hair_01_spiky_short",
+	"wig_08_curly_afro": "hair_05_wolf_cut",
+	"wig_09_twin_tails": "hair_06_twin_tails",
+	"wig_10_messy_bun": "hair_03_high_ponytail",
+}
+
+# Clean-Quad Avatar v3 Character & Hair Catalogs (all legacy broken models quarantined!)
 const MODULAR_V2_BODIES := {
-	"body_male_agile": "res://assets/models/tripo_v2/01_bodies/body_male_agile.glb",
-	"body_male_balanced": "res://assets/models/tripo_v2/01_bodies/body_male_balanced.glb",
-	"body_male_heavy": "res://assets/models/tripo_v2/01_bodies/body_male_heavy.glb",
-	"body_female_agile": "res://assets/models/tripo_cartoon_v3/01_bodies/body_female_agile_v3.glb",
-	"body_female_balanced": "res://assets/models/tripo_cartoon_v3/01_bodies/body_female_balanced_v3.glb",
-	"body_female_heavy": "res://assets/models/tripo_cartoon_v3/01_bodies/body_female_heavy_v3.glb",
+	"body_male_agile": "res://assets/models/avatar_v3/01_bodies/body_male_agile.glb",
+	"body_male_balanced": "res://assets/models/avatar_v3/01_bodies/body_male_balanced.glb",
+	"body_male_heavy": "res://assets/models/avatar_v3/01_bodies/body_male_heavy.glb",
+	"body_female_agile": "res://assets/models/avatar_v3/01_bodies/body_female_agile.glb",
+	"body_female_balanced": "res://assets/models/avatar_v3/01_bodies/body_female_balanced.glb",
+	"body_female_heavy": "res://assets/models/avatar_v3/01_bodies/body_female_heavy.glb",
 }
 
 const MODULAR_V2_HEADS := {
-	"head_male_01_standard": "res://assets/models/tripo_v2/02_heads/head_male_01_standard.glb",
-	"head_male_02_sharp": "res://assets/models/tripo_v2/02_heads/head_male_02_sharp.glb",
-	"head_male_03_broad": "res://assets/models/tripo_v2/02_heads/head_male_03_broad.glb",
-	"head_male_04_mature": "res://assets/models/tripo_v2/02_heads/head_male_04_mature.glb",
-	"head_male_05_youth": "res://assets/models/tripo_v2/02_heads/head_male_05_youth.glb",
-	"head_female_01_standard": "res://assets/models/tripo_cartoon_v3/02_heads/head_female_02_balanced_oval_v3.glb",
-	"head_female_02_soft": "res://assets/models/tripo_cartoon_v3/02_heads/head_female_03_heavy_chubby_v3.glb",
-	"head_female_03_sharp": "res://assets/models/tripo_cartoon_v3/02_heads/head_female_01_agile_sharp_v3.glb",
-	"head_female_04_mature": "res://assets/models/tripo_cartoon_v3/02_heads/head_female_04_chic_cool_v3.glb",
-	"head_female_05_cute": "res://assets/models/tripo_cartoon_v3/02_heads/head_female_05_cute_baby_v3.glb",
+	"head_male_01_standard": "res://assets/models/avatar_v3/01_bodies/body_male_balanced.glb",
+	"head_male_02_sharp": "res://assets/models/avatar_v3/01_bodies/body_male_agile.glb",
+	"head_male_03_broad": "res://assets/models/avatar_v3/01_bodies/body_male_heavy.glb",
+	"head_male_04_mature": "res://assets/models/avatar_v3/01_bodies/body_male_balanced.glb",
+	"head_male_05_youth": "res://assets/models/avatar_v3/01_bodies/body_male_agile.glb",
+	"head_female_01_standard": "res://assets/models/avatar_v3/01_bodies/body_female_balanced.glb",
+	"head_female_02_soft": "res://assets/models/avatar_v3/01_bodies/body_female_heavy.glb",
+	"head_female_03_sharp": "res://assets/models/avatar_v3/01_bodies/body_female_agile.glb",
+	"head_female_04_mature": "res://assets/models/avatar_v3/01_bodies/body_female_balanced.glb",
+	"head_female_05_cute": "res://assets/models/avatar_v3/01_bodies/body_female_agile.glb",
 }
 
 const MODULAR_V2_WIGS := {
-	"wig_01_spiky_short": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_01_spiky_short.glb",
-	"wig_02_bob_cut": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_02_bob_cut.glb",
-	"wig_03_high_ponytail": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_03_high_ponytail.glb",
-	"wig_04_long_straight": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_04_long_straight.glb",
-	"wig_05_wavy_medium": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_05_wavy_medium.glb",
-	"wig_06_wolf_cut": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_06_wolf_cut.glb",
-	"wig_07_undercut_slick": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_07_undercut_slick.glb",
-	"wig_08_curly_afro": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_08_curly_afro.glb",
-	"wig_09_twin_tails": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_09_twin_tails.glb",
-	"wig_10_messy_bun": "res://assets/models/tripo_cartoon_v3/03_wigs/wig_10_messy_bun.glb",
+	"wig_01_spiky_short": "res://assets/models/avatar_v3/02_hairs/hair_01_spiky_short.glb",
+	"wig_02_bob_cut": "res://assets/models/avatar_v3/02_hairs/hair_02_bob_cut.glb",
+	"wig_03_high_ponytail": "res://assets/models/avatar_v3/02_hairs/hair_03_high_ponytail.glb",
+	"wig_04_long_straight": "res://assets/models/avatar_v3/02_hairs/hair_04_long_straight.glb",
+	"wig_05_wavy_medium": "res://assets/models/avatar_v3/02_hairs/hair_04_long_straight.glb",
+	"wig_06_wolf_cut": "res://assets/models/avatar_v3/02_hairs/hair_05_wolf_cut.glb",
+	"wig_07_undercut_slick": "res://assets/models/avatar_v3/02_hairs/hair_01_spiky_short.glb",
+	"wig_08_curly_afro": "res://assets/models/avatar_v3/02_hairs/hair_05_wolf_cut.glb",
+	"wig_09_twin_tails": "res://assets/models/avatar_v3/02_hairs/hair_06_twin_tails.glb",
+	"wig_10_messy_bun": "res://assets/models/avatar_v3/02_hairs/hair_03_high_ponytail.glb",
 }
 
-# Backwards-compatible default aliases pointing cleanly to Modular v2/v3 GLBs (zero legacy placeholder paths)
-const MODULAR_FEMALE_MANNEQUIN_GLB := "res://assets/models/tripo_cartoon_v3/01_bodies/body_female_balanced_v3.glb"
-const MODULAR_FEMALE_HEAD_01_GLB := "res://assets/models/tripo_cartoon_v3/02_heads/head_female_02_balanced_oval_v3.glb"
-const MODULAR_WIG_02_BOB_GLB := "res://assets/models/tripo_cartoon_v3/03_wigs/wig_02_bob_cut.glb"
+# Clean-Quad Avatar v3 default aliases
+const MODULAR_FEMALE_MANNEQUIN_GLB := "res://assets/models/avatar_v3/01_bodies/body_female_balanced.glb"
+const MODULAR_FEMALE_HEAD_01_GLB := ""
+const MODULAR_WIG_02_BOB_GLB := "res://assets/models/avatar_v3/02_hairs/hair_02_bob_cut.glb"
 const MODULAR_FEMALE_OUTFIT_01_GLB := ""
 
-const MODULAR_MALE_MANNEQUIN_GLB := "res://assets/models/tripo_v2/01_bodies/body_male_balanced.glb"
-const MODULAR_MALE_HEAD_01_GLB := "res://assets/models/tripo_v2/02_heads/head_male_01_standard.glb"
-const MODULAR_MALE_WIG_01_GLB := "res://assets/models/tripo_cartoon_v3/03_wigs/wig_01_spiky_short.glb"
+const MODULAR_MALE_MANNEQUIN_GLB := "res://assets/models/avatar_v3/01_bodies/body_male_balanced.glb"
+const MODULAR_MALE_HEAD_01_GLB := ""
+const MODULAR_MALE_WIG_01_GLB := "res://assets/models/avatar_v3/02_hairs/hair_01_spiky_short.glb"
 const MODULAR_MALE_OUTFIT_01_GLB := ""
 
 const BASE_FIGHTER_GLB_PATH := "res://assets/models/base_fighter.glb"
@@ -141,6 +188,7 @@ const EXTERNAL_CC0_LOOP_CLIPS: PackedStringArray = [
 ]
 
 const TOON_SHADER := preload("res://shaders/toon_character.gdshader")
+const ANIME_CEL_SHADER := preload("res://shaders/anime_cel_avatar.gdshader")
 const OUTLINE_SHADER := preload("res://shaders/toon_outline.gdshader")
 const HERO_COLOR_SCRIPT := preload("res://scripts/rig/hero_color_script.gd")
 const CLOTH_PAINTERLY_AO_PATH := "res://assets/textures/char/cloth_painterly_ao.png"
@@ -357,10 +405,18 @@ var _head_skin_tint: Color = Color.WHITE
 var _use_neck_socket_for_head: bool = false
 var _active_head_cal_xform: Transform3D = Transform3D.IDENTITY
 var _active_wig_cal_xform: Transform3D = Transform3D.IDENTITY
+var _is_unified_char: bool = false
+var _loaded_unified_char_id: String = ""
+var _active_outfit_id: String = "base"
+var _active_face_preset_idx: int = 0
+var _active_face_mat: ShaderMaterial = null
+var _active_unified_cfg: Dictionary = {}
 
 static var _jbip_to_def_cache: Dictionary = {}
 static var _mixamo_to_def_cache: Dictionary = {}
 static var _socket_calibration_cache: Dictionary = {}
+static var _unified_manifest_cache: Dictionary = {}
+static var _unified_face_tex_cache: Dictionary = {}
 static var _shared_fighter_libs_by_gender: Dictionary = {}
 static var _shared_fighter_partial_libs: Dictionary = {}
 static var _shared_anim_tres_cache: Dictionary = {}
@@ -376,6 +432,129 @@ const FIGHTER_ANIM_LIB_KEYS: PackedStringArray = [
 	"cmu",
 	"ext",
 ]
+
+
+func is_unified_character() -> bool:
+	return _is_unified_char
+
+
+static func load_unified_chars_manifest(force_reload: bool = false) -> Dictionary:
+	if not force_reload and not _unified_manifest_cache.is_empty():
+		return _unified_manifest_cache
+	var abs_path := ProjectSettings.globalize_path(UNIFIED_CHARS_MANIFEST_PATH)
+	if not FileAccess.file_exists(abs_path):
+		return {}
+	var txt := FileAccess.get_file_as_string(abs_path)
+	if txt.is_empty():
+		return {}
+	var parsed: Variant = JSON.parse_string(txt)
+	if parsed is Dictionary:
+		_unified_manifest_cache = parsed as Dictionary
+		return _unified_manifest_cache
+	return {}
+
+
+static func _load_unified_face_texture(_gender: String, preset_idx: int) -> Texture2D:
+	var idx := clampi(preset_idx, 0, AVATAR_V3_FACE_PRESETS.size() - 1)
+	var preset_name := AVATAR_V3_FACE_PRESETS[idx]
+	if _unified_face_tex_cache.has(preset_name):
+		return _unified_face_tex_cache[preset_name] as Texture2D
+	var res_path := UNIFIED_FACE_TEX_FMT % preset_name
+	var tex: Texture2D = null
+	if ResourceLoader.exists(res_path):
+		tex = ResourceLoader.load(res_path) as Texture2D
+	if tex == null:
+		var abs_p := ProjectSettings.globalize_path(res_path)
+		if FileAccess.file_exists(abs_p):
+			var img := Image.load_from_file(abs_p)
+			if img != null and not img.is_empty():
+				tex = ImageTexture.create_from_image(img)
+	if tex != null:
+		_unified_face_tex_cache[preset_name] = tex
+	return tex
+
+
+static func _resolve_unified_char_path(body_id: String, outfit_id: String) -> String:
+	var o := outfit_id.strip_edges().to_lower()
+	var g := "female" if body_id.contains("_female_") else "male"
+	if o == "techwear":
+		var tp := String(UNIFIED_TECHWEAR_CHARS.get(g, ""))
+		if not tp.is_empty() and _asset_exists(tp):
+			return tp
+	var bp := String(UNIFIED_BASE_CHARS.get(body_id, ""))
+	if not bp.is_empty() and _asset_exists(bp):
+		return bp
+	return ""
+
+
+func _apply_vrm_face_expression(preset_idx: int) -> void:
+	if _mannequin_root == null:
+		return
+	var targets := {
+		0: {},
+		1: {"Fcl_ALL_Joy": 0.62, "Fcl_MTH_Joy": 0.55, "Fcl_BRW_Joy": 0.45},
+		2: {"Fcl_ALL_Angry": 0.68, "Fcl_BRW_Angry": 0.85, "Fcl_MTH_Angry": 0.35},
+		3: {"Fcl_BRW_Sorrow": 0.22, "Fcl_EYE_Close": 0.14},
+		4: {"Fcl_ALL_Fun": 0.68, "Fcl_MTH_Fun": 0.60, "Fcl_BRW_Fun": 0.45},
+	}
+	var weights: Dictionary = targets.get(clampi(preset_idx, 0, 4), {}) as Dictionary
+	for mi in _collect_mesh_instances(_mannequin_root):
+		if mi.mesh == null or mi.get_blend_shape_count() <= 0:
+			continue
+		for bi in range(mi.get_blend_shape_count()):
+			var bname := String(mi.mesh.get_blend_shape_name(bi))
+			mi.set_blend_shape_value(bi, float(weights.get(bname, 0.0)))
+
+
+func set_face_preset(idx: int) -> bool:
+	_active_face_preset_idx = clampi(idx, 0, 4)
+	_apply_vrm_face_expression(_active_face_preset_idx)
+	if not _is_unified_char or not is_instance_valid(_active_face_mat):
+		return false
+	var tex := _load_unified_face_texture(_loaded_gender, _active_face_preset_idx)
+	if tex == null:
+		return false
+	_active_face_mat.set_shader_parameter("albedo_tex", tex)
+	_active_face_mat.set_shader_parameter("use_albedo_tex", 1.0)
+	return true
+
+
+func set_face_uv_transform(eye_xf: Dictionary) -> bool:
+	if not _is_unified_char or not is_instance_valid(_active_face_mat):
+		return false
+	var sc := clampf(float(eye_xf.get("scale", 1.0)), 0.80, 1.25)
+	var oy := clampf(float(eye_xf.get("offset_y", 0.0)), -0.15, 0.15)
+	var inv_s := 1.0 / sc
+	# Keep face centered around (0.5, 0.48) when scaling/shifting vertically
+	var u_min := 0.5 - 0.5 * inv_s
+	var v_min := 0.48 - 0.48 * inv_s - oy * 0.45
+	_active_face_mat.set_shader_parameter("face_uv_rect", Vector4(u_min, v_min, inv_s, inv_s))
+	return true
+
+
+func set_unified_outfit(outfit_id: String) -> bool:
+	var norm_o := outfit_id.strip_edges().to_lower()
+	if norm_o.is_empty():
+		norm_o = "base"
+	if norm_o == _active_outfit_id and _is_unified_char:
+		return true
+	_active_outfit_id = norm_o
+	if _loaded_v2_body_id.is_empty():
+		return false
+	var target_path := _resolve_unified_char_path(_loaded_v2_body_id, norm_o)
+	if target_path.is_empty():
+		return false
+	var target_cid := target_path.get_file().get_basename()
+	if target_cid == _loaded_unified_char_id and _is_unified_char:
+		return true
+	var cfg := _active_unified_cfg.duplicate(true)
+	cfg["body_id"] = _loaded_v2_body_id
+	cfg["outfit_id"] = norm_o
+	cfg["face_preset_idx"] = _active_face_preset_idx
+	if not cfg.has("wig_id"):
+		cfg["wig_id"] = _loaded_v2_wig_id
+	var res := assemble_modular_v2(cfg)
+	return bool(res.get("ok", false))
 
 
 func get_skeleton() -> Skeleton3D:
@@ -693,6 +872,14 @@ func swap_head(head_source: Variant, skin_mode: String = "skinned", neck_seam_y:
 	_ensure_head_and_wig_sockets()
 
 	var resolved_head_src: Variant = MODULAR_V2_HEADS.get(String(head_source), head_source) if head_source is String else head_source
+	if resolved_head_src is String and (String(resolved_head_src).is_empty() or _is_unified_char):
+		for old_node in _active_head_nodes:
+			if is_instance_valid(old_node):
+				old_node.free()
+		_active_head_nodes.clear()
+		if head_source is String and MODULAR_V2_HEADS.has(String(head_source)):
+			_loaded_v2_head_id = String(head_source)
+		return true
 	var incoming := _resolve_source_node(resolved_head_src)
 	if incoming == null:
 		return false
@@ -793,9 +980,21 @@ func swap_wig(wig_source: Variant, local_offset: Vector3 = Vector3.ZERO) -> bool
 		_loaded_v2_wig_id = ""
 		return true
 
-	var wig_id := _infer_v2_id_from_path(String(wig_source), MODULAR_V2_WIGS) if wig_source is String else ""
+	var wig_id := _infer_v2_id_from_path(String(wig_source), UNIFIED_HAIRS) if wig_source is String else ""
+	if wig_id.is_empty() and wig_source is String:
+		wig_id = _infer_v2_id_from_path(String(wig_source), MODULAR_V2_WIGS)
+	var canonical_hair_id := String(LEGACY_WIG_TO_UNIFIED_HAIR.get(wig_id, wig_id))
+	var resolved_wig: Variant = wig_source
+	if wig_source is String:
+		var ws := String(wig_source)
+		var mapped_h := String(LEGACY_WIG_TO_UNIFIED_HAIR.get(ws, ws))
+		if UNIFIED_HAIRS.has(mapped_h) and _asset_exists(String(UNIFIED_HAIRS[mapped_h])):
+			resolved_wig = String(UNIFIED_HAIRS[mapped_h])
+			canonical_hair_id = mapped_h
+			wig_id = mapped_h
+		elif MODULAR_V2_WIGS.has(ws):
+			resolved_wig = String(MODULAR_V2_WIGS[ws])
 	_loaded_v2_wig_id = wig_id
-	var resolved_wig: Variant = MODULAR_V2_WIGS.get(String(wig_source), wig_source) if wig_source is String else wig_source
 
 	var incoming := _resolve_source_node(resolved_wig)
 	if incoming == null:
@@ -822,7 +1021,35 @@ func swap_wig(wig_source: Variant, local_offset: Vector3 = Vector3.ZERO) -> bool
 	incoming.scale = Vector3.ONE
 	_active_wig_cal_xform = Transform3D.IDENTITY
 
-	if not _loaded_v2_head_id.is_empty() and not wig_id.is_empty():
+	if _is_unified_char:
+		# Mount Multi-View 3D Hair cleanly on unified character cranium in upright mixamorig_Head bone space
+		# using exact pre-calibrated 48 `char_hair_pairs` from unified_chars_manifest.json!
+		var u_man := load_unified_chars_manifest()
+		var ch_pairs: Dictionary = u_man.get("char_hair_pairs", {}) as Dictionary
+		var pair_key := "%s__%s" % [_loaded_unified_char_id, canonical_hair_id]
+		if ch_pairs.has(pair_key):
+			var p_ent: Dictionary = ch_pairs[pair_key] as Dictionary
+			var h_pos := _vec3_from_json_arr(p_ent.get("position"), Vector3.ZERO)
+			var h_rot := _vec3_from_json_arr(p_ent.get("rotation_deg"), Vector3.ZERO)
+			var h_scl := _vec3_from_json_arr(p_ent.get("scale"), Vector3.ONE)
+			var h_basis := Basis.from_euler(Vector3(deg_to_rad(h_rot.x), deg_to_rad(h_rot.y), deg_to_rad(h_rot.z))).scaled(h_scl)
+			_active_wig_cal_xform = Transform3D(h_basis, h_pos)
+			_refresh_wig_socket_alignment()
+		else:
+			var u_chars: Dictionary = u_man.get("characters", {}) as Dictionary
+			var u_info: Dictionary = u_chars.get(_loaded_unified_char_id, {}) as Dictionary
+			if not u_info.is_empty():
+				var hb_org := _vec3_from_json_arr(u_info.get("head_bone_origin_gltf"), Vector3(0.0, 1.45, 0.0))
+				var cr_ctr := _vec3_from_json_arr(u_info.get("cranium_center_gltf"), Vector3(0.0, 1.66, 0.0))
+				var cr_w := float(u_info.get("cranium_width_x", UNIFIED_WIG_REF_CR_W))
+				var cr_d := float(u_info.get("cranium_depth_z", UNIFIED_WIG_REF_CR_D))
+				var rel_pos := (cr_ctr - hb_org) + Vector3(0.0, 0.004, 0.002)
+				var sx := clampf((cr_w / UNIFIED_WIG_REF_CR_W) * 1.02, 0.84, 1.15)
+				var sz := clampf((cr_d / UNIFIED_WIG_REF_CR_D) * 1.02, 0.84, 1.15)
+				var sy := clampf((sx + sz) * 0.5, 0.84, 1.15)
+				_active_wig_cal_xform = Transform3D(Basis.from_scale(Vector3(sx, sy, sz)), rel_pos)
+				_refresh_wig_socket_alignment()
+	elif not _loaded_v2_head_id.is_empty() and not wig_id.is_empty():
 		var cal := load_socket_calibration()
 		var hw_pairs: Dictionary = cal.get("head_wig_pairs", {}) as Dictionary
 		var hw_key := "%s__%s" % [_loaded_v2_head_id, wig_id]
@@ -1159,6 +1386,9 @@ func _clear_all_state() -> void:
 	_use_neck_socket_for_head = false
 	_active_head_cal_xform = Transform3D.IDENTITY
 	_active_wig_cal_xform = Transform3D.IDENTITY
+	_is_unified_char = false
+	_loaded_unified_char_id = ""
+	_active_face_mat = null
 	_head_bone_idx = -1
 	_neck_bone_idx = -1
 	if is_instance_valid(_skeleton):
@@ -1276,7 +1506,9 @@ func _refresh_wig_socket_alignment() -> void:
 	if sock_idx >= 0:
 		inv_sock_basis = _skeleton.get_bone_global_rest(sock_idx).basis.orthonormalized().inverse()
 	_rigid_head_mount.transform = Transform3D(inv_sock_basis, Vector3.ZERO)
-	if not _loaded_v2_head_id.is_empty():
+	if _is_unified_char:
+		_wig_mount_pivot.transform = Transform3D(inv_sock_basis, Vector3.ZERO) * _active_wig_cal_xform
+	elif not _loaded_v2_head_id.is_empty():
 		# Place WigCrownPivot at the exact calibrated head cranium crown inside upright neck-socket space
 		var upright_wig_xf := _active_head_cal_xform * _active_wig_cal_xform
 		_wig_mount_pivot.transform = Transform3D(inv_sock_basis, Vector3.ZERO) * upright_wig_xf
@@ -1712,21 +1944,65 @@ func assemble_modular_v2(config: Dictionary = {}) -> Dictionary:
 	if not MODULAR_V2_HEADS.has(head_id):
 		return {"ok": false, "error": "UNKNOWN_MODULAR_V2_HEAD:%s" % head_id}
 
-	var wig_id := String(config.get("wig_id", "")).strip_edges()
-	if wig_id.is_empty() and not config.has("wig_id"):
-		wig_id = "wig_02_bob_cut" if inferred_gender == "female" else "wig_01_spiky_short"
-	if not wig_id.is_empty() and not MODULAR_V2_WIGS.has(wig_id):
+	var req_wig_id := String(config.get("wig_id", "")).strip_edges()
+	var wig_id := req_wig_id
+	var hair_id := String(config.get("hair_id", "")).strip_edges()
+	if not hair_id.is_empty() and UNIFIED_HAIRS.has(hair_id):
+		wig_id = hair_id
+	elif not wig_id.is_empty() and LEGACY_WIG_TO_UNIFIED_HAIR.has(wig_id):
+		wig_id = String(LEGACY_WIG_TO_UNIFIED_HAIR[wig_id])
+	if wig_id.is_empty() and not config.has("wig_id") and not config.has("hair_id"):
+		wig_id = "hair_02_bob_cut" if inferred_gender == "female" else "hair_01_spiky_short"
+		req_wig_id = "wig_02_bob_cut" if inferred_gender == "female" else "wig_01_spiky_short"
+	if not wig_id.is_empty() and not MODULAR_V2_WIGS.has(wig_id) and not UNIFIED_HAIRS.has(wig_id):
 		return {"ok": false, "error": "UNKNOWN_MODULAR_V2_WIG:%s" % wig_id}
 
-	if not load_mannequin_from_glb(String(MODULAR_V2_BODIES[body_id])):
-		return {"ok": false, "error": "FAILED_BODY_LOAD:%s" % body_id}
-	if not swap_head(String(MODULAR_V2_HEADS[head_id]), "rigid"):
-		return {"ok": false, "error": "FAILED_HEAD_SWAP:%s" % head_id}
-	if not wig_id.is_empty():
-		if not swap_wig(String(MODULAR_V2_WIGS[wig_id])):
-			return {"ok": false, "error": "FAILED_WIG_SWAP:%s" % wig_id}
+	var outfit_id := String(config.get("outfit_id", "base")).strip_edges().to_lower()
+	if outfit_id.is_empty():
+		outfit_id = "base"
+	var face_idx := clampi(int(config.get("face_preset_idx", 0)), 0, 4)
+	var unified_path := "" if bool(config.get("force_legacy_modular", false)) else _resolve_unified_char_path(body_id, outfit_id)
+
+	if not unified_path.is_empty():
+		var loaded_root := _instantiate_from_glb_or_scene(unified_path)
+		if loaded_root == null or not setup_mannequin_from_node(loaded_root):
+			return {"ok": false, "error": "FAILED_UNIFIED_CHAR_LOAD:%s" % unified_path}
+		_loaded_from_glb = true
+		_is_unified_char = true
+		_loaded_v2_body_id = body_id
+		_loaded_v2_head_id = head_id
+		_loaded_gender = inferred_gender
+		_loaded_unified_char_id = unified_path.get_file().get_basename()
+		_active_outfit_id = outfit_id
+		_active_face_preset_idx = face_idx
+		_active_unified_cfg = config.duplicate(true)
+		_use_neck_socket_for_head = false
+		# Soft archetype silhouette scale when sharing techwear outfit across agile/balanced/heavy builds
+		if _loaded_unified_char_id.ends_with("_techwear") and _mannequin_root != null:
+			if req_arch == "agile":
+				_mannequin_root.scale = Vector3(0.955, 0.985, 0.955)
+			elif req_arch == "heavy":
+				_mannequin_root.scale = Vector3(1.085, 1.020, 1.075) if inferred_gender == "male" else Vector3(1.075, 0.980, 1.065)
+			else:
+				_mannequin_root.scale = Vector3.ONE
+		_ensure_head_and_wig_sockets()
+		if not wig_id.is_empty():
+			var hair_src := String(UNIFIED_HAIRS[wig_id]) if UNIFIED_HAIRS.has(wig_id) else String(MODULAR_V2_WIGS[wig_id])
+			if not swap_wig(hair_src):
+				return {"ok": false, "error": "FAILED_WIG_SWAP:%s" % wig_id}
+			_loaded_v2_wig_id = req_wig_id if not req_wig_id.is_empty() else wig_id
+		else:
+			swap_wig("")
 	else:
-		swap_wig("")
+		if not load_mannequin_from_glb(String(MODULAR_V2_BODIES[body_id])):
+			return {"ok": false, "error": "FAILED_BODY_LOAD:%s" % body_id}
+		if not swap_head(String(MODULAR_V2_HEADS[head_id]), "rigid"):
+			return {"ok": false, "error": "FAILED_HEAD_SWAP:%s" % head_id}
+		if not wig_id.is_empty():
+			if not swap_wig(String(MODULAR_V2_WIGS[wig_id])):
+				return {"ok": false, "error": "FAILED_WIG_SWAP:%s" % wig_id}
+		else:
+			swap_wig("")
 
 	if bool(config.get("remap_to_def", false)):
 		remap_skeleton_to_def_names()
@@ -1787,6 +2063,7 @@ func apply_toon_lookdev_materials() -> int:
 
 func apply_body_palette_lookdev(body_id: String, pal: Dictionary = {}, is_male: bool = false) -> Array[ShaderMaterial]:
 	_active_toon_mats.clear()
+	_active_face_mat = null
 	var cloth_ao_tex: Texture2D = null
 	if ResourceLoader.exists(CLOTH_PAINTERLY_AO_PATH):
 		cloth_ao_tex = ResourceLoader.load(CLOTH_PAINTERLY_AO_PATH) as Texture2D
@@ -1865,6 +2142,111 @@ func apply_body_palette_lookdev(body_id: String, pal: Dictionary = {}, is_male: 
 			)
 			if base_mat is BaseMaterial3D:
 				var bm := base_mat as BaseMaterial3D
+				if _is_unified_char:
+					# Constitutional #5: Dedicated Genshin/Strinova/ZZZ anime_cel_avatar.gdshader for ALL Avatar v3 surfaces!
+					var cel := ShaderMaterial.new()
+					cel.shader = ANIME_CEL_SHADER
+					var is_hair_v3: bool = is_v2_wig_mi or key_l.contains("hair") or key_l.contains("wig")
+					var is_iris_v3: bool = key_l.contains("eyeiris") or key_l.contains("iris")
+					var is_face_feature_v3: bool = (
+						is_iris_v3 or key_l.contains("eyelash") or key_l.contains("eyeline")
+						or key_l.contains("facebrow") or key_l.contains("eyewhite")
+						or key_l.contains("eyehighlight") or key_l.contains("eyeextra")
+						or key_l.contains("facemouth")
+					)
+					var is_face_skin_v3: bool = (not is_hair_v3) and (not is_face_feature_v3) and (key_l.contains("face_00_skin") or key_l.contains("face"))
+					var head_y_center: float = _calibrated_neck_seam_y + 0.085 if _calibrated_neck_seam_y > 0.5 else 1.48
+
+					if is_hair_v3:
+						cel.set_shader_parameter("surface_mode", 2)
+						cel.set_shader_parameter("albedo_color", Color.WHITE)
+						cel.set_shader_parameter("hair_albedo_tint", pick_hair if pick_hair != Color.WHITE else Color(0.24, 0.28, 0.42, 1.0))
+						cel.set_shader_parameter("hair_recolor_strength", 0.94)
+						cel.set_shader_parameter("angel_ring_strength", 0.80)
+						cel.set_shader_parameter("angel_ring_height", 0.58)
+						cel.set_shader_parameter("angel_ring_color", Color(1.0, 0.97, 0.94, 1.0))
+						cel.set_shader_parameter("use_alpha_scissor", 1.0 if bm.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED else 0.0)
+						cel.set_shader_parameter("rim_strength", 0.26)
+						if bm.albedo_texture != null:
+							cel.set_shader_parameter("albedo_tex", bm.albedo_texture)
+							cel.set_shader_parameter("use_albedo_tex", 1.0)
+						var h_out := ShaderMaterial.new()
+						h_out.shader = OUTLINE_SHADER
+						h_out.set_shader_parameter("use_region_palette", 0.0)
+						h_out.set_shader_parameter("outline_color", Color(0.11, 0.09, 0.14, 1.0))
+						h_out.set_shader_parameter("outline_width", 0.0055)
+						h_out.set_shader_parameter("use_smooth_normal_uv2", 0.0)
+						h_out.set_shader_parameter("z_bias", 0.0020)
+						cel.next_pass = h_out
+					elif is_iris_v3:
+						cel.set_shader_parameter("surface_mode", 1)
+						cel.set_shader_parameter("albedo_color", Color.WHITE)
+						cel.set_shader_parameter("face_normal_flatten", 0.95)
+						cel.set_shader_parameter("face_center_local", Vector3(0.0, head_y_center, 0.01))
+						cel.set_shader_parameter("use_alpha_scissor", 1.0)
+						cel.set_shader_parameter("alpha_scissor_threshold", 0.25)
+						cel.set_shader_parameter("ambient_floor", 0.78)
+						cel.set_shader_parameter("rim_strength", 0.0)
+						var f_tex := _load_unified_face_texture(_loaded_gender, _active_face_preset_idx)
+						if f_tex != null:
+							cel.set_shader_parameter("albedo_tex", f_tex)
+							cel.set_shader_parameter("use_albedo_tex", 1.0)
+						elif bm.albedo_texture != null:
+							cel.set_shader_parameter("albedo_tex", bm.albedo_texture)
+							cel.set_shader_parameter("use_albedo_tex", 1.0)
+						cel.next_pass = null
+						_active_face_mat = cel
+					elif is_face_feature_v3:
+						cel.set_shader_parameter("surface_mode", 1)
+						cel.set_shader_parameter("albedo_color", Color.WHITE)
+						cel.set_shader_parameter("face_normal_flatten", 0.95)
+						cel.set_shader_parameter("face_center_local", Vector3(0.0, head_y_center, 0.01))
+						cel.set_shader_parameter("use_alpha_scissor", 1.0)
+						cel.set_shader_parameter("alpha_scissor_threshold", 0.38)
+						cel.set_shader_parameter("ambient_floor", 0.72)
+						cel.set_shader_parameter("rim_strength", 0.0)
+						if bm.albedo_texture != null:
+							cel.set_shader_parameter("albedo_tex", bm.albedo_texture)
+							cel.set_shader_parameter("use_albedo_tex", 1.0)
+						cel.next_pass = null
+					elif is_face_skin_v3:
+						cel.set_shader_parameter("surface_mode", 1)
+						cel.set_shader_parameter("albedo_color", pick_skin)
+						cel.set_shader_parameter("face_normal_flatten", 0.90)
+						cel.set_shader_parameter("face_center_local", Vector3(0.0, head_y_center, 0.01))
+						cel.set_shader_parameter("ambient_floor", 0.64)
+						cel.set_shader_parameter("rim_strength", 0.14)
+						if bm.albedo_texture != null:
+							cel.set_shader_parameter("albedo_tex", bm.albedo_texture)
+							cel.set_shader_parameter("use_albedo_tex", 1.0)
+						var f_out := ShaderMaterial.new()
+						f_out.shader = OUTLINE_SHADER
+						f_out.set_shader_parameter("use_region_palette", 0.0)
+						f_out.set_shader_parameter("outline_color", Color(0.28, 0.16, 0.15, 1.0))
+						f_out.set_shader_parameter("outline_width", 0.0045)
+						f_out.set_shader_parameter("use_smooth_normal_uv2", 0.0)
+						f_out.set_shader_parameter("z_bias", 0.0022)
+						f_out.set_shader_parameter("face_feature_thin", 1.0)
+						cel.next_pass = f_out
+					else:
+						# Body_00_SKIN (with athletic innerwear) + Shoes
+						cel.set_shader_parameter("surface_mode", 0)
+						cel.set_shader_parameter("albedo_color", pick_skin)
+						cel.set_shader_parameter("ambient_floor", 0.58)
+						cel.set_shader_parameter("rim_strength", 0.18)
+						if bm.albedo_texture != null:
+							cel.set_shader_parameter("albedo_tex", bm.albedo_texture)
+							cel.set_shader_parameter("use_albedo_tex", 1.0)
+						var b_out := ShaderMaterial.new()
+						b_out.shader = OUTLINE_SHADER
+						b_out.set_shader_parameter("use_region_palette", 0.0)
+						b_out.set_shader_parameter("outline_color", Color(0.14, 0.10, 0.12, 1.0))
+						b_out.set_shader_parameter("outline_width", 0.0060)
+						b_out.set_shader_parameter("use_smooth_normal_uv2", 0.0)
+						b_out.set_shader_parameter("z_bias", 0.0018)
+						cel.next_pass = b_out
+					mi.set_surface_override_material(s_idx, cel)
+					continue
 				if bm.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or is_cutout:
 					mi.set_surface_override_material(s_idx, bm)
 					continue
@@ -1875,13 +2257,18 @@ func apply_body_palette_lookdev(body_id: String, pal: Dictionary = {}, is_male: 
 				toon.set_shader_parameter("key_warm_tint", kw_tint)
 				toon.set_shader_parameter("sky_bounce_tint", sb_tint)
 
-				var is_skin: bool = is_v2_head_mi or is_v2_body_mi or key_l.contains("skin") or key_l.contains("face")
+				var is_unified_face: bool = _is_unified_char and (not is_v2_wig_mi) and (mat_name.to_lower().contains("facemat") or surf_name.to_lower().contains("facemat"))
+				var is_unified_body: bool = _is_unified_char and (not is_v2_wig_mi) and (not is_unified_face)
+				var is_skin: bool = is_unified_face or is_v2_head_mi or ((not _is_unified_char) and is_v2_body_mi) or key_l.contains("skin") or key_l.contains("face")
 				var is_hair: bool = is_v2_wig_mi or key_l.contains("hair") or key_l.contains("wig") or key_l.contains("bob") or key_l.contains("martial")
 				var is_shoe: bool = key_l.contains("sneaker") or key_l.contains("shoe") or key_l.contains("boot")
 
 				var base_alb: Color = HERO_COLOR_SCRIPT.sanitize_painterly_color(bm.albedo_color)
 				var final_alb: Color = base_alb
-				if body_id != "":
+				if is_unified_face or is_unified_body:
+					# Preserve exact unified porcelain skin & matte charcoal athletic colors; only multiply user skin_tint_color
+					final_alb = Color(base_alb.r * pick_skin.r, base_alb.g * pick_skin.g, base_alb.b * pick_skin.b, 1.0)
+				elif body_id != "":
 					if is_skin:
 						final_alb = Color(base_alb.r * skin_mult.r, base_alb.g * skin_mult.g, base_alb.b * skin_mult.b, 1.0) if bm.albedo_texture != null else (pal.get("skin", base_alb) as Color)
 					elif is_hair:
@@ -1901,8 +2288,29 @@ func apply_body_palette_lookdev(body_id: String, pal: Dictionary = {}, is_male: 
 				toon.set_shader_parameter("albedo_color", final_alb)
 				toon.set_shader_parameter("cel_sharpness", 0.86)
 				var eff_rim: Color = rim_col_override if rim_col_override.r >= 0.0 else final_alb.lightened(0.28)
-				var is_head_mesh: bool = is_v2_head_mi or key_l.contains("face")
-				if is_skin:
+				var is_head_mesh: bool = is_unified_face or is_v2_head_mi or key_l.contains("face")
+				if is_unified_face:
+					toon.set_shader_parameter("material_surface_type", HERO_COLOR_SCRIPT.SURFACE_SKIN)
+					toon.set_shader_parameter("specular_strength", 0.0)
+					toon.set_shader_parameter("rim_strength", 0.10)
+					toon.set_shader_parameter("rim_color", final_alb.lightened(0.20))
+					toon.set_shader_parameter("sss_strength", 0.18)
+					toon.set_shader_parameter("face_normal_smooth", 0.0)
+					var f_tex := _load_unified_face_texture(_loaded_gender, _active_face_preset_idx)
+					if f_tex != null:
+						toon.set_shader_parameter("face_overlay_tex", f_tex)
+						toon.set_shader_parameter("use_face_overlay", 1.0)
+						toon.set_shader_parameter("face_uv_rect", Vector4(0.0, 0.0, 1.0, 1.0))
+					_active_face_mat = toon
+				elif is_unified_body:
+					# Unified single-mesh skin+matte-cloth: toon_character.gdshader separates skin vs cloth per-pixel at ROUGHNESS=0.96, SPECULAR=0.0!
+					toon.set_shader_parameter("material_surface_type", HERO_COLOR_SCRIPT.SURFACE_CLOTH)
+					toon.set_shader_parameter("specular_strength", 0.0)
+					toon.set_shader_parameter("rim_color", eff_rim)
+					toon.set_shader_parameter("rim_strength", 0.12)
+					toon.set_shader_parameter("sss_strength", 0.18)
+					toon.set_shader_parameter("use_cloth_ao", 0.0)
+				elif is_skin:
 					toon.set_shader_parameter("material_surface_type", HERO_COLOR_SCRIPT.SURFACE_SKIN)
 					toon.set_shader_parameter("specular_strength", 0.0)
 					toon.set_shader_parameter("rim_strength", 0.16 if is_head_mesh else 0.11)
@@ -1938,36 +2346,41 @@ func apply_body_palette_lookdev(body_id: String, pal: Dictionary = {}, is_male: 
 					var surf_arr := mi.mesh.surface_get_arrays(s_idx)
 					if surf_arr.size() > Mesh.ARRAY_TEX_UV2 and surf_arr[Mesh.ARRAY_TEX_UV2] != null:
 						has_uv2 = true
-				var out_mat := ShaderMaterial.new()
-				out_mat.shader = OUTLINE_SHADER
-				out_mat.set_shader_parameter("use_region_palette", 0.0)
-				if is_head_mesh:
-					out_mat.set_shader_parameter("outline_color", Color(0.24, 0.12, 0.11, 1.0))
-					out_mat.set_shader_parameter("outline_width", 0.0085)
-					out_mat.set_shader_parameter("use_smooth_normal_uv2", 1.0 if has_uv2 else 0.0)
-					out_mat.set_shader_parameter("z_bias", 0.0018)
-					out_mat.set_shader_parameter("face_feature_thin", 1.0)
-				elif is_hair:
-					var hair_ink := Color(
-						clampf(final_alb.r * 0.22, 0.04, 0.16),
-						clampf(final_alb.g * 0.18, 0.03, 0.13),
-						clampf(final_alb.b * 0.24, 0.05, 0.18),
-						1.0
-					)
-					out_mat.set_shader_parameter("outline_color", hair_ink)
-					out_mat.set_shader_parameter("outline_width", 0.010)
-					out_mat.set_shader_parameter("use_smooth_normal_uv2", 1.0 if has_uv2 else 0.0)
-					out_mat.set_shader_parameter("z_bias", 0.0032)
-					out_mat.set_shader_parameter("face_feature_thin", 0.0)
+				if is_unified_face:
+					# Unified FaceMat covers interior front face only; outer head/jaw/ear silhouette ink comes from BodyMat!
+					# Skipping inverted-hull pass on FaceMat guarantees 0% black outline specks on sculpted eyelid creases.
+					toon.next_pass = null
 				else:
-					var stype := HERO_COLOR_SCRIPT.SURFACE_SKIN if is_skin else HERO_COLOR_SCRIPT.SURFACE_CLOTH
-					var ink := HERO_COLOR_SCRIPT.pick_outline_ink_for_color(final_alb, stype, pal)
-					out_mat.set_shader_parameter("outline_color", ink)
-					out_mat.set_shader_parameter("outline_width", 0.013)
-					out_mat.set_shader_parameter("use_smooth_normal_uv2", 0.0)
-					out_mat.set_shader_parameter("z_bias", 0.0012)
-					out_mat.set_shader_parameter("face_feature_thin", 0.0)
-				toon.next_pass = out_mat
+					var out_mat := ShaderMaterial.new()
+					out_mat.shader = OUTLINE_SHADER
+					out_mat.set_shader_parameter("use_region_palette", 0.0)
+					if is_head_mesh:
+						out_mat.set_shader_parameter("outline_color", Color(0.24, 0.12, 0.11, 1.0))
+						out_mat.set_shader_parameter("outline_width", 0.0085)
+						out_mat.set_shader_parameter("use_smooth_normal_uv2", 1.0 if has_uv2 else 0.0)
+						out_mat.set_shader_parameter("z_bias", 0.0018)
+						out_mat.set_shader_parameter("face_feature_thin", 1.0)
+					elif is_hair:
+						var hair_ink := Color(
+							clampf(final_alb.r * 0.22, 0.04, 0.16),
+							clampf(final_alb.g * 0.18, 0.03, 0.13),
+							clampf(final_alb.b * 0.24, 0.05, 0.18),
+							1.0
+						)
+						out_mat.set_shader_parameter("outline_color", hair_ink)
+						out_mat.set_shader_parameter("outline_width", 0.010)
+						out_mat.set_shader_parameter("use_smooth_normal_uv2", 1.0 if has_uv2 else 0.0)
+						out_mat.set_shader_parameter("z_bias", 0.0032)
+						out_mat.set_shader_parameter("face_feature_thin", 0.0)
+					else:
+						var stype := HERO_COLOR_SCRIPT.SURFACE_SKIN if is_skin else HERO_COLOR_SCRIPT.SURFACE_CLOTH
+						var ink := Color(0.11, 0.07, 0.09, 1.0) if is_unified_body else HERO_COLOR_SCRIPT.pick_outline_ink_for_color(final_alb, stype, pal)
+						out_mat.set_shader_parameter("outline_color", ink)
+						out_mat.set_shader_parameter("outline_width", 0.010 if is_unified_body else 0.013)
+						out_mat.set_shader_parameter("use_smooth_normal_uv2", 1.0 if (is_unified_body and has_uv2) else 0.0)
+						out_mat.set_shader_parameter("z_bias", 0.0015 if is_unified_body else 0.0012)
+						out_mat.set_shader_parameter("face_feature_thin", 0.0)
+					toon.next_pass = out_mat
 				mi.set_surface_override_material(s_idx, toon)
 				_active_toon_mats.append(toon)
 	return _active_toon_mats

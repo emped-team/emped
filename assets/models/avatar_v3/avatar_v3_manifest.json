@@ -1,0 +1,163 @@
+{
+  "schema_version": "3.0-constitutional-cleanquad",
+  "license": "CC0 (Official Pixiv VRoid CC0 Sample Series)",
+  "generated_at": "2026-12-06T18:24:49+09:00",
+  "head_socket_lock": {
+    "attach_bone": "J_Bip_C_Head",
+    "hair_local_offset": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "canonical_cranium_size_m": [
+      0.21648,
+      0.14781,
+      0.23213
+    ],
+    "max_cranium_err_m": 0.00544
+  },
+  "bodies": [
+    {
+      "id": "body_female_agile",
+      "gender": "female",
+      "source_vrm_cc0": "HairSample_Female.vrm",
+      "body_tris": 8400,
+      "face_tris": 3158,
+      "total_tris": 11558,
+      "bones": 67,
+      "face_shapekeys": 42,
+      "height_m": 1.567,
+      "head_socket_y": 1.368,
+      "head_socket_cranium_err_m": 0.0,
+      "glb": "assets/models/avatar_v3/01_bodies/body_female_agile.glb",
+      "bytes": 7622352
+    },
+    {
+      "id": "body_female_balanced",
+      "gender": "female",
+      "source_vrm_cc0": "HairSample_Female.vrm",
+      "body_tris": 8400,
+      "face_tris": 3158,
+      "total_tris": 11558,
+      "bones": 67,
+      "face_shapekeys": 42,
+      "height_m": 1.621,
+      "head_socket_y": 1.422,
+      "head_socket_cranium_err_m": 0.0,
+      "glb": "assets/models/avatar_v3/01_bodies/body_female_balanced.glb",
+      "bytes": 7623016
+    },
+    {
+      "id": "body_female_heavy",
+      "gender": "female",
+      "source_vrm_cc0": "HairSample_Female.vrm",
+      "body_tris": 8400,
+      "face_tris": 3158,
+      "total_tris": 11558,
+      "bones": 67,
+      "face_shapekeys": 42,
+      "height_m": 1.6885,
+      "head_socket_y": 1.4895,
+      "head_socket_cranium_err_m": 0.0,
+      "glb": "assets/models/avatar_v3/01_bodies/body_female_heavy.glb",
+      "bytes": 7623432
+    },
+    {
+      "id": "body_male_agile",
+      "gender": "male",
+      "source_vrm_cc0": "HairSample_Male.vrm",
+      "body_tris": 7880,
+      "face_tris": 3168,
+      "total_tris": 11048,
+      "bones": 67,
+      "face_shapekeys": 40,
+      "height_m": 1.6588,
+      "head_socket_y": 1.4576,
+      "head_socket_cranium_err_m": 0.00544,
+      "glb": "assets/models/avatar_v3/01_bodies/body_male_agile.glb",
+      "bytes": 8598168
+    },
+    {
+      "id": "body_male_balanced",
+      "gender": "male",
+      "source_vrm_cc0": "HairSample_Male.vrm",
+      "body_tris": 7880,
+      "face_tris": 3168,
+      "total_tris": 11048,
+      "bones": 67,
+      "face_shapekeys": 40,
+      "height_m": 1.7316,
+      "head_socket_y": 1.5303,
+      "head_socket_cranium_err_m": 0.00544,
+      "glb": "assets/models/avatar_v3/01_bodies/body_male_balanced.glb",
+      "bytes": 8598356
+    },
+    {
+      "id": "body_male_heavy",
+      "gender": "male",
+      "source_vrm_cc0": "HairSample_Male.vrm",
+      "body_tris": 7880,
+      "face_tris": 3168,
+      "total_tris": 11048,
+      "bones": 67,
+      "face_shapekeys": 40,
+      "height_m": 1.8335,
+      "head_socket_y": 1.6323,
+      "head_socket_cranium_err_m": 0.00544,
+      "glb": "assets/models/avatar_v3/01_bodies/body_male_heavy.glb",
+      "bytes": 8597876
+    }
+  ],
+  "hairs": [
+    {
+      "id": "hair_01_spiky_short",
+      "source_vrm_cc0": "HairSample_Male.vrm",
+      "tris": 4400,
+      "glb": "assets/models/avatar_v3/02_hairs/hair_01_spiky_short.glb",
+      "bytes": 566896
+    },
+    {
+      "id": "hair_02_bob_cut",
+      "source_vrm_cc0": "Sendagaya_Shibu.vrm",
+      "tris": 4700,
+      "glb": "assets/models/avatar_v3/02_hairs/hair_02_bob_cut.glb",
+      "bytes": 645820
+    },
+    {
+      "id": "hair_03_high_ponytail",
+      "source_vrm_cc0": "Victoria_Rubin.vrm",
+      "tris": 4800,
+      "glb": "assets/models/avatar_v3/02_hairs/hair_03_high_ponytail.glb",
+      "bytes": 601744
+    },
+    {
+      "id": "hair_04_long_straight",
+      "source_vrm_cc0": "Sendagaya_Shino.vrm",
+      "tris": 4800,
+      "glb": "assets/models/avatar_v3/02_hairs/hair_04_long_straight.glb",
+      "bytes": 507060
+    },
+    {
+      "id": "hair_05_wolf_cut",
+      "source_vrm_cc0": "Sakurada_Fumiriya.vrm",
+      "tris": 4800,
+      "glb": "assets/models/avatar_v3/02_hairs/hair_05_wolf_cut.glb",
+      "bytes": 509580
+    },
+    {
+      "id": "hair_06_twin_tails",
+      "source_vrm_cc0": "HairSample_Female.vrm",
+      "tris": 4700,
+      "glb": "assets/models/avatar_v3/02_hairs/hair_06_twin_tails.glb",
+      "bytes": 577696
+    }
+  ],
+  "faces_2k": [
+    "assets/textures/avatar_v3_faces/face_01_default.png",
+    "assets/textures/avatar_v3_faces/face_02_bright_smile.png",
+    "assets/textures/avatar_v3_faces/face_03_fierce_combat.png",
+    "assets/textures/avatar_v3_faces/face_04_cool_calm.png",
+    "assets/textures/avatar_v3_faces/face_05_playful.png"
+  ],
+  "shader": "shaders/anime_cel_avatar.gdshader"
+}
