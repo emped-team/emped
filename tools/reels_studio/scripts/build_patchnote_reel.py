@@ -25,6 +25,7 @@ DEFAULT_PROPS_PATH = TOOLS_SRC_DIR / "patchnote_props.json"
 DEFAULT_OUT_PATH = REPO_ROOT / "site" / "assets" / "reels" / "patchnote_2026-12-06_v123.mp4"
 DEFAULT_AUDIT_DIR = Path(r"C:\dev\emped_videos\patchnote_reel_audit")
 DEFAULT_SHOWCASE_JSON = REPO_ROOT / "site" / "data" / "reels_showcase.json"
+DEFAULT_LATEST_CHANGED_JSON = REPO_ROOT / "site" / "data" / "latest_changed_clips.json"
 
 DEFAULT_PATCH_CLIPS = (
     REPO_ROOT / "site" / "assets" / "clips" / "v4_hero_gameplay_3s.mp4",
@@ -651,17 +652,111 @@ def update_showcase_metrics(out_mp4: Path, thumb_jpg: Path, stats: Dict[str, Any
         )
 
 
+def resolve_changed_clip_path(rel_path: str) -> Path:
+    norm = str(rel_path).strip()
+    p = Path(norm)
+    if p.is_absolute():
+        return p
+    norm_fwd = norm.replace("\\", "/").lstrip("/")
+    if norm_fwd.startswith("assets/"):
+        return REPO_ROOT / "site" / norm_fwd
+    return REPO_ROOT / norm_fwd
+
+
+def resolve_patch_inputs_and_meta(
+    arg_p1: Optional[Path],
+    arg_p2: Optional[Path],
+    arg_p3: Optional[Path],
+    changed_json_path: Path,
+) -> Tuple[Tuple[Path, Path, Path], List[Optional[Dict[str, Any]]], str]:
+    raw_args = (arg_p1, arg_p2, arg_p3)
+    auto_items: List[Dict[str, Any]] = []
+    bridge_meta = "default_fallback"
+
+    if changed_json_path.is_file():
+        try:
+            payload = json.loads(changed_json_path.read_text(encoding="utf-8"))
+            top3 = payload.get("top3", [])
+            if isinstance(top3, list) and top3:
+                auto_items = [it for it in top3 if isinstance(it, dict)]
+                bridge_meta = (
+                    f"{changed_json_path} "
+                    f"(mode={payload.get('mode', '?')}, changed={payload.get('changed_count', 0)}, "
+                    f"verified={payload.get('verified_count', 0)}, generated={payload.get('generated_at_kst', '?')})"
+                )
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"[WARN] Could not parse {changed_json_path} ({exc}); falling back to defaults.", file=sys.stderr)
+
+    resolved_paths: List[Path] = []
+    slot_metas: List[Optional[Dict[str, Any]]] = []
+    used_auto = 0
+    for idx, explicit in enumerate(raw_args):
+        if explicit is not None:
+            resolved_paths.append(explicit)
+            slot_metas.append(None)
+            continue
+        if idx < len(auto_items):
+            item = auto_items[idx]
+            rel = str(item.get("mp4_rel_path", "")).strip()
+            cand = resolve_changed_clip_path(rel) if rel else DEFAULT_PATCH_CLIPS[idx]
+            if cand.is_file():
+                resolved_paths.append(cand)
+                slot_metas.append(
+                    {
+                        "clip_id": str(item.get("clip_id", cand.stem)),
+                        "badge": str(item.get("badge", "")).strip(),
+                        "title": str(item.get("title", "")).strip(),
+                        "summary_ko": str(item.get("summary_ko", "")).strip(),
+                        "source": str(item.get("source", "auto")),
+                    }
+                )
+                used_auto += 1
+                continue
+        resolved_paths.append(DEFAULT_PATCH_CLIPS[idx])
+        slot_metas.append(None)
+
+    if used_auto == 0 and any(a is not None for a in raw_args):
+        bridge_meta = "explicit_cli_args"
+    elif used_auto == 0:
+        bridge_meta = "default_fallback"
+    return (resolved_paths[0], resolved_paths[1], resolved_paths[2]), slot_metas, bridge_meta
+
+
+def apply_auto_patch_metadata(
+    props_data: Dict[str, Any], slot_metas: List[Optional[Dict[str, Any]]]
+) -> Dict[str, Any]:
+    updated = json.loads(json.dumps(props_data, ensure_ascii=False))
+    patches = updated.get("patches", [])
+    if not isinstance(patches, list) or len(patches) != 3:
+        return updated
+    for idx, meta in enumerate(slot_metas):
+        if not meta:
+            continue
+        if meta.get("badge"):
+            patches[idx]["tag"] = meta["badge"]
+        if meta.get("title"):
+            patches[idx]["headline"] = meta["title"]
+        if meta.get("summary_ko"):
+            patches[idx]["subline"] = meta["summary_ko"]
+    return updated
+
+
 def run_dry_check(
     patch_inputs: Tuple[Path, Path, Path],
     out_mp4: Path,
     props_path: Path,
+    slot_metas: Optional[List[Optional[Dict[str, Any]]]] = None,
+    bridge_info: str = "default_fallback",
 ) -> int:
     print("=== PatchNoteReel3Split Dry-Check ===")
+    print(f"[AUTO-BRIDGE] Source: {bridge_info}")
     if not props_path.is_file():
         print(f"[FAIL] Props file missing: {props_path}", file=sys.stderr)
         return 1
 
     props_data = json.loads(props_path.read_text(encoding="utf-8"))
+    if slot_metas:
+        props_data = apply_auto_patch_metadata(props_data, slot_metas)
     schema_errors = validate_props_schema(props_data)
     if schema_errors:
         for err in schema_errors:
@@ -693,7 +788,14 @@ def run_dry_check(
 
     for idx, p in enumerate(patch_inputs, 1):
         status = f"OK ({p})" if p.is_file() else f"PENDING ({p})"
-        print(f"[INPUT #{idx}] {status}")
+        meta = slot_metas[idx - 1] if slot_metas and idx - 1 < len(slot_metas) else None
+        if meta:
+            print(
+                f"[INPUT #{idx}] {status} | auto={meta['clip_id']} [{meta['badge']}] "
+                f"{meta['title']} :: {meta['summary_ko']}"
+            )
+        else:
+            print(f"[INPUT #{idx}] {status}")
 
     for tool_name in ("ffmpeg", "ffprobe", "npx", "uvx"):
         found = which_tool(tool_name)
@@ -713,9 +815,30 @@ def run_dry_check(
 def main() -> int:
     configure_utf8_console()
     parser = argparse.ArgumentParser(description="Build BioForge 3-Split PatchNote Reel (PatchNoteReel3Split)")
-    parser.add_argument("--patch1", type=Path, default=DEFAULT_PATCH_CLIPS[0], help="Patch #1 MP4 clip path")
-    parser.add_argument("--patch2", type=Path, default=DEFAULT_PATCH_CLIPS[1], help="Patch #2 MP4 clip path")
-    parser.add_argument("--patch3", type=Path, default=DEFAULT_PATCH_CLIPS[2], help="Patch #3 MP4 clip path")
+    parser.add_argument(
+        "--patch1",
+        type=Path,
+        default=None,
+        help="Patch #1 MP4 clip path (default: auto-load TOP #1 from site/data/latest_changed_clips.json)",
+    )
+    parser.add_argument(
+        "--patch2",
+        type=Path,
+        default=None,
+        help="Patch #2 MP4 clip path (default: auto-load TOP #2 from site/data/latest_changed_clips.json)",
+    )
+    parser.add_argument(
+        "--patch3",
+        type=Path,
+        default=None,
+        help="Patch #3 MP4 clip path (default: auto-load TOP #3 from site/data/latest_changed_clips.json)",
+    )
+    parser.add_argument(
+        "--changed-json",
+        type=Path,
+        default=DEFAULT_LATEST_CHANGED_JSON,
+        help="Path to latest_changed_clips.json generated by tools/shoot_studio.py",
+    )
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT_PATH, help="Final output MP4 path")
     parser.add_argument("--props", type=Path, default=DEFAULT_PROPS_PATH, help="PatchNote props JSON path")
     parser.add_argument("--audit-dir", type=Path, default=DEFAULT_AUDIT_DIR, help="Output dir for 5 keyframe PNGs")
@@ -724,15 +847,19 @@ def main() -> int:
     parser.add_argument("--update-showcase", action="store_true", help="Update site/data/reels_showcase.json metrics after render")
     args = parser.parse_args()
 
-    patch_inputs = (args.patch1, args.patch2, args.patch3)
+    patch_inputs, slot_metas, bridge_info = resolve_patch_inputs_and_meta(
+        args.patch1, args.patch2, args.patch3, args.changed_json
+    )
     if args.dry_check:
-        return run_dry_check(patch_inputs, args.out, args.props)
+        return run_dry_check(patch_inputs, args.out, args.props, slot_metas=slot_metas, bridge_info=bridge_info)
 
     if not args.props.is_file():
         print(f"[ERROR] Props JSON not found: {args.props}", file=sys.stderr)
         return 1
 
     props_data = json.loads(args.props.read_text(encoding="utf-8"))
+    props_data = apply_auto_patch_metadata(props_data, slot_metas)
+    print(f"[AUTO-BRIDGE] {bridge_info}")
     mark = verify_brand_mark()
     print(f"[BRAND] Verified: {mark}")
 

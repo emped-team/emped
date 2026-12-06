@@ -1,0 +1,296 @@
+{
+  "schema_version": 1,
+  "description": "HeroCraft Single Source of Truth for deterministic 72-clip Move Matrix capture, incremental SHA-256 caching, 3-part quality gate, and PatchNoteReel3Split auto-bridging.",
+  "godot_script": "tools/capture_move_matrix_batch.gd",
+  "raw_cache_dir": "C:\\dev\\emped_videos\\move_matrix_raw",
+  "hash_cache_file": "C:\\dev\\emped_videos\\move_matrix_cache.json",
+  "output_clips_dir": "site/assets/clips/matrix",
+  "move_matrix_json": "site/data/move_matrix.json",
+  "sfx_audition_json": "site/data/sfx_audition.json",
+  "latest_changed_json": "site/data/latest_changed_clips.json",
+  "camera_preset": {
+    "resolution": [640, 360],
+    "fps": 30,
+    "physics_fps": 60,
+    "capture_stride": 2,
+    "fov": 33.5,
+    "offset": [0.0, 2.15, 4.75],
+    "stage_id": "SKY_ARENA",
+    "hud_visible": false
+  },
+  "bodies": [
+    {
+      "body_id": "body_agile",
+      "slug": "agile",
+      "label_ko": "날렵이",
+      "tab_label": "⚡ 날씬이",
+      "tab_sub": "Agile · 공중 콤보형",
+      "avatar_body_id": "body_female_agile",
+      "head_id": "head_female_03_sharp",
+      "hair_id": "hair_03_high_ponytail",
+      "wig_id": "wig_03_high_ponytail",
+      "face_preset_idx": 3,
+      "eye_style": "eye_female_01_anime",
+      "hair_tint": "cobalt",
+      "dependency_files": [
+        "assets/models/avatar_v3/01_bodies/body_female_agile.glb",
+        "assets/models/avatar_v3/02_hairs/hair_03_high_ponytail.glb",
+        "assets/models/animations/mixamo/mixamo_capoeira.glb",
+        "assets/models/animations/jungwon_mixamo/mixamo_action_overhaul.glb",
+        "scripts/body_morph_data.gd"
+      ]
+    },
+    {
+      "body_id": "body_balanced",
+      "slug": "balanced",
+      "label_ko": "평범이",
+      "tab_label": "🥊 평범이",
+      "tab_sub": "Balanced · 지상 바운드형",
+      "avatar_body_id": "body_male_balanced",
+      "head_id": "head_male_01_standard",
+      "hair_id": "hair_01_spiky_short",
+      "wig_id": "wig_01_spiky_short",
+      "face_preset_idx": 0,
+      "eye_style": "eye_male_01_hero",
+      "hair_tint": "vermilion",
+      "dependency_files": [
+        "assets/models/avatar_v3/01_bodies/body_male_balanced.glb",
+        "assets/models/avatar_v3/02_hairs/hair_01_spiky_short.glb",
+        "assets/models/animations/mixamo/mixamo_core_combat.glb",
+        "assets/models/animations/jungwon_mixamo/mixamo_action_overhaul.glb",
+        "scripts/body_morph_data.gd"
+      ]
+    },
+    {
+      "body_id": "body_heavy",
+      "slug": "heavy",
+      "label_ko": "뚱이",
+      "tab_label": "🛡️ 뚱띠",
+      "tab_sub": "Heavy · 풀차지·장외 강타형",
+      "avatar_body_id": "body_male_heavy",
+      "head_id": "head_male_03_broad",
+      "hair_id": "hair_05_wolf_cut",
+      "wig_id": "wig_06_wolf_cut",
+      "face_preset_idx": 2,
+      "eye_style": "eye_male_03_fierce",
+      "hair_tint": "obsidian",
+      "dependency_files": [
+        "assets/models/avatar_v3/01_bodies/body_male_heavy.glb",
+        "assets/models/avatar_v3/02_hairs/hair_05_wolf_cut.glb",
+        "assets/models/animations/mixamo/mixamo_action_adventure.glb",
+        "assets/models/animations/jungwon_mixamo/mixamo_action_overhaul.glb",
+        "scripts/body_morph_data.gd"
+      ]
+    }
+  ],
+  "weapons": [
+    {
+      "weapon_id": "bare_fist",
+      "slug": "bare",
+      "label_ko": "맨손",
+      "sfx_material": "flesh_punch",
+      "expect_weapon_mesh_visible": false,
+      "dependency_files": []
+    },
+    {
+      "weapon_id": "boxing_gloves",
+      "slug": "gloves",
+      "label_ko": "복싱 글러브",
+      "sfx_material": "flesh_punch",
+      "expect_weapon_mesh_visible": true,
+      "dependency_files": []
+    },
+    {
+      "weapon_id": "blade_sword",
+      "slug": "sword",
+      "label_ko": "한 자루의 검",
+      "sfx_material": "blade_slash",
+      "expect_weapon_mesh_visible": true,
+      "dependency_files": [
+        "assets/models/animations/mixamo/mixamo_great_sword.glb",
+        "assets/models/weapons/blade_cyber_plasma.glb"
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "slot_order": 1,
+      "cmd_id": "ccc",
+      "aliases": [],
+      "ticks": 168,
+      "label_ko": "기본 약타 3연타",
+      "badge_tag": "C·C·C",
+      "priority": 3
+    },
+    {
+      "slot_order": 2,
+      "cmd_id": "xx_ccx",
+      "aliases": ["xx", "ccx"],
+      "ticks": 168,
+      "label_ko": "강타 / 띄우기·바운드 연계",
+      "badge_tag": "X·X / C·C·X",
+      "priority": 5
+    },
+    {
+      "slot_order": 3,
+      "cmd_id": "air_route",
+      "aliases": ["air"],
+      "ticks": 204,
+      "label_ko": "공중 / 주력 콤보",
+      "badge_tag": "AIR COMBO",
+      "priority": 9
+    },
+    {
+      "slot_order": 4,
+      "cmd_id": "dash_atk",
+      "aliases": ["dash_cx", "dash"],
+      "ticks": 192,
+      "label_ko": "대시 약타 · 대시 강타",
+      "badge_tag": "DASH C·X",
+      "priority": 6
+    },
+    {
+      "slot_order": 5,
+      "cmd_id": "zc",
+      "aliases": [],
+      "ticks": 168,
+      "label_ko": "특수기 1 (견제·접근)",
+      "badge_tag": "Z+C",
+      "priority": 4
+    },
+    {
+      "slot_order": 6,
+      "cmd_id": "zx",
+      "aliases": [],
+      "ticks": 168,
+      "label_ko": "특수기 2 (띄우기·바운드·강타)",
+      "badge_tag": "Z+X",
+      "priority": 8
+    },
+    {
+      "slot_order": 7,
+      "cmd_id": "zxc",
+      "aliases": [],
+      "ticks": 180,
+      "label_ko": "30MP 초필살기 (Z+XC / E)",
+      "badge_tag": "Z+X+C ULT",
+      "priority": 10
+    },
+    {
+      "slot_order": 8,
+      "cmd_id": "xc_guard",
+      "aliases": ["xc", "guard"],
+      "ticks": 180,
+      "label_ko": "전방 가드 & 가드 반격",
+      "badge_tag": "X+C GUARD",
+      "priority": 7
+    }
+  ],
+  "sfx_mapping": {
+    "sample_rate": 48000,
+    "channels": 2,
+    "aac_bitrate": "144k",
+    "makeup_gain_db": 7.5,
+    "soft_limiter_ceiling": 0.89,
+    "materials": {
+      "flesh_punch": [
+        "assets/audio/sfx/combat_cc0/mat_fist_whoosh_01.ogg",
+        "assets/audio/sfx/combat_cc0/mat_fist_whoosh_02.ogg",
+        "assets/audio/sfx/combat_cc0/mat_fist_hit_01.ogg",
+        "assets/audio/sfx/combat_cc0/mat_fist_hit_02.ogg",
+        "assets/audio/sfx/combat_cc0/mat_fist_hit_03.ogg",
+        "assets/audio/sfx/combat_cc0/mat_fist_heavy_01.ogg",
+        "assets/audio/sfx/combat_cc0/mat_fist_heavy_02.ogg",
+        "assets/audio/sfx/combat_cc0/mat_blunt_heavy_01.ogg",
+        "assets/audio/sfx/combat_cc0/mat_blunt_heavy_02.ogg"
+      ],
+      "blade_slash": [
+        "assets/audio/sfx/combat_cc0/mat_blade_whoosh_01.ogg",
+        "assets/audio/sfx/combat_cc0/mat_blade_whoosh_02.ogg",
+        "assets/audio/sfx/combat_cc0/mat_blade_hit_01.ogg",
+        "assets/audio/sfx/combat_cc0/mat_blade_hit_02.ogg",
+        "assets/audio/sfx/combat_cc0/mat_blade_hit_03.ogg",
+        "assets/audio/sfx/combat_cc0/mat_blade_heavy_01.ogg",
+        "assets/audio/sfx/combat_cc0/mat_blade_heavy_02.ogg",
+        "assets/audio/sfx/slash.ogg"
+      ],
+      "heavy_blunt": [
+        "assets/audio/sfx/combat_cc0/mat_blunt_whoosh_01.ogg",
+        "assets/audio/sfx/combat_cc0/mat_blunt_whoosh_02.ogg",
+        "assets/audio/sfx/combat_cc0/mat_blunt_hit_01.ogg",
+        "assets/audio/sfx/combat_cc0/mat_blunt_hit_02.ogg",
+        "assets/audio/sfx/combat_cc0/mat_blunt_hit_03.ogg",
+        "assets/audio/sfx/combat_cc0/mat_blunt_heavy_01.ogg",
+        "assets/audio/sfx/combat_cc0/mat_blunt_heavy_02.ogg"
+      ]
+    },
+    "common_reactions": [
+      "assets/audio/sfx/combat_cc0/mat_guard_block_01.ogg",
+      "assets/audio/sfx/combat_cc0/mat_guard_block_02.ogg",
+      "assets/audio/sfx/combat_cc0/mat_guard_break_01.ogg",
+      "assets/audio/sfx/combat_cc0/mat_special_burst_01.ogg",
+      "assets/audio/sfx/combat_cc0/mat_special_burst_02.ogg",
+      "assets/audio/sfx/combat_cc0/mat_ink_whoosh_01.ogg",
+      "assets/audio/sfx/combat_cc0/mat_ink_whoosh_02.ogg",
+      "assets/audio/sfx/combat_cc0/mat_ink_hit_01.ogg",
+      "assets/audio/sfx/combat_cc0/mat_ink_hit_02.ogg",
+      "assets/audio/sfx/ground_bounce.ogg",
+      "assets/audio/sfx/guard.ogg",
+      "assets/audio/sfx/guard_break.ogg",
+      "assets/audio/sfx/guard_counter.ogg",
+      "assets/audio/sfx/awakening.ogg",
+      "assets/audio/sfx/vv_escape.ogg",
+      "assets/audio/sfx/wall_bounce.ogg",
+      "assets/audio/sfx/slash.ogg"
+    ]
+  },
+  "dependency_globs": {
+    "visual_shared": [
+      "assets/models/animations/**/*.glb",
+      "shaders/anime_cel_avatar.gdshader",
+      "shaders/jungwon_vfx/*.gdshader",
+      "shaders/vfx_*.gdshader",
+      "scripts/body_morph_data.gd",
+      "scripts/vfx_quality_flags.gd"
+    ],
+    "audio_shared": [
+      "assets/audio/sfx/*.ogg",
+      "assets/audio/sfx/combat_cc0/*.ogg"
+    ]
+  },
+  "quality_gates": {
+    "video_codec": "h264",
+    "audio_codec": "aac",
+    "sample_rate": 48000,
+    "channels": 2,
+    "min_peak_pcm": 0.15,
+    "max_file_bytes": 3145728,
+    "magenta_r_min": 210,
+    "magenta_g_max": 70,
+    "magenta_b_min": 180,
+    "magenta_max_ratio": 0.004
+  },
+  "flagship_fallbacks": [
+    {
+      "clip_id": "agile_sword_air_route",
+      "mp4_rel_path": "site/assets/clips/matrix/agile_sword_air_route.mp4",
+      "badge": "AIR COMBO · SWORD",
+      "title": "날렵이 한 자루의 검 공중 콤보 풀루트",
+      "summary_ko": "C·X 띄우기 → V·C·X 공중 스파이크 연계 · 실녹음 검격 48kHz AAC 검증"
+    },
+    {
+      "clip_id": "v4_hero_gameplay_3s",
+      "mp4_rel_path": "site/assets/clips/v4_hero_gameplay_3s.mp4",
+      "badge": "LIVE GAMEPLAY · HUD v3",
+      "title": "인게임 전투 실플레이 3초 & 3D 얼굴 HUD 리뉴얼",
+      "summary_ko": "클린 쿼드 아바타 v3 · 1P/2P 실3D 초상화 HUD · 사선 베벨 게이지"
+    },
+    {
+      "clip_id": "heavy_sword_zxc",
+      "mp4_rel_path": "site/assets/clips/matrix/heavy_sword_zxc.mp4",
+      "badge": "30MP ULTIMATE · HEAVY",
+      "title": "뚱이 한 자루의 검 30MP 초필살기 (Z+X+C)",
+      "summary_ko": "대검 풀스윙·지상 충격파 · 무기 가시성·네온 마젠타 0% 자동 게이트 통과"
+    }
+  ]
+}

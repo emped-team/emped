@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "generated_at_kst": "2026-12-06T20:58:03+09:00",
+  "mode": "audio-only",
+  "changed_count": 1,
+  "verified_count": 1,
+  "changed_clip_ids": [
+    "agile_sword_zxc"
+  ],
+  "quality_gate": {
+    "passed": true,
+    "checked_count": 1,
+    "passed_count": 1,
+    "gate1_stream_audio_pass": 1,
+    "gate2_magenta_pass": 1,
+    "gate2_magenta_fails": 0,
+    "gate2_max_ratio": 0.0,
+    "gate3_weapon_mesh_pass": 1,
+    "sword_verified": "1/1",
+    "gloves_verified": "N/A",
+    "min_peak_pcm": 1.0349,
+    "max_file_kb": 399.0,
+    "elapsed_sec": 0.27
+  },
+  "top3": [
+    {
+      "clip_id": "agile_sword_zxc",
+      "mp4_rel_path": "site/assets/clips/matrix/agile_sword_zxc.mp4",
+      "badge": "SWORD · Z+X+C ULT",
+      "title": "날렵이 한 자루의 검 — 30MP 초필살기 (Z+XC / E)",
+      "summary_ko": "질풍 3연섬 피니시!! (48kHz CC0 타격음 재믹싱)",
+      "source": "changed"
+    },
+    {
+      "clip_id": "agile_sword_air_route",
+      "mp4_rel_path": "site/assets/clips/matrix/agile_sword_air_route.mp4",
+      "badge": "AIR COMBO · SWORD",
+      "title": "날렵이 한 자루의 검 공중 콤보 풀루트",
+      "summary_ko": "C·X 띄우기 → V·C·X 공중 스파이크 연계 · 실녹음 검격 48kHz AAC 검증",
+      "source": "flagship_fallback"
+    },
+    {
+      "clip_id": "v4_hero_gameplay_3s",
+      "mp4_rel_path": "site/assets/clips/v4_hero_gameplay_3s.mp4",
+      "badge": "LIVE GAMEPLAY · HUD v3",
+      "title": "인게임 전투 실플레이 3초 & 3D 얼굴 HUD 리뉴얼",
+      "summary_ko": "클린 쿼드 아바타 v3 · 1P/2P 실3D 초상화 HUD · 사선 베벨 게이지",
+      "source": "flagship_fallback"
+    }
+  ]
+}

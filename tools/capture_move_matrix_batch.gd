@@ -12,6 +12,8 @@ extends SceneTree
 ##   --only-hero     Capture v4_hero_gameplay_3s (960x540, HUD visible)
 ##   --only-10s      Capture v4_full_combat_10s (960x540, HUD visible)
 ##   --clip=<id>     Capture only the matching matrix clip id (e.g. --clip=agile_sword_air_route)
+##   --filter=<list> Capture comma-separated subset(s): body:weapon:cmd or clip_key
+##                   (e.g. --filter=agile:sword:zxc,heavy:bare:dash_cx; also env SHOOT_STUDIO_FILTER)
 
 const MY_PAGE_STORE := preload("res://scripts/ui/mypage_loadout_store.gd")
 const EYE_PROJECTOR := preload("res://scripts/ui/eye_sticker_projector.gd")
@@ -979,6 +981,7 @@ func _capture_single_matrix_clip(
 		"first_hit_ms": first_hit_ms,
 		"guard_dummy": use_guard_dummy,
 		"sword_mesh_verified": sword_ok,
+		"weapon_mesh_visible": sword_ok,
 	}
 
 	_write_json("%s/%s.events.json" % [OUT_ROOT, clip_id], events)
@@ -1602,6 +1605,81 @@ func _capture_studio_after_3s(main: MainGame) -> void:
 	print("[SHOWCASE_AFTER] DONE frames=%d hits=%d sfx_events=%d" % [frame_idx, hits_landed, events_after.size()])
 
 
+func _normalize_cmd_alias(cmd_raw: String) -> String:
+	var c := cmd_raw.strip_edges().to_lower()
+	match c:
+		"dash_cx", "dash":
+			return "dash_atk"
+		"xc", "guard":
+			return "xc_guard"
+		"xx", "ccx":
+			return "xx_ccx"
+		"air":
+			return "air_route"
+		_:
+			return c
+
+
+func _normalize_body_alias(body_raw: String) -> String:
+	var b := body_raw.strip_edges().to_lower()
+	if b.begins_with("body_"):
+		return b.substr("body_".length())
+	return b
+
+
+func _normalize_weapon_alias(wep_raw: String) -> String:
+	var w := wep_raw.strip_edges().to_lower()
+	match w:
+		"bare_fist":
+			return "bare"
+		"boxing_gloves":
+			return "gloves"
+		"blade_sword":
+			return "sword"
+		_:
+			return w
+
+
+func _parse_filter_tokens(raw_filter: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for part in raw_filter.split(",", false):
+		var tok := part.strip_edges()
+		if tok.is_empty():
+			continue
+		if ":" in tok:
+			var segs := tok.split(":")
+			var b := _normalize_body_alias(segs[0]) if segs.size() >= 1 else ""
+			var w := _normalize_weapon_alias(segs[1]) if segs.size() >= 2 else ""
+			var c := _normalize_cmd_alias(segs[2]) if segs.size() >= 3 else ""
+			if b == "*":
+				b = ""
+			if w == "*":
+				w = ""
+			if c == "*":
+				c = ""
+			out.append({"mode": "tuple", "body": b, "weapon": w, "cmd": c})
+		else:
+			out.append({"mode": "clip_key", "key": tok.to_lower()})
+	return out
+
+
+func _matches_subset_filters(filters: Array[Dictionary], body_short: String, wep_short: String, cmd_id: String) -> bool:
+	if filters.is_empty():
+		return true
+	var ck := ("%s_%s_%s" % [body_short, wep_short, cmd_id]).to_lower()
+	for f in filters:
+		if String(f.get("mode", "")) == "clip_key":
+			if ck == String(f.get("key", "")):
+				return true
+		else:
+			var fb := String(f.get("body", ""))
+			var fw := String(f.get("weapon", ""))
+			var fc := String(f.get("cmd", ""))
+			if (fb.is_empty() or fb == body_short) and (fw.is_empty() or fw == wep_short) and (fc.is_empty() or fc == cmd_id):
+				return true
+	return false
+
+
 func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(OUT_ROOT)
 	var args := OS.get_cmdline_user_args()
@@ -1611,7 +1689,7 @@ func _run() -> void:
 	var only_after := false
 	var only_hero := false
 	var only_10s := false
-	var clip_filter := ""
+	var subset_filters: Array[Dictionary] = []
 	for a in args:
 		if a == "--only-matrix":
 			only_matrix = true
@@ -1622,13 +1700,20 @@ func _run() -> void:
 		elif a == "--only-10s":
 			only_10s = true
 		elif a.begins_with("--clip="):
-			clip_filter = a.substr("--clip=".length())
+			subset_filters.append_array(_parse_filter_tokens(a.substr("--clip=".length())))
+		elif a.begins_with("--filter="):
+			subset_filters.append_array(_parse_filter_tokens(a.substr("--filter=".length())))
 
+	var env_filter := OS.get_environment("SHOOT_STUDIO_FILTER").strip_edges()
+	if not env_filter.is_empty():
+		subset_filters.append_array(_parse_filter_tokens(env_filter))
+
+	var has_subset := not subset_filters.is_empty()
 	var any_only := only_matrix or only_after or only_hero or only_10s
-	var run_matrix := (not clip_filter.is_empty()) or (not any_only) or only_matrix
-	var run_after := clip_filter.is_empty() and ((not any_only) or only_after)
-	var run_hero := clip_filter.is_empty() and ((not any_only) or only_hero)
-	var run_10s := clip_filter.is_empty() and ((not any_only) or only_10s)
+	var run_matrix := has_subset or (not any_only) or only_matrix
+	var run_after := (not has_subset) and ((not any_only) or only_after)
+	var run_hero := (not has_subset) and ((not any_only) or only_hero)
+	var run_10s := (not has_subset) and ((not any_only) or only_10s)
 
 	if run_matrix or run_after:
 		DisplayServer.window_set_size(Vector2i(640, 360))
@@ -1672,21 +1757,33 @@ func _run() -> void:
 		var all_meta: Array[Dictionary] = []
 		for body_info in BODIES:
 			var body_id := String(body_info["id"])
+			var body_short := String(body_info["short"])
 			for wep_info in WEAPONS:
 				var wep_id := String(wep_info["id"])
+				var wep_short := String(wep_info["short"])
+				var matching_slots: Array[Dictionary] = []
+				for slot_info in CMD_SLOTS:
+					var cmd_id := String(slot_info["cmd_id"])
+					if _matches_subset_filters(subset_filters, body_short, wep_short, cmd_id):
+						matching_slots.append(slot_info)
+				if matching_slots.is_empty():
+					continue
+
 				_apply_full_look(p, _attacker_look(body_id, wep_id), true)
 				_apply_full_look(e, _dummy_look(body_id), true)
 				await _frames(8)
 
-				for slot_info in CMD_SLOTS:
-					var ck := "%s_%s_%s" % [String(body_info["short"]), String(wep_info["short"]), String(slot_info["cmd_id"])]
-					if not clip_filter.is_empty() and ck != clip_filter:
-						continue
+				for slot_info in matching_slots:
 					var m := await _capture_single_matrix_clip(main, p, e, body_info, wep_info, slot_info)
 					all_meta.append(m)
 
-		if clip_filter.is_empty():
+		if not has_subset:
 			_write_json("%s/batch_manifest.json" % OUT_ROOT, {
+				"total_clips": all_meta.size(),
+				"clips": all_meta,
+			})
+		else:
+			_write_json("%s/batch_subset_manifest.json" % OUT_ROOT, {
 				"total_clips": all_meta.size(),
 				"clips": all_meta,
 			})
